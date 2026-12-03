@@ -4366,6 +4366,7 @@
     .react-note {
       margin: 6px auto 0;
       max-width: 640px;
+      padding: 0 58px;
       text-align: center;
       font-size: 0.72rem;
       line-height: 1.5;
@@ -6390,6 +6391,7 @@
     /* ══════════════════════════════════════════════════════════════
        💬 모든 '카톡으로 공유' 버튼 노란 카톡 통일 (#FEE500)
        ══════════════════════════════════════════════════════════════ */
+    .kk-btn,
     .btn-kakao,
     .copy-btn.btn-kakao,
     .dl-btn.primary,
@@ -6402,6 +6404,7 @@
       font-weight: 800 !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
     }
+    .kk-btn svg.ic,
     .btn-kakao svg.ic,
     .copy-btn.btn-kakao svg.ic,
     .dl-btn.primary svg.ic,
@@ -6411,6 +6414,13 @@
       color: #191919 !important;
       fill: #191919 !important;
     }
+    .kk-btn svg.ic.kk-ic,
+    .sg5is-btn.kk-btn svg.ic.kk-ic {
+      width: 17px !important;
+      height: 17px !important;
+      flex: 0 0 auto;
+    }
+    :root[data-theme="dark"] .kk-btn,
     :root[data-theme="dark"] .btn-kakao,
     :root[data-theme="dark"] .copy-btn.btn-kakao,
     :root[data-theme="dark"] .dl-btn.primary,
@@ -8101,14 +8111,14 @@
 
 .sm-types { display: flex; gap: 8px; }
 .sm-type-btn {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; padding: 10px 6px; border-radius: 12px;
   border: 1px solid var(--border-soft); background: var(--card-tint);
   color: var(--text); cursor: pointer; font-family: inherit;
   transition: all 0.15s ease;
 }
 .sm-type-btn b { font-size: 0.95rem; font-weight: 800; }
-.sm-type-btn small { font-size: 0.68rem; color: var(--muted); letter-spacing: -0.02em; white-space: nowrap; }
+.sm-type-btn small { font-size: 0.68rem; color: var(--muted); letter-spacing: -0.02em; white-space: normal; text-align: center; line-height: 1.25; word-break: keep-all; }
 .sm-type-btn.is-active {
   background: #0f172a !important; border-color: #0284c7 !important; color: #ffffff !important;
 }
@@ -13641,7 +13651,7 @@ button.bx-row-a {
   </style>
 
 <body data-rv-tab="home">
-<svg class="ico-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="i-flame" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 2.3c2.4 3.2 5.8 6.3 5.8 11a6.3 6.3 0 0 1-12.6 0c0-2.5 1-4.3 2.5-5.8.1 1.7.8 2.7 2 3-.6-3.2 1-6.9 2.3-8.2Z" fill="currentColor" fill-opacity=".92" stroke="none"/></g></symbol><symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4" fill="currentColor" fill-opacity=".13"/><path d="M6.6 8.6h6.2M6.6 12h6.2M6.6 15.4h3.8"/><rect x="14.7" y="8.4" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".30"/><path d="M14.7 15.6h3.5"/></g></symbol><symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.4h16.8"/><rect x="5.2" y="12.2" width="3.8" height="5.6" rx="1.2" fill="currentColor" fill-opacity=".13"/><rect x="10.1" y="7.8" width="3.8" height="10" rx="1.2" fill="currentColor" fill-opacity=".30"/><rect x="15" y="4.6" width="3.8" height="13.2" rx="1.2" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-buildings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.6V9.8a1.3 1.3 0 0 1 1.3-1.3h3.8a1.3 1.3 0 0 1 1.3 1.3v10.8" fill="currentColor" fill-opacity=".13"/><path d="M10.6 20.6V5.4a1.3 1.3 0 0 1 1.3-1.3h4.2a1.3 1.3 0 0 1 1.3 1.3v15.2"/><path d="M2.2 20.6h19.6"/><g fill="currentColor" stroke="none"><rect x="12.9" y="7.4" width="1.5" height="1.5" rx=".4"/><rect x="15.7" y="7.4" width="1.5" height="1.5" rx=".4"/><rect x="12.9" y="11" width="1.5" height="1.5" rx=".4"/><rect x="15.7" y="11" width="1.5" height="1.5" rx=".4"/></g></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 20.4A8.6 8.6 0 1 0 4.1 15.6L2.6 21.4Z" fill="currentColor" fill-opacity=".13"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="11.9" r="1.05"/><circle cx="12" cy="11.9" r="1.05"/><circle cx="15.4" cy="11.9" r="1.05"/></g></g></symbol><symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.2" fill="currentColor" fill-opacity=".13"/><path d="M7.2 15.8l3.4-3.6 2.6 2.2 4-5" stroke-width="1.9"/><path d="M13.3 9.4h3.9v3.9" stroke-width="1.7"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a6.1 6.1 0 0 0-3.6 11c.65.5 1 1.25 1 2.05h5.2c0-.8.35-1.55 1-2.05A6.1 6.1 0 0 0 12 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M9.7 19.4h4.6"/><circle cx="12" cy="10.4" r="1.9" fill="currentColor" fill-opacity=".30" stroke="none"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.2" r="7.4" fill="currentColor" fill-opacity=".13"/><path d="M12 9.4v4l2.7 1.7"/><path d="M9.4 2.8h5.2M12 2.8v3"/></g></symbol><symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 6.8 8.6 4.4l6.8 2.6 5.4-2.2v12.8l-5.4 2.2-6.8-2.6-5.4 2.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.6 4.4v12.8M15.4 7v12.8"/></g></symbol><symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".13"/><path d="M12 4.4l1.85 5.75L19.6 12l-5.75 1.85L12 19.6l-1.85-5.75L4.4 12l5.75-1.85Z" fill="currentColor" fill-opacity=".55" stroke="none"/></g></symbol><symbol id="i-crane" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.2" fill="currentColor" fill-opacity=".13"/><path d="M9.2 4.4v15.2M3.2 11.6h17.6" stroke-width="1.3"/><path d="M12.4 16.4h5.2" stroke-width="1.5"/></g></symbol><symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="2.8" width="15.2" height="18.4" rx="2.8" fill="currentColor" fill-opacity=".13"/><rect x="7.4" y="5.8" width="9.2" height="3.2" rx="1" fill="currentColor" fill-opacity=".30"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="12.8" r=".95"/><circle cx="12" cy="12.8" r=".95"/><circle cx="15.6" cy="12.8" r=".95"/><circle cx="8.4" cy="16.6" r=".95"/><circle cx="12" cy="16.6" r=".95"/><circle cx="15.6" cy="16.6" r=".95"/></g></g></symbol><symbol id="i-scale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2v17.4M5.6 6.6h12.8M8.6 20.6h6.8" stroke-width="1.6"/><path d="M2.6 14.4 5.6 7.2l3 7.2Z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/><path d="M15.4 14.4l3-7.2 3 7.2Z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/></g></symbol><symbol id="i-scroll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2h9.4l3.4 3.4v13.2a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5A1.8 1.8 0 0 1 6 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M15.2 3.2v3.6h3.6"/><path d="M7.6 10h7M7.6 13.4h7M7.6 16.8h4" stroke-width="1.4"/></g></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity=".13"/><path d="M8.2 12.2l2.7 2.7 4.9-5.5" stroke-width="2"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.4l4.4 4.4 10-10.6" stroke-width="2.1"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity=".13"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.5 2.4c-.75.3-1 .9-1 1.7v.4" stroke-width="1.9"/><circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.9 7.6a2.2 2.2 0 0 1 2.2-2.2h3.4c.6 0 1.2.25 1.6.7l1 1.2h8a2.2 2.2 0 0 1 2.2 2.2v8.9a2.2 2.2 0 0 1-2.2 2.2H5.1a2.2 2.2 0 0 1-2.2-2.2Z" fill="currentColor" fill-opacity=".13"/><path d="M7.2 11.9h9.6M7.2 15.4h5.6" stroke-width="1.5"/></g></symbol><symbol id="i-vote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.2" y="2.8" width="7.6" height="8.4" rx="1.3" fill="currentColor" fill-opacity=".13"/><path d="M10.3 6.2l1.5 1.5 2.9-2.9" stroke-width="1.7"/><path d="M3.4 12.4h17.2v6.2a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2Z" fill="currentColor" fill-opacity=".13"/><path d="M9.4 12.4v-1.2h5.2v1.2"/></g></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.9" width="17.6" height="16.4" rx="2.4" fill="currentColor" fill-opacity=".13"/><path d="M8.2 2.7v4.3M15.8 2.7v4.3M3.2 10h17.6"/><path d="M9.1 15.2l2 2 4-4.1" stroke-width="1.7"/></g></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 7.4h11v6.6a4.4 4.4 0 0 1-4.4 4.4H8.6a4.4 4.4 0 0 1-4.4-4.4Z" fill="currentColor" fill-opacity=".13"/><path d="M15.2 9.2h1.9a2.5 2.5 0 0 1 0 5h-1.9"/><path d="M3 20.8h14.4"/><path d="M7.6 4.8c.7-.9.7-1.9 0-2.8M11.6 4.8c.7-.9.7-1.9 0-2.8" stroke-width="1.4"/></g></symbol><symbol id="i-crystal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.2" r="6.9" fill="currentColor" fill-opacity=".13"/><path d="M7.8 18.2h8.4l1 2.6H6.8Z" fill="currentColor" fill-opacity=".30"/><path d="M12 6.4l1.15 2.35 2.35 1.15-2.35 1.15L12 13.4l-1.15-2.35L8.5 9.9l2.35-1.15Z" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7" fill="currentColor" fill-opacity=".13"/><path d="M16 16l4.6 4.6" stroke-width="2"/></g></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7" fill="currentColor" fill-opacity=".13"/><path d="M16 16l4.6 4.6" stroke-width="2"/><path d="M10.8 8v5.6M8 10.8h5.6" stroke-width="1.6"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" fill="currentColor" fill-opacity=".30"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" stroke-width="1.7"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.8 8.8 0 0 1 9.4 3.8 8.8 8.8 0 1 0 20.2 14.6Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-device" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5.8" y="2.4" width="12.4" height="19.2" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M10.4 5.6h3.2"/><circle cx="12" cy="18.1" r=".95" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-install" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5.8" y="2.4" width="12.4" height="19.2" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M12 7.6v5.8M9.6 10.9 12 13.3l2.4-2.4" stroke-width="1.7"/></g></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.2v3.6a1.6 1.6 0 0 0 1.6 1.6h1.7l9.2 4.4a1 1 0 0 0 1.4-.9V5.1a1 1 0 0 0-1.4-.9L6.5 8.6H4.8a1.6 1.6 0 0 0-1.6 1.6Z" fill="currentColor" fill-opacity=".13"/><path d="M7.1 15.6v3.2a1.6 1.6 0 0 0 3.2 0v-1.4"/><path d="M19.4 9.2a3.6 3.6 0 0 1 0 5.6"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 6.4 12 6.4 21.4 12 21.4 12 18 17.6 12 17.6 2.6 12 2.6 12Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12" r="2.9" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4S3.4 15.2 3.4 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.6 2.6c0 5.9-8.6 11.1-8.6 11.1Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-heart-fill" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4S3.4 15.2 3.4 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.6 2.6c0 5.9-8.6 11.1-8.6 11.1Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 3.2 2.8 10l6.9 2.5 2.5 6.9Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 3.2 9.7 12.5"/></g></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.6s7-6.4 7-11.6A7 7 0 1 0 5 10C5 15.2 12 21.6 12 21.6Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="10" r="2.6" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4.2a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z" fill="currentColor" fill-opacity=".13"/><circle cx="7.7" cy="7.7" r="1.15" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 2.9v4.8M8.4 12.2v8.9M15.6 2.9v8.7M15.6 16.1v5" stroke-width="1.7"/><rect x="5.7" y="7.7" width="5.4" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".13"/><rect x="12.9" y="11.6" width="5.4" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 6.4h3c4.4 0 5.4 11.2 9.8 11.2h3.6"/><path d="M3.4 17.6h3c2 0 3.2-2.9 4.2-5.4"/><path d="M17.2 3.8l2.8 2.6-2.8 2.6M17.2 14.6l2.8 2.6-2.8 2.6"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 4.6c2.6-1.2 5.4-1.2 8.2.6v14.2c-2.8-1.8-5.6-1.8-8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 4.6c-2.6-1.2-5.4-1.2-8.2.6v14.2c2.8-1.8 5.6-1.8 8.2-.6Z" fill="currentColor" fill-opacity=".30"/><path d="M12 5.2v14.2"/></g></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 4.6c2.6-1.2 5.4-1.2 8.2.6v14.2c-2.8-1.8-5.6-1.8-8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 4.6c-2.6-1.2-5.4-1.2-8.2.6v14.2c2.8-1.8 5.6-1.8 8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M12 5.2v14.2M5.6 8.6c1 .1 2 .4 3 .9M5.6 12c1 .1 2 .4 3 .9M15.4 9.5c1-.5 2-.8 3-.9"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.6" y="2.8" width="12" height="14.4" rx="2.2" fill="currentColor" fill-opacity=".13"/><path d="M8.6 6.4H6.2a2.2 2.2 0 0 0-2.2 2.2v10.4a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></g></symbol><symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 8.6V3.4h10.8v5.2"/><path d="M6.6 18.2H4.6a2.1 2.1 0 0 1-2.1-2.1v-4.6a2.1 2.1 0 0 1 2.1-2.1h14.8a2.1 2.1 0 0 1 2.1 2.1v4.6a2.1 2.1 0 0 1-2.1 2.1h-2" fill="currentColor" fill-opacity=".13"/><rect x="6.6" y="14" width="10.8" height="7.6" rx="1.5" fill="currentColor" fill-opacity=".13"/><circle cx="17.2" cy="11.6" r=".9" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 3.2h7.6l5.2 5.2v12.2a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 20.6V4.8a1.6 1.6 0 0 1 1.6-1.6Z" fill="currentColor" fill-opacity=".13"/><path d="M13.2 3.2v5.2H18.4"/><path d="M7.8 12.6h8.4M7.8 16.2h5.4" stroke-width="1.4"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.4a2.2 2.2 0 0 1 2.2-2.2h1.9l1.4-2.2h6.2l1.4 2.2h1.9a2.2 2.2 0 0 1 2.2 2.2v8.6a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12.4" r="3.5" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 14.4v3.8a2.2 2.2 0 0 0 2.2 2.2h10.8a2.2 2.2 0 0 0 2.2-2.2v-3.8" fill="currentColor" fill-opacity=".13"/><path d="M12 15.4V3.2M7.9 7.3 12 3.2l4.1 4.1" stroke-width="1.9"/></g></symbol><symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.2-1.2"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v10.2M7.9 9.4 12 13.5l4.1-4.1" stroke-width="1.9"/><path d="M4.4 15.4v2.6a2.2 2.2 0 0 0 2.2 2.2h10.8a2.2 2.2 0 0 0 2.2-2.2v-2.6"/></g></symbol><symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8" stroke-width="1.9"/></g></symbol><symbol id="i-zodiac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".13"/><g fill="currentColor" stroke="none"><circle cx="18.6" cy="12" r="1"/><circle cx="17.72" cy="15.3" r="1"/><circle cx="15.3" cy="17.72" r="1"/><circle cx="12" cy="18.6" r="1"/><circle cx="8.7" cy="17.72" r="1"/><circle cx="6.28" cy="15.3" r="1"/><circle cx="5.4" cy="12" r="1"/><circle cx="6.28" cy="8.7" r="1"/><circle cx="8.7" cy="6.28" r="1"/><circle cx="12" cy="5.4" r="1"/><circle cx="15.3" cy="6.28" r="1"/><circle cx="17.72" cy="8.7" r="1"/></g><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 20.2 14.4 9.6" stroke-width="2.1"/><path d="M15.6 3.2l.85 1.85L18.3 5.9l-1.85.85L15.6 8.6l-.85-1.85L12.9 5.9l1.85-.85Z" fill="currentColor" stroke="none"/><path d="M19.9 8.6l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6C10.9 3 4.4 7.4 4.4 14.6c0 2.4 1.4 4.3 3.4 5.2 6.6 2 12.6-3.5 12.6-16.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 15.6c2.2-2.6 5.2-4.6 8.6-5.8" stroke-width="1.5"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 21.6 20H2.4Z" fill="currentColor" fill-opacity=".13"/><path d="M12 9.4v4.6" stroke-width="1.9"/><circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12a8.2 8.2 0 0 1-13.9 5.9M3.8 12A8.2 8.2 0 0 1 17.7 6.1"/><path d="M17.9 2.8v3.6h-3.6M6.1 21.2v-3.6h3.6" stroke-width="1.7"/></g></symbol><symbol id="i-android" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="7.4" width="14.8" height="11.4" rx="3.4" fill="currentColor" fill-opacity=".13"/><path d="M8.2 7.4 7 4.6M15.8 7.4 17 4.6"/><g fill="currentColor" stroke="none"><circle cx="9.4" cy="12.2" r="1.05"/><circle cx="14.6" cy="12.2" r="1.05"/></g><path d="M9.6 15.6h4.8"/></g></symbol><symbol id="i-apple" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.2c-1.1-1.4-2.8-2-4.3-1.4C5.4 7.7 4.4 10.8 5.4 14c1 3.2 3.4 5.6 5.4 6.4.8.3 1.6.3 2.4 0 2-.8 4.4-3.2 5.4-6.4 1-3.2 0-6.3-2.3-7.2-1.5-.6-3.2 0-4.3 1.4Z" fill="currentColor" fill-opacity=".13"/><path d="M12 8.2V5.6a2.6 2.6 0 0 1 2.6-2.6"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3.6 9 3l1.9 4.2-2 1.7a10.4 10.4 0 0 0 5.2 5.2l1.7-2 4.2 1.9-.6 2.6a2.4 2.4 0 0 1-2.6 1.9C10.9 17.7 6.3 13.1 4.5 6.2a2.4 2.4 0 0 1 1.9-2.6Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-message" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="12.6" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M7.2 17l-1 3.8 4.6-3.8"/><path d="M7 8.6h10M7 12h6.2" stroke-width="1.5"/></g></symbol><symbol id="i-sms" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c4.9 0 8.8 3.2 8.8 7.2S16.9 17.6 12 17.6a10 10 0 0 1-2.6-.34L4.6 19.2l1.1-3.6A6.9 6.9 0 0 1 3.2 10.4C3.2 6.4 7.1 3.2 12 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 8.8h7.2M8.4 11.8h4.6" stroke-width="1.5"/></g></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.4l1.5 4.6 4.6 1.5-4.6 1.5L11 15.6 9.5 11 4.9 9.5 9.5 8Z" fill="currentColor" fill-opacity=".13"/><path d="M17.6 14.2l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6.4 10.6 12 5l5.6 5.6" stroke-width="1.9"/></g></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 16.4 16.4 3.2a1.6 1.6 0 0 1 2.3 0l2.1 2.1a1.6 1.6 0 0 1 0 2.3L7.6 20.8a1.6 1.6 0 0 1-2.3 0l-2.1-2.1a1.6 1.6 0 0 1 0-2.3Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 11.2l1.8 1.8M11.4 8.2l1.8 1.8M14.4 5.2l1.8 1.8M5.4 14.2l1.8 1.8"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></g></symbol></svg>
+<svg class="ico-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="i-flame" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 2.3c2.4 3.2 5.8 6.3 5.8 11a6.3 6.3 0 0 1-12.6 0c0-2.5 1-4.3 2.5-5.8.1 1.7.8 2.7 2 3-.6-3.2 1-6.9 2.3-8.2Z" fill="currentColor" fill-opacity=".92" stroke="none"/></g></symbol><symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4" fill="currentColor" fill-opacity=".13"/><path d="M6.6 8.6h6.2M6.6 12h6.2M6.6 15.4h3.8"/><rect x="14.7" y="8.4" width="3.5" height="3.5" rx=".9" fill="currentColor" fill-opacity=".30"/><path d="M14.7 15.6h3.5"/></g></symbol><symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.4h16.8"/><rect x="5.2" y="12.2" width="3.8" height="5.6" rx="1.2" fill="currentColor" fill-opacity=".13"/><rect x="10.1" y="7.8" width="3.8" height="10" rx="1.2" fill="currentColor" fill-opacity=".30"/><rect x="15" y="4.6" width="3.8" height="13.2" rx="1.2" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-buildings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.6V9.8a1.3 1.3 0 0 1 1.3-1.3h3.8a1.3 1.3 0 0 1 1.3 1.3v10.8" fill="currentColor" fill-opacity=".13"/><path d="M10.6 20.6V5.4a1.3 1.3 0 0 1 1.3-1.3h4.2a1.3 1.3 0 0 1 1.3 1.3v15.2"/><path d="M2.2 20.6h19.6"/><g fill="currentColor" stroke="none"><rect x="12.9" y="7.4" width="1.5" height="1.5" rx=".4"/><rect x="15.7" y="7.4" width="1.5" height="1.5" rx=".4"/><rect x="12.9" y="11" width="1.5" height="1.5" rx=".4"/><rect x="15.7" y="11" width="1.5" height="1.5" rx=".4"/></g></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 20.4A8.6 8.6 0 1 0 4.1 15.6L2.6 21.4Z" fill="currentColor" fill-opacity=".13"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="11.9" r="1.05"/><circle cx="12" cy="11.9" r="1.05"/><circle cx="15.4" cy="11.9" r="1.05"/></g></g></symbol><symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.2" fill="currentColor" fill-opacity=".13"/><path d="M7.2 15.8l3.4-3.6 2.6 2.2 4-5" stroke-width="1.9"/><path d="M13.3 9.4h3.9v3.9" stroke-width="1.7"/></g></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a6.1 6.1 0 0 0-3.6 11c.65.5 1 1.25 1 2.05h5.2c0-.8.35-1.55 1-2.05A6.1 6.1 0 0 0 12 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M9.7 19.4h4.6"/><circle cx="12" cy="10.4" r="1.9" fill="currentColor" fill-opacity=".30" stroke="none"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.2" r="7.4" fill="currentColor" fill-opacity=".13"/><path d="M12 9.4v4l2.7 1.7"/><path d="M9.4 2.8h5.2M12 2.8v3"/></g></symbol><symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 6.8 8.6 4.4l6.8 2.6 5.4-2.2v12.8l-5.4 2.2-6.8-2.6-5.4 2.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.6 4.4v12.8M15.4 7v12.8"/></g></symbol><symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".13"/><path d="M12 4.4l1.85 5.75L19.6 12l-5.75 1.85L12 19.6l-1.85-5.75L4.4 12l5.75-1.85Z" fill="currentColor" fill-opacity=".55" stroke="none"/></g></symbol><symbol id="i-crane" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.2" fill="currentColor" fill-opacity=".13"/><path d="M9.2 4.4v15.2M3.2 11.6h17.6" stroke-width="1.3"/><path d="M12.4 16.4h5.2" stroke-width="1.5"/></g></symbol><symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="2.8" width="15.2" height="18.4" rx="2.8" fill="currentColor" fill-opacity=".13"/><rect x="7.4" y="5.8" width="9.2" height="3.2" rx="1" fill="currentColor" fill-opacity=".30"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="12.8" r=".95"/><circle cx="12" cy="12.8" r=".95"/><circle cx="15.6" cy="12.8" r=".95"/><circle cx="8.4" cy="16.6" r=".95"/><circle cx="12" cy="16.6" r=".95"/><circle cx="15.6" cy="16.6" r=".95"/></g></g></symbol><symbol id="i-scale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2v17.4M5.6 6.6h12.8M8.6 20.6h6.8" stroke-width="1.6"/><path d="M2.6 14.4 5.6 7.2l3 7.2Z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/><path d="M15.4 14.4l3-7.2 3 7.2Z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/></g></symbol><symbol id="i-scroll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2h9.4l3.4 3.4v13.2a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5A1.8 1.8 0 0 1 6 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M15.2 3.2v3.6h3.6"/><path d="M7.6 10h7M7.6 13.4h7M7.6 16.8h4" stroke-width="1.4"/></g></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity=".13"/><path d="M8.2 12.2l2.7 2.7 4.9-5.5" stroke-width="2"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.4l4.4 4.4 10-10.6" stroke-width="2.1"/></g></symbol><symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity=".13"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.5 2.4c-.75.3-1 .9-1 1.7v.4" stroke-width="1.9"/><circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.9 7.6a2.2 2.2 0 0 1 2.2-2.2h3.4c.6 0 1.2.25 1.6.7l1 1.2h8a2.2 2.2 0 0 1 2.2 2.2v8.9a2.2 2.2 0 0 1-2.2 2.2H5.1a2.2 2.2 0 0 1-2.2-2.2Z" fill="currentColor" fill-opacity=".13"/><path d="M7.2 11.9h9.6M7.2 15.4h5.6" stroke-width="1.5"/></g></symbol><symbol id="i-vote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.2" y="2.8" width="7.6" height="8.4" rx="1.3" fill="currentColor" fill-opacity=".13"/><path d="M10.3 6.2l1.5 1.5 2.9-2.9" stroke-width="1.7"/><path d="M3.4 12.4h17.2v6.2a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2Z" fill="currentColor" fill-opacity=".13"/><path d="M9.4 12.4v-1.2h5.2v1.2"/></g></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.9" width="17.6" height="16.4" rx="2.4" fill="currentColor" fill-opacity=".13"/><path d="M8.2 2.7v4.3M15.8 2.7v4.3M3.2 10h17.6"/><path d="M9.1 15.2l2 2 4-4.1" stroke-width="1.7"/></g></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 7.4h11v6.6a4.4 4.4 0 0 1-4.4 4.4H8.6a4.4 4.4 0 0 1-4.4-4.4Z" fill="currentColor" fill-opacity=".13"/><path d="M15.2 9.2h1.9a2.5 2.5 0 0 1 0 5h-1.9"/><path d="M3 20.8h14.4"/><path d="M7.6 4.8c.7-.9.7-1.9 0-2.8M11.6 4.8c.7-.9.7-1.9 0-2.8" stroke-width="1.4"/></g></symbol><symbol id="i-crystal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.2" r="6.9" fill="currentColor" fill-opacity=".13"/><path d="M7.8 18.2h8.4l1 2.6H6.8Z" fill="currentColor" fill-opacity=".30"/><path d="M12 6.4l1.15 2.35 2.35 1.15-2.35 1.15L12 13.4l-1.15-2.35L8.5 9.9l2.35-1.15Z" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7" fill="currentColor" fill-opacity=".13"/><path d="M16 16l4.6 4.6" stroke-width="2"/></g></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7" fill="currentColor" fill-opacity=".13"/><path d="M16 16l4.6 4.6" stroke-width="2"/><path d="M10.8 8v5.6M8 10.8h5.6" stroke-width="1.6"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" fill="currentColor" fill-opacity=".30"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" stroke-width="1.7"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.8 8.8 0 0 1 9.4 3.8 8.8 8.8 0 1 0 20.2 14.6Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-device" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5.8" y="2.4" width="12.4" height="19.2" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M10.4 5.6h3.2"/><circle cx="12" cy="18.1" r=".95" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-install" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5.8" y="2.4" width="12.4" height="19.2" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M12 7.6v5.8M9.6 10.9 12 13.3l2.4-2.4" stroke-width="1.7"/></g></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.2v3.6a1.6 1.6 0 0 0 1.6 1.6h1.7l9.2 4.4a1 1 0 0 0 1.4-.9V5.1a1 1 0 0 0-1.4-.9L6.5 8.6H4.8a1.6 1.6 0 0 0-1.6 1.6Z" fill="currentColor" fill-opacity=".13"/><path d="M7.1 15.6v3.2a1.6 1.6 0 0 0 3.2 0v-1.4"/><path d="M19.4 9.2a3.6 3.6 0 0 1 0 5.6"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 6.4 12 6.4 21.4 12 21.4 12 18 17.6 12 17.6 2.6 12 2.6 12Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12" r="2.9" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4S3.4 15.2 3.4 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.6 2.6c0 5.9-8.6 11.1-8.6 11.1Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-heart-fill" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4S3.4 15.2 3.4 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.6 2.6c0 5.9-8.6 11.1-8.6 11.1Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 3.2 2.8 10l6.9 2.5 2.5 6.9Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 3.2 9.7 12.5"/></g></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.6s7-6.4 7-11.6A7 7 0 1 0 5 10C5 15.2 12 21.6 12 21.6Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="10" r="2.6" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4.2a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z" fill="currentColor" fill-opacity=".13"/><circle cx="7.7" cy="7.7" r="1.15" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 2.9v4.8M8.4 12.2v8.9M15.6 2.9v8.7M15.6 16.1v5" stroke-width="1.7"/><rect x="5.7" y="7.7" width="5.4" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".13"/><rect x="12.9" y="11.6" width="5.4" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 6.4h3c4.4 0 5.4 11.2 9.8 11.2h3.6"/><path d="M3.4 17.6h3c2 0 3.2-2.9 4.2-5.4"/><path d="M17.2 3.8l2.8 2.6-2.8 2.6M17.2 14.6l2.8 2.6-2.8 2.6"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 4.6c2.6-1.2 5.4-1.2 8.2.6v14.2c-2.8-1.8-5.6-1.8-8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 4.6c-2.6-1.2-5.4-1.2-8.2.6v14.2c2.8-1.8 5.6-1.8 8.2-.6Z" fill="currentColor" fill-opacity=".30"/><path d="M12 5.2v14.2"/></g></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 4.6c2.6-1.2 5.4-1.2 8.2.6v14.2c-2.8-1.8-5.6-1.8-8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M21.2 4.6c-2.6-1.2-5.4-1.2-8.2.6v14.2c2.8-1.8 5.6-1.8 8.2-.6Z" fill="currentColor" fill-opacity=".13"/><path d="M12 5.2v14.2M5.6 8.6c1 .1 2 .4 3 .9M5.6 12c1 .1 2 .4 3 .9M15.4 9.5c1-.5 2-.8 3-.9"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.6" y="2.8" width="12" height="14.4" rx="2.2" fill="currentColor" fill-opacity=".13"/><path d="M8.6 6.4H6.2a2.2 2.2 0 0 0-2.2 2.2v10.4a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></g></symbol><symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 8.6V3.4h10.8v5.2"/><path d="M6.6 18.2H4.6a2.1 2.1 0 0 1-2.1-2.1v-4.6a2.1 2.1 0 0 1 2.1-2.1h14.8a2.1 2.1 0 0 1 2.1 2.1v4.6a2.1 2.1 0 0 1-2.1 2.1h-2" fill="currentColor" fill-opacity=".13"/><rect x="6.6" y="14" width="10.8" height="7.6" rx="1.5" fill="currentColor" fill-opacity=".13"/><circle cx="17.2" cy="11.6" r=".9" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 3.2h7.6l5.2 5.2v12.2a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 20.6V4.8a1.6 1.6 0 0 1 1.6-1.6Z" fill="currentColor" fill-opacity=".13"/><path d="M13.2 3.2v5.2H18.4"/><path d="M7.8 12.6h8.4M7.8 16.2h5.4" stroke-width="1.4"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.4a2.2 2.2 0 0 1 2.2-2.2h1.9l1.4-2.2h6.2l1.4 2.2h1.9a2.2 2.2 0 0 1 2.2 2.2v8.6a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2Z" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12.4" r="3.5" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 14.4v3.8a2.2 2.2 0 0 0 2.2 2.2h10.8a2.2 2.2 0 0 0 2.2-2.2v-3.8" fill="currentColor" fill-opacity=".13"/><path d="M12 15.4V3.2M7.9 7.3 12 3.2l4.1 4.1" stroke-width="1.9"/></g></symbol><symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.2-1.2"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v10.2M7.9 9.4 12 13.5l4.1-4.1" stroke-width="1.9"/><path d="M4.4 15.4v2.6a2.2 2.2 0 0 0 2.2 2.2h10.8a2.2 2.2 0 0 0 2.2-2.2v-2.6"/></g></symbol><symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8" stroke-width="1.9"/></g></symbol><symbol id="i-zodiac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".13"/><g fill="currentColor" stroke="none"><circle cx="18.6" cy="12" r="1"/><circle cx="17.72" cy="15.3" r="1"/><circle cx="15.3" cy="17.72" r="1"/><circle cx="12" cy="18.6" r="1"/><circle cx="8.7" cy="17.72" r="1"/><circle cx="6.28" cy="15.3" r="1"/><circle cx="5.4" cy="12" r="1"/><circle cx="6.28" cy="8.7" r="1"/><circle cx="8.7" cy="6.28" r="1"/><circle cx="12" cy="5.4" r="1"/><circle cx="15.3" cy="6.28" r="1"/><circle cx="17.72" cy="8.7" r="1"/></g><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".30"/></g></symbol><symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 20.2 14.4 9.6" stroke-width="2.1"/><path d="M15.6 3.2l.85 1.85L18.3 5.9l-1.85.85L15.6 8.6l-.85-1.85L12.9 5.9l1.85-.85Z" fill="currentColor" stroke="none"/><path d="M19.9 8.6l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6C10.9 3 4.4 7.4 4.4 14.6c0 2.4 1.4 4.3 3.4 5.2 6.6 2 12.6-3.5 12.6-16.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 15.6c2.2-2.6 5.2-4.6 8.6-5.8" stroke-width="1.5"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 21.6 20H2.4Z" fill="currentColor" fill-opacity=".13"/><path d="M12 9.4v4.6" stroke-width="1.9"/><circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12a8.2 8.2 0 0 1-13.9 5.9M3.8 12A8.2 8.2 0 0 1 17.7 6.1"/><path d="M17.9 2.8v3.6h-3.6M6.1 21.2v-3.6h3.6" stroke-width="1.7"/></g></symbol><symbol id="i-android" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="7.4" width="14.8" height="11.4" rx="3.4" fill="currentColor" fill-opacity=".13"/><path d="M8.2 7.4 7 4.6M15.8 7.4 17 4.6"/><g fill="currentColor" stroke="none"><circle cx="9.4" cy="12.2" r="1.05"/><circle cx="14.6" cy="12.2" r="1.05"/></g><path d="M9.6 15.6h4.8"/></g></symbol><symbol id="i-apple" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.2c-1.1-1.4-2.8-2-4.3-1.4C5.4 7.7 4.4 10.8 5.4 14c1 3.2 3.4 5.6 5.4 6.4.8.3 1.6.3 2.4 0 2-.8 4.4-3.2 5.4-6.4 1-3.2 0-6.3-2.3-7.2-1.5-.6-3.2 0-4.3 1.4Z" fill="currentColor" fill-opacity=".13"/><path d="M12 8.2V5.6a2.6 2.6 0 0 1 2.6-2.6"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3.6 9 3l1.9 4.2-2 1.7a10.4 10.4 0 0 0 5.2 5.2l1.7-2 4.2 1.9-.6 2.6a2.4 2.4 0 0 1-2.6 1.9C10.9 17.7 6.3 13.1 4.5 6.2a2.4 2.4 0 0 1 1.9-2.6Z" fill="currentColor" fill-opacity=".13"/></g></symbol><symbol id="i-message" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="12.6" rx="2.8" fill="currentColor" fill-opacity=".13"/><path d="M7.2 17l-1 3.8 4.6-3.8"/><path d="M7 8.6h10M7 12h6.2" stroke-width="1.5"/></g></symbol><symbol id="i-sms" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c4.9 0 8.8 3.2 8.8 7.2S16.9 17.6 12 17.6a10 10 0 0 1-2.6-.34L4.6 19.2l1.1-3.6A6.9 6.9 0 0 1 3.2 10.4C3.2 6.4 7.1 3.2 12 3.2Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 8.8h7.2M8.4 11.8h4.6" stroke-width="1.5"/></g></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.4l1.5 4.6 4.6 1.5-4.6 1.5L11 15.6 9.5 11 4.9 9.5 9.5 8Z" fill="currentColor" fill-opacity=".13"/><path d="M17.6 14.2l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75Z" fill="currentColor" fill-opacity=".9" stroke="none"/></g></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6.4 10.6 12 5l5.6 5.6" stroke-width="1.9"/></g></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 16.4 16.4 3.2a1.6 1.6 0 0 1 2.3 0l2.1 2.1a1.6 1.6 0 0 1 0 2.3L7.6 20.8a1.6 1.6 0 0 1-2.3 0l-2.1-2.1a1.6 1.6 0 0 1 0-2.3Z" fill="currentColor" fill-opacity=".13"/><path d="M8.4 11.2l1.8 1.8M11.4 8.2l1.8 1.8M14.4 5.2l1.8 1.8M5.4 14.2l1.8 1.8"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4" fill="currentColor" fill-opacity=".13"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></g></symbol><symbol id="i-kakao" viewBox="0 0 24 24"><path d="M12 3.2c-5.15 0-9.3 3.24-9.3 7.24 0 2.55 1.66 4.8 4.16 6.1l-.85 3.2c-.1.4.34.72.69.49l3.86-2.55c.47.06.95.09 1.44.09 5.15 0 9.3-3.24 9.3-7.24S17.15 3.2 12 3.2Z" fill="currentColor"/></symbol></svg>
 <script>window.SG5ICON=function(n,c){return '<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true" focusable="false"><use href="#i-'+n+'"></use></svg>';};</script>
 <style>
 /* ===== 카톡 이미지 공유 (SG5Share) ===== */
@@ -13812,12 +13822,19 @@ window.SG5Share = (function () {
 
   /* 1단계 — 줄바꿈·높이 계산 */
   function layout(spec, ctx) {
-    var items = [], y = 148;
+    var items = [], y = 136;
     if (spec.chip) {
       ctx.font = f(26, 700);
-      var cw = ctx.measureText(spec.chip).width + 54;
-      items.push({ t: 'chip', y: y, w: Math.min(cw, CW), text: spec.chip });
-      y += 52 + 26;
+      var chipMax = CW - 230;              /* 오른쪽 날짜 자리(약 230px)를 비워 둔다 */
+      var chipText = String(spec.chip);
+      if (ctx.measureText(chipText).width + 54 > chipMax) {
+        while (chipText.length > 1 && ctx.measureText(chipText + '…').width + 54 > chipMax) {
+          chipText = chipText.slice(0, -1);
+        }
+        chipText += '…';
+      }
+      var cw = ctx.measureText(chipText).width + 54;
+      items.push({ t: 'chip', y: 40, w: Math.min(cw, chipMax), text: chipText });
     }
     if (spec.title) {
       var tl = wrap(ctx, rich(spec.title), CW, 52, 800, 800);
@@ -13900,28 +13917,14 @@ window.SG5Share = (function () {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, 10);
 
-    /* 머리 — 5 로고 + 이름 + 날짜 */
-    roundRect(ctx, PX, 42, 54, 54, 15);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = f(32, 800);
-    ctx.textAlign = 'center';
-    ctx.fillText('5', PX + 27, 52);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.ink;
-    ctx.font = f(27, 800);
-    ctx.fillText('서금사5구역 조합원 정보소통공간', PX + 70, 44);
-    ctx.fillStyle = C.sub;
-    ctx.font = f(22, 500);
-    ctx.fillText('부산 서금사재정비촉진5구역', PX + 70, 80);
-    ctx.fillStyle = C.mu;
-    ctx.font = f(21, 500);
+    /* 머리 — 카테고리 배지(맨 위 왼쪽) + 오른쪽 날짜만. 로고·이름 줄은 푸터에 있다. */
+    ctx.fillStyle = '#64748B';
+    ctx.font = f(28, 700);
     ctx.textAlign = 'right';
-    ctx.fillText(todayLabel(), W - PX, 60);
+    ctx.fillText(todayLabel(), W - PX, 52);
     ctx.textAlign = 'left';
     ctx.fillStyle = C.line;
-    ctx.fillRect(PX, 124, CW, 2);
+    ctx.fillRect(PX, 112, CW, 2);
 
     for (var i = 0; i < lay.items.length; i++) {
       var it = lay.items[i];
@@ -14056,7 +14059,7 @@ window.SG5Share = (function () {
       + '<div class="sg5is-body"><img id="sg5isImg" alt="공유할 카드 이미지" /></div>'
       + '<p class="sg5is-tip" id="sg5isTip">모바일에서는 <b>카톡으로 공유</b>를 누르면 이 이미지가 그대로 전송됩니다. PC에서는 <b>이미지 저장하기</b>로 저장한 뒤 카톡에 사진으로 보내 주세요.</p>'
       + '<div class="sg5is-acts">'
-      + '<button type="button" class="sg5is-btn primary" id="sg5isShare">카톡으로 공유</button>'
+      + '<button type="button" class="sg5is-btn primary kk-btn" id="sg5isShare"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>'
       + '<a class="sg5is-btn" id="sg5isDl" href="#" download="sg5.png">이미지 저장하기</a>'
       + '<button type="button" class="sg5is-btn ghost" data-sg5is-close="1">닫기</button>'
       + '</div></div>';
@@ -14116,11 +14119,20 @@ window.SG5Share = (function () {
 
   /* ── 공개 API ────────────────────────────────────────────── */
   function share(spec) {
+    /* 카드 이미지는 항상 미리보기 모달을 먼저 띄운다. 실제 전송은 모달의 노란 [카톡으로 공유]. */
     return render(spec || {}).then(function (out) {
-      return tryShare(out, (spec && spec.shareTitle) || '').then(function (res) {
-        if (res === 'fallback') { openModal(out, spec || {}); return 'fallback'; }
-        return res;
-      });
+      openModal(out, spec || {});
+      return 'preview';
+    });
+  }
+
+  /* 카드를 만들어 미리보기 모달까지만 띄운다 — 전송은 모달의 노란 [카톡으로 공유]에서.
+     전용 앱처럼 주소 공유(navigator.share)가 없는 곳에서 '먼저 보여 주고 보내기'에 쓴다. */
+  function preview(spec) {
+    if (spec && spec.dataUrl) { openModal(spec, spec); return Promise.resolve('preview'); }
+    return render(spec || {}).then(function (out) {
+      openModal(out, spec || {});
+      return 'preview';
     });
   }
 
@@ -14149,7 +14161,7 @@ window.SG5Share = (function () {
     });
   }
 
-  return { share: share, render: render, pageSpec: pageSpec, stamp: stamp, todayLabel: todayLabel, drawQR: drawQR };
+  return { share: share, preview: preview, render: render, pageSpec: pageSpec, stamp: stamp, todayLabel: todayLabel, drawQR: drawQR };
 })();
 </script>
 
@@ -15265,7 +15277,7 @@ window.SG5Share = (function () {
 </div>
 
 <div class="copy-row">
-  <button class="copy-btn btn-kakao" type="button" onclick="shareCalcCard(this)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"></use></svg>카톡으로 공유</button>
+  <button class="copy-btn btn-kakao kk-btn" type="button" onclick="shareCalcCard(this)"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
   <button class="copy-btn btn-copy" type="button" onclick="copyCalcResult()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>계산 결과 복사하기</button>
   <button class="copy-btn ghost" type="button" onclick="window.print()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>인쇄하기</button>
   <button class="copy-btn ghost" type="button" onclick="resetCalcPrefs()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>입력값 초기화</button>
@@ -15548,7 +15560,7 @@ window.SG5Share = (function () {
 
       <!-- 하단 액션 버튼 -->
       <div class="copy-row" style="margin-top:14px;">
-        <button class="copy-btn btn-kakao" type="button" onclick="shareSafetyMarginCard(this)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"></use></svg>카톡으로 공유</button>
+        <button class="copy-btn btn-kakao kk-btn" type="button" onclick="shareSafetyMarginCard(this)"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
         <button class="copy-btn ghost" type="button" onclick="resetSafetyMargin()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>입력값 초기화</button>
         <span class="copy-msg" id="smCopyMsg" role="status" aria-live="polite"></span>
       </div>
@@ -15832,7 +15844,7 @@ window.SG5Share = (function () {
 </details>
 
 <div class="copy-row fp-share-row">
-  <button class="copy-btn" type="button" onclick="shareFundPlanCard(this)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"></use></svg>카톡으로 공유</button>
+  <button class="copy-btn kk-btn" type="button" onclick="shareFundPlanCard(this)"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
   <span class="copy-msg" id="fpShareMsg" role="status" aria-live="polite"></span>
 </div>
 
@@ -16217,7 +16229,8 @@ window.SG5Share = (function () {
           name: '서금사5구역-자금계획-' + window.SG5Share.stamp() + '.png'
         }).then(function (res) {
           if (btn) btn.disabled = false;
-          if (res === 'shared' && msg) { msg.textContent = '카톡으로 이미지 카드를 보냈습니다.'; msg.classList.add('show'); setTimeout(function () { msg.classList.remove('show'); }, 3200); }
+          if (res === 'preview' && msg) { msg.textContent = '카드 이미지를 만들었어요. 미리보기에서 [카톡으로 공유]를 눌러 보내 주세요.'; msg.classList.add('show'); setTimeout(function () { msg.classList.remove('show'); }, 3600); }
+          else if (res === 'shared' && msg) { msg.textContent = '카톡으로 이미지 카드를 보냈습니다.'; msg.classList.add('show'); setTimeout(function () { msg.classList.remove('show'); }, 3200); }
         }, function () {
           if (btn) btn.disabled = false;
           if (msg) { msg.textContent = '이미지를 만들지 못했어요.'; msg.classList.add('show'); }
@@ -17526,20 +17539,30 @@ window.SG5Share = (function () {
 
   </div>
 
-  <div class="arc-slot" data-cat="doc">
-    <div class="arc-card pending v4-checking">
-      <span class="arc-cat">이사회 · 대의원회 회의록</span>
-      <div class="arc-title">그 밖의 이사회 · 대의원회 회의록</div>
-      <div class="arc-desc">제86차 임원회의 회의록(2026. 11. 19.) 원문은 바로 위 카드에서 보실 수 있습니다. 설계변경 협의 경과와 공사비 조정 논의가 담긴 나머지 회의록은 조합에 정보공개를 요청해 두었고, 회신받는 대로 날짜별로 정리해 올립니다.</div>
-      <div class="arc-status"><div class="arc-status v4-checking"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>조합에 정보공개 요청 · 회신 확인 중</div></div>
-    </div>
+  <div class="arc-slot span2" data-cat="doc">
+<div class="pdf-doc-card" onclick="openPdfModal('costreply')" role="button" tabindex="0">
+  <div class="post-meta">
+    <span class="post-cat">시공사 공문 · PDF (1쪽)</span>
+    <span>2026. 10. 28. 회신</span>
+  </div>
+  <div class="post-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-scroll"></use></svg>포스코이앤씨·GS건설 공사비 산출·회신 일정 답변 공문 (2026. 10. 28.)</div>
+  <div class="post-body">
+    · <b>회신 주체</b> 주식회사 포스코이앤씨(대표이사 사장 송치영)·GS건설 주식회사(대표이사 허윤홍) 사업단이 서금사 재정비촉진5구역 재개발정비사업조합(참조 조합장)에 보낸 공문이고, 양사 직인이 날인되어 있습니다.<br />
+    · <b>답변 대상</b> 조합이 보낸 공문(조합 제 2026-10-01호)에 대한 사업단의 검토 일정과 진행 계획 회신입니다.<br />
+    · <b>일정</b> 지난 8월 27일 금정구청 주관 간담회에서 설명한 바와 같이 변경 설계도면의 연말까지 검토를 위해 <b>금년 말(2026년 12월 31일)까지</b> 제반 업무를 진행할 계획이라고 밝혔습니다.<br />
+    · <b>주요 절차</b> 설계안에 따른 공사원가 견적을 진행한 뒤 사업비·일반관리비 등 도시정비사업에 수반되는 필수 비용을 포함한 최종 총공사비를 산출하고, 이를 바탕으로 종합적인 사업성 분석·검토를 하겠다는 내용입니다.<br />
+    · <b>향후 계획</b> 해당 검토가 완료되는 대로 조합과 신속하고 성실하게 협의하겠다고 밝혔습니다.
+  </div>
+  <span class="pdf-doc-action-hint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg>클릭하여 바로보기 / 다운로드 선택</span>
+</div>
+
   </div>
 
   <div class="arc-slot" data-cat="doc">
     <div class="arc-card pending v4-checking">
       <span class="arc-cat">공문 · 회의록</span>
       <div class="arc-title">시공사 공사비 협상 공문</div>
-      <div class="arc-desc">포스코이앤씨·GS건설과 주고받은 공사비 조정 요청·회신 공문입니다. 조합에 열람·복사를 청구해 두었고, 원문을 확인하면 요약과 함께 게시합니다.</div>
+      <div class="arc-desc">2026. 10. 28. 시공사 회신 공문 원문은 바로 위 카드에서 보실 수 있습니다. 조합 요청 공문(제 2026-10-01호)과 이후 추가 협의 공문도 확인되는 대로 이어서 올립니다.</div>
       <div class="arc-status"><div class="arc-status v4-checking"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>열람 · 복사 청구 · 접수 확인 중</div></div>
     </div>
   </div>
@@ -18194,7 +18217,7 @@ window.SG5Share = (function () {
     <h2>한 번 눌러 링크 복사, QR로 바로 열기</h2>
     <p class="section-desc">
       어르신 조합원께는 QR코드를 보여 드리거나, 링크를 복사해 문자·카카오톡으로 보내 주세요. 카카오톡 오픈채팅방에도 그대로 붙여 넣을 수 있습니다.
-      <b>카톡으로 공유</b>를 누르면 이 사이트 주소가 전달됩니다.
+      <b>카톡으로 공유</b>를 누르면 이 사이트를 카카오톡으로 보낼 수 있습니다.
     </p>
 
     <div class="share-grid">
@@ -18202,7 +18225,7 @@ window.SG5Share = (function () {
         <div class="share-url">https://seogeumsa5-guide.vercel.app</div>
         <div class="share-btns">
           <button class="share-btn" type="button" onclick="copyPageLink()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>링크 복사하기</button>
-          <button class="share-btn sub" type="button" onclick="sharePage()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"></use></svg>카톡으로 공유</button>
+          <button class="share-btn sub kk-btn" type="button" onclick="sharePage()"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
           <a class="share-btn sub" href="sms:?&amp;body=%EC%84%9C%EA%B8%88%EC%82%AC5%EA%B5%AC%EC%97%AD%20%EC%A1%B0%ED%95%A9%EC%9B%90%20%EC%95%88%EB%82%B4%20https%3A%2F%2Fseogeumsa5-guide.vercel.app"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
           <button class="share-btn sub" type="button" onclick="window.print()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>인쇄하기</button>
         </div>
@@ -18382,6 +18405,12 @@ window.SG5Share = (function () {
         sub: '서·금사 재정비촉진5구역 주택재개발정비사업조합 제86차 임원회의 회의록 원문 7쪽입니다. 바로보기는 새 창에서 열리며, 다운로드는 기기에 PDF 파일(1.0MB)로 저장됩니다.',
         href: 'files/seogeumsa5-board-86-20261119.pdf',
         name: '20261119_서금사5구역_제86차_임원회의_회의록.pdf'
+      },
+      costreply: {
+        title: SG5ICON('scroll') + ' 포스코이앤씨·GS건설 공사비 산출·회신 일정 답변 공문 (2026. 10. 28.)',
+        sub: '서금사 재정비촉진5구역 재개발정비사업조합에 보낸 포스코이앤씨·GS건설의 회신 공문 원문 1쪽입니다. 바로보기는 새 창에서 열리며, 다운로드는 기기에 PDF 파일(0.2MB)로 저장됩니다.',
+        href: 'files/seogeumsa5-contractor-cost-reply-20261028.pdf',
+        name: '20261028_서금사5구역_시공사_공사비산출_회신일정_답변공문.pdf'
       }
     };
     function openPdfModal(key) {
@@ -18668,7 +18697,8 @@ window.SG5Share = (function () {
         name: '서금사5구역-분담금-' + window.SG5Share.stamp() + '.png'
       }).then(function (res) {
         if (btn) btn.disabled = false;
-        if (res === 'shared') flashMsg(msg, SG5ICON('check') + ' 카톡으로 이미지 카드를 보냈습니다.');
+        if (res === 'preview') flashMsg(msg, SG5ICON('check') + ' 카드 이미지를 만들었어요. 미리보기에서 [카톡으로 공유]를 눌러 보내 주세요.');
+        else if (res === 'shared') flashMsg(msg, SG5ICON('check') + ' 카톡으로 이미지 카드를 보냈습니다.');
         else if (res === 'fallback') flashMsg(msg, '이미지를 저장하거나 카톡으로 바로 보내세요.');
       }, function () {
         if (btn) btn.disabled = false;
@@ -18680,9 +18710,56 @@ window.SG5Share = (function () {
       copyText(PAGE_URL, document.getElementById('copyLinkMsg'), SG5ICON('check') + ' 링크를 복사했습니다.');
     }
 
+    /* 안내 없이 조용히 주소만 클립보드에 넣어 둔다 (카드 모달과 함께 쓸 때) */
+    function copyPageLinkQuiet() {
+      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url)['catch'](function () {});
+          return;
+        }
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    /* 전용 앱(APK WebView)에는 navigator.share 가 없다.
+       → 카드 모달 없이 카카오톡 텍스트(링크) 공유 인텐트로 바로 넘긴다.
+         WebView 의 shouldOverrideUrlLoading 이 intent: 를 가로채 startActivity 하므로
+         페이지 URL 은 그대로 남는다. */
+    function sg5AppShareLink(url) {
+      var link = (typeof url === 'string' && url) ? url : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/');
+      var intentUrl = 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=' + encodeURIComponent(link);
+      var kakao = true;
+      try {
+        if (window.SG5Android && typeof window.SG5Android.isKakaoAvailable === 'function') {
+          kakao = !!window.SG5Android.isKakaoAvailable();
+        }
+      } catch (e) { kakao = true; }
+      if (kakao) intentUrl += ';package=com.kakao.talk';
+      intentUrl += ';end';
+      try { location.href = intentUrl; } catch (e) {}
+      return intentUrl;
+    }
+    window.sg5AppShareLink = sg5AppShareLink;
+
     function sharePage() {
       var msg = document.getElementById('copyLinkMsg');
       var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+      if (window.SG5Android) {
+        copyPageLinkQuiet();
+        flashMsg(msg, SG5ICON('check') + ' 카카오톡으로 사이트 주소를 공유합니다. (링크도 복사해 두었습니다.)');
+        sg5AppShareLink(url);
+        return;
+      }
       if (navigator.share) {
         navigator.share({
           url: url
@@ -20960,9 +21037,34 @@ window.SG5Share = (function () {
         } else { fallback(); }
       }
 
+      function copyTextQuiet(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)['catch'](function () {});
+            return;
+          }
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
       window.sharePageAndCount = function () {
         var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
         hit('shares', 1).then(function (r) { if (r && r.ok) paintStats(r.stats); }).catch(function () {});
+        /* 전용 앱: 카드 모달 없이 카카오톡 링크 공유로 직행 */
+        if (window.SG5Android) {
+          copyTextQuiet(url);
+          note('카카오톡으로 사이트 주소를 공유합니다. (링크도 복사해 두었습니다.)');
+          if (typeof window.sg5AppShareLink === 'function') window.sg5AppShareLink(url);
+          return;
+        }
         if (navigator.share) {
           try {
             navigator.share({
@@ -25351,7 +25453,7 @@ window.SG5Share = (function () {
             + '<ul class="dl-points">' + L.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>'
             + '<p class="dl-src">' + esc(L.src) + '</p>'
             + '<div class="dl-share-row">'
-            + '<button class="dl-btn primary" type="button" data-lesson="' + i + '" data-act="share">' + SG5ICON('chat') + '카톡으로 공유</button>'
+            + '<button class="dl-btn primary kk-btn" type="button" data-lesson="' + i + '" data-act="share">' + SG5ICON('kakao', 'kk-ic') + '카톡으로 공유</button>'
             + '<button class="dl-btn copy" type="button" data-lesson="' + i + '" data-act="copy">' + SG5ICON('copy') + '문구 복사</button>'
             + '<span class="dl-msg" role="status" aria-live="polite"></span>'
             + '</div>'
@@ -25396,7 +25498,7 @@ window.SG5Share = (function () {
             + '<ul class="dl-points">' + L.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>'
             + '<p class="dl-src">' + esc(L.src) + '</p>'
             + '<div class="dl-share-row">'
-            + '<button class="dl-btn primary" type="button" data-pool="' + idx + '" data-act="share">' + SG5ICON('chat') + '카톡으로 공유</button>'
+            + '<button class="dl-btn primary kk-btn" type="button" data-pool="' + idx + '" data-act="share">' + SG5ICON('kakao', 'kk-ic') + '카톡으로 공유</button>'
             + '<button class="dl-btn copy" type="button" data-pool="' + idx + '" data-act="copy">' + SG5ICON('copy') + '문구 복사</button>'
             + '<span class="dl-msg" role="status" aria-live="polite"></span>'
             + '</div>'
@@ -25459,7 +25561,8 @@ window.SG5Share = (function () {
           name: '서금사5구역-상식-' + (i + 1) + '-' + window.SG5Share.stamp() + '.png'
         }).then(function (res) {
           if (btn) btn.disabled = false;
-          if (res === 'shared') flashRow(btn, SG5ICON('check') + ' 카톡으로 이미지 카드를 보냈습니다.');
+          if (res === 'preview') flashRow(btn, '카드 이미지를 만들었어요. 미리보기에서 [카톡으로 공유]를 눌러 보내 주세요.');
+          else if (res === 'shared') flashRow(btn, SG5ICON('check') + ' 카톡으로 이미지 카드를 보냈습니다.');
           else if (res === 'fallback') flashRow(btn, '이미지를 저장하거나 카톡으로 바로 보내세요.');
           else flashRow(btn, '');
         }, function () {
@@ -27112,7 +27215,7 @@ var MYE_LUNAR_BITS = [
      · 별도 카드 조판 없이 화면에 렌더된 그대로를 PNG로 만든다
      · 사주 정보는 이 기기 안에서만 계산·캡처되고 어디로도 전송되지 않는다
      ══════════════════════════════════════════════════════════════ */
-  var CAP = { res: null, t: null, blob: null, name: '', busy: false, lib: null };
+  var CAP = { res: null, t: null, blob: null, dataUrl: '', name: '', busy: false, lib: null };
   var CAP_LOADING_HTML = '<span class="mye-cap-spin" aria-hidden="true"></span>'
     + '<span>지금 화면 그대로 이미지를 만드는 중…</span>';
 
@@ -27253,6 +27356,7 @@ var MYE_LUNAR_BITS = [
     captureResult().then(function (out) {
       var t = CAP.t || M.today();
       CAP.blob = out.blob;
+      CAP.dataUrl = out.dataUrl || '';
       CAP.name = '서금사5구역-사주-' + t.y + pad2(t.m) + pad2(t.d) + '.png';
       var img = document.getElementById('myeCapImg');
       var dl = document.getElementById('myeCapDl');
@@ -27283,6 +27387,14 @@ var MYE_LUNAR_BITS = [
   /* 이미지 그대로 공유 — navigator.share({ files }) 우선, 미지원이면 안내 */
   function capShareImage() {
     if (!CAP.blob) { capToast('이미지를 먼저 만들어 주세요'); return; }
+    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function' && CAP.dataUrl) {
+      try {
+        window.SG5Android.shareImages(JSON.stringify([CAP.dataUrl]), '내 사주 · 오늘의 운세');
+        capClose();
+        capToast('카카오톡 공유창을 열었습니다.');
+        return;
+      } catch (e) {}
+    }
     var file = null;
     try { file = new File([CAP.blob], CAP.name || 'saju.png', { type: 'image/png' }); } catch (e) {}
     if (file && navigator.share) {
@@ -27332,7 +27444,7 @@ var MYE_LUNAR_BITS = [
       + '<div class="mye-cap-imgwrap" id="myeCapImgWrap" hidden><img id="myeCapImg" alt="내 사주 결과 이미지" /></div>'
       + '</div>'
       + '<div class="mye-cap-actions" id="myeCapActions" hidden>'
-      + '<button type="button" class="mye-cap-btn primary btn-kakao" id="myeCapShare">' + SG5ICON('chat') + '카톡으로 공유</button>'
+      + '<button type="button" class="mye-cap-btn primary btn-kakao kk-btn" id="myeCapShare">' + SG5ICON('kakao', 'kk-ic') + '카톡으로 공유</button>'
       + '<a class="mye-cap-btn" id="myeCapDl" href="#" download="saju.png">' + SG5ICON('download') + '이미지 저장</a>'
       + '<button type="button" class="mye-cap-btn ghost" data-close="1">닫기</button>'
       + '</div>'
