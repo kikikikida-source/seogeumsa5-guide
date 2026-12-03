@@ -37627,6 +37627,10 @@ var MYE_LUNAR_BITS = [
         location.href = '/api/auth-naver';
         return;
       }
+      if (pv === 'kakao') {
+        location.href = '/api/auth-kakao';
+        return;
+      }
       if (!sb) return;
       setMsg(authMsg, (pv === 'kakao' ? '카카오' : '구글') + ' 로그인으로 연결 중...', 'is-info');
       try {
