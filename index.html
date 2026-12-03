@@ -11951,6 +11951,129 @@ button.bx-row-a {
       overflow: hidden;
     }
 
+
+    /* ---------- 회원 인증 · 마이페이지 · 회원관리 UI ---------- */
+    .sg5-auth-top-btn {
+      height: 30px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.18); color: #fff;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .sg5-auth-top-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .sg5-auth-top-btn.is-in {
+      background: #ffffff; color: #1b64da; border-color: #ffffff;
+    }
+    .sg5-auth-backdrop {
+      position: fixed; inset: 0; z-index: 9996;
+      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .sg5-auth-backdrop.is-open { display: flex; }
+    .sg5-auth-box {
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--an-card, #ffffff); color: var(--ink, #191f28);
+      border-radius: 22px; padding: 20px 18px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    :root[data-theme="dark"] .sg5-auth-box {
+      background: #1e293b; color: #f1f5f9;
+    }
+    .sg5-auth-hd {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .sg5-auth-hd h3 { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sg5-auth-x {
+      width: 32px; height: 32px; border-radius: 999px; border: 0;
+      background: rgba(148, 163, 184, 0.16); color: inherit;
+      font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+    }
+    .sg5-auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 4px; border-radius: 12px; background: rgba(148, 163, 184, 0.14);
+      margin-bottom: 14px;
+    }
+    .sg5-auth-tab {
+      height: 36px; border: 0; border-radius: 9px; background: transparent;
+      color: var(--muted, #64748b); font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .sg5-auth-tab.is-on {
+      background: var(--an-card, #ffffff); color: var(--ink, #191f28);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    :root[data-theme="dark"] .sg5-auth-tab.is-on { background: #334155; color: #fff; }
+    .sg5-auth-field { margin-bottom: 10px; }
+    .sg5-auth-field label {
+      display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px;
+      color: var(--muted, #64748b);
+    }
+    .sg5-auth-field input {
+      width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px;
+      border-radius: 11px; border: 1px solid rgba(148, 163, 184, 0.36);
+      background: transparent; color: inherit; font-size: 0.9rem;
+    }
+    .sg5-auth-submit {
+      width: 100%; height: 44px; border: 0; border-radius: 12px;
+      background: #1b64da; color: #fff; font-size: 0.94rem; font-weight: 800;
+      cursor: pointer; margin-top: 4px;
+    }
+    .sg5-auth-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .sg5-auth-div {
+      display: flex; align-items: center; gap: 10px; margin: 16px 0 12px;
+      font-size: 0.74rem; color: var(--muted, #64748b);
+    }
+    .sg5-auth-div::before, .sg5-auth-div::after {
+      content: ""; flex: 1 1 auto; height: 1px; background: rgba(148, 163, 184, 0.28);
+    }
+    .sg5-sns-list { display: flex; flex-direction: column; gap: 8px; }
+    .sg5-sns-btn {
+      width: 100%; height: 42px; border-radius: 11px; border: 0;
+      font-size: 0.86rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .sg5-sns-kakao { background: #FEE500; color: #191919; }
+    .sg5-sns-naver { background: #03C75A; color: #ffffff; }
+    .sg5-sns-google {
+      background: #ffffff; color: #191f28; border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+    .sg5-auth-msg {
+      margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+      font-size: 0.78rem; line-height: 1.45; display: none;
+    }
+    .sg5-auth-msg.is-err { display: block; background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+    .sg5-auth-msg.is-ok { display: block; background: rgba(34, 197, 94, 0.14); color: #15803d; }
+    .sg5-auth-msg.is-info { display: block; background: rgba(49, 130, 246, 0.12); color: #1d4ed8; }
+    :root[data-theme="dark"] .sg5-auth-msg.is-err { color: #fca5a5; }
+    :root[data-theme="dark"] .sg5-auth-msg.is-ok { color: #86efac; }
+    :root[data-theme="dark"] .sg5-auth-msg.is-info { color: #93c5fd; }
+
+    .sg5-mp-card {
+      padding: 13px 14px; border-radius: 14px;
+      background: rgba(148, 163, 184, 0.1); margin-bottom: 12px;
+      font-size: 0.84rem; line-height: 1.55;
+    }
+    .sg5-mp-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; background: #1b64da; color: #fff;
+      margin-left: 6px; vertical-align: middle;
+    }
+    .sg5-adm-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; }
+    .sg5-adm-row {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(148, 163, 184, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.8rem;
+    }
+    .sg5-adm-row-l { min-width: 0; }
+    .sg5-adm-row-l b { display: block; font-size: 0.85rem; }
+    .sg5-adm-row-l span { color: var(--muted, #64748b); font-size: 0.73rem; }
+    .sg5-adm-act { display: flex; gap: 5px; flex: 0 0 auto; }
+    .sg5-adm-act button {
+      padding: 4px 8px; border-radius: 8px; border: 0; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      background: rgba(49, 130, 246, 0.14); color: #1b64da;
+    }
+
     /* ---------- 상단 바로가기 헤더 + 편집 버튼 + 키즈노트형 편집 모달 ---------- */
     .an-quick-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -14332,6 +14455,7 @@ window.SG5Share = (function () {
           <span class="an-sub">3,802세대 · 조합원 안내</span>
         </div>
         <div class="rv-utils">
+          <button class="sg5-auth-top-btn" type="button" id="sg5AuthTopBtn" title="로그인 / 내 정보">로그인</button>
           <button class="rv-util" type="button" id="rvFsBtn" aria-expanded="false" aria-controls="rvFsMenu" title="글자 크기" aria-label="글자 크기 조절">
             <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ruler"></use></svg><span class="rv-util-t" aria-hidden="true">가</span>
           </button>
@@ -33094,12 +33218,14 @@ var MYE_LUNAR_BITS = [
       { id: 'attendance', label: '출석체크표', color: 'q-g', icon: 'i-calendar', go: 'attendance' },
       { id: 'loungeHealthQuiz', label: '건강 OX 퀴즈', color: 'q-g', icon: 'i-heart', go: 'loungeHealthQuiz' },
       { id: 'fortune', label: '만세력·운세', color: 'q-p', icon: 'i-zodiac', go: 'fortune' },
-      { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', go: 'share' }
+      { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', go: 'share' },
+      { id: 'mypage', label: '마이페이지', color: 'q-b', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>', action: 'mypage' },
+      { id: 'memberAdmin', label: '회원관리', color: 'q-v', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>', action: 'memberAdmin' }
     ];
     var DEFAULT_IDS = [
       'notice','calc','fundPlan','locationSite','locationBusan','progress','daily','news',
       'attendance','facts','design','neighbor','busanEdu','archive','v4poll','comments',
-      'faq','glossary','lounge','busanRank','loungeHealthQuiz','fortune','safetyMargin','v4meeting'
+      'faq','glossary','lounge','busanRank','loungeHealthQuiz','fortune','mypage','memberAdmin'
     ];
     var MAP = {};
     CATALOG.forEach(function (it) { MAP[it.id] = it; });
@@ -33119,6 +33245,7 @@ var MYE_LUNAR_BITS = [
     }
     function saveOrder(ids) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch (e) {}
+      if (typeof window.sg5SyncPrefsToCloud === 'function') window.sg5SyncPrefsToCloud({ quick_order: ids });
     }
 
     function iconInner(it) {
@@ -33184,6 +33311,10 @@ var MYE_LUNAR_BITS = [
             attrs = 'href="#anNotice" onclick="window.sg5OpenNoticeModal && window.sg5OpenNoticeModal(); return false;"';
           } else if (it.action === 'rank') {
             attrs = 'href="#sg5RankBar" onclick="window.sg5OpenRankModal && window.sg5OpenRankModal(); return false;"';
+          } else if (it.action === 'mypage') {
+            attrs = 'href="#mypage" onclick="window.sg5OpenMyPage && window.sg5OpenMyPage(); return false;"';
+          } else if (it.action === 'memberAdmin') {
+            attrs = 'href="#memberAdmin" onclick="window.sg5OpenMemberAdmin && window.sg5OpenMemberAdmin(); return false;"';
           } else {
             attrs = 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
           }
@@ -37280,5 +37411,365 @@ var MYE_LUNAR_BITS = [
     if (e.key === 'Escape') sg5CloseDirZoom();
   });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  var SB_URL = 'https://wfpzgrcoutqtcrglxxfx.supabase.co';
+  var SB_KEY = 'sb_publishable_9XrcY_IHpQEhyk6aGifdWA_aqf_l-TL';
+  var sb = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SB_URL, SB_KEY)
+    : null;
+
+  var modalsHtml = ''
+    + '<div class="sg5-auth-backdrop" id="sg5AuthModal" role="dialog" aria-modal="true" aria-label="로그인 및 회원가입">'
+    + '  <div class="sg5-auth-box">'
+    + '    <div class="sg5-auth-hd"><h3>서금사5구역 회원 로그인</h3><button type="button" class="sg5-auth-x" data-close="sg5AuthModal" aria-label="닫기">×</button></div>'
+    + '    <div class="sg5-auth-tabs">'
+    + '      <button type="button" class="sg5-auth-tab is-on" data-authtab="login">로그인</button>'
+    + '      <button type="button" class="sg5-auth-tab" data-authtab="signup">회원가입</button>'
+    + '    </div>'
+    + '    <form id="sg5AuthForm">'
+    + '      <div class="sg5-auth-field"><label for="sg5AuthId">고유 아이디</label><input id="sg5AuthId" type="text" autocomplete="username" placeholder="영문·숫자 4자 이상 (예: kim5551)" required /></div>'
+    + '      <div class="sg5-auth-field"><label for="sg5AuthPw">비밀번호</label><input id="sg5AuthPw" type="password" autocomplete="current-password" placeholder="6자 이상 입력" required /></div>'
+    + '      <div id="sg5SignupExtra" style="display:none;">'
+    + '        <div class="sg5-auth-field"><label for="sg5AuthNick">닉네임 (조합원 호칭)</label><input id="sg5AuthNick" type="text" placeholder="예: 서동마님, 홍길동" /></div>'
+    + '        <div class="sg5-auth-field"><label for="sg5AuthDong">동·번지 / 메모 (선택)</label><input id="sg5AuthDong" type="text" placeholder="예: 서동 557번지" /></div>'
+    + '      </div>'
+    + '      <button type="submit" class="sg5-auth-submit" id="sg5AuthSubmit">아이디로 로그인</button>'
+    + '    </form>'
+    + '    <div class="sg5-auth-msg" id="sg5AuthMsg"></div>'
+    + '    <div class="sg5-auth-div">간편 로그인으로 1초 만에 시작하기</div>'
+    + '    <div class="sg5-sns-list">'
+    + '      <button type="button" class="sg5-sns-btn sg5-sns-kakao" data-sns="kakao">💬 카카오톡으로 시작하기</button>'
+    + '      <button type="button" class="sg5-sns-btn sg5-sns-naver" data-sns="naver">N 네이버로 시작하기</button>'
+    + '      <button type="button" class="sg5-sns-btn sg5-sns-google" data-sns="google">G 구글로 시작하기</button>'
+    + '    </div>'
+    + '  </div>'
+    + '</div>'
+
+    + '<div class="sg5-auth-backdrop" id="sg5MyPageModal" role="dialog" aria-modal="true" aria-label="마이페이지">'
+    + '  <div class="sg5-auth-box">'
+    + '    <div class="sg5-auth-hd"><h3>마이페이지</h3><button type="button" class="sg5-auth-x" data-close="sg5MyPageModal" aria-label="닫기">×</button></div>'
+    + '    <div class="sg5-mp-card" id="sg5MpInfo"></div>'
+    + '    <div class="sg5-auth-field"><label for="sg5MpNick">닉네임 수정</label><input id="sg5MpNick" type="text" /></div>'
+    + '    <div class="sg5-auth-field"><label for="sg5MpDong">동·번지 / 메모</label><input id="sg5MpDong" type="text" placeholder="예: 서동 557번지" /></div>'
+    + '    <button type="button" class="sg5-auth-submit" id="sg5MpSave">내 정보 저장</button>'
+    + '    <div class="sg5-auth-msg" id="sg5MpMsg"></div>'
+    + '    <div style="display:flex;gap:8px;margin-top:12px;">'
+    + '      <button type="button" class="sg5-auth-tab" style="flex:1;background:rgba(148,163,184,0.14);" id="sg5MpToAdmin">회원관리 열기</button>'
+    + '      <button type="button" class="sg5-auth-tab" style="flex:1;background:rgba(239,68,68,0.12);color:#dc2626;" id="sg5MpLogout">로그아웃</button>'
+    + '    </div>'
+    + '  </div>'
+    + '</div>'
+
+    + '<div class="sg5-auth-backdrop" id="sg5MemberAdminModal" role="dialog" aria-modal="true" aria-label="회원관리">'
+    + '  <div class="sg5-auth-box" style="max-width:520px;">'
+    + '    <div class="sg5-auth-hd"><h3>조합원 회원관리</h3><button type="button" class="sg5-auth-x" data-close="sg5MemberAdminModal" aria-label="닫기">×</button></div>'
+    + '    <div id="sg5AdmBody" style="font-size:0.84rem;line-height:1.5;">불러오는 중...</div>'
+    + '  </div>'
+    + '</div>';
+  document.body.insertAdjacentHTML('beforeend', modalsHtml);
+
+  var topBtn = document.getElementById('sg5AuthTopBtn');
+  var authModal = document.getElementById('sg5AuthModal');
+  var mpModal = document.getElementById('sg5MyPageModal');
+  var admModal = document.getElementById('sg5MemberAdminModal');
+  var authForm = document.getElementById('sg5AuthForm');
+  var authMsg = document.getElementById('sg5AuthMsg');
+  var mpMsg = document.getElementById('sg5MpMsg');
+  var authMode = 'login';
+  var curSession = null;
+  var curProfile = null;
+
+  function setMsg(el, text, cls) {
+    if (!el) return;
+    if (!text) { el.className = 'sg5-auth-msg'; el.textContent = ''; return; }
+    el.className = 'sg5-auth-msg ' + (cls || 'is-info');
+    el.textContent = text;
+  }
+
+  function toAuthEmail(raw) {
+    var v = String(raw || '').trim().toLowerCase();
+    if (v.indexOf('@') > -1) return v;
+    return v.replace(/[^a-z0-9._-]/g, '') + '@seogeumsa5.local';
+  }
+
+  function updateHeader() {
+    if (!topBtn) return;
+    if (curSession && curProfile) {
+      topBtn.textContent = curProfile.nickname || curProfile.username || '내 정보';
+      topBtn.classList.add('is-in');
+    } else if (curSession) {
+      topBtn.textContent = '내 정보';
+      topBtn.classList.add('is-in');
+    } else {
+      topBtn.textContent = '로그인';
+      topBtn.classList.remove('is-in');
+    }
+  }
+
+  async function refreshProfile() {
+    if (!sb) return;
+    try {
+      var res = await sb.auth.getSession();
+      curSession = res && res.data && res.data.session;
+      if (!curSession) { curProfile = null; updateHeader(); return; }
+      var pRes = await sb.from('profiles').select('*').eq('id', curSession.user.id).maybeSingle();
+      curProfile = (pRes && pRes.data) || {
+        id: curSession.user.id,
+        username: (curSession.user.user_metadata && curSession.user.user_metadata.username) || '회원',
+        nickname: (curSession.user.user_metadata && curSession.user.user_metadata.nickname) || '조합원',
+        provider: (curSession.user.user_metadata && curSession.user.user_metadata.provider) || 'id',
+        role: 'member',
+        status: 'active'
+      };
+      if (curProfile.prefs && Array.isArray(curProfile.prefs.quick_order) && curProfile.prefs.quick_order.length >= 4) {
+        try {
+          localStorage.setItem('sg5_quick_order_v1', JSON.stringify(curProfile.prefs.quick_order));
+          if (typeof window.sg5QuickRender === 'function') window.sg5QuickRender();
+        } catch (e) {}
+      }
+      updateHeader();
+    } catch (e) {
+      updateHeader();
+    }
+  }
+
+  window.sg5SyncPrefsToCloud = async function (patch) {
+    if (!sb || !curSession) return;
+    try {
+      var nextPrefs = Object.assign({}, (curProfile && curProfile.prefs) || {}, patch || {});
+      await sb.from('profiles').update({ prefs: nextPrefs, updated_at: new Date().toISOString() }).eq('id', curSession.user.id);
+      if (curProfile) curProfile.prefs = nextPrefs;
+    } catch (e) {}
+  };
+
+  function openModal(m) { if (m) m.classList.add('is-open'); }
+  function closeModal(m) { if (m) m.classList.remove('is-open'); }
+
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-close]');
+    if (x) { closeModal(document.getElementById(x.getAttribute('data-close'))); return; }
+    if (e.target.classList && e.target.classList.contains('sg5-auth-backdrop')) {
+      closeModal(e.target);
+    }
+  });
+
+  /* 로그인 / 회원가입 탭 전환 */
+  var tabBtns = authModal.querySelectorAll('[data-authtab]');
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener('click', function () {
+      authMode = this.getAttribute('data-authtab');
+      for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.toggle('is-on', tabBtns[j] === this);
+      document.getElementById('sg5SignupExtra').style.display = (authMode === 'signup') ? '' : 'none';
+      document.getElementById('sg5AuthSubmit').textContent = (authMode === 'signup') ? '고유 아이디로 회원가입' : '아이디로 로그인';
+      setMsg(authMsg, '');
+    });
+  }
+
+  /* ID/비밀번호 로그인 & 회원가입 */
+  authForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!sb) { setMsg(authMsg, '인증 모듈을 불러오는 중입니다. 잠시 후 다시 시도해 주세요.', 'is-err'); return; }
+    var rawId = document.getElementById('sg5AuthId').value.trim();
+    var pw = document.getElementById('sg5AuthPw').value;
+    var nick = document.getElementById('sg5AuthNick').value.trim();
+    var dong = document.getElementById('sg5AuthDong').value.trim();
+    if (rawId.length < 3) { setMsg(authMsg, '아이디를 3자 이상 입력해 주세요.', 'is-err'); return; }
+    if (pw.length < 6) { setMsg(authMsg, '비밀번호는 6자 이상이어야 합니다.', 'is-err'); return; }
+
+    var email = toAuthEmail(rawId);
+    var submitBtn = document.getElementById('sg5AuthSubmit');
+    submitBtn.disabled = true;
+    setMsg(authMsg, '처리 중입니다...', 'is-info');
+
+    try {
+      if (authMode === 'signup') {
+        var cleanId = rawId.indexOf('@') > -1 ? rawId.split('@')[0] : rawId;
+        var sRes = await sb.auth.signUp({
+          email: email,
+          password: pw,
+          options: {
+            data: { username: cleanId, nickname: nick || cleanId, provider: 'id' }
+          }
+        });
+        if (sRes.error) throw sRes.error;
+        if (sRes.data && sRes.data.user && dong) {
+          await sb.from('profiles').update({ dong_ho: dong, nickname: nick || cleanId }).eq('id', sRes.data.user.id);
+        }
+        await refreshProfile();
+        setMsg(authMsg, '회원가입이 완료되어 바로 로그인되었습니다!', 'is-ok');
+        setTimeout(function () { closeModal(authModal); }, 700);
+      } else {
+        var lRes = await sb.auth.signInWithPassword({ email: email, password: pw });
+        if (lRes.error) throw lRes.error;
+        await refreshProfile();
+        setMsg(authMsg, '로그인되었습니다!', 'is-ok');
+        setTimeout(function () { closeModal(authModal); }, 500);
+      }
+    } catch (err) {
+      var msg = (err && err.message) || '로그인에 실패했습니다.';
+      if (msg.indexOf('Invalid login') > -1) msg = '아이디 또는 비밀번호가 맞지 않습니다.';
+      if (msg.indexOf('already registered') > -1) msg = '이미 가입된 아이디입니다. 로그인 탭에서 로그인해 주세요.';
+      setMsg(authMsg, msg, 'is-err');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  /* 카카오 / 네이버 / 구글 간편 로그인 */
+  var snsBtns = authModal.querySelectorAll('[data-sns]');
+  for (var s = 0; s < snsBtns.length; s++) {
+    snsBtns[s].addEventListener('click', async function () {
+      var pv = this.getAttribute('data-sns');
+      if (pv === 'naver') {
+        location.href = '/api/auth-naver';
+        return;
+      }
+      if (!sb) return;
+      setMsg(authMsg, (pv === 'kakao' ? '카카오' : '구글') + ' 로그인으로 연결 중...', 'is-info');
+      try {
+        var oRes = await sb.auth.signInWithOAuth({
+          provider: pv,
+          options: { redirectTo: location.origin + '/' }
+        });
+        if (oRes.error) throw oRes.error;
+      } catch (err) {
+        var em = (err && err.message) || '';
+        if (em.indexOf('not enabled') > -1 || em.indexOf('Unsupported') > -1) {
+          setMsg(authMsg, (pv === 'kakao' ? '카카오' : '구글') + ' 간편 로그인은 개발자 키 연결 후 바로 열립니다. 지금은 위에서 고유 아이디로 바로 가입·이용하실 수 있어요!', 'is-info');
+        } else {
+          setMsg(authMsg, em || '간편 로그인 연결 중 오류가 발생했습니다.', 'is-err');
+        }
+      }
+    });
+  }
+
+  /* 마이페이지 열기 */
+  async function openMyPage() {
+    await refreshProfile();
+    if (!curSession) {
+      setMsg(authMsg, '');
+      openModal(authModal);
+      return;
+    }
+    var p = curProfile || {};
+    var pvMap = { id: '고유 ID', kakao: '카카오', naver: '네이버', google: '구글' };
+    var roleTxt = p.role === 'admin' ? '운영진(관리자)' : '조합원';
+    document.getElementById('sg5MpInfo').innerHTML =
+      '<div><b>아이디:</b> ' + (p.username || '-') + '<span class="sg5-mp-badge">' + roleTxt + '</span></div>' +
+      '<div><b>가입 방식:</b> ' + (pvMap[p.provider] || p.provider || '고유 ID') + ' · <b>상태:</b> ' + (p.status === 'active' ? '정상 활동' : (p.status || '정상')) + '</div>';
+    document.getElementById('sg5MpNick').value = p.nickname || '';
+    document.getElementById('sg5MpDong').value = p.dong_ho || '';
+    setMsg(mpMsg, '');
+    openModal(mpModal);
+  }
+  window.sg5OpenMyPage = openMyPage;
+  window.sg5OpenAuth = function () { openModal(authModal); };
+
+  if (topBtn) {
+    topBtn.addEventListener('click', function () {
+      if (curSession) openMyPage();
+      else openModal(authModal);
+    });
+  }
+
+  document.getElementById('sg5MpSave').addEventListener('click', async function () {
+    if (!sb || !curSession) return;
+    var nick = document.getElementById('sg5MpNick').value.trim();
+    var dong = document.getElementById('sg5MpDong').value.trim();
+    var res = await sb.from('profiles').update({ nickname: nick, dong_ho: dong, updated_at: new Date().toISOString() }).eq('id', curSession.user.id);
+    if (res.error) setMsg(mpMsg, '저장 실패: ' + res.error.message, 'is-err');
+    else {
+      await refreshProfile();
+      setMsg(mpMsg, '내 정보가 저장되었습니다!', 'is-ok');
+    }
+  });
+
+  document.getElementById('sg5MpLogout').addEventListener('click', async function () {
+    if (!sb) return;
+    await sb.auth.signOut();
+    curSession = null; curProfile = null;
+    updateHeader();
+    closeModal(mpModal);
+  });
+
+  document.getElementById('sg5MpToAdmin').addEventListener('click', function () {
+    closeModal(mpModal);
+    openMemberAdmin();
+  });
+
+  /* 회원관리 모달 */
+  async function openMemberAdmin() {
+    await refreshProfile();
+    var body = document.getElementById('sg5AdmBody');
+    openModal(admModal);
+    if (!curSession) {
+      body.innerHTML = '<div class="sg5-mp-card">회원관리는 <b>로그인</b> 후 이용할 수 있습니다.<br><br><button type="button" class="sg5-auth-submit" onclick="document.getElementById(\'sg5MemberAdminModal\').classList.remove(\'is-open\');window.sg5OpenAuth();">로그인하기</button></div>';
+      return;
+    }
+    body.innerHTML = '회원 목록을 불러오는 중입니다...';
+    try {
+      var res = await fetch('/api/members', {
+        headers: { Authorization: 'Bearer ' + curSession.access_token }
+      });
+      var data = await res.json();
+      if (!data.ok) {
+        if (data.error === 'admin_only') {
+          body.innerHTML = '<div class="sg5-mp-card"><b>운영진(관리자) 전용 메뉴입니다.</b><br>현재 계정은 일반 조합원 권한입니다. 운영진 계정에 관리자 권한을 부여하면 가입자 목록과 승인 관리를 바로 보실 수 있어요.</div>';
+        } else {
+          body.innerHTML = '<div class="sg5-mp-card">불러오기 오류: ' + (data.error || 'unknown') + '</div>';
+        }
+        return;
+      }
+      var list = data.members || [];
+      var pvMap = { id: 'ID', kakao: '카카오', naver: '네이버', google: '구글' };
+      if (!list.length) {
+        body.innerHTML = '<div class="sg5-mp-card">아직 가입한 회원이 없습니다.</div>';
+        return;
+      }
+      body.innerHTML = '<div style="margin-bottom:10px;font-weight:700;">총 가입 회원 ' + list.length + '명</div><div class="sg5-adm-list">' +
+        list.map(function (m) {
+          return '<div class="sg5-adm-row">' +
+            '<div class="sg5-adm-row-l"><b>' + (m.nickname || m.username || '-') + ' (' + (pvMap[m.provider] || m.provider || 'ID') + ')</b>' +
+            '<span>ID: ' + (m.username || '-') + (m.dong_ho ? ' · ' + m.dong_ho : '') + ' · ' + (m.role === 'admin' ? '관리자' : '조합원') + '</span></div>' +
+            '<div class="sg5-adm-act"><button type="button" data-adm-role="' + m.id + '" data-next="' + (m.role === 'admin' ? 'member' : 'admin') + '">' + (m.role === 'admin' ? '일반전환' : '관리자지정') + '</button></div>' +
+          '</div>';
+        }).join('') + '</div>';
+    } catch (err) {
+      body.innerHTML = '<div class="sg5-mp-card">네트워크 오류가 발생했습니다.</div>';
+    }
+  }
+  window.sg5OpenMemberAdmin = openMemberAdmin;
+
+  document.getElementById('sg5AdmBody').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-adm-role]');
+    if (!b || !curSession) return;
+    b.disabled = true;
+    await fetch('/api/members', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + curSession.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetId: b.getAttribute('data-adm-role'), role: b.getAttribute('data-next') })
+    });
+    openMemberAdmin();
+  });
+
+  /* URL 안내 파라미터 처리 */
+  try {
+    var sp = new URLSearchParams(location.search);
+    if (sp.get('auth_notice') === 'naver_setup_needed') {
+      openModal(authModal);
+      setMsg(authMsg, '네이버 간편 로그인은 네이버 개발자 키 연결 후 바로 활성화됩니다. 지금은 위에서 고유 아이디로 바로 가입·이용하실 수 있어요!', 'is-info');
+    } else if (sp.get('auth_error')) {
+      openModal(authModal);
+      setMsg(authMsg, '간편 로그인 안내: ' + sp.get('auth_error'), 'is-err');
+    }
+  } catch (e) {}
+
+  refreshProfile();
+})();
+</script>
+
 </body>
 </html>
