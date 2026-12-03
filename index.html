@@ -11906,14 +11906,15 @@ button.bx-row-a {
       display: flex; align-items: flex-start; gap: 10px;
       padding: 2px 0 0;
     }
-    :root[data-theme] .an-hd-l { display: flex; flex-direction: column; min-width: 0; }
+    :root[data-theme] .an-hd-l { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
     :root[data-theme] .an-loc {
       font-size: 0.66rem; font-weight: 700; letter-spacing: -0.01em;
       color: rgba(255, 255, 255, 0.84); line-height: 1.5;
     }
     :root[data-theme] .an-title {
-      margin: 2px 0 0; font-size: 1.4rem; font-weight: 900;
-      letter-spacing: -0.055em; line-height: 1.24; color: #FFFFFF;
+      margin: 0; font-size: 1.24rem; font-weight: 900;
+      letter-spacing: -0.05em; line-height: 1.2; color: #FFFFFF;
+      white-space: nowrap;
     }
     :root[data-theme] .an-sub {
       margin-top: 2px; font-size: 0.68rem; font-weight: 600;
@@ -12935,7 +12936,7 @@ button.bx-row-a {
     @media (max-width: 380px) {
       :root[data-theme] .an-q-ic { width: 42px; height: 42px; border-radius: 13px; }
       :root[data-theme] .an-quick-page { gap: 14px 2px; padding: 14px 7px 8px; }
-      :root[data-theme] .an-title { font-size: 1.3rem; }
+      :root[data-theme] .an-title { font-size: 1.16rem; }
     }
     @media (min-width: 760px) {
       :root[data-theme] .rv-app { max-width: 760px; padding: 0 22px calc(var(--rv-tabbar-h) + 30px); }
@@ -12948,7 +12949,7 @@ button.bx-row-a {
       :root[data-theme] .section:not(.sky-att) { padding: 22px 20px; }
       :root[data-theme] .section:not(.sky-att) h2 { font-size: 1.1rem; }
       :root[data-theme] .an-stat-grid { grid-template-columns: repeat(4, 1fr); }
-      :root[data-theme] .an-title { font-size: 1.6rem; }
+      :root[data-theme] .an-title { font-size: 1.5rem; }
     }
     @media print {
       :root[data-theme] .rv-header { background: #1688F0 !important; -webkit-print-color-adjust: exact; }
@@ -14450,12 +14451,10 @@ window.SG5Share = (function () {
     <header class="rv-header" id="rvHeader">
       <div class="rv-head an-head">
         <div class="an-hd-l">
-          <span class="an-locrow"><span class="an-loc">서금사재정비촉진지구</span></span>
           <h1 class="an-title" role="button" tabindex="0" onclick="rvRefreshPage()" style="cursor:pointer;" title="최신 내용으로 새로고침">서금사5구역</h1>
-          <span class="an-sub">3,802세대 · 조합원 안내</span>
+          <button class="sg5-auth-top-btn" type="button" id="sg5AuthTopBtn" title="로그인 / 내 정보">로그인</button>
         </div>
         <div class="rv-utils">
-          <button class="sg5-auth-top-btn" type="button" id="sg5AuthTopBtn" title="로그인 / 내 정보">로그인</button>
           <button class="rv-util" type="button" id="rvFsBtn" aria-expanded="false" aria-controls="rvFsMenu" title="글자 크기" aria-label="글자 크기 조절">
             <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ruler"></use></svg><span class="rv-util-t" aria-hidden="true">가</span>
           </button>
@@ -35893,14 +35892,6 @@ var MYE_LUNAR_BITS = [
           '<line x1="665" y1="21" x2="665" y2="36" stroke="rgba(255,255,255,0.6)" stroke-width="1"/><circle cx="665" cy="40" r="5.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.2"/>' +
           '</svg>';
         header.insertBefore(g, header.firstChild);
-
-        var title = header.querySelector('.an-title');
-        if (title && !title.querySelector('.sg5-xmas-badge')) {
-          var b = document.createElement('span');
-          b.className = 'sg5-xmas-badge';
-          b.textContent = '❄️ 12월 연말 에디션';
-          title.appendChild(b);
-        }
       }
 
       if (!document.getElementById('sg5XmasSnow')) {
