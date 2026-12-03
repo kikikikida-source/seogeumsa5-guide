@@ -11950,6 +11950,158 @@ button.bx-row-a {
       box-shadow: 0 10px 26px rgba(15, 42, 74, 0.12), 0 1px 2px rgba(15, 42, 74, 0.06);
       overflow: hidden;
     }
+
+    /* ---------- 상단 바로가기 헤더 + 편집 버튼 + 키즈노트형 편집 모달 ---------- */
+    .an-quick-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px 4px;
+    }
+    .an-quick-head-l {
+      display: flex; align-items: baseline; gap: 6px; min-width: 0;
+    }
+    .an-quick-head-t {
+      font-size: 0.92rem; font-weight: 800; color: var(--an-ink, #191f28);
+      letter-spacing: -0.02em;
+    }
+    .an-quick-head-sub {
+      font-size: 0.72rem; font-weight: 600; color: var(--an-muted, #6b7684);
+    }
+    .an-quick-edit-btn {
+      flex: 0 0 auto;
+      padding: 5px 12px; border-radius: 10px; border: 0;
+      background: rgba(100, 116, 139, 0.12); color: var(--an-ink, #333d4b);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .an-quick-edit-btn:hover { background: rgba(49, 130, 246, 0.14); color: #3182f6; }
+    .an-quick-edit-btn:active { transform: scale(0.96); }
+    :root[data-theme="dark"] .an-quick-edit-btn {
+      background: rgba(148, 163, 184, 0.18); color: #e2e8f0;
+    }
+
+    .sg5-qe-modal {
+      position: fixed; inset: 0; z-index: 9995;
+      background: var(--bg, #f4f6f9); color: var(--ink, #191f28);
+      display: none; flex-direction: column;
+      overflow: hidden;
+    }
+    .sg5-qe-modal.is-open { display: flex; }
+    :root[data-theme="dark"] .sg5-qe-modal {
+      background: #0f172a; color: #f1f5f9;
+    }
+    .sg5-qe-top {
+      flex: 0 0 auto;
+      max-width: 600px; width: 100%; margin: 0 auto;
+      padding: 14px 18px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sg5-qe-close {
+      width: 36px; height: 36px; border-radius: 999px; border: 0;
+      background: transparent; color: inherit;
+      font-size: 1.5rem; line-height: 1; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .sg5-qe-reset {
+      border: 0; background: transparent; color: var(--muted, #6b7684);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 6px 8px;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .sg5-qe-scroll {
+      flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 4px 18px 24px;
+    }
+    .sg5-qe-inner {
+      max-width: 600px; margin: 0 auto;
+    }
+    .sg5-qe-title {
+      margin: 0 0 12px; font-size: 1.38rem; font-weight: 800; line-height: 1.35;
+      letter-spacing: -0.025em;
+    }
+    .sg5-qe-card {
+      background: var(--an-card, #ffffff);
+      border-radius: 20px;
+      padding: 16px 14px 18px;
+      box-shadow: 0 6px 22px rgba(15, 42, 74, 0.08);
+      margin-bottom: 16px;
+    }
+    :root[data-theme="dark"] .sg5-qe-card {
+      background: #1e293b; box-shadow: 0 8px 26px rgba(0,0,0,0.35);
+    }
+    .sg5-qe-desc {
+      margin: 0 0 14px; font-size: 0.8rem; line-height: 1.48;
+      color: var(--muted, #6b7684);
+    }
+    .sg5-qe-pg-div {
+      display: flex; align-items: center; gap: 10px;
+      margin: 12px 0 12px;
+    }
+    .sg5-qe-pg-div:first-child { margin-top: 2px; }
+    .sg5-qe-pg-div::before, .sg5-qe-pg-div::after {
+      content: ""; flex: 1 1 auto; height: 1px;
+      background: rgba(148, 163, 184, 0.28);
+    }
+    .sg5-qe-pg-pill {
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16); color: var(--muted, #64748b);
+    }
+    .sg5-qe-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px 6px;
+    }
+    .sg5-qe-item {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 8px 2px; border-radius: 14px;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .sg5-qe-item:active { cursor: grabbing; }
+    .sg5-qe-item.is-selected {
+      background: rgba(49, 130, 246, 0.12);
+      box-shadow: 0 0 0 2px #3182f6 inset;
+      transform: scale(1.03);
+    }
+    .sg5-qe-item.is-drag-over {
+      background: rgba(49, 130, 246, 0.16);
+      box-shadow: 0 0 0 2px dashed #3182f6 inset;
+    }
+    .sg5-qe-item b {
+      font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+      text-align: center; word-break: keep-all; color: inherit;
+    }
+    .sg5-qe-badge {
+      position: absolute; top: 2px; right: 6px;
+      width: 20px; height: 20px; border-radius: 999px; border: 2px solid var(--an-card, #ffffff);
+      display: grid; place-items: center;
+      font-size: 0.85rem; font-weight: 900; line-height: 1; color: #fff;
+      cursor: pointer; z-index: 2; padding: 0;
+    }
+    :root[data-theme="dark"] .sg5-qe-badge { border-color: #1e293b; }
+    .sg5-qe-badge.is-del { background: #ef4444; }
+    .sg5-qe-badge.is-add { background: #3182f6; }
+    .sg5-qe-pool-h {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 0 0 12px; font-size: 0.88rem; font-weight: 800;
+    }
+    .sg5-qe-pool-h span { font-size: 0.75rem; font-weight: 600; color: var(--muted, #6b7684); }
+    .sg5-qe-foot {
+      flex: 0 0 auto;
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, var(--bg, #f4f6f9) 82%, transparent);
+    }
+    :root[data-theme="dark"] .sg5-qe-foot {
+      background: linear-gradient(to top, #0f172a 82%, transparent);
+    }
+    .sg5-qe-save {
+      display: block; max-width: 600px; width: 100%; margin: 0 auto;
+      height: 50px; border: 0; border-radius: 14px;
+      background: #1b64da; color: #ffffff;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(27, 100, 218, 0.28);
+    }
+    .sg5-qe-save:active { transform: scale(0.99); }
+
     :root[data-theme] .an-quick-vp {
       display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; transition: height 0.22s ease;
       scroll-snap-type: x mandatory;
@@ -14206,7 +14358,14 @@ window.SG5Share = (function () {
     </div>
 
     
-    <div class="an-quick" id="anQuick" role="group" aria-label="주요 바로가기, 좌우로 넘겨 3페이지">
+    <div class="an-quick" id="anQuick" role="group" aria-label="주요 바로가기">
+      <div class="an-quick-head">
+        <div class="an-quick-head-l">
+          <span class="an-quick-head-t">자주 쓰는 메뉴</span>
+          <span class="an-quick-head-sub" id="anQuickCount">24개</span>
+        </div>
+        <button type="button" class="an-quick-edit-btn" id="sg5QuickEditBtn">편집</button>
+      </div>
       <div class="an-quick-vp" id="anQuickVp">
         <div class="an-quick-page" role="group" aria-label="1페이지 핵심 메뉴 8개">
           <a class="an-q" href="#anNotice" onclick="window.sg5OpenNoticeModal && window.sg5OpenNoticeModal(); return false;">
@@ -28587,16 +28746,16 @@ var MYE_LUNAR_BITS = [
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
         lesson: 'lounge',
         delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz',
-        calc: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
+        calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
         busanEdu: 'docs',
-        faq: 'docs', archive: 'docs', v4poll: 'docs', v4meeting: 'docs',
-        comments: 'lounge', lounge: 'lounge', loungeDirections: 'lounge', fortune: 'lounge', share: 'lounge'
+        faq: 'docs', glossary: 'docs', archive: 'docs', v4poll: 'docs', v4meeting: 'docs',
+        comments: 'lounge', lounge: 'lounge', loungeDirections: 'lounge', attendance: 'lounge', loungeHealthQuiz: 'lounge', lesson: 'lounge', fortune: 'lounge', share: 'lounge'
       };
       var SECTION_SUB = {
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news',
         daily: 'mkt-price', market: 'mkt-price', bigdata: 'mkt-price',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status',
-        calc: 'biz-calc', fundPlan: 'biz-calc',
+        calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue'
       };
 
@@ -32902,24 +33061,91 @@ var MYE_LUNAR_BITS = [
      · 현재 페이지 점은 늘어나며 강조 (● ○)
      ============================================================ */
   (function () {
+    var STORAGE_KEY = 'sg5_quick_order_v1';
+    var CATALOG = [
+      { id: 'notice', label: '공지사항', color: 'q-p', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>', action: 'notice' },
+      { id: 'calc', label: '분담금 계산', color: 'q-b', icon: 'i-calc', go: 'calc' },
+      { id: 'safetyMargin', label: '안전마진 비교', color: 'q-g', icon: 'i-trend', go: 'safetyMargin' },
+      { id: 'fundPlan', label: '이주비·자금', color: 'q-g', icon: 'i-scale', go: 'fundPlan' },
+      { id: 'progress', label: '사업 단계', color: 'q-s', icon: 'i-crane', go: 'progress' },
+      { id: 'delay', label: '사업 지연 비용', color: 'q-o', icon: 'i-clock', go: 'delay' },
+      { id: 'timeline', label: '추진 연대기', color: 'q-b', icon: 'i-calendar', go: 'timeline' },
+      { id: 'design', label: '단지·설계변경', color: 'q-v', icon: 'i-buildings', go: 'design' },
+      { id: 'facts', label: '쟁점 팩트체크', color: 'q-o', icon: 'i-alert', go: 'facts' },
+      { id: 'rights', label: '조합원 권리', color: 'q-s', icon: 'i-check-circle', go: 'rights' },
+      { id: 'action', label: '정상화 체크', color: 'q-g', icon: 'i-target', go: 'action' },
+      { id: 'locationSite', label: '입지 지도', color: 'q-v', icon: 'i-map', go: 'location', umMode: 'site' },
+      { id: 'locationBusan', label: '부산정비현황', color: 'q-o', icon: 'i-buildings', go: 'location', umMode: 'busan', longCls: true },
+      { id: 'busanRank', label: '부산 인기순위', color: 'q-p', icon: 'i-flame', action: 'rank' },
+      { id: 'daily', label: '실거래 시세', color: 'q-p', icon: 'i-trend', go: 'daily' },
+      { id: 'bigdata', label: '지인 빅데이터', color: 'q-b', icon: 'i-chart', go: 'bigdata' },
+      { id: 'news', label: '오늘의 신문', color: 'q-b', icon: 'i-news', go: 'news' },
+      { id: 'neighbor', label: '옆 동네 속보', color: 'q-p', icon: 'i-megaphone', go: 'neighbor' },
+      { id: 'busanEdu', label: '부산 강의', color: 'q-s', icon: 'i-book-open', go: 'busanEdu' },
+      { id: 'archive', label: '자료실·PDF', color: 'q-v', icon: 'i-folder', go: 'archive' },
+      { id: 'v4meeting', label: '총회·서면결의', color: 'q-o', icon: 'i-scroll', go: 'v4meeting' },
+      { id: 'v4poll', label: '조합원 투표', color: 'q-b', icon: 'i-vote', go: 'v4poll' },
+      { id: 'comments', label: '조합원 의견', color: 'q-g', icon: 'i-message', go: 'comments' },
+      { id: 'faq', label: '자주 묻는 질문', color: 'q-o', icon: 'i-help', go: 'faq' },
+      { id: 'glossary', label: '용어 사전', color: 'q-s', icon: 'i-book', go: 'glossary' },
+      { id: 'lesson', label: '1분 재개발상식', color: 'q-b', icon: 'i-bulb', go: 'lesson' },
+      { id: 'lounge', label: 'AI 사랑방', color: 'q-v', icon: 'i-chat', go: 'lounge' },
+      { id: 'loungeDirections', label: '동행방 약도', color: 'q-v', icon: 'i-pin', go: 'loungeDirections' },
+      { id: 'attendance', label: '출석체크표', color: 'q-g', icon: 'i-calendar', go: 'attendance' },
+      { id: 'loungeHealthQuiz', label: '건강 OX 퀴즈', color: 'q-g', icon: 'i-heart', go: 'loungeHealthQuiz' },
+      { id: 'fortune', label: '만세력·운세', color: 'q-p', icon: 'i-zodiac', go: 'fortune' },
+      { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', go: 'share' }
+    ];
+    var DEFAULT_IDS = [
+      'notice','calc','fundPlan','locationSite','locationBusan','progress','daily','news',
+      'attendance','facts','design','neighbor','busanEdu','archive','v4poll','comments',
+      'faq','glossary','lounge','busanRank','loungeHealthQuiz','fortune','safetyMargin','v4meeting'
+    ];
+    var MAP = {};
+    CATALOG.forEach(function (it) { MAP[it.id] = it; });
+
+    function loadOrder() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length) {
+            var valid = arr.filter(function (id) { return !!MAP[id]; });
+            if (valid.length >= 4) return valid;
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_IDS.slice();
+    }
+    function saveOrder(ids) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch (e) {}
+    }
+
+    function iconInner(it) {
+      if (it.customSvg) return it.customSvg;
+      return '<svg class="ic" aria-hidden="true" focusable="false"><use href="#' + it.icon + '"></use></svg>';
+    }
+
     var root = document.getElementById('anQuick');
     var vp = document.getElementById('anQuickVp');
-    if (!root || !vp) return;
-    var pages = vp.querySelectorAll('.an-quick-page');
-    var total = pages.length;
-    if (total < 2) return;
-    var dots = root.querySelectorAll('.an-qdot');
+    var dotsWrap = document.getElementById('anQuickDots');
     var prev = document.getElementById('anQuickPrev');
     var next = document.getElementById('anQuickNext');
+    var countEl = document.getElementById('anQuickCount');
+    if (!root || !vp) return;
+
     var cur = 0;
+    var total = 1;
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-
     function width() { return vp.clientWidth || 1; }
 
     function paint(i) {
+      var pages = vp.querySelectorAll('.an-quick-page');
+      total = Math.max(1, pages.length);
       i = Math.max(0, Math.min(total - 1, i));
       cur = i;
+      var dots = dotsWrap ? dotsWrap.querySelectorAll('.an-qdot') : [];
       for (var k = 0; k < dots.length; k++) {
         var on = Number(dots[k].getAttribute('data-page')) === i;
         dots[k].classList.toggle('is-on', on);
@@ -32930,8 +33156,6 @@ var MYE_LUNAR_BITS = [
       if (next) next.disabled = i >= total - 1;
       if (pages[i] && pages[i].offsetHeight) vp.style.height = pages[i].offsetHeight + 'px';
     }
-    requestAnimationFrame(function () { paint(cur); });
-    window.addEventListener('resize', function () { if (pages[cur] && pages[cur].offsetHeight) vp.style.height = pages[cur].offsetHeight + 'px'; });
 
     function goTo(i, smooth) {
       i = Math.max(0, Math.min(total - 1, i));
@@ -32946,7 +33170,48 @@ var MYE_LUNAR_BITS = [
     }
     window.sg5QuickGo = goTo;
 
-    /* 스크롤 위치 → 현재 페이지 */
+    function renderQuick() {
+      var ids = loadOrder();
+      if (countEl) countEl.textContent = ids.length + '개';
+      var pagesHtml = [];
+      for (var p = 0; p < ids.length; p += 8) {
+        var chunk = ids.slice(p, p + 8);
+        var itemsHtml = chunk.map(function (id) {
+          var it = MAP[id];
+          var cls = it.longCls ? ' class="an-q-l"' : '';
+          var attrs = '';
+          if (it.action === 'notice') {
+            attrs = 'href="#anNotice" onclick="window.sg5OpenNoticeModal && window.sg5OpenNoticeModal(); return false;"';
+          } else if (it.action === 'rank') {
+            attrs = 'href="#sg5RankBar" onclick="window.sg5OpenRankModal && window.sg5OpenRankModal(); return false;"';
+          } else {
+            attrs = 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
+          }
+          return '<a class="an-q" ' + attrs + '><span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span><b' + cls + '>' + it.label + '</b></a>';
+        }).join('');
+        pagesHtml.push('<div class="an-quick-page" role="group" aria-label="' + (Math.floor(p / 8) + 1) + '페이지 메뉴">' + itemsHtml + '</div>');
+      }
+      vp.innerHTML = pagesHtml.join('');
+      total = Math.max(1, Math.ceil(ids.length / 8));
+      if (dotsWrap) {
+        var dHtml = [];
+        for (var d = 0; d < total; d++) {
+          dHtml.push('<button class="an-qdot' + (d === 0 ? ' is-on' : '') + '" type="button" data-page="' + d + '" aria-label="' + (d + 1) + '페이지로 이동" aria-controls="anQuickVp"' + (d === 0 ? ' aria-current="true"' : '') + '></button>');
+        }
+        dotsWrap.innerHTML = dHtml.join('');
+        var dots = dotsWrap.querySelectorAll('.an-qdot');
+        for (var j = 0; j < dots.length; j++) {
+          dots[j].addEventListener('click', function () {
+            goTo(Number(this.getAttribute('data-page')));
+          });
+        }
+      }
+      cur = 0;
+      requestAnimationFrame(function () { paint(0); goTo(0, false); });
+    }
+    window.sg5QuickRender = renderQuick;
+    renderQuick();
+
     var tick = false;
     vp.addEventListener('scroll', function () {
       if (tick) return;
@@ -32957,42 +33222,204 @@ var MYE_LUNAR_BITS = [
       });
     }, { passive: true });
 
-    for (var d = 0; d < dots.length; d++) {
-      dots[d].addEventListener('click', function () {
-        goTo(Number(this.getAttribute('data-page')));
-      });
-    }
     if (prev) prev.addEventListener('click', function () { goTo(cur - 1); });
     if (next) next.addEventListener('click', function () { goTo(cur + 1); });
-
     root.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
     });
-
-    /* 화면 폭이 바뀌면 현재 페이지에 다시 맞춥니다. */
     var rt = false;
     window.addEventListener('resize', function () {
       if (rt || !vp.clientWidth) return;
       rt = true;
       setTimeout(function () {
         rt = false;
-        if (vp.clientWidth) goTo(cur, false);
+        var pages = vp.querySelectorAll('.an-quick-page');
+        if (pages[cur] && pages[cur].offsetHeight) vp.style.height = pages[cur].offsetHeight + 'px';
+        goTo(cur, false);
       }, 120);
     });
 
-    /* 홈 탭으로 돌아오면(숨겨졌다가 다시 보일 때) 현재 페이지 위치를 다시 맞춥니다. */
-    if (window.MutationObserver) {
-      new MutationObserver(function () {
-        if (document.body.getAttribute('data-rv-tab') !== 'home') return;
-        requestAnimationFrame(function () { if (vp.clientWidth) goTo(cur, false); });
-      }).observe(document.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+    /* ---------- 키즈노트형 카테고리 편집 모달 ---------- */
+    var modalHtml = ''
+      + '<div class="sg5-qe-modal" id="sg5QuickEditModal" role="dialog" aria-modal="true" aria-label="카테고리 순서·추가·삭제 편집">'
+      + '  <div class="sg5-qe-top">'
+      + '    <button type="button" class="sg5-qe-close" id="sg5QeClose" aria-label="닫기">×</button>'
+      + '    <button type="button" class="sg5-qe-reset" id="sg5QeReset">기본 순서로 초기화</button>'
+      + '  </div>'
+      + '  <div class="sg5-qe-scroll"><div class="sg5-qe-inner">'
+      + '    <h2 class="sg5-qe-title">자주 사용하는 기능으로<br>순서를 변경해 보세요.</h2>'
+      + '    <div class="sg5-qe-card">'
+      + '      <p class="sg5-qe-desc">메뉴를 끌어다 놓거나 두 번 탭해 위치를 바꿀 수 있어요. <b>−</b>로 빼고 아래에서 <b>+</b>로 추가할 수 있어요.</p>'
+      + '      <div id="sg5QeActiveWrap"></div>'
+      + '    </div>'
+      + '    <div class="sg5-qe-card" id="sg5QePoolCard">'
+      + '      <div class="sg5-qe-pool-h">숨겨진 메뉴 <span id="sg5QePoolCnt">0개</span></div>'
+      + '      <div class="sg5-qe-grid" id="sg5QePoolGrid"></div>'
+      + '    </div>'
+      + '  </div></div>'
+      + '  <div class="sg5-qe-foot"><button type="button" class="sg5-qe-save" id="sg5QeSave">저장 후 나가기</button></div>'
+      + '</div>';
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    var modal = document.getElementById('sg5QuickEditModal');
+    var activeWrap = document.getElementById('sg5QeActiveWrap');
+    var poolCard = document.getElementById('sg5QePoolCard');
+    var poolGrid = document.getElementById('sg5QePoolGrid');
+    var poolCnt = document.getElementById('sg5QePoolCnt');
+    var editBtn = document.getElementById('sg5QuickEditBtn');
+    var closeBtn = document.getElementById('sg5QeClose');
+    var resetBtn = document.getElementById('sg5QeReset');
+    var saveBtn = document.getElementById('sg5QeSave');
+
+    var draftIds = [];
+    var selectedIdx = null;
+    var dragFromIdx = null;
+
+    function renderEditModal() {
+      var html = [];
+      for (var p = 0; p < draftIds.length; p += 8) {
+        var pgNum = Math.floor(p / 8) + 1;
+        html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill">' + pgNum + '페이지</span></div>');
+        html.push('<div class="sg5-qe-grid">');
+        var chunk = draftIds.slice(p, p + 8);
+        chunk.forEach(function (id, j) {
+          var idx = p + j;
+          var it = MAP[id];
+          var selCls = (selectedIdx === idx) ? ' is-selected' : '';
+          html.push(
+            '<div class="sg5-qe-item' + selCls + '" draggable="true" data-idx="' + idx + '">'
+            + '<button type="button" class="sg5-qe-badge is-del" data-del="' + idx + '" aria-label="' + it.label + ' 숨기기">−</button>'
+            + '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>'
+            + '<b>' + it.label + '</b>'
+            + '</div>'
+          );
+        });
+        html.push('</div>');
+      }
+      activeWrap.innerHTML = html.join('');
+
+      var activeSet = {};
+      draftIds.forEach(function (id) { activeSet[id] = true; });
+      var pool = CATALOG.filter(function (it) { return !activeSet[it.id]; });
+      poolCnt.textContent = pool.length + '개';
+      if (pool.length === 0) {
+        poolGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px 0;font-size:0.8rem;color:var(--muted,#6b7684);">모든 기능이 홈 바로가기에 올라가 있어요.</div>';
+      } else {
+        poolGrid.innerHTML = pool.map(function (it) {
+          return '<div class="sg5-qe-item" data-add="' + it.id + '">'
+            + '<button type="button" class="sg5-qe-badge is-add" data-add="' + it.id + '" aria-label="' + it.label + ' 추가">+</button>'
+            + '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>'
+            + '<b>' + it.label + '</b>'
+            + '</div>';
+        }).join('');
+      }
     }
 
-    /* 앱을 다시 열거나 뒤로 가기로 돌아왔을 때 1페이지부터 */
-    window.addEventListener('pageshow', function () { goTo(0, false); });
+    function swapItems(a, b) {
+      if (a == null || b == null || a === b) return;
+      if (a < 0 || b < 0 || a >= draftIds.length || b >= draftIds.length) return;
+      var moved = draftIds.splice(a, 1)[0];
+      draftIds.splice(b, 0, moved);
+    }
 
-    paint(0);
+    activeWrap.addEventListener('click', function (e) {
+      var del = e.target.closest('[data-del]');
+      if (del) {
+        e.stopPropagation();
+        if (draftIds.length <= 4) {
+          alert('최소 4개 메뉴는 남겨 두어야 합니다.');
+          return;
+        }
+        var idx = Number(del.getAttribute('data-del'));
+        draftIds.splice(idx, 1);
+        selectedIdx = null;
+        renderEditModal();
+        return;
+      }
+      var item = e.target.closest('.sg5-qe-item[data-idx]');
+      if (!item) return;
+      var clicked = Number(item.getAttribute('data-idx'));
+      if (selectedIdx === null) {
+        selectedIdx = clicked;
+        renderEditModal();
+      } else if (selectedIdx === clicked) {
+        selectedIdx = null;
+        renderEditModal();
+      } else {
+        swapItems(selectedIdx, clicked);
+        selectedIdx = null;
+        renderEditModal();
+      }
+    });
+
+    /* HTML5 드래그 앤 드롭 (데스크톱/지원 브라우저) */
+    activeWrap.addEventListener('dragstart', function (e) {
+      var item = e.target.closest('.sg5-qe-item[data-idx]');
+      if (!item) return;
+      dragFromIdx = Number(item.getAttribute('data-idx'));
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
+    activeWrap.addEventListener('dragover', function (e) {
+      var item = e.target.closest('.sg5-qe-item[data-idx]');
+      if (!item) return;
+      e.preventDefault();
+      item.classList.add('is-drag-over');
+    });
+    activeWrap.addEventListener('dragleave', function (e) {
+      var item = e.target.closest('.sg5-qe-item[data-idx]');
+      if (item) item.classList.remove('is-drag-over');
+    });
+    activeWrap.addEventListener('drop', function (e) {
+      var item = e.target.closest('.sg5-qe-item[data-idx]');
+      if (!item) return;
+      e.preventDefault();
+      item.classList.remove('is-drag-over');
+      var toIdx = Number(item.getAttribute('data-idx'));
+      if (dragFromIdx !== null && dragFromIdx !== toIdx) {
+        swapItems(dragFromIdx, toIdx);
+        selectedIdx = null;
+        renderEditModal();
+      }
+      dragFromIdx = null;
+    });
+
+    poolGrid.addEventListener('click', function (e) {
+      var addEl = e.target.closest('[data-add]');
+      if (!addEl) return;
+      var id = addEl.getAttribute('data-add');
+      if (MAP[id] && draftIds.indexOf(id) === -1) {
+        draftIds.push(id);
+        selectedIdx = null;
+        renderEditModal();
+      }
+    });
+
+    function openEditModal() {
+      draftIds = loadOrder();
+      selectedIdx = null;
+      renderEditModal();
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeEditModal() {
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+    window.sg5OpenQuickEdit = openEditModal;
+
+    if (editBtn) editBtn.addEventListener('click', openEditModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeEditModal);
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      draftIds = DEFAULT_IDS.slice();
+      selectedIdx = null;
+      renderEditModal();
+    });
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      saveOrder(draftIds);
+      renderQuick();
+      closeEditModal();
+    });
   })();
 </script>
 
