@@ -7644,21 +7644,106 @@
       background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #0A1F44;
       font-family: inherit; font-size: 0.72rem; font-weight: 800;
     }
+    /* 검색 자동완성 — 네이버형 · 초성 대응 · 라이트/다크/아주 크게 */
+    .ph-search { z-index: 95; }
     .ph-sug {
-      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 90; display: none;
-      background: var(--card-solid); border: 1px solid var(--border); border-radius: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); overflow: hidden;
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 120; display: none;
+      background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 16px 38px rgba(2, 20, 40, 0.24), 0 2px 6px rgba(2, 20, 40, 0.08);
+      overflow: hidden; max-height: min(64vh, 430px); overflow-y: auto;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     }
     .ph-sug.open { display: block; }
-    .ph-sug button {
-      display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; cursor: pointer;
-      border: 0; border-bottom: 1px solid var(--border-soft); background: transparent;
-      color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 700; text-align: left;
+    .ph-sug-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 13px 5px; color: var(--muted);
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.01em;
     }
-    .ph-sug button:last-child { border-bottom: 0; }
-    .ph-sug button:hover, .ph-sug button.on { background: var(--gold-soft); }
-    .ph-sug .ph-sug-go { margin-left: auto; font-size: 0.6rem; font-weight: 700; color: var(--muted); }
-    .ph-sug-empty { padding: 11px 12px; font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+    .ph-sug-hd b { color: var(--gold); font-weight: 900; }
+    .ph-sug-clear {
+      border: 0; background: transparent; color: var(--muted); padding: 4px 6px;
+      border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 0.6rem; font-weight: 700;
+    }
+    .ph-sug-clear:hover { background: var(--gold-soft); color: var(--gold); }
+    .ph-sug-row {
+      display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 13px;
+      border: 0; border-top: 1px solid var(--border-soft); background: transparent;
+      color: var(--text); font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .ph-sug-row:hover, .ph-sug-row.on, .ph-sug-row[aria-selected="true"] { background: var(--gold-soft); }
+    .ph-sug-ico {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 10px;
+      background: rgba(14, 165, 233, 0.14); color: #0369A1;
+      font-size: 0.55rem; font-weight: 900; letter-spacing: -0.02em;
+    }
+    .ph-sug-ico.t-tool { background: rgba(16, 185, 129, 0.16); color: #047857; }
+    .ph-sug-ico.t-zone { background: rgba(245, 158, 11, 0.18); color: #B45309; }
+    .ph-sug-ico.t-faq { background: rgba(139, 92, 246, 0.16); color: #6D28D9; }
+    .ph-sug-ico.t-gloss { background: rgba(139, 92, 246, 0.13); color: #7C3AED; }
+    .ph-sug-ico.t-archive { background: rgba(100, 116, 139, 0.18); color: #475569; }
+    .ph-sug-ico.t-news { background: rgba(244, 63, 94, 0.13); color: #BE123C; }
+    .ph-sug-ico.t-edu { background: rgba(20, 184, 166, 0.16); color: #0F766E; }
+    .ph-sug-ico.t-apt { background: rgba(99, 102, 241, 0.14); color: #4338CA; }
+    .ph-sug-ico.t-notice { background: rgba(234, 88, 12, 0.14); color: #C2410C; }
+    :root[data-theme="dark"] .ph-sug-ico { color: #7DD3FC; }
+    :root[data-theme="dark"] .ph-sug-ico.t-tool { color: #6EE7B7; }
+    :root[data-theme="dark"] .ph-sug-ico.t-zone { color: #FCD34D; }
+    :root[data-theme="dark"] .ph-sug-ico.t-faq,
+    :root[data-theme="dark"] .ph-sug-ico.t-gloss { color: #C4B5FD; }
+    :root[data-theme="dark"] .ph-sug-ico.t-archive { color: #CBD5E1; }
+    :root[data-theme="dark"] .ph-sug-ico.t-news { color: #FDA4AF; }
+    :root[data-theme="dark"] .ph-sug-ico.t-edu { color: #5EEAD4; }
+    :root[data-theme="dark"] .ph-sug-ico.t-apt { color: #A5B4FC; }
+    :root[data-theme="dark"] .ph-sug-ico.t-notice { color: #FDBA74; }
+    .ph-sug-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .ph-sug-tx b {
+      font-size: 0.79rem; font-weight: 800; line-height: 1.3;
+      overflow-wrap: anywhere; word-break: keep-all;
+    }
+    .ph-sug-tx em {
+      font-style: normal; font-size: 0.625rem; font-weight: 600; color: var(--muted);
+      line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ph-sug-tx mark {
+      background: rgba(14, 165, 233, 0.16); color: #0369A1; font-weight: 900;
+      border-radius: 3px; padding: 0 1px;
+    }
+    :root[data-theme="dark"] .ph-sug-tx mark { background: rgba(14, 165, 233, 0.30); color: #BAE6FD; }
+    .ph-sug-key {
+      flex: 0 0 auto; padding: 3px 6px; border: 1px solid var(--border-soft); border-radius: 7px;
+      color: var(--muted); font-size: 0.56rem; font-weight: 800; white-space: nowrap;
+    }
+    .ph-sug-row.on .ph-sug-key, .ph-sug-row:hover .ph-sug-key { color: var(--gold); border-color: var(--gold); }
+    .ph-sug-row .ph-sug-go { flex: 0 0 auto; color: var(--muted); font-size: 0.62rem; font-weight: 800; }
+    .ph-sug-empty { padding: 13px 14px 4px; color: var(--text); font-size: 0.75rem; font-weight: 800; }
+    .ph-sug-empty small { display: block; margin-top: 5px; color: var(--muted); font-size: 0.66rem; font-weight: 600; line-height: 1.45; }
+    .ph-sug-more {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+      padding: 10px 14px; border: 0; border-top: 1px solid var(--border-soft);
+      background: transparent; color: var(--gold); font-family: inherit; font-size: 0.7rem; font-weight: 800;
+      text-align: left; cursor: pointer; text-decoration: none;
+    }
+    .ph-sug-more:hover { background: var(--gold-soft); }
+    .ph-sug-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 13px 12px; }
+    .ph-sug-chip {
+      max-width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
+      background: transparent; color: var(--text); font-family: inherit; font-size: 0.68rem;
+      font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ph-sug-chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+    .ph-sug-foot {
+      padding: 8px 13px 10px; border-top: 1px solid var(--border-soft);
+      color: var(--muted); font-size: 0.6rem; font-weight: 700; line-height: 1.4;
+    }
+    /* 글자 '아주 크게'에서는 자동완성도 조금 키웁니다 */
+    :root.fs-xlarge .ph-sug-tx b { font-size: 0.86rem; }
+    :root.fs-xlarge .ph-sug-tx em { font-size: 0.68rem; }
+    :root.fs-xlarge .ph-sug-ico { width: 34px; height: 34px; font-size: 0.6rem; }
+    :root.fs-xlarge .ph-sug-hd { font-size: 0.67rem; }
+    :root.fs-xlarge .ph-sug-row { padding: 10px 13px; }
+    :root.fs-xlarge .ph-sug-foot { font-size: 0.65rem; }
+
 
     /* 한 줄 속보 배너 */
     .ph-alert {
@@ -14203,9 +14288,10 @@ window.SG5Share = (function () {
 
     <form class="ph-search rv-search an-search" id="phSearchForm" role="search" onsubmit="return phSearchSubmit(event)" style="display:none;">
       <span class="ph-search-ico" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></span>
-      <input id="phSearch" type="search" autocomplete="off" aria-label="메뉴 바로찾기"
-             placeholder="분담금 · 고시 · 실거래 · 사주 검색" aria-autocomplete="list"
-             aria-controls="phSug" aria-expanded="false" />
+      <input id="phSearch" type="search" autocomplete="off" enterkeyhint="search" maxlength="40"
+             role="combobox" aria-haspopup="listbox" aria-label="메뉴·정비구역·자료 검색 — 초성으로도 찾을 수 있습니다"
+             placeholder="분담금 · 실거래 · 사주 · 초성 검색" aria-autocomplete="list"
+             aria-controls="phSug" aria-expanded="false" aria-owns="phSug" />
       <button type="button" class="sg5-rank-search-btn" id="sg5BackToRankBtn" aria-label="인기 순위 바로 돌아가기" title="인기 순위">✕</button>
       <div class="ph-sug" id="phSug" role="listbox" aria-label="검색 결과"></div>
     </form>
@@ -27483,34 +27569,55 @@ var MYE_LUNAR_BITS = [
 
       /* ---------- 섹션 색인 (검색 · 바로가기) ---------- */
       var SECTIONS = [
-        { id: 'location',  t: '단지 위치·입지',    k: '지도 입지 위치 약도 단지위치 구역위치 교통 서동역' },
-        { id: 'news',      t: '오늘의 신문',       k: '신문 뉴스 헤드라인 오늘의신문 지면 기사' },
-        { id: 'daily',     t: '오늘의 실거래',     k: '실거래 실거래가 오늘체결 매매 신고가' },
-        { id: 'neighbor',  t: '옆 동네 속보',      k: '옆동네 부산 재개발 속보 인근구역' },
-        { id: 'lesson',    t: '1분 재개발 상식',   k: '상식 1분상식 큐앤에이 qna 재개발상식' },
-        { id: 'delay',     t: '사업 지연 현황',    k: '지연 경과일 카운터 공사비 금융비용' },
-        { id: 'progress',  t: '진행 8단계',        k: '8단계 진행단계 스테퍼 절차 관리처분인가' },
-        { id: 'design',    t: '설계변경안 비교',   k: '설계변경 층고 커튼월 주차장 도면 원안' },
-        { id: 'calc',      t: '분담금 계산기',     k: '분담금 계산기 비례율 권리가액 분양가 공사비' },
-        { id: 'compare',   t: '평형별 비교',       k: '평형 비교 59 84 99 116 127 103t' },
-        { id: 'facts',     t: '핵심 쟁점 팩트체크', k: '팩트체크 쟁점 대조표 사실확인' },
-        { id: 'rights',    t: '조합원 권리·의결',  k: '권리 총회 의결 기준표 조합원권리 정족수' },
-        { id: 'timeline',  t: '사업 연혁',         k: '연혁 연표 타임라인 추진경과' },
-        { id: 'action',    t: '정상화 체크리스트', k: '정상화 체크리스트 참여 실천' },
-        { id: 'market',    t: '시세·실거래',       k: '시세 실거래가 평당가 단지 시세 표' },
-        { id: 'bigdata',   t: '지인 빅데이터',     k: '빅데이터 수요 입주 부동산지인 지표' },
-        { id: 'faq',       t: 'FAQ·용어사전',      k: 'faq 질문 용어사전 용어 뜻' },
-        { id: 'archive',   t: '고시·자료실',       k: '자료실 고시 공고 고시문 pdf 다운로드 설계변경도 회의록 임원회의 제86차' },
-        { id: 'v4poll',    t: '조합원 투표',       k: '투표 조합원투표 의견 설문 찬성 반대' },
-        { id: 'v4meeting', t: '총회·절차',         k: '총회 절차 서면결의 의결권 일정' },
-        { id: 'comments',  t: '조합원 의견',       k: '의견 댓글 소통 게시판 글쓰기' },
-        { id: 'lounge',    t: '동행 사랑방',       k: '사랑방 오프라인 약도 전화 모임 오프라인' },
-        { id: 'fortune',   t: '사주·운세',         k: '사주 운세 만세력 토정비결 띠별 오늘의운세' },
-        { id: 'share',     t: '공유하기',          k: '공유 링크 qr 카톡 공유하기' }
+        { id: 'location',  t: '단지 위치·입지',    k: '지도 입지 위치 약도 단지위치 구역위치 교통 서동역 서동 금사동 역세권', sub: '홈 · 지도' },
+        { id: 'news',      t: '오늘의 신문',       k: '신문 뉴스 헤드라인 오늘의신문 지면 기사 조간', sub: '홈 · 뉴스' },
+        { id: 'daily',     t: '오늘의 실거래',     k: '실거래 실거래가 오늘체결 매매 신고가 시세', sub: '시세·뉴스' },
+        { id: 'neighbor',  t: '옆 동네 속보',      k: '옆동네 부산 재개발 속보 인근구역 소식', sub: '시세·뉴스' },
+        { id: 'busanRdev', t: '부산정비사업현황 378곳', k: '부산 정비사업 재개발 재건축 가로주택 소규모 지역주택조합 구역 목록 378 현황', sub: '시세·뉴스 · 목록' },
+        { id: 'busanEdu',  t: '부산 부동산 강의',   k: '부동산 강의 특강 아카데미 평생학습관 문화센터 신청', sub: '시세·뉴스' },
+        { id: 'lesson',    t: '1분 재개발 상식',   k: '상식 1분상식 큐앤에이 qna 재개발상식 해설', sub: '홈 · 상식' },
+        { id: 'delay',     t: '사업 지연 현황',    k: '지연 경과일 카운터 공사비 금융비용 지체', sub: '사업·계산' },
+        { id: 'progress',  t: '진행 8단계',        k: '8단계 진행단계 스테퍼 절차 관리처분인가 착공', sub: '사업·계산' },
+        { id: 'timeline',  t: '사업 연혁',         k: '연혁 연표 타임라인 추진경과 날짜', sub: '사업·계산' },
+        { id: 'design',    t: '설계변경안 비교',   k: '설계변경 층고 커튼월 주차장 도면 원안 스카이브리지', sub: '사업·계산' },
+        { id: 'calc',      t: '분담금 계산기',     k: '분담금 계산기 공사비 시뮬레이터 평당 비례율 권리가액 분양가 연면적 환산표', sub: '사업·계산 · 계산기' },
+        { id: 'fundPlan',  t: '이주비·단계별 자금계획', k: '이주비 자금 계획 중도금 대출 이자 시뮬레이터 후불제', sub: '사업·계산 · 계산기' },
+        { id: 'compare',   t: '평형별 비교',       k: '평형 비교 59 84 99 116 127 103t 95t 타입', sub: '사업·계산' },
+        { id: 'facts',     t: '핵심 쟁점 팩트체크', k: '팩트체크 쟁점 대조표 사실확인 검증', sub: '사업·계산' },
+        { id: 'rights',    t: '조합원 권리·의결',  k: '권리 총회 의결 기준표 조합원권리 정족수 서면결의', sub: '자료·투표' },
+        { id: 'action',    t: '정상화 체크리스트', k: '정상화 체크리스트 참여 실천 점검', sub: '자료·투표' },
+        { id: 'v4meeting', t: '총회·서면결의 절차', k: '총회 절차 서면결의 의결권 일정 철회', sub: '자료·투표' },
+        { id: 'v4poll',    t: '조합원 투표',       k: '투표 조합원투표 의견 설문 찬성 반대', sub: '자료·투표' },
+        { id: 'faq',       t: 'FAQ·용어사전',      k: 'faq 질문 용어사전 용어 뜻 자주묻는질문', sub: '자료·투표' },
+        { id: 'archive',   t: '고시·자료실',       k: '자료실 고시 공고 고시문 pdf 다운로드 설계변경도 회의록 임원회의 제86차', sub: '자료·투표' },
+        { id: 'market',    t: '주변 시세',         k: '시세 실거래가 평당가 단지 시세 표 아파트', sub: '시세·뉴스' },
+        { id: 'bigdata',   t: '지인 빅데이터',     k: '빅데이터 수요 입주 부동산지인 지표', sub: '시세·뉴스' },
+        { id: 'comments',  t: '조합원 의견',       k: '의견 댓글 소통 게시판 글쓰기', sub: '사랑방·쉼터' },
+        { id: 'lounge',    t: '동행 사랑방',       k: '사랑방 오프라인 약도 전화 모임', sub: '사랑방·쉼터' },
+        { id: 'attendance', t: '출석체크표',       k: '출석 체크표 동행방 서동마님 도장 달력', sub: '사랑방·쉼터' },
+        { id: 'loungeHealthQuiz', t: '건강 OX 퀴즈', k: '건강 ox 퀴즈 상식 문제 오늘의퀴즈', sub: '사랑방·쉼터' },
+        { id: 'fortune',   t: '사주·운세',         k: '사주 운세 만세력 토정비결 띠별 오늘의운세 궁합 택일', sub: '사랑방·쉼터' },
+        { id: 'aiLounge',  t: 'AI 상담실',         k: 'ai 상담 챗봇 연화 서실장 궁합 택일', sub: '사랑방·쉼터' },
+        { id: 'safetyMargin', t: '안전마진 계산기', k: '안전마진 인근 대장 단지 비교 매수 안전선 시세 차익', sub: '시세·뉴스 · 계산기' },
+        { id: 'share',     t: '공유하기',          k: '공유 링크 qr 카톡 공유하기 카드', sub: '홈 · 도구' }
+      ];
+
+      var TOOLS = [
+        { t: '정비구역 지도', sub: '지도 · 부산 378곳 경계', k: '지도 정비구역 부산 지도 경계 보기 통합지도', act: goBusanMap },
+        { t: '앱 설치', sub: '기능 · 홈 화면에 추가', k: '앱 설치 pwa 홈화면 추가 다운로드 apk 안드로이드 아이폰', act: function () {
+          if (typeof window.openInstallGuide === 'function') window.openInstallGuide();
+          else phGo('share');
+        } },
+        { t: '화면 밝기', sub: '기능 · 라이트/다크', k: '다크 라이트 테마 밝기 화면 전환', act: function () {
+          if (typeof window.rvToggleTheme === 'function') window.rvToggleTheme();
+        } },
+        { t: '글자 크기', sub: '기능 · 보통/크게/아주 크게', k: '글자 크기 확대 아주 크게 보통 크게', act: function () {
+          var b = $('rvFsBtn');
+          if (b) b.click();
+        } }
       ];
 
       function $(id) { return document.getElementById(id); }
-      function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s·,.\-_/()]+/g, ''); }
 
       /* ---------- 섹션 이동 ---------- */
       function setGroup(g) {
@@ -27522,6 +27629,18 @@ var MYE_LUNAR_BITS = [
       function phGo(id) {
         var el = document.getElementById(id);
         if (!el) return false;
+        /* 섹션이 다른 탭·서브탭에 있으면 그 화면부터 엽니다. */
+        if (typeof window.rvGoSection === 'function') { try { window.rvGoSection(id); } catch (e) {} }
+        if (el.offsetParent === null) {
+          var pane = el.closest ? el.closest('.rv-pane') : null;
+          if (pane && typeof window.rvShowTab === 'function') {
+            try { window.rvShowTab(pane.id.replace('pane-', ''), { scroll: false }); } catch (e) {}
+          }
+          var sub = el.closest ? el.closest('.rv-subpane') : null;
+          if (sub && typeof window.rvShowSub === 'function') {
+            try { window.rvShowSub(sub.id, { scroll: false }); } catch (e) {}
+          }
+        }
         var g = el.getAttribute('data-group') || 'all';
         var cur = document.body.getAttribute('data-sg5-group') || 'all';
         if (g !== 'all' && (el.classList.contains('v4-hidden') || (cur !== 'all' && cur !== g))) setGroup(g);
@@ -27549,104 +27668,606 @@ var MYE_LUNAR_BITS = [
         phGo(t.getAttribute('data-go'));
       });
 
-      /* ---------- 검색 · 바로찾기 ---------- */
+      /* ---------- 검색 색인 · 초성/첫 글자 자동완성 (네이버형) ---------- */
+      var CHO_LIST = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+      var JUNG_LIST = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+      var JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+      var JONG_IDX = {};
+      for (var jI = 1; jI < JONG_LIST.length; jI++) JONG_IDX[JONG_LIST[jI]] = jI;
+      var SEP_RE = /[\s·,.\-_/()\[\]{}'"“”‘’~!?…:;+*=<>|@#$%^&\\]/;
+
+      function isSyll(c) { var n = c.charCodeAt(0); return n >= 0xAC00 && n <= 0xD7A3; }
+      function choOf(c) {
+        if (!isSyll(c)) return c.toLowerCase();
+        return CHO_LIST.charAt(Math.floor((c.charCodeAt(0) - 0xAC00) / 588));
+      }
+      /* 한 글자(음절)와 검색어 한 단위를 맞춰 봅니다 — 자음 단위는 초성과 비교합니다. */
+      function unitMatch(ch, u) {
+        if (u.t === 'c') return ch.cho === u.ch;
+        return ch.c === u.ch;
+      }
+      function makeUnits(q) {
+        var s = String(q || '').toLowerCase(), out = [], i = 0;
+        while (i < s.length) {
+          var c = s.charAt(i);
+          if (SEP_RE.test(c)) { i++; continue; }
+          var ci = CHO_LIST.indexOf(c);
+          if (ci >= 0) {
+            /* 자음 하나 + 모음(+받침)이 이어지면 음절로 합칩니다. ㅅㅣㄹ → 실 */
+            var j = i + 1, v = -1, t = 0;
+            if (j < s.length && JUNG_LIST.indexOf(s.charAt(j)) >= 0) {
+              v = JUNG_LIST.indexOf(s.charAt(j)); j++;
+              if (j < s.length && JONG_IDX[s.charAt(j)]) { t = JONG_IDX[s.charAt(j)]; j++; }
+            }
+            if (v >= 0) {
+              out.push({ t: 's', ch: String.fromCharCode(0xAC00 + (ci * 21 + v) * 28 + t) });
+              i = j;
+            } else { out.push({ t: 'c', ch: c }); i++; }
+          } else if (JUNG_LIST.indexOf(c) >= 0) { i++; }
+          else { out.push({ t: 's', ch: c }); i++; }
+        }
+        return out;
+      }
+      function makeChars(str) {
+        var out = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charAt(i);
+          if (SEP_RE.test(c)) continue;
+          out.push({ c: c.toLowerCase(), cho: choOf(c), i: i });
+        }
+        return out;
+      }
+      function matchText(title, units) {
+        if (!units.length || !title) return null;
+        var chars = makeChars(title), best = null;
+        for (var p = 0; p < chars.length; p++) {
+          var j = 0, k = p;
+          while (j < units.length && k < chars.length && unitMatch(chars[k], units[j])) { j++; k++; }
+          if (j < units.length) continue;
+          var from = chars[p].i, to = chars[k - 1].i + 1;
+          var prev = from > 0 ? title.charAt(from - 1) : '';
+          var wordStart = (from === 0) || SEP_RE.test(prev);
+          var score = 1000 + (from === 0 ? 620 : 0) + (wordStart ? 230 : 0) - Math.min(90, chars.length * 2);
+          if (!best || score > best.score) best = { from: from, to: to, score: score };
+          if (from === 0) break;
+        }
+        return best;
+      }
+
+      var TYPE_LABEL = { menu: '메뉴', tool: '기능', zone: '구역', notice: '공지', faq: 'FAQ', gloss: '용어', archive: '자료', news: '뉴스', edu: '강의', apt: '단지' };
+      /* 한 글자만 쳐도 자주 찾는 기능이 먼저 오도록 */
+      var MENU_PRIORITY = {
+        calc: 46, daily: 42, news: 40, location: 38, archive: 36, faq: 34, progress: 32,
+        fortune: 30, attendance: 28, busanRdev: 26, busanEdu: 24, market: 22, fundPlan: 20,
+        facts: 16, design: 14, share: 12, loungeHealthQuiz: 12, lesson: 10
+      };
+      var TYPE_WEIGHT = { tool: 95, menu: 85, zone: 55, notice: 52, faq: 48, gloss: -560, archive: 42, edu: 36, news: 32, apt: 30 };
+      var INDEX = [], INDEX_AT = 0;
+
+      function addIndex(type, title, sub, key, act, priority) {
+        title = String(title == null ? '' : title).replace(/\s+/g, ' ').trim();
+        if (!title) return;
+        INDEX.push({ type: type, title: title, sub: String(sub || '').trim(), key: String(key || ''), act: act, p: priority || 0 });
+      }
+
+      function goBusanMap() {
+        phGo('location');
+        setTimeout(function () {
+          var b = document.querySelector('[data-um-mode="busan"], #umTabBusan');
+          if (b) b.click();
+        }, 380);
+      }
+
+      function goFaqItem(det) {
+        phGo('faq');
+        setTimeout(function () {
+          try { det.open = true; } catch (e) {}
+          setTimeout(function () {
+            try { det.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (e) { det.scrollIntoView(); }
+          }, 60);
+        }, 640);
+      }
+      function goTerm(term) {
+        phGo('faq');
+        setTimeout(function () {
+          var chip = document.querySelector('.gloss-chip[data-term="' + term + '"]');
+          if (chip) { try { chip.click(); } catch (e) {} }
+          setTimeout(function () {
+            var panel = document.querySelector('.gloss-panel');
+            if (panel) { try { panel.scrollIntoView({ behavior: 'auto', block: 'center' }); } catch (e) {} }
+          }, 60);
+        }, 640);
+      }
+      function goZoneAt(i) {
+        if (window.sg5Unified && typeof window.sg5Unified.showZone === 'function') {
+          try { window.sg5Unified.showZone(i); return; } catch (e) {}
+        }
+        var row = document.querySelector('#bxRows [data-zone="' + i + '"]');
+        if (row) { try { row.click(); } catch (e) {} }
+        if (!window.sg5Unified) phGo('location');
+      }
+      function goElement(el, secId) {
+        if (secId) phGo(secId);
+        setTimeout(function () {
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+          if (!secId) { el.classList.add('ph-flash'); setTimeout(function () { el.classList.remove('ph-flash'); }, 1800); }
+        }, secId ? 430 : 60);
+      }
+
+      function buildIndex(force) {
+        if (!force && INDEX.length && Date.now() - INDEX_AT < 15000) return INDEX;
+        INDEX = []; INDEX_AT = Date.now();
+
+        SECTIONS.forEach(function (s) {
+          var act = (s.id === 'share')
+            ? function () { if (typeof window.rvOpenShare === 'function') window.rvOpenShare(); else phGo('share'); }
+            : function () { phGo(s.id); };
+          addIndex('menu', s.t, s.sub || '바로가기', s.k, act, MENU_PRIORITY[s.id] || 0);
+        });
+        TOOLS.forEach(function (t) {
+          addIndex('tool', t.t, t.sub, t.k, t.act);
+        });
+
+        /* 공지사항 */
+        [].slice.call(document.querySelectorAll('.an-notice .an-row')).forEach(function (row) {
+          var b = row.querySelector('b'), em = row.querySelector('em'), badge = row.querySelector('.an-badge');
+          if (!b) return;
+          var sub = [badge ? badge.textContent.trim() : '', em ? em.textContent.trim() : ''].filter(Boolean).join(' · ');
+          addIndex('notice', b.textContent, sub || '공지사항', em ? em.textContent : '', function () { row.click(); });
+        });
+
+        /* 자주 묻는 질문 */
+        [].slice.call(document.querySelectorAll('#faq details.faq-item')).forEach(function (det) {
+          var sm = det.querySelector('summary');
+          if (!sm) return;
+          addIndex('faq', sm.textContent, '자주 묻는 질문 · 답 열기', det.textContent.slice(0, 160), function () { goFaqItem(det); });
+        });
+
+        /* 용어사전 */
+        var gl = window.GLOSSARY || {};
+        Object.keys(gl).forEach(function (term) {
+          var v = gl[term], desc = '';
+          if (typeof v === 'string') desc = v;
+          else if (v && typeof v === 'object') {
+            desc = [].concat(v.lines || []).join(' ');
+            if (!desc && v.d) desc = String(v.d);
+            if (!desc && v.desc) desc = String(v.desc);
+          }
+          addIndex('gloss', term, '용어사전 · ' + desc.slice(0, 40), desc, function () { goTerm(term); });
+        });
+
+        /* 자료실 */
+        [].slice.call(document.querySelectorAll('#archive .arc-slot')).forEach(function (slot) {
+          var t = slot.querySelector('.arc-title') || slot.querySelector('.post-title');
+          if (!t) return;
+          var cat = slot.querySelector('.arc-cat') || slot.querySelector('.post-cat');
+          var card = slot.querySelector('.pdf-doc-card, .arc-card') || slot;
+          addIndex('archive', t.textContent, [cat ? cat.textContent.trim() : '자료실', '자료실'].filter(Boolean).join(' · '), slot.textContent.slice(0, 120), function () { goElement(card, 'archive'); });
+        });
+
+        /* 오늘의 신문 */
+        [].slice.call(document.querySelectorAll('#newsPaperRoot .np-item')).forEach(function (item) {
+          var h = item.querySelector('.np-hl'), s = item.querySelector('.np-src'), sum = item.querySelector('.np-sum');
+          if (!h) return;
+          var idx = parseInt(item.getAttribute('data-news-idx'), 10);
+          addIndex('news', h.textContent, [s ? s.textContent.trim() : '오늘의 신문', sum ? sum.textContent.trim().slice(0, 30) : ''].filter(Boolean).join(' · '),
+            sum ? sum.textContent : '', function () {
+              if (!isNaN(idx) && typeof window.openNewsModal === 'function') window.openNewsModal(idx);
+              else phGo('news');
+            });
+        });
+
+        /* 부산 부동산 강의 */
+        [].slice.call(document.querySelectorAll('#beList .be-row')).forEach(function (row) {
+          var b = row.querySelector('.be-main b'), sm = row.querySelector('.be-main small');
+          if (!b) return;
+          addIndex('edu', b.textContent, (sm ? sm.textContent.trim() : '부동산 강의') + ' · 강의', b.textContent + ' ' + (sm ? sm.textContent : ''), function () {
+            phGo('busanEdu');
+            setTimeout(function () { try { row.click(); } catch (e) {} goElement(row, null); }, 430);
+          });
+        });
+
+        /* 주변 시세 단지 */
+        [].slice.call(document.querySelectorAll('.apt-card')).forEach(function (card) {
+          var n = card.querySelector('.apt-name'), meta = card.querySelector('.apt-meta');
+          if (!n) return;
+          addIndex('apt', n.textContent, '주변 시세 · ' + (meta ? meta.textContent.trim().slice(0, 40) : ''), meta ? meta.textContent : '', function () { goElement(card, 'daily'); });
+        });
+
+        /* 부산 정비구역 378곳 */
+        var zones = window.SG5_BUSAN_ZONES;
+        if (zones && zones.length) {
+          for (var zi = 0; zi < zones.length; zi++) {
+            (function (i) {
+              var z = zones[i];
+              if (!z || !z.n) return;
+              var stage = z.stl || z.st || '';
+              var alias = z.n.replace(/재정비촉진|재개발|재건축|정비사업|정비구역|구역|지구/g, '');
+              var label = z.me ? '서금사5구역' : z.n;
+              var sub = z.me ? [z.n, z.g, stage].filter(Boolean).join(' · ') : ['부산 정비구역', z.g, stage].filter(Boolean).join(' · ');
+              addIndex('zone', label, sub,
+                [z.full, z.nm, alias, z.n, z.g, z.d, stage].filter(Boolean).join(' '), function () { goZoneAt(i); }, z.me ? 70 : 0);
+            })(zi);
+          }
+        } else {
+          [].slice.call(document.querySelectorAll('#bxRows [data-zone]')).forEach(function (row) {
+            var nm = row.querySelector('.bx-row-name');
+            var i = parseInt(row.getAttribute('data-zone'), 10);
+            if (!nm || isNaN(i)) return;
+            addIndex('zone', nm.textContent, '부산 정비구역 · ' + row.textContent.replace(/\s+/g, ' ').slice(0, 40), row.textContent, function () { goZoneAt(i); });
+          });
+        }
+        return INDEX;
+      }
+
+      function search(q) {
+        var units = makeUnits(q);
+        if (!units.length) return [];
+        var list = buildIndex(false);
+        var choOnly = units.every(function (u) { return u.t === 'c'; });
+        var singleCho = units.length === 1 && units[0].t === 'c';
+        var out = [], seen = {};
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          var m = matchText(it.title, units);
+          var km = (!m && !choOnly && it.key) ? matchText(it.key, units) : null;
+          if (!m && !km) continue;
+          var dedupe = it.type + '|' + it.title;
+          if (seen[dedupe]) continue;
+          seen[dedupe] = 1;
+          var base = m ? m.score + 140 : 480 + Math.min(320, km.score * 0.26);
+          var score;
+          if (singleCho) {
+            /* 자음 한 글자만 쳤을 때는 '자주 쓰는 기능'을 먼저 보여 줍니다. */
+            score = (it.p || 0) * 10 + base * 0.4 + (TYPE_WEIGHT[it.type] || 0);
+          } else {
+            score = base + (TYPE_WEIGHT[it.type] || 0) + (it.p || 0);
+          }
+          out.push({ it: it, m: m, score: score });
+        }
+        out.sort(function (a, b) { return b.score - a.score; });
+        var total = out.length;
+        var top = out.slice(0, 9);
+        top.total = total;
+        return top;
+      }
+
+      /* ---------- 최근 검색어 ---------- */
+      var RECENT_KEY = 'sg5_recent_q_v1';
+      function readRecent() {
+        try {
+          var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+          return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 5) : [];
+        } catch (e) { return []; }
+      }
+      function writeRecent(a) { try { localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 5))); } catch (e) {} }
+      function rememberQuery(q) {
+        q = String(q || '').trim();
+        if (!q) return;
+        var a = readRecent().filter(function (x) { return x !== q; });
+        a.unshift(q);
+        writeRecent(a);
+      }
+
+      /* ---------- 결과 그리기 ---------- */
       var input = $('phSearch');
       var sug = $('phSug');
       var sugIndex = -1;
+      var hits = [];
+      var currentQ = '';
+      var lastSubmit = 0;
+      var composing = false;
+      var pendingEnter = false;
+      var RECOMMEND = ['분담금', '실거래', '관리처분인가', '부산 정비구역', '사주', '출석체크'];
 
-      function find(q) {
-        var nq = norm(q);
-        if (!nq) return [];
-        var head = [], tail = [];
-        SECTIONS.forEach(function (s) {
-          var t = norm(s.t), k = norm(s.k);
-          if (t.indexOf(nq) === 0 || k.indexOf(nq) === 0) head.push(s);
-          else if (t.indexOf(nq) >= 0 || k.indexOf(nq) >= 0) tail.push(s);
-        });
-        /* 띄어 쓴 낱말을 모두 포함하는 섹션도 찾습니다. */
-        if (!head.length && !tail.length) {
-          var parts = String(q).toLowerCase().split(/\s+/).filter(Boolean);
-          if (parts.length > 1) {
-            SECTIONS.forEach(function (s) {
-              var hay = (s.t + ' ' + s.k).toLowerCase();
-              if (parts.every(function (p) { return hay.indexOf(p) >= 0; })) tail.push(s);
-            });
-          }
+      function sugHead(text, clear) {
+        var hd = document.createElement('div');
+        hd.className = 'ph-sug-hd';
+        var t = document.createElement('span');
+        t.innerHTML = text; /* 내부에서 만든 문자열만 들어갑니다 */
+        hd.appendChild(t);
+        if (clear) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ph-sug-clear';
+          b.textContent = '전체 삭제';
+          b.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            writeRecent([]);
+            showIdle();
+          });
+          hd.appendChild(b);
         }
-        return head.concat(tail).slice(0, 5);
+        return hd;
       }
 
+      function fitSug() {
+        if (!sug || !input) return;
+        var box = input.closest ? input.closest('.ph-search') : null;
+        var r = (box || input).getBoundingClientRect();
+        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        var avail = vh - r.bottom - 92;
+        sug.style.maxHeight = Math.max(150, Math.min(420, avail)) + 'px';
+      }
+      function openSug() {
+        if (!sug) return;
+        fitSug();
+        sug.classList.add('open');
+        if (input) input.setAttribute('aria-expanded', 'true');
+      }
       function closeSug() {
         if (!sug) return;
         sug.classList.remove('open');
         sug.textContent = '';
         sugIndex = -1;
-        if (input) input.setAttribute('aria-expanded', 'false');
+        hits = [];
+        if (input) {
+          input.setAttribute('aria-expanded', 'false');
+          input.removeAttribute('aria-activedescendant');
+        }
+      }
+
+      function chipRow() {
+        var wrap = document.createElement('div');
+        wrap.className = 'ph-sug-chips';
+        RECOMMEND.forEach(function (q) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ph-sug-chip';
+          b.textContent = q;
+          b.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            if (input) { input.value = q; input.focus(); }
+            paintSug(q);
+          });
+          wrap.appendChild(b);
+        });
+        return wrap;
+      }
+
+      function showIdle() {
+        if (!sug) return;
+        sug.textContent = '';
+        sugIndex = -1;
+        hits = [];
+        var recents = readRecent();
+        if (recents.length) {
+          sug.appendChild(sugHead('최근 검색어', true));
+          recents.forEach(function (q) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ph-sug-row';
+            var ic = document.createElement('span');
+            ic.className = 'ph-sug-ico t-archive';
+            ic.textContent = '최근';
+            var tx = document.createElement('span');
+            tx.className = 'ph-sug-tx';
+            var bd = document.createElement('b');
+            bd.textContent = q;
+            tx.appendChild(bd);
+            var go = document.createElement('span');
+            go.className = 'ph-sug-go';
+            go.textContent = '↖';
+            b.appendChild(ic); b.appendChild(tx); b.appendChild(go);
+            b.addEventListener('click', function (e) {
+              e.preventDefault(); e.stopPropagation();
+              if (input) { input.value = q; input.focus(); }
+              paintSug(q);
+            });
+            sug.appendChild(b);
+          });
+        }
+        sug.appendChild(sugHead(recents.length ? '추천 검색어' : '이런 걸 찾아보세요'));
+        sug.appendChild(chipRow());
+        sug.appendChild(sugFoot('초성만 쳐도 찾아요 — ㅂㄷㄱ → 분담금 · ㅅ → 실거래'));
+        openSug();
+      }
+
+      function sugFoot(text) {
+        var f = document.createElement('div');
+        f.className = 'ph-sug-foot';
+        f.textContent = text;
+        return f;
+      }
+
+      function hlNode(text, m) {
+        var b = document.createElement('b');
+        if (!m) { b.textContent = text; return b; }
+        b.appendChild(document.createTextNode(text.slice(0, m.from)));
+        var mk = document.createElement('mark');
+        mk.textContent = text.slice(m.from, m.to);
+        b.appendChild(mk);
+        b.appendChild(document.createTextNode(text.slice(m.to)));
+        return b;
+      }
+
+      function paintRow(hit, i) {
+        var it = hit.it;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ph-sug-row';
+        b.id = 'phSugOpt' + i;
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', i === sugIndex ? 'true' : 'false');
+        if (i === sugIndex) b.classList.add('on');
+        b.setAttribute('data-sug-i', String(i));
+
+        var ic = document.createElement('span');
+        ic.className = 'ph-sug-ico t-' + it.type;
+        ic.textContent = TYPE_LABEL[it.type] || '메뉴';
+        var tx = document.createElement('span');
+        tx.className = 'ph-sug-tx';
+        tx.appendChild(hlNode(it.title, hit.m));
+        if (it.sub) {
+          var em = document.createElement('em');
+          em.textContent = it.sub;
+          tx.appendChild(em);
+        }
+        var tail = document.createElement('span');
+        tail.className = 'ph-sug-key';
+        tail.textContent = i === 0 ? 'Enter ↵' : '›';
+        b.appendChild(ic); b.appendChild(tx); b.appendChild(tail);
+
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          choose(i);
+        });
+        return b;
       }
 
       function paintSug(q) {
         if (!sug) return;
+        currentQ = q == null ? (input ? input.value : '') : q;
+        var v = String(currentQ || '');
+        if (!v.trim()) { showIdle(); return; }
+        hits = search(v);
+        sugIndex = -1;
         sug.textContent = '';
-        if (!String(q || '').trim()) { closeSug(); return; }
-        var hits = find(q);
+
         if (!hits.length) {
-          var none = document.createElement('div');
-          none.className = 'ph-sug-empty';
-          none.textContent = '일치하는 메뉴가 없습니다. “분담금”, “고시”, “실거래”처럼 짧게 입력해 보세요.';
-          sug.appendChild(none);
-        } else {
-          hits.forEach(function (s, i) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.setAttribute('role', 'option');
-            b.setAttribute('data-sug', s.id);
-            if (i === sugIndex) b.className = 'on';
-            var label = document.createElement('span');
-            label.textContent = s.t;
-            var go = document.createElement('span');
-            go.className = 'ph-sug-go';
-            go.textContent = '이동 ›';
-            b.appendChild(label);
-            b.appendChild(go);
-            b.addEventListener('click', function () { closeSug(); phGo(s.id); });
-            sug.appendChild(b);
+          var e1 = document.createElement('div');
+          e1.className = 'ph-sug-empty';
+          e1.textContent = '‘' + v.trim() + '’에 맞는 항목을 찾지 못했습니다.';
+          var e2 = document.createElement('small');
+          e2.textContent = '초성만으로도 찾을 수 있어요 — ㅂㄷㄱ → 분담금, ㅈㄷ → 쟁점. 두 글자 이상으로 넓혀 보세요.';
+          e1.appendChild(e2);
+          sug.appendChild(e1);
+          var nv = document.createElement('button');
+          nv.type = 'button';
+          nv.className = 'ph-sug-more';
+          var nvT = document.createElement('span');
+          nvT.textContent = '네이버에서 ‘' + v.trim() + '’ 검색';
+          var nvA = document.createElement('span');
+          nvA.textContent = '↗';
+          nv.appendChild(nvT); nv.appendChild(nvA);
+          nv.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(v.trim()), '_blank', 'noopener,noreferrer');
           });
+          sug.appendChild(nv);
+          sug.appendChild(sugFoot('Enter를 누르면 이 결과 화면이 그대로 유지됩니다'));
+          openSug();
+          return;
         }
-        sug.classList.add('open');
-        if (input) input.setAttribute('aria-expanded', 'true');
+
+        var total = hits.total || hits.length;
+        sug.appendChild(sugHead('검색 결과 <b>' + total + '</b>건'));
+        hits.forEach(function (hit, i) { sug.appendChild(paintRow(hit, i)); });
+        sug.appendChild(sugFoot(total > hits.length ? '전체 ' + total + '건 중 ' + hits.length + '건 표시 · Enter 첫 결과로 이동'
+          : 'Enter 첫 결과로 이동 · ↑↓로 고르기'));
+        openSug();
+      }
+
+      function setActive(i) {
+        if (!sug) return;
+        sugIndex = i;
+        var rows = sug.querySelectorAll('.ph-sug-row[data-sug-i]');
+        for (var k = 0; k < rows.length; k++) {
+          var on = k === i;
+          rows[k].classList.toggle('on', on);
+          rows[k].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        if (input) {
+          if (i >= 0) input.setAttribute('aria-activedescendant', 'phSugOpt' + i);
+          else input.removeAttribute('aria-activedescendant');
+        }
+        if (i >= 0 && rows[i]) {
+          try { rows[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+      }
+
+      function choose(i) {
+        var hit = hits[i];
+        if (!hit) return;
+        rememberQuery(currentQ);
+        var act = hit.it.act;
+        closeSug();
+        if (input) { try { input.blur(); } catch (e) {} }
+        if (act) { try { act(); } catch (e) {} }
+      }
+
+      function submitSearch() {
+        var now = Date.now();
+        if (now - lastSubmit < 320) return false;
+        lastSubmit = now;
+        var q = input ? input.value : '';
+        if (!String(q).trim()) { showIdle(); return false; }
+        if (currentQ !== q) {
+          hits = search(q);
+          currentQ = q;
+        }
+        var pick = sugIndex >= 0 ? sugIndex : 0;
+        if (hits[pick]) choose(pick);
+        else paintSug(q);
+        return false;
       }
 
       window.phSearchSubmit = function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        var q = input ? input.value : '';
-        var hits = find(q);
-        if (hits.length) { closeSug(); phGo(hits[0].id); }
-        else { paintSug(q); }
+        submitSearch();
         return false;
       };
 
-      if (input) {
-        input.addEventListener('input', function () { sugIndex = -1; paintSug(input.value); });
-        input.addEventListener('focus', function () { if (input.value) paintSug(input.value); });
-        input.addEventListener('keydown', function (e) {
-          var opts = sug ? sug.querySelectorAll('button') : [];
-          if (e.key === 'ArrowDown' && opts.length) {
-            e.preventDefault();
-            sugIndex = (sugIndex + 1) % opts.length;
-            paintSug(input.value);
-          } else if (e.key === 'ArrowUp' && opts.length) {
-            e.preventDefault();
-            sugIndex = sugIndex <= 0 ? opts.length - 1 : sugIndex - 1;
-            paintSug(input.value);
-          } else if (e.key === 'Escape') {
-            closeSug();
+      if (input && sug) {
+        input.addEventListener('focus', function () {
+          buildIndex(true); /* 신문·강의 목록이 늦게 채워져도 바로 반영 */
+          if (input.value) paintSug(input.value);
+          else showIdle();
+        });
+        input.addEventListener('input', function () { paintSug(input.value); });
+        input.addEventListener('compositionstart', function () { composing = true; });
+        input.addEventListener('compositionupdate', function () {
+          /* 안드로이드 한글 입력기: 조합 중에도 자동완성이 끊기지 않게 */
+          if (input.value !== currentQ) paintSug(input.value);
+        });
+        input.addEventListener('compositionend', function () {
+          composing = false;
+          paintSug(input.value);
+          if (pendingEnter) {
+            pendingEnter = false;
+            setTimeout(function () { submitSearch(); }, 0);
           }
         });
+        input.addEventListener('keydown', function (e) {
+          var k = e.key || '';
+          if (k === 'Enter' || e.keyCode === 13) {
+            if (composing || e.isComposing || e.keyCode === 229) {
+              pendingEnter = true;
+              setTimeout(function () { pendingEnter = false; }, 1600);
+              return;
+            }
+            e.preventDefault();
+            submitSearch();
+            return;
+          }
+          if (k === 'Escape') {
+            e.preventDefault();
+            closeSug();
+            if (!input.value) {
+              var back = $('sg5BackToRankBtn');
+              if (back) back.click();
+            }
+            return;
+          }
+          if (!hits.length) return;
+          if (k === 'ArrowDown') {
+            e.preventDefault();
+            setActive(sugIndex < hits.length - 1 ? sugIndex + 1 : 0);
+          } else if (k === 'ArrowUp') {
+            e.preventDefault();
+            setActive(sugIndex > 0 ? sugIndex - 1 : hits.length - 1);
+          }
+        });
+        sug.addEventListener('mousedown', function (e) { e.preventDefault(); });
         document.addEventListener('click', function (e) {
-          if (!sug || !sug.classList.contains('open')) return;
+          if (!sug.classList.contains('open')) return;
           if (sug.contains(e.target) || e.target === input) return;
           closeSug();
         });
+        var backBtn = $('sg5BackToRankBtn');
+        if (backBtn) backBtn.addEventListener('click', closeSug);
+        window.addEventListener('resize', function () { if (sug.classList.contains('open')) fitSug(); });
+        window.addEventListener('scroll', function () { if (sug.classList.contains('open')) fitSug(); }, { passive: true });
       }
 
       /* ---------- 실시간 피드 ---------- */
