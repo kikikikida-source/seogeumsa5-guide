@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: Daum
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+Sitemap: https://seogeumsa5-guide.vercel.app/sitemap.xml

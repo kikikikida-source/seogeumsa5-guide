@@ -1,0 +1,132 @@
+/* 서금사5구역 조합원 안내 — 서비스워커
+ * 원칙: 페이지(HTML)와 Apps Script API 는 절대 캐시로 막지 않는다.
+ *  - HTML · 문서 이동: Network-First (실패했을 때만 캐시된 사본)
+ *  - 조회수·좋아요·댓글(script.google.com 등 외부 API): 서비스워커가 손대지 않고 그대로 통과
+ *  - 아이콘·이미지·매니페스트 등 정적 자원: Stale-While-Revalidate (화면은 빠르게, 최신본은 백그라운드 갱신)
+ *  - PDF(21MB): 캐시하지 않고 그대로 통과
+ *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
+ */
+const CACHE_NAME = 'sg5-pwa-v117';
+const OFFLINE_URL = '/index.html';
+const PRECACHE = [
+  '/',
+  OFFLINE_URL,
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-192.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/og-image.jpg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.allSettled(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
+      await self.skipWaiting();
+    })()
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })()
+  );
+});
+
+function isCacheableAsset(url) {
+  return /\.(?:png|jpe?g|gif|svg|webp|ico|css|js|webmanifest|woff2?|ttf)$/i.test(url.pathname);
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const fresh = await fetch(request, { cache: 'no-store' });
+    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+    return fresh;
+  } catch (err) {
+    const cached = (await cache.match(request)) || (await cache.match(OFFLINE_URL)) || (await cache.match('/'));
+    if (cached) return cached;
+    return new Response(
+      '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연결 안 됨</title></head><body style="font-family:sans-serif;background:#0f172a;color:#f1f5f9;padding:28px;line-height:1.7"><h1 style="font-size:1.2rem">인터넷 연결을 확인해 주세요</h1><p>잠시 후 다시 열어 주시면 최신 내용으로 보입니다.</p></body></html>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+}
+
+/* 목록 JSON 전용 네트워크 우선: 실패하면 캐시된 JSON → 그것도 없으면 빈 목록 응답
+   (페이지는 빈 목록/오류를 만나면 내장 기본 목록으로 넘어갑니다.) */
+async function networkFirstData(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const fresh = await fetch(request, { cache: 'no-store' });
+    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+    return fresh;
+  } catch (err) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    return new Response('{"items":[]}', {
+      status: 503,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((res) => {
+      if (res && res.ok) cache.put(request, res.clone()).catch(() => {});
+      return res;
+    })
+    .catch(() => null);
+  return cached || (await network) || Response.error();
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+
+  // GET 이외(댓글 등록·삭제 POST)는 서비스워커가 개입하지 않는다.
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // http/https 이외, 그리고 외부 도메인(Apps Script API·Cloudinary·폰트 CDN)은 그대로 통과.
+  // → 조회수 +1 요청과 최신 댓글 응답이 캐시에 가로막히지 않는다.
+  if (!/^https?:$/.test(url.protocol)) return;
+  if (url.origin !== self.location.origin) return;
+
+  // PDF 등 큰 파일은 캐시하지 않는다.
+  if (/\.pdf$/i.test(url.pathname)) return;
+
+  // 페이지 이동·HTML 문서: 항상 네트워크 우선
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // 매일 갱신되는 목록 JSON은 항상 네트워크 우선으로 받아 온다.
+  if (url.pathname.indexOf('/data/') === 0 && /\.json$/i.test(url.pathname)) {
+    event.respondWith(networkFirstData(request));
+    return;
+  }
+
+  if (isCacheableAsset(url)) {
+    event.respondWith(staleWhileRevalidate(request));
+    return;
+  }
+
+  // 그 밖의 same-origin 요청은 네트워크 그대로.
+});
+
+// 페이지에서 '지금 설치'를 눌렀을 때 새 서비스워커를 바로 적용
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
