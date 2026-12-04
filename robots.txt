@@ -1,5 +1,8 @@
+# 서금사5구역 조합원 정보소통공간 — 검색 로봇 안내
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /sw.js
 
 User-agent: Yeti
 Allow: /
@@ -8,6 +11,9 @@ User-agent: Daum
 Allow: /
 
 User-agent: Daumoa
+Allow: /
+
+User-agent: Googlebot
 Allow: /
 
 Sitemap: https://seogeumsa5-guide.vercel.app/sitemap.xml

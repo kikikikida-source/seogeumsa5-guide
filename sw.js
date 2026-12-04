@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const CACHE_NAME = 'sg5-pwa-v143';
+const CACHE_NAME = 'sg5-pwa-v144';
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
   '/',
@@ -17,7 +17,8 @@ const PRECACHE = [
   '/icon-maskable-192.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
-  '/og-image.jpg'
+  '/og-image.jpg',
+  '/og-cover.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -128,6 +129,53 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 그 밖의 same-origin 요청은 네트워크 그대로.
+});
+
+/* ── 푸시 알림 (v144) ─────────────────────────────────────────
+   · 서버에서 보낸 push(JSON)를 알림으로 표시합니다.
+   · 알림을 누르면 사이트의 해당 주소를 엽니다(없으면 루트).
+   · data.url 이 없으면 '/?view=news' 로 이동합니다. */
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) {
+    try { payload = { body: event.data ? event.data.text() : '' }; } catch (err) { payload = {}; }
+  }
+  const title = (payload && payload.title) || '서금사5구역 조합원 소식';
+  const body = (payload && payload.body) || '오늘의 뉴스·시세 요약이 올라왔습니다.';
+  const url = (payload && payload.url) || '/?view=news';
+  const tag = (payload && payload.tag) || 'sg5-daily';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      renotify: false,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url },
+      lang: 'ko-KR'
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  const data = (event.notification && event.notification.data) || {};
+  const target = data.url || '/?view=news';
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const c of all) {
+        try {
+          if (new URL(c.url).origin === self.location.origin) {
+            await c.focus();
+            if (c.navigate) { try { await c.navigate(target); } catch (e) {} }
+            return;
+          }
+        } catch (e) {}
+      }
+      if (self.clients.openWindow) await self.clients.openWindow(target);
+    })()
+  );
 });
 
 // 페이지에서 '지금 설치'를 눌렀을 때 새 서비스워커를 바로 적용
