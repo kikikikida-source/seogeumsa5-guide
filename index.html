@@ -19850,7 +19850,7 @@ window.SG5Share = (function () {
         <div class="share-btns">
           <button class="share-btn" type="button" onclick="copyPageLink()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>링크 복사하기</button>
           <button class="share-btn sub kk-btn" type="button" onclick="sharePage()"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
-          <button class="share-btn sub" type="button" onclick="window.sg5ShareBrief && window.sg5ShareBrief()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>지인용 1분 요약</button>
+          <button class="share-btn sub" type="button" onclick="if(window.rvCloseShare)window.rvCloseShare();if(window.sg5OpenBrief)window.sg5OpenBrief();"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>지인용 1분 요약</button>
           <a class="share-btn sub" href="sms:?&amp;body=%EC%84%9C%EA%B8%88%EC%82%AC5%EA%B5%AC%EC%97%AD%20%EC%A1%B0%ED%95%A9%EC%9B%90%20%EC%95%88%EB%82%B4%20https%3A%2F%2Fseogeumsa5-guide.vercel.app"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
           <button class="share-btn sub" type="button" onclick="window.print()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>인쇄하기</button>
         </div>
@@ -20379,18 +20379,26 @@ window.SG5Share = (function () {
     function sharePage() {
       var msg = document.getElementById('copyLinkMsg');
       var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
-      if (window.SG5Android) {
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (window.SG5Android || (isAndroid && !navigator.share)) {
         copyPageLinkQuiet();
-        flashMsg(msg, SG5ICON('check') + ' 카카오톡으로 사이트 주소를 공유합니다. (링크도 복사해 두었습니다.)');
+        flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 함께 복사해 두었습니다.)');
         sg5AppShareLink(url);
         return;
       }
       if (navigator.share) {
         navigator.share({
+          title: '서금사5구역 조합원 정보소통공간',
           url: url
         }).then(function () {
           flashMsg(msg, SG5ICON('check') + ' 카톡으로 사이트 주소를 보냈습니다.');
-        }, function () {});
+        }, function () {
+          if (isAndroid) {
+            copyPageLinkQuiet();
+            flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 복사해 두었습니다.)');
+            sg5AppShareLink(url);
+          }
+        });
         return;
       }
       copyPageLink();
@@ -43159,9 +43167,16 @@ var MYE_LUNAR_BITS = [
     window.sg5OpenBrief = function () { open(true); };
     window.sg5ShareBrief = function () {
       var url = location.origin + '/?view=brief';
-      if (window.SG5Android && typeof window.sg5AppShareLink === 'function') { window.sg5AppShareLink(url); return; }
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      if ((window.SG5Android || (isAndroid && !navigator.share)) && typeof window.sg5AppShareLink === 'function') {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url); } catch (e) {}
+        window.sg5AppShareLink(url);
+        return;
+      }
       if (navigator.share) {
-        navigator.share({ title: '서금사5구역 1분 브리핑', text: '서금사5구역 1분 브리핑', url: url }).catch(function () {});
+        navigator.share({ title: '서금사5구역 1분 브리핑', text: '서금사5구역 1분 브리핑', url: url }).catch(function () {
+          if (isAndroid && typeof window.sg5AppShareLink === 'function') window.sg5AppShareLink(url);
+        });
         return;
       }
       try {
