@@ -39368,7 +39368,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v147</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v148</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -42907,6 +42907,8 @@ var MYE_LUNAR_BITS = [
           syncSwitch();
           window.sg5PushTest();
         }).catch(function (e) {
+          LS.set(ON_KEY, false);
+          hasServerSub = false;
           syncSwitch();
           alert('알림 등록에 실패했습니다. 잠시 뒤 다시 시도해 주세요. (' + ((e && e.message) || 'error') + ')');
         });
