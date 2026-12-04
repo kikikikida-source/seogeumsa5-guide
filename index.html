@@ -34472,7 +34472,7 @@ var MYE_LUNAR_BITS = [
       { id: 'attendance', label: '출석체크표', color: 'q-g', icon: 'i-calendar', go: 'attendance' },
       { id: 'loungeHealthQuiz', label: '건강 OX 퀴즈', color: 'q-g', icon: 'i-heart', go: 'loungeHealthQuiz' },
       { id: 'fortune', label: '만세력·운세', color: 'q-p', icon: 'i-zodiac', go: 'fortune' },
-      { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', go: 'share' },
+      { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', action: 'share' },
       { id: 'mypage', label: '마이페이지', color: 'q-b', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>', action: 'mypage' },
       { id: 'memberAdmin', label: '회원관리', color: 'q-v', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>', action: 'memberAdmin' }
     ];
@@ -34569,6 +34569,9 @@ var MYE_LUNAR_BITS = [
             attrs = 'href="#mypage" onclick="window.sg5OpenMyPage && window.sg5OpenMyPage(); return false;"';
           } else if (it.action === 'memberAdmin') {
             attrs = 'href="#memberAdmin" onclick="window.sg5OpenMemberAdmin && window.sg5OpenMemberAdmin(); return false;"';
+          } else if (it.action === 'share') {
+            /* 공유 시트(#rvShareSheet)는 숨겨진 시트라 #share 로 스크롤하면 안 된다 — 시트를 직접 연다. */
+            attrs = 'href="#rvShareSheet" onclick="if (window.rvOpenShare) { window.rvOpenShare(); } return false;"';
           } else {
             attrs = 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
           }
@@ -37373,7 +37376,7 @@ var MYE_LUNAR_BITS = [
         <div class="sg5-zd-body" id="sg5ZdBody"></div>
       </div>
       <div class="sg5-rank-foot">
-        <span id="sg5RankFootSource">호갱노노 부산 주간 방문자 기준</span>
+        <span id="sg5RankFootSource">부산 주간 방문자 기준</span>
         <button type="button" style="border:0;background:none;color:#1688f0;font-weight:800;cursor:pointer;font-family:inherit;" onclick="window.sg5OpenSearchFromRank && window.sg5OpenSearchFromRank()">메뉴 검색 열기 🔍</button>
       </div>
     </div>
@@ -37749,9 +37752,9 @@ var MYE_LUNAR_BITS = [
       }
       var at = kstTimeLabel(liveMeta.fetchedAt);
       if (curTab === 'realtime') {
-        foot.textContent = '호갱노노 부산 실시간 방문자' + (at ? ' · ' + at + ' 기준' : ' 기준');
+        foot.textContent = '부산 실시간 방문자' + (at ? ' · ' + at + ' 기준' : ' 기준');
       } else {
-        foot.textContent = '호갱노노 부산 주간 방문자'
+        foot.textContent = '부산 주간 방문자'
           + (liveMeta.weeklyPeriod ? ' ' + liveMeta.weeklyPeriod.replace(/\s*기준$/, '') : '')
           + (at ? ' · ' + at + ' 기준' : ' 기준');
       }
@@ -39356,7 +39359,7 @@ var MYE_LUNAR_BITS = [
     + '    <button type="button" class="sg5-set-row" id="sg5SetPushTestRow"><svg class="sg5-set-ic"><use href="#i-send"></use></svg><span class="sg5-set-row-t">알림 테스트 보내기<span class="sg5-set-sub">눌러서 지금 바로 알림이 오는지 확인</span></span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetSeasonRow"><svg class="sg5-set-ic"><use href="#i-leaf"></use></svg><span class="sg5-set-row-t">계절 효과 (눈·벚꽃·단풍)<span class="sg5-set-sub">12월은 오로라 스노우 가든이 함께 켜집니다</span></span><span class="sg5-switch" id="sg5SetSeasonSwitch"></span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetRefreshRow"><svg class="sg5-set-ic"><use href="#i-refresh"></use></svg><span class="sg5-set-row-t">최신 내용으로 새로고침</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetApkRow"><svg class="sg5-set-ic"><use href="#i-apk"></use></svg><span class="sg5-set-row-t">전용 앱(.apk) 설치 · 업데이트<span class="sg5-set-sub">안드로이드 전용 · v1.0.1 <span class="sg5-set-sub-nowrap">(12월 크리스마스 아이콘)</span></span></span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetApkRow"><svg class="sg5-set-ic"><use href="#i-apk"></use></svg><span class="sg5-set-row-t">전용 앱(.apk) 설치 · 업데이트<span class="sg5-set-sub">안드로이드 전용 · v1.0.2 <span class="sg5-set-sub-nowrap">(매일 아침 7시 알림)</span></span></span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetShareRow"><svg class="sg5-set-ic"><use href="#i-share"></use></svg><span class="sg5-set-row-t">이웃에게 알리기 (카톡 공유)</span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetInstallRow"><svg class="sg5-set-ic"><use href="#i-install"></use></svg><span class="sg5-set-row-t">홈 화면에 앱 추가</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
@@ -39369,7 +39372,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v149</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v150</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -42776,6 +42779,14 @@ var MYE_LUNAR_BITS = [
     function supported() {
       return ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
     }
+    /* 전용 앱(APK WebView)은 PushManager 가 없어 네이티브 알림 브리지로 대신 쓴다. */
+    function bridge() {
+      return (window.SG5Android && typeof window.SG5Android.enableMorningPush === 'function') ? window.SG5Android : null;
+    }
+    function isApp() { return !!bridge(); }
+    function appOn() {
+      try { return !!bridge().isMorningPushEnabled(); } catch (e) { return false; }
+    }
     function enabled() { return LS.get(ON_KEY, false) === true; }
     function permission() {
       try { return window.Notification ? Notification.permission : 'denied'; } catch (e) { return 'denied'; }
@@ -42789,6 +42800,18 @@ var MYE_LUNAR_BITS = [
       return out;
     }
     function syncSwitch() {
+      var sw = $('sg5SetPushSwitch');
+      var sub = $('sg5SetPushSub');
+      if (isApp()) {
+        var onApp = appOn();
+        if (sw) sw.classList.toggle('is-on', onApp);
+        if (sub) {
+          sub.textContent = onApp
+            ? '전용 앱 알림 · 매일 아침 7시에 오늘 뉴스·시세 알림을 보냅니다'
+            : '켜면 이 앱에서 매일 아침 7시에 알림을 보냅니다';
+        }
+        return;
+      }
       var on = enabled() && permission() === 'granted';
       var sw = $('sg5SetPushSwitch');
       if (sw) sw.classList.toggle('is-on', on);
@@ -42859,6 +42882,7 @@ var MYE_LUNAR_BITS = [
       });
     }
     function checkExisting() {
+      if (isApp()) { syncSwitch(); return; }
       if (!supported()) { syncSwitch(); return; }
       registration().then(function (reg) {
         return reg.pushManager.getSubscription();
@@ -42884,6 +42908,19 @@ var MYE_LUNAR_BITS = [
     }
 
     window.sg5PushToggle = function (on) {
+      if (isApp()) {
+        /* 앱 알림은 안드로이드 알람으로 울린다. 권한 결과는 네이티브가 콜백으로 돌려준다. */
+        window.__sg5AndroidPushResult = function (granted) {
+          LS.set(ON_KEY, granted === true);
+          syncSwitch();
+          if (on && granted !== true) {
+            alert('알림 권한이 꺼져 있습니다. 휴대폰 설정 > 앱 > 서금사5구역 > 알림에서 허용해 주세요.');
+          }
+        };
+        try { bridge().enableMorningPush(!!on); } catch (e) {}
+        if (!on) { LS.set(ON_KEY, false); syncSwitch(); }
+        return true;
+      }
       if (!supported()) {
         if (on) alert('이 브라우저에서는 알림을 지원하지 않습니다. 홈 화면에 추가한 앱에서 다시 시도해 주세요.');
         return false;
@@ -42916,8 +42953,16 @@ var MYE_LUNAR_BITS = [
       }).catch(function () { syncSwitch(); });
       return true;
     };
-    window.sg5PushOn = function () { return enabled() && permission() === 'granted'; };
+    window.sg5PushOn = function () {
+      if (isApp()) return appOn();
+      return enabled() && permission() === 'granted';
+    };
     window.sg5PushTest = function () {
+      if (isApp()) {
+        try { bridge().sendTestNotification(); } catch (e) {}
+        setTimeout(syncSwitch, 800);
+        return;
+      }
       if (!supported()) { alert('이 브라우저에서는 알림을 지원하지 않습니다.'); return; }
       if (permission() !== 'granted') {
         Notification.requestPermission().then(function (p) {
@@ -42936,6 +42981,7 @@ var MYE_LUNAR_BITS = [
       if (row && !row.__sg5vB) {
         row.__sg5vB = 1;
         row.addEventListener('click', function () {
+          if (isApp()) { window.sg5PushToggle(!appOn()); return; }
           window.sg5PushToggle(!(enabled() && permission() === 'granted'));
         });
       }
