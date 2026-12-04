@@ -35097,6 +35097,8 @@ var MYE_LUNAR_BITS = [
       { id: 'locationSite', label: '입지 지도', color: 'q-v', icon: 'i-map', go: 'location', umMode: 'site' },
       { id: 'locationBusan', label: '부산정비현황', color: 'q-o', icon: 'i-buildings', go: 'location', umMode: 'busan', longCls: true },
       { id: 'busanRank', label: '부산 인기순위', color: 'q-p', icon: 'i-flame', action: 'rank' },
+      { id: 'market', label: '주변 시세', color: 'q-p', icon: 'i-chart', go: 'market' },
+      { id: 'busanRdev', label: '정비사업 현황', color: 'q-o', icon: 'i-buildings', go: 'busanRdev' },
       { id: 'daily', label: '실거래 시세', color: 'q-p', icon: 'i-trend', go: 'daily' },
       { id: 'bigdata', label: '지인 빅데이터', color: 'q-b', icon: 'i-chart', go: 'bigdata' },
       { id: 'news', label: '오늘의 신문', color: 'q-b', icon: 'i-news', go: 'news' },
@@ -35151,7 +35153,7 @@ var MYE_LUNAR_BITS = [
             if (prev) localStorage.setItem(STORAGE_KEY + '_bak_v156', prev);
           } catch (e0) {}
           try { localStorage.setItem('sg5_quick_ver', 'v157'); } catch (e1) {}
-          return DEFAULT_IDS.slice();
+          return DEFAULT_IDS.filter(function (id) { return !!MAP[id]; });
         }
         var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -35162,7 +35164,7 @@ var MYE_LUNAR_BITS = [
           }
         }
       } catch (e) {}
-      return DEFAULT_IDS.slice();
+      return DEFAULT_IDS.filter(function (id) { return !!MAP[id]; });
     }
     function saveOrder(ids) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch (e) {}
@@ -35231,6 +35233,7 @@ var MYE_LUNAR_BITS = [
         var chunk = ids.slice(p, p + 8);
         var itemsHtml = chunk.map(function (id) {
           var it = MAP[id];
+          if (!it) return '';
           var cls = it.longCls ? ' class="an-q-l"' : '';
           var attrs = '';
           if (it.action === 'notice') {
