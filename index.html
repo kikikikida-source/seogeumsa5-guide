@@ -15194,6 +15194,12 @@ window.SG5Share = (function () {
                 <input id="rvRight" type="text" inputmode="numeric" autocomplete="off" placeholder="예) 200,000,000" aria-describedby="rvMyMsg" />
                 <span class="rv-my-unit">원</span>
               </div>
+              <div style="margin:2px 0 10px;">
+                <button type="button" onclick="if(window.sg5OpenRightCalc)window.sg5OpenRightCalc();"
+                        style="width:100%;padding:10px 12px;border-radius:10px;border:1px dashed var(--an-line-2,#E2E8F0);background:transparent;color:var(--an-brand,#1B72E8);font:inherit;font-size:0.75rem;font-weight:800;cursor:pointer;">
+                  권리가액을 모르면? 지분으로 가늠하기 ›
+                </button>
+              </div>
               <div class="rv-my-actions">
                 <button class="rv-my-save" type="button" onclick="rvSaveMy()">내 카드 만들기</button>
               </div>
@@ -15818,7 +15824,53 @@ window.SG5Share = (function () {
         </div>
 
         <div class="rv-subpane" id="biz-calc" role="tabpanel" aria-label="계산기">
-    <section class="section" id="calc" data-group="status">
+        <!-- v153 · 1) 공시지가 기반 내 권리가액 가늠기 -->
+    <section class="section" id="rightValueCalc" data-group="status" aria-labelledby="rvCalcTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calc"></use></svg>권리가액 가늠기</span>
+      <h2 id="rvCalcTitle">권리가액을 모를 때, 지분으로 가늠해 보세요</h2>
+      <p class="section-desc">대지·건물 지분과 ㎡당 가격만 넣으면 <b>추정 감정평가액</b>과 <b>권리가액 구간</b>을 계산합니다. 결과는 추정치이고, 실제 금액은 감정평가와 관리처분계획으로 정해집니다.</p>
+      <div class="sg5x-grid">
+        <label class="sg5x-f"><span>대지 지분 (㎡)</span><input id="rvxLand" type="text" inputmode="decimal" value="33.1" autocomplete="off" aria-label="대지 지분 면적" /></label>
+        <label class="sg5x-f"><span>건물 연면적 지분 (㎡) <em>선택</em></span><input id="rvxBldg" type="text" inputmode="decimal" value="60.5" autocomplete="off" aria-label="건물 연면적 지분" /></label>
+        <label class="sg5x-f"><span>㎡당 토지가격 (원)</span><input id="rvxLandPrice" type="text" inputmode="numeric" value="1,200,000" autocomplete="off" aria-label="제곱미터당 토지가격" /></label>
+        <label class="sg5x-f"><span>㎡당 건물단가 (원)</span><input id="rvxBldgPrice" type="text" inputmode="numeric" value="700,000" autocomplete="off" aria-label="제곱미터당 건물단가" /></label>
+      </div>
+      <div class="sg5x-row">
+        <span class="sg5x-l">건물 감가</span>
+        <div class="sg5x-seg" role="group" aria-label="건물 감가(연식)">
+          <button type="button" data-age="0">10년 이하</button>
+          <button type="button" class="on" data-age="1">11~25년</button>
+          <button type="button" data-age="2">26~40년</button>
+          <button type="button" data-age="3">41년 이상</button>
+        </div>
+      </div>
+      <div class="sg5x-row">
+        <span class="sg5x-l">감정평가 보정</span>
+        <div class="sg5x-seg" role="group" aria-label="감정평가 보정계수">
+          <button type="button" data-adj="1">×1.0</button>
+          <button type="button" class="on" data-adj="1.3">×1.3</button>
+          <button type="button" data-adj="1.6">×1.6</button>
+        </div>
+      </div>
+      <div class="sg5x-out">
+        <div class="sg5x-line"><span>토지 평가액</span><b id="rvxLandVal">—</b></div>
+        <div class="sg5x-line"><span>건물 평가액</span><b id="rvxBldgVal">—</b></div>
+        <div class="sg5x-line is-total"><span>추정 감정평가액</span><b id="rvxTotalVal">—</b></div>
+        <div class="sg5x-range">
+          <div><span>비례율 95%</span><b id="rvxRv95">—</b></div>
+          <div class="is-mid"><span>비례율 100%</span><b id="rvxRv100">—</b></div>
+          <div><span>비례율 105%</span><b id="rvxRv105">—</b></div>
+        </div>
+      </div>
+      <div class="sg5x-acts">
+        <button type="button" class="sg5x-btn is-main" id="rvxToMy">MY BOX에 반영</button>
+        <button type="button" class="sg5x-btn" id="rvxToCalc">계산기에 반영</button>
+      </div>
+      <p class="sg5x-msg" id="rvxMsg" role="status" aria-live="polite"></p>
+      <p class="sg5x-note">※ ㎡당 토지가격은 <b>공시지가</b>를 넣거나, 주변 시세로 바꿔 넣어도 됩니다. 공시지가는 부동산공시가격 알리미에서 지번으로 확인할 수 있습니다. 감정평가는 공시지가보다 높게 산정되는 경우가 많아 보정계수를 두었습니다. 이 계산은 참고용이며, 확정 권리가액은 감정평가 결과로 정해집니다.</p>
+    </section>
+
+<section class="section" id="calc" data-group="status">
 <span class="section-kicker"><span id="v4CalcKicker">내 분담금 계산하기</span></span>
 <h2><span id="v4CalcTitle">공사비·비례율에 따라 내 부담이 얼마나 달라질까요?</span></h2>
 <p class="section-desc"><span id="v4CalcDesc">종전자산평가액과 희망 평형을 선택하면, 현 추정 조건(비례율 100% 가정) 대비
@@ -16760,6 +16812,46 @@ window.SG5Share = (function () {
   이주비 대출 한도·금리·기간과 분담금 납부 일정은 조합의 협약과 관리처분계획(안), 개별 통지서로 확정됩니다.
   입력한 값은 이 브라우저에만 저장되고 서버로 보내지 않습니다.
 </p>
+    </section>
+
+
+    <!-- v153 · 2) 이주비 대출 한도 · 이자 계산기 -->
+    <section class="section fp-section" id="moveLoanCalc" data-group="status" aria-labelledby="mlcTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>이주비 한도 · 이자</span>
+      <h2 id="mlcTitle">이주비, 얼마까지 빌리고 월 이자는 얼마일까요?</h2>
+      <p class="section-desc">종전자산 평가액과 <b>보유 주택 수</b>만 고르면 기본 이주비 한도와 월 이자 부담을 바로 계산합니다. 위 자금계획의 종전자산평가액을 그대로 불러옵니다.</p>
+      <label class="sg5x-f"><span>종전자산 감정평가액 (원)</span><input id="mlcAsset" type="text" inputmode="numeric" value="200,000,000" autocomplete="off" aria-label="종전자산 감정평가액" /></label>
+      <div class="sg5x-row">
+        <span class="sg5x-l">보유 주택 수</span>
+        <div class="sg5x-seg" role="group" aria-label="보유 주택 수">
+          <button type="button" class="on" data-houses="1">1주택</button>
+          <button type="button" data-houses="2">2주택</button>
+          <button type="button" data-houses="3">3주택 이상</button>
+        </div>
+      </div>
+      <div class="sg5x-row" style="display:block;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <span class="sg5x-l">예상 금리 (연)</span><b id="mlcRateLabel" style="font-size:0.8rem;font-weight:900;color:var(--sky-cyan-ink,#0284C7);">연 4.5%</b>
+        </div>
+        <input class="mlc-range" id="mlcRate" type="range" min="2" max="8" step="0.1" value="4.5" aria-label="예상 금리 (연이율)" />
+      </div>
+      <div class="sg5x-row">
+        <span class="sg5x-l">이주 기간</span>
+        <div class="sg5x-seg" role="group" aria-label="이주 기간">
+          <button type="button" class="on" data-months="30">30개월</button>
+          <button type="button" data-months="48">48개월</button>
+          <button type="button" data-months="60">60개월</button>
+        </div>
+      </div>
+      <div class="sg5x-out">
+        <div class="sg5x-line"><span>적용 한도</span><b id="mlcLtv">LTV 50%</b></div>
+        <div class="mlc-kpi">
+          <div class="is-main"><span>이주비 한도</span><b id="mlcLimit">—</b></div>
+          <div><span>월 이자</span><b id="mlcMonthly">—</b></div>
+          <div><span>기간 총 이자</span><b id="mlcTotalInt">—</b></div>
+        </div>
+      </div>
+      <p class="sg5x-note">※ <b>추정 계산</b>입니다. 한도(LTV)는 조합·금융기관 협약과 규제지역 여부에 따라 달라집니다. 여기서는 1주택 50%·2주택 40%·3주택 이상 30%를 기본값으로 두었고, 이자는 원금을 만기에 갚는 만기일시상환·단리 기준으로 계산했습니다. 실제 조건은 관리처분계획(안)과 개별 통지서로 확정됩니다.</p>
     </section>
 
     <script>
@@ -17831,6 +17923,22 @@ window.SG5Share = (function () {
       </section>
 
       <div class="rv-subpane" id="mkt-price" role="tabpanel" aria-label="시세·실거래">
+    <!-- v153 · 3) 금정 · 동래 · 연제 분양 캘린더 -->
+    <section class="section" id="busanPreSaleCal" data-group="info" aria-labelledby="psTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>금정 · 동래 · 연제 분양 캘린더 · <span>2026. 12. 5. 확인</span></span>
+      <h2 id="psTitle">우리 동네, 다음엔 어디가 분양하나요?</h2>
+      <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. 공고 전 단지의 시기는 예정치라 바뀔 수 있어, 신청 전에는 공고문 원문을 확인하세요.</p>
+      <div class="sg5ps-chips" role="group" aria-label="구 선택">
+        <button type="button" class="on" data-gu="all">전체</button>
+        <button type="button" data-gu="금정">금정구</button>
+        <button type="button" data-gu="동래">동래구</button>
+        <button type="button" data-gu="연제">연제구</button>
+      </div>
+      <div id="sg5PreSaleList"></div>
+      <p class="sg5x-note">출처 · 청약홈 입주자모집공고(한국부동산원), 각 공고 요약 페이지, 카더라 현장 정보(2026.12.04 기준). 분양가·일정은 정정공고로 바뀔 수 있습니다.</p>
+    </section>
+
+
     <section class="section dl-section" id="daily" aria-labelledby="dailyTitle" data-group="info">
 <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>오늘의 실거래 · <span id="dlDateText">2026.11.26 (목)</span></span>
 <h2 id="dailyTitle">금정구·비교단지 실거래 &amp; 시세 흐름</h2>
@@ -19107,7 +19215,29 @@ window.SG5Share = (function () {
 </p>
     </section>
 
-    <section class="section v4-poll-section" id="v4poll" data-group="comm">
+        <!-- v153 · 4) 총회 안건 모의투표 · 준비물 체크 -->
+    <section class="section v4-poll-section" id="v4pollBoard" data-group="comm" aria-labelledby="pbTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check-circle"></use></svg>총회 준비</span>
+      <h2 id="pbTitle">안건 모의투표 · 총회 준비물 체크</h2>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;">
+        <span class="sg5pb-state" id="sg5pbState">소유주 인증 후 참여</span>
+        <span style="font-size:0.68rem;font-weight:700;color:var(--sky-ink-3,var(--muted));">모의투표는 소유주 인증을 마친 조합원만</span>
+      </div>
+      <div id="sg5pbAgenda"></div>
+      <div class="sg5pb-lock" id="sg5pbLock" hidden>
+        <b>소유주 인증을 마치면 바로 참여할 수 있습니다.</b><br />
+        주소·성함만 적으면 운영진이 명부와 대조해 승인합니다.
+        <br /><button type="button" data-sg5-owner-apply><svg class="ic" aria-hidden="true" focusable="false" style="width:14px;height:14px;"><use href="#i-check-circle"></use></svg>소유주 인증 신청</button>
+      </div>
+      <p class="sg5x-msg" id="sg5pbVoteMsg" role="status" aria-live="polite"></p>
+
+      <div class="sg5x-sub">총회 당일 준비물<em id="sg5pbCheckCount">0 / 5 준비</em></div>
+      <div class="sg5pb-progress" aria-hidden="true"><i id="sg5pbBar"></i></div>
+      <div id="sg5pbCheck"></div>
+      <p class="sg5x-note">체크한 준비물과 모의투표 선택은 <b>이 기기에만</b> 저장되고 서버로 보내지 않습니다. 모의투표는 다음 안건을 준비하기 위한 의견 모음이며, 조합의 공식 투표·의결과는 무관합니다.</p>
+    </section>
+
+<section class="section v4-poll-section" id="v4poll" data-group="comm">
 <span class="section-kicker">조합원 간단 투표</span>
 <h2>한 번만 눌러 주세요 — 다음 안건을 준비합니다</h2>
 <p class="section-desc">
@@ -30104,9 +30234,21 @@ var MYE_LUNAR_BITS = [
         }
       }
 
+      /* v153 · 탭별 스크롤 위치 기억 (명시적 앵커 이동은 건드리지 않음) */
+      var SG5_SCROLL = (function () {
+        try { return JSON.parse(sessionStorage.getItem('sg5_scroll_v1') || '{}') || {}; } catch (e) { return {}; }
+      })();
+      function sg5SaveScroll(tab, y) {
+        if (!tab) return;
+        SG5_SCROLL[tab] = Math.max(0, Math.round(y || 0));
+        try { sessionStorage.setItem('sg5_scroll_v1', JSON.stringify(SG5_SCROLL)); } catch (e) {}
+      }
+
       function showTab(tab, opts) {
         opts = opts || {};
         if (!document.getElementById('pane-' + tab)) tab = 'home';
+        var prevTab = document.body.getAttribute('data-rv-tab');
+        if (prevTab && prevTab !== tab) sg5SaveScroll(prevTab, window.pageYOffset || window.scrollY || 0);
         var panes = document.querySelectorAll('.rv-pane');
         for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('is-active', panes[i].id === 'pane-' + tab);
         var tabs = document.querySelectorAll('.rv-tab');
@@ -30120,7 +30262,13 @@ var MYE_LUNAR_BITS = [
         /* 숨겨져 있던 화면의 섹션이 등장 모션 때문에 남아 있지 않도록 */
         var secs = document.getElementById('pane-' + tab).querySelectorAll('.section');
         for (var k = 0; k < secs.length; k++) secs[k].classList.add('in');
-        if (opts.scroll !== false) window.scrollTo(0, 0);
+        if (opts.scroll !== false) {
+          /* opts.scroll === true 는 "맨 위로" (검색 등), 옵션이 없으면 그 탭의 기억 위치로 */
+          var restoreY = 0;
+          if (opts.scroll !== true && prevTab && prevTab !== tab && SG5_SCROLL[tab]) restoreY = SG5_SCROLL[tab];
+          window.scrollTo(0, restoreY);
+          if (!restoreY) sg5SaveScroll(tab, 0);
+        }
         if (opts.keepHash !== true) clearHashForTab(tab);
         try { sessionStorage.setItem('sg5_rv_tab', tab); } catch (e) {}
         markSeen(tab);
@@ -39985,6 +40133,17 @@ var MYE_LUNAR_BITS = [
             ownState.rec = r.rec || { dong: dong, jibun: jibun, detail: detail, name: name };
             paint();
             setMsg(msg, r.already ? '이미 소유주 인증이 완료되어 있습니다.' : '인증 신청이 접수되었습니다. 관리자 확인 후 승인됩니다.', 'is-ok');
+            /* v153 · 운영진에게 웹 푸시 알림 — 개인정보 없이 '접수됐다'만 보냅니다 */
+            if (!r.already) {
+              try {
+                fetch('/api/owner-notify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: '{}',
+                  keepalive: true
+                }).catch(function () {});
+              } catch (e) {}
+            }
             openApply();
           } else {
             setMsg(msg, errText(r), 'is-err');
@@ -41893,6 +42052,249 @@ var MYE_LUNAR_BITS = [
 
 </style>
 
+<style id="sg5-v153-css">
+/* ============================================================
+   v153 · 고도화 10종
+   (권리가액 가늠기 · 이주비 한도/이자 · 분양 캘린더 · 총회 모의투표
+    · 홈 접기 · 스켈레톤 · 탭 스크롤 기억/전환 · 접힘 공통)
+   ============================================================ */
+
+/* ── 공통 입력 · 세그먼트 · 결과 카드 ─────────────────── */
+.sg5x-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 4px; }
+@media (max-width: 430px) { .sg5x-grid { grid-template-columns: 1fr; } }
+.sg5x-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.sg5x-f > span {
+  font-size: 0.72rem; font-weight: 800; line-height: 1.35;
+  color: var(--sky-ink-3, var(--muted)); letter-spacing: -0.01em;
+}
+.sg5x-f > span em { font-style: normal; font-weight: 600; font-size: 0.63rem; opacity: 0.8; }
+.sg5x-f input {
+  width: 100%; min-width: 0; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid var(--sky-line, var(--border));
+  background: var(--sky-card-2, rgba(255, 255, 255, 0.05));
+  color: var(--sky-ink, var(--text)); font: inherit; font-size: 0.95rem; font-weight: 800;
+  text-align: right; letter-spacing: -0.02em;
+}
+.sg5x-f input:focus {
+  outline: none; border-color: var(--sky-cyan, #0EA5E9);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+}
+.sg5x-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+.sg5x-l { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; color: var(--sky-ink-3, var(--muted)); }
+.sg5x-seg { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.sg5x-seg button {
+  border: 1px solid var(--sky-line, var(--border)); background: transparent;
+  color: var(--sky-ink-2, var(--muted)); font: inherit; font-size: 0.71rem; font-weight: 800;
+  padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sg5x-seg button.on {
+  background: var(--sky-cyan-soft, rgba(14, 165, 233, 0.14));
+  border-color: var(--sky-cyan, #0EA5E9); color: var(--sky-cyan-ink, #0284C7);
+}
+.sg5x-out {
+  margin-top: 15px; padding: 14px 13px; border-radius: 14px;
+  background: var(--sky-card-3, var(--card-tint));
+  border: 1px solid var(--sky-line-2, var(--border-soft));
+}
+.sg5x-line {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 4px 0; font-size: 0.78rem; color: var(--sky-ink-2, var(--muted));
+}
+.sg5x-line b { color: var(--sky-ink, var(--text)); font-weight: 800; letter-spacing: -0.02em; }
+.sg5x-line.is-total {
+  border-top: 1px dashed var(--sky-line, var(--border));
+  margin-top: 6px; padding-top: 10px; font-size: 0.86rem; font-weight: 800;
+}
+.sg5x-line.is-total b { font-size: 1.08rem; color: var(--sky-cyan-ink, #0284C7); font-weight: 900; }
+.sg5x-range { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.sg5x-range > div {
+  text-align: center; padding: 9px 3px; border-radius: 11px;
+  background: var(--sky-card, var(--card)); border: 1px solid var(--sky-line, var(--border));
+}
+.sg5x-range > div.is-mid {
+  border-color: var(--sky-cyan, #0EA5E9);
+  background: var(--sky-cyan-soft, rgba(14, 165, 233, 0.12));
+}
+.sg5x-range span { display: block; font-size: 0.6rem; font-weight: 800; color: var(--sky-ink-3, var(--muted)); }
+.sg5x-range b { display: block; margin-top: 3px; font-size: 0.75rem; font-weight: 900; color: var(--sky-ink, var(--text)); letter-spacing: -0.03em; }
+.sg5x-acts { display: flex; gap: 7px; margin-top: 12px; }
+.sg5x-btn {
+  flex: 1 1 0; min-width: 0; padding: 12px 8px; border-radius: 12px;
+  border: 1px solid var(--sky-line, var(--border)); background: transparent;
+  color: var(--sky-ink, var(--text)); font: inherit; font-size: 0.78rem; font-weight: 900;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.sg5x-btn.is-main {
+  background: var(--sky-cyan, #0EA5E9); border-color: transparent; color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+}
+.sg5x-btn:active { transform: scale(0.99); }
+.sg5x-msg { margin-top: 8px; font-size: 0.72rem; font-weight: 800; color: var(--sky-cyan-ink, #0284C7); min-height: 1px; }
+.sg5x-note { margin-top: 10px; font-size: 0.66rem; line-height: 1.62; color: var(--sky-ink-3, var(--muted)); word-break: keep-all; }
+.sg5x-sub { margin: 16px 0 6px; font-size: 0.8rem; font-weight: 900; color: var(--sky-ink, var(--text)); }
+.sg5x-sub em { font-style: normal; font-weight: 700; font-size: 0.66rem; color: var(--sky-ink-3, var(--muted)); margin-left: 5px; }
+
+/* ── 1) 권리가액 가늠기 ─────────────────────────────── */
+#rightValueCalc .sg5x-range b { font-size: 0.73rem; }
+
+/* ── 2) 이주비 한도 · 이자 ──────────────────────────── */
+#moveLoanCalc .sg5x-out { display: grid; gap: 2px; }
+.mlc-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.mlc-kpi > div {
+  padding: 11px 6px; border-radius: 12px; text-align: center;
+  background: var(--sky-card, var(--card)); border: 1px solid var(--sky-line, var(--border));
+}
+.mlc-kpi span { display: block; font-size: 0.6rem; font-weight: 800; color: var(--sky-ink-3, var(--muted)); }
+.mlc-kpi b { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 900; color: var(--sky-ink, var(--text)); letter-spacing: -0.03em; }
+.mlc-kpi > div.is-main { border-color: var(--sky-cyan, #0EA5E9); background: var(--sky-cyan-soft, rgba(14, 165, 233, 0.12)); }
+.mlc-kpi > div.is-main b { color: var(--sky-cyan-ink, #0284C7); }
+.mlc-range { width: 100%; margin: 8px 0 2px; accent-color: #0EA5E9; }
+
+/* ── 3) 금정·동래·연제 분양 캘린더 ──────────────────── */
+.sg5ps-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 4px; }
+.sg5ps-chips button {
+  border: 1px solid var(--sky-line, var(--border)); background: transparent;
+  color: var(--sky-ink-2, var(--muted)); font: inherit; font-size: 0.71rem; font-weight: 800;
+  padding: 7px 11px; border-radius: 999px; cursor: pointer;
+}
+.sg5ps-chips button.on {
+  background: var(--sky-cyan-soft, rgba(14, 165, 233, 0.14));
+  border-color: var(--sky-cyan, #0EA5E9); color: var(--sky-cyan-ink, #0284C7);
+}
+.sg5ps-month { display: flex; align-items: center; gap: 8px; margin: 15px 0 8px; }
+.sg5ps-month b { font-size: 0.82rem; font-weight: 900; color: var(--sky-ink, var(--text)); letter-spacing: -0.03em; }
+.sg5ps-month span { font-size: 0.62rem; font-weight: 800; color: var(--sky-ink-3, var(--muted)); white-space: nowrap; }
+.sg5ps-month::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--sky-line, var(--border)); }
+.sg5ps-card {
+  display: block; padding: 12px 13px; margin-bottom: 8px; border-radius: 13px;
+  border: 1px solid var(--sky-line, var(--border));
+  background: var(--sky-card, var(--card)); color: inherit; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sg5ps-card:active { transform: scale(0.995); }
+.sg5ps-card.is-hide { display: none; }
+.sg5ps-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sg5ps-top b { font-size: 0.86rem; font-weight: 900; color: var(--sky-ink, var(--text)); letter-spacing: -0.02em; }
+.sg5ps-tag {
+  font-size: 0.58rem; font-weight: 900; padding: 3px 7px; border-radius: 999px;
+  background: var(--sky-cyan-soft, rgba(14, 165, 233, 0.14));
+  color: var(--sky-cyan-ink, #0284C7); white-space: nowrap;
+}
+.sg5ps-tag.is-done { background: rgba(148, 163, 184, 0.18); color: var(--sky-ink-3, #64748B); }
+.sg5ps-tag.is-soon { background: rgba(239, 68, 68, 0.14); color: #DC2626; }
+.sg5ps-tag.is-plan { background: rgba(245, 158, 11, 0.16); color: #B45309; }
+.sg5ps-sub { display: block; margin-top: 4px; font-size: 0.7rem; line-height: 1.55; color: var(--sky-ink-2, var(--muted)); }
+.sg5ps-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.sg5ps-meta span {
+  font-size: 0.65rem; font-weight: 800; padding: 4px 7px; border-radius: 8px;
+  background: var(--sky-card-3, var(--card-tint)); color: var(--sky-ink-3, var(--muted));
+}
+.sg5ps-meta span em { font-style: normal; color: var(--sky-ink, var(--text)); margin-left: 3px; }
+.sg5ps-src { display: inline-flex; align-items: center; gap: 3px; margin-top: 7px; font-size: 0.62rem; font-weight: 800; color: var(--sky-cyan-ink, #0284C7); }
+.sg5ps-empty { padding: 14px 4px; font-size: 0.74rem; color: var(--sky-ink-3, var(--muted)); text-align: center; }
+
+/* ── 4) 총회 모의투표 · 준비물 체크 ─────────────────── */
+.sg5pb-state { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 0.64rem; font-weight: 900; background: rgba(148, 163, 184, 0.18); color: var(--sky-ink-3, #64748B); }
+.sg5pb-state.is-ok { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.sg5pb-card { padding: 13px; border-radius: 13px; border: 1px solid var(--sky-line, var(--border)); background: var(--sky-card, var(--card)); margin-bottom: 8px; }
+.sg5pb-q { font-size: 0.82rem; font-weight: 900; color: var(--sky-ink, var(--text)); line-height: 1.45; letter-spacing: -0.02em; }
+.sg5pb-q em { font-style: normal; display: block; margin-top: 3px; font-size: 0.66rem; font-weight: 700; color: var(--sky-ink-3, var(--muted)); }
+.sg5pb-vote { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
+.sg5pb-vote button {
+  padding: 10px 4px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--sky-line, var(--border)); background: transparent;
+  color: var(--sky-ink-2, var(--muted)); font: inherit; font-size: 0.74rem; font-weight: 900;
+}
+.sg5pb-vote button.on[data-v="yes"] { background: rgba(16, 185, 129, 0.14); border-color: #10B981; color: #059669; }
+.sg5pb-vote button.on[data-v="no"] { background: rgba(239, 68, 68, 0.13); border-color: #EF4444; color: #DC2626; }
+.sg5pb-vote button.on[data-v="hold"] { background: rgba(245, 158, 11, 0.15); border-color: #F59E0B; color: #B45309; }
+.sg5pb-vote button:disabled { opacity: 0.45; cursor: not-allowed; }
+.sg5pb-lock {
+  margin-top: 10px; padding: 12px 13px; border-radius: 13px;
+  border: 1px dashed var(--sky-line, var(--border));
+  background: var(--sky-card-2, var(--card-tint));
+  font-size: 0.74rem; line-height: 1.6; color: var(--sky-ink-2, var(--muted));
+}
+.sg5pb-lock b { color: var(--sky-ink, var(--text)); }
+.sg5pb-lock button {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;
+  padding: 9px 13px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--sky-cyan, #0EA5E9); color: #FFFFFF; font: inherit; font-size: 0.75rem; font-weight: 900;
+}
+.sg5pb-progress { height: 8px; border-radius: 999px; background: var(--sky-card-3, rgba(148, 163, 184, 0.18)); overflow: hidden; margin: 4px 0 10px; }
+.sg5pb-progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #38BDF8, #0284C7); transition: width 0.28s ease; }
+.sg5pb-check {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; margin-bottom: 6px;
+  border-radius: 12px; border: 1px solid var(--sky-line, var(--border));
+  background: var(--sky-card, var(--card)); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sg5pb-check.is-on { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+.sg5pb-check input {
+  appearance: none; -webkit-appearance: none; width: 22px; height: 22px; flex: 0 0 22px;
+  margin-top: 1px; border-radius: 7px; border: 2px solid var(--sky-line, #CBD5E1);
+  position: relative; cursor: pointer; background: transparent;
+}
+.sg5pb-check input:checked { background: #0EA5E9; border-color: #0EA5E9; }
+.sg5pb-check input:checked::after {
+  content: '✓'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #FFFFFF; font-size: 14px; font-weight: 900; line-height: 1;
+}
+.sg5pb-check span { flex: 1 1 auto; min-width: 0; font-size: 0.78rem; font-weight: 800; color: var(--sky-ink, var(--text)); line-height: 1.45; }
+.sg5pb-check span em { display: block; font-style: normal; margin-top: 2px; font-size: 0.66rem; font-weight: 600; color: var(--sky-ink-3, var(--muted)); }
+.sg5pb-count { font-size: 0.68rem; font-weight: 900; color: var(--sky-cyan-ink, #0284C7); }
+
+/* ── 5) 홈 접기/펼치기 ─────────────────────────────── */
+.sg5fold-btn {
+  width: 100%; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 12px; border-radius: 11px; cursor: pointer;
+  border: 1px dashed var(--sky-line, var(--border));
+  background: var(--sky-card-2, rgba(255, 255, 255, 0.03));
+  color: var(--sky-ink-3, var(--muted)); font: inherit; font-size: 0.73rem; font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+}
+.sg5fold-btn i { font-style: normal; font-size: 0.8rem; transition: transform 0.22s ease; }
+.sg5fold-btn[aria-expanded="true"] i { transform: rotate(180deg); }
+.sg5fold-body[hidden] { display: none !important; }
+.sg5fold-body { margin-top: 6px; }
+
+/* ── 6) 스켈레톤 로딩 ──────────────────────────────── */
+.sg5-skel-wrap { display: grid; gap: 8px; padding: 4px 0 6px; }
+.sg5-skel {
+  position: relative; overflow: hidden; border-radius: 12px;
+  background: var(--sky-card-3, rgba(148, 163, 184, 0.16));
+}
+.sg5-skel::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: sg5Shimmer 1.25s ease-in-out infinite;
+}
+:root[data-theme="light"] .sg5-skel::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent); }
+.sg5-skel-line { height: 12px; }
+.sg5-skel-line.w60 { width: 60%; }
+.sg5-skel-line.w40 { width: 40%; }
+.sg5-skel-card { height: 84px; }
+.sg5-skel-thumb { height: 58px; }
+@keyframes sg5Shimmer { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sg5-skel::after { animation: none; }
+}
+
+/* ── 7) 탭 전환 부드럽게 ───────────────────────────── */
+.rv-pane.is-active { animation: sg5PaneIn 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes sg5PaneIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rv-pane.is-active { animation: none; } }
+
+/* 390px 이하 미세 조정 */
+@media (max-width: 400px) {
+  .sg5x-acts { flex-direction: column; }
+  .sg5x-btn { padding: 12px 10px; }
+  .mlc-kpi b { font-size: 0.82rem; }
+  .sg5x-range b { font-size: 0.69rem; }
+}
+</style>
+
 <script id="sg5-v144-js">
 /* ============================================================
    v144 · 고도화 11종 스크립트
@@ -43037,6 +43439,635 @@ var MYE_LUNAR_BITS = [
     } catch (e) {}
     setTimeout(update, 1500);
     setTimeout(update, 4000);
+  });
+})();
+</script>
+
+<script id="sg5-v153-js">
+/* ============================================================
+   v153 · 고도화 10종 스크립트
+   1) 권리가액 가늠기  2) 이주비 한도·이자  3) 금정·동래·연제 분양 캘린더
+   4) 총회 모의투표·준비물 체크  5) 홈 접기  6) 스켈레톤
+   7) 탭 스크롤 기억(showTab 쪽에서 처리) + 전환 애니메이션(CSS)
+   각 모듈은 따로 감싸 한 곳이 실패해도 나머지는 살아 있게 했습니다.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function txt(el, s) { if (el) el.textContent = s; }
+  function comma(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+  function man(n) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    var eok = Math.floor(n / 100000000);
+    var rest = Math.round((n % 100000000) / 10000);
+    if (eok > 0) return eok + '억' + (rest > 0 ? ' ' + rest.toLocaleString('ko-KR') + '만' : '');
+    return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+  }
+  function won(n) { return man(n) + ' 원'; }
+  function parseNum(v) {
+    var d = String(v == null ? '' : v).replace(/[^0-9.]/g, '');
+    var n = parseFloat(d);
+    return isFinite(n) ? n : 0;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function guard(name, fn) {
+    try { fn(); } catch (e) { if (window.console && console.warn) console.warn('[v153] ' + name, e); }
+  }
+  function onReady(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  /* ════════════════════════════════════════════════════════
+     1) 공시지가 기반 내 권리가액 가늠기 (#rightValueCalc)
+     ════════════════════════════════════════════════════════ */
+  guard('rightValueCalc', function () {
+    var sec = $('rightValueCalc');
+    if (!sec) return;
+    var land = $('rvxLand'), bldg = $('rvxBldg'), lp = $('rvxLandPrice'), bp = $('rvxBldgPrice');
+    if (!land || !lp) return;
+    var AGE = [1, 0.8, 0.6, 0.4];
+    var ageIdx = 1, adj = 1.3, lastTotal = 0;
+
+    function calc() {
+      var landVal = parseNum(land.value) * parseNum(lp.value);
+      var bldgVal = (bldg ? parseNum(bldg.value) : 0) * (bp ? parseNum(bp.value) : 0) * AGE[ageIdx];
+      var total = Math.round((landVal + bldgVal) * adj);
+      lastTotal = total;
+      txt($('rvxLandVal'), won(landVal));
+      txt($('rvxBldgVal'), won(bldgVal));
+      txt($('rvxTotalVal'), won(total));
+      txt($('rvxRv95'), won(total * 0.95));
+      txt($('rvxRv100'), won(total));
+      txt($('rvxRv105'), won(total * 1.05));
+      txt($('rvxMsg'), '');
+    }
+
+    [land, bldg, lp, bp].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', calc);
+      el.addEventListener('blur', function () {
+        if (el === lp || el === bp) {
+          var v = parseNum(el.value);
+          el.value = v ? comma(v) : '';
+        }
+        calc();
+      });
+    });
+
+    sec.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-age],[data-adj]') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-age')) {
+        ageIdx = parseInt(b.getAttribute('data-age'), 10) || 0;
+        var sibs = b.parentNode.querySelectorAll('[data-age]');
+        for (var i = 0; i < sibs.length; i++) sibs[i].classList.toggle('on', sibs[i] === b);
+      } else {
+        adj = parseFloat(b.getAttribute('data-adj')) || 1;
+        var sib2 = b.parentNode.querySelectorAll('[data-adj]');
+        for (var j = 0; j < sib2.length; j++) sib2[j].classList.toggle('on', sib2[j] === b);
+      }
+      calc();
+    });
+
+    var toMy = $('rvxToMy');
+    if (toMy) toMy.addEventListener('click', function () {
+      if (!lastTotal) return;
+      var inp = $('rvRight');
+      var card = $('rvMy');
+      if (inp) inp.value = comma(lastTotal);
+      if (card && !card.classList.contains('an-open') && typeof window.anToggleMy === 'function') window.anToggleMy();
+      if (typeof window.rvSaveMy === 'function') window.rvSaveMy();
+      txt($('rvxMsg'), 'MY BOX에 ' + won(lastTotal) + '을 넣었습니다. 홈 맨 위에서 확인하세요.');
+      try {
+        if (typeof window.rvShowTab === 'function') window.rvShowTab('home', { scroll: false });
+        var my = $('rvMy');
+        if (my) setTimeout(function () { try { my.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 80);
+      } catch (e) {}
+    });
+
+    var toCalc = $('rvxToCalc');
+    if (toCalc) toCalc.addEventListener('click', function () {
+      if (!lastTotal) return;
+      try {
+        if (typeof window.setAsset === 'function') window.setAsset(lastTotal);
+        if (typeof window.rvGoSection === 'function') window.rvGoSection('calc');
+        var c = $('calc');
+        if (c) setTimeout(function () { try { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 120);
+      } catch (e) {}
+      txt($('rvxMsg'), '분담금 계산기의 종전자산평가액에 넣었습니다.');
+    });
+
+    /* MY BOX·다른 화면에서 이 계산기로 바로 오기 */
+    window.sg5OpenRightCalc = function () {
+      try {
+        var card = $('rvMy');
+        if (card && card.classList.contains('an-open') && typeof window.anToggleMy === 'function') window.anToggleMy();
+        if (typeof window.rvShowTab === 'function') window.rvShowTab('biz', { scroll: false });
+        if (typeof window.rvShowSub === 'function') window.rvShowSub('biz-calc', { scroll: false });
+        setTimeout(function () {
+          try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }, 90);
+      } catch (e) {}
+    };
+
+    calc();
+  });
+
+  /* ════════════════════════════════════════════════════════
+     2) 이주비 대출 한도 · 이자 계산기 (#moveLoanCalc)
+     ════════════════════════════════════════════════════════ */
+  guard('moveLoanCalc', function () {
+    var sec = $('moveLoanCalc');
+    if (!sec) return;
+    var asset = $('mlcAsset'), rate = $('mlcRate'), rateLab = $('mlcRateLabel');
+    if (!asset) return;
+    var LTV = { '1': 0.5, '2': 0.4, '3': 0.3 };
+    var houses = '1', months = 30;
+
+    function calc() {
+      var a = parseNum(asset.value);
+      var r = rate ? parseFloat(rate.value) : 4.5;
+      if (!isFinite(r)) r = 4.5;
+      var ltv = LTV[houses] || 0.5;
+      var principal = Math.round(a * ltv);
+      var monthly = principal * (r / 100) / 12;
+      txt($('mlcLimit'), won(principal));
+      txt($('mlcMonthly'), won(Math.round(monthly)));
+      txt($('mlcTotalInt'), won(Math.round(monthly * months)));
+      txt($('mlcLtv'), 'LTV ' + Math.round(ltv * 100) + '%');
+      txt(rateLab, '연 ' + (Math.round(r * 10) / 10) + '%');
+      txt($('mlcMonthsLabel'), months + '개월');
+    }
+
+    asset.addEventListener('input', function () {
+      var d = String(asset.value || '').replace(/[^0-9]/g, '');
+      asset.value = d ? Number(d).toLocaleString('ko-KR') : '';
+      calc();
+    });
+    if (rate) rate.addEventListener('input', calc);
+
+    sec.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-houses],[data-months]') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-houses')) {
+        houses = b.getAttribute('data-houses');
+        var s1 = b.parentNode.querySelectorAll('[data-houses]');
+        for (var i = 0; i < s1.length; i++) s1[i].classList.toggle('on', s1[i] === b);
+      } else {
+        months = parseInt(b.getAttribute('data-months'), 10) || 30;
+        var s2 = b.parentNode.querySelectorAll('[data-months]');
+        for (var j = 0; j < s2.length; j++) s2[j].classList.toggle('on', s2[j] === b);
+      }
+      calc();
+    });
+
+    var srcAsset = $('assetInput');
+    if (srcAsset) {
+      if (srcAsset.value) asset.value = srcAsset.value;
+      srcAsset.addEventListener('input', function () {
+        if (srcAsset.value) { asset.value = srcAsset.value; calc(); }
+      });
+    }
+    calc();
+  });
+
+  /* ════════════════════════════════════════════════════════
+     3) 금정 · 동래 · 연제 분양 캘린더 (#busanPreSaleCal)
+        — 공개 자료로 확인된 건만 넣었습니다(추측 없음).
+     ════════════════════════════════════════════════════════ */
+  guard('busanPreSaleCal', function () {
+    var host = $('sg5PreSaleList');
+    if (!host) return;
+
+    var H = 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=';
+    var AH = '청약홈 공고';
+    var ZIP = '청약홈 공고 요약(집달력)';
+    var FOX = '청약홈 공고 요약(FOX부동산)';
+    var KAD = '카더라 현장 정보';
+
+    /* [연, 월, 구, 단지, 위치, 공급, 일정, 분양가, 입주, 태그, 톤, 출처, 링크] */
+    var rows = [
+      [2026, 12, '연제', '연산역 수자인 센트리오', '연제구 연산동 580-4 일원', '139세대',
+        '접수 11.30~12.02 · 발표 12.08(화) · 계약 12.21~23', '6억 5,357만~9억 1,562만', '', '이번 주 발표', 'soon',
+        '청약 공고 요약(청약진단소)', 'https://www.chungyak.co.kr/announcements/612'],
+      [2026, 11, '연제', '연제갤러리자이 (무순위)', '연제구 연산동 1123-1', '315세대',
+        '접수 11.23 · 발표 11.26', '8억 8,940만~9억 250만', '', '무순위 0.1:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EC%97%B0%EC%A0%9C%EA%B5%AC'],
+      [2026, 10, '연제', '연제갤러리자이', '연제구 연산동 1123-1', '459세대',
+        '접수 10.19 · 발표 10.27', '8억 9,160만~9억 1,560만', '2030.10', '최고 11:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EC%97%B0%EC%A0%9C%EA%B5%AC'],
+      [2026, 10, '연제', '연산 센텀 월드메르디앙', '연제구 연산동 418-8 외 1필지', '144세대',
+        '접수 10.26 · 발표 11.04', '4억 2,316만~6억 1,620만', '', '최고 1.33:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EC%97%B0%EC%A0%9C%EA%B5%AC'],
+      [2026, 6, '동래', '동래사적공원 오네뜨 (무순위)', '동래구 명륜동 115-8 일원', '2세대',
+        '접수 06.29 · 계약 07.09', '5억 6,000만', '2028.10', '무순위 4.5:1', 'done', AH,
+        H + '2026910161&pblancNo=2026910161'],
+      [2026, 5, '동래', '동래사적공원 오네뜨', '동래구 명륜동 115-8 일원', '110세대',
+        '접수 05.26~28 · 발표 06.05', '5억 6,000만~6억 5,000만', '2028.10', '1순위 0.21:1', 'done', ZIP,
+        'https://zipdal.com/apt/2026000217'],
+      [2026, 5, '동래', '온천장 하늘채 엘리시움 (무순위)', '동래구 온천동 147-52 일원', '17세대',
+        '접수 05.18', '7억~7억 8,000만', '', '0.88:1', 'done', FOX,
+        'https://foxgori.com/cheongyak/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC/'],
+      [2026, 4, '동래', '온천장 하늘채 엘리시움', '동래구 온천동 147-52 일원', '129세대',
+        '접수 04.13~15 · 발표 04.21', '7억~8억 2,000만', '', '3.3㎡ 2,396만', 'done', FOX,
+        'https://foxgori.com/cheongyak/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC/'],
+      [2026, 4, '금정', '구서 다움포레', '금정구 구서동 203-14 일원', '68세대',
+        '접수 04.09~13 · 발표 04.17', '4억 2,731만~5억 3,695만', '2026.05', '1순위 0.07:1', 'done', AH,
+        H + '2026000040&pblancNo=2026000040'],
+      [2026, 3, '금정', '금정산 하늘채 루미엘 (무순위)', '금정구 장전동 618-1 일원', '30세대',
+        '접수 03.30 · 발표 04.02', '6억 7,460만~23억 2,870만', '2029.01', '2:1', 'done', FOX,
+        'https://foxgori.com/cheongyak/area/busan/%EA%B8%88%EC%A0%95%EA%B5%AC/'],
+      [2026, 2, '금정', '금정산 하늘채 루미엘', '금정구 장전동 618-1 일원', '213세대',
+        '접수 02.24~26 · 발표 03.05', '6억 7,460만~23억 2,870만', '2029.01', '1순위 0.24:1', 'done',
+        '청약 공고 요약(청약수첩)', 'https://cheongyak.3points.co.kr/apply/2026000020'],
+      [2025, 12, '동래', '동래 푸르지오 에듀포레', '동래구 안락동 1230 일원', '474세대',
+        '접수 12.29~31 · 발표 2026.01.07', '7억~8억 3,000만', '', '최저가점 33점', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC'],
+      [2025, 11, '동래', '동래 에코팰리스 아시아드 리안', '동래구 온천동 1250-1 일원', '291세대',
+        '접수 11.13~17 · 발표 11.21', '7억 1,891만~7억 4,335만', '2030.01', '1순위 0.11:1', 'done', AH,
+        H + '2025000551&pblancNo=2025000551'],
+      [2025, 11, '동래', '해링턴플레이스 명륜역', '동래구 명륜동 일원', '242세대',
+        '접수 11.10~12 · 발표 11.18', '7억~8억', '', '1순위 0.40:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC'],
+      [2025, 9, '동래', '힐스테이트 사직 아시아드', '동래구 사직2동 630 일원', '302세대',
+        '접수 09.29~10.01 · 발표 10.16', '5억~8억 6,000만', '', '최고 17.13:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC'],
+      [2025, 7, '동래', '쌍용 더 플래티넘 동래 아시아드', '동래구 온천동 1370-1 일원', '137세대',
+        '접수 07.07~09 · 발표 07.16', '5억 9,000만~9억 5,000만', '', '1순위 3.71:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC'],
+      [2025, 3, '동래', '동래 반도 유보라', '동래구 낙민동 76-1 일원', '400세대',
+        '접수 03.31~04.02 · 발표 04.08', '8억 5,000만~8억 6,000만', '', '1순위 0.18:1', 'done', ZIP,
+        'https://zipdal.com/area/busan/%EB%8F%99%EB%9E%98%EA%B5%AC']
+    ];
+
+    var moving = [
+      ['2026.05', '구서 다움포레', '금정구 구서동 · 68세대', AH, H + '2026000040&pblancNo=2026000040'],
+      ['2028.10', '동래사적공원 오네뜨', '동래구 명륜동 · 110세대', ZIP, 'https://zipdal.com/apt/2026000217'],
+      ['2029.01', '금정산 하늘채 루미엘', '금정구 장전동 · 213세대', FOX, 'https://foxgori.com/cheongyak/area/busan/%EA%B8%88%EC%A0%95%EA%B5%AC/'],
+      ['2030.01', '동래 에코팰리스 아시아드 리안', '동래구 온천동 · 291세대', AH, H + '2025000551&pblancNo=2025000551'],
+      ['2030.10', '연제갤러리자이', '연제구 연산동 · 459세대', ZIP, 'https://zipdal.com/area/busan/%EC%97%B0%EC%A0%9C%EA%B5%AC']
+    ];
+
+    var compare = [
+      ['래미안 포레스티지', '동래 온천동·금정 장전동', '4,043세대 · 36동 · 2024.09', '삼성물산 · 온천4 재개발', 'https://www.raemian.co.kr/sales/s/forestige'],
+      ['동래래미안아이파크', '동래 온천동 · 미남역 도보 6분', '3,853세대 · 32동 · 2022.06', '삼성물산·현대산업개발', 'https://raemian.co.kr/sales/s/dongnae'],
+      ['래미안장전', '금정 장전동', '1,938세대 · 2017.09', '삼성물산', 'https://www.raemian.co.kr']
+    ];
+
+    var pipe = [
+      ['청룡1 재건축', '금정구 청룡동 · 278세대', '2027.01 예정', '사업시행인가', 'https://kadeora.app/blog/%EB%B6%80%EC%82%B0-%EA%B8%88%EC%A0%95%EA%B5%AC-%EB%B6%84%EC%96%91-%EC%B2%AD%EC%95%BD-%EC%9D%BC%EC%A0%95-2026%EB%85%84-12%EC%9B%94'],
+      ['부곡동 223-1 주상복합', '금정구 부곡동 · 약 370세대(일반분양 344 예정)', '2026년 예정', '분양 예고', 'https://kadeora.app/apt/%EB%B6%80%EA%B3%A1%EB%8F%99-223-1-%EC%A3%BC%EC%83%81%EB%B3%B5%ED%95%A9'],
+      ['부곡2 재개발', '금정구 부곡동 · 1,968세대', '2028.02 예정', '사업시행인가', 'https://kadeora.app/blog/%EB%B6%80%EC%82%B0-%EA%B8%88%EC%A0%95%EA%B5%AC-%EB%B6%84%EC%96%91-%EC%B2%AD%EC%95%BD-%EC%9D%BC%EC%A0%95-2026%EB%85%84-12%EC%9B%94'],
+      ['구서5 재건축', '금정구 구서동 · 800세대', '2030.01 예정', '사업시행인가', 'https://kadeora.app/blog/%EB%B6%80%EC%82%B0-%EA%B8%88%EC%A0%95%EA%B5%AC-%EB%B6%84%EC%96%91-%EC%B2%AD%EC%95%BD-%EC%9D%BC%EC%A0%95-2026%EB%85%84-12%EC%9B%94'],
+      ['서금사6구역 재개발', '금정구 서동 일원 · 2,543세대', '시기 미정', '사업시행인가', 'https://kadeora.app/blog/%EB%B6%80%EC%82%B0-%EA%B8%88%EC%A0%95%EA%B5%AC-%EB%B6%84%EC%96%91-%EC%B2%AD%EC%95%BD-%EC%9D%BC%EC%A0%95-2026%EB%85%84-12%EC%9B%94']
+    ];
+
+    function tone(t) { return t === 'soon' ? 'is-soon' : (t === 'plan' ? 'is-plan' : 'is-done'); }
+
+    var html = '';
+    var groups = {}, order = [];
+    rows.forEach(function (r) {
+      var key = r[0] + '.' + (r[1] < 10 ? '0' + r[1] : r[1]);
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(r);
+    });
+    order.sort(function (a, b) { return a < b ? 1 : -1; });
+
+    order.forEach(function (key) {
+      var p = key.split('.');
+      var list = groups[key];
+      html += '<div class="sg5ps-group">' +
+        '<div class="sg5ps-month"><b>' + p[0] + '년 ' + parseInt(p[1], 10) + '월</b><span>청약 ' + list.length + '곳</span></div>';
+      list.forEach(function (r) {
+        html += '<a class="sg5ps-card" data-gu="' + esc(r[2]) + '" href="' + esc(r[12]) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="sg5ps-top"><b>' + esc(r[3]) + '</b><span class="sg5ps-tag ' + tone(r[10]) + '">' + esc(r[9]) + '</span></span>' +
+          '<span class="sg5ps-sub">' + esc(r[4]) + '</span>' +
+          '<span class="sg5ps-meta">' +
+            '<span>공급<em>' + esc(r[5]) + '</em></span>' +
+            (r[7] ? '<span>분양가<em>' + esc(r[7]) + '</em></span>' : '') +
+            (r[8] ? '<span>입주<em>' + esc(r[8]) + '</em></span>' : '') +
+          '</span>' +
+          '<span class="sg5ps-sub" style="margin-top:7px;font-weight:800;">' + esc(r[6]) + '</span>' +
+          '<span class="sg5ps-src">' + esc(r[11]) + ' ↗</span>' +
+        '</a>';
+      });
+      html += '</div>';
+    });
+
+    html += '<div class="sg5ps-group">' +
+      '<div class="sg5ps-month"><b>입주 예정</b><span>공개된 입주예정월</span></div>';
+    moving.forEach(function (m) {
+      html += '<a class="sg5ps-card" href="' + esc(m[4]) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="sg5ps-top"><b>' + esc(m[1]) + '</b><span class="sg5ps-tag is-plan">' + esc(m[0]) + ' 입주</span></span>' +
+        '<span class="sg5ps-sub">' + esc(m[2]) + '</span>' +
+        '<span class="sg5ps-src">' + esc(m[3]) + ' ↗</span></a>';
+    });
+    html += '</div>';
+
+    html += '<div class="sg5ps-group">' +
+      '<div class="sg5ps-month"><b>기분양 대단지</b><span>우리 구역과 비교</span></div>';
+    compare.forEach(function (c) {
+      html += '<a class="sg5ps-card" href="' + esc(c[4]) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="sg5ps-top"><b>' + esc(c[0]) + '</b><span class="sg5ps-tag">기분양</span></span>' +
+        '<span class="sg5ps-sub">' + esc(c[2]) + ' · ' + esc(c[3]) + '</span>' +
+        '<span class="sg5ps-sub" style="margin-top:3px;">' + esc(c[1]) + '</span></a>';
+    });
+    html += '</div>';
+
+    html += '<div class="sg5ps-group">' +
+      '<div class="sg5ps-month"><b>정비사업 분양 예정</b><span>공고 전 예정 시기</span></div>';
+    pipe.forEach(function (p) {
+      html += '<a class="sg5ps-card" href="' + esc(p[4]) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="sg5ps-top"><b>' + esc(p[0]) + '</b><span class="sg5ps-tag is-plan">' + esc(p[2]) + '</span></span>' +
+        '<span class="sg5ps-sub">' + esc(p[1]) + ' · ' + esc(p[3]) + '</span>' +
+        '<span class="sg5ps-src">' + KAD + ' ↗</span></a>';
+    });
+    html += '</div>';
+
+    host.innerHTML = html;
+
+    var chips = document.querySelectorAll('#busanPreSaleCal .sg5ps-chips [data-gu]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function () {
+        var gu = this.getAttribute('data-gu');
+        for (var k = 0; k < chips.length; k++) chips[k].classList.toggle('on', chips[k] === this);
+        var cards = host.querySelectorAll('.sg5ps-card');
+        for (var c = 0; c < cards.length; c++) {
+          var match = (gu === 'all') || (cards[c].getAttribute('data-gu') === gu);
+          cards[c].classList.toggle('is-hide', !match);
+        }
+        var gs = host.querySelectorAll('.sg5ps-group');
+        for (var g = 0; g < gs.length; g++) {
+          var vis = gs[g].querySelectorAll('.sg5ps-card:not(.is-hide)').length;
+          gs[g].style.display = vis ? '' : 'none';
+        }
+      });
+    }
+  });
+
+  /* ════════════════════════════════════════════════════════
+     4) 총회 안건 모의투표 · 준비물 체크 (#v4pollBoard)
+     ════════════════════════════════════════════════════════ */
+  guard('pollBoard', function () {
+    var sec = $('v4pollBoard');
+    if (!sec) return;
+    var AG = [
+      { id: 'design', q: '설계변경(안), 조합원에게 더 자세히 공개', sub: '변경 항목·공사비 증감·일정 영향을 표로 정리해 공개' },
+      { id: 'dues', q: '관리처분인가 전 분양가·분담금 추정치 정기 안내', sub: '월 1회, 공개 자료 기준으로 갱신해 안내' },
+      { id: 'brief', q: '총회 전 안건 사전 설명회 개최', sub: '안건 설명과 질의응답을 한 번 더' }
+    ];
+    var VKEY = 'sg5_mock_vote_v1';
+    var CKEY = 'sg5_mock_prep_v1';
+    var votes = LS.get(VKEY, {}) || {};
+    var checks = LS.get(CKEY, {}) || {};
+
+    function approved() {
+      try { return typeof window.sg5OwnerApproved === 'function' && window.sg5OwnerApproved(); } catch (e) { return false; }
+    }
+
+    var voteHtml = '';
+    AG.forEach(function (a) {
+      voteHtml += '<div class="sg5pb-card">' +
+        '<div class="sg5pb-q">' + esc(a.q) + '<em>' + esc(a.sub) + '</em></div>' +
+        '<div class="sg5pb-vote" data-ag="' + a.id + '">' +
+          '<button type="button" data-v="yes">찬성</button>' +
+          '<button type="button" data-v="no">반대</button>' +
+          '<button type="button" data-v="hold">유보</button>' +
+        '</div></div>';
+    });
+    var agHost = $('sg5pbAgenda');
+    if (agHost) agHost.innerHTML = voteHtml;
+
+    var CK = [
+      ['id', '신분증', '본인 확인용 · 지참 필수'],
+      ['notice', '소집통지서 · 공고문', '안건과 일시를 미리 확인'],
+      ['ballot', '서면결의서', '직접 참석해도 미리 써 두면 편합니다'],
+      ['proxy', '위임장 + 인감증명서', '대리 참석할 때만 필요'],
+      ['right', '조합원 자격 확인 서류', '등기사항증명서 등 · 요청 시']
+    ];
+    var ckHost = $('sg5pbCheck');
+    if (ckHost) {
+      var ch = '';
+      CK.forEach(function (c) {
+        ch += '<label class="sg5pb-check' + (checks[c[0]] ? ' is-on' : '') + '">' +
+          '<input type="checkbox" data-ck="' + c[0] + '"' + (checks[c[0]] ? ' checked' : '') + '>' +
+          '<span>' + esc(c[1]) + '<em>' + esc(c[2]) + '</em></span></label>';
+      });
+      ckHost.innerHTML = ch;
+    }
+
+    function paintVotes() {
+      var ok = approved();
+      var groups = sec.querySelectorAll('.sg5pb-vote');
+      for (var i = 0; i < groups.length; i++) {
+        var id = groups[i].getAttribute('data-ag');
+        var btns = groups[i].querySelectorAll('button');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].disabled = !ok;
+          btns[j].classList.toggle('on', votes[id] === btns[j].getAttribute('data-v'));
+        }
+      }
+      var st = $('sg5pbState');
+      if (st) {
+        st.className = 'sg5pb-state' + (ok ? ' is-ok' : '');
+        st.textContent = ok ? '소유주 인증 완료 · 참여 가능' : '소유주 인증 후 참여';
+      }
+      var lock = $('sg5pbLock');
+      if (lock) lock.hidden = ok;
+      var done = Object.keys(votes).length;
+      txt($('sg5pbVoteMsg'), ok ? ('이 기기에 ' + done + '건 저장됨 · 실제 집계와는 무관합니다') : '');
+    }
+
+    function paintChecks() {
+      var on = 0;
+      CK.forEach(function (c) { if (checks[c[0]]) on++; });
+      txt($('sg5pbCheckCount'), on + ' / ' + CK.length + ' 준비');
+      var bar = $('sg5pbBar');
+      if (bar) bar.style.width = Math.round(on / CK.length * 100) + '%';
+      var boxes = sec.querySelectorAll('.sg5pb-check');
+      for (var i = 0; i < boxes.length; i++) {
+        var inp = boxes[i].querySelector('input');
+        boxes[i].classList.toggle('is-on', !!(inp && inp.checked));
+      }
+    }
+
+    sec.addEventListener('click', function (e) {
+      var v = e.target && e.target.closest ? e.target.closest('.sg5pb-vote button') : null;
+      if (v) {
+        if (!approved()) return;
+        var grp = v.closest('.sg5pb-vote');
+        var id = grp.getAttribute('data-ag');
+        var val = v.getAttribute('data-v');
+        if (votes[id] === val) delete votes[id];
+        else votes[id] = val;
+        LS.set(VKEY, votes);
+        paintVotes();
+        return;
+      }
+      var applyBtn = e.target && e.target.closest ? e.target.closest('[data-sg5-owner-apply]') : null;
+      if (applyBtn) {
+        if (typeof window.sg5OwnerOpenApply === 'function') window.sg5OwnerOpenApply();
+        else if (typeof window.sg5OpenAuth === 'function') window.sg5OpenAuth();
+      }
+    });
+
+    sec.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute || !t.getAttribute('data-ck')) return;
+      var id = t.getAttribute('data-ck');
+      if (t.checked) checks[id] = true; else delete checks[id];
+      LS.set(CKEY, checks);
+      paintChecks();
+    });
+
+    paintVotes();
+    paintChecks();
+    /* 로그인·인증 상태는 늦게 확정되므로 조금 따라가며 다시 칠합니다 */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      paintVotes();
+      if (tries > 12) clearInterval(timer);
+    }, 1500);
+    document.addEventListener('visibilitychange', paintVotes);
+  });
+
+  /* ════════════════════════════════════════════════════════
+     5) 홈 화면 길이 다이어트 — 하단 정보 카드 접기/펼치기
+     ════════════════════════════════════════════════════════ */
+  guard('homeFold', function () {
+    function makeBtn(label, expanded, id) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sg5fold-btn';
+      b.id = id;
+      b.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      b.innerHTML = '<span>' + label + '</span><i aria-hidden="true">▾</i>';
+      return b;
+    }
+
+    /* (1) 단지 위치 · 입지 — 교통·교육 상세 줄 접기 */
+    var facts = document.querySelector('#location .loc-facts');
+    if (facts && !facts.querySelector('.sg5fold-body')) {
+      var rows = facts.querySelectorAll('.loc-row');
+      if (rows.length > 3) {
+        var body = document.createElement('div');
+        body.className = 'sg5fold-body';
+        body.id = 'sg5LocMore';
+        body.hidden = true;
+        for (var i = 3; i < rows.length; i++) body.appendChild(rows[i]);
+        var btns = facts.querySelector('.loc-btns');
+        facts.insertBefore(body, btns || null);
+        var btn = makeBtn('상세 정보 더보기 (교통·교육)', false, 'sg5LocMoreBtn');
+        facts.insertBefore(btn, body);
+        btn.addEventListener('click', function () {
+          var open = body.hidden;
+          body.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.querySelector('span').textContent = open ? '상세 정보 접기' : '상세 정보 더보기 (교통·교육)';
+          try { localStorage.setItem('sg5_fold_locfacts', open ? '1' : '0'); } catch (e) {}
+        });
+      }
+    }
+
+    /* (2) 주변 아파트 시세 표 접기 */
+    var apt = document.querySelector('#location .rg-apt');
+    if (apt && !apt.querySelector('.sg5fold-body')) {
+      var head = apt.querySelector('.rg-apt-h');
+      var table = apt.querySelector('.rg-apt-t');
+      var foot = apt.querySelector('.rg-apt-f');
+      if (table) {
+        var wrap = document.createElement('div');
+        wrap.className = 'sg5fold-body';
+        wrap.id = 'sg5AptMore';
+        wrap.hidden = true;
+        wrap.appendChild(table);
+        if (foot) wrap.appendChild(foot);
+        var label = '주변 아파트 시세 표 더보기';
+        var n = table.querySelectorAll('#rgAptRows tr').length;
+        if (n > 1) label += ' · ' + n + '곳';
+        var abtn = makeBtn(label, false, 'sg5AptMoreBtn');
+        if (head && head.nextSibling) apt.insertBefore(abtn, head.nextSibling);
+        else apt.appendChild(abtn);
+        apt.appendChild(wrap);
+        abtn.addEventListener('click', function () {
+          var open = wrap.hidden;
+          wrap.hidden = !open;
+          abtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          abtn.querySelector('span').textContent = open ? '주변 아파트 시세 접기' : label;
+          try { localStorage.setItem('sg5_fold_apt', open ? '1' : '0'); } catch (e) {}
+        });
+        /* 표가 나중에 채워지면 버튼 숫자를 맞춘다 */
+        if (window.MutationObserver) {
+          try {
+            new MutationObserver(function () {
+              var c = table.querySelectorAll('#rgAptRows tr').length;
+              if (c > 1 && wrap.hidden) abtn.querySelector('span').textContent = '주변 아파트 시세 표 더보기 · ' + c + '곳';
+            }).observe(table, { childList: true, subtree: true });
+          } catch (e) {}
+        }
+      }
+    }
+  });
+
+  /* ════════════════════════════════════════════════════════
+     6) 스켈레톤 로딩 — 비동기 영역이 빈 동안 은은한 shimmer
+     ════════════════════════════════════════════════════════ */
+  guard('skeleton', function () {
+    var DEFS = [
+      { id: 'newsPaperRoot', cards: 2 },
+      { id: 'phCards', cards: 2 },
+      { id: 'sg5RankList', cards: 3 },
+      { id: 'dlTimeline', cards: 2 }
+    ];
+    DEFS.forEach(function (d) {
+      var host = $(d.id);
+      if (!host) return;
+      function hasReal() {
+        for (var i = 0; i < host.children.length; i++) {
+          if (!host.children[i].hasAttribute || !host.children[i].hasAttribute('data-skel')) return true;
+        }
+        return false;
+      }
+      if (!hasReal()) {
+        var wrap = document.createElement('div');
+        wrap.className = 'sg5-skel-wrap';
+        wrap.setAttribute('data-skel', '1');
+        var inner = '';
+        for (var i = 0; i < d.cards; i++) {
+          inner += '<div class="sg5-skel sg5-skel-card"></div>' +
+            '<div class="sg5-skel sg5-skel-line w60"></div>' +
+            '<div class="sg5-skel sg5-skel-line w40"></div>';
+        }
+        wrap.innerHTML = inner;
+        host.appendChild(wrap);
+        if (window.MutationObserver) {
+          try {
+            var mo = new MutationObserver(function () {
+              if (!hasReal()) return;
+              var sk = host.querySelector('[data-skel]');
+              if (sk && sk.parentNode) sk.parentNode.removeChild(sk);
+              mo.disconnect();
+            });
+            mo.observe(host, { childList: true });
+          } catch (e) {}
+        }
+        setTimeout(function () {
+          var sk = host.querySelector('[data-skel]');
+          if (sk && hasReal() && sk.parentNode) sk.parentNode.removeChild(sk);
+        }, 15000);
+      }
+    });
   });
 })();
 </script>
