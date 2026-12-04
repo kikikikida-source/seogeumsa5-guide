@@ -16,6 +16,75 @@ const TABLE = 'push_subscriptions';
 const DEFAULT_TITLE = '오늘의 서금사5 소식';
 const DEFAULT_BODY = '오늘의 신문·실거래 시세·공고가 업데이트됐습니다. 눌러서 확인하세요.';
 
+/* v153 · 소유주 인증 신청 알림 — 공개 호출이지만 개인정보를 받지 않고,
+   IP 1분 1회 · 서버 30초 1회로 제한합니다. (새 함수를 만들지 않고 여기에 붙임) */
+const OWNER_NOTIFY = 'owner-applied';
+const OWNER_TITLE = '[운영진 알림]';
+const OWNER_BODY = '새 소유주 인증 신청이 접수됐습니다. 관리자 화면에서 확인하세요.';
+const OWNER_URL = '/';
+const OWNER_TAG = 'sg5-owner';
+const OWNER_IP_WINDOW_MS = 60 * 1000;
+const OWNER_GLOBAL_WINDOW_MS = 30 * 1000;
+const ownerHits = new Map();
+let ownerLastSentAt = 0;
+
+async function sendToAll(subs, { title, body, url, tag, ttl, urgency }) {
+  webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT || 'mailto:kikikikida@naver.com',
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  const payload = JSON.stringify({ title, body, url, tag });
+  let sent = 0;
+  let failed = 0;
+  const staleIds = [];
+  const errors = [];
+  await Promise.all(
+    subs.map(async (s) => {
+      const subscription = { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } };
+      try {
+        await webpush.sendNotification(subscription, payload, { TTL: ttl, urgency });
+        sent += 1;
+      } catch (e) {
+        failed += 1;
+        const code = e && e.statusCode;
+        if (code === 404 || code === 410) staleIds.push(s.id);
+        if (errors.length < 10) errors.push({ code: code || null, message: str(e && e.body, 200) || (e && e.message) || 'send_failed' });
+      }
+    })
+  );
+  return { sent, failed, staleIds, errors };
+}
+
+async function handleOwnerNotify(req, res, supabaseUrl, supabaseSecret) {
+  const now = Date.now();
+  const ip =
+    String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+    String(req.headers['x-real-ip'] || '') ||
+    'unknown';
+  for (const [k, t] of ownerHits) if (now - t > OWNER_IP_WINDOW_MS * 5) ownerHits.delete(k);
+  if (now - (ownerHits.get(ip) || 0) < OWNER_IP_WINDOW_MS) {
+    return res.status(429).json({ ok: false, error: 'too_many_requests' });
+  }
+  ownerHits.set(ip, now);
+  if (now - ownerLastSentAt < OWNER_GLOBAL_WINDOW_MS) {
+    return res.status(200).json({ ok: true, skipped: 'recent_notify' });
+  }
+  ownerLastSentAt = now;
+  try {
+    const subs = await loadSubscriptions(supabaseUrl, supabaseSecret);
+    if (!subs.length) return res.status(200).json({ ok: true, total: 0, sent: 0, note: 'no_subscribers' });
+    const r = await sendToAll(subs, {
+      title: OWNER_TITLE, body: OWNER_BODY, url: OWNER_URL, tag: OWNER_TAG,
+      ttl: 60 * 60 * 6, urgency: 'high'
+    });
+    if (r.staleIds.length) await removeStale(supabaseUrl, supabaseSecret, r.staleIds);
+    return res.status(200).json({ ok: true, total: subs.length, sent: r.sent, failed: r.failed, removed: r.staleIds.length });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: (e && e.message) || 'server_error' });
+  }
+}
+
 function sbHeaders(secret) {
   return { apikey: secret, Authorization: `Bearer ${secret}` };
 }
@@ -70,6 +139,11 @@ export default async function handler(req, res) {
 
   if (!supabaseUrl || !supabaseSecret || !publicKey || !privateKey || !cronSecret) {
     return res.status(500).json({ ok: false, error: 'server_env_missing' });
+  }
+
+  /* v153 · 소유주 인증 신청 → 운영진 알림 (비밀키 없이 호출, 개인정보 없음) */
+  if (req.method === 'POST' && str(parseBody(req).notify, 40) === OWNER_NOTIFY) {
+    return handleOwnerNotify(req, res, supabaseUrl, supabaseSecret);
   }
 
   const given =

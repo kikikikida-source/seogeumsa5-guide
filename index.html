@@ -40136,10 +40136,10 @@ var MYE_LUNAR_BITS = [
             /* v153 · 운영진에게 웹 푸시 알림 — 개인정보 없이 '접수됐다'만 보냅니다 */
             if (!r.already) {
               try {
-                fetch('/api/owner-notify', {
+                fetch('/api/push-send', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: '{}',
+                  body: JSON.stringify({ notify: 'owner-applied' }),
                   keepalive: true
                 }).catch(function () {});
               } catch (e) {}
@@ -42286,6 +42286,64 @@ var MYE_LUNAR_BITS = [
 @keyframes sg5PaneIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rv-pane.is-active { animation: none; } }
 
+/* ── 8) 연도별 수요·입주 막대 — 스프링 성장 · 광택 · 통통 ───── */
+#bigdata .bd-chart { position: relative; }
+#bigdata .bd-col { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#bigdata .bd-bar { position: relative; overflow: hidden; transform-origin: bottom center; }
+
+/* JS 가 붙은 뒤에만 0에서 자라도록 (스크립트가 없으면 그대로 보입니다) */
+#bigdata .bd-anim .bd-bar { transform: scaleY(0); }
+#bigdata .bd-anim.is-seen .bd-bar {
+  animation: bdGrow 0.82s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  animation-delay: calc(var(--bd-i, 0) * 72ms + var(--bd-j, 0) * 55ms);
+}
+@keyframes bdGrow {
+  from { transform: scaleY(0); opacity: 0.4; }
+  70% { opacity: 1; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* 자라고 난 뒤 표면을 한 번 스쳐 지나가는 은은한 광택 */
+#bigdata .bd-anim.is-seen .bd-bar::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+  opacity: 0;
+  pointer-events: none;
+  animation: bdSheen 1.05s ease-out 1;
+  animation-delay: calc(620ms + var(--bd-i, 0) * 72ms + var(--bd-j, 0) * 55ms);
+}
+@keyframes bdSheen {
+  0% { transform: translateY(120%); opacity: 0; }
+  18% { opacity: 0.8; }
+  100% { transform: translateY(-220%); opacity: 0; }
+}
+
+/* '부족' 배지 — 과하지 않은 호흡 */
+#bigdata .bd-anim.is-seen .bd-badge.short { animation: bdBadgeBreath 2.8s ease-in-out infinite; }
+@keyframes bdBadgeBreath {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  50% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.09); }
+}
+
+/* 막대를 터치하면 살짝 통통 */
+#bigdata .bd-col.is-bump .bd-bars { animation: bdBump 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes bdBump {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.09, 0.95); }
+  68% { transform: scale(0.985, 1.02); }
+  100% { transform: scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bigdata .bd-anim .bd-bar { transform: none; }
+  #bigdata .bd-anim.is-seen .bd-bar,
+  #bigdata .bd-anim.is-seen .bd-bar::after,
+  #bigdata .bd-anim.is-seen .bd-badge.short,
+  #bigdata .bd-col.is-bump .bd-bars { animation: none; }
+}
+
 /* 390px 이하 미세 조정 */
 @media (max-width: 400px) {
   .sg5x-acts { flex-direction: column; }
@@ -44068,6 +44126,70 @@ var MYE_LUNAR_BITS = [
         }, 15000);
       }
     });
+  });
+
+  /* ════════════════════════════════════════════════════════
+     8) 연도별 수요·입주 막대그래프 애니메이션 (#bigdata)
+        스크롤 진입·탭 전환 때 2025→2029 순차 스프링 성장
+     ════════════════════════════════════════════════════════ */
+  guard('barChartAnim', function () {
+    var panels = document.querySelectorAll('#bigdata .bd-panel');
+    if (!panels.length) return;
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var list = [];
+    for (var p = 0; p < panels.length; p++) {
+      list.push(panels[p]);
+      panels[p].classList.add('bd-anim');
+      var cols = panels[p].querySelectorAll('.bd-col');
+      for (var i = 0; i < cols.length; i++) {
+        cols[i].style.setProperty('--bd-i', String(i));
+        var bars = cols[i].querySelectorAll('.bd-bar');
+        for (var j = 0; j < bars.length; j++) bars[j].style.setProperty('--bd-j', String(j));
+      }
+      if (reduce) panels[p].classList.add('is-seen');
+    }
+    if (reduce) return;
+
+    if (!('IntersectionObserver' in window)) {
+      for (var k = 0; k < list.length; k++) list[k].classList.add('is-seen');
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        for (var n = 0; n < entries.length; n++) {
+          if (entries[n].isIntersecting) {
+            entries[n].target.classList.add('is-seen');
+            io.unobserve(entries[n].target);
+          }
+        }
+      }, { threshold: 0.2 });
+      for (var m = 0; m < list.length; m++) io.observe(list[m]);
+    }
+
+    /* 부산 전체 / 부산 금정구 탭을 누르면 그 패널을 처음부터 다시 */
+    var radios = document.querySelectorAll('#bigdata .bd-radio');
+    for (var r = 0; r < radios.length; r++) {
+      radios[r].addEventListener('change', function () {
+        var key = this.id === 'bd-tab-geumjeong' ? 'geumjeong' : 'busan';
+        var panel = document.querySelector('#bigdata .bd-panel-' + key);
+        if (!panel) return;
+        panel.classList.remove('is-seen');
+        void panel.offsetWidth;
+        panel.classList.add('is-seen');
+      });
+    }
+
+    /* 막대(연도 열)를 터치하면 통통 */
+    var charts = document.querySelectorAll('#bigdata .bd-chart');
+    for (var c = 0; c < charts.length; c++) {
+      charts[c].addEventListener('click', function (e) {
+        var t = e.target;
+        var col = t && t.closest ? t.closest('.bd-col') : null;
+        if (!col) return;
+        col.classList.remove('is-bump');
+        void col.offsetWidth;
+        col.classList.add('is-bump');
+        setTimeout(function () { col.classList.remove('is-bump'); }, 400);
+      });
+    }
   });
 })();
 </script>
