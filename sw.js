@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const CACHE_NAME = 'sg5-pwa-v129';
+const CACHE_NAME = 'sg5-pwa-v143';
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
   '/',
@@ -102,6 +102,10 @@ self.addEventListener('fetch', (event) => {
   // → 조회수 +1 요청과 최신 댓글 응답이 캐시에 가로막히지 않는다.
   if (!/^https?:$/.test(url.protocol)) return;
   if (url.origin !== self.location.origin) return;
+
+  // 같은 오리진이라도 서버 API(/api/*)는 서비스워커가 절대 가로채지 않는다. (NetworkOnly: 그대로 통과)
+  //  → /api/members 같은 회원관리 응답이 캐시나 오프라인 응답으로 덮이지 않게 한다.
+  if (url.pathname.indexOf('/api/') === 0) return;
 
   // PDF 등 큰 파일은 캐시하지 않는다.
   if (/\.pdf$/i.test(url.pathname)) return;
