@@ -42353,6 +42353,175 @@ var MYE_LUNAR_BITS = [
 }
 </style>
 
+<style id="sg5-v154-css">
+/* ============================================================
+   v154 · 1분 브리핑 모달 — 더 세련되게 (지표 칩 · 카드형 목록 · 큰 글씨)
+   ============================================================ */
+#sg5BriefModal.sg5v-modal { padding: 0; align-items: flex-start; }
+#sg5BriefModal .sg5v-win {
+  max-width: 520px;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  padding: 0 0 calc(104px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+}
+
+/* ── 히어로 ─────────────────────────────────────────── */
+.sg5bf-hero {
+  padding: 26px 20px 18px;
+  background:
+    radial-gradient(circle at 84% 12%, rgba(165, 243, 252, 0.36), transparent 46%),
+    radial-gradient(circle at 8% 96%, rgba(56, 189, 248, 0.22), transparent 52%),
+    linear-gradient(135deg, #0B3E5E 0%, #0C6FA8 46%, #38BDF8 100%);
+}
+.sg5bf-hero h2 {
+  margin: 12px 0 7px;
+  font-size: 1.5rem;
+  line-height: 1.28;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 12px rgba(3, 30, 55, 0.22);
+}
+.sg5bf-hero p { font-size: 0.86rem; line-height: 1.62; color: rgba(255, 255, 255, 0.93); }
+.sg5bf-kicker { padding: 4px 10px; font-size: 0.66rem; }
+
+/* 핵심 지표 3종 — 유리질감 미니 카드 */
+.sg5bf-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 15px;
+}
+.sg5bf-kpi {
+  padding: 10px 6px 9px;
+  border-radius: 13px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(3, 30, 55, 0.16);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.sg5bf-kpi span {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.84);
+}
+.sg5bf-kpi b {
+  display: block;
+  margin-top: 3px;
+  font-size: 1.04rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+.sg5bf-kpi b em {
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 800;
+  margin-left: 2px;
+  opacity: 0.88;
+  letter-spacing: -0.01em;
+}
+
+/* ── 5개 항목 — 독립 라운드 카드 ─────────────────────── */
+.sg5bf-body { padding: 16px 16px 0; }
+.sg5bf-card {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 15px 14px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: var(--sky-card, var(--card-solid, #FFFFFF));
+  border: 1px solid var(--sky-line, var(--border-soft));
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.065);
+}
+.sg5bf-card .sg5bf-badge {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #E0F2FE;
+  color: #0284C7;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.sg5bf-card .sg5bf-badge .ic { width: 20px; height: 20px; }
+.sg5bf-card.is-1 .sg5bf-badge { background: #E0F2FE; color: #0369A1; }
+.sg5bf-card.is-2 .sg5bf-badge { background: #EDE9FE; color: #6D28D9; }
+.sg5bf-card.is-3 .sg5bf-badge { background: #DCFCE7; color: #15803D; }
+.sg5bf-card.is-4 .sg5bf-badge { background: #FEF3C7; color: #B45309; }
+.sg5bf-card.is-5 .sg5bf-badge { background: #FFE4E6; color: #BE123C; }
+
+.sg5bf-t { flex: 1 1 auto; min-width: 0; }
+.sg5bf-t b {
+  display: block;
+  font-size: 0.99rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: var(--sky-ink, var(--text));
+  line-height: 1.4;
+}
+.sg5bf-t span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--sky-ink-2, var(--muted));
+  line-height: 1.62;
+  word-break: keep-all;
+}
+.sg5bf-t span em {
+  font-style: normal;
+  font-weight: 900;
+  color: var(--sky-cyan-ink, #0369A1);
+  background: linear-gradient(transparent 64%, rgba(14, 165, 233, 0.18) 64%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 1px;
+}
+
+/* ── 버튼 · 안내 ─────────────────────────────────────── */
+.sg5bf-acts { padding: 14px 16px 4px; gap: 9px; }
+.sg5bf-acts .sg5v-btn {
+  font-size: 0.94rem;
+  font-weight: 900;
+  padding: 14px 14px;
+  border-radius: 14px;
+}
+.sg5bf-note {
+  margin: 14px 18px 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--sky-ink-3, var(--muted));
+}
+
+/* ── 다크 테마 ───────────────────────────────────────── */
+:root[data-theme="dark"] .sg5bf-card {
+  background: var(--sky-card, #0C2040);
+  border-color: var(--sky-line, rgba(56, 189, 248, 0.16));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+:root[data-theme="dark"] .sg5bf-card.is-1 .sg5bf-badge { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
+:root[data-theme="dark"] .sg5bf-card.is-2 .sg5bf-badge { background: rgba(167, 139, 250, 0.22); color: #C4B5FD; }
+:root[data-theme="dark"] .sg5bf-card.is-3 .sg5bf-badge { background: rgba(74, 222, 128, 0.2); color: #86EFAC; }
+:root[data-theme="dark"] .sg5bf-card.is-4 .sg5bf-badge { background: rgba(251, 191, 36, 0.22); color: #FCD34D; }
+:root[data-theme="dark"] .sg5bf-card.is-5 .sg5bf-badge { background: rgba(251, 113, 133, 0.22); color: #FDA4AF; }
+:root[data-theme="dark"] .sg5bf-t span em { color: #7DD3FC; background: linear-gradient(transparent 64%, rgba(56, 189, 248, 0.22) 64%); }
+:root[data-theme="dark"] .sg5bf-kpi { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); }
+
+@media (max-width: 360px) {
+  .sg5bf-kpi b { font-size: 0.95rem; }
+  .sg5bf-hero h2 { font-size: 1.34rem; }
+  .sg5bf-t span { font-size: 0.85rem; }
+}
+</style>
+
 <script id="sg5-v144-js">
 /* ============================================================
    v144 · 고도화 11종 스크립트
@@ -42939,10 +43108,15 @@ var MYE_LUNAR_BITS = [
         + '<span class="sg5bf-kicker">' + ico('i-send') + '1분 브리핑</span>'
         + '<h2>서금사5구역, 1분이면 충분합니다</h2>'
         + '<p>처음 보는 지인·매수자에게 필요한 핵심만 담았습니다. 수치는 공개 자료 기준입니다.</p>'
+        + '<div class="sg5bf-kpis">'
+        + '<div class="sg5bf-kpi"><span>총 세대수</span><b>3,802<em>세대</em></b></div>'
+        + '<div class="sg5bf-kpi"><span>규모</span><b>최고 49<em>층</em></b></div>'
+        + '<div class="sg5bf-kpi"><span>사업 단계</span><b>4/8<em>사업시행인가</em></b></div>'
+        + '</div>'
         + '</div>'
         + '<div class="sg5bf-body">'
-        + rows.map(function (r) {
-          return '<div class="sg5bf-row"><span class="sg5bf-ico">' + ico(r.ic) + '</span>'
+        + rows.map(function (r, i) {
+          return '<div class="sg5bf-card is-' + (i + 1) + '"><span class="sg5bf-badge">' + ico(r.ic) + '</span>'
             + '<div class="sg5bf-t"><b>' + esc(r.t) + '</b><span>' + r.d + '</span></div></div>';
         }).join('')
         + '</div>'
