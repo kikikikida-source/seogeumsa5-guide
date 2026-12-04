@@ -16831,6 +16831,20 @@ window.SG5Share = (function () {
       </div>
       <div class="sg5x-row" style="display:block;">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <span class="sg5x-l">적용 LTV (%)</span><b id="mlcLtvLabel" style="font-size:0.86rem;font-weight:900;color:var(--sky-cyan-ink,#0284C7);">50%</b>
+        </div>
+        <div class="sg5x-seg" id="mlcLtvChips" role="group" aria-label="적용 LTV 직접 선택" style="margin-top:7px;">
+          <button type="button" data-ltv="30">30%</button>
+          <button type="button" data-ltv="40">40%</button>
+          <button type="button" class="on" data-ltv="50">50%</button>
+          <button type="button" data-ltv="60">60%</button>
+          <button type="button" data-ltv="70">70%</button>
+        </div>
+        <input class="mlc-range" id="mlcLtvRange" type="range" min="10" max="80" step="5" value="50" aria-label="적용 LTV 비율" />
+        <p class="sg5x-note" style="margin-top:4px;">주택 수를 고르면 기본값(<b>1주택 50% · 2주택 40% · 3주택 이상 30%</b>)으로 맞춰지고, 위 칩이나 막대로 직접 조정할 수 있습니다.</p>
+      </div>
+      <div class="sg5x-row" style="display:block;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
           <span class="sg5x-l">예상 금리 (연)</span><b id="mlcRateLabel" style="font-size:0.8rem;font-weight:900;color:var(--sky-cyan-ink,#0284C7);">연 4.5%</b>
         </div>
         <input class="mlc-range" id="mlcRate" type="range" min="2" max="8" step="0.1" value="4.5" aria-label="예상 금리 (연이율)" />
@@ -43826,12 +43840,34 @@ var MYE_LUNAR_BITS = [
     if (!asset) return;
     var LTV = { '1': 0.5, '2': 0.4, '3': 0.3 };
     var houses = '1', months = 30;
+    var ltvRange = $('mlcLtvRange');
+    var ltvChips = $('mlcLtvChips');
+    var ltv = LTV[houses];
+
+    /* 주택 수 기본값 ↔ 직접 조정한 LTV 를 화면에 함께 맞춘다 */
+    function syncLtv() {
+      var pct = Math.round(ltv * 100);
+      txt($('mlcLtv'), 'LTV ' + pct + '%');
+      txt($('mlcLtvLabel'), pct + '%');
+      if (ltvRange) ltvRange.value = String(pct);
+      if (ltvChips) {
+        var bs = ltvChips.querySelectorAll('[data-ltv]');
+        for (var i = 0; i < bs.length; i++) {
+          bs[i].classList.toggle('on', parseInt(bs[i].getAttribute('data-ltv'), 10) === pct);
+        }
+      }
+    }
+
+    function setLtv(v) {
+      ltv = Math.min(0.9, Math.max(0.05, v));
+      syncLtv();
+      calc();
+    }
 
     function calc() {
       var a = parseNum(asset.value);
       var r = rate ? parseFloat(rate.value) : 4.5;
       if (!isFinite(r)) r = 4.5;
-      var ltv = LTV[houses] || 0.5;
       var principal = Math.round(a * ltv);
       var monthly = principal * (r / 100) / 12;
       txt($('mlcLimit'), won(principal));
@@ -43842,6 +43878,10 @@ var MYE_LUNAR_BITS = [
       txt($('mlcMonthsLabel'), months + '개월');
     }
 
+    if (ltvRange) ltvRange.addEventListener('input', function () {
+      setLtv((parseFloat(ltvRange.value) || 0) / 100);
+    });
+
     asset.addEventListener('input', function () {
       var d = String(asset.value || '').replace(/[^0-9]/g, '');
       asset.value = d ? Number(d).toLocaleString('ko-KR') : '';
@@ -43850,12 +43890,19 @@ var MYE_LUNAR_BITS = [
     if (rate) rate.addEventListener('input', calc);
 
     sec.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-houses],[data-months]') : null;
+      var b = e.target && e.target.closest ? e.target.closest('[data-houses],[data-months],[data-ltv]') : null;
       if (!b) return;
+      if (b.hasAttribute('data-ltv')) {
+        setLtv((parseInt(b.getAttribute('data-ltv'), 10) || 0) / 100);
+        return;
+      }
       if (b.hasAttribute('data-houses')) {
         houses = b.getAttribute('data-houses');
         var s1 = b.parentNode.querySelectorAll('[data-houses]');
         for (var i = 0; i < s1.length; i++) s1[i].classList.toggle('on', s1[i] === b);
+        /* 주택 수를 바꾸면 그 기본 LTV 로 다시 맞춥니다 */
+        ltv = LTV[houses] || 0.5;
+        syncLtv();
       } else {
         months = parseInt(b.getAttribute('data-months'), 10) || 30;
         var s2 = b.parentNode.querySelectorAll('[data-months]');
@@ -43871,6 +43918,7 @@ var MYE_LUNAR_BITS = [
         if (srcAsset.value) { asset.value = srcAsset.value; calc(); }
       });
     }
+    syncLtv();
     calc();
   });
 
