@@ -1,7 +1,7 @@
 // 서금사5구역 조합원 정보소통공간 — 뉴스 이미지 CORS 프록시 (/api/img-proxy)
 // 캔버스(PNG 카드 생성) 및 핫링크 차단 환경에서 기사 원문 사진을 안정적으로 불러옵니다.
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method === 'OPTIONS') return res.status(204).end();
 
