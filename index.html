@@ -125,6 +125,11 @@
       padding: 0;
     }
 
+    /* v147 — 사이트 전반 글자 크기 상향 (기본 16px → 17.5px, 약 +1~2px)
+       · rem 단위 글자가 함께 커지고, px 로 고정한 아이콘·버튼 크기는 그대로 둔다.
+       · 상단 헤더 한 줄 제목·탭바·지도 버튼은 아래에서 기존 크기로 고정한다. */
+    html { font-size: 17.5px; }
+
     body {
       font-family: var(--sans);
       background: var(--bg);
@@ -12405,7 +12410,8 @@ button.bx-row-a {
       color: rgba(255, 255, 255, 0.84); line-height: 1.5;
     }
     :root[data-theme] .an-title {
-      margin: 0; font-size: 1.24rem; font-weight: 900;
+      /* v147 — 글자 크기 상향 뒤에도 한 줄 유지 (기존 19.8px 고정) */
+      margin: 0; font-size: 19.8px; font-weight: 900;
       letter-spacing: -0.05em; line-height: 1.2; color: #FFFFFF;
       white-space: nowrap;
     }
@@ -13507,7 +13513,7 @@ button.bx-row-a {
     @media (max-width: 380px) {
       :root[data-theme] .an-q-ic { width: 42px; height: 42px; border-radius: 13px; }
       :root[data-theme] .an-quick-page { gap: 14px 2px; padding: 14px 7px 8px; }
-      :root[data-theme] .an-title { font-size: 1.16rem; }
+      :root[data-theme] .an-title { font-size: 18.5px; }
     }
     @media (min-width: 760px) {
       :root[data-theme] .rv-app { max-width: 760px; padding: 0 22px calc(var(--rv-tabbar-h) + 30px); }
@@ -13520,7 +13526,7 @@ button.bx-row-a {
       :root[data-theme] .section:not(.sky-att) { padding: 22px 20px; }
       :root[data-theme] .section:not(.sky-att) h2 { font-size: 1.1rem; }
       :root[data-theme] .an-stat-grid { grid-template-columns: repeat(4, 1fr); }
-      :root[data-theme] .an-title { font-size: 1.5rem; }
+      :root[data-theme] .an-title { font-size: 24px; }
     }
     @media print {
       :root[data-theme] .rv-header { background: #1688F0 !important; -webkit-print-color-adjust: exact; }
@@ -39248,6 +39254,9 @@ var MYE_LUNAR_BITS = [
   }
   window.sg5AdminPinValue = adminPinValue;
   window.sg5ClearAdminPin = clearAdminPin;
+  /* 로그인한 운영진(profiles.role = admin)인지 — Q&A 답변·고정 권한 확인용 */
+  window.sg5IsAdmin = function () { return !!(curSession && curProfile && curProfile.role === 'admin'); };
+  window.sg5AuthToken = function () { return (curSession && curSession.access_token) || ''; };
   function admPinFormHtml(errMsg) {
     return '<div class="sg5-auth-field" style="margin-top:10px;"><label for="sg5AdmPin">관리자 비밀번호</label><input id="sg5AdmPin" type="tel" inputmode="numeric" autocomplete="off" maxlength="12" pattern="[0-9]*" style="-webkit-text-security: disc; text-security: disc; letter-spacing: 2px;" placeholder="관리자 비밀번호" /></div>'
       + '<button type="button" class="sg5-auth-submit" id="sg5AdmPinBtn"><svg aria-hidden="true" focusable="false" style="width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:6px;"><use href="#i-shield-check"></use></svg>관리자 권한 활성화</button>'
@@ -39359,7 +39368,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v146</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v147</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -41473,6 +41482,21 @@ var MYE_LUNAR_BITS = [
   padding: 2px 4px;
 }
 .qa-pin-btn.is-on { color: #1688F0; }
+.qa-del-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(244, 63, 94, 0.12);
+  color: #E11D48;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.qa-del-btn[disabled] { opacity: 0.5; }
 .qa-empty {
   padding: 14px 10px;
   text-align: center;
@@ -42138,54 +42162,40 @@ var MYE_LUNAR_BITS = [
     sync();
   });
 
-  /* ── 3) 조합원 Q&A 답변함 ─────────────────────────── */
+  /* ── 3) 조합원 Q&A 답변함 (서버 DB · 전체 공유) ──────── */
   guard('qa', function () {
     var box = $('sg5QaBox');
     if (!box) return;
-    var KEY = 'sg5_qa_v1';
-    var API = 'https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec';
+    var API = '/api/qa';
+    var NICK_KEY = 'sg5_qa_nick';
+    var items = [];
+    var busy = false;
 
-    var SEED = [
-      {
-        id: 'seed1', nick: '운영진', q: '설계변경하면 분담금이 무조건 줄어드나요?',
-        t: '2026-12-04T09:00:00+09:00', pin: true,
-        a: '아닙니다. 공사비를 낮추는 변경은 분담금을 줄이는 요인이지만, 설계비·재협의 비용과 공기 지연 이자가 늘면 절감분이 상쇄될 수 있습니다. 변경안을 볼 때는 ① 줄어드는 공사비 ② 늘어나는 비용과 기간 ③ 일반분양 수입 변화를 함께 보셔야 합니다.',
-        at: '2026-12-04T09:00:00+09:00'
-      },
-      {
-        id: 'seed2', nick: '운영진', q: '관리처분인가가 나면 무엇이 확정되나요?',
-        t: '2026-12-04T09:00:00+09:00', pin: false,
-        a: '평형별 분양가, 조합원별 분담금과 청산금, 일반분양 물량이 관리처분계획으로 확정됩니다. 그 전까지 사이트의 분담금·비례율 숫자는 공개 가정치로 계산한 추정값입니다.',
-        at: '2026-12-04T09:00:00+09:00'
-      },
-      {
-        id: 'seed3', nick: '운영진', q: '분양신청을 하지 않으면 어떻게 되나요?',
-        t: '2026-12-04T09:00:00+09:00', pin: false,
-        a: '정해진 기간에 분양신청을 하지 않거나 정당한 사유 없이 관리처분계획을 받아들이지 않으면 손실보상(현금청산) 대상이 됩니다. 이 구역은 2025년 2월에 감정평가 통지와 분양신청이 진행된 것으로 안내되고 있으니, 본인 신청 여부와 평형을 조합에 한 번 확인해 두세요.',
-        at: '2026-12-04T09:00:00+09:00'
-      }
-    ];
-
-    function load() {
-      var v = LS.get(KEY, null);
-      if (!Array.isArray(v) || !v.length) { LS.set(KEY, SEED); return SEED.slice(); }
-      return v;
-    }
-    function save(list) { LS.set(KEY, list); }
     function isAdmin() {
-      try { return !!(window.sg5AdminPinValue && window.sg5AdminPinValue()); } catch (e) { return false; }
+      try { return !!(window.sg5IsAdmin && window.sg5IsAdmin()); } catch (e) { return false; }
+    }
+    function token() {
+      try { return (window.sg5AuthToken && window.sg5AuthToken()) || ''; } catch (e) { return ''; }
     }
     function fmtDate(iso) {
       try {
         var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
         return (d.getMonth() + 1) + '/' + d.getDate();
       } catch (e) { return ''; }
+    }
+    function sortItems(list) {
+      return list.slice().sort(function (a, b) {
+        if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+        if (!!b.answer !== !!a.answer) return b.answer ? 1 : -1;
+        return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+      });
     }
 
     box.innerHTML =
       '<div class="sg5v-h"><span class="sg5v-ico">' + ico('i-help') + '</span>'
       + '<h2>자주 묻는 질문 &amp; 관리자 답변함</h2></div>'
-      + '<p class="sg5v-desc">궁금한 점을 남기면 관리자가 확인해 답변을 답니다. 답변이 달린 질문은 <b>답변완료</b> 배지가 붙고 위에 고정됩니다. <br><span style="font-size:.7rem">운영진은 설정 › 내 정보에서 관리자 인증을 마치면 이 자리에서 바로 답변을 등록할 수 있습니다.</span></p>'
+      + '<p class="sg5v-desc">궁금한 점을 남기면 관리자가 확인해 답변을 답니다. 질문과 답변은 <b>모든 조합원에게 함께 공개</b>되고, 답변이 달린 질문에는 <b>답변완료</b> 배지가 붙어 위에 고정됩니다. <br><span style="font-size:.72rem">운영진 계정으로 로그인하면 이 자리에서 바로 답변을 등록할 수 있습니다.</span></p>'
       + '<form class="qa-form" id="qaForm" autocomplete="off">'
       + '<input id="qaNick" type="text" maxlength="20" placeholder="닉네임 (1~20자)" aria-label="닉네임" />'
       + '<textarea id="qaText" maxlength="300" rows="3" placeholder="궁금한 점을 적어 주세요. (300자 이내 · 링크는 등록되지 않습니다)" aria-label="질문 내용"></textarea>'
@@ -42194,34 +42204,12 @@ var MYE_LUNAR_BITS = [
       + '<span class="qa-msg" id="qaMsg" role="status" aria-live="polite"></span>'
       + '<button class="qa-send" type="submit" id="qaSend">질문 등록</button>'
       + '</div></form>'
-      + '<div class="qa-list" id="qaList"></div>';
+      + '<div class="qa-list" id="qaList" aria-live="polite"><div class="qa-empty">질문을 불러오는 중입니다…</div></div>';
 
-    function render() {
-      var list = load();
-      var admin = isAdmin();
-      var sorted = list.slice().sort(function (a, b) {
-        if (!!b.pin !== !!a.pin) return b.pin ? 1 : -1;
-        if (!!b.a !== !!a.a) return b.a ? 1 : -1;
-        return String(b.t).localeCompare(String(a.t));
-      });
-      var host = $('qaList');
-      if (!host) return;
-      host.innerHTML = sorted.map(function (it) {
-        return '<div class="qa-item' + (it.pin ? ' is-pin' : '') + '">'
-          + '<div class="qa-top">'
-          + '<span class="qa-badge ' + (it.a ? 'done' : 'wait') + '">' + (it.a ? '답변완료' : '답변대기') + '</span>'
-          + '<span class="qa-nick">' + esc(it.nick || '조합원') + '</span>'
-          + (it.pin ? '<button type="button" class="qa-pin-btn is-on" data-pin="' + esc(it.id) + '"' + (admin ? '' : ' hidden') + '>고정됨</button>' : (admin ? '<button type="button" class="qa-pin-btn" data-pin="' + esc(it.id) + '">고정</button>' : ''))
-          + '<span class="qa-date">' + fmtDate(it.t) + '</span>'
-          + '</div>'
-          + '<div class="qa-q">' + esc(it.q) + '</div>'
-          + (it.a ? '<div class="qa-a"><b>관리자 답변</b>' + esc(it.a) + '</div>' : '')
-          + (admin && !it.a
-            ? '<div class="qa-adm"><input type="text" maxlength="600" placeholder="답변을 입력하고 등록" data-ans="' + esc(it.id) + '" aria-label="관리자 답변" /><button type="button" data-ansgo="' + esc(it.id) + '">답변 등록</button></div>'
-            : '')
-          + '</div>';
-      }).join('');
-    }
+    try {
+      var savedNick = LS.get(NICK_KEY, '');
+      if (savedNick && $('qaNick')) $('qaNick').value = savedNick;
+    } catch (e) {}
 
     function msg(t, err) {
       var m = $('qaMsg');
@@ -42230,47 +42218,148 @@ var MYE_LUNAR_BITS = [
       m.className = 'qa-msg' + (err ? ' err' : '');
     }
 
+    function render() {
+      var host = $('qaList');
+      if (!host) return;
+      var admin = isAdmin();
+      var sorted = sortItems(items);
+      if (!sorted.length) {
+        host.innerHTML = '<div class="qa-empty">아직 등록된 질문이 없습니다. 첫 번째 질문을 남겨 주세요.</div>';
+        return;
+      }
+      host.innerHTML = sorted.map(function (it) {
+        var hasA = !!it.answer;
+        return '<div class="qa-item' + (it.pinned ? ' is-pin' : '') + '">'
+          + '<div class="qa-top">'
+          + '<span class="qa-badge ' + (hasA ? 'done' : 'wait') + '">' + (hasA ? '답변완료' : '답변대기') + '</span>'
+          + '<span class="qa-nick">' + esc(it.nickname || '조합원') + '</span>'
+          + (it.pinned
+            ? '<button type="button" class="qa-pin-btn is-on" data-pin="' + esc(it.id) + '"' + (admin ? '' : ' hidden') + '>고정됨</button>'
+            : (admin ? '<button type="button" class="qa-pin-btn" data-pin="' + esc(it.id) + '">고정</button>' : ''))
+          + '<span class="qa-date">' + fmtDate(it.created_at) + '</span>'
+          + (admin ? '<button type="button" class="qa-del-btn" data-del="' + esc(it.id) + '" aria-label="질문 삭제">×</button>' : '')
+          + '</div>'
+          + '<div class="qa-q">' + esc(it.question || '') + '</div>'
+          + (hasA ? '<div class="qa-a"><b>관리자 답변</b>' + esc(it.answer) + '</div>' : '')
+          + (admin && !hasA
+            ? '<div class="qa-adm"><input type="text" maxlength="600" placeholder="답변을 입력하고 등록" data-ans="' + esc(it.id) + '" aria-label="관리자 답변" /><button type="button" data-ansgo="' + esc(it.id) + '">답변 등록</button></div>'
+            : '')
+          + '</div>';
+      }).join('');
+    }
+
+    function load() {
+      return fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) throw new Error((d && d.error) || 'load_failed');
+          items = Array.isArray(d.items) ? d.items : [];
+          render();
+        })
+        .catch(function () {
+          var host = $('qaList');
+          if (host && !items.length) {
+            host.innerHTML = '<div class="qa-empty">질문 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>';
+          }
+        });
+    }
+
+    function post(payload, withAuth) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (withAuth) headers.Authorization = 'Bearer ' + token();
+      return fetch(API, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().then(function (d) { return { status: r.status, data: d }; });
+      });
+    }
+
     var form = $('qaForm');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (busy) return;
       var nick = (($('qaNick') && $('qaNick').value) || '').trim();
       var text = (($('qaText') && $('qaText').value) || '').trim();
       if (nick.length < 1) { msg('닉네임을 적어 주세요.', true); return; }
       if (text.length < 5) { msg('질문을 5자 이상 적어 주세요.', true); return; }
       if (/(https?:\/\/|www\.)/i.test(text)) { msg('링크가 들어간 질문은 등록할 수 없습니다.', true); return; }
-      var list = load();
-      list.push({ id: 'q' + Date.now(), nick: nick, q: text, t: new Date().toISOString(), a: '', pin: false });
-      save(list);
-      render();
-      if ($('qaText')) $('qaText').value = '';
-      msg('질문을 등록했습니다. 답변이 달리면 이 기기에서 바로 보입니다.');
+      busy = true;
+      var btn = $('qaSend');
+      if (btn) btn.disabled = true;
+      msg('질문을 등록하는 중입니다…');
+      post({ action: 'ask', nickname: nick, question: text }, false).then(function (res) {
+        busy = false;
+        if (btn) btn.disabled = false;
+        var d = res.data || {};
+        if (!d.ok) {
+          if (d.error === 'duplicate_too_soon') msg('같은 질문이 방금 등록됐습니다. 잠시 뒤 다시 시도해 주세요.', true);
+          else if (d.error === 'link_not_allowed') msg('링크가 들어간 질문은 등록할 수 없습니다.', true);
+          else msg('등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+          return;
+        }
+        items.unshift(d.item);
+        render();
+        try { LS.set(NICK_KEY, nick); } catch (err) {}
+        if ($('qaText')) $('qaText').value = '';
+        msg('질문을 등록했습니다. 답변이 달리면 모든 조합원에게 함께 보입니다.');
 
-      if ($('qaShare') && $('qaShare').checked) {
-        msg('질문을 등록하고 조합원 의견에도 올리는 중입니다…');
-        fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'add_comment', nickname: nick, content: '[질문] ' + text, img: '' })
-        }).then(function (r) { return r.json(); }).then(function (r) {
-          if (!r || !r.ok) throw new Error('fail');
-          msg('질문을 등록했고 조합원 의견에도 함께 올렸습니다.');
-          if (typeof window.loadComments === 'function') { try { window.loadComments(); } catch (err) {} }
-        }).catch(function () {
-          msg('질문은 이 기기에 저장됐고, 조합원 의견에는 올리지 못했습니다.', true);
-        });
-      }
+        if ($('qaShare') && $('qaShare').checked) {
+          fetch('https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'add_comment', nickname: nick, content: '[질문] ' + text, img: '' })
+          }).then(function (r) { return r.json(); }).then(function (r) {
+            if (!r || !r.ok) throw new Error('fail');
+            msg('질문을 등록했고 조합원 의견에도 함께 올렸습니다.');
+            if (typeof window.loadComments === 'function') { try { window.loadComments(); } catch (err) {} }
+          }).catch(function () {
+            msg('질문은 등록됐고, 조합원 의견에는 올리지 못했습니다.', true);
+          });
+        }
+      }).catch(function () {
+        busy = false;
+        if (btn) btn.disabled = false;
+        msg('등록하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.', true);
+      });
     });
 
     box.addEventListener('click', function (e) {
       var pin = e.target.closest('[data-pin]');
       if (pin) {
         if (!isAdmin()) return;
-        var list = load();
-        list.forEach(function (it) { if (it.id === pin.getAttribute('data-pin')) it.pin = !it.pin; });
-        save(list);
-        render();
+        var pid = pin.getAttribute('data-pin');
+        var cur = null;
+        items.forEach(function (it) { if (it.id === pid) cur = it; });
+        if (!cur) return;
+        pin.disabled = true;
+        post({ action: 'pin', id: pid, pinned: !cur.pinned }, true).then(function (res) {
+          pin.disabled = false;
+          var d = res.data || {};
+          if (!d.ok) { msg('고정 상태를 바꾸지 못했습니다.', true); return; }
+          items.forEach(function (it) { if (it.id === pid) it.pinned = !!d.item.pinned; });
+          render();
+        }).catch(function () { pin.disabled = false; msg('고정 상태를 바꾸지 못했습니다.', true); });
         return;
       }
+
+      var del = e.target.closest('[data-del]');
+      if (del) {
+        if (!isAdmin()) return;
+        var did = del.getAttribute('data-del');
+        if (!window.confirm('이 질문을 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
+        del.disabled = true;
+        post({ action: 'delete', id: did }, true).then(function (res) {
+          var d = res.data || {};
+          if (!d.ok) { del.disabled = false; msg('삭제하지 못했습니다.', true); return; }
+          items = items.filter(function (it) { return it.id !== did; });
+          render();
+          msg('질문을 삭제했습니다.');
+        }).catch(function () { del.disabled = false; msg('삭제하지 못했습니다.', true); });
+        return;
+      }
+
       var go = e.target.closest('[data-ansgo]');
       if (go) {
         if (!isAdmin()) return;
@@ -42278,18 +42367,26 @@ var MYE_LUNAR_BITS = [
         var input = box.querySelector('[data-ans="' + id + '"]');
         var val = ((input && input.value) || '').trim();
         if (val.length < 2) { msg('답변을 2자 이상 적어 주세요.', true); return; }
-        var l2 = load();
-        l2.forEach(function (it) {
-          if (it.id === id) { it.a = val; it.at = new Date().toISOString(); }
-        });
-        save(l2);
-        render();
-        msg('답변을 등록했습니다.');
+        go.disabled = true;
+        post({ action: 'answer', id: id, answer: val }, true).then(function (res) {
+          go.disabled = false;
+          var d = res.data || {};
+          if (!d.ok) {
+            if (res.status === 401) msg('운영진(관리자) 계정으로 로그인해야 답변을 등록할 수 있습니다.', true);
+            else msg('답변을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+            return;
+          }
+          items.forEach(function (it) { if (it.id === id) { it.answer = d.item.answer; it.answered_at = d.item.answered_at; } });
+          render();
+          msg('답변을 등록했습니다. 모든 조합원에게 함께 보입니다.');
+        }).catch(function () { go.disabled = false; msg('답변을 등록하지 못했습니다.', true); });
       }
     });
 
-    render();
-    setTimeout(render, 1500); /* 관리자 인증 값이 늦게 준비되는 경우 대비 */
+    load();
+    /* 로그인 상태가 늦게 준비되면 관리자 화면을 다시 그린다 */
+    setTimeout(function () { render(); }, 1800);
+    setTimeout(function () { render(); }, 4200);
   });
 
   /* ── 4) 주간 3줄 요약 카톡 카드 ───────────────────── */
@@ -42668,69 +42765,151 @@ var MYE_LUNAR_BITS = [
     setTimeout(start, 1800);
   });
 
-  /* ── 8) 매일 아침 알림(PWA) ───────────────────────── */
+  /* ── 8) 매일 아침 알림(웹 푸시 · 서버 발송) ──────────── */
   guard('push', function () {
-    function supported() { return ('Notification' in window) && ('serviceWorker' in navigator); }
-    function enabled() { return LS.get('sg5_push', false) === true; }
+    var ON_KEY = 'sg5_push';
+    var API = '/api/push-subscribe';
+    var publicKey = '';
+    var hasServerSub = false;
+
+    function supported() {
+      return ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
+    }
+    function enabled() { return LS.get(ON_KEY, false) === true; }
     function permission() {
       try { return window.Notification ? Notification.permission : 'denied'; } catch (e) { return 'denied'; }
     }
+    function urlB64ToUint8Array(base64String) {
+      var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = atob(base64);
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+      return out;
+    }
     function syncSwitch() {
+      var on = enabled() && permission() === 'granted';
       var sw = $('sg5SetPushSwitch');
-      if (sw) sw.classList.toggle('is-on', enabled() && permission() === 'granted');
+      if (sw) sw.classList.toggle('is-on', on);
       var sub = $('sg5SetPushSub');
       if (sub) {
-        sub.textContent = enabled() && permission() === 'granted'
-          ? '매일 아침 7시 이후 처음 열 때 오늘 뉴스·시세 알림'
+        sub.textContent = on
+          ? (hasServerSub ? '매일 아침 7시, 오늘 뉴스·시세 알림을 보내 드립니다' : '알림 등록 중입니다…')
           : '켜면 이 기기에서 매일 아침 알림을 보냅니다';
       }
     }
+    function getKey() {
+      if (publicKey) return Promise.resolve(publicKey);
+      return fetch(API, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          publicKey = (d && d.publicKey) || '';
+          return publicKey;
+        })
+        .catch(function () { return ''; });
+    }
+    function registration() {
+      return navigator.serviceWorker.ready;
+    }
+    function saveToServer(sub) {
+      var json = (sub && sub.toJSON) ? sub.toJSON() : sub;
+      return fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: json })
+      }).then(function (r) { return r.json(); });
+    }
+    function subscribe() {
+      return getKey().then(function (key) {
+        if (!key) throw new Error('no_public_key');
+        return registration().then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (sub) {
+            if (sub) return sub;
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlB64ToUint8Array(key)
+            });
+          });
+        });
+      }).then(function (sub) {
+        return saveToServer(sub).then(function (d) {
+          if (!d || !d.ok) throw new Error('server_save_failed');
+          hasServerSub = true;
+          return sub;
+        });
+      });
+    }
+    function unsubscribe() {
+      return registration().then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (!sub) { hasServerSub = false; return null; }
+          var endpoint = sub.endpoint;
+          return fetch(API, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: endpoint })
+          }).catch(function () {}).then(function () {
+            return sub.unsubscribe();
+          }).then(function () {
+            hasServerSub = false;
+            return null;
+          });
+        });
+      });
+    }
+    function checkExisting() {
+      if (!supported()) { syncSwitch(); return; }
+      registration().then(function (reg) {
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        hasServerSub = !!sub;
+        if (sub && permission() === 'granted' && enabled()) saveToServer(sub).catch(function () {});
+        syncSwitch();
+      }).catch(function () { syncSwitch(); });
+    }
+
+    /* 이 기기에서 바로 보이는 테스트 알림 (서버 발송 아님) */
     function notify(title, body, tag) {
       if (permission() !== 'granted') return Promise.reject(new Error('permission'));
-      return navigator.serviceWorker.ready.then(function (reg) {
+      return registration().then(function (reg) {
         return reg.showNotification(title, {
           body: body,
           icon: '/icon-192.png',
           badge: '/icon-192.png',
-          tag: tag || 'sg5-daily',
-          data: { url: '/' }
+          tag: tag || 'sg5-test',
+          data: { url: '/?view=news' }
         });
       });
     }
-    function newsLine() {
-      var n = 0;
-      try { n = document.querySelectorAll('#newsPaperRoot .np-item').length; } catch (e) {}
-      var cnt = $('anNewsCount');
-      if (!n && cnt) n = parseInt(cnt.textContent, 10) || 0;
-      var margin = ($('smKpiMarginVal') && $('smKpiMarginVal').textContent.trim()) || '';
-      var out = '오늘의 신문·시세 요약이 올라왔습니다.';
-      if (n) out = '오늘의 신문 ' + n + '건과 실거래 시세가 올라왔습니다.';
-      if (margin) out += ' (예상 안전마진 ' + margin + ')';
-      return out;
-    }
-    function dailyCheck() {
-      if (!enabled() || permission() !== 'granted') return;
-      var k = kst();
-      var today = ymd(k);
-      if (LS.get('sg5_push_last', '') === today) return;
-      if (k.hh * 60 + k.mm < 7 * 60) return;   /* 아침 7시 이후 첫 방문에 한 번 */
-      notify('오늘의 서금사5 소식', newsLine(), 'sg5-daily').then(function () {
-        LS.set('sg5_push_last', today);
-      }).catch(function () {});
-    }
+
     window.sg5PushToggle = function (on) {
       if (!supported()) {
-        alert('이 브라우저에서는 알림을 지원하지 않습니다.');
+        if (on) alert('이 브라우저에서는 알림을 지원하지 않습니다. 홈 화면에 추가한 앱에서 다시 시도해 주세요.');
         return false;
       }
-      if (!on) { LS.set('sg5_push', false); syncSwitch(); return false; }
-      LS.set('sg5_push', true);
-      if (permission() === 'granted') { syncSwitch(); return true; }
-      Notification.requestPermission().then(function (p) {
-        LS.set('sg5_push', p === 'granted');
+      if (!on) {
+        LS.set(ON_KEY, false);
+        hasServerSub = false;
         syncSwitch();
-        if (p === 'granted') window.sg5PushTest();
-        else alert('알림 권한이 꺼져 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.');
+        unsubscribe().catch(function () {}).then(syncSwitch);
+        return false;
+      }
+      LS.set(ON_KEY, true);
+      var ask = (permission() === 'granted') ? Promise.resolve('granted') : Notification.requestPermission();
+      ask.then(function (p) {
+        LS.set(ON_KEY, p === 'granted');
+        if (p !== 'granted') {
+          syncSwitch();
+          alert('알림 권한이 꺼져 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.');
+          return;
+        }
+        return subscribe().then(function () {
+          syncSwitch();
+          window.sg5PushTest();
+        }).catch(function (e) {
+          syncSwitch();
+          alert('알림 등록에 실패했습니다. 잠시 뒤 다시 시도해 주세요. (' + ((e && e.message) || 'error') + ')');
+        });
       }).catch(function () { syncSwitch(); });
       return true;
     };
@@ -42744,10 +42923,11 @@ var MYE_LUNAR_BITS = [
         });
         return;
       }
-      notify('서금사5구역 알림 테스트', '이렇게 매일 아침 뉴스·시세 알림이 도착합니다.', 'sg5-test')
+      notify('서금사5구역 알림 테스트', '매일 아침 7시에 오늘 뉴스·시세 알림이 도착합니다.', 'sg5-test')
         .then(function () { alert('테스트 알림을 보냈습니다. 알림 목록을 확인해 보세요.'); })
         .catch(function () { alert('알림을 표시하지 못했습니다. 브라우저 알림 설정을 확인해 주세요.'); });
     };
+
     function bindRows() {
       var row = $('sg5SetPushRow');
       if (row && !row.__sg5vB) {
@@ -42765,9 +42945,10 @@ var MYE_LUNAR_BITS = [
     }
     ready(function () {
       bindRows();
-      setTimeout(dailyCheck, 2500);
+      checkExisting();
     });
     setTimeout(bindRows, 1200);
+    setTimeout(checkExisting, 2600);
   });
 
   /* ── 9) 출석 7일 연속 · 30일 개근 배지 ────────────── */
