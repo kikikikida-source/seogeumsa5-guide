@@ -12667,6 +12667,15 @@ button.bx-row-a {
     .an-quick-head-sub {
       font-size: 0.72rem; font-weight: 600; color: var(--an-muted, #6b7684);
     }
+    /* v157 · 페이지 테마 라벨 (1p 매일 핵심 …) */
+    .an-quick-page-tag {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: -0.02em;
+      color: #0284C7; background: rgba(14, 165, 233, 0.12);
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+      align-self: center;
+    }
+    :root[data-theme="dark"] .an-quick-page-tag { color: #7DD3FC; background: rgba(14, 165, 233, 0.18); }
+    @media (max-width: 359px) { .an-quick-page-tag { display: none; } }
     .an-quick-edit-btn {
       flex: 0 0 auto;
       padding: 5px 12px; border-radius: 10px; border: 0;
@@ -15088,6 +15097,7 @@ window.SG5Share = (function () {
         <div class="an-quick-head-l">
           <span class="an-quick-head-t">자주 쓰는 메뉴</span>
           <span class="an-quick-head-sub" id="anQuickCount">24개</span>
+          <span class="an-quick-page-tag" id="anQuickPageTag">1p · 매일 핵심</span>
         </div>
         <button type="button" class="an-quick-edit-btn" id="sg5QuickEditBtn">편집</button>
       </div>
@@ -15316,6 +15326,36 @@ window.SG5Share = (function () {
   </div>
 
 
+<section class="section ct-sec" id="sg5ContactCard" aria-labelledby="ctTitle" data-group="home">
+  <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>한 번에 연락 · 안내</span>
+  <h2 id="ctTitle">궁금할 땐 바로 전화·지도로</h2>
+  <p class="section-desc">사이트에 적혀 있는 <b>실제 연락처·주소만</b> 모았습니다. 없는 번호는 넣지 않았습니다.</p>
+  <div class="ct-card">
+    <div class="ct-row">
+      <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coffee"></use></svg></span>
+      <div class="ct-b">
+        <b>서금사5 ‘오~동행’ 사랑방</b>
+        <span>부산 금정구 서동 302-1832 · 1층</span>
+        <span class="ct-sub">김정옥(서동마님) · 카톡 오픈채팅 함께 운영 · 서동역 도보 약 11분</span>
+      </div>
+      <a class="ct-btn call" href="tel:01025780067" aria-label="동행 사랑방 김정옥 님께 전화">전화</a>
+    </div>
+    <div class="ct-acts">
+      <a class="ct-mini" href="https://map.kakao.com/link/map/%EC%84%9C%EA%B8%88%EC%82%AC5%20%EB%8F%99%ED%96%89%EC%82%AC%EB%9E%91%EB%B0%A9,35.2138698968525,129.10129402854" target="_blank" rel="noopener noreferrer">카카오맵</a>
+      <a class="ct-mini" href="#loungeDirections" data-go="loungeDirections">약도 크게 보기</a>
+    </div>
+    <div class="ct-row">
+      <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg></span>
+      <div class="ct-b">
+        <b>조합사무실</b>
+        <span>부산 금정구 서동로 129, 3층</span>
+        <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소 · 전화번호는 사이트에 공개된 자료가 없습니다</span>
+      </div>
+      <span class="ct-btn ghost">방문</span>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="location" aria-labelledby="locationTitle" data-group="info">
   <div id="locSiteHeader">
     <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"></use></svg>단지 위치 · 입지</span>
@@ -15462,9 +15502,10 @@ window.SG5Share = (function () {
 
       <section class="rv-pane" id="pane-biz" data-pane="biz" aria-label="사업·계산">
         <div class="rv-subtabs" role="tablist" aria-label="사업·계산 세부 화면">
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="biz-all" data-all="1">전체</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="biz-calc">내 돈 계산</button>
           <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="biz-status">사업 현황</button>
-          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="biz-calc">계산기</button>
-          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="biz-issue">쟁점·권리</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="biz-issue">권리·팩트</button>
         </div>
 
         <div class="rv-subpane is-active" id="biz-status" role="tabpanel" aria-label="사업 현황">
@@ -16875,13 +16916,17 @@ window.SG5Share = (function () {
         </div>
         <input class="mlc-range" id="mlcRate" type="range" min="2" max="8" step="0.1" value="4.5" aria-label="예상 금리 (연이율)" />
       </div>
-      <div class="sg5x-row">
-        <span class="sg5x-l">이주 기간</span>
-        <div class="sg5x-seg" role="group" aria-label="이주 기간">
+      <div class="sg5x-row" style="display:block;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <span class="sg5x-l">이주 기간</span><b id="mlcMonthsLabel" style="font-size:0.86rem;font-weight:900;color:var(--sky-cyan-ink,#0284C7);">30개월</b>
+        </div>
+        <div class="sg5x-seg" id="mlcMonthChips" role="group" aria-label="이주 기간 직접 선택" style="margin-top:7px;">
           <button type="button" class="on" data-months="30">30개월</button>
           <button type="button" data-months="48">48개월</button>
           <button type="button" data-months="60">60개월</button>
         </div>
+        <input class="mlc-range" id="mlcMonthsRange" type="range" min="12" max="72" step="1" value="30" aria-label="이주 기간(개월)" aria-valuetext="30개월" />
+        <p class="sg5x-note" style="margin-top:4px;">칩을 누르거나 막대를 끌어 <b>12~72개월</b> 사이에서 직접 맞출 수 있습니다. 기간이 길수록 월 이자는 같고 총 이자가 늘어납니다.</p>
       </div>
       <div class="sg5x-out">
         <div class="sg5x-line"><span>적용 한도</span><b id="mlcLtv">LTV 50%</b></div>
@@ -17858,8 +17903,10 @@ window.SG5Share = (function () {
 
       <section class="rv-pane" id="pane-market" data-pane="market" aria-label="시세·뉴스">
         <div class="rv-subtabs" role="tablist" aria-label="시세·뉴스 세부 화면">
-          <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="mkt-news">오늘의 신문·속보</button>
-          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="mkt-price">시세·실거래</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="mkt-all" data-all="1">전체</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="mkt-deal">실거래·전국매물</button>
+          <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="mkt-news">뉴스·속보</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="mkt-sale">분양·빅데이터</button>
         </div>
 
         <div class="rv-subpane is-active" id="mkt-news" role="tabpanel" aria-label="오늘의 신문·속보">
@@ -17888,9 +17935,7 @@ window.SG5Share = (function () {
   확인되지 않은 이야기(단톡방 전언·미확인 기사)는 넣지 않았습니다.
 </p>
     </section>
-        </div>
 
-  
       <section class="section bx-sec" id="busanRdev" aria-labelledby="busanRdevTitle" data-group="news">
         <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>부산정비사업현황 · <span id="bxRdevDate">2026. 12. 04. 확인</span></span>
         <h2 id="busanRdevTitle">부산 정비사업, 유형별로 한눈에</h2>
@@ -17962,23 +18007,9 @@ window.SG5Share = (function () {
         </p>
       </section>
 
-      <div class="rv-subpane" id="mkt-price" role="tabpanel" aria-label="시세·실거래">
-    <!-- v153 · 3) 금정 · 동래 · 연제 분양 캘린더 -->
-    <section class="section" id="busanPreSaleCal" data-group="info" aria-labelledby="psTitle">
-      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>금정 · 동래 · 연제 분양 캘린더 · <span>2026. 12. 5. 확인</span></span>
-      <h2 id="psTitle">우리 동네, 다음엔 어디가 분양하나요?</h2>
-      <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. 공고 전 단지의 시기는 예정치라 바뀔 수 있어, 신청 전에는 공고문 원문을 확인하세요.</p>
-      <div class="sg5ps-chips" role="group" aria-label="구 선택">
-        <button type="button" class="on" data-gu="all">전체</button>
-        <button type="button" data-gu="금정">금정구</button>
-        <button type="button" data-gu="동래">동래구</button>
-        <button type="button" data-gu="연제">연제구</button>
       </div>
-      <div id="sg5PreSaleList"></div>
-      <p class="sg5x-note">출처 · 청약홈 입주자모집공고(한국부동산원), 각 공고 요약 페이지, 카더라 현장 정보(2026.12.04 기준). 분양가·일정은 정정공고로 바뀔 수 있습니다.</p>
-    </section>
 
-
+      <div class="rv-subpane" id="mkt-deal" role="tabpanel" aria-label="실거래·전국매물">
     <section class="section dl-section" id="daily" aria-labelledby="dailyTitle" data-group="info">
 <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>오늘의 실거래 · <span id="dlDateText">2026.11.26 (목)</span></span>
 <h2 id="dailyTitle">금정구·비교단지 실거래 &amp; 시세 흐름</h2>
@@ -18014,6 +18045,268 @@ window.SG5Share = (function () {
   <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>국토교통부 실거래가 공개시스템 기준 · 단지를 누르면 상세 정보가 열립니다.
 </p>
     </section>
+
+    <section class="section asl-sec" id="asilNationalBox" aria-labelledby="asilTitle" data-group="info">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>전국 실거래·거래량 · <span id="asilAsOf">아실 공개 데이터</span></span>
+      <h2 id="asilTitle">전국 아파트, 어디가 비싸고 어디가 많이 거래될까요?</h2>
+      <p class="section-desc">아실(asil.kr)이 공개하는 <b>지역별 최고가 실거래 순위</b>와 <b>거래 많은 단지 순위</b>를 그대로 가져옵니다. 시·도를 고르고 구·군을 좁혀 보세요.</p>
+
+      <div class="asl-card">
+        <div class="asl-chips" id="asilSidoChips" role="group" aria-label="시·도 선택">
+          <button type="button" class="asl-chip" data-sido="all">전국</button>
+          <button type="button" class="asl-chip" data-sido="11">서울</button>
+          <button type="button" class="asl-chip on" data-sido="26">부산</button>
+          <button type="button" class="asl-chip" data-sido="41">경기</button>
+          <button type="button" class="asl-chip" data-sido="28">인천</button>
+          <button type="button" class="asl-chip" data-sido="27">대구</button>
+          <button type="button" class="asl-chip" data-sido="30">대전</button>
+          <button type="button" class="asl-chip" data-sido="12">광주</button>
+          <button type="button" class="asl-chip" data-sido="36">세종</button>
+        </div>
+
+        <div class="asl-row">
+          <label class="asl-sel" for="asilGugun">
+            <select id="asilGugun" aria-label="시·군·구 선택">
+              <option value="">구·군 전체</option>
+            </select>
+          </label>
+          <div class="asl-seg" id="asilDealSeg" role="group" aria-label="매매·전세 선택">
+            <button type="button" class="on" data-deal="1">매매</button>
+            <button type="button" data-deal="2">전세</button>
+          </div>
+        </div>
+
+        <div class="asl-kind" id="asilKindSeg" role="group" aria-label="순위 기준">
+          <button type="button" class="on" data-kind="price">실거래가 순</button>
+          <button type="button" data-kind="count">거래 많은 순</button>
+        </div>
+
+        <div class="asl-search">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+          <input id="asilSearch" type="search" inputmode="search" autocomplete="off" placeholder="단지명으로 찾기 (예: 래미안)" aria-label="단지명 검색" />
+        </div>
+
+        <div class="asl-meta" id="asilMeta"><span>불러오는 중…</span></div>
+        <ol class="asl-list" id="asilList" aria-live="polite"></ol>
+
+        <p class="asl-src">출처 · <b>아실 실거래·매물 공개 데이터</b>(asil.kr) · <span id="asilPeriod">—</span></p>
+        <p class="asl-note">아실 공개 순위에는 단지별 변동률이 없어 <b>가격·거래 건수</b>만 표시합니다. 거래 많은 순은 최근 90일 건수이며, 직전 90일과 비교한 증감(▲▼)은 두 기간 모두 순위에 오른 단지만 표시됩니다.</p>
+      </div>
+    </section>
+  <script>
+  /* ── 아실(asil.kr) 전국 실거래·거래량 카드 ─────────────────────────────
+     · 값은 /api/busan-ranking?mode=asil 이 중계한 아실 공개 데이터만 씁니다.
+     · 단지명 검색은 아실 응답 안에서만 거릅니다(서버에서 q 로 넘김).
+     ─────────────────────────────────────────────────────────────────── */
+  (function () {
+    'use strict';
+    var sec = document.getElementById('asilNationalBox');
+    if (!sec) return;
+
+    var chips = document.getElementById('asilSidoChips');
+    var sel = document.getElementById('asilGugun');
+    var dealSeg = document.getElementById('asilDealSeg');
+    var kindSeg = document.getElementById('asilKindSeg');
+    var input = document.getElementById('asilSearch');
+    var list = document.getElementById('asilList');
+    var meta = document.getElementById('asilMeta');
+    var periodEl = document.getElementById('asilPeriod');
+    var asOfEl = document.getElementById('asilAsOf');
+    if (!chips || !sel || !list || !meta) return;
+
+    var state = { sido: '26', gugun: '', deal: '1', kind: 'price', q: '' };
+    var cache = {};
+    var gugunCache = {};
+    var ttl = 10 * 60 * 1000;
+    var seq = 0;
+    var timer = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function kstStamp(iso) {
+      var d = iso ? new Date(iso) : new Date();
+      if (isNaN(d.getTime())) d = new Date();
+      var k = new Date(d.getTime() + 9 * 3600 * 1000);
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return k.getUTCFullYear() + '.' + p(k.getUTCMonth() + 1) + '.' + p(k.getUTCDate()) + ' ' + p(k.getUTCHours()) + ':' + p(k.getUTCMinutes());
+    }
+    function areaCode() { return state.gugun || state.sido; }
+    function areaLabel() {
+      var on = chips.querySelector('.asl-chip.on');
+      var base = on ? on.textContent.trim() : '전국';
+      if (state.gugun && sel.value) {
+        var opt = sel.options[sel.selectedIndex];
+        var name = opt ? opt.textContent.trim() : '';
+        if (name) return base + ' ' + name;
+      }
+      return base;
+    }
+
+    function showMsg(text, retry) {
+      list.innerHTML = '<li class="asl-msg">' + text + (retry ? '<br /><button type="button" data-asl-retry="1">다시 불러오기</button>' : '') + '</li>';
+      var btn = list.querySelector('[data-asl-retry]');
+      if (btn) btn.addEventListener('click', function () { load(true); });
+    }
+
+    function skeleton() {
+      list.innerHTML = '<li class="asl-msg">아실 공개 데이터를 불러오는 중…</li>';
+    }
+
+    function rowHtml(it) {
+      var sub = [];
+      if (state.kind === 'count') {
+        var d = it.delta;
+        if (d === null || typeof d === 'undefined') {
+          sub.push('<span class="asl-delta flat">–</span>');
+        } else if (d > 0) {
+          sub.push('<span class="asl-delta up">▲' + d + '</span>');
+        } else if (d < 0) {
+          sub.push('<span class="asl-delta down">▼' + Math.abs(d) + '</span>');
+        } else {
+          sub.push('<span class="asl-delta flat">±0</span>');
+        }
+        sub.push('직전 90일 대비');
+      } else {
+        if (it.yyyymm) sub.push(esc(it.yyyymm.replace('년', '.').replace('월', '')));
+        if (it.m2) sub.push(esc(it.m2));
+        if (it.floor) sub.push(esc(it.floor));
+      }
+      return '<li class="asl-item">'
+        + '<span class="asl-rank">' + it.rank + '</span>'
+        + '<div><div class="asl-name">' + esc(it.name) + '</div><div class="asl-addr">' + esc(it.addr) + '</div></div>'
+        + '<div><div class="asl-val">' + esc(it.value) + '</div><div class="asl-sub">' + sub.join(' · ') + '</div></div>'
+        + '</li>';
+    }
+
+    function render(res) {
+      var items = (res && res.items) || [];
+      if (!items.length) {
+        meta.innerHTML = '<span>' + esc(areaLabel()) + ' · 결과 없음</span>';
+        showMsg((state.q ? '‘' + esc(state.q) + '’와 맞는 단지가 이 지역 순위에 없습니다.' : '이 지역의 공개 순위를 받지 못했습니다.') + '<br />지역을 바꾸거나 단지명을 짧게 입력해 보세요.', true);
+        return;
+      }
+      list.innerHTML = items.map(rowHtml).join('');
+      var kindTxt = res.kind === 'count' ? '거래 많은 순' : '실거래가 순';
+      var dealTxt = res.deal === '2' ? '전세' : '매매';
+      var left = '<span><b>' + esc(areaLabel()) + '</b> · ' + dealTxt + ' · ' + kindTxt + ' · ' + items.length + '곳</span>';
+      var right = '<span>' + esc(res.countWindow || '') + '</span>';
+      if (res.partial && res.partial.ok < res.partial.requested) {
+        right = '<span>시도 ' + res.partial.ok + '/' + res.partial.requested + '개 응답</span>';
+      }
+      meta.innerHTML = left + right;
+      if (periodEl) periodEl.textContent = '기준 ' + (res.period || '—');
+      if (asOfEl) asOfEl.textContent = kstStamp(res.fetchedAt) + ' 조회';
+    }
+
+    function load(force) {
+      var key = [state.sido, state.gugun, state.deal, state.kind, state.q].join('|');
+      var hit = cache[key];
+      if (!force && hit && Date.now() - hit.at < ttl) {
+        render(hit.data);
+        return;
+      }
+      var my = ++seq;
+      var url = '/api/busan-ranking?mode=asil&area=' + encodeURIComponent(areaCode())
+        + '&deal=' + state.deal + '&kind=' + state.kind
+        + (state.q ? '&q=' + encodeURIComponent(state.q) : '');
+      meta.innerHTML = '<span>불러오는 중…</span>';
+      skeleton();
+      list.setAttribute('aria-busy', 'true');
+      fetch(url, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (my !== seq) return;
+          if (!res || !res.ok) {
+            meta.innerHTML = '<span>' + esc(areaLabel()) + '</span><span>응답 없음</span>';
+            showMsg('아실 공개 순위를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+            return;
+          }
+          cache[key] = { at: Date.now(), data: res };
+          render(res);
+        })
+        .catch(function () {
+          if (my !== seq) return;
+          meta.innerHTML = '<span>' + esc(areaLabel()) + '</span><span>연결 실패</span>';
+          showMsg('인터넷 연결을 확인하고 다시 시도해 주세요.', true);
+        })
+        .then(function () { list.removeAttribute('aria-busy'); });
+    }
+
+    function loadGugun() {
+      var sido = state.sido;
+      state.gugun = '';
+      sel.innerHTML = '<option value="">구·군 전체</option>';
+      if (sido === 'all') { sel.disabled = true; return; }
+      sel.disabled = false;
+      var hit = gugunCache[sido];
+      if (hit && Date.now() - hit.at < 24 * 3600 * 1000) { fillGugun(hit.list); return; }
+      fetch('/api/busan-ranking?mode=asil&list=1&sido=' + encodeURIComponent(sido), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !res.gugun) return;
+          var list2 = res.gugun;
+          if (sido === '12') list2 = list2.filter(function (g) { return String(g.seq).indexOf('29') === 0; });
+          gugunCache[sido] = { at: Date.now(), list: list2 };
+          if (state.sido === sido) fillGugun(list2);
+        })
+        .catch(function () {});
+    }
+    function fillGugun(arr) {
+      sel.innerHTML = '<option value="">구·군 전체</option>' + arr.map(function (g) {
+        return '<option value="' + esc(g.seq) + '">' + esc(g.name) + '</option>';
+      }).join('');
+    }
+
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.asl-chip') : null;
+      if (!b) return;
+      var all = chips.querySelectorAll('.asl-chip');
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+      state.sido = b.getAttribute('data-sido');
+      loadGugun();
+      load();
+    });
+
+    sel.addEventListener('change', function () {
+      state.gugun = sel.value || '';
+      load();
+    });
+
+    if (dealSeg) dealSeg.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-deal]') : null;
+      if (!b) return;
+      var all = dealSeg.querySelectorAll('[data-deal]');
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+      state.deal = b.getAttribute('data-deal');
+      load();
+    });
+
+    if (kindSeg) kindSeg.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-kind]') : null;
+      if (!b) return;
+      var all = kindSeg.querySelectorAll('[data-kind]');
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+      state.kind = b.getAttribute('data-kind');
+      load();
+    });
+
+    if (input) input.addEventListener('input', function () {
+      var v = String(input.value || '').trim();
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        state.q = v;
+        load();
+      }, 380);
+    });
+
+    loadGugun();
+    load();
+  })();
+  </script>
+
 
     <section class="section" id="market" data-group="info">
 <span class="section-kicker">주변 시세 참고 (국토교통부 실거래 기준)</span>
@@ -18305,6 +18598,25 @@ window.SG5Share = (function () {
   ※ 2026년 11월 기준 국토교통부 실거래가 공개시스템 자료입니다. 서금사5구역은 향후 센텀2지구 첨단산업단지 배후·3,802세대 대단지라는 점에서 장기 가치가 크므로, 공사비 절감을 통해 조합원 실익을 지켜내는 것이 핵심입니다.
 </div>
     </section>
+
+        </div>
+
+      <div class="rv-subpane" id="mkt-sale" role="tabpanel" aria-label="분양·빅데이터">
+    <!-- v153 · 3) 금정 · 동래 · 연제 분양 캘린더 -->
+    <section class="section" id="busanPreSaleCal" data-group="info" aria-labelledby="psTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>금정 · 동래 · 연제 분양 캘린더 · <span>2026. 12. 5. 확인</span></span>
+      <h2 id="psTitle">우리 동네, 다음엔 어디가 분양하나요?</h2>
+      <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. 공고 전 단지의 시기는 예정치라 바뀔 수 있어, 신청 전에는 공고문 원문을 확인하세요.</p>
+      <div class="sg5ps-chips" role="group" aria-label="구 선택">
+        <button type="button" class="on" data-gu="all">전체</button>
+        <button type="button" data-gu="금정">금정구</button>
+        <button type="button" data-gu="동래">동래구</button>
+        <button type="button" data-gu="연제">연제구</button>
+      </div>
+      <div id="sg5PreSaleList"></div>
+      <p class="sg5x-note">출처 · 청약홈 입주자모집공고(한국부동산원), 각 공고 요약 페이지, 카더라 현장 정보(2026.12.04 기준). 분양가·일정은 정정공고로 바뀔 수 있습니다.</p>
+    </section>
+
 
     <section class="section" id="bigdata" data-group="info">
 <span class="section-kicker">지인빅데이터 · 부동산지인</span>
@@ -19390,6 +19702,13 @@ window.SG5Share = (function () {
             <span>공식 공고·고시·자료는 ‘자료·투표’ 탭에 따로 모았습니다. 아래 의견과 사랑방 글은 조합의 공식 입장이 아닙니다.</span>
           </div>
         </div>
+        <div class="rv-subtabs" role="tablist" aria-label="사랑방·쉼터 세부 화면">
+          <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="lng-all" data-all="1">전체</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="lng-qa">Q&amp;A·의견</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="lng-fun">출석·퀴즈·사주</button>
+        </div>
+
+        <div class="rv-subpane is-active" id="lng-qa" role="tabpanel" aria-label="Q&amp;A·의견">
         <section class="section sg5v-card" id="sg5QaBox" data-group="comm" aria-label="자주 묻는 질문과 관리자 답변함" style="scroll-margin-top:80px;">
         </section>
 
@@ -19517,6 +19836,9 @@ window.SG5Share = (function () {
       <!-- ════════════════════════════════════════════════════════════
        🗓️ 동행 사랑방 출석체크 (실시간 공유)
        ════════════════════════════════════════════════════════════ -->
+        </div>
+
+        <div class="rv-subpane" id="lng-fun" role="tabpanel" aria-label="출석·퀴즈·사주">
   <section class="section att-section sky-att" id="attendance" data-group="comm" aria-labelledby="attTitle">
     <div class="sky-att-head">
       <span class="sky-att-month">2026년 11월</span>
@@ -19831,6 +20153,7 @@ window.SG5Share = (function () {
   우리 구역의 확정 금액·일정은 조합 공고와 관리처분계획(안)으로 다시 확인해 주세요.
 </p>
     </section>
+        </div>
       </section>
 
     </main>
@@ -29471,7 +29794,19 @@ var MYE_LUNAR_BITS = [
         { id: 'fortune',   t: '사주·운세',         k: '사주 운세 만세력 토정비결 띠별 오늘의운세 궁합 택일', sub: '사랑방·쉼터' },
         { id: 'aiLounge',  t: 'AI 상담실',         k: 'ai 상담 챗봇 연화 서실장 궁합 택일', sub: '사랑방·쉼터' },
         { id: 'safetyMargin', t: '안전마진 계산기', k: '안전마진 인근 대장 단지 비교 매수 안전선 시세 차익', sub: '시세·뉴스 · 계산기' },
-        { id: 'share',     t: '공유하기',          k: '공유 링크 qr 카톡 공유하기 카드', sub: '홈 · 도구' }
+        { id: 'share',     t: '공유하기',          k: '공유 링크 qr 카톡 공유하기 카드', sub: '홈 · 도구' },
+        /* v157 · 새로 만든 기능 — 검색에서 바로 이동 */
+        { id: 'rightValueCalc', t: '권리가액 가늠', k: '권리가액 가늠 계산 입주권 평가액 환산', sub: '사업·계산 · 계산기' },
+        { id: 'taxDiagnosis', t: '세금 1분 진단', k: '세금 진단 취득세 양도세 입주권 세금 계산', sub: '사업·계산 · 계산기' },
+        { id: 'moveLoanCalc', t: '이주비 한도·이자', k: '이주비 한도 월이자 이주기간 ltv 대출 계산', sub: '사업·계산 · 계산기' },
+        { id: 'busanPreSaleCal', t: '분양 캘린더', k: '분양 캘린더 청약 일정 금정 동래 연제 분양가', sub: '시세·뉴스 · 분양' },
+        { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '사랑방·쉼터 · Q&A' },
+        { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '자료·투표' },
+        { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
+        { id: 'brief', t: '1분 브리핑', k: '1분 브리핑 요약 지인 소개 매수자 공유 카드', sub: '홈 · 도구', act: function () {
+          if (typeof window.sg5OpenBrief === 'function') window.sg5OpenBrief();
+          else phGo('location');
+        } }
       ];
 
       var TOOLS = [
@@ -29671,9 +30006,9 @@ var MYE_LUNAR_BITS = [
         INDEX = []; INDEX_AT = Date.now();
 
         SECTIONS.forEach(function (s) {
-          var act = (s.id === 'share')
+          var act = s.act || ((s.id === 'share')
             ? function () { if (typeof window.rvOpenShare === 'function') window.rvOpenShare(); else phGo('share'); }
-            : function () { phGo(s.id); };
+            : function () { phGo(s.id); });
           addIndex('menu', s.t, s.sub || '바로가기', s.k, act, MENU_PRIORITY[s.id] || 0);
         });
         TOOLS.forEach(function (t) {
@@ -30345,6 +30680,9 @@ var MYE_LUNAR_BITS = [
       var SECTION_TAB = {
         location: 'home',
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
+        asilNationalBox: 'market', busanPreSaleCal: 'market',
+        rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz',
+        sg5QaBox: 'lounge', v4pollBoard: 'docs',
         lesson: 'lounge',
         delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz',
         calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
@@ -30354,10 +30692,14 @@ var MYE_LUNAR_BITS = [
       };
       var SECTION_SUB = {
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news',
-        daily: 'mkt-price', market: 'mkt-price', bigdata: 'mkt-price',
+        daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
+        bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
-        compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue'
+        rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc',
+        compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
+        sg5QaBox: 'lng-qa', comments: 'lng-qa', lounge: 'lng-qa',
+        attendance: 'lng-fun', loungeHealthQuiz: 'lng-fun', aiLounge: 'lng-fun', fortune: 'lng-fun', lesson: 'lng-fun'
       };
 
       /* 그룹 필터(구 4탭)는 새 셸에서 쓰지 않습니다 — 숨김을 풀어 둡니다. */
@@ -30423,6 +30765,12 @@ var MYE_LUNAR_BITS = [
         if (!btn) return;
         var pane = btn.closest('.rv-pane');
         if (!pane) return;
+        /* 이미 '전체'로 펼쳐 둔 화면이면, 섹션으로 점프해도 접지 않습니다 (숨김 방지 안전장치). */
+        var curBtn = pane.querySelector('.rv-subtab.is-active');
+        if (curBtn && curBtn.hasAttribute('data-all') && !opts.fromUser && btn.hasAttribute('data-all') === false) {
+          if (pane.querySelector('.rv-subpane#' + id)) return;
+        }
+        var showAll = btn.hasAttribute('data-all');
         var btns = pane.querySelectorAll('.rv-subtab');
         for (var i = 0; i < btns.length; i++) {
           var on = btns[i] === btn;
@@ -30430,7 +30778,7 @@ var MYE_LUNAR_BITS = [
           btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         var panels = pane.querySelectorAll('.rv-subpane');
-        for (var j = 0; j < panels.length; j++) panels[j].classList.toggle('is-active', panels[j].id === id);
+        for (var j = 0; j < panels.length; j++) panels[j].classList.toggle('is-active', showAll || panels[j].id === id);
         if (opts.scroll !== false) window.scrollTo(0, 0);
         /* 손으로 서브탭을 고르면, 주소에 남아 있던 옛 해시(#delay·#calc …)가
            화면을 원래 서브탭으로 되돌리지 않도록 해시를 지운다. */
@@ -34768,18 +35116,43 @@ var MYE_LUNAR_BITS = [
       { id: 'fortune', label: '만세력·운세', color: 'q-p', icon: 'i-zodiac', go: 'fortune' },
       { id: 'share', label: '이웃에 알리기', color: 'q-s', icon: 'i-share', action: 'share' },
       { id: 'mypage', label: '마이페이지', color: 'q-b', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>', action: 'mypage' },
-      { id: 'memberAdmin', label: '회원관리', color: 'q-v', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>', action: 'memberAdmin' }
+      { id: 'memberAdmin', label: '회원관리', color: 'q-v', customSvg: '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>', action: 'memberAdmin' },
+      /* v157 · 새로 만든 기능 8종 */
+      { id: 'rightValueCalc', label: '권리가액 가늠', color: 'q-b', icon: 'i-ruler', go: 'rightValueCalc' },
+      { id: 'taxDiagnosis', label: '세금 1분 진단', color: 'q-o', icon: 'i-doc', go: 'taxDiagnosis' },
+      { id: 'moveLoanCalc', label: '이주비 한도', color: 'q-g', icon: 'i-tag', go: 'moveLoanCalc' },
+      { id: 'busanPreSaleCal', label: '분양 캘린더', color: 'q-p', icon: 'i-calendar', go: 'busanPreSaleCal' },
+      { id: 'sg5QaBox', label: 'Q&A 답변함', color: 'q-v', icon: 'i-help', go: 'sg5QaBox' },
+      { id: 'v4pollBoard', label: '총회 모의투표', color: 'q-b', icon: 'i-vote', go: 'v4pollBoard' },
+      { id: 'asilNationalBox', label: '전국 매물·거래', color: 'q-p', icon: 'i-buildings', go: 'asilNationalBox' },
+      { id: 'brief', label: '1분 브리핑', color: 'q-s', icon: 'i-send', action: 'brief' }
     ];
+    /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
+    var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
     var DEFAULT_IDS = [
-      'notice','calc','fundPlan','locationSite','locationBusan','progress','daily','news',
-      'attendance','facts','design','neighbor','busanEdu','archive','v4poll','comments',
-      'faq','glossary','lounge','busanRank','loungeHealthQuiz','fortune','mypage','memberAdmin'
+      /* 1p 매일 핵심 */
+      'notice','daily','news','progress','locationSite','busanRank','busanEdu','share',
+      /* 2p 내 돈·사업 분석 */
+      'calc','rightValueCalc','taxDiagnosis','moveLoanCalc','fundPlan','safetyMargin','delay','design',
+      /* 3p 시세·자료·총회 */
+      'asilNationalBox','busanPreSaleCal','market','busanRdev','bigdata','archive','v4poll','v4pollBoard',
+      /* 4p 소통·쉼터·공유 */
+      'brief','sg5QaBox','comments','lounge','loungeDirections','loungeHealthQuiz','attendance','fortune'
     ];
     var MAP = {};
     CATALOG.forEach(function (it) { MAP[it.id] = it; });
 
     function loadOrder() {
       try {
+        /* v157 — 4페이지 테마 배치를 한 번 적용합니다. 이전에 손으로 맞춘 순서는 백업해 둡니다. */
+        if (localStorage.getItem('sg5_quick_ver') !== 'v157') {
+          try {
+            var prev = localStorage.getItem(STORAGE_KEY);
+            if (prev) localStorage.setItem(STORAGE_KEY + '_bak_v156', prev);
+          } catch (e0) {}
+          try { localStorage.setItem('sg5_quick_ver', 'v157'); } catch (e1) {}
+          return DEFAULT_IDS.slice();
+        }
         var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           var arr = JSON.parse(raw);
@@ -34829,6 +35202,11 @@ var MYE_LUNAR_BITS = [
       }
       if (prev) prev.disabled = i <= 0;
       if (next) next.disabled = i >= total - 1;
+      var tagEl = document.getElementById('anQuickPageTag');
+      if (tagEl && PAGE_THEMES.length) {
+        var th = PAGE_THEMES[i] || '';
+        tagEl.textContent = (i + 1) + 'p' + (th ? ' · ' + th : '');
+      }
       if (pages[i] && pages[i].offsetHeight) vp.style.height = pages[i].offsetHeight + 'px';
     }
 
@@ -34863,6 +35241,8 @@ var MYE_LUNAR_BITS = [
             attrs = 'href="#mypage" onclick="window.sg5OpenMyPage && window.sg5OpenMyPage(); return false;"';
           } else if (it.action === 'memberAdmin') {
             attrs = 'href="#memberAdmin" onclick="window.sg5OpenMemberAdmin && window.sg5OpenMemberAdmin(); return false;"';
+          } else if (it.action === 'brief') {
+            attrs = 'href="#brief" onclick="if (window.sg5OpenBrief) { window.sg5OpenBrief(); } return false;"';
           } else if (it.action === 'share') {
             /* 공유 시트(#rvShareSheet)는 숨겨진 시트라 #share 로 스크롤하면 안 된다 — 시트를 직접 연다. */
             attrs = 'href="#rvShareSheet" onclick="if (window.rvOpenShare) { window.rvOpenShare(); } return false;"';
@@ -34962,7 +35342,7 @@ var MYE_LUNAR_BITS = [
       var html = [];
       for (var p = 0; p < draftIds.length; p += 8) {
         var pgNum = Math.floor(p / 8) + 1;
-        html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill">' + pgNum + '페이지</span></div>');
+        html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill">' + pgNum + '페이지' + (PAGE_THEMES[pgNum - 1] ? ' · ' + PAGE_THEMES[pgNum - 1] : '') + '</span></div>');
         html.push('<div class="sg5-qe-grid">');
         var chunk = draftIds.slice(p, p + 8);
         chunk.forEach(function (id, j) {
@@ -37596,6 +37976,30 @@ var MYE_LUNAR_BITS = [
   </div>
   <script>
   (function () {
+    var API = '/api/qa';
+    var dbNotices = [];
+    var loadSeq = 0;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function isAdmin() {
+      try { return !!(window.sg5IsAdmin && window.sg5IsAdmin()); } catch (e) { return false; }
+    }
+    function token() {
+      try { return (window.sg5AuthToken && window.sg5AuthToken()) || ''; } catch (e) { return ''; }
+    }
+    function fmtDate(iso) {
+      try {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+      } catch (e) { return ''; }
+    }
+
+    /* 사이트에 원래 있던 기본 공지 — DB 공지와 함께 보여 줍니다 */
     function getItems() {
       var mEl = document.getElementById('anDelayMonths');
       var nEl = document.getElementById('anNewsCount');
@@ -37609,13 +38013,56 @@ var MYE_LUNAR_BITS = [
         { badge: '안내', cls: 'is-blue', title: '서면결의서 철회 및 총회 직접 참석 절차 요약', sub: '2026.07.01 시행 도시정비법 기준 · 자료·투표', href: '#archive', tab: 'docs' }
       ];
     }
-    window.sg5OpenNoticeModal = function () {
-      var m = document.getElementById('sg5NoticeModal');
+
+    function adminFormHtml() {
+      return '<div class="an-nadm-box" id="sg5NoticeAdmin">'
+        + '<div class="an-nadm-h"><b>운영진 공지 쓰기</b><span>등록하면 모든 조합원에게 바로 보입니다.</span></div>'
+        + '<input type="text" id="sg5NoticeTitle" maxlength="80" placeholder="공지 제목 (예: 12월 총회 일정 안내)" aria-label="공지 제목" />'
+        + '<textarea id="sg5NoticeBody" maxlength="800" rows="3" placeholder="공지 내용을 적어 주세요. (800자 이내)" aria-label="공지 내용"></textarea>'
+        + '<label class="an-nadm-pin"><input type="checkbox" id="sg5NoticePinned" checked /> 상단 고정</label>'
+        + '<div class="an-nadm-foot"><span class="an-nadm-msg" id="sg5NoticeMsg" role="status" aria-live="polite"></span>'
+        + '<button type="button" id="sg5NoticeAdd">공지 등록</button></div>'
+        + '</div>';
+    }
+
+    function rowDefault(it) {
+      return '<li><a class="an-row" href="' + it.href + '" data-tab="' + it.tab + '">'
+        + '<span class="an-badge ' + it.cls + '">' + it.badge + '</span>'
+        + '<span class="an-row-b"><b>' + it.title + '</b><em>' + it.sub + '</em></span>'
+        + '</a></li>';
+    }
+
+    function rowNotice(n) {
+      var admin = isAdmin();
+      return '<li class="an-nitem' + (n.pinned ? ' is-pin' : '') + '" data-nid="' + esc(n.id) + '">'
+        + '<button type="button" class="an-row" data-nview="' + esc(n.id) + '">'
+        + '<span class="an-badge ' + (n.pinned ? 'is-red' : 'is-blue') + '">' + (n.pinned ? '고정' : '공지') + '</span>'
+        + '<span class="an-row-b"><b>' + esc(n.title) + '</b><em>' + fmtDate(n.created_at) + ' · 운영진</em></span>'
+        + '<span class="an-nmore" aria-hidden="true">보기</span>'
+        + '</button>'
+        + '<div class="an-nbody" hidden>' + esc(n.body).replace(/\n/g, '<br />') + '</div>'
+        + (admin
+          ? '<div class="an-nacts">'
+            + '<button type="button" data-npin="' + esc(n.id) + '">' + (n.pinned ? '고정 해제' : '상단 고정') + '</button>'
+            + '<button type="button" class="is-del" data-ndel="' + esc(n.id) + '">삭제</button>'
+            + '</div>'
+          : '')
+        + '</li>';
+    }
+
+    function render() {
       var ul = document.getElementById('sg5NoticeModalList');
-      if (!m || !ul) return;
-      ul.innerHTML = getItems().map(function (it) {
-        return '<li><a class="an-row" href="' + it.href + '" data-tab="' + it.tab + '"><span class="an-badge ' + it.cls + '">' + it.badge + '</span><span class="an-row-b"><b>' + it.title + '</b><em>' + it.sub + '</em></span></a></li>';
-      }).join('');
+      if (!ul) return;
+      var defaults = getItems();
+      var pinned = dbNotices.filter(function (n) { return n.pinned; });
+      var rest = dbNotices.filter(function (n) { return !n.pinned; });
+      var html = '';
+      if (isAdmin()) html += '<li class="an-nadm-li">' + adminFormHtml() + '</li>';
+      html += pinned.map(rowNotice).join('');
+      html += defaults.map(rowDefault).join('');
+      html += rest.map(rowNotice).join('');
+      ul.innerHTML = html;
+
       Array.prototype.forEach.call(ul.querySelectorAll('a.an-row'), function (a) {
         a.addEventListener('click', function (e) {
           e.preventDefault();
@@ -37629,7 +38076,125 @@ var MYE_LUNAR_BITS = [
           }, 80);
         });
       });
+    }
+
+    function loadNotices() {
+      var my = ++loadSeq;
+      fetch(API + '?type=notice', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (my !== loadSeq) return;
+          if (d && d.ok && Array.isArray(d.notices)) {
+            dbNotices = d.notices;
+            render();
+          }
+        })
+        .catch(function () {});
+    }
+
+    function noticeMsg(text, err) {
+      var m = document.getElementById('sg5NoticeMsg');
+      if (!m) return;
+      m.textContent = text || '';
+      m.className = 'an-nadm-msg' + (err ? ' is-err' : '');
+    }
+
+    function post(payload) {
+      return fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      var add = t.closest('#sg5NoticeAdd');
+      if (add) {
+        if (!isAdmin()) return;
+        var titleEl = document.getElementById('sg5NoticeTitle');
+        var bodyEl = document.getElementById('sg5NoticeBody');
+        var pinEl = document.getElementById('sg5NoticePinned');
+        var title = ((titleEl && titleEl.value) || '').trim();
+        var text = ((bodyEl && bodyEl.value) || '').trim();
+        if (title.length < 2) { noticeMsg('제목을 2자 이상 적어 주세요.', true); return; }
+        if (text.length < 2) { noticeMsg('내용을 2자 이상 적어 주세요.', true); return; }
+        add.disabled = true;
+        noticeMsg('등록하는 중입니다…');
+        post({ action: 'notice-add', title: title, body: text, pinned: !!(pinEl && pinEl.checked) }).then(function (res) {
+          add.disabled = false;
+          var d = res.data || {};
+          if (!d.ok) {
+            noticeMsg(res.status === 401 ? '운영진(관리자) 계정으로 로그인해야 공지를 등록할 수 있습니다.' : '공지를 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+            return;
+          }
+          if (d.notice) dbNotices.unshift(d.notice);
+          render();
+          var m2 = document.getElementById('sg5NoticeMsg');
+          if (m2) { m2.textContent = '공지를 등록했습니다. 모든 조합원에게 보입니다.'; m2.className = 'an-nadm-msg'; }
+        }).catch(function () {
+          add.disabled = false;
+          noticeMsg('등록하지 못했습니다. 연결을 확인해 주세요.', true);
+        });
+        return;
+      }
+
+      var view = t.closest('[data-nview]');
+      if (view) {
+        var li = view.closest('.an-nitem');
+        var body = li ? li.querySelector('.an-nbody') : null;
+        if (body) {
+          body.hidden = !body.hidden;
+          view.classList.toggle('is-open', !body.hidden);
+        }
+        return;
+      }
+
+      var pinBtn = t.closest('[data-npin]');
+      if (pinBtn) {
+        if (!isAdmin()) return;
+        var pid = pinBtn.getAttribute('data-npin');
+        var cur = null;
+        dbNotices.forEach(function (n) { if (n.id === pid) cur = n; });
+        if (!cur) return;
+        pinBtn.disabled = true;
+        post({ action: 'pin', id: pid, pinned: !cur.pinned }).then(function (res) {
+          pinBtn.disabled = false;
+          var d = res.data || {};
+          if (!d.ok) { noticeMsg('고정 상태를 바꾸지 못했습니다.', true); return; }
+          dbNotices.forEach(function (n) { if (n.id === pid) n.pinned = !cur.pinned; });
+          render();
+        }).catch(function () { pinBtn.disabled = false; noticeMsg('고정 상태를 바꾸지 못했습니다.', true); });
+        return;
+      }
+
+      var delBtn = t.closest('[data-ndel]');
+      if (delBtn) {
+        if (!isAdmin()) return;
+        var did = delBtn.getAttribute('data-ndel');
+        if (!window.confirm('이 공지를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
+        delBtn.disabled = true;
+        post({ action: 'delete', id: did }).then(function (res) {
+          var d = res.data || {};
+          if (!d.ok) { delBtn.disabled = false; noticeMsg('삭제하지 못했습니다.', true); return; }
+          dbNotices = dbNotices.filter(function (n) { return n.id !== did; });
+          render();
+        }).catch(function () { delBtn.disabled = false; noticeMsg('삭제하지 못했습니다.', true); });
+        return;
+      }
+    });
+
+    window.sg5OpenNoticeModal = function () {
+      var m = document.getElementById('sg5NoticeModal');
+      var ul = document.getElementById('sg5NoticeModalList');
+      if (!m || !ul) return;
+      render();
       m.classList.add('open');
+      loadNotices();
+      /* 로그인 상태가 조금 늦게 준비되면 운영진 입력칸을 다시 그립니다 */
+      setTimeout(function () { if (isAdmin()) render(); }, 1200);
     };
     window.sg5CloseNoticeModal = function () {
       var m = document.getElementById('sg5NoticeModal');
@@ -42723,6 +43288,178 @@ var MYE_LUNAR_BITS = [
 
 /* 사주 결과 모달 — hidden 속성이 .mye-cap-btn{display:flex} 에 묻히지 않도록 */
 #myeCapShare[hidden], #myeCapDl[hidden] { display: none !important; }
+/* ══════════ 아실(asil.kr) 전국 실거래·거래량 카드 — #asilNationalBox ══════════ */
+.asl-sec { --asl-up: #F87171; --asl-down: #60A5FA; }
+:root[data-theme="light"] .asl-sec { --asl-up: #D92D20; --asl-down: #1D4ED8; }
+.asl-card {
+  background: var(--card-solid); border: 1px solid var(--border-soft); border-radius: 16px;
+  padding: 12px 12px 10px; box-shadow: var(--shadow);
+}
+.asl-chips {
+  display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 9px; margin: 0 -2px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.asl-chips::-webkit-scrollbar { display: none; }
+.asl-chip {
+  flex: 0 0 auto; border: 1px solid var(--border-soft); background: var(--card-tint);
+  color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 800;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer; line-height: 1.1;
+}
+.asl-chip.on {
+  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #fff;
+  border-color: transparent; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+.asl-row { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+.asl-sel { flex: 1 1 auto; min-width: 0; position: relative; }
+.asl-sel select {
+  width: 100%; appearance: none; -webkit-appearance: none; font-family: inherit;
+  font-size: 0.8rem; font-weight: 800; color: var(--text); background: var(--card-tint);
+  border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 30px 9px 11px;
+}
+.asl-sel::after {
+  content: ''; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.asl-seg {
+  display: flex; gap: 4px; padding: 3px; background: var(--card-tint);
+  border: 1px solid var(--border-soft); border-radius: 12px; flex: 0 0 auto;
+}
+.asl-seg button {
+  border: 0; background: transparent; color: var(--muted); font-family: inherit;
+  font-size: 0.76rem; font-weight: 800; padding: 7px 10px; border-radius: 9px;
+  cursor: pointer; white-space: nowrap; line-height: 1.2;
+}
+.asl-seg button.on { background: #0EA5E9; color: #fff; }
+.asl-kind { display: flex; gap: 4px; width: 100%; margin: 0 0 8px; padding: 3px; background: var(--card-tint); border: 1px solid var(--border-soft); border-radius: 12px; }
+.asl-kind button { flex: 1; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.77rem; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer; }
+.asl-kind button.on { background: #0EA5E9; color: #fff; }
+.asl-search { position: relative; margin: 0 0 9px; }
+.asl-search svg {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  width: 15px; height: 15px; color: var(--muted);
+}
+.asl-search input {
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.82rem; font-weight: 700;
+  color: var(--text); background: var(--card-tint); border: 1px solid var(--border-soft);
+  border-radius: 11px; padding: 10px 12px 10px 33px;
+}
+.asl-search input::placeholder { color: var(--muted); font-weight: 600; }
+.asl-meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.68rem; font-weight: 800; color: var(--muted); padding: 1px 2px 7px;
+}
+.asl-meta b { color: var(--gold-deep); font-weight: 900; }
+.asl-list { list-style: none; margin: 0; padding: 0; }
+.asl-item {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 9px;
+  align-items: center; padding: 9px 2px; border-top: 1px solid var(--border-soft);
+}
+.asl-item:first-child { border-top: 0; }
+.asl-rank {
+  display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: 8px; background: var(--card-tint); color: var(--muted);
+  font-size: 0.7rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.asl-item:nth-child(1) .asl-rank { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #fff; }
+.asl-item:nth-child(2) .asl-rank { background: rgba(14, 165, 233, 0.22); color: var(--gold-deep); }
+.asl-item:nth-child(3) .asl-rank { background: rgba(14, 165, 233, 0.12); color: var(--gold-deep); }
+.asl-name {
+  font-size: 0.84rem; font-weight: 900; color: var(--text); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.asl-addr {
+  font-size: 0.67rem; font-weight: 700; color: var(--muted); line-height: 1.4; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.asl-val {
+  text-align: right; font-size: 0.87rem; font-weight: 900; color: var(--text);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.asl-sub { text-align: right; font-size: 0.64rem; font-weight: 700; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+.asl-delta { font-weight: 900; font-variant-numeric: tabular-nums; }
+.asl-delta.up { color: var(--asl-up); }
+.asl-delta.down { color: var(--asl-down); }
+.asl-delta.flat { color: var(--muted); }
+.asl-msg {
+  padding: 18px 6px; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+}
+.asl-msg button {
+  display: inline-block; margin-top: 8px; border: 1px solid var(--border); background: var(--gold-soft);
+  color: var(--gold-deep); font-family: inherit; font-size: 0.76rem; font-weight: 800;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+}
+.asl-src, .asl-note {
+  margin: 8px 0 0; font-size: 0.66rem; font-weight: 700; color: var(--muted); line-height: 1.55;
+  word-break: keep-all;
+}
+.asl-src b { color: var(--text); font-weight: 800; }
+/* ══════════ v157 · 원터치 연락처 카드 (#sg5ContactCard) ══════════ */
+.ct-card { background: var(--card-solid); border: 1px solid var(--border-soft); border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); }
+.ct-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; }
+.ct-row + .ct-row { border-top: 1px solid var(--border-soft); }
+.ct-ic {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+  border-radius: 11px; background: var(--gold-soft); color: var(--gold-deep);
+}
+.ct-ic svg.ic { width: 17px; height: 17px; margin: 0; }
+.ct-b { min-width: 0; }
+.ct-b b { display: block; font-size: 0.86rem; font-weight: 900; color: var(--text); line-height: 1.3; }
+.ct-b span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.45; margin-top: 1px; }
+.ct-b .ct-sub { font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+.ct-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 58px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+  font-family: inherit; font-size: 0.78rem; font-weight: 900; text-decoration: none; line-height: 1;
+}
+.ct-btn.call { background: #0EA5E9; color: #fff; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25); }
+.ct-btn.ghost { background: var(--card-tint); border-color: var(--border-soft); color: var(--muted); font-weight: 800; }
+.ct-acts { display: flex; gap: 6px; padding: 0 0 10px 44px; }
+.ct-mini {
+  border: 1px solid var(--border-soft); background: var(--card-tint); color: var(--text);
+  font-family: inherit; font-size: 0.72rem; font-weight: 800; padding: 7px 11px;
+  border-radius: 999px; cursor: pointer; text-decoration: none;
+}
+.ct-mini:hover { border-color: var(--border); color: var(--gold-deep); }
+
+/* ══════════ v157 · 공지 모달 — 운영진 공지 쓰기 · DB 공지 ══════════ */
+.an-nadm-box {
+  display: flex; flex-direction: column; gap: 7px; padding: 11px;
+  border: 1px dashed var(--border); border-radius: 13px; background: var(--card-tint); margin-bottom: 4px;
+}
+.an-nadm-h { display: flex; flex-direction: column; gap: 1px; }
+.an-nadm-h b { font-size: 0.82rem; font-weight: 900; color: var(--text); }
+.an-nadm-h span { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+.an-nadm-box input[type="text"], .an-nadm-box textarea {
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.8rem; font-weight: 700;
+  color: var(--text); background: var(--card-solid); border: 1px solid var(--border-soft);
+  border-radius: 10px; padding: 9px 10px; resize: vertical;
+}
+.an-nadm-box input::placeholder, .an-nadm-box textarea::placeholder { color: var(--muted); font-weight: 600; }
+.an-nadm-pin { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 800; color: var(--muted); }
+.an-nadm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.an-nadm-msg { font-size: 0.68rem; font-weight: 700; color: var(--muted); flex: 1 1 auto; }
+.an-nadm-msg.is-err { color: var(--danger); }
+#sg5NoticeAdd {
+  flex: 0 0 auto; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer;
+  background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #fff;
+  font-family: inherit; font-size: 0.78rem; font-weight: 900;
+}
+#sg5NoticeAdd:disabled { opacity: 0.6; cursor: default; }
+.an-nadm-li { list-style: none; padding-bottom: 6px; }
+.an-nitem .an-row { width: 100%; border: 0; background: none; text-align: left; display: flex; align-items: center; gap: 9px; padding: 9px 2px; cursor: pointer; font-family: inherit; }
+.an-nitem .an-nmore { flex: 0 0 auto; font-size: 0.66rem; font-weight: 800; color: var(--gold-deep); }
+.an-nitem .an-row.is-open .an-nmore { color: var(--muted); }
+.an-nitem .an-nbody {
+  font-size: 0.76rem; font-weight: 600; line-height: 1.65; color: var(--text);
+  background: var(--card-tint); border-radius: 10px; padding: 9px 11px; margin: 2px 0 8px;
+}
+.an-nacts { display: flex; gap: 6px; padding: 0 0 8px; }
+.an-nacts button {
+  border: 1px solid var(--border-soft); background: var(--card-tint); color: var(--muted);
+  font-family: inherit; font-size: 0.68rem; font-weight: 800; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+}
+.an-nacts button.is-del { color: var(--danger); }
 </style>
 
 <script id="sg5-v144-js">
@@ -44054,7 +44791,32 @@ var MYE_LUNAR_BITS = [
     var houses = '1', months = 30;
     var ltvRange = $('mlcLtvRange');
     var ltvChips = $('mlcLtvChips');
+    var monthsRange = $('mlcMonthsRange');
+    var monthChips = $('mlcMonthChips');
     var ltv = LTV[houses];
+
+    /* 이주 기간(개월) ↔ 칩 · 막대 · 라벨을 한 번에 맞춥니다 */
+    function syncMonths() {
+      if (monthsRange) {
+        monthsRange.value = String(months);
+        try { monthsRange.setAttribute('aria-valuetext', months + '개월'); } catch (e) {}
+      }
+      if (monthChips) {
+        var mb = monthChips.querySelectorAll('[data-months]');
+        for (var mi = 0; mi < mb.length; mi++) {
+          mb[mi].classList.toggle('on', parseInt(mb[mi].getAttribute('data-months'), 10) === months);
+        }
+      }
+      txt($('mlcMonthsLabel'), months + '개월');
+    }
+
+    function setMonths(m) {
+      m = Math.round(Number(m));
+      if (!isFinite(m)) m = 30;
+      months = Math.min(72, Math.max(12, m));
+      syncMonths();
+      calc();
+    }
 
     /* 주택 수 기본값 ↔ 직접 조정한 LTV 를 화면에 함께 맞춘다 */
     function syncLtv() {
@@ -44094,6 +44856,10 @@ var MYE_LUNAR_BITS = [
       setLtv((parseFloat(ltvRange.value) || 0) / 100);
     });
 
+    if (monthsRange) monthsRange.addEventListener('input', function () {
+      setMonths(parseFloat(monthsRange.value));
+    });
+
     asset.addEventListener('input', function () {
       var d = String(asset.value || '').replace(/[^0-9]/g, '');
       asset.value = d ? Number(d).toLocaleString('ko-KR') : '';
@@ -44117,8 +44883,7 @@ var MYE_LUNAR_BITS = [
         syncLtv();
       } else {
         months = parseInt(b.getAttribute('data-months'), 10) || 30;
-        var s2 = b.parentNode.querySelectorAll('[data-months]');
-        for (var j = 0; j < s2.length; j++) s2[j].classList.toggle('on', s2[j] === b);
+        syncMonths();
       }
       calc();
     });
@@ -44131,6 +44896,7 @@ var MYE_LUNAR_BITS = [
       });
     }
     syncLtv();
+    syncMonths();
     calc();
   });
 

@@ -2,14 +2,19 @@
 // 필요 환경변수: SUPABASE_URL, SUPABASE_SECRET_KEY
 //
 //  GET  /api/qa                     → 질문 목록(답변완료·고정 상단 정렬)
+//  GET  /api/qa?type=notice         → 관리자 공지 목록(고정 상단)
 //  POST /api/qa  {action:'ask', nickname, question}
 //  POST /api/qa  {action:'answer', id, answer}   (관리자: Authorization: Bearer <Supabase 세션 토큰>)
-//  POST /api/qa  {action:'pin', id, pinned}      (관리자)
-//  POST /api/qa  {action:'delete', id}           (관리자)
+//  POST /api/qa  {action:'pin', id, pinned}      (관리자 · 공지 고정에도 사용)
+//  POST /api/qa  {action:'delete', id}           (관리자 · 공지 삭제에도 사용)
+//  POST /api/qa  {action:'notice-add', title, body, pinned}  (관리자)
 
 const TABLE = 'qa_items';
 const SELECT = 'id,nickname,question,answer,answered_at,pinned,created_at';
 const ORDER = 'pinned.desc,answered_at.desc.nullslast,created_at.desc';
+/* 관리자 공지는 같은 테이블에 예약 닉네임으로 저장합니다(스키마 변경 없이 v157).
+   question = 제목, answer = 본문, pinned = 상단 고정. 일반 질문 목록에서는 빼고 내려 줍니다. */
+const NOTICE_NICK = '@공지';
 
 function sbHeaders(secret) {
   return { apikey: secret, Authorization: `Bearer ${secret}` };
@@ -63,11 +68,26 @@ export default async function handler(req, res) {
   try {
     /* ── 1) 목록 조회 ── */
     if (req.method === 'GET') {
-      const r = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?select=${SELECT}&order=${ORDER}&limit=300`, {
+      const isNotice = String((req.query && req.query.type) || '') === 'notice';
+      const filter = isNotice
+        ? `nickname=eq.${encodeURIComponent(NOTICE_NICK)}`
+        : `nickname=neq.${encodeURIComponent(NOTICE_NICK)}`;
+      const order = isNotice ? 'pinned.desc,created_at.desc' : ORDER;
+      const r = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?select=${SELECT}&${filter}&order=${order}&limit=300`, {
         headers: sbHeaders(supabaseSecret),
       });
       const rows = await r.json();
       if (!r.ok) return res.status(502).json({ ok: false, error: 'read_failed', detail: rows });
+      if (isNotice) {
+        const notices = (Array.isArray(rows) ? rows : []).map((it) => ({
+          id: it.id,
+          title: it.question || '',
+          body: it.answer || '',
+          pinned: !!it.pinned,
+          created_at: it.created_at,
+        }));
+        return res.status(200).json({ ok: true, notices });
+      }
       return res.status(200).json({ ok: true, items: Array.isArray(rows) ? rows : [] });
     }
 
@@ -81,6 +101,7 @@ export default async function handler(req, res) {
       const nickname = clean(body.nickname, 20);
       const question = clean(body.question, 300);
       if (nickname.length < 1) return res.status(400).json({ ok: false, error: 'nickname_required' });
+      if (nickname === NOTICE_NICK) return res.status(400).json({ ok: false, error: 'reserved_nickname' });
       if (question.length < 5) return res.status(400).json({ ok: false, error: 'question_too_short' });
       if (/(https?:\/\/|www\.)/i.test(question)) {
         return res.status(400).json({ ok: false, error: 'link_not_allowed' });
@@ -114,6 +135,37 @@ export default async function handler(req, res) {
     /* ── 3) 이하 관리는 관리자(Supabase role=admin)만 ── */
     const adminId = await verifyAdmin(req, supabaseUrl, supabaseSecret);
     if (!adminId) return res.status(401).json({ ok: false, error: 'admin_required' });
+
+    /* 3-1) 공지 등록 (v157) — 같은 테이블에 예약 닉네임으로 저장 */
+    if (action === 'notice-add') {
+      const title = clean(body.title, 80);
+      const text = clean(body.body, 800);
+      const pinned = body.pinned !== false;
+      if (title.length < 2) return res.status(400).json({ ok: false, error: 'title_too_short' });
+      if (text.length < 2) return res.status(400).json({ ok: false, error: 'body_too_short' });
+      const insRes = await fetch(`${supabaseUrl}/rest/v1/${TABLE}`, {
+        method: 'POST',
+        headers: {
+          ...sbHeaders(supabaseSecret),
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
+        body: JSON.stringify({
+          nickname: NOTICE_NICK,
+          question: title,
+          answer: text,
+          answered_at: new Date().toISOString(),
+          pinned: pinned,
+        }),
+      });
+      const inserted = await insRes.json();
+      if (!insRes.ok) return res.status(502).json({ ok: false, error: 'insert_failed', detail: inserted });
+      const row = Array.isArray(inserted) ? inserted[0] : null;
+      return res.status(200).json({
+        ok: true,
+        notice: row ? { id: row.id, title: row.question, body: row.answer, pinned: !!row.pinned, created_at: row.created_at } : null,
+      });
+    }
 
     const id = clean(body.id, 40);
     if (!id) return res.status(400).json({ ok: false, error: 'missing_id' });
