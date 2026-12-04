@@ -14883,6 +14883,21 @@ window.SG5Share = (function () {
     try { return new File([out.blob], out.name, { type: 'image/png' }); } catch (e) { return null; }
   }
 
+  function kakaoInApp() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+
+  /* 이 기기에서 카드 이미지를 실제로 보낼 수 있는 경로:
+     'app' = 전용 앱 브리지 · 'web' = OS 공유 시트 · '' = 바로 보내기 불가 */
+  function fileShareMode(out) {
+    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function') return 'app';
+    if (!navigator.share) return '';
+    var f = makeFile(out);
+    if (f && navigator.canShare && !canFiles(f)) return '';
+    return 'web';
+  }
+
+  var NO_SHARE_TIP = '이 브라우저에서는 이미지 바로 공유가 안 돼요. <b>이미지 저장하기</b>로 저장한 뒤 카톡에서 사진으로 보내 주세요. (휴대폰에서는 이미지를 길게 눌러 저장할 수도 있습니다.)';
+  var IN_APP_TIP = '카톡 안에서는 이미지 바로 보내기가 안 돼요. <b>이미지 저장하기</b>를 누른 뒤, 이 대화방으로 돌아와 사진첩에서 골라 보내 주세요.';
+
   function tryShare(out, title) {
     if (window.SG5Android && typeof window.SG5Android.shareImages === 'function') {
       try {
@@ -14943,13 +14958,17 @@ window.SG5Share = (function () {
     try { lastUrl = URL.createObjectURL(out.blob); } catch (e) {}
     dl.href = lastUrl || out.dataUrl;
     dl.setAttribute('download', out.name);
-    var hasAppShare = !!(window.SG5Android && typeof window.SG5Android.shareImages === 'function');
+    var mode = fileShareMode(out);
     var sb = document.getElementById('sg5isShare');
-    sb.hidden = !(hasAppShare || navigator.share);
+    sb.hidden = !mode;
+    /* 전용 앱은 다운로드(blob) 저장이 안 되므로 저장 버튼을 숨긴다 */
+    if (dl) { dl.hidden = (mode === 'app'); dl.className = 'sg5is-btn' + (mode ? '' : ' primary'); }
     var tip = document.getElementById('sg5isTip');
-    tip.innerHTML = (hasAppShare || navigator.share)
-      ? '<b>카톡으로 공유</b>를 누르면 이 카드 이미지가 카카오톡으로 바로 전달됩니다.'
-      : '지금 브라우저에서는 이미지 바로 공유가 안 돼요. <b>이미지 저장하기</b>로 저장한 뒤 카톡에서 사진으로 보내 주세요. (휴대폰에서는 이미지를 길게 눌러 저장할 수도 있습니다.)';
+    tip.innerHTML = mode
+      ? (mode === 'app'
+        ? '<b>카톡으로 공유</b>를 누르면 이 카드 이미지가 카카오톡 공유창으로 바로 전달됩니다.'
+        : '<b>카톡으로 공유</b>를 누르면 이 카드 이미지가 카카오톡으로 바로 전달됩니다.')
+      : (kakaoInApp() ? IN_APP_TIP : NO_SHARE_TIP);
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
     var x = modal.querySelector('.sg5is-x');
@@ -14965,11 +14984,18 @@ window.SG5Share = (function () {
 
   function retry() {
     if (!lastOut) return;
+    var sb = document.getElementById('sg5isShare');
+    if (sb) sb.disabled = true;
     tryShare(lastOut, lastTitle).then(function (r) {
+      if (sb) sb.disabled = false;
       if (r === 'shared') { closeModal(); return; }
       if (r === 'fallback') {
+        /* 두 번 다시 눌러도 아무 일이 없는 버튼으로 남기지 않는다 — 저장 안내로 바꿔 준다 */
+        if (sb) sb.hidden = true;
+        var dl = document.getElementById('sg5isDl');
+        if (dl) { dl.hidden = false; dl.className = 'sg5is-btn primary'; }
         var tip = document.getElementById('sg5isTip');
-        tip.innerHTML = '이 브라우저에서는 이미지 바로 공유가 안 돼요. <b>이미지 저장하기</b>로 저장한 뒤 카톡에서 사진으로 보내 주세요.';
+        if (tip) tip.innerHTML = kakaoInApp() ? IN_APP_TIP : NO_SHARE_TIP;
       }
     });
   }
@@ -19851,7 +19877,7 @@ window.SG5Share = (function () {
           <button class="share-btn" type="button" onclick="copyPageLink()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>링크 복사하기</button>
           <button class="share-btn sub kk-btn" type="button" onclick="sharePage()"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
           <button class="share-btn sub" type="button" onclick="if(window.rvCloseShare)window.rvCloseShare();if(window.sg5OpenBrief)window.sg5OpenBrief();"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>지인용 1분 요약</button>
-          <a class="share-btn sub" href="sms:?&amp;body=%EC%84%9C%EA%B8%88%EC%82%AC5%EA%B5%AC%EC%97%AD%20%EC%A1%B0%ED%95%A9%EC%9B%90%20%EC%95%88%EB%82%B4%20https%3A%2F%2Fseogeumsa5-guide.vercel.app"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
+          <a class="share-btn sub" href="sms:?&amp;body=%EC%84%9C%EA%B8%88%EC%82%AC5%EA%B5%AC%EC%97%AD%20%EC%A1%B0%ED%95%A9%EC%9B%90%20%EC%95%88%EB%82%B4%20https%3A%2F%2Fseogeumsa5-guide.vercel.app" onclick="if(window.sg5SendSms)window.sg5SendSms()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
           <button class="share-btn sub" type="button" onclick="window.print()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>인쇄하기</button>
         </div>
         <p class="qr-cap" style="text-align: left; margin-top: 11px;">
@@ -20376,6 +20402,31 @@ window.SG5Share = (function () {
     }
     window.sg5AppShareLink = sg5AppShareLink;
 
+    /* 링크·문구 공유 공통 경로 — 전용 앱·카톡 인앱은 카톡 공유 인텐트, 모바일 브라우저는 OS 공유 시트 */
+    function sg5ShareLinkVia(url, text, title) {
+      var link = (typeof url === 'string' && url) ? url : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/');
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (window.SG5Android || (isAndroid && !navigator.share)) {
+        sg5AppShareLink(link);
+        return Promise.resolve('intent');
+      }
+      if (navigator.share) {
+        var payload = { title: title || '서금사5구역 조합원 정보소통공간', url: link };
+        if (text) payload.text = String(text);
+        try {
+          return Promise.resolve(navigator.share(payload)).then(function () { return 'shared'; }, function (err) {
+            if (isAndroid && (!err || err.name !== 'AbortError')) {
+              sg5AppShareLink(link);
+              return 'intent';
+            }
+            return 'cancel';
+          });
+        } catch (e) {}
+      }
+      return Promise.resolve('copy');
+    }
+    window.sg5ShareLinkVia = sg5ShareLinkVia;
+
     function sharePage() {
       var msg = document.getElementById('copyLinkMsg');
       var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
@@ -20386,23 +20437,30 @@ window.SG5Share = (function () {
         sg5AppShareLink(url);
         return;
       }
-      if (navigator.share) {
-        navigator.share({
-          title: '서금사5구역 조합원 정보소통공간',
-          url: url
-        }).then(function () {
+      sg5ShareLinkVia(url).then(function (r) {
+        if (r === 'shared') {
           flashMsg(msg, SG5ICON('check') + ' 카톡으로 사이트 주소를 보냈습니다.');
-        }, function () {
-          if (isAndroid) {
-            copyPageLinkQuiet();
-            flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 복사해 두었습니다.)');
-            sg5AppShareLink(url);
-          }
-        });
-        return;
-      }
-      copyPageLink();
+        } else if (r === 'intent') {
+          copyPageLinkQuiet();
+          flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 함께 복사해 두었습니다.)');
+        } else if (r === 'copy') {
+          copyPageLink();
+        }
+      });
     }
+
+    /* 문자 앱이 안 열리는 인앱 브라우저에서도 먹통이 되지 않도록 본문을 복사해 둔다 */
+    window.sg5SendSms = function () {
+      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+      var body = '서금사5구역 조합원 안내 ' + url;
+      setTimeout(function () {
+        try {
+          if (document.visibilityState === 'hidden') return;   /* 문자 앱이 떴으면 그대로 둔다 */
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(body)['catch'](function () {});
+          flashMsg(document.getElementById('copyLinkMsg'), SG5ICON('check') + ' 문자 앱이 열리지 않으면 본문을 복사해 두었으니 붙여 넣어 주세요.');
+        } catch (e) {}
+      }, 1600);
+    };
 
     /* ---------------- 재개발 용어 사전 ---------------- */
     var GLOSSARY = {
@@ -22697,20 +22755,24 @@ window.SG5Share = (function () {
       window.sharePageAndCount = function () {
         var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
         hit('shares', 1).then(function (r) { if (r && r.ok) paintStats(r.stats); }).catch(function () {});
-        /* 전용 앱: 카드 모달 없이 카카오톡 링크 공유로 직행 */
-        if (window.SG5Android) {
+        /* 전용 앱·카톡 인앱: 카드 모달 없이 카카오톡 링크 공유로 직행 */
+        var isAndroid = /Android/i.test(navigator.userAgent || '');
+        if (window.SG5Android || (isAndroid && !navigator.share)) {
           copyTextQuiet(url);
-          note('카카오톡으로 사이트 주소를 공유합니다. (링크도 복사해 두었습니다.)');
-          if (typeof window.sg5AppShareLink === 'function') window.sg5AppShareLink(url);
+          note('카카오톡 공유 창을 엽니다. (링크도 복사해 두었습니다.)');
+          if (typeof window.sg5ShareLinkVia === 'function') window.sg5ShareLinkVia(url);
+          else if (typeof window.sg5AppShareLink === 'function') window.sg5AppShareLink(url);
           return;
         }
-        if (navigator.share) {
-          try {
-            navigator.share({
-              url: url
-            }).then(function () { note('카톡·문자로 사이트 주소를 보냈습니다.'); }, function () {});
-            return;
-          } catch (e) {}
+        if (typeof window.sg5ShareLinkVia === 'function') {
+          window.sg5ShareLinkVia(url).then(function (r) {
+            if (r === 'shared') note('카톡·문자로 사이트 주소를 보냈습니다.');
+            else if (r === 'intent') note('카카오톡 공유 창을 엽니다. (링크도 복사해 두었습니다.)');
+            else if (r === 'copy') copyText(url, function (ok) {
+              note(ok ? '링크를 복사했습니다. 문자·카카오톡에 붙여 넣어 주세요.' : '페이지 주소: ' + url);
+            });
+          });
+          return;
         }
         copyText(url, function (ok) {
           note(ok ? '링크를 복사했습니다. 문자·카카오톡에 붙여 넣어 주세요.' : '페이지 주소: ' + url);
@@ -24172,6 +24234,17 @@ window.SG5Share = (function () {
         var acts = m.querySelector('#sg5BundleActs');
         var tipEl = m.querySelector('#sg5BundleTip');
         var sg5App = (window.SG5Android && window.SG5Android.shareImages) ? window.SG5Android : null;
+        /* 이 기기에서 파일(이미지) 공유가 실제로 되는지 — 버튼을 띄워 놓고 먹통이 되지 않게 */
+        var canFilesNow = false;
+        try {
+          var tf = new File([new Blob(['x'], { type: 'image/png' })], 't.png', { type: 'image/png' });
+          canFilesNow = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [tf] }));
+        } catch (e) {}
+        if (!sg5App && !canFilesNow && tipEl) {
+          tipEl.innerHTML = /KAKAOTALK/i.test(navigator.userAgent || '')
+            ? '카톡 안에서는 이미지 바로 보내기가 안 돼요. <b>전체 저장하기</b>를 누른 뒤 이 대화방으로 돌아와 사진첩에서 골라 보내 주세요.'
+            : '이 브라우저에서는 이미지 바로 보내기가 안 돼요. <b>전체 저장하기</b>로 저장한 뒤 카톡에서 사진으로 보내 주세요.';
+        }
         if (sg5App) {
           if (tipEl) tipEl.innerHTML = '<b style="color:#0b5fbd;">📱 전용 앱 연결됨</b> · 아래 버튼을 누르면 카톡 공유창이 열립니다. 한 번에 30장까지 넘길 수 있어요.';
           var APP_CHUNK = 30;
@@ -24209,7 +24282,7 @@ window.SG5Share = (function () {
             };
             acts.appendChild(appRestBtn);
           }
-        } else if (navigator.share) {
+        } else if (canFilesNow) {
           var CHUNK = 10;
           for (var s = 0; s < results.length; s += CHUNK) {
             (function (start) {
@@ -24241,9 +24314,10 @@ window.SG5Share = (function () {
         }
         var saveBtn = document.createElement('button');
         saveBtn.type = 'button';
-        saveBtn.className = 'sg5is-btn ' + ((sg5App || navigator.share) ? 'ghost' : 'primary');
+        saveBtn.className = 'sg5is-btn ' + ((sg5App || canFilesNow) ? 'ghost' : 'primary');
         saveBtn.id = 'sg5BundleSaveAll';
         saveBtn.textContent = '전체 ' + results.length + '장 저장하기';
+        if (sg5App) saveBtn.hidden = true;   /* 전용 앱은 blob 저장이 안 되므로 카톡 보내기만 */
         acts.appendChild(saveBtn);
 
         var closeBtn = document.createElement('button');
@@ -24287,9 +24361,22 @@ window.SG5Share = (function () {
         if (btn) { btn.disabled = true; btn.textContent = '이미지 만드는 중…'; }
         renderArticleClip(item, dateLabel, 1, 1).then(function (res) {
           if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지로 공유'; }
-          var file = new File([res.blob], '서금사5-기사-' + dateStr + '.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], title: item.title || '서금사5구역 오늘의 신문' }).catch(function () {});
+          /* 전용 앱은 앱 브리지로 바로 카톡 공유 (파일 공유 시트가 없음) */
+          if (window.SG5Android && typeof window.SG5Android.shareImages === 'function' && res.dataUrl) {
+            try {
+              window.SG5Android.shareImages(JSON.stringify([res.dataUrl]));
+              var st0 = document.getElementById('newsShareStatus');
+              if (st0) st0.textContent = '카카오톡 공유창을 열었습니다.';
+              return;
+            } catch (e) {}
+          }
+          var file = null;
+          try { file = new File([res.blob], '서금사5-기사-' + dateStr + '.png', { type: 'image/png' }); } catch (e) {}
+          if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: item.title || '서금사5구역 오늘의 신문' })['catch'](function (err) {
+              if (err && err.name === 'AbortError') return;
+              showBundleModal([res], dateStr);
+            });
           } else {
             showBundleModal([res], dateStr);
           }
@@ -29026,6 +29113,7 @@ var MYE_LUNAR_BITS = [
         dl.setAttribute('download', CAP.name);
       }
       capSetState('ready');
+      capRefreshShareUI();
       var sc = document.getElementById('myeCapScroll');
       if (sc) sc.scrollTop = 0;
     }).catch(function () {
@@ -29042,10 +29130,36 @@ var MYE_LUNAR_BITS = [
     capStart();
   }
 
-  /* 이미지 그대로 공유 — navigator.share({ files }) 우선, 미지원이면 안내 */
+  /* 이미지 그대로 공유 — 전용 앱 브리지 · OS 공유 시트 · 미지원이면 저장 안내 */
+  function capShareMode() {
+    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function') return 'app';
+    if (!CAP.blob || !navigator.share) return '';
+    var f = null;
+    try { f = new File([CAP.blob], CAP.name || 'saju.png', { type: 'image/png' }); } catch (e) {}
+    if (f && navigator.canShare && !navigator.canShare({ files: [f] })) return '';
+    return 'web';
+  }
+
+  /* 버튼을 띄워 놓고 먹통이 되지 않도록, 실제 보낼 수 있는 경로에 맞춰 화면을 맞춘다 */
+  function capRefreshShareUI() {
+    var mode = capShareMode();
+    var sb = document.getElementById('myeCapShare');
+    var dl = document.getElementById('myeCapDl');
+    var tip = document.getElementById('myeCapTip');
+    if (sb) sb.hidden = !mode;
+    if (dl) { dl.hidden = (mode === 'app'); dl.className = 'mye-cap-btn' + (mode ? '' : ' primary'); }
+    if (tip) {
+      tip.hidden = !!mode;
+      if (!mode) tip.innerHTML = /KAKAOTALK/i.test(navigator.userAgent || '')
+        ? '카톡 안에서는 이미지 바로 보내기가 안 돼요. <b>이미지 저장</b>을 누른 뒤 이 대화방으로 돌아와 사진첩에서 골라 보내 주세요.'
+        : '이미지를 <b>길게 눌러 저장</b>하거나 아래 <b>이미지 저장</b>을 누르세요.';
+    }
+  }
+
   function capShareImage() {
     if (!CAP.blob) { capToast('이미지를 먼저 만들어 주세요'); return; }
-    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function' && CAP.dataUrl) {
+    var mode = capShareMode();
+    if (mode === 'app' && CAP.dataUrl) {
       try {
         window.SG5Android.shareImages(JSON.stringify([CAP.dataUrl]));
         capClose();
@@ -29053,16 +29167,22 @@ var MYE_LUNAR_BITS = [
         return;
       } catch (e) {}
     }
-    var file = null;
-    try { file = new File([CAP.blob], CAP.name || 'saju.png', { type: 'image/png' }); } catch (e) {}
-    if (file && navigator.share) {
-      var data = { files: [file], title: '내 사주 · 오늘의 운세' };
-      if (!navigator.canShare || navigator.canShare(data)) {
-        navigator.share(data).catch(function () {});
+    if (mode === 'web') {
+      var file = null;
+      try { file = new File([CAP.blob], CAP.name || 'saju.png', { type: 'image/png' }); } catch (e) {}
+      if (file) {
+        navigator.share({ files: [file], title: '내 사주 · 오늘의 운세' }).then(function () { capClose(); }, function (err) {
+          if (err && err.name === 'AbortError') return;
+          capRefreshShareUI();
+          capToast('바로 보내지 못했어요. [이미지 저장] 후 카톡에서 사진으로 보내 주세요.');
+        });
         return;
       }
     }
-    capToast('이 브라우저는 이미지 바로 공유가 안 돼요 — 아래 ‘이미지 저장’을 누른 뒤 카톡에서 사진으로 보내 주세요');
+    capRefreshShareUI();
+    capToast(/KAKAOTALK/i.test(navigator.userAgent || '')
+      ? '카톡 안에서는 [이미지 저장] 후 사진으로 보내 주세요.'
+      : '[이미지 저장]을 누른 뒤 카톡에서 사진으로 보내 주세요.');
   }
 
   /* ── 화면 블록 ──────────────────────────────────────────────── */
@@ -41158,7 +41278,7 @@ var MYE_LUNAR_BITS = [
           return;
         }
       }
-      if (navigator.share) { navigator.share({ title: '서금사5구역 내 분담금 민감도', text: text }).catch(function () {}); return; }
+      if (navigator.share) { navigator.share({ title: '서금사5구역 내 분담금 민감도', text: text })['catch'](function () { window.copySensTable(); toast('요약 문구를 복사했어요. 카톡에 붙여넣기 하세요.'); }); return; }
     } catch (err) {}
     window.copySensTable();
     toast('이미지는 [이미지로 저장]으로 내려받고, 요약 문구는 복사했어요.');
@@ -42545,6 +42665,66 @@ var MYE_LUNAR_BITS = [
 }
 </style>
 
+<style id="sg5-v156-css">
+/* ============================================================
+   v156 · 1분 브리핑 — 공유 버튼이 화면에 항상 보이도록 하단 고정 바
+   ============================================================ */
+#sg5BriefModal .sg5v-win {
+  padding: 0;                       /* 하단 고정 바가 직접 여백을 잡는다 */
+}
+#sg5BriefModal .sg5bf-hero { position: relative; }
+#sg5BriefModal .sg5bf-x {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.42); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18); color: #fff;
+  font-family: inherit; font-size: 0.92rem; line-height: 1; cursor: pointer;
+}
+#sg5BriefModal .sg5bf-x:active { transform: scale(0.95); }
+
+/* 하단 고정 — 스크롤을 내리지 않아도 두 버튼이 늘 보인다 */
+#sg5BriefModal .sg5bf-acts {
+  position: sticky; bottom: 0; z-index: 6;
+  display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px;
+  margin-top: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg, #fff);
+  border-top: 1px solid var(--border-soft, #E8EEF5);
+  box-shadow: 0 -10px 22px rgba(8, 20, 38, 0.08);
+}
+#sg5BriefModal .sg5bf-sharemsg {
+  flex: 1 1 100%; order: -1;
+  margin: 0; min-height: 0;
+  font-size: 0.72rem; font-weight: 700; color: #0B5FBD;
+  text-align: center; line-height: 1.45; word-break: keep-all;
+  opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.18s ease, max-height 0.18s ease;
+}
+#sg5BriefModal .sg5bf-sharemsg.on { opacity: 1; max-height: 3em; margin-bottom: 2px; }
+#sg5BriefModal .sg5bf-acts .sg5v-btn {
+  flex: 1 1 0; min-width: 0; white-space: nowrap;
+  font-size: 0.88rem; font-weight: 900; padding: 13px 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+#sg5BriefModal .sg5bf-acts .sg5v-btn .ic { width: 16px; height: 16px; }
+#sg5BriefModal .sg5bf-acts .sg5v-btn.kk {
+  background: #FEE500; border-color: #EBD500; color: #3C1E1E;
+  box-shadow: 0 6px 14px rgba(180, 150, 0, 0.18);
+}
+#sg5BriefModal .sg5bf-sharemsg {
+  flex: 1 1 100%; order: -1;
+  margin: 0; min-height: 0;
+  font-size: 0.72rem; font-weight: 700; color: #0B5FBD;
+  text-align: center; line-height: 1.45; word-break: keep-all;
+  opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.18s ease, max-height 0.18s ease;
+}
+#sg5BriefModal .sg5bf-sharemsg.on { opacity: 1; max-height: 3em; margin-bottom: 2px; }
+@media (max-width: 360px) {
+  #sg5BriefModal .sg5bf-acts .sg5v-btn { font-size: 0.82rem; padding: 12px 4px; }
+}
+
+/* 사주 결과 모달 — hidden 속성이 .mye-cap-btn{display:flex} 에 묻히지 않도록 */
+#myeCapShare[hidden], #myeCapDl[hidden] { display: none !important; }
+</style>
+
 <script id="sg5-v144-js">
 /* ============================================================
    v144 · 고도화 11종 스크립트
@@ -43128,6 +43308,7 @@ var MYE_LUNAR_BITS = [
     function open(force) {
       var rows = briefRows();
       var html = '<div class="sg5bf-hero">'
+        + '<button type="button" class="sg5bf-x" data-sg5v-close aria-label="닫기">✕</button>'
         + '<span class="sg5bf-kicker">' + ico('i-send') + '1분 브리핑</span>'
         + '<h2>서금사5구역, 1분이면 충분합니다</h2>'
         + '<p>처음 보는 지인·매수자에게 필요한 핵심만 담았습니다. 수치는 공개 자료 기준입니다.</p>'
@@ -43144,9 +43325,9 @@ var MYE_LUNAR_BITS = [
         }).join('')
         + '</div>'
         + '<div class="sg5bf-acts">'
+        + '<p class="sg5bf-sharemsg" id="sg5bfShareMsg" role="status" aria-live="polite"></p>'
         + '<button type="button" class="sg5v-btn primary" data-brief-go="1">' + ico('i-buildings') + '전체 안내 보기</button>'
-        + '<button type="button" class="sg5v-btn" data-brief-share="1">' + ico('i-send') + '이 브리핑 링크 보내기</button>'
-        + '<button type="button" class="sg5v-btn" data-sg5v-close>닫기</button>'
+        + '<button type="button" class="sg5v-btn kk" data-brief-share="1">' + ico('i-kakao') + '지인에게 공유</button>'
         + '</div>'
         + '<p class="sg5bf-note">※ 개인별 분담금은 조합원별 권리가액에 따라 다릅니다. 이 페이지는 공개 자료로 만든 안내이며 조합의 공식 입장이 아닙니다.</p>';
       var d = modal('sg5BriefModal', html);
@@ -43161,34 +43342,50 @@ var MYE_LUNAR_BITS = [
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       var sh = d.querySelector('[data-brief-share]');
-      if (sh) sh.addEventListener('click', function () { window.sg5ShareBrief(); });
+      if (sh) sh.addEventListener('click', function () {
+        var msg = d.querySelector('#sg5bfShareMsg');
+        window.sg5ShareBrief(function (mode) {
+          if (!msg) return;
+          msg.textContent = mode === 'shared' ? '카톡·문자로 브리핑 링크를 보냈습니다.'
+            : mode === 'intent' ? '카카오톡 공유 창을 열었습니다. (링크도 복사해 두었습니다)'
+            : '브리핑 링크를 복사했습니다. 카톡에 붙여 넣어 주세요.';
+          msg.classList.add('on');
+          setTimeout(function () { msg.classList.remove('on'); }, 4200);
+        });
+      });
       return d;
     }
     window.sg5OpenBrief = function () { open(true); };
-    window.sg5ShareBrief = function () {
+    window.sg5ShareBrief = function (done) {
+      function finish(mode) { try { if (typeof done === 'function') done(mode); } catch (e) {} }
       var url = location.origin + '/?view=brief';
       var isAndroid = /Android/i.test(navigator.userAgent || '');
-      if ((window.SG5Android || (isAndroid && !navigator.share)) && typeof window.sg5AppShareLink === 'function') {
-        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url); } catch (e) {}
+      if (window.SG5Android || (isAndroid && !navigator.share)) {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url)['catch'](function () {}); } catch (e) {}
         window.sg5AppShareLink(url);
+        finish('intent');
         return;
       }
-      if (navigator.share) {
-        navigator.share({ title: '서금사5구역 1분 브리핑', text: '서금사5구역 1분 브리핑', url: url }).catch(function () {
-          if (isAndroid && typeof window.sg5AppShareLink === 'function') window.sg5AppShareLink(url);
+      if (typeof window.sg5ShareLinkVia === 'function') {
+        window.sg5ShareLinkVia(url, '서금사5구역 1분 브리핑', '서금사5구역 1분 브리핑').then(function (r) {
+          finish(r);
+          if (r !== 'copy') return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url)['catch'](function () {});
+            else {
+              var ta = document.createElement('textarea');
+              ta.value = url; document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+            }
+          } catch (e) {}
         });
         return;
       }
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
-        else {
-          var ta = document.createElement('textarea');
-          ta.value = url; document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); } catch (e) {}
-          document.body.removeChild(ta);
-        }
-        alert('브리핑 링크를 복사했습니다.\n' + url);
-      } catch (e) { alert('브리핑 링크: ' + url); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url)['catch'](function () {});
+      } catch (e) {}
+      finish('copy');
     };
     var sp = null;
     try { sp = new URLSearchParams(location.search); } catch (e) {}
