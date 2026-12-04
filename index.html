@@ -35147,12 +35147,13 @@ var MYE_LUNAR_BITS = [
     function loadOrder() {
       try {
         /* v157 — 4페이지 테마 배치를 한 번 적용합니다. 이전에 손으로 맞춘 순서는 백업해 둡니다. */
-        if (localStorage.getItem('sg5_quick_ver') !== 'v157') {
+        if (localStorage.getItem('sg5_quick_ver') !== 'v157b') {
           try {
             var prev = localStorage.getItem(STORAGE_KEY);
             if (prev) localStorage.setItem(STORAGE_KEY + '_bak_v156', prev);
+            localStorage.removeItem(STORAGE_KEY);
           } catch (e0) {}
-          try { localStorage.setItem('sg5_quick_ver', 'v157'); } catch (e1) {}
+          try { localStorage.setItem('sg5_quick_ver', 'v157b'); } catch (e1) {}
           return DEFAULT_IDS.filter(function (id) { return !!MAP[id]; });
         }
         var raw = localStorage.getItem(STORAGE_KEY);
