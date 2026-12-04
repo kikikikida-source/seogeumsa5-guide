@@ -39359,7 +39359,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v144</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v145</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -41919,9 +41919,12 @@ var MYE_LUNAR_BITS = [
     }
     d.innerHTML = '<div class="sg5v-win">' + html + '</div>';
     d.classList.add('is-open');
-    d.addEventListener('click', function (e) {
-      if (e.target === d || e.target.closest('[data-sg5v-close]')) closeModal(id);
-    });
+    if (!d.__sg5vBound) {
+      d.__sg5vBound = 1;
+      d.addEventListener('click', function (e) {
+        if (e.target === d || e.target.closest('[data-sg5v-close]')) closeModal(id);
+      });
+    }
     return d;
   }
   function closeModal(id) {
@@ -42015,9 +42018,6 @@ var MYE_LUNAR_BITS = [
       });
     }
     bar.addEventListener('click', function () { openItem(ITEMS[cur]); });
-    bar.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(ITEMS[cur]); }
-    });
   });
 
   /* ── 2) 입주권·세금 1분 진단 ──────────────────────── */
@@ -42322,7 +42322,7 @@ var MYE_LUNAR_BITS = [
       btn.classList.add('is-busy');
       var k = kst();
       var spec = {
-        chip: '주간 3줄 요약 · ' + k.y + '. ' + k.m + '. ' + k.d,
+        chip: '주간 3줄 요약 카드',
         title: '이번 주 서금사5구역, 3줄로 정리했습니다',
         lead: '조합원 단톡방에 그대로 붙여 넣을 수 있게 이번 주 핵심만 골랐습니다.',
         points: [line1(), line2(), line3()],
@@ -42632,7 +42632,6 @@ var MYE_LUNAR_BITS = [
       var prev = el.__sg5cuVal;
       if (prev == null || prev === value) { el.__sg5cuVal = value; return; }
       el.__sg5cuVal = value;
-      if (prev > value && prev - value > prev) return; /* 급감은 애니메이션 생략 */
 
       var sign = /^\s*\+/.test(original) ? '+' : (/^\s*-/.test(original) ? '-' : '');
       var prefixM = original.match(/^(\s*(?:약\s*|[+\-]\s*)?)/);
