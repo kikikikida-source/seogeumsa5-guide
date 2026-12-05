@@ -37575,6 +37575,16 @@ var MYE_LUNAR_BITS = [
     function hitTest(x, y) {
       var d = drag;
       if (!d || !d.active) return;
+      var now = performance.now();
+      if (d.lastSwapAt && now - d.lastSwapAt < 240) return;
+      /* 손가락이 현재 빈 자리 안쪽에 머물러 있으면 자리 유지 */
+      if (d.el) {
+        var sr = d.el.getBoundingClientRect();
+        if (sr.width && x >= sr.left + 4 && x <= sr.right - 4 && y >= sr.top + 4 && y <= sr.bottom - 4) {
+          markPage(d.el);
+          return;
+        }
+      }
       var els = elsOfActive();
       var best = null, bestDist = Infinity, bestR = null;
       for (var i = 0; i < els.length; i++) {
@@ -37582,27 +37592,27 @@ var MYE_LUNAR_BITS = [
         if (el.getAttribute('data-id') === d.id) continue;
         var r = el.getBoundingClientRect();
         if (!r.width) continue;
+        /* 아이콘 중심부 안쪽(가로 42%, 세로 44% 반경)에 확실히 들어왔을 때만 반응 */
         var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var dist = Math.abs(x - cx) + Math.abs(y - cy) * 1.15;
+        if (Math.abs(x - cx) > r.width * 0.42 || Math.abs(y - cy) > r.height * 0.44) continue;
+        var dist = Math.hypot(x - cx, y - cy);
         if (dist < bestDist) { bestDist = dist; best = el; bestR = r; }
       }
-      if (!best || bestDist > 150) return;
+      if (!best) return;
       markPage(best);
       var t = Number(best.getAttribute('data-idx'));
-      var after = x > bestR.left + bestR.width / 2;
       var D = d.idx;
-      var ins = t + (after ? 1 : 0);
-      if (ins > D) ins -= 1;
+      var ins = t;
       if (ins === D || ins < 0) return;
       if (ins >= draftIds.length) ins = draftIds.length - 1;
+      d.lastSwapAt = now;
       var arr = draftIds.slice();
       var moved = arr.splice(D, 1)[0];
       arr.splice(ins, 0, moved);
       draftIds = arr;
       d.idx = ins;
       flipReorder();
-      var now = performance.now();
-      if (now - lastHaptic > 70) {
+      if (now - lastHaptic > 120) {
         lastHaptic = now;
         try { if (navigator.vibrate) navigator.vibrate(5); } catch (e0) {}
       }
