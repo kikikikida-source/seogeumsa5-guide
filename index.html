@@ -31331,6 +31331,8 @@ var MYE_LUNAR_BITS = [
         if (opts.keepHash !== true) clearHashForTab(tab);
         try { sessionStorage.setItem('sg5_rv_tab', tab); } catch (e) {}
         markSeen(tab);
+        /* v166 · 탭 이동도 뒤로가기로 되돌아갈 수 있게 기록합니다. */
+        if (window.SG5Nav) { try { window.SG5Nav.resetAnchor(); window.SG5Nav.changed(); } catch (e) {} }
       }
       window.rvShowTab = showTab;
 
@@ -31366,6 +31368,7 @@ var MYE_LUNAR_BITS = [
             try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
           }
         }
+        if (window.SG5Nav) { try { window.SG5Nav.changed(); } catch (e) {} }
       }
       window.rvShowSub = showSub;
 
@@ -31505,6 +31508,7 @@ var MYE_LUNAR_BITS = [
             if (locEl) {
               setTimeout(function () { locEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
             }
+            if (window.SG5Nav) { try { window.SG5Nav.anchorJump('location'); } catch (e) {} }
           } else if (act === 'search') {
             showTab('home', { scroll: true });
             for (var tk = 0; tk < allTabs.length; tk++) {
@@ -31514,6 +31518,7 @@ var MYE_LUNAR_BITS = [
               else allTabs[tk].removeAttribute('aria-current');
             }
             if (typeof window.sg5OpenSearchFromRank === 'function') window.sg5OpenSearchFromRank();
+            if (window.SG5Nav) { try { window.SG5Nav.anchorJump('search'); } catch (e) {} }
           } else if (act === 'mypage') {
             var authBtn = document.getElementById('sg5AuthTopBtn');
             if (authBtn) authBtn.click();
@@ -40935,7 +40940,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v165</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v166</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -46489,6 +46494,428 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       ? 'D-' + d + '<em>12.31 검토 예정</em>'
       : '검토일 경과<em>회신 확인</em>';
   })();
+})();
+</script>
+
+<script id="sg5-nav-back-js">
+/* ══════════════════════════════════════════════════════════════════
+   v166 · 휴대폰·브라우저 뒤로가기 = 오른쪽 위 X(닫기)
+   ------------------------------------------------------------------
+   · 열려 있는 모달 · 시트 · 라이트박스 · 전체화면을 위에서부터 하나씩 닫습니다.
+   · 닫을 것이 없으면 이전 탭 · 세부 탭 · 이전 화면(스크롤 위치)으로 돌아갑니다.
+   · 앱 첫 화면(홈 기본 상태)에서만 뒤로가기가 앱을 벗어납니다.
+   · X 버튼으로 닫아도 history 기록이 어긋나지 않도록 양쪽을 함께 맞춥니다.
+   · window.__sg5HandleBack() → 닫거나 돌아갔으면 true, 더 없으면 false.
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  if (window.SG5Nav && window.SG5Nav.version >= 166) return;
+
+  /* ── 1. 무엇을 '화면(오버레이)'으로 볼지 ─────────────────────── */
+  var ROOT_SEL = [
+    '[role="dialog"][aria-modal="true"]',
+    '.news-modal-backdrop', '.pdf-modal-backdrop', '.att-modal', '.att-zoom', '.sky-sheet',
+    '.rv-sheet', '#lightbox', '.cmt-photo-modal', '.arc-modal-backdrop', '.pwa-modal',
+    '.sens-modal-bd', '.sg5-rank-modal', '.sg5-qe-modal', '.ai-chat-modal', '.sg5-auth-backdrop',
+    '.mye-cap-modal', '.sg5is-modal', '.jb-sheet', '.sg5v-modal', '.sg5-zoom-modal',
+    '.um-card.is-fs', '#phSug'
+  ].join(',');
+
+  /* 모달 안에 겹쳐 열리는 패널 — 모달보다 위로 취급 */
+  var EXTRA = [
+    { sel: '#sg5ZoneDetailPane', closeSel: '#sg5ZdBack' }
+  ];
+
+  /* X 버튼 후보 (앞에서부터 실제로 보이는 첫 번째를 누른다) */
+  var CLOSE_SEL = '[data-close],[data-sg5is-close],[data-att-close],[data-own-close],'
+    + '[data-sg5v-close],[aria-label="닫기"],[aria-label="상세 닫기"],'
+    + '.news-modal-close,.pdf-modal-close,.sens-modal-x,.sg5is-x,.jb-x,.sky-sheet-x,'
+    + '.rv-sheet-x,.sg5-qe-close,.att-zoom-x,.cmt-photo-close,.arc-modal-x,.sg5-auth-x,'
+    + '.mye-cap-x,.sg5-vclose,.sg5-dz-btn.close,#jbFs';
+
+  var body = document.body;
+  var stack = [];          /* 지금 열려 있는 화면 (아래 → 위) */
+  var HIST = {};           /* history 기록 id → 화면 스냅샷 */
+  var DEAD = {};           /* X 로 닫혀 더 이상 쓸 수 없는 기록 */
+  var seq = 0;
+  var syncing = false;
+  var booted = false;
+  var scanTimer = null;
+  var flushTimer = null;
+  var walking = 0;
+  var curAnchor = '';
+  var lastTap = { t: 0, el: null };   /* 오버레이 안을 눌러 닫힌 경우와 X 로 닫힌 경우 구분 */
+
+  document.addEventListener('click', function (e) {
+    lastTap.t = Date.now();
+    lastTap.el = e.target;
+  }, true);
+
+  function $(id) { return document.getElementById(id); }
+  function attr(el, n) { return el ? (el.getAttribute(n) || '') : ''; }
+
+  function shown(el) {
+    if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+    if (el.hidden) return false;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if (parseFloat(cs.opacity || '1') < 0.05) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 2 && r.height > 2;
+  }
+
+  function keyOf(el) {
+    if (el.id) return el.id;
+    var cls = typeof el.className === 'string' ? el.className : '';
+    return 'c:' + cls.split(/\s+/).slice(0, 2).join('.');
+  }
+
+  function zOf(el) {
+    var z = 0, n = el, g = 0;
+    while (n && n.nodeType === 1 && g++ < 30) {
+      var v = parseInt(getComputedStyle(n).zIndex, 10);
+      if (!isNaN(v) && v > z) z = v;
+      n = n.parentElement;
+    }
+    return z;
+  }
+
+  function nestedInRoot(el) {
+    var p = el.parentElement;
+    while (p && p !== body) {
+      if (p.matches && p.matches(ROOT_SEL)) return true;
+      p = p.parentElement;
+    }
+    return false;
+  }
+
+  function collect() {
+    var out = [], list = document.querySelectorAll(ROOT_SEL), i;
+    for (i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!shown(el) || nestedInRoot(el)) continue;
+      out.push({ el: el, key: keyOf(el), closeSel: '', top: false });
+    }
+    for (i = 0; i < EXTRA.length; i++) {
+      var ex = document.querySelector(EXTRA[i].sel);
+      if (ex && shown(ex)) out.push({ el: ex, key: keyOf(ex), closeSel: EXTRA[i].closeSel, top: true });
+    }
+    var order = 0;
+    for (i = 0; i < out.length; i++) out[i].ord = order++;
+    out.sort(function (a, b) {
+      if (a.top !== b.top) return a.top ? 1 : -1;
+      var d = zOf(a.el) - zOf(b.el);
+      return d !== 0 ? d : (a.ord - b.ord);
+    });
+    return out;
+  }
+
+  /* ── 2. 화면 스냅샷 · history ────────────────────────────────── */
+  function stateId() {
+    var s = history.state;
+    return (s && typeof s.__sg5 === 'number') ? s.__sg5 : -1;
+  }
+
+  function activeSub() {
+    var pane = document.querySelector('.rv-pane.is-active');
+    if (!pane) return '';
+    var b = pane.querySelector('.rv-subtab.is-active');
+    if (!b) return '';
+    return attr(b, 'data-subtab') || (b.hasAttribute('data-all') ? 'all' : '');
+  }
+
+  function snap() {
+    return {
+      tab: attr(body, 'data-rv-tab') || 'home',
+      sub: activeSub(),
+      anchor: curAnchor,
+      ov: stack.map(function (e) { return e.key; }),
+      y: Math.max(0, Math.round(window.pageYOffset || window.scrollY || 0))
+    };
+  }
+
+  function sameView(a, b) {
+    return !!a && !!b && a.tab === b.tab && (a.sub || '') === (b.sub || '')
+      && (a.anchor || '') === (b.anchor || '') && a.ov.join('|') === b.ov.join('|');
+  }
+
+  function pushHist(s) {
+    seq++;
+    try { history.pushState({ __sg5: seq }, '', location.href); }
+    catch (e) { seq--; return; }
+    HIST[seq] = s;
+  }
+
+  function replaceHist(s) {
+    var id = stateId();
+    if (id < 0) return;
+    HIST[id] = s;
+    try { history.replaceState({ __sg5: id }, '', location.href); } catch (e) {}
+  }
+
+  /* 앱이 history.replaceState(null, …) 로 해시를 지워도 우리 기록 번호는 유지 */
+  var _replaceState = history.replaceState;
+  history.replaceState = function (st, title, url) {
+    var keep = stateId(), next = st;
+    if (next && typeof next === 'object') {
+      if (typeof next.__sg5 !== 'number' && keep >= 0) next.__sg5 = keep;
+    } else if (keep >= 0) {
+      next = { __sg5: keep };
+    }
+    try { return _replaceState.call(history, next, title, url); }
+    catch (e) { return _replaceState.call(history, st, title, url); }
+  };
+
+  /* ── 3. 변화 감지 → 기록 쌓기 / 걷어내기 ─────────────────────── */
+  function scheduleFlush() {
+    if (flushTimer || !booted) return;
+    flushTimer = setTimeout(function () { flushTimer = null; flush(); }, 45);
+  }
+
+  function flush() {
+    if (!booted || syncing) return;
+    var id = stateId();
+    var cur = id >= 0 ? HIST[id] : null;
+    var s = snap();
+    if (!cur) { if (id >= 0) HIST[id] = s; return; }
+
+    var added = [], removed = [];
+    s.ov.forEach(function (k) { if (cur.ov.indexOf(k) < 0) added.push(k); });
+    cur.ov.forEach(function (k) { if (s.ov.indexOf(k) < 0) removed.push(k); });
+    var viewChanged = s.tab !== cur.tab || (s.sub || '') !== (cur.sub || '') || (s.anchor || '') !== (cur.anchor || '');
+
+    if (!added.length && !removed.length && !viewChanged) {
+      cur.y = s.y;                 /* 스크롤만 움직인 경우 */
+      return;
+    }
+
+    /* 새 화면이 열렸거나 탭·세부 탭·화면이 바뀐 경우 → 앞으로 한 칸 */
+    if (added.length || viewChanged) {
+      /* 떠나는 화면의 기록에서, 같이 닫힌 화면은 빼 둔다 (돌아왔을 때 없어진 채로) */
+      if (removed.length) {
+        var cid = stateId();
+        if (HIST[cid]) {
+          HIST[cid].ov = cur.ov.filter(function (k) { return s.ov.indexOf(k) >= 0; });
+        }
+      }
+      pushHist(s); return;
+    }
+
+    /* 화면이 닫힌 경우 → X 로 닫았으면 기록도 한 칸 물러난다 */
+    if (removed.length) {
+      /* 검색 자동완성은 입력에 따라 저절로 닫힌다 — 뒤로가기를 되돌리지 않는다 */
+      if (removed.indexOf('phSug') >= 0) { replaceHist(s); return; }
+      var lastKey = cur.ov[cur.ov.length - 1];
+      var tappedInside = false, tapClose = false;
+      /* 열려 있던 화면(removed) 안쪽을 눌러 닫힌 경우에는 되돌리지 않는다.
+         단, 그 안의 닫기(X) 버튼을 누른 것이면 X 로 닫은 것과 같게 본다. */
+      if (lastTap.el && (Date.now() - lastTap.t) < 800) {
+        tapClose = !!(lastTap.el.closest && lastTap.el.closest(CLOSE_SEL));
+        for (var rj = 0; rj < removed.length; rj++) {
+          var el2 = recentEls[removed[rj]] || null;
+          if (!el2) {
+            for (var pk = 0; pk < prevStack.length; pk++) {
+              if (prevStack[pk].key === removed[rj]) { el2 = prevStack[pk].el; break; }
+            }
+          }
+          if (el2 && el2.contains(lastTap.el)) { tappedInside = true; break; }
+        }
+      }
+      if (removed.indexOf(lastKey) >= 0 && (!tappedInside || tapClose)) {
+        DEAD[id] = 1;
+        HIST[id] = s;
+        walkBack();
+        return;
+      }
+      replaceHist(s);              /* 아래쪽 화면이 닫혔거나, 안을 눌러 닫힌 경우 */
+      return;
+    }
+
+    replaceHist(s);
+  }
+
+  function walkBack() {
+    if (walking > 6) { walking = 0; return; }
+    walking++;
+    try { history.back(); } catch (e) { walking = 0; }
+  }
+
+  /* 지금 보고 있는 기록의 스크롤 위치를 계속 맞춰 둔다 (뒤로가기 때 그 자리로) */
+  window.addEventListener('scroll', function () {
+    var id = stateId();
+    if (id >= 0 && HIST[id]) HIST[id].y = Math.max(0, Math.round(window.pageYOffset || window.scrollY || 0));
+  }, { passive: true });
+
+  /* ── 4. 뒤로가기로 화면 맞추기 ───────────────────────────────── */
+  function applyView(t) {
+    var i;
+    for (i = stack.length - 1; i >= 0; i--) {
+      if (t.ov.indexOf(stack[i].key) < 0) closeEntry(stack[i]);
+    }
+    var tab = attr(body, 'data-rv-tab') || 'home';
+    if (t.tab && t.tab !== tab && typeof window.rvShowTab === 'function') {
+      window.rvShowTab(t.tab, { scroll: false });
+    }
+    if (t.sub && typeof window.rvShowSub === 'function' && activeSub() !== t.sub) {
+      window.rvShowSub(t.sub, { scroll: false, force: true });
+    }
+    curAnchor = t.anchor || '';
+    if (curAnchor === 'location') {
+      var loc = $('location');
+      if (loc) setTimeout(function () { try { loc.scrollIntoView({ block: 'start' }); } catch (e) {} }, 40);
+    } else if (curAnchor === 'search') {
+      var inp = $('phSearch');
+      var form = $('phSearchForm');
+      var box = form || inp;
+      if (box) setTimeout(function () { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }, 40);
+    } else {
+      (function (yy) {
+        setTimeout(function () { window.scrollTo(0, typeof yy === 'number' ? yy : 0); }, 40);
+      })(t.y);
+    }
+  }
+
+  window.addEventListener('popstate', function () {
+    var id = stateId();
+    if (id < 0) id = 0;
+    var t = HIST[id];
+    if (!t) { t = { tab: 'home', sub: '', anchor: '', ov: [], y: 0 }; }
+    syncing = true;
+    try { applyView(t); } catch (e) {}
+    setTimeout(function () { syncing = false; scan(); }, 60);
+    if (DEAD[id]) setTimeout(function () { if (DEAD[stateId()]) walkBack(); else walking = 0; }, 120);
+    else walking = 0;
+  });
+
+  /* ── 5. 화면 스캔 ────────────────────────────────────────────── */
+  var prevStack = [];
+  var recentEls = {};   /* key → 마지막으로 열려 있던 요소 (닫힌 뒤에도 판단용으로 잠시 보관) */
+
+  function scan() {
+    var found = collect();
+    var before = stack.map(function (e) { return e.key; }).join('|');
+    prevStack = stack;
+    stack = found;
+    for (var i = 0; i < stack.length; i++) recentEls[stack[i].key] = stack[i].el;
+    /* hideDirect 로 display:none 을 남겼더라도, 앱이 다시 열면서 open 클래스를 주면 풀어 준다 */
+    for (var k in recentEls) {
+      var el = recentEls[k];
+      if (el && el.style && el.style.display === 'none'
+        && (el.classList.contains('open') || el.classList.contains('is-open'))) {
+        el.style.display = '';
+      }
+    }
+    var after = stack.map(function (e) { return e.key; }).join('|');
+    if (before !== after && booted && !syncing) scheduleFlush();
+  }
+
+  function scheduleScan() {
+    if (scanTimer || document.hidden) return;
+    scanTimer = setTimeout(function () { scanTimer = null; scan(); }, 140);
+  }
+
+  function closeEntry(e) {
+    if (!e || !e.el) return;
+    if (e.el.id === 'phSug') {                       /* 검색 자동완성 */
+      e.el.classList.remove('open');
+      var pi = $('phSearch');
+      if (pi) { pi.setAttribute('aria-expanded', 'false'); try { pi.blur(); } catch (err) {} }
+      return;
+    }
+    var btn = e.closeSel ? e.el.querySelector(e.closeSel) : null;
+    if (!btn) {
+      var cands = e.el.querySelectorAll(CLOSE_SEL), i;
+      for (i = 0; i < cands.length; i++) {
+        if (shown(cands[i]) && !cands[i].disabled) { btn = cands[i]; break; }
+      }
+    }
+    if (btn) { try { btn.click(); } catch (err) {} }
+    /* 앱의 닫기 처리로도 안 사라졌으면 최소한 화면만이라도 닫는다 */
+    if (shown(e.el)) hideDirect(e.el);
+  }
+
+  function hideDirect(el) {
+    if (el.classList.contains('um-card')) {          /* 지도 전체화면 */
+      var b = $('jbFs');
+      if (b) { try { b.click(); } catch (e) {} }
+      return;
+    }
+    if (el.id === 'sg5ZoneDetailPane') { el.style.display = 'none'; return; }
+    el.classList.remove('open');
+    el.classList.remove('is-open');
+    if (getComputedStyle(el).display !== 'none') el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+    body.classList.remove('news-modal-open', 'att-open');
+    if (body.style.overflow === 'hidden') body.style.overflow = '';
+  }
+
+  function closeTop() {
+    scan();
+    var e = stack[stack.length - 1];
+    if (!e) return false;
+    closeEntry(e);
+    return true;
+  }
+
+  /* ── 6. 검색 자동완성 · 글자 크기 메뉴 (기록 없이 닫기만) ─────── */
+  function closeTransient() {
+    var sug = $('phSug');
+    if (sug && sug.classList.contains('open')) {
+      sug.classList.remove('open');
+      sug.textContent = '';
+      var inp = $('phSearch');
+      if (inp) { inp.setAttribute('aria-expanded', 'false'); try { inp.blur(); } catch (e) {} }
+      return true;
+    }
+    var fs = $('rvFsMenu');
+    if (fs && shown(fs)) { fs.style.display = 'none'; return true; }
+    return false;
+  }
+
+  /* ── 7. 바깥(앱)에서 부르는 공통 뒤로가기 ────────────────────── */
+  window.__sg5HandleBack = function () {
+    try {
+      if (closeTransient()) return true;
+      if (closeTop()) return true;
+      if (stateId() > 0) { walkBack(); return true; }
+      return false;
+    } catch (e) { return false; }
+  };
+
+  window.SG5Nav = {
+    version: 166,
+    changed: function () { scheduleFlush(); },
+    anchorJump: function (a) {
+      if (!booted) return;
+      curAnchor = a || '';
+      scheduleFlush();
+    },
+    resetAnchor: function () { curAnchor = ''; },
+    closeTop: closeTop,
+    isOpen: function () { return stack.length > 0; },
+    depth: function () { return stack.length; },
+    openKeys: function () { return stack.map(function (e) { return e.key; }); }
+  };
+
+  /* ── 8. 시작 ─────────────────────────────────────────────────── */
+  function boot() {
+    var s = history.state;
+    var o = (s && typeof s === 'object') ? s : {};
+    o.__sg5 = 0;
+    try { history.replaceState(o, '', location.href); } catch (e) {}
+    stack = collect();
+    HIST[0] = snap();
+    new MutationObserver(scheduleScan).observe(body, {
+      subtree: true, childList: true,
+      attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden']
+    });
+    booted = true;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 500); });
+  } else {
+    setTimeout(boot, 500);
+  }
 })();
 </script>
 
