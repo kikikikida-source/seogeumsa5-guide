@@ -13910,15 +13910,16 @@ button.bx-row-a {
     .sg5-qe-item.is-pool { touch-action: auto; cursor: pointer; }
     .sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool) { will-change: transform; }
     @keyframes sg5QeJiggle {
-      0%, 100% { transform: rotate(calc(var(--jd, 1.6deg) * -1)); }
-      50%      { transform: rotate(var(--jd, 1.6deg)); }
+      0%, 100% { transform: rotate(calc(var(--jd, 2.8deg) * -1)) translate3d(-0.7px, 0.4px, 0); }
+      25%      { transform: rotate(calc(var(--jd, 2.8deg) * 0.45)) translate3d(0.5px, -0.5px, 0); }
+      50%      { transform: rotate(var(--jd, 2.8deg)) translate3d(0.7px, 0.4px, 0); }
+      75%      { transform: rotate(calc(var(--jd, 2.8deg) * -0.45)) translate3d(-0.5px, -0.4px, 0); }
     }
-    /* v172 · 열어 둔 동안에는 가만히 있고, 0.5초 꾹 눌러 잡은 그 아이콘만 지글 */
-    @media (prefers-reduced-motion: no-preference) {
-      .sg5-qe-item.is-jiggle .an-q-ic,
-      .sg5-qe-ghost.is-jiggle .an-q-ic {
-        animation: sg5QeJiggle var(--jdur, 0.27s) ease-in-out var(--jdel, 0s) infinite;
-      }
+    /* v173 · 열어 둔 동안에는 가만히 있고, 0.5초 꾹 눌러 잡은 그 아이콘만 항상 부드럽게 지글 */
+    .sg5-qe-item.is-jiggle .an-q-ic,
+    .sg5-qe-ghost.is-jiggle .an-q-ic {
+      animation: sg5QeJiggle var(--jdur, 0.28s) ease-in-out var(--jdel, 0s) infinite !important;
+      will-change: transform;
     }
     .sg5-qe-modal.is-dragging .sg5-qe-item:not(.is-pool) .an-q-ic { animation: none; }
     .sg5-qe-modal.is-dragging .sg5-qe-scroll { overflow: hidden; overscroll-behavior: contain; }
