@@ -12521,6 +12521,845 @@ button.bx-row-a {
   .rvx-scn-col b { font-size: 0.68rem; }
 }
 </style>
+<style id="calCss">
+/* ============================================================================
+   서금사5구역 안내 — 주요 일정 · 주변 입주물량 캘린더 (v170 라이브)
+   · v170 부터 라이브 index.html 안 style#calCss 블록으로 인라인됩니다.
+   · 애플 스토어 감각(투톤 헤더 · iOS 세그먼트 · 헤어라인 카드 · 넉넉한 여백)을
+     기존 사이트의 색·테마 변수 위에 얹었습니다.
+   ========================================================================== */
+
+#scheduleCal {
+  --cal-ours: #0071E3;
+  --cal-ours-ink: #0062C4;
+  --cal-ours-soft: rgba(0, 113, 227, 0.10);
+  --cal-ours-line: rgba(0, 113, 227, 0.28);
+  --cal-supply: #1E8E5A;
+  --cal-supply-soft: rgba(30, 142, 90, 0.10);
+  --cal-supply-line: rgba(30, 142, 90, 0.26);
+  --cal-ink: var(--ap-ink, #1D1D1F);
+  --cal-dim: var(--ap-dim, #86868B);
+  --cal-dim2: #A1A1A6;
+  --cal-tile: var(--ap-tile, #FFFFFF);
+  --cal-tile2: var(--ap-tile-2, #F5F7FA);
+  --cal-track: #EDF1F6;
+  --cal-hair: var(--ap-hair, rgba(17, 24, 39, 0.07));
+  --cal-hair2: var(--ap-hair-2, rgba(17, 24, 39, 0.14));
+  --cal-sh: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px rgba(17, 24, 39, 0.06);
+  --cal-sh-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --cal-kakao: #FEE500;
+  --cal-kakao-ink: #191600;
+  --cal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cal-r-xl: 22px;
+  --cal-r-lg: 18px;
+  --cal-r-md: 14px;
+}
+
+:root[data-theme="dark"] #scheduleCal {
+  --cal-ours: #4C9BFF;
+  --cal-ours-ink: #6FB2FF;
+  --cal-ours-soft: rgba(76, 155, 255, 0.16);
+  --cal-ours-line: rgba(76, 155, 255, 0.34);
+  --cal-supply: #4BC08A;
+  --cal-supply-soft: rgba(75, 192, 138, 0.16);
+  --cal-supply-line: rgba(75, 192, 138, 0.32);
+  --cal-dim2: #6E6E73;
+  --cal-track: #232B34;
+  --cal-sh: 0 1px 2px rgba(0, 0, 0, 0.30), 0 12px 30px rgba(0, 0, 0, 0.34);
+  --cal-sh-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+}
+
+/* ---------- 1. 히어로 ---------- */
+#scheduleCal .sc-hero {
+  padding: 2px 0 4px;
+}
+
+#scheduleCal .sc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  background: var(--cal-tile2);
+  border: 1px solid var(--cal-hair);
+  color: var(--cal-dim);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+#scheduleCal .sc-eyebrow i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cal-ours);
+  display: inline-block;
+}
+
+#scheduleCal .sc-h2 {
+  display: block;
+  margin: 0 0 9px;
+  font-size: 1.72rem;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.05em;
+  color: var(--cal-ink);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-h2 .k { color: var(--cal-ink); }
+#scheduleCal .sc-h2 .d { color: var(--cal-dim); font-weight: 600; }
+
+#scheduleCal .sc-sub {
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  line-height: 1.62;
+  letter-spacing: -0.012em;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+/* 요약 수치 3칸 — 애플식 큰 숫자 + 옅은 설명 */
+#scheduleCal .sc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+#scheduleCal .sc-stat {
+  padding: 12px 11px 11px;
+  border-radius: var(--cal-r-md);
+  background: var(--cal-tile);
+  border: 1px solid var(--cal-hair);
+  box-shadow: var(--cal-sh-sm);
+  min-width: 0;
+}
+
+#scheduleCal .sc-stat b {
+  display: block;
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  color: var(--cal-ink);
+  white-space: nowrap;
+}
+
+#scheduleCal .sc-stat b i {
+  font-style: normal;
+  font-size: 0.58em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-left: 2px;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-stat.is-ours b { color: var(--cal-ours); }
+#scheduleCal .sc-stat.is-supply b { color: var(--cal-supply); }
+
+#scheduleCal .sc-stat small {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+/* ---------- 2. 컨트롤 (iOS 세그먼트) ---------- */
+#scheduleCal .sc-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 16px;
+}
+
+#scheduleCal .sc-seg {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--cal-track);
+  border: 1px solid var(--cal-hair);
+}
+
+#scheduleCal .sc-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cal-dim);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: color 0.2s var(--cal-ease), background 0.24s var(--cal-ease), box-shadow 0.24s var(--cal-ease);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-seg button[aria-selected="true"] {
+  background: var(--cal-tile);
+  color: var(--cal-ink);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.10), 0 1px 1px rgba(17, 24, 39, 0.06);
+}
+
+:root[data-theme="dark"] #scheduleCal .sc-seg button[aria-selected="true"] {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+#scheduleCal .sc-viewrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#scheduleCal .sc-view {
+  display: inline-flex;
+  min-width: 0;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--cal-tile2);
+  border: 1px solid var(--cal-hair);
+}
+
+#scheduleCal .sc-view button {
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cal-dim);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: background 0.22s var(--cal-ease), color 0.22s var(--cal-ease);
+}
+
+#scheduleCal .sc-view button[aria-selected="true"] {
+  background: var(--cal-ours-soft);
+  color: var(--cal-ours-ink);
+}
+
+#scheduleCal .sc-saveall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--cal-ours-line);
+  background: transparent;
+  color: var(--cal-ours-ink);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#scheduleCal .sc-saveall svg { width: 13px; height: 13px; }
+
+/* ---------- 3. 타임라인 ---------- */
+#scheduleCal .sc-tl { display: block; }
+#scheduleCal .sc-tl[hidden],
+#scheduleCal .sc-cal[hidden] { display: none !important; }
+
+#scheduleCal .sc-year {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 22px 0 10px;
+}
+
+#scheduleCal .sc-year:first-child { margin-top: 4px; }
+
+#scheduleCal .sc-year h3 {
+  margin: 0;
+  font-size: 1.42rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  color: var(--cal-ink);
+}
+
+#scheduleCal .sc-year span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-month::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--cal-hair);
+}
+
+/* 카드 */
+#scheduleCal .sc-card {
+  position: relative;
+  margin: 0 0 10px;
+  padding: 14px 15px 13px;
+  border-radius: var(--cal-r-lg);
+  background: var(--cal-tile);
+  border: 1px solid var(--cal-hair);
+  box-shadow: var(--cal-sh-sm);
+  overflow: hidden;
+}
+
+#scheduleCal .sc-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cal-ours);
+  opacity: 0.85;
+}
+
+#scheduleCal .sc-card.is-supply::before { background: var(--cal-supply); }
+#scheduleCal .sc-card.is-past::before { background: var(--cal-dim2); opacity: 0.5; }
+#scheduleCal .sc-card.is-past { background: var(--cal-tile2); box-shadow: none; }
+
+#scheduleCal .sc-card-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 7px;
+}
+
+#scheduleCal .sc-when {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cal-ours-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#scheduleCal .sc-card.is-supply .sc-when { color: var(--cal-supply); }
+#scheduleCal .sc-card.is-past .sc-when { color: var(--cal-dim); }
+
+#scheduleCal .sc-when em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+#scheduleCal .sc-badge.b-confirm {
+  background: var(--cal-ours-soft);
+  color: var(--cal-ours-ink);
+  border: 1px solid var(--cal-ours-line);
+}
+
+#scheduleCal .sc-badge.b-expected {
+  background: transparent;
+  color: var(--cal-dim);
+  border: 1px dashed var(--cal-hair2);
+}
+
+#scheduleCal .sc-badge.b-done {
+  background: transparent;
+  color: var(--cal-dim);
+  border: 1px solid var(--cal-hair);
+}
+
+#scheduleCal .sc-badge.b-supply {
+  background: var(--cal-supply-soft);
+  color: var(--cal-supply);
+  border: 1px solid var(--cal-supply-line);
+}
+
+#scheduleCal .sc-t {
+  margin: 0 0 5px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--cal-ink);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-d {
+  margin: 0 0 9px;
+  font-size: 0.78rem;
+  line-height: 1.62;
+  letter-spacing: -0.012em;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-d b { color: var(--cal-ink); font-weight: 700; }
+
+#scheduleCal .sc-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 9px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cal-hair);
+  border: 1px solid var(--cal-hair);
+}
+
+#scheduleCal .sc-kv > div {
+  padding: 7px 9px;
+  background: var(--cal-tile2);
+  min-width: 0;
+}
+
+/* 칸이 홀수면 마지막 칸은 한 줄 전체로 — 빈 칸이 어색하게 남지 않게 */
+#scheduleCal .sc-kv > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+#scheduleCal .sc-kv span {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cal-dim);
+  margin-bottom: 2px;
+}
+
+#scheduleCal .sc-kv b {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--cal-ink);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-src {
+  margin: 0 0 10px;
+  font-size: 0.62rem;
+  line-height: 1.55;
+  letter-spacing: -0.008em;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-src a {
+  color: var(--cal-dim);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#scheduleCal .sc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#scheduleCal .sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.16s var(--cal-ease), background 0.2s var(--cal-ease);
+}
+
+#scheduleCal .sc-btn:active { transform: scale(0.97); }
+
+#scheduleCal .sc-btn svg { width: 14px; height: 14px; flex: none; }
+
+#scheduleCal .sc-btn.ics {
+  background: var(--cal-ours-soft);
+  color: var(--cal-ours-ink);
+  border: 1px solid var(--cal-ours-line);
+}
+
+#scheduleCal .sc-btn.kk {
+  background: var(--cal-kakao);
+  color: var(--cal-kakao-ink);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+#scheduleCal .sc-btn.is-off {
+  background: var(--cal-tile2);
+  color: var(--cal-dim);
+  border: 1px dashed var(--cal-hair2);
+}
+
+#scheduleCal .sc-empty {
+  padding: 26px 16px;
+  border-radius: var(--cal-r-lg);
+  border: 1px dashed var(--cal-hair2);
+  color: var(--cal-dim);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#scheduleCal .sc-past summary::-webkit-details-marker { display: none; }
+
+#scheduleCal .sc-past .sc-caret svg {
+  transition: transform 0.22s var(--cal-ease);
+}
+
+#scheduleCal .sc-past[open] .sc-caret svg {
+  transform: rotate(180deg);
+}
+
+#scheduleCal .sc-foot {
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--cal-hair);
+  font-size: 0.62rem;
+  line-height: 1.65;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+/* ---------- 4. 간이 캘린더 ---------- */
+#scheduleCal .sc-cal {
+  border-radius: var(--cal-r-xl);
+  background: var(--cal-tile);
+  border: 1px solid var(--cal-hair);
+  box-shadow: var(--cal-sh);
+  padding: 14px 13px 13px;
+}
+
+#scheduleCal .sc-cal-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+#scheduleCal .sc-cal-h b {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--cal-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#scheduleCal .sc-nav {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--cal-hair);
+  background: var(--cal-tile2);
+  color: var(--cal-ink);
+  cursor: pointer;
+}
+
+#scheduleCal .sc-nav svg { width: 15px; height: 15px; }
+
+#scheduleCal .sc-nav[disabled] { opacity: 0.35; cursor: default; }
+
+#scheduleCal .sc-wk,
+#scheduleCal .sc-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+#scheduleCal .sc-wk span {
+  padding: 3px 0 6px;
+  text-align: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cal-dim2);
+}
+
+#scheduleCal .sc-wk span:first-child { color: #C56A6A; }
+#scheduleCal .sc-wk span:last-child { color: #5F7FC7; }
+
+#scheduleCal .sc-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 38px;
+  padding: 4px 0 3px;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--cal-ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#scheduleCal .sc-cell.is-out { color: var(--cal-dim2); opacity: 0.55; cursor: default; }
+
+#scheduleCal .sc-cell.is-today {
+  box-shadow: inset 0 0 0 1px var(--cal-ours-line);
+}
+
+#scheduleCal .sc-cell.is-on {
+  background: var(--cal-ours);
+  color: #fff;
+  font-weight: 700;
+}
+
+#scheduleCal .sc-cell.is-on .sc-dots { opacity: 1; }
+
+#scheduleCal .sc-dots {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  align-items: center;
+}
+
+#scheduleCal .sc-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: block;
+}
+
+#scheduleCal .sc-dots i.o { background: var(--cal-ours); }
+#scheduleCal .sc-dots i.s { background: var(--cal-supply); }
+#scheduleCal .sc-cell.is-on .sc-dots i.o { background: #fff; }
+#scheduleCal .sc-cell.is-on .sc-dots i.s { background: rgba(255, 255, 255, 0.85); }
+
+#scheduleCal .sc-legend {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 9px 2px 0;
+  border-top: 1px solid var(--cal-hair);
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+#scheduleCal .sc-legend i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+#scheduleCal .sc-daybody { margin: 12px 0 0; }
+
+#scheduleCal .sc-daytitle {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cal-ink);
+}
+
+#scheduleCal .sc-daytitle small {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--cal-dim);
+}
+
+#scheduleCal .sc-mini {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  margin: 0 0 6px;
+  border-radius: 12px;
+  background: var(--cal-tile2);
+  border: 1px solid var(--cal-hair);
+  min-width: 0;
+}
+
+#scheduleCal .sc-mini i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--cal-ours);
+}
+
+#scheduleCal .sc-mini.is-supply i { background: var(--cal-supply); }
+
+#scheduleCal .sc-mini div { min-width: 0; }
+
+#scheduleCal .sc-mini b {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--cal-ink);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-mini span {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.62rem;
+  line-height: 1.45;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+#scheduleCal .sc-mininote {
+  margin: 8px 0 0;
+  font-size: 0.62rem;
+  line-height: 1.55;
+  color: var(--cal-dim);
+  word-break: keep-all;
+}
+
+/* ---------- 5. 토스트 ---------- */
+#calToast {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  transform: translate(-50%, 14px);
+  z-index: 9999;
+  max-width: min(86vw, 380px);
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(29, 29, 31, 0.92);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  text-align: center;
+  word-break: keep-all;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--cal-ease), transform 0.24s var(--cal-ease);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#calToast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 6. 글자 크게·아주 크게 ---------- */
+#fs-large:checked ~ .rv-app #scheduleCal .sc-stats,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-stats {
+  grid-template-columns: 1fr;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-stat:first-child,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-stat:first-child {
+  grid-column: 1 / -1;
+}
+
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-kv {
+  grid-template-columns: 1fr;
+}
+
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-seg button {
+  font-size: 0.7rem;
+  padding: 7px 2px;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-btn,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-btn {
+  flex: 1 1 100%;
+  justify-content: center;
+  min-height: 42px;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-viewrow,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-viewrow {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-view,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-view {
+  align-self: flex-start;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-saveall,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-saveall {
+  justify-content: center;
+  width: 100%;
+}
+
+#fs-large:checked ~ .rv-app #scheduleCal .sc-seg button,
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-seg button {
+  min-height: 40px;
+}
+
+#fs-xlarge:checked ~ .rv-app #scheduleCal .sc-cell {
+  min-height: 42px;
+}
+
+/* ---------- 7. 움직임 최소 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #scheduleCal *,
+  #calToast { transition-duration: 0.01ms !important; animation: none !important; }
+}
+</style>
 </head>
   <style id="aptnerTheme">
     /* ============================================================
@@ -15763,6 +16602,48 @@ window.SG5Share = (function () {
         </div>
 
         <div class="rv-subpane is-active" id="biz-status" role="tabpanel" aria-label="사업 현황">
+<!-- cal:start -->
+<section class="section" id="scheduleCal" data-group="status" aria-labelledby="scTitle">
+  <div class="sc-hero">
+    <p class="sc-eyebrow"><i aria-hidden="true"></i>2026. 12. 5. 기준 · 공문·공고로 확인된 일정</p>
+    <h2 class="sc-h2" id="scTitle"><span class="k">주요 일정.</span><br /><span class="d">주변 입주 물량까지 한눈에.</span></h2>
+    <p class="sc-sub">
+      시공사 공문과 청약 공고, 한국부동산원 입주예정물량정보로 <b>확인된 일정만</b> 담았습니다.
+      날짜가 정해지지 않은 절차는 <b>‘날짜 미정’</b>, 공고 전 예상은 <b>‘예정’</b> 배지로 구분했고,
+      카드마다 <b>.ics 캘린더 저장</b>으로 휴대폰 캘린더(삼성·애플·구글)에 바로 넣을 수 있습니다.
+    </p>
+    <div class="sc-stats" id="scStats" aria-live="polite"></div>
+  </div>
+
+  <div class="sc-tools">
+    <div class="sc-seg" role="tablist" aria-label="일정 구분">
+      <button type="button" role="tab" aria-selected="true" class="is-on" data-filter="all">전체</button>
+      <button type="button" role="tab" aria-selected="false" data-filter="sg5">서금사5 일정</button>
+      <button type="button" role="tab" aria-selected="false" data-filter="supply">주변 입주물량</button>
+    </div>
+    <div class="sc-viewrow">
+      <div class="sc-view" role="group" aria-label="보기 방식">
+        <button type="button" aria-selected="true" class="is-on" data-view="timeline">타임라인</button>
+        <button type="button" aria-selected="false" data-view="calendar">캘린더</button>
+      </div>
+      <button type="button" class="sc-saveall" data-cal-all>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 4v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18.5h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        다가오는 일정 모두 저장
+      </button>
+    </div>
+  </div>
+
+  <div class="sc-tl" id="scTl"></div>
+  <div class="sc-cal" id="scCal" hidden></div>
+
+  <p class="sc-foot">
+    출처 · 시공사 회신 공문(2026. 10. 28.) · 금정구 고시 제2024-113호 · 청약홈 입주자모집공고 · 한국부동산원 입주예정물량정보(2026. 6. 30. 기준) · 시공사 공식 안내. 2026. 12. 5. 확인.<br />
+    입주 예정월은 공고·공단 자료의 <b>월 단위</b> 값이라 공사 일정에 따라 달라질 수 있습니다. 재개발·재건축 단지는 조합원 몫을 뺀 청약 공급분만 공고에 나오므로, 카드에는 <b>단지 총 세대수</b>를 적고 일반분양분을 함께 표시했습니다.
+    2029년 이후 입주(금정산 하늘채 루미엘 등)는 <b>시세·뉴스 › 금정·동래·연제 분양 캘린더</b>에서 확인하세요.
+  </p>
+</section>
+<!-- cal:end -->
+
     <section class="section rg-sec" id="rgSummary" data-group="status" aria-labelledby="rgSumT">
 <span class="section-kicker">사업 요약 · 핵심 판단</span>
 <h2 id="rgSumT">지금 이 사업을 어떻게 봐야 하나</h2>
@@ -30335,6 +31216,7 @@ var MYE_LUNAR_BITS = [
         { id: 'delay',     t: '사업 지연 현황',    k: '지연 경과일 카운터 공사비 금융비용 지체', sub: '사업·계산' },
         { id: 'progress',  t: '진행 8단계',        k: '8단계 진행단계 스테퍼 절차 관리처분인가 착공', sub: '사업·계산' },
         { id: 'timeline',  t: '사업 연혁',         k: '연혁 연표 타임라인 추진경과 날짜', sub: '사업·계산' },
+        { id: 'scheduleCal', t: '주요 일정 캘린더', k: '주요 일정 캘린더 입주물량 입주 예정 입주 예정월 ics 캘린더 저장 공사비 회신 관리처분 총회 조합장 선거 이주 철거 착공 일반분양 주변 단지 청약', sub: '사업·계산' },
         { id: 'design',    t: '설계변경안 비교',   k: '설계변경 층고 커튼월 주차장 도면 원안 스카이브리지', sub: '사업·계산' },
         { id: 'calc',      t: '분담금 계산기',     k: '분담금 계산기 공사비 시뮬레이터 평당 비례율 권리가액 분양가 연면적 환산표', sub: '사업·계산 · 계산기' },
         { id: 'fundPlan',  t: '이주비·단계별 자금계획', k: '이주비 자금 계획 중도금 대출 이자 시뮬레이터 후불제', sub: '사업·계산 · 계산기' },
@@ -31259,7 +32141,7 @@ var MYE_LUNAR_BITS = [
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
         lesson: 'lounge',
-        delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz',
+        delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz', scheduleCal: 'biz',
         calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
         busanEdu: 'docs',
         faq: 'docs', glossary: 'docs', archive: 'docs', v4poll: 'docs', v4meeting: 'docs',
@@ -31269,7 +32151,7 @@ var MYE_LUNAR_BITS = [
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
         bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
-        delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status',
+        delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc',
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
@@ -40941,7 +41823,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v169</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v170</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -49055,7 +49937,7 @@ html.sg5-december-xmas #rvHeader {
     ['rgSummary', '사업 요약', '지금 이 사업을 어떻게 봐야 하나'],
     ['delay', '지연 경과', ''],
     ['progress', '8단계 현황', '지금은 4단계, 관리처분인가를 준비합니다'],
-    ['timeline', '주요 일정', '완료·진행·예정 절차를 한 줄로'],
+    ['timeline', '사업 연혁', '완료·진행·예정 절차를 한 줄로'],
     ['design', '단지 비전', '3,802세대 대단지의 가치'],
     ['rightValueCalc', '권리가액 역산기', '공시가격만으로 감정가 범위를'],
     ['calc', '분담금 계산기', ''],
@@ -49189,5 +50071,774 @@ html.sg5-december-xmas #rvHeader {
 })();
 
 </script>
+<script id="calScript">
+/* ============================================================================
+   서금사5구역 안내 — 주요 일정 · 주변 입주물량 캘린더 (v170 라이브)
+   - 데이터는 공문·고시·청약 공고·한국부동산원 입주예정물량정보로 확인된 것만.
+   - 날짜가 '월' 단위인 입주 일정은 .ics 에서 그 달 전체로 저장합니다(날짜를 지어내지 않음).
+   - 날짜가 없는 절차(이주·철거 등)는 .ics 저장을 막고 안내 문구를 띄웁니다.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var HOST = document.getElementById('scheduleCal');
+  if (!HOST) return;
+
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var PAGE = 'https://seogeumsa5-guide.vercel.app/#scheduleCal';
+  var TODAY = (function () {
+    var t = new Date();
+    return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
+  })();
+
+  /* ── 확인된 일정 ────────────────────────────────────────────────────────
+     kind   sg5 = 서금사5구역 / supply = 주변 입주물량
+     state  done(완료) · confirmed(공문·공고로 날짜 확인) · expected(예정)
+            tbd(날짜 미정)
+     p      day · month · half · none  (날짜 정밀도)
+     ─────────────────────────────────────────────────────────────────── */
+  var EVENTS = [
+    /* ---------- 서금사5 : 지난 일정 ---------- */
+    {
+      id: 'sg5-sip-2024', kind: 'sg5', state: 'done', p: 'day',
+      y: 2024, m: 7, d: 29, when: '2024. 7. 29.',
+      title: '사업시행계획인가 (기준선)',
+      desc: '28개동 3,802세대(임대 386세대 포함) 사업시행계획이 인가됐습니다. 이후 모든 변경은 이 고시와 비교해 읽습니다.',
+      kv: [['규모', '28개동 · 3,802세대'], ['근거', '금정구 고시 제2024-113호']],
+      src: { t: '고시문 PDF', u: 'files/seogeumsa5-gosi-2024-113.pdf' }
+    },
+    {
+      id: 'sg5-appraisal-2025', kind: 'sg5', state: 'done', p: 'month',
+      y: 2025, m: 2, d: 1, when: '2025. 2.',
+      title: '감정평가 통지 · 조합원 분양신청',
+      desc: '84타입 분양가 약 6억 2,778만 원, 기준 공사비 평당 약 750만 원이 이때 통지됐습니다.',
+      kv: [['84타입 분양가', '약 6억 2,778만 원'], ['기준 공사비', '평당 약 750만 원']],
+      src: { t: '분양신청 통지(공개 자료)', u: '' }
+    },
+    {
+      id: 'sg5-cost-letter-2026', kind: 'sg5', state: 'done', p: 'day',
+      y: 2026, m: 10, d: 28, when: '2026. 10. 28.',
+      title: '시공사 공사비 회신 공문 접수',
+      desc: '포스코이앤씨·GS건설이 "연말까지 검토"라고 답한 공문입니다. 금액은 공문에 아직 없습니다.',
+      kv: [['회신 주체', '포스코이앤씨 · GS건설'], ['검토 완료', '2026. 12. 31.까지']],
+      src: { t: '회신 공문 PDF', u: 'files/seogeumsa5-contractor-cost-reply-20261028.pdf' }
+    },
+
+    /* ---------- 서금사5 : 다가오는 일정 ---------- */
+    {
+      id: 'sg5-cost-deadline', kind: 'sg5', state: 'confirmed', p: 'day',
+      y: 2026, m: 12, d: 31, when: '2026. 12. 31. (목)',
+      title: '시공사 공사비 검토 회신 마감',
+      desc: '설계안 공사원가 견적 → 최종 총공사비 산출 → 사업성 분석 뒤 조합과 협의하기로 한 날입니다. <b>총공사비가 분담금의 출발점</b>이라, 회신이 늦어지면 관리처분 일정도 함께 밀립니다.',
+      kv: [['공사비', '최종 총공사비'], ['절차', '설계변경 인가·총회 일정'], ['분담금', '비례율·반영 시점'], ['근거 공문', '2026. 10. 28. 접수']],
+      src: { t: '시공사 회신 공문(1쪽)', u: 'files/seogeumsa5-contractor-cost-reply-20261028.pdf' },
+      alarm: true
+    },
+    {
+      id: 'sg5-election-2027', kind: 'sg5', state: 'expected', p: 'month',
+      y: 2027, m: 3, d: 1, when: '2027. 3. (예정)',
+      title: '차기 조합장 선거',
+      desc: '관리처분 추진 방식과 집행부 구성이 정해지는 일정입니다. 조합 공고로 확정되면 날짜를 이 카드에 붙입니다.',
+      kv: [['성격', '조합 정기 선거'], ['확정', '공고 전(예정)']],
+      src: { t: '사업 타임라인(예정)', u: '' }
+    },
+    {
+      id: 'sg5-mdc-2027', kind: 'sg5', state: 'expected', p: 'half',
+      y: 2027, m: 6, d: 1, when: '2027. 상반기 (예상)',
+      title: '관리처분계획(안) 수립 · 총회',
+      desc: '분담금·이주 시기·일반분양 물량이 숫자로 확정되는 단계입니다. <b>공식 공고는 아직 없습니다</b> — 절차 흐름상 예상한 시기입니다.',
+      kv: [['정해지는 것', '분담금 · 이주 · 일반분양'], ['확정', '조합 총회 공고 전']],
+      src: { t: '사업 단계 흐름(예상)', u: '' }
+    },
+    {
+      id: 'sg5-move', kind: 'sg5', state: 'tbd', p: 'none',
+      y: null, m: null, d: null, when: '관리처분인가 이후',
+      title: '이주 · 철거',
+      desc: '관리처분인가가 확정되어야 이주 일정과 이주비 조건이 정해집니다.',
+      kv: [['선행 조건', '관리처분인가'], ['날짜', '미정']],
+      src: { t: '사업 단계 흐름', u: '' }
+    },
+    {
+      id: 'sg5-build', kind: 'sg5', state: 'tbd', p: 'none',
+      y: null, m: null, d: null, when: '착공 이후',
+      title: '착공 · 일반분양 · 준공',
+      desc: '일반분양 물량과 시기는 관리처분계획에서 정해집니다. 우리 구역 입주 시기도 이때 확정됩니다.',
+      kv: [['일반분양', '관리처분계획에서 확정'], ['입주', '미정']],
+      src: { t: '사업 단계 흐름', u: '' }
+    },
+
+    /* ---------- 주변 입주물량 (2026. 12. ~ 2028) ---------- */
+    {
+      id: 'sup-hillstate-gaya1', kind: 'supply', state: 'supply', p: 'month',
+      y: 2026, m: 12, d: 1, when: '2026. 12.',
+      title: '힐스테이트 가야 1단지',
+      desc: '부산진구 가야동 197 일원 · 지하 6층~지상 36층 3개동. 서면·가야역 생활권입니다.',
+      kv: [['세대수', '406세대'], ['시공', '현대건설'], ['위치', '부산진구 가야동']],
+      src: { t: '청약홈 입주자모집공고(2025. 9. 19.)', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000441&pblancNo=2025000441' }
+    },
+    {
+      id: 'sup-hillstate-gaya2', kind: 'supply', state: 'supply', p: 'month',
+      y: 2026, m: 12, d: 1, when: '2026. 12.',
+      title: '힐스테이트 가야 2단지',
+      desc: '부산진구 가야동 197-3 일원 · 지상 31층 1개동.',
+      kv: [['세대수', '81세대'], ['시공', '현대건설'], ['위치', '부산진구 가야동']],
+      src: { t: '청약홈 입주자모집공고(2025. 9. 19.)', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000442&pblancNo=2025000442' }
+    },
+    {
+      id: 'sup-thesharp-geumjeong', kind: 'supply', state: 'supply', p: 'month',
+      y: 2027, m: 2, d: 1, when: '2027. 2.',
+      title: '더샵 금정위버시티',
+      desc: '금정구 부곡동 200-1(윤산로13번길 57) · 9개동 29층. <b>우리 구역과 같은 금정구</b>에서 가장 가까운 대단지 입주입니다.',
+      kv: [['세대수', '994세대'], ['시공', '포스코이앤씨'], ['위치', '금정구 부곡동']],
+      src: { t: '한국부동산원 입주예정물량정보 · 부동산지인', u: 'https://aptgin.com/home/popup/pp_danji/apt/am312738em15317' }
+    },
+    {
+      id: 'sup-yangjeong-lotte', kind: 'supply', state: 'supply', p: 'month',
+      y: 2027, m: 3, d: 1, when: '2027. 3.',
+      title: '양정 롯데캐슬 프론티엘',
+      desc: '부산진구 양정동 64-3 일원 · 10개동 28층. 양정3구역 재개발이지만 일반분양은 489세대입니다.',
+      kv: [['세대수', '903세대 (일반 489)'], ['시공', '롯데건설'], ['위치', '부산진구 양정동']],
+      src: { t: '청약홈 입주자모집공고 · 롯데캐슬 사업개요', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000234&pblancNo=2024000234' }
+    },
+    {
+      id: 'sup-seomyeon-desian', kind: 'supply', state: 'supply', p: 'month',
+      y: 2027, m: 9, d: 1, when: '2027. 9.',
+      title: '서면 어반센트 데시앙',
+      desc: '부산진구 부암동 690-8 일원 · 5개동 46층. 아파트 762세대와 오피스텔 69실이 함께 들어섭니다.',
+      kv: [['세대수', '762세대 (+오피스텔 69실)'], ['시공', '태영건설'], ['위치', '부산진구 부암동']],
+      src: { t: '청약홈 공고 · 시공사 공사 현황', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000367&pblancNo=2025000367' }
+    },
+    {
+      id: 'sup-dongnae-signature', kind: 'supply', state: 'supply', p: 'month',
+      y: 2027, m: 11, d: 1, when: '2027. 11.',
+      title: '동래 롯데캐슬 시그니처',
+      desc: '동래구 수안동 36-2 일원 · 4개동 47층. 수안지역주택조합 사업으로 일반분양은 164세대입니다.',
+      kv: [['세대수', '870세대 (일반 164)'], ['시공', '롯데건설'], ['위치', '동래구 수안동']],
+      src: { t: '청약 공고 요약(아파트위키, 2026. 8.)', u: 'https://apt.wiki/wiki/%EB%8F%99%EB%9E%98%EB%A1%AF%EB%8D%B0%EC%BA%90%EC%8A%AC%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98' }
+    },
+    {
+      id: 'sup-centumpark-sk', kind: 'supply', state: 'supply', p: 'month',
+      y: 2028, m: 5, d: 1, when: '2028. 5.',
+      title: '센텀파크 SK VIEW',
+      desc: '연제구 연산동 산4 일원 · 3개동 29층. 연제구에서 가장 먼저 확인되는 300세대대 입주입니다.',
+      kv: [['세대수', '309세대'], ['시공', 'SK에코플랜트'], ['위치', '연제구 연산동']],
+      src: { t: '청약홈 입주자모집공고(2024. 10. 11.)', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000571&pblancNo=2024000571' }
+    },
+    {
+      id: 'sup-ssangyong-dongnae', kind: 'supply', state: 'supply', p: 'month',
+      y: 2028, m: 8, d: 1, when: '2028. 8.',
+      title: '쌍용 더 플래티넘 동래 아시아드',
+      desc: '동래구 온천동 1370-1 일원 · 3개동 24층. 온천제2공영아파트일원 가로주택정비사업입니다.',
+      kv: [['세대수', '271세대 (일반 137)'], ['시공', '쌍용건설'], ['위치', '동래구 온천동']],
+      src: { t: '청약홈 입주자모집공고(2025. 6. 27.)', u: 'https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000105&pblancNo=2025000105' }
+    },
+    {
+      id: 'sup-oneatteu', kind: 'supply', state: 'supply', p: 'month',
+      y: 2028, m: 10, d: 1, when: '2028. 10.',
+      title: '동래사적공원 오네뜨',
+      desc: '동래구 명륜동 115-8 일원 · 소규모 단지입니다. 명륜역·동래사적공원 생활권입니다.',
+      kv: [['세대수', '110세대'], ['시공', '남해종합건설'], ['위치', '동래구 명륜동']],
+      src: { t: '청약 공고 요약(집달력)', u: 'https://zipdal.com/apt/2026000217' }
+    }
+  ];
+
+  /* ── 유틸 ─────────────────────────────────────────────────────────────── */
+  function $(sel, root) { return (root || HOST).querySelector(sel); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function plain(s) {
+    return String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function sortKey(ev) {
+    if (!ev.y) return 99999999;
+    return ev.y * 10000 + (ev.m || 1) * 100 + (ev.d || 1);
+  }
+  function ymd(ev) { return ev.y ? ev.y + '.' + pad(ev.m) + '.' + pad(ev.d) : ''; }
+  function icsYmd(y, m, d) { return '' + y + pad(m) + pad(d); }
+  function dayOfWeek(y, m, d) { return new Date(y, m - 1, d).getDay(); }
+  function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+  function isPast(ev) {
+    if (ev.state === 'done') return true;
+    if (ev.p === 'day' && ev.y) {
+      var t = new Date(ev.y, ev.m - 1, ev.d);
+      var now = new Date(TODAY.y, TODAY.m - 1, TODAY.d);
+      return t < now;
+    }
+    return false;
+  }
+  function dday(ev) {
+    if (!ev.y || ev.p !== 'day') return '';
+    var t = new Date(ev.y, ev.m - 1, ev.d);
+    var now = new Date(TODAY.y, TODAY.m - 1, TODAY.d);
+    var diff = Math.round((t - now) / 86400000);
+    if (diff === 0) return 'D-DAY';
+    return diff > 0 ? 'D-' + diff : 'D+' + Math.abs(diff);
+  }
+
+  var BADGE = {
+    done: ['b-done', '완료'],
+    confirmed: ['b-confirm', '일정 확인'],
+    expected: ['b-expected', '예정'],
+    tbd: ['b-expected', '날짜 미정'],
+    supply: ['b-supply', '입주 예정']
+  };
+
+  /* ── 카드 HTML ────────────────────────────────────────────────────────── */
+  var IC_CAL = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 13.4v4.2M9.9 15.5h4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var IC_KK = '<svg class="ic kk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>';
+
+  function cardHtml(ev) {
+    var b = BADGE[ev.state] || BADGE.expected;
+    var cls = 'sc-card' + (ev.kind === 'supply' ? ' is-supply' : '') + (isPast(ev) ? ' is-past' : '');
+    var dd = dday(ev);
+    var act = '';
+    if (isPast(ev)) {
+      act = '';
+    } else if (ev.p === 'none') {
+      act = '<div class="sc-acts">' +
+        '<button type="button" class="sc-btn is-off" data-cal-nodate="1">' + IC_CAL + '.ics 캘린더 저장</button>' +
+        '<button type="button" class="sc-btn kk" data-cal-share="' + ev.id + '">' + IC_KK + '카톡으로 공유</button>' +
+        '</div>';
+    } else {
+      act = '<div class="sc-acts">' +
+        '<button type="button" class="sc-btn ics" data-cal-ics="' + ev.id + '">' + IC_CAL + '.ics 캘린더 저장</button>' +
+        '<button type="button" class="sc-btn kk" data-cal-share="' + ev.id + '">' + IC_KK + '카톡으로 공유</button>' +
+        '</div>';
+    }
+    var kv = '';
+    if (ev.kv && ev.kv.length) {
+      kv = '<div class="sc-kv">' + ev.kv.map(function (p) {
+        return '<div><span>' + esc(p[0]) + '</span><b>' + esc(p[1]) + '</b></div>';
+      }).join('') + '</div>';
+    }
+    var src = '';
+    if (ev.src && ev.src.t) {
+      src = '<p class="sc-src">근거 · ' + (ev.src.u
+        ? '<a href="' + esc(ev.src.u) + '"' + (/^https?:/.test(ev.src.u) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(ev.src.t) + '</a>'
+        : esc(ev.src.t)) + '</p>';
+    }
+    return '<article class="' + cls + '" data-kind="' + ev.kind + '" data-id="' + ev.id + '" data-state="' + ev.state + '">' +
+      '<div class="sc-card-h">' +
+        '<span class="sc-when">' + esc(ev.when) + (dd && !isPast(ev) ? ' <em>' + dd + '</em>' : '') + '</span>' +
+        '<span class="sc-badge ' + b[0] + '">' + b[1] + '</span>' +
+      '</div>' +
+      '<h4 class="sc-t">' + esc(ev.title) + '</h4>' +
+      '<p class="sc-d">' + ev.desc + '</p>' +
+      kv + src + act +
+      '</article>';
+  }
+
+  /* ── 요약 수치 ────────────────────────────────────────────────────────── */
+  function renderStats() {
+    var host = $('#scStats');
+    if (!host) return;
+    var next = EVENTS.filter(function (e) {
+      return e.kind === 'sg5' && e.p === 'day' && !isPast(e);
+    }).sort(function (a, b) { return sortKey(a) - sortKey(b); })[0];
+    var supply = EVENTS.filter(function (e) { return e.kind === 'supply'; });
+    var total = 0;
+    supply.forEach(function (e) {
+      var p = (e.kv || []).filter(function (x) { return x[0] === '세대수'; })[0];
+      var num = p ? (p[1].match(/([\d,]+)\s*세대/) || [])[1] : '';
+      if (num) total += parseInt(num.replace(/,/g, ''), 10) || 0;
+    });
+    var firstM = supply[0], lastM = supply[supply.length - 1];
+    host.innerHTML =
+      '<div class="sc-stat is-ours"><b>' + (next ? dday(next) : '—') + '</b><small>다음 일정 · ' +
+        esc(next ? next.title : '확인된 일정 없음') + '</small></div>' +
+      '<div class="sc-stat is-supply"><b>' + supply.length + '곳</b><small>주변 입주 예정 · ' +
+        esc(firstM.when.replace(/\.$/, '')) + ' ~ ' + esc(lastM.when.replace(/\.$/, '')) + '</small></div>' +
+      '<div class="sc-stat"><b>' + total.toLocaleString('ko-KR') + '<i>세대</i></b><small>확인된 공고·부동산원 자료</small></div>';
+  }
+
+  /* ── 타임라인 ─────────────────────────────────────────────────────────── */
+  var state = { filter: 'all', view: 'timeline', calY: null, calM: null, sel: null };
+
+  function matchFilter(ev) {
+    if (state.filter === 'all') return true;
+    return ev.kind === state.filter;
+  }
+
+  function renderTimeline() {
+    var host = $('#scTl');
+    var list = EVENTS.filter(matchFilter);
+    var future = list.filter(function (e) { return !isPast(e) && e.y; })
+      .sort(function (a, b) {
+        /* 같은 달 안에서는 우리 구역 일정 → 주변 입주물량 순 (날짜는 그 안에서 오름차순) */
+        if (a.y !== b.y) return a.y - b.y;
+        if (a.m !== b.m) return a.m - b.m;
+        if (a.kind !== b.kind) return a.kind === 'sg5' ? -1 : 1;
+        return (a.d || 1) - (b.d || 1);
+      });
+    var undated = list.filter(function (e) { return !e.y; });
+    var past = list.filter(function (e) { return isPast(e) && e.y; })
+      .sort(function (a, b) { return sortKey(b) - sortKey(a); });
+
+    if (!list.length) {
+      host.innerHTML = '<p class="sc-empty">이 조건에 해당하는 일정이 없습니다.</p>';
+      return;
+    }
+
+    var html = '';
+    var year = null, month = null;
+    future.forEach(function (ev) {
+      if (ev.y !== year) {
+        year = ev.y; month = null;
+        var count = future.filter(function (x) { return x.y === year; }).length;
+        html += '<div class="sc-year"><h3>' + year + '</h3><span>' + count + '개 일정</span></div>';
+      }
+      if (ev.m !== month) {
+        month = ev.m;
+        html += '<div class="sc-month">' + month + '월</div>';
+      }
+      html += cardHtml(ev);
+    });
+
+    if (undated.length) {
+      html += '<div class="sc-year"><h3>미정</h3><span>절차만 정해진 일정</span></div>' +
+        '<div class="sc-month">날짜가 정해지면 알려 드립니다</div>';
+      undated.forEach(function (ev) { html += cardHtml(ev); });
+    }
+
+    if (past.length) {
+      html += '<details class="sc-past" style="margin-top:18px;">' +
+        '<summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;background:var(--cal-tile2);border:1px solid var(--cal-hair);font-size:.74rem;font-weight:700;color:var(--cal-dim);">' +
+        '<span>지난 일정 ' + past.length + '건 보기</span>' +
+        '<span class="sc-caret" aria-hidden="true" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:600;color:var(--cal-dim2);">2024 – 2026' +
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>' +
+        '<div style="margin-top:10px;">' + past.map(cardHtml).join('') + '</div></details>';
+    }
+
+    host.innerHTML = html;
+  }
+
+  /* ── 간이 캘린더 ──────────────────────────────────────────────────────── */
+  function monthBounds() {
+    var dated = EVENTS.filter(function (e) { return e.y && e.p !== 'half'; });
+    var min = dated.reduce(function (a, e) { return sortKey(e) < sortKey(a) ? e : a; }, dated[0]);
+    var max = dated.reduce(function (a, e) { return sortKey(e) > sortKey(a) ? e : a; }, dated[0]);
+    return { from: { y: min.y, m: min.m }, to: { y: max.y, m: max.m } };
+  }
+
+  function monthIndex(y, m) { return y * 12 + (m - 1); }
+
+  function moveMonth(delta) {
+    var b = monthBounds();
+    var idx = monthIndex(state.calY, state.calM) + delta;
+    if (idx < monthIndex(b.from.y, b.from.m)) idx = monthIndex(b.from.y, b.from.m);
+    if (idx > monthIndex(b.to.y, b.to.m)) idx = monthIndex(b.to.y, b.to.m);
+    state.calY = Math.floor(idx / 12);
+    state.calM = (idx % 12) + 1;
+    state.sel = null;
+    renderCalendar();
+  }
+
+  function eventsOnDay(y, m, d) {
+    return EVENTS.filter(function (e) {
+      if (!matchFilter(e)) return false;
+      return e.p === 'day' && e.y === y && e.m === m && e.d === d;
+    });
+  }
+
+  function eventsInMonth(y, m) {
+    return EVENTS.filter(function (e) {
+      if (!matchFilter(e)) return false;
+      if (!e.y) return false;
+      if (e.p === 'day') return false;
+      return e.y === y && e.m === m;
+    });
+  }
+
+  function renderCalendar() {
+    var host = $('#scCal');
+    var b = monthBounds();
+    var y = state.calY, m = state.calM;
+    var first = dayOfWeek(y, m, 1);
+    var last = daysInMonth(y, m);
+    var rows = Math.ceil((first + last) / 7);
+    var prevY = m === 1 ? y - 1 : y, prevM = m === 1 ? 12 : m - 1;
+    var prevLast = daysInMonth(prevY, prevM);
+
+    var cells = '';
+    for (var i = 0; i < rows * 7; i++) {
+      var dayNum = i - first + 1;
+      if (dayNum < 1) {
+        cells += '<span class="sc-cell is-out" aria-hidden="true">' + (prevLast + dayNum) + '</span>';
+        continue;
+      }
+      if (dayNum > last) {
+        cells += '<span class="sc-cell is-out" aria-hidden="true">' + (dayNum - last) + '</span>';
+        continue;
+      }
+      var evs = eventsOnDay(y, m, dayNum);
+      var dot = '';
+      if (evs.length) {
+        var hasO = evs.some(function (e) { return e.kind === 'sg5'; });
+        var hasS = evs.some(function (e) { return e.kind === 'supply'; });
+        dot = '<span class="sc-dots">' + (hasO ? '<i class="o"></i>' : '') + (hasS ? '<i class="s"></i>' : '') + '</span>';
+      } else {
+        dot = '<span class="sc-dots"></span>';
+      }
+      var isToday = (y === TODAY.y && m === TODAY.m && dayNum === TODAY.d);
+      var selKey = y + '-' + pad(m) + '-' + pad(dayNum);
+      var isOn = state.sel === selKey;
+      cells += '<button type="button" class="sc-cell' + (isToday ? ' is-today' : '') + (isOn ? ' is-on' : '') + '" data-cal-day="' + selKey + '"' +
+        (isOn ? ' aria-pressed="true"' : ' aria-pressed="false"') +
+        ' aria-label="' + m + '월 ' + dayNum + '일' + (evs.length ? ', 일정 ' + evs.length + '건' : '') + '">' +
+        dayNum + dot + '</button>';
+    }
+
+    var idx = monthIndex(y, m);
+    var canPrev = idx > monthIndex(b.from.y, b.from.m);
+    var canNext = idx < monthIndex(b.to.y, b.to.m);
+
+    var dayHtml = '';
+    if (state.sel) {
+      var parts = state.sel.split('-');
+      var sy = +parts[0], sm = +parts[1], sd = +parts[2];
+      var list = eventsOnDay(sy, sm, sd);
+      dayHtml += '<div class="sc-daybody"><p class="sc-daytitle">' + sm + '월 ' + sd + '일 (' + WEEK[dayOfWeek(sy, sm, sd)] + ')' +
+        ' <small>' + (list.length ? list.length + '건' : '일정 없음') + '</small></p>';
+      if (list.length) {
+        list.forEach(function (e) {
+          dayHtml += '<div class="sc-mini' + (e.kind === 'supply' ? ' is-supply' : '') + '"><i></i><div><b>' + esc(e.title) + '</b><span>' +
+            esc(e.kind === 'sg5' ? '서금사5구역' : '주변 입주물량') + ' · ' + esc(e.state === 'supply' ? '입주 예정' : (e.state === 'confirmed' ? '일정 확인' : '예정')) + '</span></div></div>';
+        });
+      } else {
+        dayHtml += '<p class="sc-mininote">이 날은 확인된 일정이 없습니다. 아래 ‘이 달의 일정’을 확인하세요.</p>';
+      }
+      dayHtml += '</div>';
+    }
+
+    var monthEvs = eventsInMonth(y, m).sort(function (a, b2) { return sortKey(a) - sortKey(b2); });
+    if (monthEvs.length) {
+      dayHtml += '<div class="sc-daybody"><p class="sc-daytitle">이 달의 일정 <small>날짜 미정 · 월 단위</small></p>';
+      monthEvs.forEach(function (e) {
+        dayHtml += '<div class="sc-mini' + (e.kind === 'supply' ? ' is-supply' : '') + '"><i></i><div><b>' + esc(e.title) + '</b><span>' +
+          esc(e.when) + ' · ' + esc(e.kind === 'supply' ? '입주 예정' : '예정') + '</span></div></div>';
+      });
+      dayHtml += '</div>';
+    }
+
+    host.innerHTML =
+      '<div class="sc-cal-h">' +
+        '<button type="button" class="sc-nav" data-cal-prev aria-label="이전 달"' + (canPrev ? '' : ' disabled') + '>' +
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '<b>' + y + '년 ' + m + '월</b>' +
+        '<button type="button" class="sc-nav" data-cal-next aria-label="다음 달"' + (canNext ? '' : ' disabled') + '>' +
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '</div>' +
+      '<div class="sc-wk" aria-hidden="true">' + WEEK.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+      '<div class="sc-days" role="grid" aria-label="' + y + '년 ' + m + '월 일정 달력">' + cells + '</div>' +
+      '<div class="sc-legend">' +
+        (state.filter === 'supply' ? '' : '<span><i style="background:var(--cal-ours)"></i>서금사5 일정</span>') +
+        (state.filter === 'sg5' ? '' : '<span><i style="background:var(--cal-supply)"></i>주변 입주물량</span>') +
+        '<span style="margin-left:auto;color:var(--cal-dim2)">' + y + '.' + pad(m) + '</span></div>' +
+      dayHtml;
+  }
+
+  /* ── .ics 만들기 ──────────────────────────────────────────────────────── */
+  function icsEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  /* 표준(RFC 5545)대로 75옥타브에서 접습니다 — 한글은 한 글자가 3바이트. */
+  function fold(line) {
+    var chars = Array.from(String(line));
+    var out = [];
+    var cur = '';
+    var bytes = 0;
+    var limit = 73; /* 첫 줄 75 − CRLF 여유, 이어지는 줄은 앞 공백 포함 74 */
+    chars.forEach(function (ch) {
+      var b = new TextEncoder().encode(ch).length;
+      if (bytes + b > limit) {
+        out.push(cur);
+        cur = ' ' + ch;
+        bytes = 1 + b;
+        limit = 74;
+      } else {
+        cur += ch;
+        bytes += b;
+      }
+    });
+    out.push(cur);
+    return out.join('\r\n');
+  }
+
+  function icsStamp() {
+    var d = new Date();
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' +
+      pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+  }
+
+  function icsEvent(ev, stamp) {
+    var start, end;
+    if (ev.p === 'day') {
+      start = icsYmd(ev.y, ev.m, ev.d);
+      var nx = new Date(ev.y, ev.m - 1, ev.d + 1);
+      end = icsYmd(nx.getFullYear(), nx.getMonth() + 1, nx.getDate());
+    } else {
+      /* 월 단위 — 그 달 전체를 '입주 예정월'로 잡습니다(날짜를 지어내지 않음) */
+      start = icsYmd(ev.y, ev.m, 1);
+      var nm = ev.m === 12 ? { y: ev.y + 1, m: 1 } : { y: ev.y, m: ev.m + 1 };
+      end = icsYmd(nm.y, nm.m, 1);
+    }
+    var who = ev.kind === 'supply' ? '[입주] ' : '[서금사5] ';
+    var desc = [];
+    desc.push(plain(ev.desc));
+    if (ev.kv && ev.kv.length) {
+      desc.push('');
+      ev.kv.forEach(function (p) { desc.push('· ' + p[0] + ': ' + p[1]); });
+    }
+    if (ev.src && ev.src.t) desc.push('', '근거: ' + ev.src.t);
+    if (ev.p !== 'day') desc.push('', '※ 공개 자료의 월 단위 일정입니다. 정확한 날짜는 공고·안내로 확정됩니다.');
+    desc.push('', '서금사5구역 안내 페이지에서 확인');
+
+    var lines = [
+      'BEGIN:VEVENT',
+      'UID:sg5cal-' + ev.id + '@seogeumsa5-guide',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + start,
+      'DTEND;VALUE=DATE:' + end,
+      'SUMMARY:' + icsEsc(who + ev.title),
+      'DESCRIPTION:' + icsEsc(desc.join('\n')),
+      'CATEGORIES:' + icsEsc(ev.kind === 'supply' ? '주변 입주물량' : '서금사5구역'),
+      'TRANSP:' + (ev.p === 'day' ? 'OPAQUE' : 'TRANSPARENT'),
+      'URL:' + PAGE
+    ];
+    if (ev.state === 'supply') lines.push('LOCATION:' + icsEsc('부산 ' + (ev.kv.filter(function (p) { return p[0] === '위치'; })[0] || ['', ''])[1]));
+    if (ev.alarm) {
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(who + ev.title + ' 하루 전'),
+        'TRIGGER:-P1D', 'END:VALARM');
+    }
+    lines.push('END:VEVENT');
+    return lines.map(fold).join('\r\n');
+  }
+
+  function icsWrap(events, name) {
+    var stamp = icsStamp();
+    var head = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//seogeumsa5-guide//주요 일정·주변 입주물량//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + icsEsc(name),
+      'X-WR-TIMEZONE:Asia/Seoul'
+    ];
+    var body = events.map(function (ev) { return icsEvent(ev, stamp); });
+    return head.map(fold).join('\r\n') + '\r\n' + body.join('\r\n') + '\r\nEND:VCALENDAR\r\n';
+  }
+
+  function download(name, text) {
+    var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); } catch (e) {}
+      URL.revokeObjectURL(url);
+    }, 1200);
+  }
+
+  function fileSlug(ev) {
+    return 'seogeumsa5-' + (ev.kind === 'supply' ? '입주-' : '일정-') +
+      (ev.p === 'day' ? ev.when.replace(/[^0-9]+/g, '-').replace(/-+$/, '') + '-' : '') +
+      ev.title.replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 24) + '.ics';
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e2) { return false; }
+  }
+
+  /* ── 토스트 ───────────────────────────────────────────────────────────── */
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.id = 'calToast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2400);
+  }
+
+  /* ── 공유 ─────────────────────────────────────────────────────────────── */
+  function shareEvent(ev) {
+    var line = (ev.kind === 'supply' ? '[부산 입주] ' : '[서금사5] ') + ev.when + ' ' + ev.title;
+    if (ev.kind === 'supply' && ev.kv) {
+      var hh = ev.kv.filter(function (p) { return p[0] === '세대수'; })[0];
+      var loc = ev.kv.filter(function (p) { return p[0] === '위치'; })[0];
+      if (hh) line += ' · ' + hh[1];
+      if (loc) line += ' (' + loc[1] + ')';
+    } else if (ev.p === 'day') {
+      line += ' · ' + dday(ev);
+    }
+    var text = line + '\n' + PAGE;
+    copyText(text);
+    if (typeof window.sg5ShareLinkVia === 'function') {
+      var res = window.sg5ShareLinkVia(PAGE, line, '서금사5구역 주요 일정');
+      if (res && res.then) {
+        res.then(function (r) {
+          if (r === 'shared') toast('카톡으로 보냈습니다.');
+          else if (r === 'intent') toast('카카오톡 공유 창을 엽니다. 문구와 링크도 복사해 두었습니다.');
+          else toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+        }, function () {
+          toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+        });
+      }
+    } else if (navigator.share) {
+      navigator.share({ title: '서금사5구역 주요 일정', text: line, url: PAGE }).catch(function () {});
+    } else {
+      toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+    }
+  }
+
+  /* ── 이벤트 연결 ──────────────────────────────────────────────────────── */
+  function bind() {
+    HOST.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      var seg = t.closest('.sc-seg button');
+      if (seg) {
+        state.filter = seg.getAttribute('data-filter');
+        Array.prototype.forEach.call(HOST.querySelectorAll('.sc-seg button'), function (b) {
+          var on = b === seg;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.classList.toggle('is-on', on);
+        });
+        renderTimeline();
+        if (state.view === 'calendar') renderCalendar();
+        return;
+      }
+
+      var view = t.closest('.sc-view button');
+      if (view) {
+        state.view = view.getAttribute('data-view');
+        Array.prototype.forEach.call(HOST.querySelectorAll('.sc-view button'), function (b) {
+          var on = b === view;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.classList.toggle('is-on', on);
+        });
+        var tl = $('#scTl'), cal = $('#scCal');
+        var isCal = state.view === 'calendar';
+        if (tl) tl.hidden = isCal;
+        if (cal) cal.hidden = !isCal;
+        if (isCal) renderCalendar();
+        return;
+      }
+
+      var prev = t.closest('[data-cal-prev]');
+      if (prev) { moveMonth(-1); return; }
+      var next = t.closest('[data-cal-next]');
+      if (next) { moveMonth(1); return; }
+
+      var day = t.closest('[data-cal-day]');
+      if (day) {
+        state.sel = day.getAttribute('data-cal-day');
+        renderCalendar();
+        return;
+      }
+
+      var icsBtn = t.closest('[data-cal-ics]');
+      if (icsBtn) {
+        var id = icsBtn.getAttribute('data-cal-ics');
+        var ev = EVENTS.filter(function (x) { return x.id === id; })[0];
+        if (!ev) return;
+        download(fileSlug(ev), icsWrap([ev], ev.title));
+        toast('캘린더 파일을 저장했습니다. 열어서 일정을 추가하세요.');
+        return;
+      }
+
+      var nodate = t.closest('[data-cal-nodate]');
+      if (nodate) {
+        toast('날짜가 확정되면 .ics로 저장할 수 있어요.');
+        return;
+      }
+
+      var shareBtn = t.closest('[data-cal-share]');
+      if (shareBtn) {
+        var ev2 = EVENTS.filter(function (x) { return x.id === shareBtn.getAttribute('data-cal-share'); })[0];
+        if (ev2) shareEvent(ev2);
+        return;
+      }
+
+      var all = t.closest('[data-cal-all]');
+      if (all) {
+        var dated = EVENTS.filter(function (x) { return matchFilter(x) && x.y && x.p !== 'half' && !isPast(x); })
+          .sort(function (a, b) { return sortKey(a) - sortKey(b); });
+        if (!dated.length) { toast('저장할 일정이 없습니다.'); return; }
+        download('seogeumsa5-주요일정-모두저장.ics', icsWrap(dated, '서금사5 주요 일정 · 주변 입주물량'));
+        toast(dated.length + '건을 캘린더 파일로 저장했습니다.');
+      }
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────────────────────── */
+  function init() {
+    var b = monthBounds();
+    var idx = monthIndex(TODAY.y, TODAY.m);
+    if (idx < monthIndex(b.from.y, b.from.m)) idx = monthIndex(b.from.y, b.from.m);
+    if (idx > monthIndex(b.to.y, b.to.m)) idx = monthIndex(b.to.y, b.to.m);
+    state.calY = Math.floor(idx / 12);
+    state.calM = (idx % 12) + 1;
+    renderStats();
+    renderTimeline();
+    bind();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  window.sg5Calendar = {
+    events: EVENTS,
+    ics: function (id) {
+      var ev = EVENTS.filter(function (x) { return x.id === id; })[0];
+      return ev ? icsWrap([ev], ev.title) : '';
+    },
+    allIcs: function () {
+      var dated = EVENTS.filter(function (x) { return x.y && x.p !== 'half' && !isPast(x); });
+      return icsWrap(dated, '서금사5 주요 일정 · 주변 입주물량');
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
