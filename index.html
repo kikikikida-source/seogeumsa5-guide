@@ -4364,7 +4364,7 @@
       font-size: 0.76rem;
       color: var(--muted);
     }
-    .v3-leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .v3-leg-item { display: inline-flex; align-items: center; gap: 6px; }
     .v3-leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     :root[data-theme="light"] .v3-scatter-tip { background: #f8fafc; }
     :root[data-theme="light"] .v3-scatter-svg text.v3-ax { fill: #64748b; }
@@ -15593,20 +15593,19 @@ window.SG5Share = (function () {
         <span>부산 금정구 서동 302-1832 · 1층</span>
         <span class="ct-sub">김정옥(서동마님) · 카톡 오픈채팅 함께 운영 · 서동역 도보 약 11분</span>
       </div>
-      <a class="ct-btn call" href="tel:01025780067" aria-label="동행 사랑방 김정옥 님께 전화">전화</a>
     </div>
     <div class="ct-acts">
+      <a class="ct-call" href="tel:01025780067" aria-label="동행 사랑방 김정옥 님께 전화"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화</a>
       <a class="ct-mini" href="https://map.kakao.com/link/map/%EC%84%9C%EA%B8%88%EC%82%AC5%20%EB%8F%99%ED%96%89%EC%82%AC%EB%9E%91%EB%B0%A9,35.2138698968525,129.10129402854" target="_blank" rel="noopener noreferrer">카카오맵</a>
       <a class="ct-mini" href="#loungeDirections" data-go="loungeDirections">약도 크게 보기</a>
     </div>
     <div class="ct-row">
       <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg></span>
       <div class="ct-b">
-        <b>조합사무실</b>
+        <b>조합사무실<em class="ct-tag">방문</em></b>
         <span>부산 금정구 서동로 129, 3층</span>
         <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소 · 전화번호는 사이트에 공개된 자료가 없습니다</span>
       </div>
-      <span class="ct-btn ghost">방문</span>
     </div>
   </div>
 </section>
@@ -18703,71 +18702,69 @@ window.SG5Share = (function () {
     <b><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>2D 단지 가치 · 평당가 비교</b>
     <span>가로축: 입주·추진 시기 · 세로축: 3.3㎡(1평)당 가격 · 점을 눌러 확인</span>
   </div>
-  <svg class="v3-scatter-svg" viewBox="0 0 640 290" role="img" aria-label="서금사5구역과 인근 단지의 연식 대비 평당가 2D 비교 차트">
-    <!-- horizontal grid lines (1000만 ~ 5000만) -->
-    <line class="v3-grid-line" x1="68" y1="230" x2="610" y2="230" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
-    <line class="v3-grid-line" x1="68" y1="180" x2="610" y2="180" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
-    <line class="v3-grid-line" x1="68" y1="130" x2="610" y2="130" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
-    <line class="v3-grid-line" x1="68" y1="80" x2="610" y2="80" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
-    <line class="v3-grid-line" x1="68" y1="30" x2="610" y2="30" stroke="rgba(255,255,255,0.12)" />
+  <svg class="v3-scatter-svg" viewBox="0 0 300 285" role="img" aria-label="서금사5구역과 인근 단지의 입주 시기 대비 평당가 2D 비교 차트">
+    <!-- 가로 눈금선 (1,000만 ~ 5,000만) -->
+    <line class="v3-grid-line" x1="48" y1="224" x2="292" y2="224" stroke="rgba(255,255,255,0.10)" stroke-dasharray="3,4" />
+    <line class="v3-grid-line" x1="48" y1="174" x2="292" y2="174" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
+    <line class="v3-grid-line" x1="48" y1="124" x2="292" y2="124" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
+    <line class="v3-grid-line" x1="48" y1="74" x2="292" y2="74" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,4" />
+    <line class="v3-grid-line v3-grid-top" x1="48" y1="24" x2="292" y2="24" stroke="rgba(255,255,255,0.14)" />
 
-    <!-- Y axis labels -->
-    <text class="v3-ax" x="58" y="234" text-anchor="end" font-size="11" fill="#94a3b8">1,000만</text>
-    <text class="v3-ax" x="58" y="184" text-anchor="end" font-size="11" fill="#94a3b8">2,000만</text>
-    <text class="v3-ax" x="58" y="134" text-anchor="end" font-size="11" fill="#94a3b8">3,000만</text>
-    <text class="v3-ax" x="58" y="84" text-anchor="end" font-size="11" fill="#94a3b8">4,000만</text>
-    <text class="v3-ax" x="58" y="34" text-anchor="end" font-size="11" fill="#94a3b8">5,000만</text>
+    <!-- 세로축 눈금 -->
+    <text class="v3-ax" x="44" y="228" text-anchor="end">1,000만</text>
+    <text class="v3-ax" x="44" y="178" text-anchor="end">2,000만</text>
+    <text class="v3-ax" x="44" y="128" text-anchor="end">3,000만</text>
+    <text class="v3-ax" x="44" y="78" text-anchor="end">4,000만</text>
+    <text class="v3-ax" x="44" y="28" text-anchor="end">5,000만</text>
 
-    <!-- X axis labels -->
-    <text class="v3-ax" x="125" y="256" text-anchor="middle" font-size="11" fill="#94a3b8">2024 준공</text>
-    <text class="v3-ax" x="315" y="256" text-anchor="middle" font-size="11" fill="#94a3b8">2027 입주예정</text>
-    <text class="v3-ax" x="530" y="256" text-anchor="middle" font-size="11" fill="#94a3b8">2030 예정·추진</text>
+    <!-- 가로축 눈금 -->
+    <text class="v3-ax" x="66" y="250" text-anchor="middle">2024 준공</text>
+    <text class="v3-ax" x="158" y="250" text-anchor="middle">2027 입주예정</text>
+    <text class="v3-ax" x="260" y="250" text-anchor="middle">2030 예정·추진</text>
 
-    <!-- Point 1: 래미안 포레스티지 84 (2024, 2765만 -> y = 230 - (2765-1000)/1000*50 = 141.75) -->
-    <g class="v3-dot-btn" tabindex="0" role="button" data-sc-tip="<b>래미안 포레스티지 1단지 (84.97㎡ · 34평)</b><br/>2024년 준공 · 매매 9억 4,000만 원 · <b>평당 약 2,765만 원</b> (금정구 장전동 대장 신축)">
-      <circle cx="125" cy="142" r="18" fill="transparent" />
-      <circle class="v3-dot-main" cx="125" cy="142" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
-      <text class="v3-pt-lbl" x="125" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">래미안 포레스티지 84</text>
-      <text class="v3-ax" x="125" y="164" text-anchor="middle" font-size="10" fill="#7dd3fc">2,765만/평</text>
+    <!-- 1. 래미안 포레스티지 84 · 2,765만/평 -->
+    <g class="v3-dot-btn" tabindex="0" role="button" aria-label="래미안 포레스티지 84 2,765만/평" data-sc-tip="&lt;b&gt;래미안 포레스티지 1단지 (84.97㎡ · 34평)&lt;/b&gt;&lt;br/&gt;2024년 준공 · 매매 9억 4,000만 원 · &lt;b&gt;평당 약 2,765만 원&lt;/b&gt; (금정구 장전동 대장 신축)">
+      <circle cx="66" cy="136" r="20" fill="transparent" />
+      <circle class="v3-dot-main" cx="66" cy="136" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+      <text class="v3-pt-val" x="66" y="160" text-anchor="middle">2,765만/평</text>
     </g>
 
-    <!-- Point 2: 더샵 금정위버시티 59 (2027, 2545만 -> y = 230 - 1.545*50 = 152.75) -->
-    <g class="v3-dot-btn" tabindex="0" role="button" data-sc-tip="<b>더샵 금정위버시티 (59.99㎡ · 25평)</b><br/>2027.02 입주예정 · 분양권 6억 3,631만 원 · <b>평당 약 2,545만 원</b> (금정구 부곡동)">
-      <circle cx="305" cy="153" r="18" fill="transparent" />
-      <circle class="v3-dot-main" cx="305" cy="153" r="8" fill="#a78bfa" stroke="#0f172a" stroke-width="2" />
-      <text class="v3-pt-lbl" x="305" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">금정위버시티 59</text>
-      <text class="v3-ax" x="305" y="172" text-anchor="middle" font-size="10" fill="#c4b5fd">2,545만/평</text>
+    <!-- 2. 더샵 금정위버시티 59 · 2,545만/평 -->
+    <g class="v3-dot-btn" tabindex="0" role="button" aria-label="더샵 금정위버시티 59 2,545만/평" data-sc-tip="&lt;b&gt;더샵 금정위버시티 (59.99㎡ · 25평)&lt;/b&gt;&lt;br/&gt;2027.02 입주예정 · 분양권 6억 3,631만 원 · &lt;b&gt;평당 약 2,545만 원&lt;/b&gt; (금정구 부곡동)">
+      <circle cx="152" cy="147" r="20" fill="transparent" />
+      <circle class="v3-dot-main" cx="152" cy="147" r="8" fill="#a78bfa" stroke="#0f172a" stroke-width="2" />
+      <text class="v3-pt-val" x="152" y="129" text-anchor="middle">2,545만/평</text>
     </g>
 
-    <!-- Point 3: 더샵 금정위버시티 84 (2027, 2093만 -> y = 230 - 1.093*50 = 175.35) -->
-    <g class="v3-dot-btn" tabindex="0" role="button" data-sc-tip="<b>더샵 금정위버시티 (84.99㎡ · 34평)</b><br/>2027.02 입주예정 · 분양권 7억 1,146만 원 · <b>평당 약 2,093만 원</b> (금정구 부곡동)">
-      <circle cx="330" cy="186" r="18" fill="transparent" />
-      <circle class="v3-dot-main" cx="330" cy="186" r="9" fill="#818cf8" stroke="#0f172a" stroke-width="2" />
-      <text class="v3-pt-lbl" x="330" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">금정위버시티 84 (2,093만/평)</text>
+    <!-- 3. 더샵 금정위버시티 84 · 2,093만/평 -->
+    <g class="v3-dot-btn" tabindex="0" role="button" aria-label="더샵 금정위버시티 84 2,093만/평" data-sc-tip="&lt;b&gt;더샵 금정위버시티 (84.99㎡ · 34평)&lt;/b&gt;&lt;br/&gt;2027.02 입주예정 · 분양권 7억 1,146만 원 · &lt;b&gt;평당 약 2,093만 원&lt;/b&gt; (금정구 부곡동)">
+      <circle cx="196" cy="169" r="20" fill="transparent" />
+      <circle class="v3-dot-main" cx="196" cy="169" r="9" fill="#818cf8" stroke="#0f172a" stroke-width="2" />
+      <text class="v3-pt-val" x="180" y="172" text-anchor="end">2,093만/평</text>
     </g>
 
-    <!-- Point 4: 르엘 리버파크 센텀 104 (2030, 4493만 -> y = 230 - 3.493*50 = 55.35) -->
-    <g class="v3-dot-btn" tabindex="0" role="button" data-sc-tip="<b>르엘 리버파크 센텀 (104.69㎡ · 42평)</b><br/>2030 입주예정 · 분양권 18억 8,714만 원 · <b>평당 약 4,493만 원</b> (해운대구 센텀생활권)">
-      <circle cx="530" cy="55" r="18" fill="transparent" />
-      <circle class="v3-dot-main" cx="530" cy="55" r="9" fill="#f472b6" stroke="#0f172a" stroke-width="2" />
-      <text class="v3-pt-lbl" x="530" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0">르엘 리버파크 센텀 104</text>
-      <text class="v3-ax" x="530" y="76" text-anchor="middle" font-size="10" fill="#f9a8d4">4,493만/평</text>
+    <!-- 4. 르엘 리버파크 센텀 104 · 4,493만/평 -->
+    <g class="v3-dot-btn" tabindex="0" role="button" aria-label="르엘 리버파크 센텀 104 4,493만/평" data-sc-tip="&lt;b&gt;르엘 리버파크 센텀 (104.69㎡ · 42평)&lt;/b&gt;&lt;br/&gt;2030 입주예정 · 분양권 18억 8,714만 원 · &lt;b&gt;평당 약 4,493만 원&lt;/b&gt; (해운대구 센텀생활권)">
+      <circle cx="268" cy="49" r="20" fill="transparent" />
+      <circle class="v3-dot-main" cx="268" cy="49" r="9" fill="#f472b6" stroke="#0f172a" stroke-width="2" />
+      <text class="v3-pt-val" x="292" y="73" text-anchor="end">4,493만/평</text>
     </g>
 
-    <!-- Point 5: 서금사5구역 84 (추정 분양가 1846만 -> y = 230 - 0.846*50 = 187.7) -->
-    <g class="v3-dot-btn active" tabindex="0" role="button" data-sc-tip="<b>서금사5구역 84타입 (34평 환산 · 조합원 추정 분양가)</b><br/>추정 분양가 6억 2,778만 원 · <b>평당 약 1,846만 원</b> (향후 공사비·관리처분 결과에 따라 변동 가능)">
-      <circle cx="530" cy="188" r="18" fill="rgba(14,165,233,0.18)" />
-      <circle class="v3-dot-main" cx="530" cy="188" r="10" fill="#0EA5E9" stroke="#ffffff" stroke-width="2.5" />
-      <text class="v3-pt-lbl" x="530" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0EA5E9">★ 서금사5구역 84</text>
-      <text class="v3-ax" x="530" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0EA5E9">1,846만/평 (추정)</text>
+    <!-- 5. ★ 서금사5구역 84 · 1,846만/평 (추정) -->
+    <g class="v3-dot-btn active" tabindex="0" role="button" aria-label="★ 서금사5구역 84 1,846만/평 (추정)" data-sc-tip="&lt;b&gt;서금사5구역 84타입 (34평 환산 · 조합원 추정 분양가)&lt;/b&gt;&lt;br/&gt;추정 분양가 6억 2,778만 원 · &lt;b&gt;평당 약 1,846만 원&lt;/b&gt; (향후 공사비·관리처분 결과에 따라 변동 가능)">
+      <circle cx="268" cy="182" r="16" fill="rgba(14,165,233,0.18)" />
+      <circle cx="268" cy="182" r="20" fill="transparent" />
+      <circle class="v3-dot-main" cx="268" cy="182" r="10" fill="#0EA5E9" stroke="#ffffff" stroke-width="2.5" />
+      <text class="v3-pt-val mine" x="292" y="212" text-anchor="end">1,846만/평 (추정)</text>
     </g>
   </svg>
 
   <div class="v3-scatter-legend">
-    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#0EA5E9"></i>서금사5 추정 분양가</span>
-    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#38bdf8"></i>래미안 포레스티지</span>
-    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#818cf8"></i>더샵 금정위버시티</span>
-    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#f472b6"></i>르엘 리버파크 센텀</span>
+    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#0EA5E9"></i><b>서금사5구역 84 (추정)</b><em>1,846만/평</em></span>
+    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#38bdf8"></i><b>래미안 포레스티지 84</b><em>2,765만/평</em></span>
+    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#a78bfa"></i><b>더샵 금정위버시티 59</b><em>2,545만/평</em></span>
+    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#818cf8"></i><b>더샵 금정위버시티 84</b><em>2,093만/평</em></span>
+    <span class="v3-leg-item"><i class="v3-leg-dot" style="background:#f472b6"></i><b>르엘 리버파크 센텀 104</b><em>4,493만/평</em></span>
   </div>
 
   <div class="v3-scatter-tip" id="v3ScatterTip">
@@ -40938,7 +40935,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v164</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v165</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -44158,6 +44155,84 @@ var MYE_LUNAR_BITS = [
   font-family: inherit; font-size: 0.68rem; font-weight: 800; padding: 6px 10px; border-radius: 999px; cursor: pointer;
 }
 .an-nacts button.is-del { color: var(--danger); }
+</style>
+
+<style id="sg5-v165-css">
+/* ============================================================
+   v165 · 끝 한 글자(고아 글자) 줄바꿈 정리
+   1) 한글은 어절 단위로 끊고(word-break: keep-all)
+      어절이 한 줄에 다 안 들어갈 때만 글자 단위로 넘침 처리
+   2) 제목·라벨은 text-wrap: balance → 여러 줄이 될 때 줄 길이를 고르게
+      나눠 마지막 줄에 1~2글자만 남는 현상 제거
+   3) 문단은 text-wrap: pretty → 마지막 줄에 한 단어만 남는 현상 제거
+   ============================================================ */
+body, input, textarea, select { word-break: keep-all; overflow-wrap: break-word; }
+
+h1, h2, h3, h4, h5, h6,
+.section-kicker, .section-desc, .an-row-t, .ph-card-h, .np-hl, .np-sum,
+.dl-arch-q, .be-main b, .bx-row-name, .ct-b b, .qa-q, .faq-q, summary,
+.v4-step b, .v2-dc-cell, .gallery-caption span, .loc-row b, .arc-card .arc-desc,
+.zc-v, .bx-hh, .ct-b span, .an-stat b, .v4-poll-sub, .rg-jd-s, .v2-note b,
+.dl-q, .ft-line-v, .be-main small, .arc-desc, .lg-title, .an-notice-t,
+.apt-spec, .sg5ps-sub, .sim-label-row span, .v2-bar-label, .apt-name, .an-row-t,
+.be-main b, .bx-kpi > small, .post-meta > span { text-wrap: balance; }
+
+p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
+
+/* 대표 문장이 한 줄에 못 들어가 두 줄이 될 때, 둘째 줄이 단어 하나로 떨어지지 않게 */
+.section-desc, .arc-card .arc-desc, .v4-poll-sub, .an-nbody { text-wrap: pretty; }
+
+/* ---------- 한 번에 연락 카드: 제목이 ‘전화’ 버튼에 눌리지 않게 ---------- */
+.ct-row { grid-template-columns: 34px minmax(0, 1fr); }
+.ct-acts { flex-wrap: wrap; padding: 2px 0 10px 44px; }
+.ct-call {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #0EA5E9; color: #fff; border: 1px solid transparent;
+  font-size: 0.7rem; font-weight: 900; padding: 6px 11px; border-radius: 999px;
+  text-decoration: none; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.22);
+}
+.ct-call svg { width: 12px; height: 12px; }
+.ct-acts .ct-mini { font-size: 0.68rem; padding: 6px 9px; }
+/* 좁은 차트 라벨·KPI 캡션: 한 줄에 들어가게 글자를 살짝 줄이고 줄 길이를 고르게 */
+.bx-bar-row { grid-template-columns: 62px minmax(0, 1fr) 26px; }
+.bx-bar-l { font-size: 0.62rem; letter-spacing: -0.02em; }
+.bx-kpi > small { text-wrap: balance; }
+
+/* 자료 카드 메타: 날짜 + 구분이 두 줄로 쪼개지지 않게 */
+.post-meta { flex-wrap: wrap; row-gap: 2px; }
+.post-meta > span + span { white-space: nowrap; }
+
+/* ---------- 2D 단지 가치 · 평당가 비교 산점도: 글자를 키우고 대비를 높임 ---------- */
+.v3-scatter-svg text.v3-ax { font-size: 12px; font-weight: 700; letter-spacing: -0.1px; }
+.v3-scatter-svg text.v3-pt-lbl { font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; }
+.v3-scatter-svg text.v3-pt-val { font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; }
+.v3-scatter-svg text.v3-pt-lbl.mine { font-size: 13.5px; font-weight: 900; }
+.v3-scatter-svg text.v3-pt-val.mine { font-weight: 900; }
+
+:root[data-theme="light"] .v3-scatter-svg text.v3-ax { fill: #475569; }
+:root[data-theme="light"] .v3-scatter-svg text.v3-pt-lbl { fill: #0f172a; }
+:root[data-theme="light"] .v3-scatter-svg text.v3-pt-val { fill: #1e293b; }
+:root[data-theme="light"] .v3-scatter-svg text.v3-pt-lbl.mine,
+:root[data-theme="light"] .v3-scatter-svg text.v3-pt-val.mine { fill: #0369A1; }
+:root[data-theme="light"] .v3-scatter-svg line.v3-grid-line { stroke: #cbd5e1; }
+
+:root[data-theme="dark"] .v3-scatter-svg text.v3-ax { fill: #94a3b8; }
+:root[data-theme="dark"] .v3-scatter-svg text.v3-pt-lbl { fill: #f1f5f9; }
+:root[data-theme="dark"] .v3-scatter-svg text.v3-pt-val { fill: #dbe3ee; }
+:root[data-theme="dark"] .v3-scatter-svg text.v3-pt-lbl.mine,
+:root[data-theme="dark"] .v3-scatter-svg text.v3-pt-val.mine { fill: #38bdf8; }
+
+/* v165 · 2D 산점도 범례를 이름 + 평당가 목록으로 (작은 글씨 대신 읽히는 크기로) */
+.v3-scatter-legend { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 12px; font-size: 0.8rem; color: var(--text); }
+.v3-scatter-legend .v3-leg-item { display: flex; align-items: baseline; gap: 6px; }
+.v3-scatter-legend .v3-leg-item b { font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+.v3-scatter-legend .v3-leg-item em { font-style: normal; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-left: auto; }
+
+.ct-b em.ct-tag {
+  display: inline-block; margin-left: 5px; padding: 2px 7px; border-radius: 999px;
+  background: var(--card-tint); border: 1px solid var(--border-soft); color: var(--muted);
+  font-style: normal; font-size: 0.6rem; font-weight: 800; vertical-align: 2px; letter-spacing: 0;
+}
 </style>
 
 <script id="sg5-v144-js">
