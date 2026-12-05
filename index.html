@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v185';
+      window.SG5_BUILD_VERSION = 'v186';
     })();
   </script>
   <style id="phHubStyles">
@@ -23980,23 +23980,31 @@ window.SG5Share = (function () {
           document.documentElement.style.setProperty('--totop-bottom', (h + 14) + 'px');
         }
       }
-      var ticking = false;
+      /* v186 — 스크롤 높이는 캐시하고, 진행바는 transform(합성)만 쓴다 */
+      var ticking = false, maxScroll = 0;
+      function measureMax() {
+        maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      }
       function onScroll() {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(function () {
-          var doc = document.documentElement;
-          var max = doc.scrollHeight - window.innerHeight;
-          var p = max > 0 ? window.scrollY / max : 0;
-          if (bar) bar.style.width = Math.min(100, Math.max(0, p * 100)) + '%';
+          var p = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+          if (bar) {
+            if (!bar.__sx) { bar.__sx = 1; bar.style.width = ''; }
+            bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+          }
           if (top) top.classList.toggle('show', window.scrollY > 560);
           ticking = false;
         });
       }
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', function () { placeTop(); onScroll(); });
+      window.addEventListener('resize', function () { placeTop(); measureMax(); onScroll(); });
+      if (window.ResizeObserver) { try { new ResizeObserver(measureMax).observe(document.body); } catch (e) {} }
+      measureMax();
       placeTop();
       onScroll();
+      setTimeout(measureMax, 1500);
     }
 
     /* ---------------- 초기화 ---------------- */
@@ -26736,6 +26744,7 @@ window.SG5Share = (function () {
       }
 
       function nmPrepareDrag(dx) {
+        nm.span = 0;
         var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
         [page, sheet, nmId('newsFlipShade'), nmId('newsFlipSheetShade'), nmId('newsFlipUnder')].forEach(function (el) {
           if (el) el.style.transition = 'none';
@@ -26792,13 +26801,19 @@ window.SG5Share = (function () {
         var dir = dx < 0 ? 1 : -1;
         if (!nm.dir) nm.dir = dir;
         if (nm.dir !== dir) { nm.progress = 0; return; }
-        var span = nmStageW() * 0.86;
-        var p = Math.abs(dx) / span;
-        if (nm.limit) p = Math.min(p, 0.17);
-        p = Math.min(p, 1.04);
-        nm.progress = p;
-        if (nm.dir > 0) nmPaintNext(p);
-        else nmPaintPrev(p);
+        /* v186 — pointermove 마다 칠하지 않고 프레임당 1회만 (120Hz 손가락 추적) */
+        if (nm.raf) return;
+        nm.raf = requestAnimationFrame(function () {
+          nm.raf = 0;
+          if (!nm.dragging || nm.axis !== 'x') return;
+          var span = nm.span || (nm.span = nmStageW() * 0.86);
+          var p = Math.abs(nm.dx) / span;
+          if (nm.limit) p = Math.min(p, 0.17);
+          p = Math.min(p, 1.04);
+          nm.progress = p;
+          if (nm.dir > 0) nmPaintNext(p);
+          else nmPaintPrev(p);
+        });
       }
 
       function nmCommit() {
@@ -37527,8 +37542,16 @@ var MYE_LUNAR_BITS = [
       drag.lx = e.clientX; drag.ly = e.clientY;
       if (drag.active) {
         if (e.cancelable) e.preventDefault();
-        paintGhost(e.clientX, e.clientY);
-        hitTest(e.clientX, e.clientY);
+        /* v186 — 손가락 추적도 프레임당 1회 (ghost 이동 + 자리 판정을 같은 프레임에) */
+        drag.px = e.clientX; drag.py = e.clientY;
+        if (!drag.raf) {
+          drag.raf = requestAnimationFrame(function () {
+            drag.raf = 0;
+            if (!drag || !drag.active) return;
+            paintGhost(drag.px, drag.py);
+            hitTest(drag.px, drag.py);
+          });
+        }
         return;
       }
       if (drag.scrolling) {
@@ -37755,6 +37778,7 @@ var MYE_LUNAR_BITS = [
 
     function onUp(e) {
       if (!drag || (e && e.pointerId !== drag.pid)) return;
+      if (drag.raf) { cancelAnimationFrame(drag.raf); drag.raf = 0; }
       var d = drag;
       clearTimeout(d.timer);
       window.removeEventListener('pointermove', onMove);
@@ -53679,5 +53703,6 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55
 
 <script src="js/sg5-v184.js?v=184c" defer></script>
 <script src="js/sg5-v185.js?v=185a" defer></script>
+<script src="js/sg5-v186.js?v=186a" defer></script>
 </body>
 </html>
