@@ -46548,6 +46548,8 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
   document.addEventListener('click', function (e) {
     lastTap.t = Date.now();
     lastTap.el = e.target;
+    /* 누른 직후(이벤트가 끝난 다음 틱) 바로 훑어, 뒤로가기를 곧바로 눌러도 기록이 이미 쌓여 있게 한다 */
+    if (booted) setTimeout(function () { try { scan(); flush(); } catch (err) {} }, 0);
   }, true);
 
   function $(id) { return document.getElementById(id); }
