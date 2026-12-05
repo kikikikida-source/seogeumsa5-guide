@@ -38264,7 +38264,12 @@ var MYE_LUNAR_BITS = [
           walkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
           if (on) {
             walkGroup.addTo(rgMap);
-            rgMap.fitBounds(L.circle(RG_SITE.ll, { radius: 1250 }).getBounds(), { padding: [18, 18] });
+            /* v184 — L.circle(...).getBounds() 는 그 원이 지도에 붙기 전(_map 없음)에는
+               TypeError 를 던져 지도가 반경에 맞춰 확대되지 않았다. 보이지 않는 기준 원을
+               먼저 붙여 경계를 구한 뒤 지운다. */
+            var probe = L.circle(RG_SITE.ll, { radius: 1250, opacity: 0, fillOpacity: 0, interactive: false }).addTo(walkGroup);
+            try { rgMap.fitBounds(probe.getBounds(), { padding: [18, 18] }); } catch (e0) {}
+            walkGroup.removeLayer(probe);
           } else {
             rgMap.removeLayer(walkGroup);
           }
