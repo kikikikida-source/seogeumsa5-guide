@@ -35902,6 +35902,7 @@ var MYE_LUNAR_BITS = [
       i = Math.max(0, Math.min(total - 1, i));
       cur = i;
       var dots = dotsWrap ? dotsWrap.querySelectorAll('.an-qdot') : [];
+      for (var pk = 0; pk < pages.length; pk++) pages[pk].classList.toggle('is-cur', pk === i);
       for (var k = 0; k < dots.length; k++) {
         var on = Number(dots[k].getAttribute('data-page')) === i;
         dots[k].classList.toggle('is-on', on);
@@ -40940,7 +40941,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v167</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v168</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -47680,8 +47681,43 @@ body.ap-sheet-open .rv-tabbar {
   body:has(.ai-chat-modal.open) .rv-app,
   body:has(.arc-modal-backdrop.open) .rv-app,
   body:has(.sens-modal-bd.open) .rv-app,
-  body:has(.rv-sheet:not([hidden])) .rv-app {
+  body:has(.rv-sheet:not([hidden])) .rv-app,
+  /* v168 — 남아 있던 모달·시트도 같은 물러남 */
+  body:has(.sg5-rank-modal.open) .rv-app,
+  body:has(.pwa-modal.open) .rv-app,
+  body:has(.sg5is-modal.open) .rv-app,
+  body:has(.mye-cap-modal.open) .rv-app,
+  body:has(.sky-sheet:not([hidden])) .rv-app,
+  body:has(.att-modal.open) .rv-app,
+  body:has(.att-zoom.open) .rv-app,
+  body:has(.jb-sheet:not([hidden])) .rv-app,
+  body:has(#lightbox.open) .rv-app,
+  body:has(.cmt-photo-modal.open) .rv-app {
     transform: scale(0.98);
+  }
+  body:has(.sg5-rank-modal.open) .to-top,
+  body:has(.pwa-modal.open) .to-top,
+  body:has(.sg5is-modal.open) .to-top,
+  body:has(.mye-cap-modal.open) .to-top,
+  body:has(.sky-sheet:not([hidden])) .to-top,
+  body:has(.att-modal.open) .to-top,
+  body:has(.att-zoom.open) .to-top,
+  body:has(.jb-sheet:not([hidden])) .to-top,
+  body:has(#lightbox.open) .to-top,
+  body:has(.cmt-photo-modal.open) .to-top,
+  body:has(.sg5-rank-modal.open) .rv-tabbar,
+  body:has(.pwa-modal.open) .rv-tabbar,
+  body:has(.sg5is-modal.open) .rv-tabbar,
+  body:has(.mye-cap-modal.open) .rv-tabbar,
+  body:has(.sky-sheet:not([hidden])) .rv-tabbar,
+  body:has(.att-modal.open) .rv-tabbar,
+  body:has(.att-zoom.open) .rv-tabbar,
+  body:has(.jb-sheet:not([hidden])) .rv-tabbar,
+  body:has(#lightbox.open) .rv-tabbar,
+  body:has(.cmt-photo-modal.open) .rv-tabbar {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
 }
 
@@ -47814,6 +47850,198 @@ html.sg5-december-xmas #rvHeader {
   background: rgba(125, 211, 252, 0.10) !important;
 }
 :root[data-theme="dark"] .pdf-choice-btn.download small { color: #B7CCE2; opacity: 1; }
+
+/* ============================================================================
+   v168 · 클릭 전환 모션 전수 — 열리는 곳마다 같은 감속 곡선, 같은 물러남
+   · v167까지 시트/페이지 모션이 붙어 있던 곳은 그대로 두고
+   · 남아 있던 모달 · 바텀시트 · 드롭다운 · 팝오버 · 탭 · 눌림을 같은 규칙으로 채운다
+   ========================================================================== */
+@keyframes apPopIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.955); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apDropIn {
+  from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apZoomIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apTabFade {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ─── 1. 가운데 뜨는 모달 — 스크림이 번지고 창이 살짝 커지며 앉는다 ─────── */
+:root[data-theme] .sg5-rank-modal.open,
+:root[data-theme] .pwa-modal.open,
+:root[data-theme] .sg5is-modal.open,
+:root[data-theme] .arc-modal-backdrop.open,
+:root[data-theme] .mye-cap-modal.open {
+  animation: apScrimIn 300ms var(--ap-ease) both;
+  -webkit-backdrop-filter: saturate(130%) blur(7px);
+  backdrop-filter: saturate(130%) blur(7px);
+}
+:root[data-theme] .sg5-rank-modal.open .sg5-rank-win,
+:root[data-theme] .pwa-modal.open .pwa-card,
+:root[data-theme] .sg5is-modal.open .sg5is-win,
+:root[data-theme] .arc-modal-backdrop.open .arc-modal,
+:root[data-theme] .mye-cap-modal.open .mye-cap-win {
+  animation: apSheetCenter var(--ap-dur) var(--ap-ease) both;
+}
+/* 스크림 색을 앱 공통 톤으로 (라이트/다크 각각) */
+:root[data-theme] .sg5-rank-bg,
+:root[data-theme] .sg5is-bg,
+:root[data-theme] .jb-bd,
+:root[data-theme] .sky-sheet-bg { background: var(--ap-scrim); }
+:root[data-theme] .cmt-photo-modal,
+:root[data-theme] .mye-cap-bg {
+  -webkit-backdrop-filter: saturate(130%) blur(7px);
+  backdrop-filter: saturate(130%) blur(7px);
+}
+
+/* ─── 2. 아래에서 올라오는 시트 — 자료 등록 · 출석 갤러리 · 구역 상세 ──── */
+:root[data-theme] .sky-sheet:not([hidden]) .sky-sheet-bg,
+:root[data-theme] .att-modal.open .att-mbg,
+:root[data-theme] .jb-sheet:not([hidden]) .jb-bd {
+  animation: apScrimIn 300ms var(--ap-ease) both;
+}
+:root[data-theme] .sky-sheet:not([hidden]) .sky-sheet-card,
+:root[data-theme] .att-modal.open .att-sheet,
+:root[data-theme] .jb-sheet:not([hidden]) .jb-panel {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+}
+@media (min-width: 720px) {
+  :root[data-theme] .sky-sheet:not([hidden]) .sky-sheet-card {
+    animation: apSheetCenter var(--ap-dur) var(--ap-ease) both;
+  }
+}
+
+/* ─── 3. 전체 화면 갤러리 — 사진이 살짝 커지며 열린다 ─────────────────── */
+:root[data-theme] .att-zoom.open,
+:root[data-theme] #lightbox.open,
+:root[data-theme] .cmt-photo-modal.open {
+  animation: apScrimIn 260ms var(--ap-ease) both;
+}
+:root[data-theme] .att-zoom.open img,
+:root[data-theme] #lightbox.open .lb-figure,
+:root[data-theme] .cmt-photo-modal.open img {
+  animation: apZoomIn 380ms var(--ap-ease) both;
+}
+:root[data-theme] #sg5DirZoomModal.open { animation: apScrimIn 260ms var(--ap-ease) both; }
+:root[data-theme] #sg5DirZoomModal.open .sg5-dz-card {
+  animation: apZoomIn 380ms var(--ap-ease) both;
+}
+
+/* ─── 4. 옆에서 들어오는 패널 · 검색 드롭다운 · 지도 팝오버 ───────────── */
+:root[data-theme] #sg5ZoneDetailPane {
+  animation: apPageIn 380ms var(--ap-ease) both;
+}
+:root[data-theme] .ph-sug.open {
+  animation: apDropIn 260ms var(--ap-ease) both;
+  transform-origin: 50% 0;
+}
+:root[data-theme] .rv-fsmenu:not([hidden]) {
+  animation: apDropIn 220ms var(--ap-ease) both;
+  transform-origin: 100% 0;
+}
+:root[data-theme] .leaflet-popup-content-wrapper {
+  animation: apPopIn 240ms var(--ap-ease) both;
+  transform-origin: 50% 100%;
+}
+
+/* ─── 5. 탭 전환 — 세부 탭·지도 탭·순위 탭이 부드럽게 갈아 끼워진다 ────── */
+:root[data-theme] .sim-panel,
+:root[data-theme] .bd-panel,
+:root[data-theme] .um-panel {
+  animation: apTabFade 320ms var(--ap-ease) both;
+}
+:root[data-theme] .sg5-rank-item {
+  animation: apTabFade 300ms var(--ap-ease) both;
+}
+/* 바로가기 1p~4p — 페이지 폭 이동은 스무스 스크롤, 높이와 흐림은 감속 곡선으로 */
+:root[data-theme] .an-quick-vp {
+  scroll-behavior: smooth;
+  transition: height var(--ap-dur) var(--ap-ease);
+}
+:root[data-theme] .an-quick-page {
+  opacity: 0.55;
+  transition: opacity 320ms var(--ap-ease);
+}
+:root[data-theme] .an-quick-page.is-cur { opacity: 1; }
+
+/* ─── 6. 눌림 피드백 — 알약·타일·아이콘 버튼은 0.97로 살짝 눌린다 ─────── */
+:root[data-theme] .sim-tab,
+:root[data-theme] .bd-tab,
+:root[data-theme] .um-tab,
+:root[data-theme] .sg5-rank-tab,
+:root[data-theme] .sg5-rank-item,
+:root[data-theme] .sg5-set-row,
+:root[data-theme] .rv-util,
+:root[data-theme] .an-qdot,
+:root[data-theme] .an-qarrow,
+:root[data-theme] .arc-chip,
+:root[data-theme] .ph-sug-row,
+:root[data-theme] .att-photo-img,
+:root[data-theme] .rv-tab {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms var(--ap-ease), background-color 220ms var(--ap-ease-soft),
+              color 220ms var(--ap-ease-soft), border-color 220ms var(--ap-ease-soft),
+              opacity 220ms var(--ap-ease-soft);
+}
+:root[data-theme] .sim-tab:active,
+:root[data-theme] .bd-tab:active,
+:root[data-theme] .um-tab:active,
+:root[data-theme] .sg5-rank-tab:active,
+:root[data-theme] .sg5-rank-item:active,
+:root[data-theme] .sg5-set-row:active,
+:root[data-theme] .rv-util:active,
+:root[data-theme] .an-qdot:active,
+:root[data-theme] .an-qarrow:active,
+:root[data-theme] .arc-chip:active,
+:root[data-theme] .ph-sug-row:active,
+:root[data-theme] .att-photo-img:active,
+:root[data-theme] .rv-tab:active {
+  transform: scale(0.97);
+}
+
+/* ─── 7. 움직임을 줄여 달라고 한 기기에서는 전부 끈다 ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] .sg5-rank-modal.open,
+  :root[data-theme] .pwa-modal.open,
+  :root[data-theme] .sg5is-modal.open,
+  :root[data-theme] .arc-modal-backdrop.open,
+  :root[data-theme] .mye-cap-modal.open,
+  :root[data-theme] .sg5-rank-win,
+  :root[data-theme] .pwa-card,
+  :root[data-theme] .sg5is-win,
+  :root[data-theme] .arc-modal,
+  :root[data-theme] .mye-cap-win,
+  :root[data-theme] .sky-sheet-bg,
+  :root[data-theme] .sky-sheet-card,
+  :root[data-theme] .att-mbg,
+  :root[data-theme] .att-sheet,
+  :root[data-theme] .jb-bd,
+  :root[data-theme] .jb-panel,
+  :root[data-theme] .att-zoom.open,
+  :root[data-theme] #lightbox.open,
+  :root[data-theme] .cmt-photo-modal.open,
+  :root[data-theme] .att-zoom img,
+  :root[data-theme] .lb-figure,
+  :root[data-theme] .cmt-photo-modal img,
+  :root[data-theme] #sg5ZoneDetailPane,
+  :root[data-theme] .ph-sug.open,
+  :root[data-theme] .rv-fsmenu,
+  :root[data-theme] .leaflet-popup-content-wrapper,
+  :root[data-theme] .sim-panel,
+  :root[data-theme] .bd-panel,
+  :root[data-theme] .um-panel,
+  :root[data-theme] .sg5-rank-item {
+    animation: none !important;
+  }
+  :root[data-theme] .an-quick-page { opacity: 1; }
+}
 
 </style>
 <script id="apJs">
@@ -48199,6 +48427,11 @@ html.sg5-december-xmas #rvHeader {
     'arcUploadModal', 'arcAdminModal', 'pwaModal', 'lightbox', 'rvShareSheet'
   ];
 
+  /* v168 — 아이디가 없는 모달/시트까지 놓치지 않도록 클래스로도 본다
+     (지도 전체화면 .um-card.is-fs는 뒤 화면을 물리면 지도 가장자리가 벌어져 제외) */
+  var SHEET_CLASSES = '.sg5is-modal.open,.jb-sheet:not([hidden]),.sky-sheet:not([hidden]),'
+    + '.sg5v-modal,.sg5-zoom-modal,#sg5DirZoomModal.open';
+
   function initSheetWatch() {
     var timer = 0;
     function visible(el) {
@@ -48210,9 +48443,15 @@ html.sg5-december-xmas #rvHeader {
       } catch (e) { return false; }
       return el.getClientRects().length > 0;
     }
+    function anyVisible(sel) {
+      var list = document.querySelectorAll(sel);
+      for (var i = 0; i < list.length; i++) { if (visible(list[i])) return true; }
+      return false;
+    }
     function sync() {
       timer = 0;
-      var open = SHEETS.some(function (id) { return visible(document.getElementById(id)); });
+      var open = SHEETS.some(function (id) { return visible(document.getElementById(id)); })
+              || anyVisible(SHEET_CLASSES);
       document.body.classList.toggle('ap-sheet-open', open);
     }
     function poke() {
