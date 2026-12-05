@@ -5290,6 +5290,26 @@
       color: #7C8CA1;
       font-weight: 600;
     }
+    /* v158 · 지면 발행일(오늘의 신문)과 기사 출처 날짜를 구분해 보여 준다 */
+    .nm-edition {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+    .nm-edition[hidden] { display: none; }
+    .nm-edition-lb {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #0B4A86;
+    }
+    .nm-edition-sep {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #B7C2D0;
+    }
     .news-modal h3 {
       margin: 0 0 8px;
       font-family: "Noto Serif KR", "Nanum Myeongjo", var(--serif);
@@ -23539,7 +23559,7 @@ window.SG5Share = (function () {
       <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
       <div class="nm-tagrow">
         <span class="nm-cat" id="newsModalCat">경제</span>
-        <span class="nm-date" id="newsModalDate">2026.11.26</span>
+        <span class="nm-edition" id="newsModalEdition"><span class="nm-edition-lb">오늘의 신문</span><span class="nm-edition-sep" aria-hidden="true">·</span><span class="nm-date" id="newsModalDate">2026.11.26</span></span>
       </div>
       <h3 id="newsModalTitle">기사 제목</h3>
       <p class="nm-source" id="newsModalSource">매일경제 · 2026.11.26</p>
@@ -25002,7 +25022,10 @@ window.SG5Share = (function () {
 
         window._SG5_CURRENT_NEWS_ITEM = item;
         if (catEl) catEl.textContent = item.categoryName || '뉴스';
-        if (dateEl) dateEl.textContent = item.dateLabel || (NEWS_META && NEWS_META.dateLabel) || '';
+        var editionDate = item.dateLabel || (NEWS_META && NEWS_META.dateLabel) || '';
+        if (dateEl) dateEl.textContent = editionDate;
+        var editionEl = document.getElementById('newsModalEdition');
+        if (editionEl) editionEl.hidden = !editionDate;
         if (titleEl) titleEl.textContent = item.title || '';
         if (srcEl) srcEl.textContent = item.source || '';
 
@@ -40235,7 +40258,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v150</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v158</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
