@@ -48999,6 +48999,36 @@ html.sg5-december-xmas #rvHeader {
   font-weight: 700 !important;
 }
 
+/* 입주권·세금 진단의 위치·주택 수 선택도 같은 세그먼트 트랙으로 */
+:root[data-theme] #taxDiagnosis .txd-seg {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ap-seg-track);
+  border: 1px solid var(--ap-hair);
+  border-radius: 13px;
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+:root[data-theme] #taxDiagnosis .txd-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ap-seg-off);
+  border-radius: 10px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 7px 6px;
+  line-height: 1.3;
+  white-space: normal;
+}
+:root[data-theme] #taxDiagnosis .txd-seg button.is-on {
+  background: var(--ap-seg-on);
+  color: var(--ap-ink);
+  border: 0;
+  box-shadow: var(--ap-seg-on-shadow);
+  font-weight: 700;
+}
+
 /* 세그먼트·검색창 호버/눌림이 모션 규칙과 부딪히지 않게 */
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme] .rv-subtabs .rv-subtab,
@@ -49029,6 +49059,7 @@ html.sg5-december-xmas #rvHeader {
     ['design', '단지 비전', '3,802세대 대단지의 가치'],
     ['rightValueCalc', '권리가액 역산기', '공시가격만으로 감정가 범위를'],
     ['calc', '분담금 계산기', ''],
+    ['taxDiagnosis', '입주권·세금 진단', '취득세·양도세·지위승계를 한 번에'],
     ['safetyMargin', '안전마진', '인근 대장 단지와 같은 평형끼리'],
     ['fundPlan', '이주비·자금 계획', '얼마까지 빌리고, 언제 얼마를 내나'],
     ['moveLoanCalc', '이주비 대출', '한도와 월 이자까지'],
@@ -49130,19 +49161,18 @@ html.sg5-december-xmas #rvHeader {
   function boot() {
     applySections();
     wrapMapSeg();
-    watchQaBox();
+    watchDynamic('sg5QaBox', '질문·답변', '자주 묻는 질문과 관리자 답변함');
+    watchDynamic('taxDiagnosis', '입주권·세금 진단', '취득세·양도세·지위승계를 한 번에');
   }
 
-  /* 자주 묻는 질문 카드는 로그인·데이터 로드 뒤에 다시 그려져 한 번 더 확인한다 */
-  function watchQaBox() {
-    var box = document.getElementById('sg5QaBox');
+  /* 서버 응답 뒤에 그려지는 카드(질문·답변, 세금 진단)는 그려질 때 다시 확인한다 */
+  function watchDynamic(id, key, desc) {
+    var box = document.getElementById(id);
     if (!box || box.__apWatch) return;
     box.__apWatch = 1;
     try {
-      new MutationObserver(function () {
-        var row = SECTIONS.filter(function (r) { return r[0] === 'sg5QaBox'; })[0];
-        if (row) twoTone(box, row[1], row[2]);
-      }).observe(box, { childList: true, subtree: false });
+      new MutationObserver(function () { twoTone(box, key, desc); })
+        .observe(box, { childList: true, subtree: false });
     } catch (e) {}
   }
 
