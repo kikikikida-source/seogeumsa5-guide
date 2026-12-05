@@ -748,7 +748,7 @@
         } else if (k === 'sg5_season_off') {
           d = (String(v) === 'true' || String(v) === '1') ? '계절 효과 끔' : '계절 효과 켬';
         } else if (k === 'sg5_wish_v1') {
-          var w = bkJson(v) || {}, ty = w.types || w.type || w.order;
+          var w = bkJson(v) || {}, ty = w.ranks || w.types || w.type || w.order;
           if (ty && ty.length) d = (Array.isArray(ty) ? ty.join(' · ') : String(ty)).replace(/타입/g, '') + '타입 순위';
           else if (Number(w.right) > 0) d = '권리가액 ' + manWon(w.right);
         } else if (k === 'sg5_move_v1') {
