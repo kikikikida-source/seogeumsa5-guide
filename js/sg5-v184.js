@@ -240,7 +240,19 @@
     'html[data-theme="dark"] .um-layer-done{background:#2F7BF0}',
 
     '@media (max-width:359px){.v184-hub-grid{gap:5px}.v184-hub-btn{padding:9px 8px}.v184-types{grid-template-columns:repeat(3,minmax(0,1fr))}}',
-    '@media print{.v184-print-only{display:block!important}body>*:not(#v184PrintRoot){display:none!important}}'
+    '@media print{.v184-print-only{display:block!important}body>*:not(#v184PrintRoot){display:none!important}}',
+    /* v188 — 백업 시트를 사람 말 카드로 */
+    '.v184-bk-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 9px;font-size:.74rem;color:var(--v-sub);font-weight:700}',
+    '.v184-bk-head b{font-size:.82rem;font-weight:800;color:var(--v-ink)}',
+    '.v184-bk-list{display:flex;flex-direction:column;gap:6px}',
+    '.v184-bk-row{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:11px;background:var(--v-soft)}',
+    '.v184-bk-row b{font-size:.72rem;font-weight:800;color:var(--v-ink);letter-spacing:-.01em}',
+    '.v184-bk-row span{font-size:.68rem;line-height:1.45;color:var(--v-sub);word-break:keep-all}',
+    '.v184-bk-sec{margin:10px 0 6px;font-size:.68rem;font-weight:800;color:var(--v-sub);letter-spacing:.02em}',
+    '.v184-bk-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}',
+    '.v184-bk-acts .v184-btn{flex:1 1 auto}',
+    '.v184-bk-toggle{margin-top:9px;border:0;background:none;color:var(--v-brand);font-family:inherit;font-size:.72rem;font-weight:800;cursor:pointer;padding:6px 0;min-height:34px}',
+    '.v184-bk-toggle:active{opacity:.6}',
   ].join('\n');
 
   function injectCss() {
@@ -673,84 +685,252 @@
     var payload = { v: 1, at: new Date().toISOString(), app: 'seogeumsa5', data: backupCollect() };
     return 'SG5-1.' + b64enc(JSON.stringify(payload));
   }
-  function backupSummary(data) {
-    var labels = {
-      sg5_calc_v1: '분담금 계산기 입력값', sg5_my_home_v1: 'MY BOX 카드',
-      sg5_check_v1: '정상화 체크리스트', sg5_fund_plan_v1: '이주비 자금계획',
-      sg5_quick_order_v1: '바로가기 순서', sg5_calc_mode_v1: '계산 기준(매수자)',
-      sg5_buyer_v1: '입주권 매수 계산', sg5_like_on: '좋아요 표시',
-      sg5_cmt_hearts_v1: '의견 공감', sg5_recent_q_v1: '최근 검색어',
-      sg5_theme: '다크모드', sg5_fs: '글자 크기', sg5_season_off: '계절 효과',
-      sg5_wish_v1: '희망평형 순위', sg5_move_v1: '이주 준비 체크',
-      sg5_a11y_v1: '접근성 설정', sg5_saver_v1: '데이터 절약'
-    };
-    var keys = Object.keys(data || {});
-    if (!keys.length) return '<div class="v184-msg err">담긴 항목이 없습니다.</div>';
-    return '<div style="display:flex;flex-direction:column;gap:7px">' + keys.map(function (k) {
-      var shown = String(data[k]);
-      if (shown.length > 64) shown = shown.slice(0, 64) + '…';
-      return '<div style="border-top:1px dashed var(--v-line);padding-top:6px">'
-        + '<div style="font-size:.71rem;font-weight:800">' + esc(labels[k] || k) + '</div>'
-        + '<div style="font-size:.64rem;line-height:1.45;color:var(--v-sub);word-break:break-all">' + esc(shown) + '</div></div>';
+  var BACKUP_LABELS = {
+    sg5_calc_v1: '분담금 계산기 입력값', sg5_my_home_v1: 'MY BOX 카드',
+    sg5_check_v1: '정상화 체크리스트', sg5_fund_plan_v1: '이주비 자금계획',
+    sg5_quick_order_v1: '바로가기 순서', sg5_calc_mode_v1: '계산 기준(매수자)',
+    sg5_buyer_v1: '입주권 매수 계산', sg5_like_on: '좋아요 표시',
+    sg5_cmt_hearts_v1: '의견 공감', sg5_recent_q_v1: '최근 검색어',
+    sg5_theme: '다크모드', sg5_fs: '글자 크기', sg5_season_off: '계절 효과',
+    sg5_wish_v1: '희망평형 순위', sg5_move_v1: '이주 준비 체크',
+    sg5_a11y_v1: '접근성 설정', sg5_saver_v1: '데이터 절약'
+  };
+  function manWon(n) {
+    n = Number(n) || 0;
+    if (!n) return '0';
+    if (n >= 100000000) {
+      var eok = Math.floor(n / 100000000), man = Math.round((n % 100000000) / 10000);
+      return eok + '억' + (man ? ' ' + man.toLocaleString('ko-KR') + '만' : '');
+    }
+    return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+  }
+  function bkJson(v) { if (v && typeof v === 'object') return v; try { return JSON.parse(v); } catch (e) { return null; } }
+  function bkArr(v) { var a = bkJson(v); return Array.isArray(a) ? a : []; }
+
+  /* 저장된 값을 사람 말로 — 원본 JSON·base64 를 화면에 늘어놓지 않는다 */
+  function backupRows(data) {
+    var out = [];
+    Object.keys(data || {}).forEach(function (k) {
+      var v = data[k], d = '저장됨';
+      try {
+        if (k === 'sg5_calc_v1') {
+          var c = bkJson(v) || {};
+          d = '종전자산 ' + manWon(c.asset) + ' · 분양가 ' + manWon(c.price) +
+            ' · 공사비 ' + (c.cost || 750) + '만/평' + (c.delay ? ' · 지연 ' + c.delay + '년' : '');
+        } else if (k === 'sg5_my_home_v1') {
+          var m = bkJson(v) || {};
+          d = '권리가액 ' + manWon(m.right) + ' · 분양가 ' + manWon(m.price);
+        } else if (k === 'sg5_check_v1') {
+          var a = bkArr(v);
+          d = a.length ? a.length + '개 항목 확인함 (5개 중)' : '확인한 항목 없음';
+        } else if (k === 'sg5_fund_plan_v1') {
+          var f = bkJson(v) || {};
+          d = 'LTV ' + Math.round((Number(f.ltv) || 0) * 100) + '% · 금리 ' + (f.rate || 0) + '% · ' + (f.months || 0) + '개월';
+        } else if (k === 'sg5_quick_order_v1') {
+          d = bkArr(v).length + '개 바로가기 순서';
+        } else if (k === 'sg5_calc_mode_v1') {
+          d = String(v).indexOf('buyer') >= 0 || String(v) === '1' ? '입주권 매수자 기준' : '조합원 기준';
+        } else if (k === 'sg5_buyer_v1') {
+          var b = bkJson(v) || {};
+          d = '분양가 ' + manWon(b.price) + ' · 권리가액 ' + manWon(b.right) + (b.prem ? ' · 프리미엄 ' + manWon(b.prem) : '');
+        } else if (k === 'sg5_like_on') {
+          d = String(v) === '1' || v === true ? '켜짐' : '꺼짐';
+        } else if (k === 'sg5_cmt_hearts_v1') {
+          var h = bkJson(v) || {};
+          d = Object.keys(h).filter(function (x) { return h[x]; }).length + '개 의견에 공감';
+        } else if (k === 'sg5_recent_q_v1') {
+          var r = bkArr(v);
+          d = r.length ? r.slice(0, 3).join(' · ') : '없음';
+        } else if (k === 'sg5_theme') {
+          d = String(v) === 'dark' ? '다크' : '라이트';
+        } else if (k === 'sg5_fs') {
+          d = ({ normal: '보통', large: '크게', xlarge: '아주 크게' })[String(v)] || '보통';
+        } else if (k === 'sg5_season_off') {
+          d = (String(v) === 'true' || String(v) === '1') ? '계절 효과 끔' : '계절 효과 켬';
+        } else if (k === 'sg5_wish_v1') {
+          var w = bkJson(v) || {}, ty = w.types || w.type || w.order;
+          if (ty && ty.length) d = (Array.isArray(ty) ? ty.join(' · ') : String(ty)).replace(/타입/g, '') + '타입 순위';
+          else if (Number(w.right) > 0) d = '권리가액 ' + manWon(w.right);
+        } else if (k === 'sg5_move_v1') {
+          var mv = bkJson(v) || {};
+          if (Array.isArray(mv)) d = '완료 ' + mv.filter(Boolean).length + '단계';
+          else d = '완료 ' + Object.keys(mv).filter(function (x) { return mv[x]; }).length + '단계';
+        } else if (k === 'sg5_a11y_v1') {
+          var a2 = bkJson(v) || {}, parts = [];
+          if (a2.motion) parts.push('모션 줄이기');
+          if (a2.contrast) parts.push('고대비');
+          if (a2.cb) parts.push('색약 배려');
+          d = parts.length ? parts.join(' · ') : '켜진 항목 없음';
+        } else if (k === 'sg5_saver_v1') {
+          d = '데이터 절약 켜짐';
+        }
+      } catch (e) { d = '저장됨'; }
+      out.push({ k: k, t: BACKUP_LABELS[k] || '저장 항목', d: d });
+    });
+    return out;
+  }
+  /* 사람 말 요약 목록 (내보내기 · 복원 미리보기 공통) */
+  function backupSummary(data, opts) {
+    opts = opts || {};
+    var rows = backupRows(data);
+    if (!rows.length) return '<div class="v184-msg err">담긴 항목이 없습니다.</div>';
+    return '<div class="v184-bk-list">' + rows.map(function (r) {
+      return '<div class="v184-bk-row"><b>' + esc(r.t) + '</b><span>' + esc(r.d) + '</span></div>';
     }).join('') + '</div>';
   }
+  function bkStamp(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function bkSize(txt) {
+    var b = String(txt || '').length;
+    return b < 1024 ? b + 'B' : (Math.round(b / 1024 * 10) / 10) + 'KB';
+  }
+  /* 복사 — Clipboard API 가 막힌 WebView 에서도 되게 예비 경로를 둔다 */
+  function bkCopy(text) {
+    return new Promise(function (res, rej) {
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          ta.remove();
+          ok ? res() : rej();
+        } catch (e) { rej(); }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(res, fallback);
+          return;
+        }
+      } catch (e) {}
+      fallback();
+    });
+  }
+
   function openBackupSheet() {
-    var html = '<p class="v184-sub" style="margin-top:0">MY BOX · 체크리스트 · 바로가기 순서처럼 <b>이 기기에만</b> 저장되는 입력값을 한 줄 코드로 옮길 수 있습니다. 이름·주소·연락처는 담기지 않습니다.</p>'
+    var html = '<p class="v184-sub" style="margin-top:0">MY BOX · 체크리스트 · 바로가기 순서처럼 <b>이 기기에만</b> 저장되는 입력값입니다. 이름·주소·연락처는 담기지 않습니다.</p>'
       + '<div class="v184-card"><h3>' + ico('i-download', 15) + '내 데이터 내보내기</h3>'
-      + '<textarea id="v184BackupCode" readonly style="width:100%;box-sizing:border-box;min-height:88px;padding:10px;border-radius:11px;border:1px solid var(--v-line);font-size:.66rem;line-height:1.5;background:var(--v-soft);color:var(--v-ink);word-break:break-all"></textarea>'
-      + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
-      + '<button type="button" class="v184-btn pri" id="v184BackupCopy">코드 복사</button>'
-      + '<button type="button" class="v184-btn ghost" id="v184BackupRefresh">지금 값으로 새로 만들기</button></div>'
-      + '<div class="v184-msg" id="v184BackupMsg1" role="status" aria-live="polite"></div>'
-      + '<div id="v184BackupList" style="margin-top:4px"></div></div>'
+      + '<div class="v184-bk-head" id="v184BackupHead"></div>'
+      + '<div id="v184BackupList"></div>'
+      + '<div class="v184-bk-acts">'
+      + '<button type="button" class="v184-btn pri" id="v184BackupCopy">복사</button>'
+      + '<button type="button" class="v184-btn ghost" id="v184BackupSave">파일로 저장(.txt)</button>'
+      + '<button type="button" class="v184-btn ghost" id="v184BackupKakao">카톡으로 보내기</button></div>'
+      + '<button type="button" class="v184-bk-toggle" id="v184CodeToggle" aria-expanded="false">코드 보기</button>'
+      + '<div id="v184CodeBox" hidden>'
+      + '<textarea id="v184BackupCode" readonly style="width:100%;box-sizing:border-box;min-height:80px;padding:10px;border-radius:11px;border:1px solid var(--v-line);font-size:.64rem;line-height:1.5;background:var(--v-soft);color:var(--v-sub);word-break:break-all"></textarea>'
+      + '<button type="button" class="v184-btn ghost sm" id="v184BackupRefresh" style="margin-top:6px">지금 값으로 새로 만들기</button></div>'
+      + '<div class="v184-msg" id="v184BackupMsg1" role="status" aria-live="polite"></div></div>'
       + '<div class="v184-card"><h3>' + ico('i-copy', 15) + '코드로 복원</h3>'
-      + '<div class="v184-field"><label for="v184RestoreCode">받은 코드를 붙여넣으세요</label>'
-      + '<textarea id="v184RestoreCode" placeholder="SG5-1.…" style="min-height:74px;font-size:.68rem;word-break:break-all"></textarea></div>'
+      + '<p class="v184-sub" style="margin-top:0">받은 코드를 붙여넣으면 <b>어떤 항목이 바뀌는지</b> 사람 말로 먼저 보여 드립니다.</p>'
+      + '<button type="button" class="v184-btn wide" id="v184RestoreOpen">받은 코드 붙여넣기</button>'
+      + '<div id="v184RestoreBox" hidden style="margin-top:9px">'
+      + '<div class="v184-field"><label for="v184RestoreCode">받은 코드</label>'
+      + '<textarea id="v184RestoreCode" placeholder="여기에 붙여넣기" style="min-height:64px;font-size:.68rem;word-break:break-all"></textarea></div>'
       + '<button type="button" class="v184-btn wide" id="v184RestoreCheck">복원할 내용 확인</button>'
-      + '<div id="v184RestorePrev" style="margin-top:8px"></div>'
+      + '<div id="v184RestorePrev" style="margin-top:8px"></div></div>'
       + '<div class="v184-msg" id="v184BackupMsg2" role="status" aria-live="polite"></div></div>'
       + '<div class="v184-card"><h3>' + ico('i-alert', 15) + '이 기기 데이터 초기화</h3>'
       + '<p class="v184-sub" style="margin-top:0">MY BOX·체크리스트·바로가기 순서 등 이 기기에 저장된 입력값만 지웁니다. 계정·로그인은 지워지지 않습니다.</p>'
       + '<button type="button" class="v184-btn wide" id="v184ResetBtn" style="color:#b91c1c;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.07)">초기화하기</button>'
       + '<div class="v184-msg" id="v184BackupMsg3" role="status" aria-live="polite"></div></div>';
 
-    var pending = null;
+    var pending = null, currentCode = '';
     sheet('v184BackupSheet', '내 데이터 백업 · 복원', html, {
       onMount: function (box) {
         function refreshCode() {
-          var code = backupCode();
-          box.querySelector('#v184BackupCode').value = code;
-          box.querySelector('#v184BackupList').innerHTML = backupSummary(JSON.parse(b64dec(code.slice(6))).data);
+          currentCode = backupCode();
+          var payload = null;
+          try { payload = JSON.parse(b64dec(currentCode.slice(6))); } catch (e) { payload = null; }
+          var data = (payload && payload.data) || {};
+          var rows = backupRows(data);
+          box.querySelector('#v184BackupHead').innerHTML = '<b>항목 ' + rows.length + '개</b><span>약 ' + bkSize(currentCode) + ' · ' + bkStamp(payload && payload.at) + ' 저장</span>';
+          box.querySelector('#v184BackupList').innerHTML = backupSummary(data);
+          box.querySelector('#v184BackupCode').value = currentCode;
         }
         refreshCode();
-        box.querySelector('#v184BackupRefresh').addEventListener('click', refreshCode);
+        box.querySelector('#v184BackupRefresh').addEventListener('click', function () {
+          refreshCode();
+          var m = box.querySelector('#v184BackupMsg1');
+          m.className = 'v184-msg ok'; m.textContent = '지금 값으로 새로 만들었습니다.';
+        });
+        box.querySelector('#v184CodeToggle').addEventListener('click', function () {
+          var on = this.getAttribute('aria-expanded') !== 'true';
+          this.setAttribute('aria-expanded', on ? 'true' : 'false');
+          this.textContent = on ? '코드 접기' : '코드 보기';
+          box.querySelector('#v184CodeBox').hidden = !on;
+        });
         box.querySelector('#v184BackupCopy').addEventListener('click', function () {
-          var ta = box.querySelector('#v184BackupCode');
           var msg = box.querySelector('#v184BackupMsg1');
-          ta.select();
           var done = function (ok) {
             msg.className = 'v184-msg ' + (ok ? 'ok' : 'err');
-            msg.textContent = ok ? '코드를 복사했습니다. 메모나 카톡 나에게 보내기로 보관하세요.' : '복사가 안 됐습니다. 코드를 길게 눌러 직접 복사해 주세요.';
+            msg.textContent = ok ? '백업 코드를 복사했습니다. 메모나 ‘나에게 보내기’로 보관하세요.' : '복사가 안 됐습니다. 코드 보기를 열어 길게 눌러 직접 복사해 주세요.';
           };
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(!!document.execCommand('copy')); });
-            } else { done(document.execCommand('copy')); }
+            bkCopy(currentCode).then(function () { done(true); }, function () { done(false); });
           } catch (e) { done(false); }
+        });
+        box.querySelector('#v184BackupSave').addEventListener('click', function () {
+          var msg = box.querySelector('#v184BackupMsg1');
+          try {
+            var name = '서금사5_내데이터_' + bkStamp().replace(/[^0-9]/g, '').slice(0, 12) + '.txt';
+            var blob = new Blob(['서금사5구역 안내 — 내 데이터 백업\n저장 ' + bkStamp() + '\n\n' + currentCode + '\n'], { type: 'text/plain;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+            msg.className = 'v184-msg ok'; msg.textContent = '파일로 저장했습니다. (다운로드 폴더 · ' + name + ')';
+          } catch (e) {
+            msg.className = 'v184-msg err'; msg.textContent = '파일 저장이 안 됐습니다. 코드 보기를 열어 복사해 주세요.';
+          }
+        });
+        box.querySelector('#v184BackupKakao').addEventListener('click', function () {
+          var msg = box.querySelector('#v184BackupMsg1');
+          var text = '서금사5구역 내 데이터 백업 (' + bkStamp() + ')\n' + currentCode;
+          if (navigator.share) {
+            navigator.share({ title: '서금사5구역 내 데이터 백업', text: text }).then(function () {
+              msg.className = 'v184-msg ok'; msg.textContent = '공유 창을 열었습니다. 카카오톡을 고르면 ‘나에게 보내기’로 보관할 수 있어요.';
+            }, function () {});
+            return;
+          }
+          try {
+            bkCopy(text).then(function () {
+              msg.className = 'v184-msg ok'; msg.textContent = '복사했습니다. 카카오톡 ‘나에게 보내기’에 붙여넣어 주세요.';
+            }, function () {
+              msg.className = 'v184-msg err'; msg.textContent = '이 브라우저에서는 바로 보낼 수 없습니다. 코드 보기를 열어 복사해 주세요.';
+            });
+            return;
+          } catch (e) {}
+          msg.className = 'v184-msg err'; msg.textContent = '이 브라우저에서는 바로 보낼 수 없습니다. 코드 보기를 열어 복사해 주세요.';
+        });
+        box.querySelector('#v184RestoreOpen').addEventListener('click', function () {
+          var b = box.querySelector('#v184RestoreBox');
+          b.hidden = !b.hidden;
+          this.textContent = b.hidden ? '받은 코드 붙여넣기' : '붙여넣기 접기';
         });
         box.querySelector('#v184RestoreCheck').addEventListener('click', function () {
           var msg = box.querySelector('#v184BackupMsg2');
           var prev = box.querySelector('#v184RestorePrev');
           var raw = (box.querySelector('#v184RestoreCode').value || '').trim();
           prev.innerHTML = '';
-          if (raw.indexOf('SG5-1.') !== 0) { msg.className = 'v184-msg err'; msg.textContent = '백업 코드 형식이 아닙니다. SG5-1. 로 시작하는 코드를 붙여넣어 주세요.'; return; }
+          if (raw.indexOf('SG5-1.') !== 0) { msg.className = 'v184-msg err'; msg.textContent = '백업 코드 형식이 아닙니다. 복사한 코드가 잘리지 않았는지 확인해 주세요.'; return; }
           var payload = null;
           try { payload = JSON.parse(b64dec(raw.slice(6))); } catch (e) { payload = null; }
           if (!payload || payload.v !== 1 || !payload.data) { msg.className = 'v184-msg err'; msg.textContent = '코드를 읽지 못했습니다. 복사한 코드가 잘리지 않았는지 확인해 주세요.'; return; }
           pending = payload;
+          var inc = {}, now = backupCollect();
+          Object.keys(payload.data).forEach(function (k) { if (BACKUP_KEYS.indexOf(k) >= 0) inc[k] = payload.data[k]; });
+          var keep = {};
+          Object.keys(now).forEach(function (k) { if (!(k in inc)) keep[k] = now[k]; });
           msg.className = 'v184-msg';
-          msg.textContent = '아래 항목으로 복원합니다. ( ' + String(payload.at || '').slice(0, 10) + ' 백업 )';
-          prev.innerHTML = backupSummary(payload.data)
+          msg.textContent = bkStamp(payload.at) + ' 백업 · 아래 ' + Object.keys(inc).length + '개 항목을 바꿉니다.';
+          prev.innerHTML = '<div class="v184-bk-sec">덮어쓸 항목</div>' + backupSummary(inc)
+            + (Object.keys(keep).length ? '<div class="v184-bk-sec">그대로 둘 항목</div>' + backupSummary(keep) : '')
             + '<button type="button" class="v184-btn green wide" id="v184RestoreGo" style="margin-top:10px">이 값으로 복원하기</button>';
           prev.querySelector('#v184RestoreGo').addEventListener('click', function () {
             var n = 0;
