@@ -23471,6 +23471,20 @@ window.SG5Share = (function () {
 
     var curGlossCat = '전체';
 
+    /* v191 — 사전 화면도 확장 1,030개를 합쳐 1,147개를 보여 준다(기존 용어 우선, 신규는 뒤에). */
+    function glossAll() {
+      var extra = window.SG5_GLOSSARY_EXTRA || {};
+      var n = Object.keys(extra).length;
+      if (window.__sg5GlossAll && window.__sg5GlossAllN === n) return window.__sg5GlossAll;
+      var out = {};
+      Object.keys(GLOSSARY).forEach(function (k) { out[k] = GLOSSARY[k]; });
+      Object.keys(extra).forEach(function (k) { if (!out[k]) out[k] = extra[k]; });
+      window.__sg5GlossAll = out;
+      window.__sg5GlossAllN = n;
+      return out;
+    }
+    window.sg5GlossAll = glossAll;
+
     function setGlossCat(cat, btn) {
       curGlossCat = cat;
       var btns = document.querySelectorAll('.gloss-cat');
@@ -23481,7 +23495,7 @@ window.SG5Share = (function () {
 
     function updateGlossCatCounts() {
       var cats = document.querySelectorAll('#glossCats .gloss-cat');
-      var allCount = Object.keys(GLOSSARY).length;
+      var allCount = Object.keys(glossAll()).length;
       for (var i = 0; i < cats.length; i++) {
         var c = cats[i].getAttribute('data-cat');
         if (c === '전체') cats[i].textContent = '전체 (' + allCount + ')';
@@ -23496,11 +23510,12 @@ window.SG5Share = (function () {
       var curTermEl = document.getElementById('glossTerm');
       var curKey = curTermEl ? curTermEl.textContent : '권리가액';
 
-      var keys = Object.keys(GLOSSARY).filter(function (k) {
-        var item = GLOSSARY[k];
+      var GD = glossAll();
+      var keys = Object.keys(GD).filter(function (k) {
+        var item = GD[k];
         if (curGlossCat !== '전체' && item.cat !== curGlossCat) return false;
         if (!q) return true;
-        var hay = (k + ' ' + item.cat + ' ' + item.lines.map(function (r) { return r[0] + ' ' + r[1]; }).join(' ') + ' ' + item.ex).toLowerCase();
+        var hay = (k + ' ' + item.cat + ' ' + (item.lines || []).map(function (r) { return r[0] + ' ' + r[1]; }).join(' ') + ' ' + (item.ex || '')).toLowerCase();
         return hay.indexOf(q) !== -1;
       });
 
@@ -23523,7 +23538,7 @@ window.SG5Share = (function () {
     }
 
     function showTerm(key, btn) {
-      var item = GLOSSARY[key];
+      var item = glossAll()[key];
       if (!item) return;
       setTxt('glossTerm', key);
       setTxt('glossBadge', item.cat || '핵심 1분');
@@ -23535,7 +23550,14 @@ window.SG5Share = (function () {
       }
       var exEl = document.getElementById('glossExample');
       if (exEl) {
-        exEl.innerHTML = '<span class="gloss-ex-t"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-bulb"></use></svg>' + item.exTitle + '</span>' + item.ex;
+        /* 확장 용어에는 예시가 없다 — 빈 칸이 남지 않게 숨긴다 */
+        if (item.ex || item.exTitle) {
+          exEl.style.display = '';
+          exEl.innerHTML = '<span class="gloss-ex-t"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-bulb"></use></svg>' + (item.exTitle || '참고') + '</span>' + (item.ex || '');
+        } else {
+          exEl.style.display = 'none';
+          exEl.innerHTML = '';
+        }
       }
       var chips = document.querySelectorAll('.gloss-chip');
       for (var i = 0; i < chips.length; i++) {
@@ -23613,7 +23635,7 @@ window.SG5Share = (function () {
   </script>
 
 <!-- v191 · 재개발 용어 사전 확장(1,030개) — GLOSSARY 정의 뒤에 로드 -->
-<script src="js/sg5-glossary-extra.js?v=191" defer></script>
+<script src="js/sg5-glossary-extra.js?v=191"></script>
 
   <script>
     /* ============================================================
@@ -54266,6 +54288,21 @@ html:root[data-theme="dark"] .rv-tabbar {
     setTitle(TITLE_LOUNGE);
     if (typeof open0 === 'function') return open0();
   };
+})();
+
+/* 확장 사전이 붙은 뒤 용어사전 화면을 한 번 다시 그린다(117 → 1,147) */
+(function () {
+  var done = false;
+  function refresh() {
+    if (done) return;
+    if (!window.SG5_GLOSSARY_EXTRA) return;
+    if (typeof window.renderGlossChips !== 'function') return;
+    done = true;
+    try { window.renderGlossChips(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(refresh, 120); });
+  else setTimeout(refresh, 120);
+  window.addEventListener('load', function () { setTimeout(refresh, 300); });
 })();
 </script>
 
