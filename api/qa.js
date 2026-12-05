@@ -15,6 +15,9 @@ const ORDER = 'pinned.desc,answered_at.desc.nullslast,created_at.desc';
 /* 관리자 공지는 같은 테이블에 예약 닉네임으로 저장합니다(스키마 변경 없이 v157).
    question = 제목, answer = 본문, pinned = 상단 고정. 일반 질문 목록에서는 빼고 내려 줍니다. */
 const NOTICE_NICK = '@공지';
+/* v184 정정 제보는 같은 테이블에 예약 닉네임으로 쌓입니다(운영진 검토 큐).
+   일반 질문 목록에서는 빼고 내려 줍니다. */
+const CORRECTION_NICK = '@정정';
 
 function sbHeaders(secret) {
   return { apikey: secret, Authorization: `Bearer ${secret}` };
@@ -88,7 +91,8 @@ export default async function handler(req, res) {
         }));
         return res.status(200).json({ ok: true, notices });
       }
-      return res.status(200).json({ ok: true, items: Array.isArray(rows) ? rows : [] });
+      const items = (Array.isArray(rows) ? rows : []).filter((it) => it && it.nickname !== CORRECTION_NICK);
+      return res.status(200).json({ ok: true, items });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
