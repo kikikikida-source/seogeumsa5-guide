@@ -26613,24 +26613,33 @@ window.SG5Share = (function () {
       function nmPaintNext(p) {
         var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if (page) {
-          page.style.transform = 'rotateY(' + (-NM_FLIP_MAX * p).toFixed(2) + 'deg)';
-          page.style.opacity = String(nmFade(p));
+          page.style.transform = 'translate3d(' + (-26 * p).toFixed(2) + '%,0,0) scale(' + (1 - 0.04 * p).toFixed(3) + ')';
+          page.style.filter = p > 0.01 ? ('blur(' + (3.5 * p).toFixed(2) + 'px)') : 'none';
+          page.style.opacity = String((1 - 0.18 * p).toFixed(3));
         }
-        if (shade) shade.style.opacity = String(Math.min(1, p * 1.22));
+        if (shade) shade.style.opacity = String(Math.min(1, p).toFixed(3));
         if (under) {
-          under.style.opacity = String(Math.min(1, p * 2.8));
-          under.style.transform = 'scale(' + (0.952 + 0.048 * p).toFixed(3) + ') translateX(' + (12 - 12 * p).toFixed(1) + 'px)';
+          under.style.zIndex = '3';
+          under.style.opacity = '1';
+          under.style.filter = 'none';
+          under.style.transform = 'translate3d(' + ((1 - p) * 100).toFixed(2) + '%,0,0)';
         }
       }
 
       function nmPaintPrev(p) {
-        var sheet = nmId('newsFlipSheet'), shade = nmId('newsFlipSheetShade');
-        if (!sheet) return;
-        var turned = 1 - p;
-        sheet.style.display = 'block';
-        sheet.style.transform = 'rotateY(' + (-NM_FLIP_MAX * turned).toFixed(2) + 'deg)';
-        sheet.style.opacity = String(nmFade(turned));
-        if (shade) shade.style.opacity = String(Math.min(1, turned * 1.22));
+        var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
+        if (under) {
+          under.style.zIndex = '1';
+          under.style.opacity = String((0.82 + 0.18 * p).toFixed(3));
+          under.style.filter = p < 0.99 ? ('blur(' + (3.5 * (1 - p)).toFixed(2) + 'px)') : 'none';
+          under.style.transform = 'translate3d(' + (-26 * (1 - p)).toFixed(2) + '%,0,0) scale(' + (0.96 + 0.04 * p).toFixed(3) + ')';
+        }
+        if (page) {
+          page.style.filter = 'none';
+          page.style.opacity = '1';
+          page.style.transform = 'translate3d(' + (p * 100).toFixed(2) + '%,0,0)';
+        }
+        if (shade) shade.style.opacity = '0';
       }
 
       function nmReset() {
@@ -26639,15 +26648,18 @@ window.SG5Share = (function () {
         [page, sheet].forEach(function (el) {
           if (!el) return;
           el.style.transition = 'none';
-          el.style.transform = 'rotateY(0deg)';
+          el.style.transform = 'translate3d(0,0,0)';
+          el.style.filter = 'none';
           el.style.opacity = '1';
         });
         if (shade) { shade.style.transition = 'none'; shade.style.opacity = '0'; }
         if (sShade) { sShade.style.transition = 'none'; sShade.style.opacity = '0'; }
         if (under) {
           under.style.transition = 'none';
+          under.style.zIndex = '1';
           under.style.opacity = '0';
-          under.style.transform = 'scale(0.952) translateX(12px)';
+          under.style.filter = 'none';
+          under.style.transform = 'translate3d(100%,0,0)';
         }
         if (sheet) sheet.style.display = 'none';
         nm.dir = 0; nm.progress = 0; nm.limit = false;
@@ -26669,32 +26681,31 @@ window.SG5Share = (function () {
         nmUpdateBar();
       }
 
-      /* 버튼·키보드로 한 장 넘기기 */
+      /* 버튼·키보드로 한 장 넘기기 (iOS 화면전환) */
       function nmTurn(dir) {
         if (!nm.open || nm.busy) return;
         var target = nm.idx + dir;
         if (target < 0 || target >= NEWS_ITEMS.length) { nmEdge(dir); return; }
         nm.busy = true;
         nm.dir = dir;
-        var DUR = 460;
-        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
-        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        var DUR = 380;
+        var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+        var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
+        nmRender(nmId('newsFlipUnderIn'), NEWS_ITEMS[target], '');
         if (dir > 0) {
-          nmRender(nmId('newsFlipUnderIn'), NEWS_ITEMS[target], '');
           nmPaintNext(0);
           requestAnimationFrame(function () {
-            if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+            if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
             if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
-            if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+            if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
             nmPaintNext(1);
           });
           nmAfter(DUR, function () { nmShow(target); nmReset(); });
         } else {
-          nmRender(nmId('newsFlipSheetScroll'), NEWS_ITEMS[target], '');
           nmPaintPrev(0);
           requestAnimationFrame(function () {
-            if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
-            if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+            if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
+            if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
             nmPaintPrev(1);
           });
           nmAfter(DUR, function () { nmShow(target); nmReset(); });
@@ -26715,7 +26726,7 @@ window.SG5Share = (function () {
           page.style.transform = 'translateX(0px)';
         });
         nmAfter(430, function () {
-          page.style.transform = 'rotateY(0deg)';
+          page.style.transform = 'translate3d(0,0,0)';
           page.style.transition = 'none';
           nm.busy = false;
         });
@@ -26739,8 +26750,8 @@ window.SG5Share = (function () {
           if (!nx) nm.limit = true;
         } else {
           var pv = NEWS_ITEMS[nm.idx - 1];
-          if (pv) nmRender(nmId('newsFlipSheetScroll'), pv, '');
-          else nm.limit = true;
+          nmRender(nmId('newsFlipUnderIn'), pv || null, '');
+          if (!pv) nm.limit = true;
         }
       }
 
@@ -26796,17 +26807,17 @@ window.SG5Share = (function () {
       function nmCommit() {
         nm.busy = true;
         var dir = nm.dir > 0 ? 1 : -1;
-        var DUR = 380;
-        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
-        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        var DUR = 360;
+        var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+        var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if (dir > 0) {
-          if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
           if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
-          if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
           nmPaintNext(1);
         } else {
-          if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
-          if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
           nmPaintPrev(1);
         }
         nmAfter(DUR, function () { nmShow(nm.idx + dir); nmReset(); });
@@ -26814,17 +26825,17 @@ window.SG5Share = (function () {
 
       function nmSnapBack() {
         nm.busy = true;
-        var DUR = 330;
-        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
-        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        var DUR = 320;
+        var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+        var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if ((nm.dir > 0) || (!nm.dir && !nm.limit)) {
-          if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
           if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
-          if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
           nmPaintNext(0);
         } else {
-          if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
-          if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
           nmPaintPrev(0);
         }
         nmAfter(DUR, function () { nmReset(); });
@@ -50548,31 +50559,30 @@ html.sg5-december-xmas #rvHeader {
   #newsModalCard { padding: 20px 18px 16px; }
 }
 
-/* 넘김 무대 — 원근 공간 */
+/* iOS 네이티브 화면전환 무대 (Push / Pop + 블러) */
 #newsModalCard .nm-flip-stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   margin-top: 2px;
   overflow: hidden;
-  border-radius: 10px;
-  perspective: 1600px;
-  perspective-origin: 46% 42%;
+  border-radius: 12px;
   touch-action: pan-y;
 }
 
-/* 뒤에 대기 중인 이전/다음 기사 미리보기 */
+/* 이전/다음 기사 레이어 */
 #newsModalCard .nm-flip-under {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
-  box-shadow: inset 0 0 0 1px rgba(90, 74, 40, 0.07);
+  box-shadow: -16px 0 36px rgba(15, 23, 42, 0.14);
   opacity: 0;
-  transform: scale(0.952) translateX(10px);
+  transform: translate3d(100%, 0, 0);
   pointer-events: none;
   z-index: 1;
+  will-change: transform, opacity, filter;
 }
 #newsModalCard .nm-flip-under-in {
   position: absolute;
@@ -50581,25 +50591,21 @@ html.sg5-december-xmas #rvHeader {
   overflow: hidden;
 }
 
-/* 넘어가는 페이지 · 펼쳐지는 페이지 (접히는 축은 왼쪽 책등) */
+/* 현재 기사 페이지 */
 #newsModalCard .nm-flip-page,
 #newsModalCard .nm-flip-sheet {
   position: absolute;
   inset: 0;
   margin: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
-  box-shadow: 0 0 0 1px rgba(90, 74, 40, 0.06);
-  transform: rotateY(0deg);
-  transform-origin: 0% 50%;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
+  box-shadow: -12px 0 30px rgba(15, 23, 42, 0.12);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity, filter;
 }
 #newsModalCard .nm-flip-page { z-index: 2; }
-#newsModalCard .nm-flip-sheet { display: none; z-index: 3; box-shadow: -22px 16px 46px rgba(24, 16, 2, 0.28); }
+#newsModalCard .nm-flip-sheet { display: none; z-index: 3; }
 #newsModalCard .nm-flip-scroll {
   position: absolute;
   inset: 0;
@@ -50611,24 +50617,27 @@ html.sg5-december-xmas #rvHeader {
 }
 #newsModalCard .nm-flip-sheet .nm-flip-scroll { overflow: hidden; }
 
-/* 접히는 면의 음영(책등 → 바깥 모서리) */
+/* 뒤로 물러나는 화면의 은은한 어두워짐 */
 #newsModalCard .nm-flip-shade {
   position: absolute;
   inset: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   opacity: 0;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(26, 18, 4, 0.62) 0%, rgba(26, 18, 4, 0.34) 26%, rgba(26, 18, 4, 0.07) 58%, rgba(255, 255, 255, 0.22) 100%);
+  background: rgba(15, 23, 42, 0.24);
 }
-#newsModalCard .nm-flip-shade::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 26px;
-  background: linear-gradient(270deg, rgba(26, 18, 4, 0.18), rgba(26, 18, 4, 0));
+
+/* 뉴스 모달 뒤 바탕화면 흐려짐 (iOS Backdrop Blur) */
+.news-modal-backdrop.open {
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+@supports selector(body:has(.x)) {
+  body:has(#newsModal.open) .rv-app {
+    transform: scale(0.975);
+    filter: blur(5px);
+    transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), filter 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+  }
 }
 
 /* 하단 넘김 바 — 이전 / 순서 / 다음 */
