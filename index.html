@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v189';
+      window.SG5_BUILD_VERSION = 'v190';
     })();
   </script>
   <style id="phHubStyles">
@@ -13771,15 +13771,6 @@ button.bx-row-a {
     .an-quick-head-sub {
       font-size: 0.72rem; font-weight: 600; color: var(--an-muted, #6b7684);
     }
-    /* v157 · 페이지 테마 라벨 (1p 매일 핵심 …) */
-    .an-quick-page-tag {
-      font-size: 0.68rem; font-weight: 800; letter-spacing: -0.02em;
-      color: #0284C7; background: rgba(14, 165, 233, 0.12);
-      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-      align-self: center;
-    }
-    :root[data-theme="dark"] .an-quick-page-tag { color: #7DD3FC; background: rgba(14, 165, 233, 0.18); }
-    @media (max-width: 359px) { .an-quick-page-tag { display: none; } }
     .an-quick-edit-btn {
       flex: 0 0 auto;
       padding: 5px 12px; border-radius: 10px; border: 0;
@@ -16260,7 +16251,6 @@ window.SG5Share = (function () {
         <div class="an-quick-head-l">
           <span class="an-quick-head-t">자주 쓰는 메뉴</span>
           <span class="an-quick-head-sub" id="anQuickCount">24개</span>
-          <span class="an-quick-page-tag" id="anQuickPageTag">1p · 매일 핵심</span>
         </div>
         <button type="button" class="an-quick-edit-btn" id="sg5QuickEditBtn">편집</button>
       </div>
@@ -16551,6 +16541,7 @@ window.SG5Share = (function () {
           <div class="um-rail" role="group" aria-label="지도에 표시할 항목">
             <button class="um-hk" type="button" id="umHakgunBtn" aria-expanded="false" aria-controls="umHakgun" title="학군 항목 접기·펼치기"><span>학군</span><i aria-hidden="true">▾</i></button>
             <button class="um-tg is-on" type="button" data-um-layer="station" aria-pressed="true" style="--c:#F97316" title="지하철역">역</button>
+            <button class="um-tg is-on" type="button" data-um-layer="subway" aria-pressed="true" style="--c:#217DCB" title="지하철 노선 — 호선별 실선">노선</button>
             <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="주변 아파트 실거래">시세</button>
             <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 도보 5·10·15분 반경">도보권</button>
             <button class="um-tg" type="button" id="umMeasBtn" aria-pressed="false" style="--c:#EF4444" title="지도에서 두 지점 이상 눌러 거리 재기">재기</button>
@@ -37220,11 +37211,6 @@ var MYE_LUNAR_BITS = [
       }
       if (prev) prev.disabled = i <= 0;
       if (next) next.disabled = i >= total - 1;
-      var tagEl = document.getElementById('anQuickPageTag');
-      if (tagEl && PAGE_THEMES.length) {
-        var th = PAGE_THEMES[i] || '';
-        tagEl.textContent = (i + 1) + 'p' + (th ? ' · ' + th : '');
-      }
       if (pages[i] && pages[i].offsetHeight) vp.style.height = pages[i].offsetHeight + 'px';
     }
 
@@ -39509,7 +39495,7 @@ var MYE_LUNAR_BITS = [
       '<button class="jb-tb" type="button" id="jbOld" aria-pressed="false" title="건물 층수·저층 노후 밀집 분포 (브이월드)">노후</button>' +
       '<button class="jb-tb" type="button" id="jbSlope" aria-pressed="false" title="실측 지형 경사도(°) 분석 — 지도를 누르면 고도·경사도 표시">경사</button>' +
       '<div class="jb-sep"></div>' +
-      '<button class="jb-tb" type="button" id="jbSt" aria-pressed="false" title="역세권 — 역 마커와 반경 500m">역세권</button>' +
+      '<button class="jb-tb" type="button" id="jbSt" aria-pressed="false" title="역 반경 500m — 역 주변 500m 원">역세권</button>' +
       '<button class="jb-tb" type="button" id="jbRv" aria-pressed="false" title="거리뷰 — 지도를 누르면 카카오 로드뷰">거리뷰</button>' +
       '<button class="jb-tb" type="button" id="jbMeas" aria-pressed="false" title="거리재기 — 두 지점 이상 누르기">재기</button>' +
       '<button class="jb-tb" type="button" id="jbMark" aria-pressed="false" title="표시 — 라벨·단계 배지">표시</button>';
@@ -39813,14 +39799,8 @@ var MYE_LUNAR_BITS = [
     if (!S.stOn) { toast('역세권 표시를 껐습니다.'); return; }
     S.st = L.layerGroup().addTo(m);
     S.circles = [];
+    /* v190 — 역 표시는 '지하철 노선' 실선 레이어가 맡는다. 여기서는 반경 500m 원만 그린다. */
     ZD.stations.forEach(function (s) {
-      var cls = 'jb-stpin ' + lineCls(s.l[0]);
-      L.marker(s.ll, {
-        icon: L.divIcon({ className: 'jb-stpin-wrap', html: '<span class="' + cls + '"><i>' + esc(s.l.map(function (x) { return x === '동해선' ? 'D' : (x === '김해경전철' ? 'G' : x); }).join('')) + '</i></span>', iconSize: [19, 19], iconAnchor: [9, 9], popupAnchor: [0, -9] }),
-        keyboard: false, title: s.n + '역'
-      }).bindPopup('<div class="jb-stpop"><b>' + esc(s.n) + '역</b><p>' + esc(s.l.map(stLabel).join(' · ')) +
-        ' · 500m 안 정비구역 ' + zoneCountNear(s.ll, 500) + '곳</p></div>', { maxWidth: 200, className: 'rg-popup' })
-        .addTo(S.st);
       var circle = L.circle(s.ll, {
         radius: 500, color: '#F97316', weight: 1, opacity: .5, dashArray: '5 4',
         fillColor: '#F97316', fillOpacity: .04, interactive: false
@@ -39829,7 +39809,7 @@ var MYE_LUNAR_BITS = [
       if (m.getZoom() >= 13) circle.addTo(S.st);
       S.circles.push(circle);
     });
-    toast('역세권 — 부산 1~4호선 · 동해선 · 김해경전철 ' + ZD.stations.length + '곳, 반경 500m');
+    toast('역 반경 500m — 부산 1~4호선 · 동해선 · 김해경전철 ' + ZD.stations.length + '곳');
   }
 
   function toggleRoadview() {
@@ -49118,13 +49098,6 @@ body.ap-scrolled .an-title { font-size: 17px; }
 }
 :root[data-theme] .an-quick-head-t { font-size: 0.9rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ap-ink); }
 :root[data-theme] .an-quick-head-sub { color: var(--ap-dim); font-weight: 600; }
-:root[data-theme] .an-quick-page-tag {
-  background: var(--ap-tile-2);
-  border: 1px solid var(--ap-hair);
-  color: var(--ap-dim);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
 :root[data-theme] .an-quick-edit-btn {
   border-radius: 999px;
   background: var(--ap-tile-2);
@@ -49385,6 +49358,41 @@ body.ap-scrolled .an-title { font-size: 17px; }
 }
 /* 마지막 카드도 왼쪽에 맞춰 스냅될 수 있게 뒤 여백을 준다 */
 :root[data-theme] .ap-rail > :last-child { margin-right: 10%; }
+
+/* v190 — 캐러셀 → 2열 그리드: 6장을 한 화면에 모두 보여 준다 */
+:root[data-theme] .ap-rail.is-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow: visible;
+  scroll-snap-type: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding: 0;
+  margin: 0;
+}
+:root[data-theme] .ap-rail.is-grid > .ap-card {
+  flex: none;
+  min-height: 0;
+  gap: 5px;
+  padding: 12px 12px 11px;
+  border-radius: 16px;
+  scroll-snap-align: none;
+}
+:root[data-theme] .ap-rail.is-grid > :last-child { margin-right: 0; }
+:root[data-theme] .ap-rail.is-grid .ap-card-top { gap: 5px; min-height: 16px; }
+:root[data-theme] .ap-rail.is-grid .ap-tag { font-size: 0.53rem; letter-spacing: 0.05em; }
+:root[data-theme] .ap-rail.is-grid .ap-pill { padding: 2px 6px; font-size: 0.53rem; }
+:root[data-theme] .ap-rail.is-grid .ap-num { font-size: 1.46rem; letter-spacing: -0.05em; }
+:root[data-theme] .ap-rail.is-grid .ap-num small { font-size: 0.68rem; margin-left: 2px; }
+:root[data-theme] .ap-rail.is-grid .ap-num.is-text { font-size: 0.98rem; line-height: 1.2; }
+:root[data-theme] .ap-rail.is-grid .ap-line { font-size: 0.66rem; line-height: 1.38; }
+:root[data-theme] .ap-rail.is-grid .ap-link { font-size: 0.66rem; gap: 2px; }
+@media (max-width: 359px) {
+  :root[data-theme] .ap-rail.is-grid { gap: 8px; }
+  :root[data-theme] .ap-rail.is-grid > .ap-card { padding: 11px 10px 10px; }
+  :root[data-theme] .ap-rail.is-grid .ap-num { font-size: 1.3rem; }
+}
 /* 고시·공문 레일 — 카드는 내용 높이에 맞추고 위쪽을 정렬한다 */
 :root[data-theme] #docTimeline.ap-snap .dtl { align-items: flex-start; }
 :root[data-theme] #docTimeline.ap-snap .dtl-item,
@@ -50143,10 +50151,10 @@ html.sg5-december-xmas #rvHeader {
       '</div>';
     sec.appendChild(head);
 
-    var rail = make('div', 'ap-rail');
+    var rail = make('div', 'ap-rail is-grid');
     rail.id = 'apRail';
     rail.setAttribute('role', 'group');
-    rail.setAttribute('aria-label', '핵심 수치 카드 — 좌우로 넘겨 보세요');
+    rail.setAttribute('aria-label', '핵심 수치 카드 6장 — 한 화면에 모두 표시');
 
     cards.forEach(function (c) {
       var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : ''));
@@ -50164,16 +50172,6 @@ html.sg5-december-xmas #rvHeader {
     });
     sec.appendChild(rail);
 
-    var nav = make('div', 'ap-rail-nav');
-    nav.innerHTML =
-      '<button class="ap-arrow" type="button" data-ap-prev aria-label="이전 카드">' +
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>' +
-      '<div class="ap-dots" data-ap-dots></div>' +
-      '<button class="ap-arrow" type="button" data-ap-next aria-label="다음 카드">' +
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>';
-    sec.appendChild(nav);
 
     var anchor = $('#rvMy');
     if (anchor && anchor.parentElement) {
@@ -50196,12 +50194,6 @@ html.sg5-december-xmas #rvHeader {
       if (go && window.sg5JumpTo) window.sg5JumpTo(go);
     });
 
-    initRail(rail, {
-      dots: nav.querySelector('[data-ap-dots]'),
-      prev: nav.querySelector('[data-ap-prev]'),
-      next: nav.querySelector('[data-ap-next]'),
-      gap: 12
-    });
   }
 
   /* ------------------------------------------------------------------ *
@@ -52809,6 +52801,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
   };
   var TG_META = {
     'station': { t: '지하철역', s: '주변 역 마커 표시' },
+    'subway': { t: '지하철 노선', s: '1~4호선·동해선·김해경전철 실선' },
     'apt': { t: '주변 시세', s: '아파트 실거래 가격 말풍선' },
     'walk': { t: '도보권', s: '5 · 10 · 15분 반경' },
     'meas': { t: '거리 재기', s: '지도에서 두 지점 선택' }
@@ -53915,6 +53908,236 @@ html:root[data-theme="dark"] .rv-tabbar {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('load', function () { setTimeout(sync, 300); });
+})();
+</script>
+
+<style id="sg5V190Css">
+/* ══════════════ v190 · 지하철 노선 = 호선별 실선 ══════════════
+   역마다 찍히던 원형 숫자 마커 다발을 없애고, 호선 색 폴리라인 + 작은 역 점으로 바꾼다.
+   색은 부산교통공사·부산김해경전철·코레일 공식 노선색(위키백과 「틀:한국 철도 노선색」). */
+.jb-stlbl-wrap, .jb-linelbl-wrap { background: none !important; border: 0 !important; }
+.jb-stlbl {
+  display: inline-block;
+  transform: translate(-50%, 7px);
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .9);
+  color: #0F172A;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(9, 25, 50, .18);
+  pointer-events: none;
+}
+.jb-stlbl.is-off { display: none; }
+#rgMap.jb-sat .jb-stlbl { background: rgba(15, 23, 42, .88); color: #fff; }
+:root[data-theme="dark"] .jb-stlbl { background: rgba(23, 36, 59, .94); color: #E7EEF9; }
+.jb-linelbl {
+  display: inline-block;
+  transform: translate(-50%, -14px);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lc, #334155);
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 15px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, .62);
+  box-shadow: 0 1px 4px rgba(9, 25, 50, .32);
+  pointer-events: none;
+}
+</style>
+<script id="sg5V190Js">
+/* ══════════════ v190 · 지하철 노선 실선 레이어 ══════════════
+   - window.SG5_ZD.stations(133곳)를 호선별로 묶어 최근접 순서로 잇는다(실선).
+   - 역은 지름 4~6px 작은 점 + 흰 테두리. 이름은 확대 15 이상에서만.
+   - 지도 레이어 시트의 `지하철 노선` 스위치(기본 ON)와 연동한다.
+   - 폴리라인·점은 지도가 preferCanvas라 캔버스로 그려진다(프레임 비용 최소). */
+(function () {
+  'use strict';
+  var COLORS = {
+    '1': '#F06A00', '2': '#81BF48', '3': '#BB8C00', '4': '#217DCB',
+    '동해선': '#003DA5', '김해경전철': '#8652A1'
+  };
+  var NAMES = { '1': '1호선', '2': '2호선', '3': '3호선', '4': '4호선', '동해선': '동해선', '김해경전철': '김해경전철' };
+  var group = null, lblGroup = null, built = false, cullQueued = false;
+
+  function sg5Map() { return (window.SG5_RG && window.SG5_RG.map) || null; }
+  function zd() { return window.SG5_ZD || null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function d2(a, b) { var dy = a[0] - b[0], dx = (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
+
+  /* 최근접 체이닝 — 시작역을 바꿔 가며 총길이가 가장 짧은 순서를 고른다 */
+  function chain(pts) {
+    var best = null;
+    for (var s = 0; s < pts.length; s++) {
+      var rem = pts.slice(), cur = rem.splice(s, 1)[0], out = [cur], total = 0;
+      while (rem.length) {
+        var bi = 0, bd = Infinity;
+        for (var i = 0; i < rem.length; i++) {
+          var dd = d2(cur.ll, rem[i].ll);
+          if (dd < bd) { bd = dd; bi = i; }
+        }
+        total += bd;
+        cur = rem.splice(bi, 1)[0];
+        out.push(cur);
+      }
+      if (!best || total < best.total) best = { list: out, total: total };
+    }
+    return best ? best.list : pts;
+  }
+
+  function build() {
+    var m = sg5Map(), z = zd();
+    if (!m || !z || !z.stations || !z.stations.length || typeof L === 'undefined') return false;
+    if (built) return true;
+    var by = {};
+    z.stations.forEach(function (s) {
+      (s.l || []).forEach(function (l) { (by[l] = by[l] || []).push(s); });
+    });
+    group = L.layerGroup();
+    lblGroup = L.layerGroup();
+    var stationMeta = [];
+    Object.keys(by).forEach(function (l) {
+      var color = COLORS[l] || '#64748B';
+      var order = chain(by[l]);
+      L.polyline(order.map(function (s) { return s.ll; }), {
+        color: color, weight: 4, opacity: 0.92,
+        lineCap: 'round', lineJoin: 'round', interactive: false
+      }).addTo(group);
+      order.forEach(function (s) {
+        L.circleMarker(s.ll, {
+          radius: 2.7, color: '#FFFFFF', weight: 1.4, opacity: 1,
+          fillColor: color, fillOpacity: 1, interactive: false
+        }).addTo(group);
+        stationMeta.push({ s: s, c: color });
+      });
+      var mid = order[Math.floor(order.length / 2)];
+      L.marker(mid.ll, {
+        icon: L.divIcon({
+          className: 'jb-linelbl-wrap',
+          html: '<span class="jb-linelbl" style="--lc:' + color + '">' + esc(NAMES[l] || l) + '</span>',
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        }),
+        interactive: false, keyboard: false, zIndexOffset: 240
+      }).addTo(group);
+    });
+
+    /* 역 이름표 — 확대 15 이상일 때만 지도에 붙인다 */
+    stationMeta.forEach(function (it) {
+      var mk = L.marker(it.s.ll, {
+        icon: L.divIcon({
+          className: 'jb-stlbl-wrap',
+          html: '<span class="jb-stlbl">' + esc(it.s.n) + '</span>',
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        }),
+        interactive: false, keyboard: false, zIndexOffset: 120
+      });
+      lblGroup.addLayer(mk);
+    });
+
+    window.SG5_RG.layers.subway = group;
+    built = true;
+    return true;
+  }
+
+  function subwayOn() {
+    var b = document.querySelector('[data-um-layer="subway"]');
+    return !b || b.getAttribute('aria-pressed') === 'true';
+  }
+
+  function labelsWanted() {
+    var m = sg5Map();
+    if (!m || !group || !m.hasLayer(group)) return false;
+    if (!subwayOn()) return false;
+    return m.getZoom() >= 15;
+  }
+
+  function syncLabels() {
+    var m = sg5Map();
+    if (!m || !lblGroup) return;
+    var want = labelsWanted();
+    if (want) { if (!m.hasLayer(lblGroup)) lblGroup.addTo(m); }
+    else if (m.hasLayer(lblGroup)) m.removeLayer(lblGroup);
+    if (want) queueCull();
+  }
+
+  /* 이름표끼리 겹치면 뒤에 오는 것을 숨긴다 — moveend·zoomend에서만(스크롤 중 계산 없음) */
+  function cull() {
+    cullQueued = false;
+    var m = sg5Map();
+    if (!m || !lblGroup || !m.hasLayer(lblGroup)) return;
+    var items = [];
+    lblGroup.eachLayer(function (mk) {
+      var el = mk.getElement();
+      if (!el) return;
+      var span = el.querySelector('.jb-stlbl');
+      if (!span) return;
+      var p = m.latLngToContainerPoint(mk.getLatLng());
+      items.push({ mk: mk, span: span, x: p.x, y: p.y, w: span.offsetWidth || 30 });
+    });
+    items.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    var placed = [];
+    var W = m.getSize().x, H = m.getSize().y;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var box = { x: it.x - it.w / 2, y: it.y + 7, w: it.w, h: 14 };
+      var hide = box.x < 0 || box.x + box.w > W || box.y + box.h > H;
+      if (!hide) {
+        for (var j = 0; j < placed.length; j++) {
+          var q = placed[j];
+          if (box.x < q.x + q.w && box.x + box.w > q.x && box.y < q.y + q.h && box.y + box.h > q.y) { hide = true; break; }
+        }
+      }
+      if (!hide) placed.push(box);
+      it.span.classList.toggle('is-off', hide);
+    }
+  }
+  function queueCull() {
+    if (cullQueued) return;
+    cullQueued = true;
+    requestAnimationFrame(cull);
+  }
+
+  function attach() {
+    var m = sg5Map();
+    if (!m || m.__sg5SubwayBound) return;
+    m.__sg5SubwayBound = true;
+    m.on('zoomend', syncLabels);
+    m.on('moveend', function () { if (labelsWanted()) queueCull(); });
+  }
+
+  var tries = 0;
+  function boot() {
+    if (!build()) {
+      if (tries++ < 40) setTimeout(boot, 250);
+      return;
+    }
+    attach();
+    var m = sg5Map();
+    var on = subwayOn();
+    if (on && !m.hasLayer(group)) group.addTo(m);
+    if (!on && m.hasLayer(group)) m.removeLayer(group);
+    syncLabels();
+  }
+
+  /* 스위치를 누르면 rgSetLayer → rgApplyLayers가 처리한다. 그 뒤 이름표를 다시 맞춘다. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-um-layer="subway"]');
+    if (!b) return;
+    setTimeout(function () { if (!built) boot(); syncLabels(); }, 40);
+  }, true);
+
+  window.sg5Subway = { build: build, sync: syncLabels, hasLayer: function () { var m = sg5Map(); return !!(m && group && m.hasLayer(group)); } };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
+  else setTimeout(boot, 300);
+  document.addEventListener('sg5:rg-ready', function () { setTimeout(boot, 120); });
+  window.addEventListener('load', function () { setTimeout(boot, 600); });
 })();
 </script>
 
