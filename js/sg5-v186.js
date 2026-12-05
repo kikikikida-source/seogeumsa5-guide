@@ -51,7 +51,7 @@
     /* (v184이 .section * 를 이미 멈춘다. 전체 * 선택자는 스타일 재계산이 커서 쓰지 않는다) */
     /* 스크롤 중 무거운 유리를 끈다 — body 클래스가 아니라 해당 요소에만 클래스를 붙여
        스타일 재계산 범위를 좁힌다 (선택자 반복으로 특이성 확보) */
-    'html:root body .v186-scroll-off.v186-scroll-off{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+    'html:root body .v186-scroll-off.v186-scroll-off:not(.rv-header):not(.rv-tabbar):not(.an-hd){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
     'html:root body .v186-scroll-off.v186-scroll-off.v186-scroll-off{box-shadow:none!important}',
     'body.sg5-scrolling #sg5Stars,body.sg5-scrolling .sg5s-layer,body.sg5-scrolling .sg5s-aurora,body.sg5-scrolling .sg5-xmas-snow,body.sg5-scrolling .sg5-xmas-lights{display:none!important}',
     'body.sg5-scrolling .section > .section-kicker .ic,body.sg5-scrolling .v185-mc-ic,body.sg5-scrolling .v184-hub-btn .ic{filter:none!important}',
