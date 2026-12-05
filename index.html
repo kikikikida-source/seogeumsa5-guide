@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v178';
+      window.SG5_BUILD_VERSION = 'v179';
     })();
   </script>
   <style id="phHubStyles">
@@ -42562,7 +42562,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v178') + '</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v179') + '</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -51949,6 +51949,8 @@ html:root[data-theme="dark"] .um-layer-btn {
   background: rgba(22, 30, 44, 0.9); color: #EAF1FB; border-color: rgba(255, 255, 255, 0.12);
 }
 /* 지도 위 실거래 칩은 캡슐 바로 아래로 (겹치지 않게) */
+html:root[data-theme] .rg-chip { background: rgba(11, 24, 46, 0.62); }
+html:root[data-theme] .rg-chip.is-live { background: rgba(0, 122, 255, 0.82); }
 html:root[data-theme] .rg-map-hint {
   right: 8px; left: auto; top: 48px;
   justify-content: flex-end; max-width: calc(100% - 16px);
@@ -52028,7 +52030,7 @@ html:root[data-theme="dark"] .um-row-tx i { color: #9AA3AF; }
 .um-sw::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
   border-radius: 50%; background: #fff;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.05);
   transition: transform 280ms var(--ios-ease);
 }
 .um-tg.is-on .um-sw { background: var(--ios-green); }
@@ -52115,9 +52117,10 @@ html:root[data-theme] .np-item.is-read .np-hl {
   text-decoration: none !important;
   color: #14120C;
 }
+/* 읽음·방금 열림 표시는 카드 바탕과 링으로만 (제목 색은 그대로) */
 html:root[data-theme] .np-item:hover .np-hl,
-html:root[data-theme] .np-item.is-active .np-hl { color: #8A1F18; }
-html:root[data-theme] .np-item.is-read .np-hl { color: #6B5B4A; }
+html:root[data-theme] .np-item.is-active .np-hl,
+html:root[data-theme] .np-item.is-read .np-hl { color: #14120C; }
 html:root[data-theme="dark"] .np-hl { color: inherit; }
 
 /* ── 3. A안 — 배지 · 모서리 · 그림자 ─────────────────────────────────────── */
@@ -52343,7 +52346,7 @@ html:root[data-theme] .sg5-switch {
 }
 html:root[data-theme] .sg5-switch::after {
   top: 2px; left: 2px; width: 27px; height: 27px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.05);
   transition: transform 280ms var(--ios-ease);
 }
 html:root[data-theme] .sg5-switch.is-on { background: var(--ios-green); }
