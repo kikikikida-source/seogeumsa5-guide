@@ -345,12 +345,12 @@
     rightsPack: 1, v184Hub: 1, glossary: 1, faq: 1
   };
   function perfContentVisibility() {
-    if (!window.CSS || !CSS.supports || !CSS.supports('content-visibility', 'auto')) return;
+    if (!window.CSS || !window.CSS.supports || !window.CSS.supports('content-visibility', 'auto')) return;
     var list = qsa('.rv-pane .section');
     list.forEach(function (sec) {
       if (!sec.id || CV_SKIP[sec.id]) return;
       if (sec.querySelector('.rg-map,.um-stage,canvas,.leaflet-container,iframe,[style*="position:fixed"]')) return;
-      if (sec.offsetHeight && sec.offsetHeight < 700) return;
+      if (sec.offsetHeight && sec.offsetHeight < 360) return;
       sec.classList.add('sg5-cv');
     });
   }
