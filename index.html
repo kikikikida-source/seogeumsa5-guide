@@ -16702,7 +16702,7 @@ window.SG5Share = (function () {
     <!-- ══════════════════════════════════════════════════════════════
          📈 인근 대장 단지 비교 · 예상 안전마진
          ══════════════════════════════════════════════════════════════ -->
-    <section class="section sg5v-card" id="taxDiagnosis" data-group="status" aria-label="입주권·세금 1분 진단" style="scroll-margin-top:80px;">
+    <section class="section sg5v-card" id="taxDiagnosis" data-group="status" aria-label="입주권·세금 자가진단" style="scroll-margin-top:80px;">
     </section>
 
     <section class="section sm-section" id="safetyMargin" data-group="status" aria-labelledby="smTitle">
@@ -44435,7 +44435,7 @@ var MYE_LUNAR_BITS = [
       out.innerHTML =
         '<div class="txd-verdict"><span>1+1 분양</span>' + tone(v.one.text, v.one.cls) + '</div>'
         + '<div class="txd-row"><span class="txd-k">판정 근거</span><span class="txd-v">' + v.oneNote + '</span></div>'
-        + '<div class="txd-row"><span class="txd-k">취득세</span><span class="txd-v">' + tone(v.tax, 'care') + (v.taxTag ? ' <span class="txd-tag">' + esc(v.taxTag) + '</span> ' : '') + '· ' + v.taxNote + '</span></div>'
+        + '<div class="txd-row"><span class="txd-k">취득세</span><span class="txd-v">' + tone(v.tax, 'care') + (v.taxTag ? ' <span class="txd-tag">' + esc(v.taxTag) + '</span> ' : '') + ' · ' + v.taxNote + '</span></div>'
         + '<div class="txd-row"><span class="txd-k">양도세</span><span class="txd-v">' + tone(v.cap, 'care') + ' · ' + v.capNote + '</span></div>'
         + '<div class="txd-row"><span class="txd-k">이주비·승계</span><span class="txd-v">' + v.move + '</span></div>'
         + '<ul class="txd-notes">'
