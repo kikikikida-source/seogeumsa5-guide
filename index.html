@@ -12326,7 +12326,7 @@ button.bx-row-a {
 .rvx-scn-col span { display: block; font-size: 0.66rem; font-weight: 900; color: var(--sky-ink-3, var(--muted)); }
 .rvx-scn-col em { display: block; margin-top: 1px; font-style: normal; font-size: 0.55rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
 .rvx-scn-col b {
-  display: block; margin-top: 5px; font-size: 0.75rem; font-weight: 900;
+  display: block; margin-top: 5px; font-size: 0.71rem; font-weight: 900;
   color: var(--sky-ink, var(--text)); letter-spacing: -0.04em; word-break: keep-all; line-height: 1.3;
 }
 .rvx-scn-col.is-mid { border-color: #2F7BF0; background: rgba(47, 123, 240, 0.10); }
@@ -12336,6 +12336,7 @@ button.bx-row-a {
 :root[data-theme="dark"] .rvx-scn-col.is-mid span,
 :root[data-theme="dark"] .rvx-scn-col.is-mid b { color: #7DD3FC; }
 .rvx-basis { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--sky-line, var(--border)); }
+#rightValueCalc .rvx-basis .sg5x-line[hidden] { display: none !important; }
 .rvx-basis .sg5x-line { font-size: 0.72rem; }
 .rvx-basis .sg5x-line b { font-size: 0.78rem; }
 .rvx-mini { display: flex; gap: 5px; margin-top: 8px; }
@@ -12495,7 +12496,7 @@ button.bx-row-a {
 .txd-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 0.55rem; font-weight: 900; background: rgba(47, 123, 240, 0.12); color: #1D6CE0; vertical-align: 1px; }
 
 /* ── 아주 크게(360px) 보정 ──────────────────────────── */
-:root.fs-xlarge .rvx-scn-col b, #fs-xlarge:checked ~ .rv-app .rvx-scn-col b { font-size: 0.68rem; }
+:root.fs-xlarge .rvx-scn-col b, #fs-xlarge:checked ~ .rv-app .rvx-scn-col b { font-size: 0.63rem; }
 :root.fs-xlarge .zc-row > span, #fs-xlarge:checked ~ .rv-app .zc-row > span { font-size: 0.62rem; }
 :root.fs-xlarge .zc-row .zc-k, #fs-xlarge:checked ~ .rv-app .zc-row .zc-k { font-size: 0.56rem; }
 :root.fs-xlarge .zc-head > span, #fs-xlarge:checked ~ .rv-app .zc-head > span { font-size: 0.66rem; }
@@ -45436,6 +45437,8 @@ var MYE_LUNAR_BITS = [
     var KIND_HINT = { apt: '공동주택 공시가격', house: '개별주택 공시가격', land: '대지지분 전체 공시지가' };
     var ageIdx = 1, mode = 'gongsi', gkind = 'apt', lastTotal = 0;
 
+    function moneyS(n) { return money(n).replace(/억\s+/, '억'); }
+
     function money(n) {
       n = Math.max(0, Math.round(Number(n) || 0));
       var eok = Math.floor(n / 100000000);
@@ -45465,12 +45468,12 @@ var MYE_LUNAR_BITS = [
         if ($('rvxBldgLine')) $('rvxBldgLine').hidden = false;
       }
       lastTotal = Math.round(mid);
-      txt($('rvxScnLow'), low ? money(low) : '—');
-      txt($('rvxScnMid'), mid ? money(mid) : '—');
-      txt($('rvxScnHigh'), high ? money(high) : '—');
-      txt($('rvxRv95'), mid ? money(mid * 0.95) : '—');
-      txt($('rvxRv100'), mid ? money(mid) : '—');
-      txt($('rvxRv105'), mid ? money(mid * 1.05) : '—');
+      txt($('rvxScnLow'), low ? moneyS(low) : '—');
+      txt($('rvxScnMid'), mid ? moneyS(mid) : '—');
+      txt($('rvxScnHigh'), high ? moneyS(high) : '—');
+      txt($('rvxRv95'), mid ? moneyS(mid * 0.95) : '—');
+      txt($('rvxRv100'), mid ? moneyS(mid) : '—');
+      txt($('rvxRv105'), mid ? moneyS(mid * 1.05) : '—');
       txt($('rvxMsg'), '');
     }
 
