@@ -5624,12 +5624,16 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: #ffffff;
-      border: 1px solid rgba(14, 165, 233, 0.35);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      /* v191 — 로고의 흰 사각형이 카드 바탕과 따로 놀지 않도록 바탕을 비운다(로고 PNG도 흰 배경 제거본) */
+      background: transparent;
+      border: 1px solid var(--sky-line, rgba(14, 165, 233, 0.35));
+      box-shadow: none;
       text-decoration: none;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
+    .portal-logo-card .portal-logo-img-dark { display: none; }
+    :root[data-theme="dark"] .portal-logo-card .portal-logo-img { display: none; }
+    :root[data-theme="dark"] .portal-logo-card .portal-logo-img-dark { display: block; }
     .portal-logo-card:hover,
     .portal-logo-card:focus-visible {
       border-color: rgba(14, 165, 233, 0.85);
@@ -7727,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v190';
+      window.SG5_BUILD_VERSION = 'v191';
     })();
   </script>
   <style id="phHubStyles">
@@ -16502,8 +16506,13 @@ window.SG5Share = (function () {
       <div class="ct-b">
         <b>조합사무실<em class="ct-tag">방문</em></b>
         <span>부산 금정구 서동로 129, 3층</span>
-        <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소 · 전화번호는 사이트에 공개된 자료가 없습니다</span>
+        <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소</span>
       </div>
+    </div>
+    <div class="ct-acts">
+      <a class="ct-call" href="tel:0519110351" aria-label="조합사무실로 전화"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화</a>
+      <a class="ct-mini" href="https://map.kakao.com/link/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%EB%A1%9C%20129" target="_blank" rel="noopener noreferrer">카카오맵</a>
+      <button type="button" class="ct-mini ct-mini-btn" onclick="sg5OpenOfficeMap()">약도 크게 보기</button>
     </div>
   </div>
 </section>
@@ -16516,7 +16525,7 @@ window.SG5Share = (function () {
   </div>
   <div class="v4-update-banner" id="busanUpdateBanner" role="status" aria-live="polite" hidden style="padding:10px 12px;">
     <a class="portal-logo-card" href="https://dynamice.busan.go.kr" target="_blank" rel="noopener noreferrer" aria-label="부산광역시 정비사업 통합홈페이지 바로가기 (새 창에서 열림)">
-      <img class="portal-logo-img" src="assets/busan-jeongbi-logo.png" alt="부산광역시 정비사업 통합홈페이지" width="876" height="173" loading="lazy" decoding="async" />
+      <img class="portal-logo-img" src="assets/busan-jeongbi-logo-t.png" alt="부산광역시 정비사업 통합홈페이지" width="876" height="173" loading="lazy" decoding="async" /><img class="portal-logo-img portal-logo-img-dark" src="assets/busan-jeongbi-logo-t-dark.png" alt="" aria-hidden="true" width="876" height="173" loading="lazy" decoding="async" />
       <span class="portal-logo-go">바로가기 <i aria-hidden="true">↗</i></span>
     </a>
   </div>
@@ -23603,6 +23612,9 @@ window.SG5Share = (function () {
       showTerm('권리가액');
     })();
   </script>
+
+<!-- v191 · 재개발 용어 사전 확장(1,030개) — GLOSSARY 정의 뒤에 로드 -->
+<script src="js/sg5-glossary-extra.js?v=191" defer></script>
 
   <script>
     /* ============================================================
@@ -54141,8 +54153,102 @@ html:root[data-theme="dark"] .rv-tabbar {
 })();
 </script>
 
-<script src="js/sg5-v184.js?v=188a" defer></script>
-<script src="js/sg5-v185.js?v=187a" defer></script>
-<script src="js/sg5-v186.js?v=186c" defer></script>
+<style id="sg5V191Css">
+/* ══════════════ v191 · 조합사무실 약도 크게 보기 / 로고 카드 ══════════════ */
+.ct-mini-btn { line-height: 1.15; }
+#sg5DirZoomModal.is-map .sg5-dz-stage { overflow: hidden; padding: 0; height: 62vh; }
+#sg5DirZoomModal.is-map .sg5-dz-inner { width: 100% !important; height: 100%; }
+#sg5DirZoomModal.is-map .sg5-dz-hint { display: none; }
+#sg5OfficeMap { width: 100%; height: 100%; background: #EDF1F6; }
+.sg5-office-pin {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #0EA5E9; color: #fff; font-size: 0.72rem; font-weight: 900;
+  border: 2px solid #fff; box-shadow: 0 4px 12px rgba(2, 32, 71, .35);
+}
+.sg5-office-pop b { display: block; font-size: 0.84rem; font-weight: 800; color: #0F172A; }
+.sg5-office-pop span { display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 600; color: #64748B; }
+:root[data-theme="dark"] .sg5-office-pop b { color: #F1F5F9; }
+:root[data-theme="dark"] .sg5-office-pop span { color: #94A3B8; }
+</style>
+<script id="sg5V191Js">
+/* ══════════════ v191 · 조합사무실 약도(지도 큰 화면) ══════════════
+   사랑방 약도 모달(#sg5DirZoomModal)과 같은 껍데기를 쓰되, 안쪽에 지도를 그린다.
+   좌표는 서동로 129(서동 302-191) 건물 위치. */
+(function () {
+  'use strict';
+  var OFFICE = [35.215813, 129.100961];
+  var TITLE_LOUNGE = '동행 사랑방 약도 (서동 302-1832)';
+  var TITLE_OFFICE = '조합사무실 약도 · 서동로 129, 3층';
+  var mapInst = null;
+
+  function setTitle(t) {
+    var modal = document.getElementById('sg5DirZoomModal');
+    var el = modal && modal.querySelector('.sg5-dz-title');
+    if (el && el.textContent !== t) el.textContent = t;
+  }
+
+  function ensureMap() {
+    var el = document.getElementById('sg5OfficeMap');
+    if (!el || typeof L === 'undefined') return null;
+    if (!mapInst) {
+      mapInst = L.map(el, {
+        center: OFFICE, zoom: 17, minZoom: 13, maxZoom: 19,
+        zoomControl: true, attributionControl: true, preferCanvas: true, scrollWheelZoom: true
+      });
+      mapInst.attributionControl.setPrefix('');
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, minZoom: 13,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(mapInst);
+      L.marker(OFFICE, {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="sg5-office-pin">사무실</div>',
+          iconSize: [30, 30], iconAnchor: [15, 15]
+        }),
+        title: '조합사무실'
+      }).addTo(mapInst)
+        .bindPopup('<div class="sg5-office-pop"><b>조합사무실</b><span>부산 금정구 서동로 129, 3층</span></div>', { closeButton: false })
+        .openPopup();
+    }
+    setTimeout(function () {
+      try { mapInst.invalidateSize(); mapInst.setView(OFFICE, 17, { animate: false }); } catch (e) {}
+    }, 90);
+    return mapInst;
+  }
+
+  window.sg5OpenOfficeMap = function () {
+    var modal = document.getElementById('sg5DirZoomModal');
+    if (!modal) return;
+    setTitle(TITLE_OFFICE);
+    var inner = document.getElementById('sg5DzInner');
+    if (inner) inner.innerHTML = '<div id="sg5OfficeMap"></div>';
+    modal.classList.add('open');
+    modal.classList.add('is-map');
+    ensureMap();
+  };
+
+  var close0 = window.sg5CloseDirZoom;
+  window.sg5CloseDirZoom = function () {
+    var modal = document.getElementById('sg5DirZoomModal');
+    if (modal) modal.classList.remove('is-map');
+    setTitle(TITLE_LOUNGE);
+    if (typeof close0 === 'function') close0();
+  };
+
+  var open0 = window.sg5OpenDirZoom;
+  window.sg5OpenDirZoom = function () {
+    var modal = document.getElementById('sg5DirZoomModal');
+    if (modal) modal.classList.remove('is-map');
+    setTitle(TITLE_LOUNGE);
+    if (typeof open0 === 'function') return open0();
+  };
+})();
+</script>
+
+<script src="js/sg5-v184.js?v=191" defer></script>
+<script src="js/sg5-v185.js?v=191" defer></script>
+<script src="js/sg5-v186.js?v=191" defer></script>
 </body>
 </html>

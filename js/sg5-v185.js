@@ -1173,11 +1173,17 @@
 
   /* ═══════════════ 8. 본문 용어 탭 풀이 ═══════════════ */
   var TERMS = [];
+  /* v191 — 확장 사전(window.SG5_GLOSSARY_EXTRA, 1,030개)을 먼저, 없으면 기존 GLOSSARY.
+     두 사전의 키 형식이 같아 화면 코드는 그대로 쓴다. 합계 1,147개. */
   function termList() {
-    var g = window.GLOSSARY || {};
+    var extra = window.SG5_GLOSSARY_EXTRA || {};
+    var base = window.GLOSSARY || {};
+    var seen = Object.create(null);
     TERMS = [];
-    Object.keys(g).forEach(function (k) {
-      var v = g[k];
+    Object.keys(extra).concat(Object.keys(base)).forEach(function (k) {
+      if (seen[k]) return;
+      seen[k] = 1;
+      var v = extra[k] || base[k];
       if (!v || k.length < 3) return;
       var def = '';
       if (Array.isArray(v.lines) && v.lines.length) {
@@ -1192,17 +1198,40 @@
       TERMS.push({ t: k, d: def, c: v.cat || '' });
     });
     TERMS.sort(function (a, b) { return b.t.length - a.t.length; });
+    TERM_RX = null;
+  }
+
+  /* 1,147개를 한 번에 찾는 단일 정규식 — 노드마다 용어 1,147개를 돌지 않는다. */
+  var TERM_RX = null;
+  function termRx() {
+    if (TERM_RX) return TERM_RX;
+    var src = window.SG5_GLOSSARY_ALL_RX;
+    if (!src) {
+      var esc2 = window.sg5GlossaryEscape || function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+      var list = TERMS.map(function (x) { return esc2(x.t); }).sort(function (a, b) { return b.length - a.length; });
+      src = list.join('|');
+    }
+    if (!src) return null;
+    try { TERM_RX = new RegExp('(?:' + src + ')', 'g'); } catch (e) { TERM_RX = null; }
+    return TERM_RX;
   }
 
   var TERM_HOSTS = [
     '#news .np-title', '#news .np-body', '#news .np-lead', '#news .np-sum',
     '#daily .dl-body', '#daily .dl-t',
     '#archive .arc-desc', '#archive .arc-title', '#archive .post-body',
-    '#calc .input-label', '#calc .input-sub',
-    '#infoDisclose .v185-dt-n', '#infoRequest .v185-sub',
+    '#calc .input-label', '#calc .input-sub', '#calc .input-note', '#calc .v185-sub',
+    '#infoDisclose .v185-dt-n', '#infoDisclose td', '#infoRequest .v185-sub',
     '#pollRead .v185-agenda dd', '#pollRead .section-desc',
     '#scheduleCal .sc-sub', '#progress .section-desc',
-    '.v185-onb-d'
+    '.v185-onb-d',
+    /* v191 — 공고·Q&A·사업현황 카드·세금·이주비 계산기·인포그래픽·권리팩까지 확대 */
+    '#docTimeline .dtl-card p', '#docTimeline .dtl-head span',
+    '#sg5QaBox .qa-q', '#sg5QaBox .qa-a', '#sg5QaBox .section-desc',
+    '#taxDiagnosis .section-desc', '#taxDiagnosis .tx-sub',
+    '#fundPlan .section-desc', '#fundPlan .fp-note',
+    '#rights .section-desc', '#rights .v2-note li',
+    '#design .section-desc', '#location .section-desc'
   ];
   var TERM_TOTAL = 0;
   function termsOn() { return LSget(K.terms, '1') !== '0'; }
@@ -1239,41 +1268,34 @@
     })(host);
 
     var used = 0;
+    var rx = termRx();
+    if (!rx) return;
     nodes.forEach(function (node) {
       if (used >= maxPer) return;
       if (TERM_TOTAL > 220) return;
       var text = node.nodeValue;
-      var pos = 0, out = null, made = 0;
-      while (pos < text.length) {
-        var hit = null;
-        for (var i = 0; i < TERMS.length; i++) {
-          var t = TERMS[i].t;
-          if (text.substr(pos, t.length) === t) {
-            var prev = pos > 0 ? text.charAt(pos - 1) : '';
-            if (prev && /[가-힣A-Za-z]/.test(prev) && /[가-힣A-Za-z]/.test(t.charAt(0))) {
-              /* 단어 중간에서 시작하는 우연 일치 방지: 더 긴 용어가 아니면 건너뜀 */
-            }
-            hit = TERMS[i];
-            break;
-          }
-        }
-        if (!hit) { pos++; continue; }
+      if (!text || text.length < 3) return;
+      var out = null, last = 0, made = 0, m;
+      rx.lastIndex = 0;
+      while ((m = rx.exec(text))) {
+        var term = m[0];
+        if (!term) { rx.lastIndex++; continue; }
+        var at = m.index;
         if (!out) out = document.createDocumentFragment();
-        if (pos > 0) out.appendChild(document.createTextNode(text.slice(0, pos)));
+        if (at > last) out.appendChild(document.createTextNode(text.slice(last, at)));
         var sp = document.createElement('span');
         sp.className = 'v185-term';
         sp.setAttribute('role', 'button');
         sp.setAttribute('tabindex', '0');
-        sp.setAttribute('data-term', hit.t);
-        sp.textContent = hit.t;
+        sp.setAttribute('data-term', term);
+        sp.textContent = term;
         out.appendChild(sp);
-        text = text.slice(pos + hit.t.length);
-        pos = 0;
+        last = at + term.length;
         made++; TERM_TOTAL++; used++;
-        if (made >= 2) break;
+        if (made >= 2 || used >= maxPer) break;
       }
       if (out) {
-        if (text) out.appendChild(document.createTextNode(text));
+        if (last < text.length) out.appendChild(document.createTextNode(text.slice(last)));
         node.parentNode.replaceChild(out, node);
       }
     });
