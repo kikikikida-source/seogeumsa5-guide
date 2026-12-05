@@ -13913,28 +13913,50 @@ button.bx-row-a {
       0%, 100% { transform: rotate(calc(var(--jd, 1.6deg) * -1)); }
       50%      { transform: rotate(var(--jd, 1.6deg)); }
     }
+    /* v172 · 열어 둔 동안에는 가만히 있고, 0.5초 꾹 눌러 잡은 그 아이콘만 지글 */
     @media (prefers-reduced-motion: no-preference) {
-      .sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool) {
+      .sg5-qe-item.is-jiggle .an-q-ic,
+      .sg5-qe-ghost.is-jiggle .an-q-ic {
         animation: sg5QeJiggle var(--jdur, 0.27s) ease-in-out var(--jdel, 0s) infinite;
       }
     }
-    .sg5-qe-modal.is-dragging .sg5-qe-item:not(.is-pool) { animation: none !important; }
+    .sg5-qe-modal.is-dragging .sg5-qe-item:not(.is-pool) .an-q-ic { animation: none; }
     .sg5-qe-modal.is-dragging .sg5-qe-scroll { overflow: hidden; overscroll-behavior: contain; }
-    .sg5-qe-item.is-drag-src { background: rgba(148, 163, 184, 0.16); border-radius: 16px; transition: none; }
+    /* 떠난 자리는 아이콘 크기의 둥근 빈 자리만 */
+    .sg5-qe-item.is-drag-src { background: none; box-shadow: none; transition: none; }
     .sg5-qe-item.is-drag-src > * { opacity: 0; }
-    :root[data-theme="dark"] .sg5-qe-item.is-drag-src { background: rgba(148, 163, 184, 0.13); }
+    .sg5-qe-item.is-drag-src::after {
+      content: ""; position: absolute; top: 8px; left: 50%;
+      width: 44px; height: 44px; margin-left: -22px; border-radius: 16px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+    @media (max-width: 380px) {
+      .sg5-qe-item.is-drag-src::after { width: 42px; height: 42px; margin-left: -21px; border-radius: 15px; }
+    }
+    @media (min-width: 760px) {
+      .sg5-qe-item.is-drag-src::after { width: 50px; height: 50px; margin-left: -25px; border-radius: 16px; }
+    }
+    /* v172 · 떠 있는 것은 하얀 카드가 아니라 둥근 아이콘 본체만 */
     .sg5-qe-ghost {
       position: fixed; left: 0; top: 0; margin: 0; z-index: 99999;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      box-sizing: border-box; padding: 8px 2px; border-radius: 18px;
-      background: var(--an-card, #ffffff);
-      box-shadow: 0 18px 38px rgba(15, 42, 74, 0.26), 0 4px 10px rgba(15, 42, 74, 0.12);
+      box-sizing: border-box; padding: 8px 2px; border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       pointer-events: none; user-select: none; -webkit-user-select: none;
       transition: none; animation: none !important; will-change: transform;
     }
-    :root[data-theme="dark"] .sg5-qe-ghost { background: #1e293b; box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55); }
-    .sg5-qe-ghost .sg5-qe-badge { border-color: var(--an-card, #ffffff); }
-    :root[data-theme="dark"] .sg5-qe-ghost .sg5-qe-badge { border-color: #1e293b; }
+    .sg5-qe-ghost .an-q-ic {
+      box-shadow: 0 16px 30px rgba(15, 42, 74, 0.30), 0 5px 12px rgba(15, 42, 74, 0.16);
+    }
+    :root[data-theme="dark"] .sg5-qe-ghost .an-q-ic {
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62), 0 5px 12px rgba(0, 0, 0, 0.4);
+    }
+    .sg5-qe-ghost .sg5-qe-badge { display: none; }
+    .sg5-qe-ghost b {
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8), 0 0 6px rgba(255, 255, 255, 0.9);
+    }
+    :root[data-theme="dark"] .sg5-qe-ghost b { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.7); }
     .sg5-qe-pg-pill { transition: background 0.18s ease, color 0.18s ease; }
     .sg5-qe-pg-pill.is-target { background: #3182f6; color: #ffffff; }
     .sg5-qe-inner { animation: sg5QeFadeIn 0.26s ease both; }
@@ -25012,25 +25034,27 @@ window.SG5Share = (function () {
   </div>
 
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
-    <div class="news-modal" id="newsModalCard" role="document">
+    <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
       <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
-      <div class="nm-tagrow">
-        <span class="nm-cat" id="newsModalCat">경제</span>
-        <span class="nm-date" id="newsModalDate">2026.11.26</span>
+      <div class="nm-flip-stage" id="newsFlipStage">
+        <div class="nm-flip-under" id="newsFlipUnder" aria-hidden="true"><div class="nm-flip-under-in" id="newsFlipUnderIn"></div></div>
+        <article class="nm-flip-page" id="newsFlipPage">
+          <div class="nm-flip-scroll" id="newsFlipScroll"></div>
+          <div class="nm-flip-shade" id="newsFlipShade" aria-hidden="true"></div>
+        </article>
+        <article class="nm-flip-sheet" id="newsFlipSheet" aria-hidden="true">
+          <div class="nm-flip-scroll" id="newsFlipSheetScroll"></div>
+          <div class="nm-flip-shade" id="newsFlipSheetShade"></div>
+        </article>
       </div>
-      <h3 id="newsModalTitle">기사 제목</h3>
-      <p class="nm-source" id="newsModalSource">매일경제 · 2026.11.26</p>
-      <figure class="nm-figure" id="newsModalFigure" hidden>
-        <img id="newsModalImg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var fg=document.getElementById('newsModalFigure');if(fg)fg.hidden=true;" />
-      </figure>
-      <div class="nm-body" id="newsModalBody"></div>
-      <ul class="nm-points" id="newsModalPoints"></ul>
-      <div class="nm-actions" style="flex-wrap:wrap;">
-        <a class="nm-origin" id="newsModalLink" href="#" target="_blank" rel="noopener noreferrer">원문 기사 자세히 보기 ↗</a>
-        <button type="button" class="nm-close-btn" id="newsModalShareImgBtn" style="background:#1688f0;color:#fff;border-color:#1688f0;" onclick="window.sg5ShareCurrentArticle && window.sg5ShareCurrentArticle(this)"><svg class="ic" aria-hidden="true" focusable="false" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><use href="#i-share"></use></svg>이미지로 공유</button>
-        <button type="button" class="nm-close-btn" onclick="closeNewsModal()">닫기</button>
+      <div class="nm-flip-bar">
+        <button type="button" class="nm-flip-btn" id="newsPrevBtn" aria-label="이전 기사"><span class="nm-flip-arrow" aria-hidden="true">‹</span> 이전</button>
+        <div class="nm-flip-meta">
+          <span class="nm-flip-count"><b id="newsFlipNow">1</b><span class="nm-flip-sep">/</span><span id="newsFlipTotal">26</span></span>
+          <span class="nm-flip-hint" id="newsFlipHint">좌우로 밀어 넘기기</span>
+        </div>
+        <button type="button" class="nm-flip-btn" id="newsNextBtn" aria-label="다음 기사">다음 <span class="nm-flip-arrow" aria-hidden="true">›</span></button>
       </div>
-      <p class="nm-related" id="newsModalRelated" hidden></p>
     </div>
   </div>
 
@@ -26460,116 +26484,391 @@ window.SG5Share = (function () {
         }
       };
 
-      function openNewsModal(idx) {
-        var item = NEWS_ITEMS[idx];
-        var modal = document.getElementById('newsModal');
-        if (!item || !modal) return;
+      /* ── 기사 상세 모달 · 갤럭시 폴더식 3D 책 넘김 (v172) ───────────── */
+      var NM_FLIP_MAX = 118;          /* 책장이 완전히 넘어간 각도 */
+      var nm = {
+        idx: -1, open: false, busy: false, dragging: false, axis: null,
+        startX: 0, startY: 0, startT: 0, dx: 0, dy: 0, dir: 0, progress: 0,
+        limit: false, timer: null, hintTimer: null
+      };
 
-        var itemEl = document.querySelector('#newsPaperRoot .np-item[data-news-idx="' + idx + '"]');
-        if (itemEl) markItemRead(itemEl, newsItemId(item));
+      function nmId(id) { return document.getElementById(id); }
 
-        var catEl = document.getElementById('newsModalCat');
-        var dateEl = document.getElementById('newsModalDate');
-        var titleEl = document.getElementById('newsModalTitle');
-        var srcEl = document.getElementById('newsModalSource');
-        var bodyEl = document.getElementById('newsModalBody');
-        var pointsEl = document.getElementById('newsModalPoints');
-        var linkEl = document.getElementById('newsModalLink');
-        var relEl = document.getElementById('newsModalRelated');
-
-        window._SG5_CURRENT_NEWS_ITEM = item;
-        if (catEl) catEl.textContent = item.categoryName || '뉴스';
-        if (dateEl) dateEl.textContent = item.dateLabel || (NEWS_META && NEWS_META.dateLabel) || '';
-        if (titleEl) titleEl.textContent = item.title || '';
-        if (srcEl) srcEl.textContent = item.source || '';
-
-        var figEl = document.getElementById('newsModalFigure');
-        var imgEl = document.getElementById('newsModalImg');
+      /* 한 기사 = 한 장의 지면. 기본 지면과 넘김 미리보기가 같은 모양을 쓰도록 한 곳에서 만든다. */
+      function articleHTML(item) {
+        if (!item) return '';
         var imgSrc = item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]) || '';
-        if (figEl && imgEl) {
-          var applyModalImg = function (src) {
-            imgEl.dataset.proxyTried = '';
-            imgEl.onerror = function () {
-              if (!imgEl.dataset.proxyTried && /^https?:\/\//i.test(src)) {
-                imgEl.dataset.proxyTried = '1';
-                imgEl.src = sg5ProxyImgUrl(src);
-              } else {
-                figEl.hidden = true;
-              }
-            };
-            imgEl.src = src;
-            imgEl.alt = item.title || '기사 관련 이미지';
-            figEl.hidden = false;
-          };
-          if (imgSrc) {
-            applyModalImg(imgSrc);
-          } else {
-            imgEl.removeAttribute('src');
-            figEl.hidden = true;
-            if (item.url) {
-              fetch('/api/article-meta?url=' + encodeURIComponent(item.url))
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) {
-                  var found = d && d.images && d.images[item.url];
-                  if (found) {
-                    item.image = found;
-                    SG5_NEWS_IMAGE_MAP[item.url] = found;
-                    if (window._SG5_CURRENT_NEWS_ITEM === item) applyModalImg(found);
-                  }
-                })
-                .catch(function () {});
-            }
-          }
-        }
-
         var paragraphs = Array.isArray(item.body) && item.body.length ? item.body : (item.summary ? [item.summary] : []);
-        if (bodyEl) {
-          bodyEl.innerHTML = paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-        }
-
-        if (pointsEl) {
-          var points = Array.isArray(item.points) ? item.points.filter(Boolean) : [];
-          pointsEl.innerHTML = points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
-          pointsEl.hidden = !points.length;
-        }
-
+        var points = Array.isArray(item.points) ? item.points.filter(Boolean) : [];
         var primary = safeUrl(item.url);
-        if (linkEl) {
-          if (primary) {
-            linkEl.href = primary;
-            linkEl.hidden = false;
-            linkEl.textContent = '원문 기사 자세히 보기 ↗';
-          } else {
-            linkEl.removeAttribute('href');
-            linkEl.hidden = true;
-          }
+        var related = (Array.isArray(item.related) ? item.related : []).filter(function (r) {
+          return r && r.label && safeUrl(r.url);
+        });
+        var dateLabel = item.dateLabel || (NEWS_META && NEWS_META.dateLabel) || '';
+        var html = '';
+        html += '<div class="nm-tagrow"><span class="nm-cat">' + esc(item.categoryName || '뉴스') + '</span>'
+              + '<span class="nm-date">' + esc(dateLabel) + '</span></div>';
+        html += '<h3 class="nm-title">' + esc(item.title || '') + '</h3>';
+        html += '<p class="nm-source">' + esc(item.source || '') + '</p>';
+        html += '<figure class="nm-figure"' + (imgSrc ? '' : ' hidden') + '><img class="nm-img" draggable="false" alt="'
+              + esc(item.title || '기사 관련 이미지') + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+              + (imgSrc ? ' src="' + esc(imgSrc) + '"' : '') + '></figure>';
+        html += '<div class="nm-body">' + paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+        html += '<ul class="nm-points"' + (points.length ? '' : ' hidden') + '>'
+              + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+        html += '<div class="nm-actions">'
+              + (primary ? '<a class="nm-origin" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer">원문 기사 자세히 보기 ↗</a>' : '')
+              + '<button type="button" class="nm-close-btn nm-share-img" style="background:#1688f0;color:#fff;border-color:#1688f0;" onclick="window.sg5ShareCurrentArticle && window.sg5ShareCurrentArticle(this)">'
+              + '<svg class="ic" aria-hidden="true" focusable="false" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><use href="#i-share"></use></svg>이미지로 공유</button>'
+              + '<button type="button" class="nm-close-btn" onclick="closeNewsModal()">닫기</button>'
+              + '</div>';
+        if (related.length) {
+          html += '<p class="nm-related">함께 보기 · ' + related.map(function (r) {
+            return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.label) + '</a>';
+          }).join(' · ') + '</p>';
         }
+        return html;
+      }
 
-        if (relEl) {
-          var rel = (Array.isArray(item.related) ? item.related : []).filter(function (r) {
-            return r && r.label && safeUrl(r.url);
+      /* 원문 사진이 막혀 있으면 프록시로 한 번 더 시도하고, 그래도 안 되면 사진 칸을 접는다. */
+      function nmWireImage(container, item) {
+        if (!container) return;
+        var img = container.querySelector('.nm-img');
+        var fig = container.querySelector('.nm-figure');
+        if (!img || !fig) return;
+        var direct = item && (item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]));
+        img.onerror = function () {
+          if (direct && !img.dataset.px) {
+            img.dataset.px = '1';
+            img.src = sg5ProxyImgUrl(direct);
+          } else {
+            fig.hidden = true;
+          }
+        };
+      }
+
+      function nmRender(container, item, titleId) {
+        if (!container) return;
+        container.innerHTML = articleHTML(item);
+        nmWireImage(container, item);
+        var t = container.querySelector('.nm-title');
+        if (t && titleId) t.id = titleId;
+      }
+
+      function nmEnsureImage(item, container) {
+        if (!item || !item.url || !container) return;
+        if (item.image || item.img || item.thumbnail || SG5_NEWS_IMAGE_MAP[item.url]) return;
+        fetch('/api/article-meta?url=' + encodeURIComponent(item.url))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var found = d && d.images && d.images[item.url];
+            if (!found) return;
+            item.image = found;
+            SG5_NEWS_IMAGE_MAP[item.url] = found;
+            if (window._SG5_CURRENT_NEWS_ITEM !== item) return;
+            var fig = container.querySelector('.nm-figure');
+            var img = container.querySelector('.nm-img');
+            if (!fig || !img || !fig.hidden) return;
+            img.dataset.px = '';
+            img.src = found;
+            nmWireImage(container, item);
+            fig.hidden = false;
+          })
+          .catch(function () {});
+      }
+
+      function nmUpdateBar() {
+        var total = NEWS_ITEMS.length || 0;
+        var nowEl = nmId('newsFlipNow'), totEl = nmId('newsFlipTotal');
+        if (nowEl) nowEl.textContent = String(nm.idx + 1);
+        if (totEl) totEl.textContent = String(total);
+        var prev = nmId('newsPrevBtn'), next = nmId('newsNextBtn');
+        if (prev) prev.classList.toggle('is-disabled', nm.idx <= 0);
+        if (next) next.classList.toggle('is-disabled', nm.idx >= total - 1);
+      }
+
+      function nmHint(text) {
+        var hint = nmId('newsFlipHint');
+        if (!hint) return;
+        hint.textContent = text;
+        hint.classList.add('is-alert');
+        clearTimeout(nm.hintTimer);
+        nm.hintTimer = setTimeout(function () {
+          hint.textContent = '좌우로 밀어 넘기기';
+          hint.classList.remove('is-alert');
+        }, 1700);
+      }
+
+      function nmAfter(ms, cb) {
+        clearTimeout(nm.timer);
+        nm.timer = setTimeout(cb, ms + 30);
+      }
+
+      /* 한 장을 넘기는 각도(0 = 펼침, 1 = 완전히 넘김)를 그린다. */
+      function nmFade(turned) {
+        if (turned <= 0.6) return 1;
+        return Math.max(0, 1 - (turned - 0.6) / 0.16);
+      }
+
+      function nmPaintNext(p) {
+        var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
+        if (page) {
+          page.style.transform = 'rotateY(' + (-NM_FLIP_MAX * p).toFixed(2) + 'deg)';
+          page.style.opacity = String(nmFade(p));
+        }
+        if (shade) shade.style.opacity = String(Math.min(1, p * 1.22));
+        if (under) {
+          under.style.opacity = String(Math.min(1, p * 2.8));
+          under.style.transform = 'scale(' + (0.952 + 0.048 * p).toFixed(3) + ') translateX(' + (12 - 12 * p).toFixed(1) + 'px)';
+        }
+      }
+
+      function nmPaintPrev(p) {
+        var sheet = nmId('newsFlipSheet'), shade = nmId('newsFlipSheetShade');
+        if (!sheet) return;
+        var turned = 1 - p;
+        sheet.style.display = 'block';
+        sheet.style.transform = 'rotateY(' + (-NM_FLIP_MAX * turned).toFixed(2) + 'deg)';
+        sheet.style.opacity = String(nmFade(turned));
+        if (shade) shade.style.opacity = String(Math.min(1, turned * 1.22));
+      }
+
+      function nmReset() {
+        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
+        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        [page, sheet].forEach(function (el) {
+          if (!el) return;
+          el.style.transition = 'none';
+          el.style.transform = 'rotateY(0deg)';
+          el.style.opacity = '1';
+        });
+        if (shade) { shade.style.transition = 'none'; shade.style.opacity = '0'; }
+        if (sShade) { sShade.style.transition = 'none'; sShade.style.opacity = '0'; }
+        if (under) {
+          under.style.transition = 'none';
+          under.style.opacity = '0';
+          under.style.transform = 'scale(0.952) translateX(12px)';
+        }
+        if (sheet) sheet.style.display = 'none';
+        nm.dir = 0; nm.progress = 0; nm.limit = false;
+        nm.dragging = false; nm.axis = null; nm.busy = false;
+        document.body.classList.remove('nm-dragging');
+      }
+
+      function nmShow(index) {
+        var item = NEWS_ITEMS[index];
+        if (!item) return;
+        nm.idx = index;
+        window._SG5_CURRENT_NEWS_ITEM = item;
+        var scroll = nmId('newsFlipScroll');
+        nmRender(scroll, item, 'newsModalTitle');
+        if (scroll) scroll.scrollTop = 0;
+        var itemEl = document.querySelector('#newsPaperRoot .np-item[data-news-idx="' + index + '"]');
+        if (itemEl) markItemRead(itemEl, newsItemId(item));
+        nmEnsureImage(item, scroll);
+        nmUpdateBar();
+      }
+
+      /* 버튼·키보드로 한 장 넘기기 */
+      function nmTurn(dir) {
+        if (!nm.open || nm.busy) return;
+        var target = nm.idx + dir;
+        if (target < 0 || target >= NEWS_ITEMS.length) { nmEdge(dir); return; }
+        nm.busy = true;
+        nm.dir = dir;
+        var DUR = 460;
+        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
+        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        if (dir > 0) {
+          nmRender(nmId('newsFlipUnderIn'), NEWS_ITEMS[target], '');
+          nmPaintNext(0);
+          requestAnimationFrame(function () {
+            if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+            if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
+            if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+            nmPaintNext(1);
           });
-          if (rel.length) {
-            relEl.innerHTML = '함께 보기 · ' + rel.map(function (r) {
-              return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.label) + '</a>';
-            }).join(' · ');
-            relEl.hidden = false;
+          nmAfter(DUR, function () { nmShow(target); nmReset(); });
+        } else {
+          nmRender(nmId('newsFlipSheetScroll'), NEWS_ITEMS[target], '');
+          nmPaintPrev(0);
+          requestAnimationFrame(function () {
+            if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+            if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+            nmPaintPrev(1);
+          });
+          nmAfter(DUR, function () { nmShow(target); nmReset(); });
+        }
+      }
+
+      /* 첫/마지막 기사 — 살짝 튕기고 짧게 알린다 */
+      function nmEdge(dir) {
+        if (nm.busy || !nm.open) return;
+        nmHint(dir > 0 ? '마지막 기사예요' : '첫 기사예요');
+        var page = nmId('newsFlipPage');
+        if (!page) return;
+        nm.busy = true;
+        page.style.transition = 'none';
+        page.style.transform = 'translateX(' + (dir > 0 ? -12 : 12) + 'px)';
+        requestAnimationFrame(function () {
+          page.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+          page.style.transform = 'translateX(0px)';
+        });
+        nmAfter(430, function () {
+          page.style.transform = 'rotateY(0deg)';
+          page.style.transition = 'none';
+          nm.busy = false;
+        });
+      }
+
+      /* ── 손가락/포인터 실시간 추적 ─────────────────────────── */
+      function nmStageW() {
+        var stage = nmId('newsFlipStage');
+        return stage ? Math.max(220, stage.getBoundingClientRect().width) : 320;
+      }
+
+      function nmPrepareDrag(dx) {
+        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
+        [page, sheet, nmId('newsFlipShade'), nmId('newsFlipSheetShade'), nmId('newsFlipUnder')].forEach(function (el) {
+          if (el) el.style.transition = 'none';
+        });
+        nm.limit = false;
+        if (dx < 0) {
+          var nx = NEWS_ITEMS[nm.idx + 1];
+          nmRender(nmId('newsFlipUnderIn'), nx || null, '');
+          if (!nx) nm.limit = true;
+        } else {
+          var pv = NEWS_ITEMS[nm.idx - 1];
+          if (pv) nmRender(nmId('newsFlipSheetScroll'), pv, '');
+          else nm.limit = true;
+        }
+      }
+
+      function nmPointerDown(e) {
+        if (!nm.open || nm.busy) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('a,button,input,select,textarea')) return;
+        nm.dragging = true;
+        nm.axis = null;
+        nm.dir = 0;
+        nm.progress = 0;
+        nm.limit = false;
+        nm.startX = e.clientX;
+        nm.startY = e.clientY;
+        nm.startT = Date.now();
+        nm.dx = 0; nm.dy = 0;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+
+      function nmPointerMove(e) {
+        if (!nm.dragging || !nm.open) return;
+        var dx = e.clientX - nm.startX;
+        var dy = e.clientY - nm.startY;
+        if (!nm.axis) {
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          /* 가로 이동이 뚜렷하게 우세할 때만 책 넘김 — 세로 읽기 스크롤과 충돌 방지 */
+          if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            nm.axis = 'x';
+            document.body.classList.add('nm-dragging');
+            nmPrepareDrag(dx);
           } else {
-            relEl.innerHTML = '';
-            relEl.hidden = true;
+            nm.axis = 'y';
+            nm.dragging = false;
+            return;
           }
         }
+        if (nm.axis !== 'x') return;
+        if (e.cancelable) e.preventDefault();
+        nm.dx = dx; nm.dy = dy;
+        var dir = dx < 0 ? 1 : -1;
+        if (!nm.dir) nm.dir = dir;
+        if (nm.dir !== dir) { nm.progress = 0; return; }
+        var span = nmStageW() * 0.86;
+        var p = Math.abs(dx) / span;
+        if (nm.limit) p = Math.min(p, 0.17);
+        p = Math.min(p, 1.04);
+        nm.progress = p;
+        if (nm.dir > 0) nmPaintNext(p);
+        else nmPaintPrev(p);
+      }
 
+      function nmCommit() {
+        nm.busy = true;
+        var dir = nm.dir > 0 ? 1 : -1;
+        var DUR = 380;
+        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
+        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        if (dir > 0) {
+          if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
+          if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          nmPaintNext(1);
+        } else {
+          if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+          nmPaintPrev(1);
+        }
+        nmAfter(DUR, function () { nmShow(nm.idx + dir); nmReset(); });
+      }
+
+      function nmSnapBack() {
+        nm.busy = true;
+        var DUR = 330;
+        var page = nmId('newsFlipPage'), sheet = nmId('newsFlipSheet');
+        var shade = nmId('newsFlipShade'), sShade = nmId('newsFlipSheetShade'), under = nmId('newsFlipUnder');
+        if ((nm.dir > 0) || (!nm.dir && !nm.limit)) {
+          if (page) page.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
+          if (under) under.style.transition = 'opacity ' + DUR + 'ms ease, transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+          nmPaintNext(0);
+        } else {
+          if (sheet) sheet.style.transition = 'transform ' + DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1), opacity ' + DUR + 'ms ease';
+          if (sShade) sShade.style.transition = 'opacity ' + DUR + 'ms ease';
+          nmPaintPrev(0);
+        }
+        nmAfter(DUR, function () { nmReset(); });
+      }
+
+      function nmPointerUp() {
+        if (!nm.dragging) return;
+        nm.dragging = false;
+        document.body.classList.remove('nm-dragging');
+        if (nm.axis !== 'x') { nm.axis = null; return; }
+        nm.axis = null;
+        var dt = Date.now() - nm.startT;
+        var flick = Math.abs(nm.dx) > 48 && dt < 300;
+        if (nm.limit) { nmSnapBack(); return; }
+        if (nm.progress > 0.26 || flick) nmCommit();
+        else nmSnapBack();
+      }
+
+      function openNewsModal(idx) {
+        var modal = nmId('newsModal');
+        if (!modal || !NEWS_ITEMS.length) return;
+        var target = Number(idx);
+        if (!isFinite(target)) target = 0;
+        if (target < 0) target = 0;
+        if (target > NEWS_ITEMS.length - 1) target = NEWS_ITEMS.length - 1;
+        clearTimeout(nm.timer);
+        nmReset();
+        nm.open = true;
+        nmShow(target);
         lastFocusEl = document.activeElement;
         modal.classList.add('open');
         document.body.classList.add('news-modal-open');
-        var closeBtn = modal.querySelector('.news-modal-close');
-        if (closeBtn) closeBtn.focus();
+        var card = nmId('newsModalCard');
+        if (card && card.focus) {
+          try { card.focus({ preventScroll: true }); } catch (e) {}
+        }
       }
 
       function closeNewsModal() {
-        var modal = document.getElementById('newsModal');
+        var modal = nmId('newsModal');
         if (!modal || !modal.classList.contains('open')) return;
+        clearTimeout(nm.timer);
+        nm.open = false;
+        nmReset();
         modal.classList.remove('open');
         document.body.classList.remove('news-modal-open');
         if (lastFocusEl && lastFocusEl.focus) {
@@ -26578,6 +26877,7 @@ window.SG5Share = (function () {
       }
       window.openNewsModal = openNewsModal;
       window.closeNewsModal = closeNewsModal;
+      window.sg5NewsTurn = nmTurn;
 
       /* ── 자동 갱신 ─────────────────────────────────── */
       function readCache() {
@@ -26681,8 +26981,25 @@ window.SG5Share = (function () {
           openNewsModal(Number(item.getAttribute('data-news-idx')));
         });
 
+        /* ── 책 넘김 — 버튼 · 스와이프 · 방향키 ─────────── */
+        var stage = document.getElementById('newsFlipStage');
+        if (stage) {
+          stage.addEventListener('pointerdown', nmPointerDown);
+          stage.addEventListener('pointermove', nmPointerMove);
+          stage.addEventListener('pointerup', nmPointerUp);
+          stage.addEventListener('pointercancel', nmPointerUp);
+          stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        }
+        var prevBtn = document.getElementById('newsPrevBtn');
+        if (prevBtn) prevBtn.addEventListener('click', function () { nmTurn(-1); });
+        var nextBtn = document.getElementById('newsNextBtn');
+        if (nextBtn) nextBtn.addEventListener('click', function () { nmTurn(1); });
+
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeNewsModal();
+          if (!modal || !modal.classList.contains('open')) return;
+          if (e.key === 'Escape') { closeNewsModal(); return; }
+          if (e.key === 'ArrowRight') { e.preventDefault(); nmTurn(1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); nmTurn(-1); }
         });
       }
 
@@ -37138,9 +37455,10 @@ var MYE_LUNAR_BITS = [
         active: false, scrolling: false, timer: 0,
         top0: scrollEl.scrollTop, sample: [], ghost: null, ox: 0, oy: 0
       };
+      /* v172 · 0.5초 꾹 누르면 그 아이콘만 지글거리며 드래그 시작 (그 전에는 가만히) */
       drag.timer = setTimeout(function () {
-        if (drag && !drag.active && !drag.scrolling) beginDrag(drag.lx, drag.ly);
-      }, 130);
+        if (drag && !drag.active && !drag.scrolling) beginDrag(drag.lx, drag.ly, true);
+      }, 500);
       window.addEventListener('pointermove', onMove, { passive: false });
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
@@ -37189,17 +37507,17 @@ var MYE_LUNAR_BITS = [
       }
     }
 
-    function beginDrag(x, y) {
+    function beginDrag(x, y, byLongPress) {
       var d = drag;
       if (!d || d.active) return;
       d.active = true;
       clearTimeout(d.timer);
       selectedIdx = null;
-      try { if (navigator.vibrate) navigator.vibrate(9); } catch (e0) {}
+      try { if (navigator.vibrate) navigator.vibrate(byLongPress ? 14 : 9); } catch (e0) {}
       var r = d.el.getBoundingClientRect();
       d.ox = x - r.left; d.oy = y - r.top;
       var g = d.el.cloneNode(true);
-      g.className = 'sg5-qe-item sg5-qe-ghost';
+      g.className = 'sg5-qe-item sg5-qe-ghost is-jiggle';
       g.removeAttribute('data-idx');
       g.removeAttribute('data-id');
       g.style.width = r.width + 'px';
@@ -37209,6 +37527,7 @@ var MYE_LUNAR_BITS = [
       d.ghost = g;
       d.el.classList.remove('is-selected');
       d.el.classList.add('is-drag-src');
+      d.el.classList.remove('is-jiggle');
       modal.classList.add('is-dragging');
       startAutoScroll();
       hitTest(x, y);
@@ -37348,6 +37667,7 @@ var MYE_LUNAR_BITS = [
         modal.classList.remove('is-dragging');
       }
       if (d.el && d.el.classList && d.el !== target) d.el.classList.remove('is-drag-src');
+      if (target) target.classList.remove('is-jiggle');
       markPage(null);
       try { if (navigator.vibrate) navigator.vibrate(7); } catch (e0) {}
       suppressClick = true;
@@ -37414,8 +37734,8 @@ var MYE_LUNAR_BITS = [
       drag = null;
       var gs = document.querySelectorAll('.sg5-qe-ghost');
       for (var gi = 0; gi < gs.length; gi++) if (gs[gi].parentNode) gs[gi].parentNode.removeChild(gs[gi]);
-      var srcs = activeWrap.querySelectorAll('.is-drag-src');
-      for (var si = 0; si < srcs.length; si++) srcs[si].classList.remove('is-drag-src');
+      var srcs = activeWrap.querySelectorAll('.is-drag-src, .is-jiggle');
+      for (var si = 0; si < srcs.length; si++) srcs[si].classList.remove('is-drag-src', 'is-jiggle');
       modal.classList.remove('is-open');
       modal.classList.remove('is-dragging');
       document.body.style.overflow = '';
@@ -42184,7 +42504,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v171</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v172</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -50151,7 +50471,8 @@ html.sg5-december-xmas #rvHeader {
   font-weight: 600;
   box-shadow: none !important;
 }
-:root[data-theme] .news-modal #newsModalShareImgBtn {
+:root[data-theme] .news-modal #newsModalShareImgBtn,
+:root[data-theme] .news-modal .nm-share-img {
   background: var(--ap-fill) !important;
   color: #FFFFFF !important;
 }
@@ -50162,6 +50483,179 @@ html.sg5-december-xmas #rvHeader {
   border: 0;
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------------------
+   v172 · 오늘의 신문 — 갤럭시 폴더식 3D 책 넘김 뷰어
+   ------------------------------------------------------------------------- */
+#newsModalCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: min(84vh, 760px);
+  max-height: 88vh;
+  padding: 14px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+#newsModalCard .news-modal-close { z-index: 6; }
+#newsModalCard:focus, #newsModalCard:focus-visible { outline: none; }
+#newsModalCard::before { flex: 0 0 auto; }
+@media (max-width: 719px) {
+  #newsModalCard { height: 86dvh; max-height: 90dvh; }
+}
+@media (min-width: 720px) {
+  #newsModalCard { padding: 20px 18px 16px; }
+}
+
+/* 넘김 무대 — 원근 공간 */
+#newsModalCard .nm-flip-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 10px;
+  perspective: 1600px;
+  perspective-origin: 46% 42%;
+  touch-action: pan-y;
+}
+
+/* 뒤에 대기 중인 이전/다음 기사 미리보기 */
+#newsModalCard .nm-flip-under {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
+  box-shadow: inset 0 0 0 1px rgba(90, 74, 40, 0.07);
+  opacity: 0;
+  transform: scale(0.952) translateX(10px);
+  pointer-events: none;
+  z-index: 1;
+}
+#newsModalCard .nm-flip-under-in {
+  position: absolute;
+  inset: 0;
+  padding: 4px 14px 14px;
+  overflow: hidden;
+}
+
+/* 넘어가는 페이지 · 펼쳐지는 페이지 (접히는 축은 왼쪽 책등) */
+#newsModalCard .nm-flip-page,
+#newsModalCard .nm-flip-sheet {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
+  box-shadow: 0 0 0 1px rgba(90, 74, 40, 0.06);
+  transform: rotateY(0deg);
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+#newsModalCard .nm-flip-page { z-index: 2; }
+#newsModalCard .nm-flip-sheet { display: none; z-index: 3; box-shadow: -22px 16px 46px rgba(24, 16, 2, 0.28); }
+#newsModalCard .nm-flip-scroll {
+  position: absolute;
+  inset: 0;
+  padding: 4px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+#newsModalCard .nm-flip-sheet .nm-flip-scroll { overflow: hidden; }
+
+/* 접히는 면의 음영(책등 → 바깥 모서리) */
+#newsModalCard .nm-flip-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(26, 18, 4, 0.62) 0%, rgba(26, 18, 4, 0.34) 26%, rgba(26, 18, 4, 0.07) 58%, rgba(255, 255, 255, 0.22) 100%);
+}
+#newsModalCard .nm-flip-shade::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  background: linear-gradient(270deg, rgba(26, 18, 4, 0.18), rgba(26, 18, 4, 0));
+}
+
+/* 하단 넘김 바 — 이전 / 순서 / 다음 */
+#newsModalCard .nm-flip-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(90, 74, 40, 0.16);
+}
+#newsModalCard .nm-flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid rgba(90, 74, 40, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  color: #3f3a2e;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#newsModalCard .nm-flip-btn:active { transform: scale(0.96); background: #fff; }
+#newsModalCard .nm-flip-btn.is-disabled { opacity: 0.38; }
+#newsModalCard .nm-flip-arrow { font-size: 1.02rem; line-height: 1; margin-top: -1px; }
+#newsModalCard .nm-flip-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.15;
+}
+#newsModalCard .nm-flip-count {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8a8071;
+  letter-spacing: 0.02em;
+}
+#newsModalCard .nm-flip-count b {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #26221a;
+}
+#newsModalCard .nm-flip-sep { margin: 0 3px; opacity: 0.6; }
+#newsModalCard .nm-flip-hint {
+  font-size: 0.63rem;
+  font-weight: 600;
+  color: #a39885;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+#newsModalCard .nm-flip-hint.is-alert { color: #b4532a; font-weight: 800; }
+
+/* 넘기는 동안 글자 선택·이미지 드래그 막기 */
+body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; user-select: none !important; }
+
+/* ---------------------------------------------------------------------------
+   v172 · 오늘의 신문 — 갤럭시 폴더식 3D 책 넘김 뷰어 (끝)
+   ------------------------------------------------------------------------- */
 
 /* 공유 시트 — 기본은 파란 단색, 보조는 옅은 회색, 카톡은 노랑 고정 */
 :root[data-theme] .rv-sheet-card .share-btn {
