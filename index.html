@@ -2203,6 +2203,8 @@
       font-size: 0.85rem;
       color: #cbd5e1;
       line-height: 1.72;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     .faq-answer p + p { margin-top: 9px; }
@@ -2238,7 +2240,7 @@
       flex: 0 0 auto; min-width: 18px; padding-top: 1px;
       font-size: 0.71rem; font-weight: 800; color: #1B72E8; opacity: 0.8;
     }
-    .faq-q { flex: 1 1 auto; min-width: 0; }
+    .faq-q { flex: 1 1 auto; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
     .faq-item[hidden] { display: none; }
     .faq-more-wrap { display: flex; justify-content: center; margin-top: 11px; }
     .faq-more {
@@ -40555,7 +40557,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v161</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v162</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
