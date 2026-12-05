@@ -128,7 +128,11 @@
     /* v147 — 사이트 전반 글자 크기 상향 (기본 16px → 17.5px, 약 +1~2px)
        · rem 단위 글자가 함께 커지고, px 로 고정한 아이콘·버튼 크기는 그대로 둔다.
        · 상단 헤더 한 줄 제목·탭바·지도 버튼은 아래에서 기존 크기로 고정한다. */
-    html { font-size: 17.5px; }
+    /* v164 — 전체 기본 글자 크기 소폭 축소 (17.5px → 16.5px, 약 −5.7%)
+       · rem 글자는 루트에서 한 번에 따라 내려가고, 여백·타이포 계층 비율도 그대로 유지된다.
+       · px 로 고정한 큰 글자(15px 이상: 헤더 제목·MY BOX 제목·단지 상세 제목 등)만 같은 비율(×0.943)로 손봤다.
+       · 작은 캡션·배지(14px 미만)는 그대로 두어 가독성을 지킨다. */
+    html { font-size: 16.5px; }
 
     body {
       font-family: var(--sans);
@@ -7691,7 +7695,7 @@
 .ai-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.08) 28%,rgba(15,23,42,.88) 78%,rgba(15,23,42,.96) 100%);}
 .ai-card-tag{position:absolute;top:9px;left:9px;z-index:2;background:rgba(15,23,42,.72);color:#e0f2fe;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.14);}
 .ai-card-info{position:absolute;left:11px;right:11px;bottom:11px;z-index:2;color:#fff;}
-.ai-card-name{font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.ai-card-name{font-size:14.1px;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
 .ai-card-name span{font-size:11px;font-weight:700;color:#7dd3fc;}
 .ai-card-desc{font-size:11.5px;line-height:1.38;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .ai-chat-modal{position:fixed;inset:0;z-index:2600;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.65);backdrop-filter:blur(4px);}
@@ -7701,7 +7705,7 @@
 .ai-chat-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1e293b;border-bottom:1px solid rgba(255,255,255,.08);}
 .ai-chat-hd img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1.5px solid #38bdf8;}
 .ai-chat-hd-t{flex:1;min-width:0;}
-.ai-chat-hd-t b{display:block;font-size:14.5px;color:#fff;}
+.ai-chat-hd-t b{display:block;font-size:13.7px;color:#fff;}
 .ai-chat-hd-t span{display:block;font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ai-chat-hd-btn{background:rgba(255,255,255,.08);color:#cbd5e1;border:none;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
 .ai-chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
@@ -12661,7 +12665,7 @@ button.bx-row-a {
     }
     :root[data-theme] .an-title {
       /* v147 — 글자 크기 상향 뒤에도 한 줄 유지 (기존 19.8px 고정) */
-      margin: 0; font-size: 19.8px; font-weight: 900;
+      margin: 0; font-size: 18.7px; font-weight: 900;
       letter-spacing: -0.05em; line-height: 1.2; color: #FFFFFF;
       white-space: nowrap;
     }
@@ -13175,7 +13179,7 @@ button.bx-row-a {
       font-size: 0.61rem; font-weight: 800; letter-spacing: -0.02em;
     }
     #rvMy .an-card-h { flex-wrap: wrap; gap: 6px; }
-    #rvMy #anMyT { font-size: 16px; white-space: nowrap; flex-shrink: 0; }
+    #rvMy #anMyT { font-size: 15.1px; white-space: nowrap; flex-shrink: 0; }
     #rvMy .an-stage { font-size: 11px; padding: 3px 7px; white-space: nowrap; }
     #rvMy .an-card-h > :not(#anMyT) { max-width: 100%; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
 
@@ -13777,7 +13781,7 @@ button.bx-row-a {
     @media (max-width: 380px) {
       :root[data-theme] .an-q-ic { width: 42px; height: 42px; border-radius: 13px; }
       :root[data-theme] .an-quick-page { gap: 14px 2px; padding: 14px 7px 8px; }
-      :root[data-theme] .an-title { font-size: 18.5px; }
+      :root[data-theme] .an-title { font-size: 17.4px; }
     }
     @media (min-width: 760px) {
       :root[data-theme] .rv-app { max-width: 760px; padding: 0 22px calc(var(--rv-tabbar-h) + 30px); }
@@ -13790,7 +13794,7 @@ button.bx-row-a {
       :root[data-theme] .section:not(.sky-att) { padding: 22px 20px; }
       :root[data-theme] .section:not(.sky-att) h2 { font-size: 1.1rem; }
       :root[data-theme] .an-stat-grid { grid-template-columns: repeat(4, 1fr); }
-      :root[data-theme] .an-title { font-size: 24px; }
+      :root[data-theme] .an-title { font-size: 22.6px; }
     }
     @media print {
       :root[data-theme] .rv-header { background: #1688F0 !important; -webkit-print-color-adjust: exact; }
@@ -24070,7 +24074,7 @@ window.SG5Share = (function () {
       </div>
       <button type="button" class="news-modal-close" id="aptModalCloseBtn" aria-label="닫기">✕</button>
     </div>
-    <h3 id="aptModalTitle" style="margin:6px 0 4px;font-size:19px;">단지명</h3>
+    <h3 id="aptModalTitle" style="margin:6px 0 4px;font-size:17.9px;">단지명</h3>
     <div id="aptModalBody" style="max-height:72vh;overflow-y:auto;padding-right:2px;"></div>
   </div>
 </div>
@@ -25134,7 +25138,7 @@ window.SG5Share = (function () {
           appSendBtn.type = 'button';
           appSendBtn.className = 'sg5is-btn primary';
           appSendBtn.id = 'sg5BundleAppSend';
-          appSendBtn.style.cssText = 'flex:1 1 100%;padding:12px 10px;font-size:14px;';
+          appSendBtn.style.cssText = 'flex:1 1 100%;padding:12px 10px;font-size:13.2px;';
           appSendBtn.textContent = '📤 카톡으로 한 번에 보내기 (' + Math.min(APP_CHUNK, results.length) + '장)';
           appSendBtn.onclick = function () {
             try {
@@ -38312,7 +38316,7 @@ var MYE_LUNAR_BITS = [
   margin-bottom: 10px;
 }
 .dl-chart-title {
-  font-size: 15px;
+  font-size: 14.1px;
   font-weight: 800;
   color: var(--ink, #0f172a);
 }
@@ -38465,7 +38469,7 @@ var MYE_LUNAR_BITS = [
 }
 .apt-sec-head h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.1px;
   font-weight: 800;
   color: var(--ink, #0f172a);
 }
@@ -40934,13 +40938,14 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v163</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v164</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
 
   function syncSettingsUI() {
-    var fs = document.documentElement.getAttribute('data-fs') || 'normal';
+    var fs = document.documentElement.getAttribute('data-fs');
+    if (!fs) { try { fs = localStorage.getItem('sg5_fs') || 'normal'; } catch (e) { fs = 'normal'; } }
     setBackdrop.querySelectorAll('[data-set-fs]').forEach(function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-set-fs') === fs);
     });
@@ -40987,8 +40992,19 @@ var MYE_LUNAR_BITS = [
     var b = e.target.closest('[data-set-fs]');
     if (!b) return;
     var size = b.getAttribute('data-set-fs');
+    if (['normal', 'large', 'xlarge'].indexOf(size) < 0) return;
+    /* v164 — 설정 화면의 글자 크기 알약이 실제로 화면에 적용되도록 수정
+       (예전에는 data-fs 속성·저장만 하고 크기를 바꾸지 않아 눌러도 그대로였음) */
+    if (typeof window.rvSetFs === 'function') {
+      window.rvSetFs(size);
+    } else {
+      document.documentElement.classList.remove('fs-large', 'fs-xlarge');
+      if (size !== 'normal') document.documentElement.classList.add('fs-' + size);
+      var radio = document.getElementById('fs-' + size);
+      if (radio) radio.checked = true;
+      try { localStorage.setItem('sg5_fs', size); } catch (err) {}
+    }
     document.documentElement.setAttribute('data-fs', size);
-    try { localStorage.setItem('sg5_fs', size); } catch (err) {}
     syncSettingsUI();
   });
   document.getElementById('sg5SetThemeRow').addEventListener('click', function () {
