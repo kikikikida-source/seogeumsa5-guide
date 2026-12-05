@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v179';
+      window.SG5_BUILD_VERSION = 'v180';
     })();
   </script>
   <style id="phHubStyles">
@@ -26615,15 +26615,13 @@ window.SG5Share = (function () {
       function nmPaintNext(p) {
         var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if (page) {
-          page.style.transform = 'translate3d(' + (-26 * p).toFixed(2) + '%,0,0) scale(' + (1 - 0.04 * p).toFixed(3) + ')';
-          page.style.filter = p > 0.01 ? ('blur(' + (3.5 * p).toFixed(2) + 'px)') : 'none';
-          page.style.opacity = String((1 - 0.18 * p).toFixed(3));
+          page.style.transform = 'translate3d(' + (-24 * p).toFixed(2) + '%,0,0) scale(' + (1 - 0.045 * p).toFixed(3) + ')';
+          page.style.opacity = String((1 - 0.22 * p).toFixed(3));
         }
         if (shade) shade.style.opacity = String(Math.min(1, p).toFixed(3));
         if (under) {
           under.style.zIndex = '3';
           under.style.opacity = '1';
-          under.style.filter = 'none';
           under.style.transform = 'translate3d(' + ((1 - p) * 100).toFixed(2) + '%,0,0)';
         }
       }
@@ -26632,12 +26630,10 @@ window.SG5Share = (function () {
         var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if (under) {
           under.style.zIndex = '1';
-          under.style.opacity = String((0.82 + 0.18 * p).toFixed(3));
-          under.style.filter = p < 0.99 ? ('blur(' + (3.5 * (1 - p)).toFixed(2) + 'px)') : 'none';
-          under.style.transform = 'translate3d(' + (-26 * (1 - p)).toFixed(2) + '%,0,0) scale(' + (0.96 + 0.04 * p).toFixed(3) + ')';
+          under.style.opacity = String((0.78 + 0.22 * p).toFixed(3));
+          under.style.transform = 'translate3d(' + (-24 * (1 - p)).toFixed(2) + '%,0,0) scale(' + (0.955 + 0.045 * p).toFixed(3) + ')';
         }
         if (page) {
-          page.style.filter = 'none';
           page.style.opacity = '1';
           page.style.transform = 'translate3d(' + (p * 100).toFixed(2) + '%,0,0)';
         }
@@ -26651,7 +26647,6 @@ window.SG5Share = (function () {
           if (!el) return;
           el.style.transition = 'none';
           el.style.transform = 'translate3d(0,0,0)';
-          el.style.filter = 'none';
           el.style.opacity = '1';
         });
         if (shade) { shade.style.transition = 'none'; shade.style.opacity = '0'; }
@@ -26660,7 +26655,6 @@ window.SG5Share = (function () {
           under.style.transition = 'none';
           under.style.zIndex = '1';
           under.style.opacity = '0';
-          under.style.filter = 'none';
           under.style.transform = 'translate3d(100%,0,0)';
         }
         if (sheet) sheet.style.display = 'none';
@@ -26697,7 +26691,7 @@ window.SG5Share = (function () {
         if (dir > 0) {
           nmPaintNext(0);
           requestAnimationFrame(function () {
-            if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+            if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
             if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
             if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
             nmPaintNext(1);
@@ -26707,7 +26701,7 @@ window.SG5Share = (function () {
           nmPaintPrev(0);
           requestAnimationFrame(function () {
             if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
-            if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+            if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
             nmPaintPrev(1);
           });
           nmAfter(DUR, function () { nmShow(target); nmReset(); });
@@ -26813,13 +26807,13 @@ window.SG5Share = (function () {
         var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
         var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if (dir > 0) {
-          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
           if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
           if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
           nmPaintNext(1);
         } else {
           if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
-          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
           nmPaintPrev(1);
         }
         nmAfter(DUR, function () { nmShow(nm.idx + dir); nmReset(); });
@@ -26831,13 +26825,13 @@ window.SG5Share = (function () {
         var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
         var page = nmId('newsFlipPage'), shade = nmId('newsFlipShade'), under = nmId('newsFlipUnder');
         if ((nm.dir > 0) || (!nm.dir && !nm.limit)) {
-          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+          if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
           if (shade) shade.style.transition = 'opacity ' + DUR + 'ms ease';
           if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease;
           nmPaintNext(0);
         } else {
           if (page) page.style.transition = 'transform ' + DUR + 'ms ' + ease;
-          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', filter ' + DUR + 'ms ease, opacity ' + DUR + 'ms ease';
+          if (under) under.style.transition = 'transform ' + DUR + 'ms ' + ease + ', opacity ' + DUR + 'ms ease';
           nmPaintPrev(0);
         }
         nmAfter(DUR, function () { nmReset(); });
@@ -42562,7 +42556,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v179') + '</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v180') + '</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
