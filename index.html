@@ -53852,60 +53852,27 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55
 
 <style id="sg5V188Css">
 /* ══════════════ v189 · 상단 앱바·서브탭 = 프로스트 유리 복원 ══════════════
-   v188에서 불투명 단색으로 바꿨던 것을 되돌린다. 단, v186처럼 뒤 글자가 그대로
-   겹쳐 읽히면 안 되므로 blur(18px)+saturate(180%)로 뒤 콘텐츠를 흐리게 비친다.
-   스크롤 중에도 상단 앱바·서브탭 줄만은 유리를 유지한다(사용자 요구 우선).
-   blur 반경은 12~18px 범위로 두고, 다른 요소의 중첩 blur는 그대로 꺼 둔다. */
-html:root[data-theme] #rvHeader {
-  background:
-    radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .20) 0%, rgba(0, 0, 0, 0) 44%),
-    radial-gradient(circle at 18% 15%, rgba(196, 181, 253, .15) 0%, rgba(0, 0, 0, 0) 40%),
-    linear-gradient(160deg, rgba(11, 68, 116, .84) 0%, rgba(2, 114, 196, .80) 52%, rgba(24, 128, 226, .78) 100%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .24) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset !important;
-}
-html:root[data-theme="dark"] #rvHeader {
-  background:
-    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, .16) 0%, rgba(0, 0, 0, 0) 44%),
-    linear-gradient(160deg, rgba(7, 38, 62, .86) 0%, rgba(9, 62, 110, .82) 55%, rgba(13, 86, 156, .80) 100%) !important;
-  border-bottom-color: rgba(255, 255, 255, .13) !important;
-}
-html:root[data-theme] body.ap-scrolled #rvHeader {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 10px 24px -18px rgba(6, 32, 64, .9) !important;
-}
-/* blur를 지원하지 않는 브라우저는 기존 불투명 배경으로 폴백 */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:root[data-theme] #rvHeader {
-    background:
-      radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .16) 0%, rgba(0, 0, 0, 0) 44%),
-      linear-gradient(180deg, #1574D6 0%, #1E90F2 100%) !important;
-  }
-  html:root[data-theme="dark"] #rvHeader {
-    background: linear-gradient(180deg, #0A4E9C 0%, #0E63C4 100%) !important;
-  }
-  html:root[data-theme] .rv-pane > .rv-subtabs { background: var(--bg, #F4F6F9) !important; }
-  html:root[data-theme="dark"] .rv-pane > .rv-subtabs { background: #0B1220 !important; }
-}
-/* 서브탭 줄도 같은 유리 — sticky로 따라오며 뒤 카드가 흐릿하게 비친다 */
+   v188이 상단 앱바를 불투명 단색으로 덮었던 규칙을 걷어낸다.
+   색은 v187 시점 값(라이트 rgba(28,138,240,.74→.52), 다크 rgba(11,91,192,.86→.66),
+   12월 시즌은 기존 12월 규칙)을 그대로 쓰고, 거기에 블러만 얹는다. 수치는 바꾸지 않는다. */
+/* 서브탭 줄 — v188의 sticky 위치 계산만 남기고 배경은 v187 세그먼트 트랙 색(#EDF1F6 / #232B34) + 블러 */
 html:root[data-theme] .rv-pane > .rv-subtabs {
   position: sticky;
   top: var(--sg5-hdr-h, 82px);
   z-index: 60;
-  padding: 8px 4px 9px;
   margin: -6px -4px 8px;
-  background: color-mix(in srgb, var(--sky-card, #FFFFFF) 72%, transparent);
+  background: rgba(237, 241, 246, 0.72);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, .07), 0 10px 16px -16px rgba(15, 23, 42, .5);
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, .035), 0 10px 16px -16px rgba(15, 23, 42, .45);
 }
 html:root[data-theme="dark"] .rv-pane > .rv-subtabs {
-  background: rgba(15, 23, 42, .72);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .07), 0 10px 16px -16px rgba(0, 0, 0, .8);
+  background: rgba(35, 43, 52, 0.80);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .28), 0 10px 16px -16px rgba(0, 0, 0, .8);
 }
-@supports not (background: color-mix(in srgb, #fff 50%, transparent)) {
-  html:root[data-theme] .rv-pane > .rv-subtabs { background: rgba(255, 255, 255, .72); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root[data-theme] .rv-pane > .rv-subtabs { background: #EDF1F6; }
+  html:root[data-theme="dark"] .rv-pane > .rv-subtabs { background: #232B34; }
 }
 /* 하단 탭바도 같은 이유로 불투명 (유리 느낌은 선·그림자로 유지) */
 html:root[data-theme] .rv-tabbar {
