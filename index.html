@@ -42184,7 +42184,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v170</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v171</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -51020,13 +51020,8 @@ html.sg5-december-xmas #rvHeader {
       ev.title.replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 24) + '.ics';
   }
 
-  function copyText(text) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch (e) {}
+  /* 클립보드 권한이 막힌 브라우저(자동화·일부 인앱)에서는 예전 방식으로 대신 복사합니다. */
+  function copyTextLegacy(text) {
     try {
       var ta = document.createElement('textarea');
       ta.value = text;
@@ -51038,6 +51033,19 @@ html.sg5-december-xmas #rvHeader {
       document.body.removeChild(ta);
       return ok;
     } catch (e2) { return false; }
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var p = navigator.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(null, function () { copyTextLegacy(text); });
+        }
+        return true;
+      }
+    } catch (e) {}
+    return copyTextLegacy(text);
   }
 
   /* ── 토스트 ───────────────────────────────────────────────────────────── */
