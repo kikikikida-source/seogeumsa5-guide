@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v181';
+      window.SG5_BUILD_VERSION = 'v182';
     })();
   </script>
   <style id="phHubStyles">
@@ -38672,6 +38672,10 @@ var MYE_LUNAR_BITS = [
       var label = labelOf(c);
       var sz = (c.hasMine ? ' is-mine' : '') + (c.n >= 60 ? ' is-big' : (c.n >= 25 ? ' is-mid' : ''));
       var ll = map.unproject(L.point(c.px, c.py), z);
+      /* 지도 밖으로 반쯤 잘리는 버블은 그리지 않는다 */
+      var cp = map.latLngToContainerPoint(ll);
+      var ms = map.getSize();
+      if (cp.x < 2 || cp.y < 2 || cp.x > ms.x - 2 || cp.y > ms.y - 2) return;
       var mk = L.marker(ll, {
         icon: L.divIcon({ className: 'um-clu-wrap', html: '<span class="um-clu' + sz + '">' + label + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] }),
         keyboard: false, title: c.n + '곳 — 눌러서 확대'
@@ -42672,7 +42676,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v180') + '</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v182') + '</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
