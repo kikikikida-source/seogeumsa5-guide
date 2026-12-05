@@ -48,9 +48,11 @@
     '.nm-flip-page.is-flipping,.nm-flip-under.is-flipping,.nm-flip-sheet.is-flipping{will-change:transform,opacity!important}',
 
     /* 5) 스크롤 중 — 사이트 전체에서 장식·유리·애니메이션을 쉬게 한다 */
-    'body.sg5-scrolling *,body.sg5-scrolling *::before,body.sg5-scrolling *::after{animation-play-state:paused!important}',
-    'body.sg5-scrolling .rv-header,body.sg5-scrolling .rv-tabbar,body.sg5-scrolling .an-hd,body.sg5-scrolling .sg5-ticker-bar,body.sg5-scrolling .um-card,body.sg5-scrolling .an-quick,body.sg5-scrolling .sg5-rank-bar,body.sg5-scrolling .ph-bar,body.sg5-scrolling .sticky-bar,body.sg5-scrolling #sg5RankBar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
-    'body.sg5-scrolling .rv-header,body.sg5-scrolling .rv-tabbar,body.sg5-scrolling .an-hd{box-shadow:none!important}',
+    /* (v184이 .section * 를 이미 멈춘다. 전체 * 선택자는 스타일 재계산이 커서 쓰지 않는다) */
+    /* 스크롤 중 무거운 유리를 끈다 — body 클래스가 아니라 해당 요소에만 클래스를 붙여
+       스타일 재계산 범위를 좁힌다 (선택자 반복으로 특이성 확보) */
+    'html:root body .v186-scroll-off.v186-scroll-off{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+    'html:root body .v186-scroll-off.v186-scroll-off.v186-scroll-off{box-shadow:none!important}',
     'body.sg5-scrolling #sg5Stars,body.sg5-scrolling .sg5s-layer,body.sg5-scrolling .sg5s-aurora,body.sg5-scrolling .sg5-xmas-snow,body.sg5-scrolling .sg5-xmas-lights{display:none!important}',
     'body.sg5-scrolling .section > .section-kicker .ic,body.sg5-scrolling .v185-mc-ic,body.sg5-scrolling .v184-hub-btn .ic{filter:none!important}',
 
@@ -64,12 +66,20 @@
     '.v186-off{animation-play-state:paused!important}'
   ].join('\n');
 
+  /* 사이트가 body 안에 <style> 을 계속 넣으므로, 우리 스타일은 항상 맨 끝에 둔다
+     (같은 이름의 @keyframes 는 문서 순서상 나중 것이 이긴다) */
+  function keepLast() {
+    var s = $('sg5v186Css');
+    if (s && s.parentNode && s.parentNode.lastElementChild !== s) {
+      try { s.parentNode.appendChild(s); } catch (e) {}
+    }
+  }
   function injectCss() {
     if ($('sg5v186Css')) return;
     var s = document.createElement('style');
     s.id = 'sg5v186Css';
     s.textContent = CSS;
-    (document.head || document.body).appendChild(s);
+    (document.body || document.head).appendChild(s);
   }
 
   /* ── 스크롤 진행바: rAF 1회 예약 + 값 캐시 ───────────────────────────── */
@@ -120,23 +130,31 @@
       if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('sg5pb-progress')) el.classList.add('sg5pb-sx');
     }
   }
+  var barMO = null, seenBars = [];
   function initBars() {
-    qsa(SX_SEL).forEach(syncBar);
-    if (!window.MutationObserver) return;
-    try {
-      var mo = new MutationObserver(function (muts) {
-        for (var i = 0; i < muts.length; i++) {
-          var t = muts[i].target;
-          if (t && t.style && muts[i].attributeName === 'style') syncBar(t);
-        }
-      });
-      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style'] });
-    } catch (e) {}
+    var list = qsa(SX_SEL);
+    list.forEach(function (el) {
+      syncBar(el);
+      if (seenBars.indexOf(el) >= 0) return;
+      seenBars.push(el);
+      /* 중요: body 전체를 감시하면 사이트의 모든 인라인 스타일 쓰기마다 콜백이 돈다.
+         막대 요소만 개별로 감시한다. */
+      if (!barMO && window.MutationObserver) {
+        barMO = new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) {
+            var t = muts[i].target;
+            if (t && t.style) syncBar(t);
+          }
+        });
+      }
+      if (barMO) { try { barMO.observe(el, { attributes: true, attributeFilter: ['style'] }); } catch (e) {} }
+    });
+    if (seenBars.length > 400) seenBars = seenBars.slice(-200);
   }
   /* ── 화면 밖 무한 애니메이션 정지 ────────────────────────────────────── */
   function pauseOffscreen() {
     if (!window.IntersectionObserver) return;
-    var sel = '.sg5-flame-anim,.step-dot,.att-live i,.sg5-holi-badge,#sg5Stars,.sg5s-layer,.sg5s-aurora,.sg5-xmas-snow,.sg5-npay-wrap,.bd-badge';
+    var sel = '.sg5-flame-anim,.att-live i,.sg5-holi-badge,#sg5Stars,.sg5s-layer,.sg5s-aurora,.sg5-xmas-snow,.sg5-npay-wrap';
     var els = qsa(sel);
     if (!els.length) return;
     var io = new IntersectionObserver(function (entries) {
@@ -166,13 +184,45 @@
   }
   window.SG5Perf = { audit: audit, version: 'v186' };
 
+  var SCROLL_OFF_SEL = '.rv-header,.rv-tabbar,.an-hd,.sg5-ticker-bar,.um-card,.an-quick,.sg5-rank-bar,.ph-bar,.sticky-bar,#sg5RankBar,.rv-sheet-bg,.att-mbg,.sky-sheet-bg,.mye-cap-bg,.um-layer-scrim,.react-bar,.ai-card-tag,.sg5-auth-top-btn,.um-layer-btn';
+  function setScrollOff(on) {
+    var els = qsa(SCROLL_OFF_SEL);
+    for (var i = 0; i < els.length; i++) els[i].classList.toggle('v186-scroll-off', !!on);
+  }
+  function watchScrollState() {
+    var state = false;
+    function apply() {
+      var want = document.body.classList.contains('sg5-scrolling');
+      if (want === state) return;
+      state = want;
+      setScrollOff(want);
+    }
+    if (window.MutationObserver) {
+      try {
+        new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+    /* 사이트 스크립트가 늦게 붙는 경우를 대비해 우리도 같은 신호를 만든다 */
+    var t = 0;
+    function mine() {
+      if (!state) setScrollOff(true), state = true;
+      clearTimeout(t);
+      t = setTimeout(function () { state = false; setScrollOff(false); }, 180);
+    }
+    window.addEventListener('scroll', mine, { passive: true });
+    document.addEventListener('touchmove', mine, { passive: true, capture: true });
+    document.addEventListener('wheel', mine, { passive: true, capture: true });
+  }
+
   function boot() {
     try { injectCss(); } catch (e) {}
+    try { watchScrollState(); } catch (e) {}
     try { perfScrollProgress(); } catch (e) {}
     try { initBars(); } catch (e) {}
     try { pauseOffscreen(); } catch (e) {}
     [600, 1600, 3200, 5200].forEach(function (ms) {
       setTimeout(function () {
+        try { keepLast(); } catch (e) {}
         try { initBars(); } catch (e) {}
         try { pauseOffscreen(); } catch (e) {}
       }, ms);
