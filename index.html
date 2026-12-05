@@ -40940,7 +40940,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v166</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v167</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -46921,5 +46921,1344 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 })();
 </script>
 
+<style id="apCss">
+/* ============================================================================
+   APPLE STORE SAMPLE LAYER  —  로컬 샘플 전용 (라이브·GitHub 미반영)
+   · 목적: 애플 스토어(apple.com/kr/store)의 "전환 모션 · 스냅 카드 · 글래스 바 ·
+     오버레이 시트" 감각을 기존 서금사5 안내 페이지의 기능·색·테마 위에 얹는다.
+   · 이 파일은 index.html 사본의 </body> 앞에 <style id="apSampleCss">로 주입된다.
+   ========================================================================== */
+
+:root {
+  /* 애플식 감속 곡선 — 시작은 빠르고 끝에서 길게 잦아든다 */
+  --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ap-ease-soft: cubic-bezier(0.4, 0.14, 0.3, 1);
+  --ap-dur-l: 560ms;
+  --ap-dur: 440ms;
+  --ap-dur-s: 300ms;
+
+  /* 타이포 2색 위계: 진한 핵심어 + 연한 회색 설명 */
+  --ap-ink: #1D1D1F;
+  --ap-dim: #86868B;
+  --ap-dim-2: #A1A1A6;
+  --ap-blue: #0071E3;
+
+  /* 표면 */
+  --ap-page: #F4F6F9;
+  --ap-tile: #FFFFFF;
+  --ap-tile-2: #F5F7FA;
+  --ap-tile-3: #EDF1F6;
+  --ap-hair: rgba(17, 24, 39, 0.07);
+  --ap-hair-2: rgba(17, 24, 39, 0.14);
+  --ap-glass: rgba(252, 253, 255, 0.86);
+  --ap-glass-line: rgba(17, 24, 39, 0.08);
+  --ap-scrim: rgba(17, 17, 19, 0.34);
+
+  /* 그림자: 애플식으로 아주 옅게, 두 겹 */
+  --ap-sh-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --ap-sh-sm: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px rgba(17, 24, 39, 0.06);
+  --ap-sh-md: 0 2px 6px rgba(17, 24, 39, 0.05), 0 18px 44px rgba(17, 24, 39, 0.10);
+
+  --ap-r-xl: 24px;
+  --ap-r-lg: 20px;
+  --ap-r-md: 16px;
+}
+
+:root[data-theme="dark"] {
+  --ap-ink: #F5F5F7;
+  --ap-dim: #9A9AA0;
+  --ap-dim-2: #6E6E73;
+  --ap-blue: #4C9BFF;
+  --ap-page: #101418;
+  --ap-tile: #1B2129;
+  --ap-tile-2: #232B34;
+  --ap-tile-3: #2C3540;
+  --ap-hair: rgba(255, 255, 255, 0.08);
+  --ap-hair-2: rgba(255, 255, 255, 0.16);
+  --ap-glass: rgba(18, 22, 28, 0.80);
+  --ap-glass-line: rgba(255, 255, 255, 0.10);
+  --ap-scrim: rgba(0, 0, 0, 0.50);
+  --ap-sh-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --ap-sh-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 26px rgba(0, 0, 0, 0.34);
+  --ap-sh-md: 0 2px 8px rgba(0, 0, 0, 0.34), 0 22px 50px rgba(0, 0, 0, 0.46);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] .rv-pane.is-active,
+  :root[data-theme] .rv-pane.is-active > .section,
+  :root[data-theme] .rv-subpane.is-active,
+  :root[data-theme] details[open] > :not(summary),
+  :root[data-theme] .ap-open-anim {
+    animation: none !important;
+  }
+  :root[data-theme] * { transition-duration: 0.01ms !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   1) 타이포 위계 — "핵심. 한 줄 설명." (애플 스토어 섹션 헤더)
+   ------------------------------------------------------------------------- */
+:root[data-theme] .section .ap-h2,
+:root[data-theme] .an-card-h h2.ap-h2 {
+  display: block !important;
+  font-family: var(--sans) !important;
+  font-size: 1.46rem !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+  letter-spacing: -0.045em !important;
+  color: var(--ap-ink) !important;
+  margin: 0 0 8px !important;
+  word-break: keep-all;
+}
+:root[data-theme] .ap-h2 .ap-k {
+  color: var(--ap-ink);
+  font-weight: 700;
+}
+:root[data-theme] .ap-h2 .ap-d {
+  color: var(--ap-dim);
+  font-weight: 600;
+}
+/* 헤딩 좌측에 붙어 있던 작은 아이콘은 헤딩 활자를 살리기 위해 숨긴다 */
+:root[data-theme] .ap-h2 > span[aria-hidden="true"] { display: none !important; }
+
+:root[data-theme] .ap-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+:root[data-theme] .ap-head .ap-h2 { flex: 1 1 auto; margin-bottom: 0 !important; }
+:root[data-theme] .ap-head-sub {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ap-dim);
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+}
+:root[data-theme] .ap-eyebrow {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ap-dim-2);
+}
+
+/* 헤더 안의 작은 배지·링크는 애플식으로 낮게 */
+:root[data-theme] .an-card-h .an-more {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ap-blue);
+  letter-spacing: -0.01em;
+  padding: 2px 0;
+}
+:root[data-theme] .an-stage {
+  margin-left: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  color: var(--ap-dim);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+#rvMy .an-card-h { display: block !important; }
+#rvMy .an-stage {
+  display: inline-block;
+  margin: 8px 0 2px;
+  font-size: 0.68rem !important;
+  padding: 5px 11px !important;
+}
+
+/* MY BOX 헤딩이 한 줄 고정(nowrap)이라 두 색 문장이 넘쳤다 — 줄바꿈 허용 */
+#rvMy #anMyT {
+  white-space: normal !important;
+  flex-shrink: 1 !important;
+  overflow-wrap: anywhere;
+}
+:root[data-theme] .an-card-h { min-width: 0; }
+:root[data-theme] .an-card-h > * { min-width: 0; }
+
+/* 섹션 상단 킥커는 애플식 아이브로우 라벨로 */
+:root[data-theme] .section:not(.sky-att) .section-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ap-dim-2);
+  margin-bottom: 8px;
+}
+:root[data-theme] .section:not(.sky-att) .section-desc {
+  font-size: 0.82rem;
+  line-height: 1.66;
+  color: var(--ap-dim);
+  letter-spacing: -0.012em;
+}
+
+/* ---------------------------------------------------------------------------
+   2) 반투명 글래스 바 — 상단 헤더 · 하단 탭바
+   ------------------------------------------------------------------------- */
+:root[data-theme] .rv-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 80;
+  padding: 12px 16px 16px;
+  background: linear-gradient(180deg, rgba(28, 138, 240, 0.74) 0%, rgba(27, 154, 245, 0.52) 100%) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+  transition:
+    padding var(--ap-dur) var(--ap-ease),
+    background var(--ap-dur-s) var(--ap-ease-soft),
+    box-shadow var(--ap-dur-s) var(--ap-ease-soft);
+}
+:root[data-theme="dark"] .rv-header {
+  background: linear-gradient(180deg, rgba(11, 91, 192, 0.86) 0%, rgba(14, 111, 216, 0.66) 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+body:not([data-rv-tab="home"]) .rv-header { padding-bottom: 14px; }
+body.ap-scrolled .rv-header,
+:root[data-theme] body.ap-scrolled .rv-header {
+  padding-top: 9px;
+  padding-bottom: 12px;
+  background: linear-gradient(180deg, rgba(28, 138, 240, 0.86) 0%, rgba(27, 154, 245, 0.68) 100%) !important;
+  box-shadow: 0 10px 30px rgba(9, 40, 80, 0.16);
+}
+:root[data-theme="dark"] body.ap-scrolled .rv-header {
+  background: linear-gradient(180deg, rgba(11, 91, 192, 0.94) 0%, rgba(14, 111, 216, 0.88) 100%) !important;
+}
+body.ap-scrolled .an-title { font-size: 17px; }
+:root[data-theme] .an-title {
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(4, 30, 60, 0.22);
+  letter-spacing: -0.04em;
+  transition: font-size var(--ap-dur) var(--ap-ease);
+}
+
+/* 하단 탭바 — 유리판 + 헤어라인, 활성은 색으로만 */
+:root[data-theme] .rv-tabbar {
+  background: var(--ap-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--ap-glass-line);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.5) inset;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+:root[data-theme="dark"] .rv-tabbar {
+  background: var(--ap-glass);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+:root[data-theme] .rv-tab {
+  padding: 8px 0 6px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ap-dim);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color var(--ap-dur-s) var(--ap-ease-soft), transform var(--ap-dur) var(--ap-ease);
+}
+:root[data-theme] .rv-tab.is-active {
+  background: transparent !important;
+  color: var(--ap-blue) !important;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+:root[data-theme] .rv-tab.is-active span { font-weight: 700; }
+:root[data-theme] .rv-tab svg.ic { transition: transform var(--ap-dur) var(--ap-ease); }
+:root[data-theme] .rv-tab.is-active svg.ic { transform: scale(1.06); }
+
+/* ---------------------------------------------------------------------------
+   3) 둥근 카드 · 여백 · 옅은 그림자
+   ------------------------------------------------------------------------- */
+:root[data-theme] .section {
+  border: 1px solid var(--ap-hair);
+  border-radius: var(--ap-r-xl);
+  padding: 24px 20px 22px;
+  box-shadow: var(--ap-sh-sm);
+  background: var(--ap-tile);
+  transition: box-shadow var(--ap-dur) var(--ap-ease), transform var(--ap-dur) var(--ap-ease);
+}
+:root[data-theme] .rv-pane > .section { margin-bottom: 16px; }
+
+:root[data-theme] .an-quick {
+  /* 겹침(-36px)으로 퀵메뉴 머리가 헤더에 가리지 않도록 여백을 되돌린다 */
+  margin: 14px 2px 12px;
+  border-radius: var(--ap-r-xl);
+  box-shadow: var(--ap-sh-md);
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile);
+}
+:root[data-theme] .an-quick-head-t { font-size: 0.9rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ap-ink); }
+:root[data-theme] .an-quick-head-sub { color: var(--ap-dim); font-weight: 600; }
+:root[data-theme] .an-quick-page-tag {
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  color: var(--ap-dim);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-theme] .an-quick-edit-btn {
+  border-radius: 999px;
+  background: var(--ap-tile-2);
+  color: var(--ap-ink);
+  font-weight: 600;
+  font-size: 0.74rem;
+  padding: 5px 13px;
+}
+:root[data-theme] .an-q { border-radius: var(--ap-r-md); }
+:root[data-theme] .an-q-ic { border-radius: 16px; }
+:root[data-theme] .an-q b { font-weight: 600; color: var(--ap-ink); letter-spacing: -0.02em; }
+:root[data-theme] .an-qdot { width: 6px; height: 6px; background: var(--ap-hair-2); }
+:root[data-theme] .an-qdot.is-on { width: 18px; background: var(--ap-ink); }
+:root[data-theme="dark"] .an-qdot.is-on { background: var(--ap-ink); }
+:root[data-theme] .an-qarrow {
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  color: var(--ap-dim);
+}
+
+/* 인기 랭킹 바 */
+:root[data-theme] .sg5-rank-bar {
+  border-radius: 999px;
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile);
+  box-shadow: var(--ap-sh-xs);
+}
+:root[data-theme] .sg5-rank-tag { color: var(--ap-dim); font-weight: 700; }
+:root[data-theme] .sg5-rank-ticker { color: var(--ap-ink); font-weight: 700; letter-spacing: -0.02em; }
+:root[data-theme] .sg5-rank-badge {
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  color: var(--ap-dim);
+  font-weight: 600;
+}
+
+/* 단지 정보 4칸 → 애플식 무테 타일 */
+:root[data-theme] .an-stat {
+  border-radius: var(--ap-r-md);
+  background: var(--ap-tile-2);
+  border: 1px solid transparent;
+  padding: 16px 15px;
+}
+:root[data-theme] .an-stat b,
+:root[data-theme] .an-stat strong { font-weight: 700; letter-spacing: -0.03em; color: var(--ap-ink); }
+:root[data-theme] .an-stat span,
+:root[data-theme] .an-stat em { color: var(--ap-dim); }
+
+/* MY BOX — 애플 스토어의 대표 타일처럼 한 단 크게 */
+:root[data-theme] .section#rvMy {
+  border-radius: var(--ap-r-xl);
+  border: 1px solid var(--ap-hair);
+  box-shadow: var(--ap-sh-sm);
+  padding: 24px 20px 20px;
+}
+:root[data-theme] #rvMy .an-my-cta {
+  margin-top: 14px;
+  padding: 16px 16px;
+  border-radius: var(--ap-r-md);
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  transition: transform var(--ap-dur) var(--ap-ease), background var(--ap-dur-s) var(--ap-ease-soft);
+}
+:root[data-theme] #rvMy .an-my-cta-t b { font-size: 0.92rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ap-ink); }
+:root[data-theme] #rvMy .an-my-cta-t em { font-size: 0.72rem; color: var(--ap-dim); }
+:root[data-theme] #rvMy .an-my-cta-go {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ap-blue);
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(0, 113, 227, 0.10);
+  white-space: nowrap;
+}
+:root[data-theme="dark"] #rvMy .an-my-cta-go { background: rgba(76, 155, 255, 0.16); }
+:root[data-theme] #rvMy .an-my-cta-t { flex: 1 1 auto; min-width: 0; }
+:root[data-theme] #rvMy .an-my-cta-ic { background: var(--ap-tile); border: 1px solid var(--ap-hair); }
+
+/* 공지 목록 · 소식 카드 */
+:root[data-theme] .an-rows li,
+:root[data-theme] .an-row { border-radius: var(--ap-r-md); }
+:root[data-theme] .ph-card {
+  border-radius: var(--ap-r-lg);
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile);
+  box-shadow: var(--ap-sh-xs);
+  padding: 14px 14px 13px;
+  transition: transform var(--ap-dur) var(--ap-ease), box-shadow var(--ap-dur) var(--ap-ease);
+}
+:root[data-theme] .ph-card-k { color: var(--ap-dim-2); font-weight: 700; letter-spacing: 0.1em; }
+:root[data-theme] .ph-card b { color: var(--ap-ink); font-weight: 600; }
+
+/* 고시·공문 카드 */
+:root[data-theme] .dtl-card {
+  border-radius: var(--ap-r-lg);
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile);
+  box-shadow: var(--ap-sh-xs);
+  padding: 16px 15px;
+}
+:root[data-theme] .dtl-t { color: var(--ap-ink); font-weight: 700; letter-spacing: -0.03em; }
+:root[data-theme] .dtl-more {
+  border-radius: 999px;
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile-2);
+  color: var(--ap-blue);
+  font-weight: 600;
+}
+:root[data-theme] .dtl-head { border-radius: var(--ap-r-md); border: 1px solid var(--ap-hair); background: var(--ap-tile-2); }
+:root[data-theme="light"] .dtl-head { background: var(--ap-tile-2); }
+
+/* 접이식(details) — 애플식 얇은 구분선과 회전 쉐브론 */
+:root[data-theme] details > summary {
+  transition: color var(--ap-dur-s) var(--ap-ease-soft), background var(--ap-dur-s) var(--ap-ease-soft);
+}
+:root[data-theme] details summary svg.ic,
+:root[data-theme] details summary .dtl-rail i {
+  transition: transform var(--ap-dur) var(--ap-ease);
+}
+:root[data-theme] details[open] > summary svg.ic { transform: rotate(180deg); }
+:root[data-theme] details[open] > :not(summary) {
+  animation: apReveal var(--ap-dur) var(--ap-ease) both;
+}
+
+/* ---------------------------------------------------------------------------
+   4) 눌림 피드백 — 카드 터치 시 scale(0.985)
+   ------------------------------------------------------------------------- */
+:root[data-theme] .an-q,
+:root[data-theme] .ph-card,
+:root[data-theme] .ap-card,
+:root[data-theme] .an-row,
+:root[data-theme] .rv-type,
+:root[data-theme] .dtl-more,
+:root[data-theme] #rvMy .an-my-cta,
+:root[data-theme] .an-quick-edit-btn,
+:root[data-theme] .ap-link,
+:root[data-theme] .an-stat {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms var(--ap-ease), box-shadow 260ms var(--ap-ease),
+              background-color 220ms var(--ap-ease-soft);
+  will-change: transform;
+}
+:root[data-theme] .an-q:active,
+:root[data-theme] .ph-card:active,
+:root[data-theme] .ap-card:active,
+:root[data-theme] .an-row:active,
+:root[data-theme] .rv-type:active,
+:root[data-theme] .dtl-more:active,
+:root[data-theme] #rvMy .an-my-cta:active,
+:root[data-theme] .an-quick-edit-btn:active,
+:root[data-theme] .ap-link:active {
+  transform: scale(0.985);
+}
+
+/* ---------------------------------------------------------------------------
+   5) 화면 전환 모션 — 탭·서브탭·아코디언
+   ------------------------------------------------------------------------- */
+@keyframes apPaneIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apSubIn {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apCardIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.994); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apReveal {
+  from { opacity: 0; transform: translate3d(0, -4px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 탭 전환: 기존 0.22s ease → 0.52s 감속 곡선 + 10px 상승 */
+:root[data-theme] .rv-pane.is-active {
+  animation: apPaneIn var(--ap-dur-l) var(--ap-ease) both;
+}
+/* 탭 안 카드가 40ms 간격으로 따라 올라오는 스태거 */
+:root[data-theme] .rv-pane.is-active > .section,
+:root[data-theme] .rv-pane.is-active > .rv-free {
+  animation: apCardIn var(--ap-dur-l) var(--ap-ease) both;
+}
+:root[data-theme] .rv-pane.is-active > .section:nth-child(1),
+:root[data-theme] .rv-pane.is-active > .rv-free:nth-child(1) { animation-delay: 0ms; }
+:root[data-theme] .rv-pane.is-active > .section:nth-child(2),
+:root[data-theme] .rv-pane.is-active > .rv-free:nth-child(2) { animation-delay: 40ms; }
+:root[data-theme] .rv-pane.is-active > .section:nth-child(3),
+:root[data-theme] .rv-pane.is-active > .rv-free:nth-child(3) { animation-delay: 80ms; }
+:root[data-theme] .rv-pane.is-active > .section:nth-child(4),
+:root[data-theme] .rv-pane.is-active > .rv-free:nth-child(4) { animation-delay: 120ms; }
+:root[data-theme] .rv-pane.is-active > .section:nth-child(n+5),
+:root[data-theme] .rv-pane.is-active > .rv-free:nth-child(n+5) { animation-delay: 160ms; }
+
+/* 서브탭 전환: 6px만, 조금 더 짧게 */
+:root[data-theme] .rv-subpane.is-active {
+  animation: apSubIn 380ms var(--ap-ease) both;
+}
+:root[data-theme] .rv-subtab {
+  transition: background var(--ap-dur-s) var(--ap-ease-soft), color var(--ap-dur-s) var(--ap-ease-soft),
+              border-color var(--ap-dur-s) var(--ap-ease-soft), transform 180ms var(--ap-ease);
+}
+:root[data-theme] .rv-subtab:active { transform: scale(0.97); }
+:root[data-theme] .rv-subtab.is-active {
+  background: var(--ap-ink) !important;
+  color: var(--ap-tile) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   6) 스냅 카드 캐러셀
+   ------------------------------------------------------------------------- */
+:root[data-theme] .ap-rail-sec { overflow: hidden; }
+
+:root[data-theme] .ap-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scroll-padding-left: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 0 4px;
+  margin: 0 -2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 58px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 58px), transparent 100%);
+}
+:root[data-theme] .ap-rail::-webkit-scrollbar { display: none; }
+
+:root[data-theme] .ap-card {
+  flex: 0 0 90%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 18px 16px;
+  min-height: 176px;
+  border-radius: var(--ap-r-lg);
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+  box-shadow: var(--ap-sh-xs);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:root[data-theme] .ap-card.is-hero {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(49, 130, 246, 0.16) 0%, rgba(49, 130, 246, 0) 62%),
+    var(--ap-tile);
+  border-color: var(--ap-hair);
+}
+/* 마지막 카드도 왼쪽에 맞춰 스냅될 수 있게 뒤 여백을 준다 */
+:root[data-theme] .ap-rail > :last-child { margin-right: 10%; }
+/* 고시·공문 레일 — 카드는 내용 높이에 맞추고 위쪽을 정렬한다 */
+:root[data-theme] #docTimeline.ap-snap .dtl { align-items: flex-start; }
+:root[data-theme] #docTimeline.ap-snap .dtl-item,
+:root[data-theme] #docTimeline.ap-snap .dtl-card { height: auto; }
+:root[data-theme] .dtl-dday {
+  background: var(--ap-tile-3) !important;
+  color: var(--ap-ink) !important;
+  font-weight: 700 !important;
+  border-radius: 12px;
+}
+:root[data-theme] .dtl-dday em { color: var(--ap-dim) !important; font-weight: 600 !important; }
+:root[data-theme="dark"] .ap-card.is-hero {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0) 62%),
+    var(--ap-tile);
+}
+:root[data-theme] .ap-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-theme] .ap-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ap-dim-2);
+}
+:root[data-theme] .ap-pill {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(49, 130, 246, 0.12);
+  color: var(--ap-blue);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+:root[data-theme] .ap-pill.is-warn { background: rgba(245, 158, 11, 0.16); color: #B45309; }
+:root[data-theme="dark"] .ap-pill.is-warn { color: #FCD34D; }
+:root[data-theme] .ap-num {
+  display: block;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  color: var(--ap-ink);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme] .ap-num small {
+  margin-left: 3px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ap-dim);
+}
+:root[data-theme] .ap-num.is-text { font-size: 1.32rem; letter-spacing: -0.045em; line-height: 1.25; }
+:root[data-theme] .ap-line {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ap-dim);
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+}
+:root[data-theme] .ap-link {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ap-blue);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+:root[data-theme] .ap-link span { transition: transform var(--ap-dur) var(--ap-ease); }
+:root[data-theme] .ap-link:hover span { transform: translateX(2px); }
+
+/* 좌우 화살표 + 페이지 컨트롤(점) */
+:root[data-theme] .ap-rail-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+:root[data-theme] .ap-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto;
+}
+:root[data-theme] .ap-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ap-hair-2);
+  cursor: pointer;
+  transition: width var(--ap-dur) var(--ap-ease), background var(--ap-dur-s) var(--ap-ease-soft);
+}
+:root[data-theme] .ap-dot.is-on { width: 18px; background: var(--ap-ink); }
+:root[data-theme] .ap-arrow {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--ap-hair);
+  background: var(--ap-tile-2);
+  color: var(--ap-ink);
+  cursor: pointer;
+  transition: transform 180ms var(--ap-ease), background var(--ap-dur-s) var(--ap-ease-soft), opacity var(--ap-dur-s) ease;
+}
+:root[data-theme] .ap-arrow:active { transform: scale(0.94); }
+:root[data-theme] .ap-arrow[disabled] { opacity: 0.32; cursor: default; }
+:root[data-theme] .ap-arrow svg { width: 14px; height: 14px; }
+
+/* 고시·공문 타임라인 → 가로 스냅 레일로 */
+:root[data-theme] #docTimeline.ap-snap .dtl {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 1px 4px;
+}
+:root[data-theme] #docTimeline.ap-snap .dtl::-webkit-scrollbar { display: none; }
+:root[data-theme] #docTimeline.ap-snap .dtl-item {
+  display: block;
+  flex: 0 0 86%;
+  min-width: 0;
+  padding-bottom: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+:root[data-theme] #docTimeline.ap-snap .dtl-rail { display: none; }
+:root[data-theme] #docTimeline.ap-snap .dtl-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: flex-start;
+}
+:root[data-theme] #docTimeline.ap-snap .dtl-more { margin-top: 10px; }
+:root[data-theme] #docTimeline.ap-snap .dtl-foot { margin-top: 12px; }
+
+/* 우리 구역 소식 카드 → 가로 스냅 레일 */
+:root[data-theme] .ph-cards.ap-snap {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 1px 4px;
+  margin-top: 10px;
+}
+:root[data-theme] .ph-cards.ap-snap::-webkit-scrollbar { display: none; }
+:root[data-theme] .ph-cards.ap-snap .ph-card {
+  flex: 0 0 76%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* ---------------------------------------------------------------------------
+   7) 부드러운 오버레이 시트 — 뒤 배경이 물러나고 시트가 올라온다
+   ------------------------------------------------------------------------- */
+@keyframes apScrimIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes apSheetUp {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.992); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apSheetCenter {
+  from { opacity: 0; transform: scale(0.965); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes apPageIn {
+  from { opacity: 0; transform: translate3d(14px, 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 뒤에 있던 앱 화면이 살짝 물러난다 */
+:root[data-theme] .rv-app {
+  transition: transform var(--ap-dur) var(--ap-ease), filter var(--ap-dur) var(--ap-ease);
+  transform-origin: 50% 12%;
+}
+body.ap-sheet-open .rv-app { transform: scale(0.98); }
+/* 시트가 열린 동안 앱의 떠 있는 ↑·하단 탭바는 물러난다 (v166 `sg5-modal-open` 규칙과 같은 처리) */
+body.ap-sheet-open .to-top,
+body.ap-sheet-open .rv-tabbar {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* :has() 지원 브라우저는 JS 타이밍 없이 즉시 물러난다 */
+@supports selector(body:has(.x)) {
+  body:has(.pdf-modal-backdrop.open) .rv-app,
+  body:has(.news-modal-backdrop.open) .rv-app,
+  body:has(.sg5-auth-backdrop.is-open) .rv-app,
+  body:has(.ai-chat-modal.open) .rv-app,
+  body:has(.arc-modal-backdrop.open) .rv-app,
+  body:has(.sens-modal-bd.open) .rv-app,
+  body:has(.rv-sheet:not([hidden])) .rv-app {
+    transform: scale(0.98);
+  }
+}
+
+/* 공통 스크림 */
+:root[data-theme] .pdf-modal-backdrop,
+:root[data-theme] .news-modal-backdrop,
+:root[data-theme] .sg5-auth-backdrop,
+:root[data-theme] .ai-chat-modal,
+:root[data-theme] .sens-modal-bd,
+:root[data-theme] .arc-modal-backdrop,
+:root[data-theme] .rv-sheet-bg {
+  background: var(--ap-scrim);
+  -webkit-backdrop-filter: saturate(130%) blur(7px);
+  backdrop-filter: saturate(130%) blur(7px);
+}
+
+/* PDF 모달 → 모바일에서는 바텀 시트 */
+:root[data-theme] .pdf-modal-backdrop.open { animation: apScrimIn 320ms var(--ap-ease) both; align-items: flex-end; padding: 0; }
+:root[data-theme] .pdf-modal-backdrop.open .pdf-modal {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+  border-radius: var(--ap-r-xl) var(--ap-r-xl) 0 0;
+  padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  box-shadow: 0 -20px 60px rgba(6, 20, 40, 0.36);
+  background: var(--ap-tile);
+  color: var(--ap-ink);
+}
+:root[data-theme] .pdf-modal-title { color: var(--ap-ink); font-weight: 700; letter-spacing: -0.03em; }
+:root[data-theme] .pdf-modal-sub { color: var(--ap-dim); }
+
+/* 기사 상세 모달 → 바텀 시트 */
+:root[data-theme] .news-modal-backdrop.open { animation: apScrimIn 320ms var(--ap-ease) both; align-items: flex-end; padding: 0; }
+:root[data-theme] .news-modal-backdrop.open .news-modal {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+  border-radius: var(--ap-r-xl) var(--ap-r-xl) 0 0;
+  max-height: 90dvh;
+  border: 0;
+  box-shadow: 0 -24px 70px rgba(6, 20, 40, 0.4);
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 720px) {
+  :root[data-theme] .pdf-modal-backdrop.open { align-items: center; padding: 20px; }
+  :root[data-theme] .pdf-modal-backdrop.open .pdf-modal {
+    border-radius: var(--ap-r-xl);
+    animation: apSheetCenter var(--ap-dur) var(--ap-ease) both;
+  }
+  :root[data-theme] .news-modal-backdrop.open { align-items: center; padding: 20px; }
+  :root[data-theme] .news-modal-backdrop.open .news-modal {
+    border-radius: var(--ap-r-xl);
+    animation: apSheetCenter var(--ap-dur) var(--ap-ease) both;
+  }
+}
+
+/* 로그인·마이페이지 시트 */
+:root[data-theme] .sg5-auth-backdrop.is-open { animation: apScrimIn 320ms var(--ap-ease) both; }
+:root[data-theme] .sg5-auth-backdrop.is-open .sg5-auth-box {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+  border-radius: var(--ap-r-xl);
+  box-shadow: var(--ap-sh-md);
+}
+
+/* 공유 시트 */
+:root[data-theme] #rvShareSheet:not([hidden]) .rv-sheet-bg { animation: apScrimIn 300ms var(--ap-ease) both; }
+:root[data-theme] #rvShareSheet:not([hidden]) .rv-sheet-card {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+  border-radius: var(--ap-r-xl) var(--ap-r-xl) 0 0;
+  box-shadow: 0 -24px 70px rgba(6, 20, 40, 0.36);
+}
+
+/* 설정·퀵메뉴 편집처럼 전체 화면을 덮는 화면은 '옆에서 밀려 들어오는 페이지' */
+:root[data-theme] .sg5-set-backdrop.is-open,
+:root[data-theme] .sg5-qe-modal.is-open {
+  animation: apPageIn 420ms var(--ap-ease) both;
+}
+
+/* AI 상담 모달 */
+:root[data-theme] .ai-chat-modal.open { animation: apScrimIn 300ms var(--ap-ease) both; }
+:root[data-theme] .ai-chat-modal.open .ai-chat-card,
+:root[data-theme] .ai-chat-modal.open > div:last-child {
+  animation: apSheetUp var(--ap-dur) var(--ap-ease) both;
+}
+
+/* ---------------------------------------------------------------------------
+   8) 디테일 — 포커스 링 · 스크롤 진행바
+   ------------------------------------------------------------------------- */
+:root[data-theme] :focus-visible {
+  outline: 2px solid var(--ap-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:root[data-theme] .scroll-progress {
+  background: linear-gradient(90deg, var(--an-brand, #1B72E8), #63B3FF);
+  height: 2.5px;
+}
+
+/* 360px 좁은 화면 — 카드 폭을 조금 더 넓게, 헤딩은 한 단 작게 */
+@media (max-width: 380px) {
+  :root[data-theme] .section .ap-h2,
+  :root[data-theme] .an-card-h h2.ap-h2 { font-size: 1.36rem; }
+  :root[data-theme] .ap-card { flex-basis: 92%; }
+  :root[data-theme] #docTimeline.ap-snap .dtl-item { flex-basis: 88%; }
+  :root[data-theme] .section { padding: 22px 17px 20px; }
+}
+
+/* ---------------------------------------------------------------------------
+   9) 12월 시즌 테마(가랜드·트리)가 켜져 있어도 헤더는 반투명 유리로
+   · 사이트의 12월 배경은 그대로 두고 알파만 낮춰 backdrop-filter 가 보이게 한다
+   ------------------------------------------------------------------------- */
+html.sg5-december-xmas #rvHeader {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(165, 243, 252, 0.30), transparent 42%),
+    radial-gradient(circle at 18% 15%, rgba(196, 181, 253, 0.22), transparent 38%),
+    linear-gradient(135deg, rgba(12, 74, 110, 0.74) 0%, rgba(2, 132, 199, 0.60) 48%, rgba(56, 189, 248, 0.52) 100%) !important;
+}
+html.sg5-december-xmas[data-theme="dark"] #rvHeader {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.24), transparent 42%),
+    radial-gradient(circle at 18% 15%, rgba(139, 92, 246, 0.18), transparent 38%),
+    linear-gradient(135deg, rgba(8, 47, 73, 0.82) 0%, rgba(12, 74, 110, 0.72) 52%, rgba(3, 105, 161, 0.64) 100%) !important;
+}
+html.sg5-december-xmas #rvHeader {
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+
+/* PDF 시트 다운로드 버튼 — 다크에서 파란 글자가 배경에 묻히던 것만 보정 */
+:root[data-theme="dark"] .pdf-choice-btn.download {
+  color: #EAF4FF !important;
+  border-color: rgba(125, 211, 252, 0.38) !important;
+  background: rgba(125, 211, 252, 0.10) !important;
+}
+:root[data-theme="dark"] .pdf-choice-btn.download small { color: #B7CCE2; opacity: 1; }
+
+</style>
+<script id="apJs">
+/* ============================================================================
+   APPLE STORE SAMPLE LAYER — JS  (로컬 샘플 전용)
+   1) 섹션 헤더를 "핵심. 한 줄 설명." 두 색 타이포로 바꾼다
+   2) 홈에 핵심 수치 스냅 카드 캐러셀을 넣는다 (실제 페이지 수치에서 읽어옴)
+   3) 고시·공문 타임라인과 우리 구역 소식을 가로 스냅 레일로 돌린다
+   4) 스크롤 시 헤더를 글래스 바로 압축, 시트가 열리면 뒤 화면을 물러나게 한다
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__apSampleReady) return;
+  window.__apSampleReady = 1;
+
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function make(tag, cls, html) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (html != null) el.innerHTML = html;
+    return el;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 1) "MY BOX. 내 분담금과 사업 단계." 식 두 색 헤더
+   * ------------------------------------------------------------------ */
+  function twoTone(h2, key, desc) {
+    if (!h2) return;
+    if (h2.getAttribute('data-ap-head') === key) return;
+    h2.setAttribute('data-ap-head', key);
+    var icon = h2.querySelector(':scope > span[aria-hidden="true"]');
+    h2.textContent = '';
+    if (icon) h2.appendChild(icon);
+    var k = make('span', 'ap-k');
+    k.textContent = key + '.';
+    var d = make('span', 'ap-d');
+    d.textContent = ' ' + desc + '.';
+    h2.appendChild(k);
+    h2.appendChild(d);
+    h2.classList.add('ap-h2');
+  }
+
+  var HEADS = [
+    ['#anMyT', 'MY BOX', '내 분담금과 사업 단계'],
+    ['#anStatsT', '단지 정보', '숫자로 보기'],
+    ['#anNoticeT', '공지', '놓치면 안 되는 소식'],
+    ['#archive > h2', '자료실', '원문과 팩트체크'],
+    ['#docTimeline .dtl-head b', '고시·공문', '바뀐 숫자만 한눈에']
+  ];
+
+  function applyHeads() {
+    HEADS.forEach(function (row) {
+      var el = $(row[0]);
+      if (el) twoTone(el, row[1], row[2]);
+    });
+    /* 소식 피드 제목 — span 이라 클래스만 얹고 문장을 둘로 나눈다 */
+    var feedT = $('.ph-feed-t');
+    if (feedT && !feedT.classList.contains('ap-h2')) {
+      feedT.classList.add('ap-h2');
+      feedT.style.fontSize = '1.18rem';
+      feedT.innerHTML = '<span class="ap-k">우리 구역.</span> <span class="ap-d">오늘 올라온 이야기.</span>';
+    }
+    var dtlHeadB = $('#docTimeline .dtl-head b');
+    if (dtlHeadB) {
+      dtlHeadB.classList.add('ap-h2');
+      dtlHeadB.style.fontSize = '1.18rem';
+      dtlHeadB.style.marginBottom = '4px';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2) 홈 핵심 수치 카드 — 페이지에 이미 있는 값을 읽어와 만든다
+   * ------------------------------------------------------------------ */
+  function readStage() {
+    var raw = txt($('#rvMyStage'));
+    var m = raw.match(/(\d+)\s*\/\s*(\d+)/);
+    var name = raw.split('·')[1] ? raw.split('·')[1].trim() : '사업시행인가';
+    return { cur: m ? m[1] : '4', all: m ? m[2] : '8', name: name };
+  }
+  function readMonths() {
+    var t = txt($('#sg5TickerBar')) + ' ' + txt($('#anNotice'));
+    var m = t.match(/(\d+)\s*개월/);
+    return m ? m[1] : '29';
+  }
+  function readDday() {
+    var el = $('#dtlDday');
+    if (!el) return 'D-26';
+    var head = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent;
+    var m = (head || '').match(/D\s*-?\s*\d{1,3}/);
+    return m ? m[0].replace(/\s+/g, '') : 'D-26';
+  }
+  function readStat(label) {
+    var hit = '';
+    $$('.an-stats .an-stat').some(function (el) {
+      if (txt(el).indexOf(label) > -1) {
+        var b = el.querySelector('b, strong');
+        if (b) { hit = txt(b); return true; }
+      }
+      return false;
+    });
+    return hit;
+  }
+
+  function buildRail() {
+    if ($('#apNumbers')) return;
+    var stage = readStage();
+    var months = readMonths();
+    var households = (readStat('총 세대수') || '3,802세대').replace(/[^0-9,]/g, '') || '3,802';
+
+    var cards = [
+      {
+        tag: '사업 단계', pill: '진행 중', hero: true,
+        num: stage.cur + '<small>&nbsp;/ ' + stage.all + '</small>',
+        line: stage.name + ' · ' + months + '개월째',
+        link: '사업 현황 보기', go: 'progress'
+      },
+      {
+        tag: '내 예상 분담금', pill: '내 것만', hero: true,
+        num: '설정 전', numText: true,
+        line: '평형과 권리가액을 넣으면 홈에서 바로 보여 드립니다',
+        link: '30초 만에 설정하기', act: 'my'
+      },
+      {
+        tag: '총 세대수', pill: '',
+        num: households + '<small>세대</small>',
+        line: '28개동 · 임대 386세대 포함',
+        link: '단지 정보 보기', go: 'location'
+      },
+      {
+        tag: '84타입 분양가', pill: '2025.02 통지',
+        num: '6억 2,778<small>만 원</small>',
+        line: '평당 약 1,793만 원 · 기준 공사비 평당 750만 원',
+        link: '분담금 계산하기', go: 'calc'
+      },
+      {
+        tag: '다음 확인 일정', pill: '검토 예정', warn: true,
+        num: readDday(),
+        line: '2026. 12. 31. 시공사 공사비 검토 회신',
+        link: '고시·공문 타임라인', go: 'docTimeline'
+      },
+      {
+        tag: '설계변경안', pill: '검토 중',
+        num: '3,824<small>세대</small>',
+        line: '세대 +22 · 지하주차 −671대 (인가 전 변경안)',
+        link: '항목별 비교 보기', go: 'design'
+      }
+    ];
+
+    var sec = make('section', 'section ap-rail-sec');
+    sec.id = 'apNumbers';
+    sec.setAttribute('aria-labelledby', 'apNumbersT');
+
+    var head = make('div', 'ap-head');
+    head.innerHTML =
+      '<div style="flex:1 1 auto;min-width:0;">' +
+        '<h2 class="ap-h2" id="apNumbersT"><span class="ap-k">핵심 수치.</span> <span class="ap-d">바뀐 숫자만 한눈에.</span></h2>' +
+        '<p class="ap-head-sub">고시·공문에서 확인되는 값만 모았습니다. 카드를 눌러 근거로 이동하세요.</p>' +
+      '</div>';
+    sec.appendChild(head);
+
+    var rail = make('div', 'ap-rail');
+    rail.id = 'apRail';
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', '핵심 수치 카드 — 좌우로 넘겨 보세요');
+
+    cards.forEach(function (c) {
+      var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : ''));
+      b.type = 'button';
+      b.setAttribute('data-ap-go', c.go || '');
+      b.setAttribute('data-ap-act', c.act || '');
+      b.innerHTML =
+        '<span class="ap-card-top"><span class="ap-tag">' + c.tag + '</span>' +
+          (c.pill ? '<span class="ap-pill' + (c.warn ? ' is-warn' : '') + '">' + c.pill + '</span>' : '') +
+        '</span>' +
+        '<span class="ap-num' + (c.numText ? ' is-text' : '') + '">' + c.num + '</span>' +
+        '<span class="ap-line">' + c.line + '</span>' +
+        '<span class="ap-link">' + c.link + ' <span aria-hidden="true">›</span></span>';
+      rail.appendChild(b);
+    });
+    sec.appendChild(rail);
+
+    var nav = make('div', 'ap-rail-nav');
+    nav.innerHTML =
+      '<button class="ap-arrow" type="button" data-ap-prev aria-label="이전 카드">' +
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+      '<div class="ap-dots" data-ap-dots></div>' +
+      '<button class="ap-arrow" type="button" data-ap-next aria-label="다음 카드">' +
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>';
+    sec.appendChild(nav);
+
+    var anchor = $('#rvMy');
+    if (anchor && anchor.parentElement) {
+      anchor.parentElement.insertBefore(sec, anchor.nextElementSibling);
+    } else {
+      var pane = $('#pane-home');
+      if (pane) pane.insertBefore(sec, pane.firstChild);
+    }
+
+    rail.addEventListener('click', function (e) {
+      var card = e.target.closest('.ap-card');
+      if (!card) return;
+      var go = card.getAttribute('data-ap-go');
+      var act = card.getAttribute('data-ap-act');
+      if (act === 'my' && typeof window.anToggleMy === 'function') {
+        try { window.anToggleMy(); } catch (err) {}
+        if (window.sg5JumpTo) window.sg5JumpTo('rvMy');
+        return;
+      }
+      if (go && window.sg5JumpTo) window.sg5JumpTo(go);
+    });
+
+    initRail(rail, {
+      dots: nav.querySelector('[data-ap-dots]'),
+      prev: nav.querySelector('[data-ap-prev]'),
+      next: nav.querySelector('[data-ap-next]'),
+      gap: 12
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3) 스냅 레일 공통 컨트롤러
+   * ------------------------------------------------------------------ */
+  var RAILS = [];
+  function refreshRails() {
+    RAILS.forEach(function (r) {
+      try {
+        if (!document.documentElement.contains(r.el)) return;
+        if (!r.el.clientWidth) return;
+        r.refresh();
+      } catch (e) {}
+    });
+  }
+  function initTabWatch() {
+    if (window.__apTabWatch) return;
+    window.__apTabWatch = 1;
+    var mo = new MutationObserver(function () {
+      setTimeout(refreshRails, 80);
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+  }
+
+  function initRail(rail, opts) {
+    if (!rail || rail.__apRail) return;
+    rail.__apRail = 1;
+    var dotsWrap = opts.dots, prev = opts.prev, next = opts.next, gap = opts.gap || 12;
+
+    function items() {
+      return Array.prototype.slice.call(rail.children).filter(function (el) {
+        return el.nodeType === 1 && el.offsetWidth > 0;
+      });
+    }
+    function step() {
+      var list = items();
+      if (!list.length) return rail.clientWidth || 1;
+      return list[0].offsetWidth + gap;
+    }
+    function pages() {
+      var list = items();
+      if (!list.length) return 1;
+      var per = Math.max(1, Math.round((rail.clientWidth + gap) / step()));
+      return Math.max(1, list.length - per + 1);
+    }
+    function paint(i) {
+      var total = pages();
+      i = Math.max(0, Math.min(total - 1, i));
+      if (dotsWrap) {
+        var dots = $$('.ap-dot', dotsWrap);
+        dots.forEach(function (d, k) {
+          d.classList.toggle('is-on', k === i);
+          if (k === i) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+      }
+      if (prev) prev.disabled = i <= 0;
+      if (next) next.disabled = i >= total - 1;
+    }
+    function buildDots() {
+      if (!dotsWrap) return;
+      var total = pages();
+      if (dotsWrap.children.length === total) return;
+      dotsWrap.innerHTML = '';
+      for (var i = 0; i < total; i++) {
+        var d = make('button', 'ap-dot' + (i === 0 ? ' is-on' : ''));
+        d.type = 'button';
+        d.setAttribute('data-i', i);
+        d.setAttribute('aria-label', (i + 1) + '번째 카드로 이동');
+        d.addEventListener('click', function () {
+          var idx = Number(this.getAttribute('data-i'));
+          rail.scrollTo({ left: idx * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        dotsWrap.appendChild(d);
+      }
+    }
+    function current() { return Math.round(rail.scrollLeft / step()); }
+
+    var raf = 0;
+    rail.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; paint(current()); });
+    }, { passive: true });
+
+    if (prev) prev.addEventListener('click', function () {
+      rail.scrollTo({ left: Math.max(0, (current() - 1) * step()), behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    if (next) next.addEventListener('click', function () {
+      rail.scrollTo({ left: Math.min(rail.scrollWidth, (current() + 1) * step()), behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    window.addEventListener('resize', function () {
+      buildDots();
+      paint(current());
+    }, { passive: true });
+
+    buildDots();
+    paint(0);
+    setTimeout(function () { buildDots(); paint(current()); }, 900);
+    RAILS.push({
+      el: rail,
+      refresh: function () { buildDots(); paint(current()); }
+    });
+  }
+
+  function dotsOnlyRow(rail, opts) {
+    var nav = make('div', 'ap-rail-nav');
+    nav.innerHTML = '<div class="ap-dots"></div>';
+    initRail(rail, { dots: nav.querySelector('.ap-dots'), gap: (opts && opts.gap) || 12 });
+    return nav;
+  }
+
+  function buildGosiRail() {
+    var tl = $('#docTimeline');
+    if (!tl || tl.classList.contains('ap-snap')) return;
+    var list = tl.querySelector('.dtl');
+    if (!list) return;
+    tl.classList.add('ap-snap');
+    var nav = dotsOnlyRow(list, { gap: 12 });
+    var foot = tl.querySelector('.dtl-foot');
+    if (foot) tl.insertBefore(nav, foot);
+    else tl.appendChild(nav);
+  }
+
+  function buildFeedRail() {
+    var cards = $('#phFeed .ph-cards');
+    if (!cards || cards.classList.contains('ap-snap')) return;
+    if (cards.children.length < 2) return;
+    cards.classList.add('ap-snap');
+    var nav = dotsOnlyRow(cards, { gap: 10 });
+    if (cards.parentElement) cards.parentElement.insertBefore(nav, cards.nextSibling);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4) 스크롤에 따라 헤더를 압축 (애플 내비게이션 바)
+   * ------------------------------------------------------------------ */
+  function initScrollHeader() {
+    var ticking = false;
+    function update() {
+      ticking = false;
+      document.body.classList.toggle('ap-scrolled', (window.pageYOffset || 0) > 24);
+    }
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5) 시트가 열리면 뒤 앱 화면을 scale(0.98)로 물린다
+   * ------------------------------------------------------------------ */
+  var SHEETS = [
+    'pdfModal', 'newsModal', 'sg5AptModal', 'dlModal', 'cmtPhotoModal', 'attModal', 'attZoom',
+    'attFormSheet', 'sg5QuickEditModal', 'sg5NoticeModal', 'sg5RankModal', 'sg5AiChatModal',
+    'sg5DirZoomModal', 'sg5AuthModal', 'sg5MyPageModal', 'sg5MemberAdminModal', 'sg5SettingsBackdrop',
+    'sg5NotiModal', 'ownApplyModal', 'ownAdminModal', 'sensModal', 'myeCapModal',
+    'arcUploadModal', 'arcAdminModal', 'pwaModal', 'lightbox', 'rvShareSheet'
+  ];
+
+  function initSheetWatch() {
+    var timer = 0;
+    function visible(el) {
+      if (!el) return false;
+      if (el.hasAttribute && el.hasAttribute('hidden')) return false;
+      try {
+        var cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      } catch (e) { return false; }
+      return el.getClientRects().length > 0;
+    }
+    function sync() {
+      timer = 0;
+      var open = SHEETS.some(function (id) { return visible(document.getElementById(id)); });
+      document.body.classList.toggle('ap-sheet-open', open);
+    }
+    function poke() {
+      if (timer) return;
+      timer = requestAnimationFrame(sync);
+    }
+    var mo = new MutationObserver(poke);
+    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+    sync();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6) 부트스트랩
+   * ------------------------------------------------------------------ */
+  function boot() {
+    applyHeads();
+    buildRail();
+    buildGosiRail();
+    buildFeedRail();
+    initScrollHeader();
+    initSheetWatch();
+    initTabWatch();
+
+    /* 앱이 늦게 채우는 카드(소식·댓글)를 몇 번 더 확인한다 */
+    [700, 1600, 3000, 5000].forEach(function (ms) {
+      setTimeout(function () { buildFeedRail(); buildGosiRail(); refreshRails(); }, ms);
+    });
+
+    var headObserver = new MutationObserver(function () {
+      clearTimeout(headObserver.__t);
+      headObserver.__t = setTimeout(applyHeads, 120);
+    });
+    ['#anMyT', '#anStatsT', '#anNoticeT'].forEach(function (sel) {
+      var el = $(sel);
+      if (el && el.parentElement) headObserver.observe(el.parentElement, { childList: true, subtree: false });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  } else {
+    setTimeout(boot, 60);
+  }
+  window.addEventListener('load', function () { setTimeout(boot, 400); });
+})();
+
+</script>
 </body>
 </html>
