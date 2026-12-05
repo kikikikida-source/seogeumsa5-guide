@@ -44224,9 +44224,10 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 
 /* v165 · 2D 산점도 범례를 이름 + 평당가 목록으로 (작은 글씨 대신 읽히는 크기로) */
 .v3-scatter-legend { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 12px; font-size: 0.8rem; color: var(--text); }
-.v3-scatter-legend .v3-leg-item { display: flex; align-items: baseline; gap: 6px; }
+.v3-scatter-legend .v3-leg-item { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+.v3-scatter-legend .v3-leg-item b { text-wrap: balance; }
 .v3-scatter-legend .v3-leg-item b { font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
-.v3-scatter-legend .v3-leg-item em { font-style: normal; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-left: auto; }
+.v3-scatter-legend .v3-leg-item em { font-style: normal; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-left: auto; white-space: nowrap; }
 
 .ct-b em.ct-tag {
   display: inline-block; margin-left: 5px; padding: 2px 7px; border-radius: 999px;
