@@ -12903,7 +12903,7 @@ button.bx-row-a {
     }
     :root[data-theme] .rv-pane > .section:not(.sky-att) { margin-bottom: 14px; }
     :root[data-theme] .rv-pane .section,
-    :root[data-theme] .rv-pane .rv-free { scroll-margin-top: 16px; }
+    :root[data-theme] .rv-pane .rv-free { scroll-margin-top: 126px; }
 
     /* 카드 헤더: 제목 + 전체보기 */
     :root[data-theme] .an-card-h {
@@ -29836,6 +29836,10 @@ var MYE_LUNAR_BITS = [
       function phGo(id) {
         var el = document.getElementById(id);
         if (!el) return false;
+        /* v159 · 탭·세부 탭·접힌 영역을 모두 열고 그 위치로 이동하는 공통 함수에 위임합니다. */
+        if (typeof window.sg5JumpTo === 'function') {
+          return window.sg5JumpTo(id, { exitSearch: true });
+        }
         /* 섹션이 다른 탭·서브탭에 있으면 그 화면부터 엽니다. */
         if (typeof window.rvGoSection === 'function') { try { window.rvGoSection(id); } catch (e) {} }
         if (el.offsetParent === null) {
@@ -30765,10 +30769,13 @@ var MYE_LUNAR_BITS = [
         if (!btn) return;
         var pane = btn.closest('.rv-pane');
         if (!pane) return;
-        /* 이미 '전체'로 펼쳐 둔 화면이면, 섹션으로 점프해도 접지 않습니다 (숨김 방지 안전장치). */
+        /* 이미 '전체'로 펼쳐 둔 화면이면, 섹션으로 점프해도 접지 않습니다 (숨김 방지 안전장치).
+           v159 · 단, 그 패널이 실제로 열려 있을 때만 그대로 둡니다. 예전에는 '전체' 버튼만
+           켜져 있고 패널이 닫혀 있으면 그대로 return 해서 대상 섹션이 가려진 채였습니다. */
         var curBtn = pane.querySelector('.rv-subtab.is-active');
-        if (curBtn && curBtn.hasAttribute('data-all') && !opts.fromUser && btn.hasAttribute('data-all') === false) {
-          if (pane.querySelector('.rv-subpane#' + id)) return;
+        if (!opts.force && curBtn && curBtn.hasAttribute('data-all') && !opts.fromUser && btn.hasAttribute('data-all') === false) {
+          var opened = pane.querySelector('.rv-subpane#' + id);
+          if (opened && opened.classList.contains('is-active')) return;
         }
         var showAll = btn.hasAttribute('data-all');
         var btns = pane.querySelectorAll('.rv-subtab');
@@ -30791,10 +30798,112 @@ var MYE_LUNAR_BITS = [
       }
       window.rvShowSub = showSub;
 
+      /* ---------- v159 · 가려진 세부 탭·접힌 영역까지 열고 그 위치로 이동 ---------- */
+
+      /* 대상 요소를 감싸고 있는 접힌 컨테이너·서브탭을 안쪽→바깥쪽으로 모읍니다. */
+      function sg5ExpandAncestors(el) {
+        if (!el) return;
+        var chain = [], n = el, guard = 0;
+        while (n && n !== document.body && n.nodeType === 1 && guard++ < 40) {
+          if (n.classList && n.classList.contains('rv-subpane')) chain.push({ type: 'sub', id: n.id });
+          else if (n.classList && n.classList.contains('rv-pane')) chain.push({ type: 'pane', id: (n.id || '').replace('pane-', '') });
+          else if (n.id === 'rvShareSheet') { if (typeof window.rvOpenShare === 'function') { try { window.rvOpenShare(); } catch (e) {} } }
+          else if (n.tagName === 'DETAILS' && !n.open) n.open = true;
+          else if (n.hasAttribute && n.hasAttribute('hidden')) n.removeAttribute('hidden');
+          else if (n.classList && n.classList.contains('v4-hidden')) n.classList.remove('v4-hidden');
+          n = n.parentElement;
+        }
+        /* 바깥쪽(탭) → 안쪽(세부 탭) 순서로 열어야 화면이 순서대로 맞춰집니다. */
+        for (var i = chain.length - 1; i >= 0; i--) {
+          var c = chain[i];
+          try {
+            if (c.type === 'pane') showTab(c.id, { scroll: false });
+            else showSub(c.id, { scroll: false, force: true });
+          } catch (e) {}
+        }
+      }
+
+      /* 탭·서브탭·접힘을 모두 연 뒤, 늦게 채워지는 내용(신문·댓글·이미지)까지 감안해
+         위치가 흔들리지 않을 때까지 몇 번 맞춰 줍니다. */
+      var SG5_JUMP_TIMER = 0;
+
+      /* 사용자가 직접 화면을 움직였는지 — 그 뒤로는 점프 보정을 멈춥니다. */
+      (function sg5WatchUserScroll() {
+        if (window.__sg5ScrollWatch) return;
+        window.__sg5ScrollWatch = 1;
+        var mark = function () { window.__sg5UserScrollAt = Date.now(); };
+        ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown'].forEach(function (k) {
+          document.addEventListener(k, mark, { passive: true, capture: true });
+        });
+      })();
+
+      function sg5SettleScroll(el) {
+        if (!el) return;
+        if (SG5_JUMP_TIMER) { clearTimeout(SG5_JUMP_TIMER); SG5_JUMP_TIMER = 0; }
+        var startedAt = Date.now();
+        var margin = 0;
+        try { margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
+        var want = margin;
+        try {
+          var hd = document.querySelector('.rv-header');
+          if (hd) {
+            var hcs = getComputedStyle(hd);
+            /* 숨김 애니메이션으로 transform 이 걸려도 실제 높이(offsetHeight)로 예약합니다. */
+            if (hcs.position === 'sticky' || hcs.position === 'fixed') want = Math.max(margin, hd.offsetHeight + 12);
+          }
+        } catch (e) {}
+        var until = startedAt + 4000;
+        function step() {
+          SG5_JUMP_TIMER = 0;
+          if (!document.documentElement.contains(el)) return;
+          /* 사용자가 직접 스크롤·터치했다면 화면을 붙잡지 않습니다. */
+          if (window.__sg5UserScrollAt && window.__sg5UserScrollAt > startedAt + 200) return;
+          if (el.getClientRects().length === 0) return;
+          var off = el.getBoundingClientRect().top - want;
+          if (Math.abs(off) > 8) {
+            /* CSS 의 scroll-behavior:smooth 를 타면 먼 거리에서 몇 초씩 날아가므로 즉시 이동합니다. */
+            var y = Math.max(0, (window.pageYOffset || 0) + off);
+            try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+            catch (e) { try { window.scrollTo(0, y); } catch (e2) {} }
+          }
+          if (Date.now() < until) SG5_JUMP_TIMER = setTimeout(step, 150);
+        }
+        step();
+      }
+
+      /* 검색창을 열어 둔 채로 결과를 골랐다면, 이동과 함께 원래 상단 바로 돌려놓습니다. */
+      function sg5ExitSearchUI() {
+        try {
+          var form = document.getElementById('phSearchForm');
+          var bar = document.getElementById('sg5RankBar');
+          if (form && form.style.display !== 'none') form.style.display = 'none';
+          if (bar && bar.style.display === 'none') bar.style.display = '';
+          var inp = document.getElementById('phSearch');
+          if (inp && document.activeElement === inp) inp.blur();
+        } catch (e) {}
+      }
+
+      /* 한 곳에서 처리하는 공통 이동 — 검색·해시·바로가기·자주 쓰는 메뉴가 모두 여기를 씁니다. */
+      function sg5JumpTo(id, opts) {
+        opts = opts || {};
+        var el = document.getElementById(id);
+        if (!el) return false;
+        if (opts.exitSearch) sg5ExitSearchUI();
+        sg5ExpandAncestors(el);
+        if (opts.href !== false) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+        try { sessionStorage.setItem('sg5_rv_tab', (document.body.getAttribute('data-rv-tab') || 'home')); } catch (e) {}
+        if (opts.flash !== false) {
+          el.classList.add('ph-flash');
+          setTimeout(function () { el.classList.remove('ph-flash'); }, 1800);
+        }
+        sg5SettleScroll(el);
+        return false;
+      }
+      window.sg5JumpTo = sg5JumpTo;
+      window.rvJumpTo = sg5JumpTo;
+
       function goSection(id) {
-        var tab = SECTION_TAB[id] || 'home';
-        showTab(tab, { scroll: false });
-        if (SECTION_SUB[id]) showSub(SECTION_SUB[id], { scroll: false });
+        return sg5JumpTo(id, { href: false, flash: false });
       }
       window.rvGoSection = goSection;
 
@@ -30881,12 +30990,20 @@ var MYE_LUNAR_BITS = [
         var tab = SECTION_TAB[h];
         var active = document.querySelector('.rv-pane.is-active');
         var sameTab = active && active.id === 'pane-' + tab;
+        var el = document.getElementById(h);
+        /* 탭이 다르거나, 같은 탭이라도 접힌 세부 탭에 가려져 있으면 열고 이동합니다. */
+        var shown = el && el.getClientRects().length > 0;
+        if (sameTab && shown) return;
+        if (typeof window.sg5JumpTo === 'function') {
+          window.sg5JumpTo(h, { href: false, flash: false });
+          return;
+        }
         if (!sameTab) {
           showTab(tab, { scroll: false, keepHash: true });
           if (SECTION_SUB[h]) showSub(SECTION_SUB[h], { scroll: false });
           setTimeout(function () {
-            var el = document.getElementById(h);
-            if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} }
+            var e2 = document.getElementById(h);
+            if (e2) { try { e2.scrollIntoView({ block: 'start' }); } catch (e) {} }
           }, 40);
         } else if (SECTION_SUB[h]) {
           var sub = document.getElementById(SECTION_SUB[h]);
@@ -31255,12 +31372,22 @@ var MYE_LUNAR_BITS = [
           try { tab = sessionStorage.getItem('sg5_rv_tab') || 'home'; } catch (e) {}
         }
         showTab(tab, { scroll: false });
-        if (hash && SECTION_SUB[hash]) showSub(SECTION_SUB[hash], { scroll: false });
-        if (hash) {
-          setTimeout(function () {
-            var el = document.getElementById(hash);
-            if (el) el.scrollIntoView({ block: 'start' });
-          }, 80);
+        /* v159 · '전체' 세부 탭은 고른 상태에서 모든 패널이 열려 있어야 합니다.
+           (마크업에 '전체' 버튼만 켜지고 두 번째 패널이 닫혀 있던 경우 보정) */
+        (function normalizeSubTabs() {
+          var panes = document.querySelectorAll('.rv-pane');
+          for (var i = 0; i < panes.length; i++) {
+            var b = panes[i].querySelector('.rv-subtab.is-active');
+            if (!b) continue;
+            var all = b.hasAttribute('data-all');
+            var panels = panes[i].querySelectorAll('.rv-subpane');
+            for (var j = 0; j < panels.length; j++) {
+              panels[j].classList.toggle('is-active', all || panels[j].id === b.getAttribute('data-subtab'));
+            }
+          }
+        })();
+        if (hash && (SECTION_SUB[hash] || document.getElementById(hash))) {
+          if (typeof window.sg5JumpTo === 'function') window.sg5JumpTo(hash, { href: false, flash: false });
         }
 
         /* 비동기로 채워지는 신문·의견 수를 따라갑니다 */
@@ -40235,7 +40362,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v158</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v159</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -40357,6 +40484,7 @@ var MYE_LUNAR_BITS = [
     if (!btn) return;
     var target = btn.getAttribute('data-noti-go');
     notiModal.classList.remove('is-open');
+    if (typeof window.sg5JumpTo === 'function') { window.sg5JumpTo(target); return; }
     if (typeof window.rvGoSection === 'function') window.rvGoSection(target);
     var el = document.getElementById(target);
     if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth' }); }, 80);
@@ -43617,6 +43745,7 @@ var MYE_LUNAR_BITS = [
       if (go) go.addEventListener('click', function () {
         closeModal('sg5TickerModal');
         var id = go.getAttribute('data-sg5v-go');
+        if (typeof window.sg5JumpTo === 'function') { window.sg5JumpTo(id); return; }
         if (typeof window.rvGoSection === 'function') window.rvGoSection(id);
         var el = $(id);
         if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
