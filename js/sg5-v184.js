@@ -474,13 +474,16 @@
       + '<div class="v184-card"><h3>' + ico('i-clock', 15) + '사이트 정정 이력</h3>'
       + '<div id="v184CorrMine">' + mineHtml + '</div>'
       + '<div>' + logHtml + '</div>'
-      + '<p class="v184-sub" style="margin:10px 0 0">제보는 운영진 확인 대기열로 들어가고, 확인되면 이 이력에 <b>정정</b>으로 남깁니다.</p></div>';
+      + '<p class="v184-sub" style="margin:10px 0 0">제보는 운영진 확인 대기열로 들어가고, 확인되면 이 이력에 <b>정정</b>으로 남깁니다.</p></div>'
+      + '<div class="v184-card" id="v184CorrQueue" hidden></div>';
 
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('[data-corr]');
       if (b) { openCorrectionForm(b.getAttribute('data-corr')); return; }
       var r = e.target.closest('[data-corr-retry]');
-      if (r) { retryCorrection(r.getAttribute('data-corr-retry'), r); }
+      if (r) { retryCorrection(r.getAttribute('data-corr-retry'), r); return; }
+      var q = e.target.closest('[data-corr-resolve]');
+      if (q) { resolveCorrection(q.getAttribute('data-corr-resolve'), q); }
     });
 
     host.appendChild(sec);
@@ -581,6 +584,43 @@
       return '<div class="v184-log"><span class="v184-log-d">' + esc((m.at || '').slice(2, 10)) + '</span><span class="v184-log-b"><b>내 제보 · ' + esc(m.itemTitle || '') + '</b><br>' + esc(m.claim || '')
         + (m.sent ? ' · <span style="color:#0f8a4a">접수됨</span>' : ' · <span style="color:#b45309">전송 대기</span> <button type="button" class="v184-btn sm ghost" data-corr-retry="' + esc(m.id) + '">다시 보내기</button>') + '</span></div>';
     }).join('') : '';
+  }
+
+  /* 운영진 전용 — 정정 제보 큐 (제보가 실제로 처리되는 곳) */
+  function maybeCorrQueue() {
+    if (!isAdmin() || !token()) return;
+    var host = $('v184CorrQueue');
+    if (!host) return;
+    host.hidden = false;
+    fetch('/api/qa?type=correction', { headers: { Authorization: 'Bearer ' + token() }, cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error('load');
+        var items = d.items || [];
+        host.innerHTML = '<h3>' + ico('i-shield-check', 15) + '정정 제보 큐 · 운영진</h3>'
+          + (items.length ? items.map(function (it) {
+            return '<div class="v184-trust-row"><div class="v184-trust-t">' + esc(it.itemTitle || it.item)
+              + '<span class="v184-chip mute">' + esc(String(it.created_at || '').slice(5, 10)) + '</span></div>'
+              + '<div class="v184-trust-v">' + esc(it.claim) + '</div>'
+              + (it.evidence ? '<div class="v184-trust-s">근거 · ' + esc(it.evidence) + '</div>' : '')
+              + (it.contact ? '<div class="v184-trust-s">연락 · ' + esc(it.contact) + '</div>' : '')
+              + '<div class="v184-trust-a"><button type="button" class="v184-btn sm" data-corr-resolve="' + esc(it.id) + '">확인·처리완료</button></div></div>';
+          }).join('') : '<p class="v184-sub" style="margin:0">대기 중인 정정 제보가 없습니다.</p>')
+          + '<p class="v184-sub" style="margin:8px 0 0">처리완료를 누르면 큐에서 내려갑니다. 값이 실제로 바뀌면 위 <b>정정 이력</b>에 한 줄 남겨 주세요.</p>';
+      })
+      .catch(function () { host.hidden = true; });
+  }
+  function resolveCorrection(id, btn) {
+    if (!id || !token()) return;
+    if (btn) { btn.disabled = true; btn.textContent = '처리 중…'; }
+    fetch('/api/qa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
+      body: JSON.stringify({ action: 'correction-resolve', id: id })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error('fail');
+      maybeCorrQueue();
+    }).catch(function () { if (btn) { btn.disabled = false; btn.textContent = '확인·처리완료'; } });
   }
 
   /* 섹션 제목 옆에 기준일 칩을 붙인다 (실제 카드에 보이는 신선도 표시) */
@@ -1483,6 +1523,7 @@
       window.__sg5v184Secs = 1;
     }
     attachFreshChips();
+    maybeCorrQueue();
   }
 
   function boot() {
@@ -1501,6 +1542,7 @@
         try { perfQuickEdit(); } catch (e) {}
         try { buildSections(); } catch (e) {}
         try { injectSettings(); } catch (e) {}
+        try { maybeCorrQueue(); } catch (e) {}
       }, ms);
     });
     setTimeout(function () { try { perfContentVisibility(); } catch (e) {} }, 3000);
