@@ -7726,6 +7726,8 @@
         var t = localStorage.getItem('sg5_theme');
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+      /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
+      window.SG5_BUILD_VERSION = 'v178';
     })();
   </script>
   <style id="phHubStyles">
@@ -21185,7 +21187,7 @@ window.SG5Share = (function () {
     <div>• <b>내 영향</b>: 권리가액이 클수록 추가로 내야 할 분담금이 줄어듦</div>
   </div>
   <div class="gloss-ex" id="glossExample">
-    <span class="gloss-ex-t">💡 서금사5 예시 (종전자산 3억 기준)</span>
+    <span class="gloss-ex-t"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-bulb"></use></svg>서금사5 예시 (종전자산 3억 기준)</span>
     • 비례율 100% → 권리가액 <b>3억 원</b> (84타입 6.28억 신청 시 분담금 약 3.28억)<br>
     • 비례율 110% → 권리가액 <b>3억 3,000만</b> (분담금 3,000만 원↓)
   </div>
@@ -21274,7 +21276,7 @@ window.SG5Share = (function () {
 <div class="simple-map-card" id="loungeDirections">
   <div class="simple-map-head">
     <div class="simple-map-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-compass"></use></svg>찾아오시는 길 약도 (서동 302-1832)</div>
-    <div class="simple-map-sub">4호선 서동역 도보 약 11분 (700m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()">🔍 크게 보기</button></div>
+    <div class="simple-map-sub">4호선 서동역 도보 약 11분 (700m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>크게 보기</button></div>
   </div>
   <div class="sg5-dir-svg-wrap" role="button" tabindex="0" aria-label="찾아오시는 길 약도 크게 보기" onclick="sg5OpenDirZoom()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sg5OpenDirZoom();}">
   <svg class="simple-map-svg" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서금사5구역 동행 사랑방 약도">
@@ -23524,7 +23526,7 @@ window.SG5Share = (function () {
       }
       var exEl = document.getElementById('glossExample');
       if (exEl) {
-        exEl.innerHTML = '<span class="gloss-ex-t">💡 ' + item.exTitle + '</span>' + item.ex;
+        exEl.innerHTML = '<span class="gloss-ex-t"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-bulb"></use></svg>' + item.exTitle + '</span>' + item.ex;
       }
       var chips = document.querySelectorAll('.gloss-chip');
       for (var i = 0; i < chips.length; i++) {
@@ -32597,6 +32599,8 @@ var MYE_LUNAR_BITS = [
           else tabs[j].removeAttribute('aria-current');
         }
         document.body.setAttribute('data-rv-tab', tab);
+        /* v178 · 아이폰식 방향성 탭 전환 (이전 탭 대비 좌/우 계산) */
+        if (window.sg5TabMotion) { try { window.sg5TabMotion(prevTab, tab); } catch (e) {} }
         /* 숨겨져 있던 화면의 섹션이 등장 모션 때문에 남아 있지 않도록 */
         var secs = document.getElementById('pane-' + tab).querySelectorAll('.section');
         for (var k = 0; k < secs.length; k++) secs[k].classList.add('in');
@@ -40563,7 +40567,7 @@ var MYE_LUNAR_BITS = [
       </div>
       <div class="sg5-rank-foot">
         <span id="sg5RankFootSource">부산 주간 방문자 기준</span>
-        <button type="button" style="border:0;background:none;color:#1688f0;font-weight:800;cursor:pointer;font-family:inherit;" onclick="window.sg5OpenSearchFromRank && window.sg5OpenSearchFromRank()">메뉴 검색 열기 🔍</button>
+        <button type="button" style="border:0;background:none;color:#1688f0;font-weight:800;cursor:pointer;font-family:inherit;" onclick="window.sg5OpenSearchFromRank && window.sg5OpenSearchFromRank()">메뉴 검색 열기 <svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
       </div>
     </div>
   </div>
@@ -42558,7 +42562,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v172</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">' + (window.SG5_BUILD_VERSION || 'v178') + '</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -51753,6 +51757,994 @@ body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; use
     }
   };
 })();
+</script>
+
+<!-- v178 · iOS 디자인 풀 패키지 -->
+<style id="sg5IosCss">
+/* ════════════════════════════════════════════════════════════════════════════
+   v178 · iOS 디자인 풀 패키지
+   ─ 1) 아이폰식 방향성 탭 전환 · 모달/시트 스프링 모션
+   ─ 2) D안 화면별 마감(지도 레이어 시트 · 맨 위로 · 설정/뉴스 배지)
+   ─ 3) A안 디자인 토큰 통일(블루 · 모서리 · 그림자 · 틴트 배지 · 라인 아이콘)
+   ─ 4) B안 터치 44px · iOS 스위치 · 세그먼트 · 블러 18px
+   ─ 5) C안 설명 1줄 + 자세히 · 타이포 · 숫자 정렬
+   이 파일은 index.html </body> 앞 <style id="sg5IosCss"> 로 들어갑니다.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 토큰 ─────────────────────────────────────────────────────────────── */
+html:root {
+  --ios-blue: #007AFF;
+  --ios-blue-press: #0063CC;
+  --ios-green: #34C759;
+  --ios-grey-track: rgba(118, 118, 128, 0.12);
+  --ios-grey-track-d: rgba(118, 118, 128, 0.26);
+  --ios-hair: rgba(60, 60, 67, 0.13);
+  --ios-hair-d: rgba(255, 255, 255, 0.12);
+  --ios-r-chip: 999px;
+  --ios-r-card: 20px;
+  --ios-r-sheet: 28px;
+  --ios-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --ios-shadow-float: 0 12px 34px rgba(9, 20, 38, 0.18);
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-blur: blur(18px) saturate(1.35);
+  /* 8단계 타입 스케일 */
+  --ios-fs-1: 11px;
+  --ios-fs-2: 12px;
+  --ios-fs-3: 13px;
+  --ios-fs-4: 15px;
+  --ios-fs-5: 17px;
+  --ios-fs-6: 20px;
+  --ios-fs-7: 22px;
+  --ios-fs-8: 28px;
+}
+html:root[data-theme="dark"] {
+  --ios-blue: #0A84FF;
+  --ios-blue-press: #2E96FF;
+  --ios-hair: rgba(255, 255, 255, 0.12);
+  --ios-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.34);
+  --ios-shadow-float: 0 14px 38px rgba(0, 0, 0, 0.48);
+}
+
+/* A안 — 활성 강조색을 iOS 시스템 블루 한 줄기로 */
+html:root[data-theme="light"] {
+  --an-brand: #007AFF;
+  --sky-pill-bg: #007AFF;
+  --sky-pill-fg: #FFFFFF;
+  --sky-cyan-ink: #0064D2;
+  --ap-blue: #007AFF;
+  --ap-fill: #007AFF;
+  --sky-r-xl: 22px;
+  --sky-r-lg: 20px;
+}
+html:root[data-theme="dark"] {
+  --an-brand: #0A84FF;
+  --sky-pill-bg: #0A84FF;
+  --sky-pill-fg: #FFFFFF;
+  --sky-cyan-ink: #7FB4FF;
+  --ap-blue: #0A84FF;
+  --ap-fill: #0A84FF;
+}
+
+/* ── 1. 탭 전환 (아이폰 Push/Pop) ────────────────────────────────────────── */
+@keyframes sg5TabInNext {
+  from { opacity: 0.30; transform: translate3d(34px, 0, 0) scale(0.994); }
+  55%  { opacity: 0.92; }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sg5TabInPrev {
+  from { opacity: 0.30; transform: translate3d(-34px, 0, 0) scale(0.994); }
+  55%  { opacity: 0.92; }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+html:root[data-theme] .rv-pane.is-active.sg5-tab-next {
+  animation: sg5TabInNext 440ms var(--ios-ease) both;
+  will-change: transform, opacity;
+}
+html:root[data-theme] .rv-pane.is-active.sg5-tab-prev {
+  animation: sg5TabInPrev 440ms var(--ios-ease) both;
+  will-change: transform, opacity;
+}
+/* 카드 스태거가 슬라이드와 겹치지 않게 (전환 중에만) */
+html:root[data-theme] .rv-pane.is-active.sg5-tab-next > .section,
+html:root[data-theme] .rv-pane.is-active.sg5-tab-prev > .section,
+html:root[data-theme] .rv-pane.is-active.sg5-tab-next > .rv-free,
+html:root[data-theme] .rv-pane.is-active.sg5-tab-prev > .rv-free {
+  animation: none !important;
+}
+body.sg5-tab-moving { overflow-x: clip; }
+body.sg5-tab-moving .rv-panes { overflow-x: clip; }
+
+/* 서브필터 알약 — 스프링 곡선으로 부드럽게 */
+html:root[data-theme] .rv-subtab,
+html:root[data-theme] .sim-tab,
+html:root[data-theme] .bd-tab,
+html:root[data-theme] .v4-mode-tab,
+html:root[data-theme] .gloss-chip,
+html:root[data-theme] .ph-chip,
+html:root[data-theme] .faq-cat,
+html:root[data-theme] .arc-chip {
+  transition: background-color 280ms var(--ios-ease), color 200ms var(--ios-ease-out),
+              box-shadow 300ms var(--ios-ease), transform 180ms var(--ios-ease) !important;
+}
+html:root[data-theme] .rv-subtab:active,
+html:root[data-theme] .gloss-chip:active,
+html:root[data-theme] .ph-chip:active,
+html:root[data-theme] .faq-cat:active,
+html:root[data-theme] .arc-chip:active,
+html:root[data-theme] .ap-pill:active,
+html:root[data-theme] .ap-tag:active { transform: scale(0.975); }
+
+/* 모달 · 바텀시트 열림/닫힘 곡선 통일 */
+html:root[data-theme] .news-modal-backdrop.open,
+html:root[data-theme] .pdf-modal-backdrop.open,
+html:root[data-theme] .sg5-rank-modal.open,
+html:root[data-theme] .pwa-modal.open,
+html:root[data-theme] .sens-modal-bd.open,
+html:root[data-theme] .sg5is-modal.open,
+html:root[data-theme] .arc-modal-backdrop.open,
+html:root[data-theme] .mye-cap-modal.open,
+html:root[data-theme] .sky-sheet:not([hidden]) .sky-sheet-bg,
+html:root[data-theme] .att-modal.open .att-mbg,
+html:root[data-theme] .jb-sheet:not([hidden]) .jb-bd {
+  animation-timing-function: var(--ios-ease) !important;
+}
+html:root[data-theme] .news-modal-backdrop.open .news-modal,
+html:root[data-theme] .pdf-modal-backdrop.open .pdf-modal,
+html:root[data-theme] .sg5-rank-modal.open .sg5-rank-win,
+html:root[data-theme] .pwa-modal.open .pwa-card,
+html:root[data-theme] .sens-modal-bd.open .sens-modal,
+html:root[data-theme] .sg5is-modal.open .sg5is-win,
+html:root[data-theme] .arc-modal-backdrop.open .arc-modal,
+html:root[data-theme] .mye-cap-modal.open .mye-cap-win,
+html:root[data-theme] .att-modal.open .att-sheet,
+html:root[data-theme] .jb-sheet:not([hidden]) .jb-panel,
+html:root[data-theme] .sky-sheet:not([hidden]) .sky-sheet-card {
+  animation-timing-function: var(--ios-ease) !important;
+}
+
+/* 카드 · 버튼 눌림 피드백 (0.975) */
+html:root[data-theme] .loc-btn:active,
+html:root[data-theme] .copy-btn:active,
+html:root[data-theme] .share-btn:active,
+html:root[data-theme] .q-btn:active,
+html:root[data-theme] .lounge-btn:active,
+html:root[data-theme] .an-row:active,
+html:root[data-theme] .rv-quick .ph-ico:active,
+html:root[data-theme] .rv-util:active,
+html:root[data-theme] .an-qarrow:active,
+html:root[data-theme] .sg5-auth-top-btn:active,
+html:root[data-theme] .news-modal-close:active,
+html:root[data-theme] .rv-sheet-x:active,
+html:root[data-theme] .sg5-set-row:active,
+html:root[data-theme] .np-item:active {
+  transform: scale(0.975);
+  transition-duration: 120ms !important;
+}
+
+/* ── 2. D안 — 화면별 마감 ───────────────────────────────────────────────── */
+
+/* 2-1. 지도: 우측 레이어는 캡슐 버튼 하나 + 바텀시트로 (겹침 0) */
+.um-layer-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 645;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px 0 10px;
+  border: 1px solid rgba(17, 24, 39, 0.08); border-radius: var(--ios-r-chip);
+  background: rgba(255, 255, 255, 0.92); color: #0F172A;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 4px 14px rgba(9, 20, 38, 0.16);
+  font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
+  cursor: pointer; transition: transform 180ms var(--ios-ease), background-color 200ms var(--ios-ease);
+}
+.um-layer-btn:active { transform: scale(0.96); background: #fff; }
+.um-layer-btn svg.ic { width: 15px; height: 15px; color: var(--ios-blue); }
+.um-layer-btn em {
+  font-style: normal; min-width: 18px; height: 18px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: var(--ios-blue); color: #fff;
+  font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.um-layer-btn em[data-off="1"] { background: rgba(120, 120, 128, 0.45); }
+html:root[data-theme="dark"] .um-layer-btn {
+  background: rgba(22, 30, 44, 0.9); color: #EAF1FB; border-color: rgba(255, 255, 255, 0.12);
+}
+/* 지도 위 실거래 칩은 캡슐 바로 아래로 (겹치지 않게) */
+html:root[data-theme] .rg-map-hint {
+  right: 8px; left: auto; top: 48px;
+  justify-content: flex-end; max-width: calc(100% - 16px);
+}
+
+/* 바텀시트 */
+.um-layer-sheet { position: fixed; inset: 0; z-index: 3300; display: flex; align-items: flex-end; justify-content: center; }
+.um-layer-sheet[hidden] { display: none; }
+.um-layer-scrim {
+  position: absolute; inset: 0;
+  background: rgba(17, 17, 19, 0.34);
+  -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur);
+  opacity: 0; transition: opacity 320ms var(--ios-ease);
+}
+.um-layer-sheet.is-open .um-layer-scrim { opacity: 1; }
+.um-layer-card {
+  position: relative; width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--ios-r-sheet) var(--ios-r-sheet) 0 0;
+  background: var(--card-solid, #fff); color: var(--text);
+  box-shadow: 0 -18px 50px rgba(6, 20, 40, 0.28);
+  transform: translate3d(0, 106%, 0);
+  transition: transform 420ms var(--ios-ease);
+}
+.um-layer-sheet.is-open .um-layer-card { transform: none; }
+html:root[data-theme="dark"] .um-layer-card { background: #131A24; color: #EAF1FB; }
+.um-layer-grab { width: 40px; height: 5px; margin: 0 auto 6px; border-radius: 999px; background: rgba(120, 120, 128, 0.4); }
+.um-layer-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 10px; }
+.um-layer-head b { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.um-layer-x {
+  width: 30px; height: 30px; border: 0; border-radius: 999px;
+  background: rgba(120, 120, 128, 0.16); color: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: grid; place-items: center;
+}
+.um-layer-body { border-radius: 16px; overflow: hidden; background: rgba(120, 120, 128, 0.06); }
+html:root[data-theme="dark"] .um-layer-body { background: rgba(255, 255, 255, 0.05); }
+
+/* 시트 안에서는 기존 레일을 iOS 그룹 리스트로 */
+.um-layer-body .um-rail {
+  position: static; right: auto; top: auto; transform: none;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  width: 100%; padding: 0; z-index: auto;
+}
+.um-layer-body .um-hk,
+.um-layer-body .um-tg {
+  position: relative; width: 100%; height: auto; min-height: 56px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 14px; border: 0; border-top: 1px solid var(--ios-hair);
+  border-radius: 0; background: transparent; box-shadow: none;
+  color: inherit; font-family: inherit; font-size: 15px; font-weight: 600;
+  letter-spacing: -0.02em; text-align: left; cursor: pointer;
+  transition: background-color 160ms var(--ios-ease);
+}
+.um-layer-body .um-rail > :first-child,
+.um-layer-body .um-rail > #umHakgunBtn { border-top: 0; }
+.um-layer-body .um-hk:active,
+.um-layer-body .um-tg:active { background: rgba(120, 120, 128, 0.12); transform: none; }
+.um-layer-body .um-hk[aria-expanded="true"] { background: rgba(0, 122, 255, 0.07); color: inherit; }
+.um-layer-body .um-tg.is-on { background: transparent; color: inherit; }
+.um-row-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.um-row-tx b { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+.um-row-tx i { font-style: normal; font-size: 12px; line-height: 1.35; font-weight: 500; color: #8A8A8E; letter-spacing: -0.01em; }
+/* 원래 .um-hk 규칙이 안쪽 모든 i 를 180° 돌리기 때문에 글자가 뒤집히지 않도록 */
+.um-layer-body .um-hk[aria-expanded="true"] .um-row-tx i,
+.um-layer-body .um-hk .um-row-tx i { transform: none !important; }
+html:root[data-theme="dark"] .um-row-tx i { color: #9AA3AF; }
+.um-row-chev { font-style: normal; font-size: 12px; color: #C7C7CC; transition: transform 240ms var(--ios-ease); }
+.um-layer-body .um-hk[aria-expanded="true"] .um-row-chev { transform: rotate(180deg); color: var(--ios-blue); }
+
+/* iOS 스위치 (51×31 · 그린) */
+.um-sw {
+  position: relative; flex: 0 0 51px; width: 51px; height: 31px; border-radius: 999px;
+  background: rgba(120, 120, 128, 0.32);
+  transition: background-color 260ms var(--ios-ease);
+}
+.um-sw::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  transition: transform 280ms var(--ios-ease);
+}
+.um-tg.is-on .um-sw { background: var(--ios-green); }
+.um-tg.is-on .um-sw::after { transform: translateX(20px); }
+html:root[data-theme="dark"] .um-sw { background: rgba(120, 120, 128, 0.42); }
+
+/* 학군 하위 7종 — 시트 안 인라인 목록 */
+.um-layer-body .um-fly {
+  position: static; right: auto; top: auto; transform: none;
+  width: 100%; padding: 2px 8px 8px; margin: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; animation: none;
+}
+.um-layer-body .um-fly-h { display: none; }
+.um-layer-body .um-fly-i {
+  min-height: 44px; padding: 8px 10px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 600;
+}
+.um-layer-body .um-fly-i.is-on { background: transparent; }
+.um-layer-body .um-fly-i:active { background: rgba(120, 120, 128, 0.12); }
+.um-layer-body .um-fly-i i { width: 9px; height: 9px; }
+.um-layer-body .um-fly-i em { font-size: 12px; color: #8A8A8E; }
+.um-layer-body .um-fly-i.is-on em { color: var(--ios-blue); }
+
+/* 2-2. 맨 위로 — 유리질 캡슐로 바꾸고 콘텐츠를 덜 가리게 */
+html:root[data-theme] .to-top {
+  width: 44px; height: 44px; right: 14px;
+  bottom: calc(var(--rv-tabbar-h, 64px) + 14px + env(safe-area-inset-bottom, 0px));
+  z-index: 1090;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ios-blue);
+  box-shadow: 0 6px 20px rgba(9, 20, 38, 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  transition: opacity 320ms var(--ios-ease), transform 320ms var(--ios-ease), visibility 320ms;
+}
+html:root[data-theme] .to-top svg.ic { width: 18px; height: 18px; }
+html:root[data-theme="dark"] .to-top {
+  background: rgba(28, 34, 44, 0.86); border-color: rgba(255, 255, 255, 0.12);
+  color: #6CB2FF; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+html:root[data-theme] .to-top.show.is-idle { opacity: 0.5; }
+html:root[data-theme] .to-top.show:active { transform: scale(0.94); }
+/* 모달이 열리면 ↑·탭바는 물러난다 */
+body:has(.news-modal-backdrop.open) .to-top,
+body:has(.sg5-set-backdrop.is-open) .to-top,
+body:has(#lightbox.open) .to-top,
+body:has(.cmt-photo-modal.open) .to-top,
+body:has(.sg5-rank-modal.open) .to-top,
+body:has(.pwa-modal.open) .to-top,
+body:has(.sg5is-modal.open) .to-top,
+body:has(.sky-sheet:not([hidden])) .to-top,
+body:has(.att-modal.open) .to-top,
+body:has(.jb-sheet:not([hidden])) .to-top,
+body:has(.pdf-modal-backdrop.open) .to-top,
+body:has(.rv-sheet:not([hidden])) .to-top,
+body:has(.ai-chat-modal.open) .to-top,
+body:has(.um-layer-sheet:not([hidden])) .to-top {
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+}
+
+/* 2-3. 설정 — VERSION·섹션 라벨·스위치 */
+html:root[data-theme] .sg5-set-label {
+  margin: 0 0 6px 4px; font-size: 12px; font-weight: 600;
+  letter-spacing: -0.01em; color: #8A8A8E;
+}
+html:root[data-theme="dark"] .sg5-set-label { color: #9AA3AF; }
+html:root[data-theme] .sg5-set-ver { color: #8A8A8E; font-size: 15px; font-weight: 600; }
+html:root[data-theme] .sg5-set-sec { border-top: 1px solid var(--ios-hair); }
+html:root[data-theme] .sg5-set-sec:first-of-type { border-top: 0; }
+
+/* 2-4. 뉴스 카테고리 배지 — 배경/글자 색을 한 쌍으로 */
+html:root[data-theme] .nm-cat {
+  background: rgba(0, 122, 255, 0.10) !important;
+  color: #0063CC !important;
+  border-radius: var(--ios-r-chip) !important;
+  font-size: 12px !important; font-weight: 700 !important; letter-spacing: -0.01em !important;
+}
+html:root[data-theme] .nm-cat::before { background: currentColor !important; border-radius: 50%; }
+html:root[data-theme="dark"] .nm-cat { background: rgba(10, 132, 255, 0.18) !important; color: #7FB4FF !important; }
+
+/* 2-5. 오늘의 신문 — 두꺼운 밑줄 대신 색·굵기로 링크 표현 */
+html:root[data-theme] .np-hl,
+html:root[data-theme] .np-item.is-read .np-hl {
+  text-decoration: none !important;
+  color: #14120C;
+}
+html:root[data-theme] .np-item:hover .np-hl,
+html:root[data-theme] .np-item.is-active .np-hl { color: #8A1F18; }
+html:root[data-theme] .np-item.is-read .np-hl { color: #6B5B4A; }
+html:root[data-theme="dark"] .np-hl { color: inherit; }
+
+/* ── 3. A안 — 배지 · 모서리 · 그림자 ─────────────────────────────────────── */
+
+/* 3-1. 공지·자료·안내 배지 → 은은한 틴트 배지 */
+html:root[data-theme] .an-badge {
+  border-radius: var(--ios-r-chip); padding: 2px 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.7;
+  background: rgba(120, 120, 128, 0.14); color: #5B6470;
+}
+html:root[data-theme] .an-badge.is-red { background: rgba(255, 59, 48, 0.12); color: #D70015; }
+html:root[data-theme] .an-badge.is-blue { background: rgba(0, 122, 255, 0.12); color: #0063CC; }
+html:root[data-theme="dark"] .an-badge { background: rgba(120, 120, 128, 0.24); color: #C7CDD6; }
+html:root[data-theme="dark"] .an-badge.is-red { background: rgba(255, 69, 58, 0.2); color: #FF6961; }
+html:root[data-theme="dark"] .an-badge.is-blue { background: rgba(10, 132, 255, 0.2); color: #7FB4FF; }
+
+/* 3-2. 칩 · 세그먼트 → iOS 회색 트랙 + 흰색 썸 */
+html:root[data-theme] .gloss-chips,
+html:root[data-theme] .gloss-cats,
+html:root[data-theme] .faq-cats,
+html:root[data-theme] .arc-chips,
+html:root[data-theme] .um-chips,
+html:root[data-theme] .ph-chips {
+  gap: 4px; padding: 4px; border-radius: 14px;
+  background: var(--ios-grey-track);
+}
+html:root[data-theme] .ph-chips { margin-left: 0; }
+html:root[data-theme="dark"] .gloss-chips,
+html:root[data-theme="dark"] .gloss-cats,
+html:root[data-theme="dark"] .faq-cats,
+html:root[data-theme="dark"] .arc-chips,
+html:root[data-theme="dark"] .um-chips,
+html:root[data-theme="dark"] .ph-chips { background: var(--ios-grey-track-d); }
+html:root[data-theme] .gloss-chips { padding: 5px; }
+html:root[data-theme] .gloss-chip,
+html:root[data-theme] .gloss-cat,
+html:root[data-theme] .faq-cat,
+html:root[data-theme] .arc-chip,
+html:root[data-theme] .um-chip,
+html:root[data-theme] .ph-chip {
+  border: 0 !important; border-radius: 10px !important;
+  background: transparent !important; color: #4E5968 !important;
+  font-size: 13px !important; font-weight: 600 !important; letter-spacing: -0.02em !important;
+  padding: 7px 12px !important; box-shadow: none !important;
+}
+html:root[data-theme] .gloss-chip.active,
+html:root[data-theme] .gloss-cat.active,
+html:root[data-theme] .faq-cat.active,
+html:root[data-theme] .arc-chip.active,
+html:root[data-theme] .um-chip.is-on,
+html:root[data-theme] .ph-chip.on {
+  background: #FFFFFF !important; color: #0F172A !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14), 0 0 1px rgba(17, 24, 39, 0.08) !important;
+}
+html:root[data-theme="dark"] .gloss-chip,
+html:root[data-theme="dark"] .gloss-cat,
+html:root[data-theme="dark"] .faq-cat,
+html:root[data-theme="dark"] .arc-chip,
+html:root[data-theme="dark"] .um-chip,
+html:root[data-theme="dark"] .ph-chip { color: #B7C2CF !important; }
+html:root[data-theme="dark"] .gloss-chip.active,
+html:root[data-theme="dark"] .gloss-cat.active,
+html:root[data-theme="dark"] .faq-cat.active,
+html:root[data-theme="dark"] .arc-chip.active,
+html:root[data-theme="dark"] .um-chip.is-on,
+html:root[data-theme="dark"] .ph-chip.on {
+  background: #4A5461 !important; color: #FFFFFF !important;
+}
+/* 강좌·자료·공지 필터 칩도 같은 문법으로 */
+html:root[data-theme] .bx-chips,
+html:root[data-theme] .arc-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  border: 0 !important; border-radius: 14px !important;
+  background: var(--ios-grey-track) !important;
+}
+html:root[data-theme] .bx-frow .bx-chips { padding: 0; background: transparent !important; }
+html:root[data-theme] .bx-chip,
+html:root[data-theme] .arc-tab {
+  border: 0 !important; border-radius: 10px !important;
+  background: transparent !important; color: #4E5968 !important;
+  font-family: inherit !important; font-size: 13px !important; font-weight: 600 !important;
+  letter-spacing: -0.02em !important; padding: 7px 12px !important; box-shadow: none !important;
+}
+html:root[data-theme] .bx-chip.is-on,
+html:root[data-theme] .arc-tab.active {
+  background: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14), 0 0 1px rgba(17, 24, 39, 0.08) !important;
+}
+html:root[data-theme="dark"] .bx-chips,
+html:root[data-theme="dark"] .arc-tabs { background: var(--ios-grey-track-d) !important; }
+html:root[data-theme="dark"] .bx-chip,
+html:root[data-theme="dark"] .arc-tab { color: #B7C2CF !important; }
+html:root[data-theme="dark"] .bx-chip.is-on,
+html:root[data-theme="dark"] .arc-tab.active { background: #4A5461 !important; color: #FFFFFF !important; }
+
+/* 기간 선택(30/90/365일) — 트랙 위 흰 썸 */
+html:root[data-theme] .sg5-redev-periods {
+  background: var(--ios-grey-track) !important; border-radius: 10px; padding: 3px; gap: 2px;
+}
+html:root[data-theme] .sg5-redev-pbtn { border: 0 !important; border-radius: 8px !important; background: transparent !important; color: #4E5968 !important; font-weight: 600 !important; }
+html:root[data-theme] .sg5-redev-pbtn.is-active {
+  background: #FFFFFF !important; color: #0F172A !important; font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14) !important;
+}
+html:root[data-theme="dark"] .sg5-redev-periods { background: var(--ios-grey-track-d) !important; }
+html:root[data-theme="dark"] .sg5-redev-pbtn.is-active { background: #4A5461 !important; color: #fff !important; }
+
+/* 3-3. 모서리 3단계 — 카드 20 · 시트 28 */
+html:root[data-theme] .section,
+html:root[data-theme] .an-quick,
+html:root[data-theme] .um-card,
+html:root[data-theme] .rg-mapcard,
+html:root[data-theme] .loc-facts,
+html:root[data-theme] .rv-my,
+html:root[data-theme] .news-paper,
+html:root[data-theme] .sg5-rank-win,
+html:root[data-theme] .pwa-card,
+html:root[data-theme] .arc-modal,
+html:root[data-theme] .sg5-auth-box,
+html:root[data-theme] .jb-panel,
+html:root[data-theme] .att-sheet,
+html:root[data-theme] .sky-sheet-card { border-radius: var(--ios-r-card); }
+html:root[data-theme] .pdf-modal,
+html:root[data-theme] .news-modal,
+html:root[data-theme] .rv-sheet-card,
+html:root[data-theme] .att-zoom img { border-radius: var(--ios-r-sheet); }
+html:root[data-theme] .pdf-modal-backdrop.open .pdf-modal,
+html:root[data-theme] .news-modal-backdrop.open .news-modal,
+html:root[data-theme] .rv-sheet-card { border-radius: var(--ios-r-sheet) var(--ios-r-sheet) 0 0; }
+@media (min-width: 720px) {
+  html:root[data-theme] .news-modal-backdrop.open .news-modal,
+  html:root[data-theme] .pdf-modal-backdrop.open .pdf-modal { border-radius: var(--ios-r-sheet); }
+}
+/* 웹스러운 5·6·9·11px 모서리 정리 */
+html:root[data-theme] .an-badge,
+html:root[data-theme] .sg5-rank-badge,
+html:root[data-theme] .ap-tag,
+html:root[data-theme] .ap-pill,
+html:root[data-theme] .sg5tk-tag,
+html:root[data-theme] .ct-tag,
+html:root[data-theme] .np-no { border-radius: var(--ios-r-chip); }
+html:root[data-theme] .rg-chip { border-radius: var(--ios-r-chip); }
+html:root[data-theme] .rg-map .leaflet-control-zoom a { border-radius: 9px !important; }
+
+/* 3-4. 그림자 2단계 */
+html:root[data-theme] .section,
+html:root[data-theme] .an-quick,
+html:root[data-theme] .um-card,
+html:root[data-theme] .rg-mapcard,
+html:root[data-theme] .loc-facts,
+html:root[data-theme] .rv-my,
+html:root[data-theme] .news-paper,
+html:root[data-theme] .sg5-rank-win,
+html:root[data-theme] .pwa-card,
+html:root[data-theme] .arc-modal,
+html:root[data-theme] .sg5-auth-box { box-shadow: var(--ios-shadow-card) !important; }
+html:root[data-theme] .news-modal,
+html:root[data-theme] .pdf-modal,
+html:root[data-theme] .rv-sheet-card,
+html:root[data-theme] .sg5-set-backdrop,
+html:root[data-theme] .jb-panel,
+html:root[data-theme] .att-sheet,
+html:root[data-theme] .sky-sheet-card { box-shadow: var(--ios-shadow-float) !important; }
+
+/* 3-5. 남은 이모지 아이콘 */
+.ios-ic-inline { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; color: currentColor; }
+.gloss-ex-t .ios-ic-inline { color: var(--ios-blue); }
+.sg5-dir-zoom-pill .ios-ic-inline,
+.sg5-rank-foot .ios-ic-inline { width: 13px; height: 13px; }
+
+/* ── 4. B안 — 터치 44px · 스위치 · 블러 ─────────────────────────────────── */
+
+/* 4-1. 보이는 크기는 그대로, 터치 영역만 44px로 */
+html:root[data-theme] .an-head .rv-util::after,
+html:root[data-theme] .rv-util::after,
+html:root[data-theme] .sg5-rank-search-btn::after,
+html:root[data-theme] .news-modal-close::after,
+html:root[data-theme] .rv-sheet-x::after,
+html:root[data-theme] .sg5-set-back::after,
+html:root[data-theme] .sg5-auth-x::after,
+html:root[data-theme] .sg5is-x::after,
+html:root[data-theme] .jb-fs::after {
+  content: ""; position: absolute; inset: 50% 50%;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 999px; background: transparent;
+}
+html:root[data-theme] .sg5-auth-top-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 44px; margin-top: -22px; background: transparent;
+}
+html:root[data-theme] .an-title::after {
+  content: ""; position: absolute; left: -6px; right: -6px; top: 50%;
+  height: 44px; margin-top: -22px; background: transparent;
+}
+html:root[data-theme] .an-qarrow::after {
+  content: ""; position: absolute; inset: 50% 50%;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 999px; background: transparent;
+}
+html:root[data-theme] .an-qdot::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 22px; height: 34px; margin: -17px 0 0 -11px;
+  background: transparent;
+}
+/* ::after 를 쓰는 요소는 기준 위치가 필요 (이미 absolute 인 것은 건드리지 않는다) */
+html:root[data-theme] .an-title { position: relative; }
+html:root[data-theme] .rv-util,
+html:root[data-theme] .sg5-rank-search-btn,
+html:root[data-theme] .sg5-set-back,
+html:root[data-theme] .sg5-auth-top-btn,
+html:root[data-theme] .an-qarrow,
+html:root[data-theme] .an-qdot,
+html:root[data-theme] .sg5-auth-x,
+html:root[data-theme] .sg5is-x,
+html:root[data-theme] .jb-fs { position: relative; }
+
+/* 4-2. 설정 스위치 → iOS 기본 51×31 그린 */
+html:root[data-theme] .sg5-switch {
+  width: 51px; height: 31px; flex: 0 0 51px; border-radius: 999px;
+  background: rgba(120, 120, 128, 0.32);
+  transition: background-color 260ms var(--ios-ease);
+}
+html:root[data-theme] .sg5-switch::after {
+  top: 2px; left: 2px; width: 27px; height: 27px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  transition: transform 280ms var(--ios-ease);
+}
+html:root[data-theme] .sg5-switch.is-on { background: var(--ios-green); }
+html:root[data-theme] .sg5-switch.is-on::after { transform: translateX(20px); }
+html:root[data-theme="dark"] .sg5-switch { background: rgba(120, 120, 128, 0.44); }
+/* 글자 크기 알약도 같은 규칙 */
+html:root[data-theme] .sg5-set-fs-pills { background: var(--ios-grey-track); border-radius: 10px; padding: 3px; gap: 2px; }
+html:root[data-theme] .sg5-set-fs-pill { border: 0; border-radius: 8px; background: transparent; color: #4E5968; font-weight: 600; }
+html:root[data-theme] .sg5-set-fs-pill.is-on { background: #fff; color: #0F172A; font-weight: 700; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.14); }
+html:root[data-theme="dark"] .sg5-set-fs-pill.is-on { background: #4A5461; color: #fff; }
+
+/* 4-3. 모든 모달·시트 뒤 흐림을 18px + saturate(1.35)로 통일 */
+html:root[data-theme] .news-modal-backdrop.open,
+html:root[data-theme] .news-modal-backdrop,
+html:root[data-theme] .pdf-modal-backdrop,
+html:root[data-theme] .sg5-auth-backdrop,
+html:root[data-theme] .ai-chat-modal,
+html:root[data-theme] .sens-modal-bd,
+html:root[data-theme] .arc-modal-backdrop,
+html:root[data-theme] .rv-sheet-bg,
+html:root[data-theme] .sg5-rank-modal,
+html:root[data-theme] .pwa-modal,
+html:root[data-theme] .sg5is-modal,
+html:root[data-theme] .mye-cap-modal,
+html:root[data-theme] .sky-sheet-bg,
+html:root[data-theme] .att-mbg,
+html:root[data-theme] .jb-bd,
+html:root[data-theme] .cmt-photo-modal,
+html:root[data-theme] .mye-cap-bg,
+html:root[data-theme] #lightbox,
+html:root[data-theme] .sg5-zone-detail-pane::before {
+  -webkit-backdrop-filter: var(--ios-blur) !important;
+  backdrop-filter: var(--ios-blur) !important;
+}
+
+/* ── 5. C안 — 설명 1줄 + 자세히 · 타이포 · 숫자 ─────────────────────────── */
+
+/* 5-1. 섹션 설명 접기 */
+html:root[data-theme] .ios-desc {
+  display: -webkit-box !important; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden !important; transition: none;
+}
+html:root[data-theme] .ios-desc.is-open {
+  display: block !important; -webkit-line-clamp: unset; overflow: visible !important;
+}
+html:root[data-theme] .ios-desc-more {
+  display: inline-flex; align-items: center; gap: 2px;
+  margin: -6px 0 12px; padding: 7px 0;
+  border: 0; background: transparent; color: var(--ios-blue);
+  font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  cursor: pointer;
+}
+html:root[data-theme] .ios-desc-more::after {
+  content: "›"; display: inline-block; font-size: 14px; line-height: 1;
+  transform: rotate(90deg); transition: transform 240ms var(--ios-ease);
+}
+html:root[data-theme] .ios-desc-more[aria-expanded="true"]::after { transform: rotate(-90deg); }
+html:root[data-theme] .ios-desc-more:active { opacity: 0.6; }
+
+/* 5-2. 작은 캡션을 읽히는 최소 크기로 */
+html:root[data-theme] .rv-tab,
+html:root[data-theme] .rv-tab span { font-size: 11px !important; }
+html:root[data-theme] .section-kicker { font-size: 11px !important; }
+html:root[data-theme] .ph-card-m,
+html:root[data-theme] .ph-live,
+html:root[data-theme] .ct-tag,
+html:root[data-theme] .ap-tag,
+html:root[data-theme] .ap-pill,
+html:root[data-theme] .sg5-rank-badge,
+html:root[data-theme] .sg5tk-tag,
+html:root[data-theme] .sg5tk-live { font-size: 11px !important; }
+html:root[data-theme] .nm-date,
+html:root[data-theme] .np-more,
+html:root[data-theme] .sg5-set-sub,
+html:root[data-theme] .news-attr { font-size: 12px !important; }
+html:root[data-theme] .um-src-line,
+html:root[data-theme] .um-src { font-size: 11px !important; }
+html:root[data-theme] .rg-chip { font-size: 10.5px !important; }
+html:root[data-theme] .sg5-bell-badge,
+html:root[data-theme] .rv-n { font-size: 10.5px !important; line-height: 16px; }
+
+/* 5-3. 숫자 정렬 */
+html:root[data-theme] .stat-value,
+html:root[data-theme] .stat-value .count,
+html:root[data-theme] .rv-my-pay,
+html:root[data-theme] .tc-row b,
+html:root[data-theme] .loc-row b,
+html:root[data-theme] .np-no,
+html:root[data-theme] .sg5-rank-ticker,
+html:root[data-theme] .sg5-rank-item,
+html:root[data-theme] .bd-num,
+html:root[data-theme] table td,
+html:root[data-theme] table th,
+html:root[data-theme] .um-row-tx b,
+html:root[data-theme] .nm-flip-count,
+html:root[data-theme] .sg5-zd-kpi b { font-variant-numeric: tabular-nums; }
+
+/* 5-4. 오늘의 신문 제목·메타 간격 정돈 */
+html:root[data-theme] .np-hl { letter-spacing: -0.028em; line-height: 1.40; }
+html:root[data-theme] .np-sum { margin-top: 5px; }
+html:root[data-theme] .np-more { margin-top: 7px; }
+
+/* ── 6. 움직임 줄이기 설정 ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-theme] .rv-pane.is-active.sg5-tab-next,
+  html:root[data-theme] .rv-pane.is-active.sg5-tab-prev { animation: none !important; }
+  .um-layer-card, .um-layer-scrim { transition: none !important; }
+  .um-sw, .um-sw::after, .sg5-switch, .sg5-switch::after { transition: none !important; }
+}
+
+</style>
+<script id="sg5IosJs">
+/* ════════════════════════════════════════════════════════════════════════════
+   v178 · iOS 디자인 풀 패키지 — 동작 스크립트
+   · 탭 전환 방향 계산(sg5TabMotion)은 showTab 안에서 호출됩니다.
+   · 지도 레이어 캡슐 버튼 + 바텀시트
+   · 섹션 설명 1줄 접기(자세히)
+   · 설정 VERSION 자동 동기화 · 맨 위로 유리 버튼 idle 처리
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 1. 탭 전환 방향 ──────────────────────────────────────────────────── */
+  var SG5_TAB_ORDER = ['home', 'biz', 'market', 'docs', 'lounge'];
+  var sg5TabTimer = 0;
+
+  window.sg5TabMotion = function (prev, next) {
+    try {
+      if (!prev || prev === next || REDUCED) return;
+      var a = SG5_TAB_ORDER.indexOf(prev);
+      var b = SG5_TAB_ORDER.indexOf(next);
+      if (a < 0 || b < 0) return;
+      var pane = document.getElementById('pane-' + next);
+      if (!pane) return;
+      /* 이전 화면에 포커스가 남아 있으면 iOS 가 숨은 요소로 스크롤을 옮기므로 먼저 푼다 */
+      var act = document.activeElement;
+      if (act && act !== document.body && act.blur) {
+        var oldPane = document.getElementById('pane-' + prev);
+        if (oldPane && oldPane.contains(act)) { try { act.blur(); } catch (e) {} }
+      }
+      pane.classList.remove('sg5-tab-next', 'sg5-tab-prev');
+      void pane.offsetWidth;
+      pane.classList.add(b > a ? 'sg5-tab-next' : 'sg5-tab-prev');
+      document.body.classList.add('sg5-tab-moving');
+      clearTimeout(sg5TabTimer);
+      sg5TabTimer = setTimeout(function () {
+        pane.classList.remove('sg5-tab-next', 'sg5-tab-prev');
+        document.body.classList.remove('sg5-tab-moving');
+        try { decideDescs(); } catch (e) {}
+      }, 520);
+    } catch (e) {}
+  };
+
+  /* ── 2. 지도 레이어 — 캡슐 버튼 + 바텀시트 ────────────────────────────── */
+  var LAYER_META = {
+    'umHakgunBtn': { t: '학군 · 학교', s: '초·중·고·학원가 등 7종' }
+  };
+  var TG_META = {
+    'station': { t: '지하철역', s: '주변 역 마커 표시' },
+    'apt': { t: '주변 시세', s: '아파트 실거래 가격 말풍선' },
+    'walk': { t: '도보권', s: '5 · 10 · 15분 반경' },
+    'meas': { t: '거리 재기', s: '지도에서 두 지점 선택' }
+  };
+
+  function buildMapSheet() {
+    var card = document.querySelector('.um-card');
+    if (!card || document.getElementById('umLayerBtn')) return;
+    var stage = card.querySelector('.um-stage');
+    var rail = card.querySelector('.um-rail');
+    if (!stage || !rail) return;
+
+    /* 캡슐 버튼 */
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'umLayerBtn';
+    btn.className = 'um-layer-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'umLayerSheet');
+    btn.setAttribute('aria-label', '지도 레이어 열기');
+    btn.innerHTML = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"></use></svg>'
+      + '<span>지도 레이어</span><em id="umLayerCount">0</em>';
+    stage.appendChild(btn);
+
+    /* 시트 */
+    var sheet = document.createElement('div');
+    sheet.className = 'um-layer-sheet';
+    sheet.id = 'umLayerSheet';
+    sheet.hidden = true;
+    sheet.innerHTML = '<div class="um-layer-scrim" data-uml-close></div>'
+      + '<div class="um-layer-card" role="dialog" aria-modal="true" aria-label="지도에 표시할 항목">'
+      + '  <div class="um-layer-grab" aria-hidden="true"></div>'
+      + '  <div class="um-layer-head"><b>지도 레이어</b>'
+      + '    <button type="button" class="um-layer-x" data-uml-close aria-label="닫기">✕</button></div>'
+      + '  <div class="um-layer-body" id="umLayerBody"></div>'
+      + '</div>';
+    document.body.appendChild(sheet);
+    var body = sheet.querySelector('#umLayerBody');
+
+    /* 학군 행 문구 */
+    var hk = rail.querySelector('#umHakgunBtn');
+    if (hk) {
+      hk.innerHTML = '<span class="um-row-tx"><b>' + LAYER_META.umHakgunBtn.t + '</b>'
+        + '<i>' + LAYER_META.umHakgunBtn.s + '</i></span><i class="um-row-chev" aria-hidden="true">▾</i>';
+    }
+    /* 나머지 4개 행 문구 + iOS 스위치 */
+    Array.prototype.forEach.call(rail.querySelectorAll('.um-tg'), function (b) {
+      var key = b.getAttribute('data-um-layer')
+        || (b.id === 'umWalkBtn' ? 'walk' : b.id === 'umMeasBtn' ? 'meas' : '');
+      var m = TG_META[key] || { t: b.textContent.trim(), s: '' };
+      b.innerHTML = '<span class="um-row-tx"><b>' + m.t + '</b>' + (m.s ? '<i>' + m.s + '</i>' : '') + '</span>'
+        + '<span class="um-sw" aria-hidden="true"></span>';
+    });
+
+    /* 레일과 학군 하위 목록을 시트로 옮긴다 */
+    body.appendChild(rail);
+    var fly = document.getElementById('umHakgun');
+    if (fly && hk) { rail.insertBefore(fly, hk.nextSibling); }
+
+    function countOn() {
+      var n = rail.querySelectorAll('.um-tg[aria-pressed="true"]').length;
+      var on = rail.querySelectorAll('#umHakgun .um-fly-i.is-on').length;
+      var total = rail.querySelectorAll('#umHakgun .um-fly-i').length;
+      if (total && on) n += 1;
+      var em = document.getElementById('umLayerCount');
+      if (em) {
+        em.textContent = String(n);
+        if (n) em.removeAttribute('data-off'); else em.setAttribute('data-off', '1');
+      }
+    }
+    countOn();
+
+    function open() {
+      if (card.classList.contains('is-busan')) return;
+      sheet.hidden = false;
+      /* 레이아웃을 한 번 확정한 뒤 클래스를 붙여야 트랜지션이 산다 */
+      void sheet.offsetHeight;
+      sheet.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('sg5-um-layer-open');
+    }
+    function close() {
+      if (sheet.hidden) return;
+      sheet.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('sg5-um-layer-open');
+      var done = function () { sheet.hidden = true; sheet.removeEventListener('transitionend', done); };
+      if (REDUCED) done(); else setTimeout(done, 440);
+    }
+    window.sg5MapLayerClose = close;
+
+    btn.addEventListener('click', function () {
+      if (sheet.hidden) open(); else close();
+    });
+    sheet.addEventListener('click', function (e) {
+      if (e.target.closest('[data-uml-close]')) { e.preventDefault(); close(); return; }
+      var tg = e.target.closest('.um-tg');
+      if (tg) {
+        /* 재기(거리재기)는 지도에서 바로 써야 하므로 시트를 닫는다 */
+        if (tg.getAttribute('data-um-layer') === 'meas') setTimeout(close, 120);
+        setTimeout(countOn, 60);
+      }
+      if (e.target.closest('.um-fly-i')) setTimeout(countOn, 60);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !sheet.hidden) { close(); }
+    });
+    /* 부산정비사업현황 모드에서는 캡슐을 숨긴다 */
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        var busan = card.classList.contains('is-busan');
+        btn.hidden = busan;
+        if (busan && !sheet.hidden) close();
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+    btn.hidden = card.classList.contains('is-busan');
+  }
+
+  /* ── 3. 섹션 설명 1줄 접기 ────────────────────────────────────────────── */
+  var DESC_ITEMS = [];
+  var DESC_DECIDE_AT = 0;
+
+  function buildDescToggles() {
+    var list = document.querySelectorAll('.rv-pane .section .section-desc, .rv-pane .section .ap-head-sub, .rv-pane .section .an-nbody, .rv-pane .section .sc-sub, .rv-pane .section .arc-desc, .rv-pane .section .sg5v-desc');
+    Array.prototype.forEach.call(list, function (d) {
+      if (d.dataset.iosDesc) return;
+      d.dataset.iosDesc = '1';
+      var text = (d.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text.length < 26) { d.dataset.iosDesc = "short"; return; }
+      /* 표·차트 안내처럼 짧은 캡션은 그대로 */
+      if (d.closest('.news-paper') || d.closest('.rv-sheet-card')) { d.dataset.iosDesc = 'keep'; return; }
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'ios-desc-more';
+      more.textContent = '자세히';
+      more.setAttribute('aria-expanded', 'false');
+      d.classList.add('ios-desc');
+      d.parentNode.insertBefore(more, d.nextSibling);
+      more.addEventListener('click', function () {
+        var open = d.classList.toggle('is-open');
+        more.setAttribute('aria-expanded', open ? 'true' : 'false');
+        more.textContent = open ? '접기' : '자세히';
+      });
+      DESC_ITEMS.push({ d: d, more: more, done: false });
+      try {
+        if (!window.__sg5DescIO && window.IntersectionObserver) {
+          window.__sg5DescIO = new IntersectionObserver(function () { decideDescs(); }, { rootMargin: '240px' });
+        }
+        if (window.__sg5DescIO) window.__sg5DescIO.observe(d);
+      } catch (e) {}
+    });
+    decideDescs();
+  }
+
+  /* 화면에 실제로 보이고 레이아웃이 자리 잡은 뒤에만 "한 줄에 다 들어가는지"를 판단한다.
+     (판단 전에는 접힌 상태 그대로 두어 깜빡임이 없다) */
+  function decideDescs() {
+    if (Date.now() < DESC_DECIDE_AT) return;
+    for (var i = DESC_ITEMS.length - 1; i >= 0; i--) {
+      var it = DESC_ITEMS[i], d = it.d;
+      if (it.done || !d.isConnected) { DESC_ITEMS.splice(i, 1); continue; }
+      if (!d.clientHeight) continue;                 /* 숨은 탭 → 나중에 */
+      if (d.classList.contains('is-open')) { it.done = true; continue; }  /* 사용자가 펼쳤다 */
+      if (d.scrollHeight <= d.clientHeight + 2) {
+        d.classList.remove('ios-desc');
+        if (it.more.parentNode) it.more.parentNode.removeChild(it.more);
+      }
+      it.done = true;
+      DESC_ITEMS.splice(i, 1);
+    }
+  }
+
+  /* ── 4. 설정 VERSION 자동 동기화 ──────────────────────────────────────── */
+  function syncVersion() {
+    var el = document.querySelector('.sg5-set-ver');
+    if (!el) return;
+    function apply(v) {
+      if (!v) return;
+      if (el.textContent.trim() !== v) el.textContent = v;
+    }
+    apply(window.SG5_BUILD_VERSION);
+    fetch('/sw.js', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var m = /CACHE_NAME\s*=\s*['"]sg5-pwa-(v\d+)['"]/.exec(t || '');
+        if (m) apply(m[1]);
+      })
+      .catch(function () {});
+  }
+
+  /* ── 5. 맨 위로 — 잠시 손을 떼면 반투명 ──────────────────────────────── */
+  function wireToTop() {
+    var btn = document.getElementById('toTop');
+    if (!btn) return;
+    var t = 0;
+    function wake() {
+      btn.classList.remove('is-idle');
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (btn.classList.contains('show')) btn.classList.add('is-idle');
+      }, 1800);
+    }
+    wake();
+    ['scroll', 'touchstart', 'touchmove', 'wheel'].forEach(function (k) {
+      window.addEventListener(k, wake, { passive: true });
+    });
+  }
+
+  function boot() {
+    try { buildMapSheet(); } catch (e) {}
+    try { syncVersion(); } catch (e) {}
+    try { wireToTop(); } catch (e) {}
+    /* 설명 접기: 먼저 접어만 두고, 레이아웃이 자리 잡은 뒤에 "한 줄에 들어가는지"를 판단 */
+    DESC_DECIDE_AT = Date.now() + 1800;
+    try { buildDescToggles(); } catch (e) {}
+    setTimeout(function () { try { buildDescToggles(); decideDescs(); } catch (e) {} }, 1900);
+    setTimeout(function () { try { decideDescs(); } catch (e) {} }, 3200);
+    /* 설정 화면은 열 때마다 버전을 다시 맞춘다 */
+    try {
+      var openSettings = window.sg5OpenSettings;
+      if (typeof openSettings === 'function' && !openSettings.__iosWrapped) {
+        var wrapped = function () {
+          var r = openSettings.apply(this, arguments);
+          setTimeout(function () { try { syncVersion(); } catch (e) {} }, 30);
+          return r;
+        };
+        wrapped.__iosWrapped = 1;
+        window.sg5OpenSettings = wrapped;
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  else setTimeout(boot, 60);
+  /* 지도·설정 화면은 늦게 만들어지므로 한 번 더 */
+  window.addEventListener('load', function () {
+    setTimeout(function () { try { buildMapSheet(); } catch (e) {} }, 700);
+    setTimeout(function () { try { syncVersion(); } catch (e) {} }, 1600);
+  });
+})();
+
 </script>
 
 </body>
