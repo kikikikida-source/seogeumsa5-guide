@@ -16550,7 +16550,6 @@ window.SG5Share = (function () {
           <div class="um-rail" role="group" aria-label="지도에 표시할 항목">
             <button class="um-hk" type="button" id="umHakgunBtn" aria-expanded="false" aria-controls="umHakgun" title="학군 항목 접기·펼치기"><span>학군</span><i aria-hidden="true">▾</i></button>
             <button class="um-tg is-on" type="button" data-um-layer="station" aria-pressed="true" style="--c:#F97316" title="지하철역">역</button>
-            <button class="um-tg is-on" type="button" data-um-layer="subway" aria-pressed="true" style="--c:#217DCB" title="지하철 노선 — 호선별 실선">노선</button>
             <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="주변 아파트 실거래">시세</button>
             <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 도보 5·10·15분 반경">도보권</button>
             <button class="um-tg" type="button" id="umMeasBtn" aria-pressed="false" style="--c:#EF4444" title="지도에서 두 지점 이상 눌러 거리 재기">재기</button>
@@ -54135,6 +54134,7 @@ html:root[data-theme="dark"] .rv-tabbar {
     if (on && !m.hasLayer(group)) group.addTo(m);
     if (!on && m.hasLayer(group)) m.removeLayer(group);
     syncLabels();
+    ensureRow();
   }
 
   /* 스위치를 누르면 rgSetLayer → rgApplyLayers가 처리한다. 그 뒤 이름표를 다시 맞춘다. */
@@ -54144,6 +54144,28 @@ html:root[data-theme="dark"] .rv-tabbar {
     setTimeout(function () { if (!built) boot(); syncLabels(); }, 40);
   }, true);
 
+  /* 지도 레이어 시트에 '지하철 노선' 행 — 두 지도 모드 모두에서 같은 자리에 보인다 */
+  function ensureRow() {
+    var body = document.getElementById('umLayerBody');
+    if (!body) { if (tries2++ < 40) setTimeout(ensureRow, 250); return; }
+    if (document.getElementById('umSubwayRow')) return;
+    var sec = document.createElement('div');
+    sec.className = 'um-layer-sec';
+    sec.id = 'umSecSubway';
+    sec.textContent = '지도 표시';
+    body.appendChild(sec);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'um-tg is-on';
+    b.id = 'umSubwayRow';
+    b.setAttribute('data-um-layer', 'subway');
+    b.setAttribute('aria-pressed', 'true');
+    b.style.setProperty('--c', '#217DCB');
+    b.innerHTML = '<span class="um-row-tx"><b>지하철 노선</b><i>1~4호선 · 동해선 · 김해경전철 실선</i></span>'
+      + '<span class="um-sw" aria-hidden="true"></span>';
+    body.appendChild(b);
+  }
+  var tries2 = 0;
   window.sg5Subway = { build: build, sync: syncLabels, hasLayer: function () { var m = sg5Map(); return !!(m && group && m.hasLayer(group)); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
