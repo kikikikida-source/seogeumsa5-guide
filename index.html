@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v184';
+      window.SG5_BUILD_VERSION = 'v185';
     })();
   </script>
   <style id="phHubStyles">
@@ -23459,6 +23459,7 @@ window.SG5Share = (function () {
         ex: '• 84타입과 99·104타입 가격 차이가 크게 느껴지는 이유 중 하나가 부가세 10% 여부'
       }
     };
+    window.GLOSSARY = GLOSSARY;
 
     var curGlossCat = '전체';
 
@@ -31610,7 +31611,14 @@ var MYE_LUNAR_BITS = [
         { id: 'brief', t: '1분 브리핑', k: '1분 브리핑 요약 지인 소개 매수자 공유 카드', sub: '홈 · 도구', act: function () {
           if (typeof window.sg5OpenBrief === 'function') window.sg5OpenBrief();
           else phGo('location');
-        } }
+        } },
+        /* v185 · 고도화 3·4·5번 */
+        { id: 'infoDisclose', t: '정보공개 20항목 현황판', k: '정보공개 124조 94조 부산 조례 66조 공개 확인 필요 아직 확인되지 않음 분기 통지 열람 복사', sub: '자료·투표 · 투명 조합' },
+        { id: 'infoRequest', t: '열람·복사 청구 문구', k: '열람 복사 청구 문구 15일 주민등록번호 실비 청구서 서면', sub: '자료·투표 · 투명 조합' },
+        { id: 'pollRead', t: '총회 안건 해설', k: '총회 안건 해설 찬성 반대 정족수 가결 권리가액 영향', sub: '자료·투표 · 총회' },
+        { id: 'infoGraphic', t: '인포그래픽 3종', k: '인포그래픽 포지션 워터폴 공사비 민감도 게이지 378곳 상위', sub: '사업·계산 · 그림' },
+        { id: 'v185Onb', t: '처음 안내 3문항', k: '처음 온보딩 3문항 소유 형태 종전자산 규모 궁금한 것 내 카드', sub: '홈 · 처음' },
+        { id: 'v185MyCards', t: '내 카드 3개', k: '내 카드 분담금 다음 일정 궁금한 것 맞춤', sub: '홈 · 내 화면' }
       ];
 
       var TOOLS = [
@@ -53670,5 +53678,6 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55
 </script>
 
 <script src="js/sg5-v184.js?v=184c" defer></script>
+<script src="js/sg5-v185.js?v=185a" defer></script>
 </body>
 </html>
