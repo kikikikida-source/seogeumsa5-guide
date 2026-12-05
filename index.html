@@ -31998,19 +31998,38 @@ var MYE_LUNAR_BITS = [
         return hd;
       }
 
+      function ensureSearchVisible() {
+        if (!input) return;
+        var box = input.closest ? input.closest('.ph-search') : null;
+        var el = box || input;
+        var r = el.getBoundingClientRect();
+        var hd = document.querySelector('.an-hd');
+        var topSafe = (hd ? hd.getBoundingClientRect().bottom : 64) + 10;
+        if (r.top > topSafe + 18 || r.top < topSafe - 8) {
+          try {
+            window.scrollBy({ top: r.top - topSafe, behavior: 'smooth' });
+          } catch (e0) {
+            window.scrollBy(0, r.top - topSafe);
+          }
+        }
+      }
       function fitSug() {
         if (!sug || !input) return;
         var box = input.closest ? input.closest('.ph-search') : null;
         var r = (box || input).getBoundingClientRect();
-        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        var avail = vh - r.bottom - 92;
-        sug.style.maxHeight = Math.max(150, Math.min(420, avail)) + 'px';
+        var vv = window.visualViewport;
+        var vpBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
+        var kbOpen = vv ? (vv.height < window.innerHeight * 0.80) : false;
+        var bottomPad = kbOpen ? 14 : 92;
+        var avail = Math.floor(vpBottom - r.bottom - bottomPad);
+        sug.style.maxHeight = Math.max(110, Math.min(420, avail)) + 'px';
       }
       function openSug() {
         if (!sug) return;
         fitSug();
         sug.classList.add('open');
         if (input) input.setAttribute('aria-expanded', 'true');
+        setTimeout(fitSug, 160);
       }
       function closeSug() {
         if (!sug) return;
@@ -32228,9 +32247,23 @@ var MYE_LUNAR_BITS = [
       if (input && sug) {
         input.addEventListener('focus', function () {
           buildIndex(true); /* 신문·강의 목록이 늦게 채워져도 바로 반영 */
+          ensureSearchVisible();
+          setTimeout(function () { ensureSearchVisible(); fitSug(); }, 220);
           if (input.value) paintSug(input.value);
           else showIdle();
         });
+        if (window.visualViewport) {
+          var onVvChange = function () {
+            if (document.activeElement === input || (sug && sug.classList.contains('open'))) {
+              ensureSearchVisible();
+              fitSug();
+            }
+          };
+          window.visualViewport.addEventListener('resize', onVvChange);
+          window.visualViewport.addEventListener('scroll', function () {
+            if (sug && sug.classList.contains('open')) fitSug();
+          });
+        }
         input.addEventListener('input', function () { paintSug(input.value); });
         input.addEventListener('compositionstart', function () { composing = true; });
         input.addEventListener('compositionupdate', function () {
