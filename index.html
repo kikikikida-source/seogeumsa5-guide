@@ -13043,7 +13043,8 @@ button.bx-row-a {
     :root[data-theme] .section#rvMy .rv-my-msg { margin-top: 6px; color: var(--an-brand); font-size: 0.7rem; }
 
     /* 저장된 내 카드 */
-    :root[data-theme] .section#rvMy .rv-my-view { margin-top: 4px; }
+    /* v160 · MY BOX 카드의 소유주 인증 배지를 없애면서 제목줄과 '내 예상 분담금' 사이가 붙지 않도록 여백을 다시 잡았습니다. */
+    :root[data-theme] .section#rvMy .rv-my-view { margin-top: 12px; }
     :root[data-theme] .section#rvMy .rv-my-main { padding: 2px 0 0; }
     :root[data-theme] .section#rvMy .rv-my-label { color: var(--an-ink-3); font-size: 0.72rem; font-weight: 600; }
     :root[data-theme] .section#rvMy .rv-my-label em { color: var(--an-ink-2); font-weight: 800; }
@@ -40362,7 +40363,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v159</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v160</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -40756,12 +40757,7 @@ var MYE_LUNAR_BITS = [
         if (go) go.textContent = '인증 신청 ›';
       }
     }
-    var home = $('ownHomeChip');
-    if (home) {
-      home.className = 'own-chip ' + chipClass(s);
-      home.innerHTML = chipHtml(s);
-      home.hidden = false;
-    }
+    /* v160 · 홈 MY BOX 카드에는 소유주 인증 배지를 두지 않습니다(요청). 인증 표시는 상단 닉네임 씰과 내 정보에만 남깁니다. */
     /* v133 · 소유주 인증이 바뀌면 상단 닉네임 알약의 블루 체크 씰도 함께 다시 그린다 */
     if (typeof window.sg5AuthHeaderRefresh === 'function') {
       try { window.sg5AuthHeaderRefresh(); } catch (e) {}
@@ -41063,22 +41059,6 @@ var MYE_LUNAR_BITS = [
     paint();
   }
 
-  function mountHome() {
-    var card = $('rvMy');
-    if (!card || $('ownHomeChip')) return;
-    var head = card.querySelector('.an-card-h');
-    if (!head) return;
-    var chip = document.createElement('span');
-    chip.id = 'ownHomeChip';
-    chip.className = 'own-chip none';
-    chip.textContent = '미인증';
-    chip.hidden = true;
-    chip.style.cursor = 'pointer';
-    chip.title = '소유주 인증 상태 — 눌러서 신청';
-    chip.addEventListener('click', function () { window.sg5OwnerOpenApply(); });
-    head.appendChild(chip);
-  }
-
   function boot() {
     bind();
     try {
@@ -41089,7 +41069,6 @@ var MYE_LUNAR_BITS = [
     } catch (e) {}
     mountSettings();
     mountMyPage();
-    mountHome();
     var wrapOpen = window.sg5OpenMyPage;
     if (typeof wrapOpen === 'function') {
       window.sg5OpenMyPage = function () {
