@@ -47876,6 +47876,7 @@ html.sg5-december-xmas #rvHeader {
 /* ─── 1. 가운데 뜨는 모달 — 스크림이 번지고 창이 살짝 커지며 앉는다 ─────── */
 :root[data-theme] .sg5-rank-modal.open,
 :root[data-theme] .pwa-modal.open,
+:root[data-theme] .sens-modal-bd.open,
 :root[data-theme] .sg5is-modal.open,
 :root[data-theme] .arc-modal-backdrop.open,
 :root[data-theme] .mye-cap-modal.open {
@@ -47885,6 +47886,7 @@ html.sg5-december-xmas #rvHeader {
 }
 :root[data-theme] .sg5-rank-modal.open .sg5-rank-win,
 :root[data-theme] .pwa-modal.open .pwa-card,
+:root[data-theme] .sens-modal-bd.open .sens-modal,
 :root[data-theme] .sg5is-modal.open .sg5is-win,
 :root[data-theme] .arc-modal-backdrop.open .arc-modal,
 :root[data-theme] .mye-cap-modal.open .mye-cap-win {
@@ -47932,6 +47934,11 @@ html.sg5-december-xmas #rvHeader {
 :root[data-theme] #sg5DirZoomModal.open { animation: apScrimIn 260ms var(--ap-ease) both; }
 :root[data-theme] #sg5DirZoomModal.open .sg5-dz-card {
   animation: apZoomIn 380ms var(--ap-ease) both;
+}
+/* 속보·브리프 등 공용 모달 (.sg5v-modal) */
+:root[data-theme] .sg5v-modal.is-open { animation: apScrimIn 300ms var(--ap-ease) both; }
+:root[data-theme] .sg5v-modal.is-open .sg5v-win {
+  animation: apSheetCenter var(--ap-dur) var(--ap-ease) both;
 }
 
 /* ─── 4. 옆에서 들어오는 패널 · 검색 드롭다운 · 지도 팝오버 ───────────── */
@@ -48010,11 +48017,13 @@ html.sg5-december-xmas #rvHeader {
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme] .sg5-rank-modal.open,
   :root[data-theme] .pwa-modal.open,
+  :root[data-theme] .sens-modal-bd.open,
   :root[data-theme] .sg5is-modal.open,
   :root[data-theme] .arc-modal-backdrop.open,
   :root[data-theme] .mye-cap-modal.open,
   :root[data-theme] .sg5-rank-win,
   :root[data-theme] .pwa-card,
+  :root[data-theme] .sens-modal,
   :root[data-theme] .sg5is-win,
   :root[data-theme] .arc-modal,
   :root[data-theme] .mye-cap-win,
@@ -48037,7 +48046,11 @@ html.sg5-december-xmas #rvHeader {
   :root[data-theme] .sim-panel,
   :root[data-theme] .bd-panel,
   :root[data-theme] .um-panel,
-  :root[data-theme] .sg5-rank-item {
+  :root[data-theme] .sg5-rank-item,
+  :root[data-theme] .sg5v-modal.is-open,
+  :root[data-theme] .sg5v-win,
+  :root[data-theme] #sg5DirZoomModal.open,
+  :root[data-theme] #sg5DirZoomModal.open .sg5-dz-card {
     animation: none !important;
   }
   :root[data-theme] .an-quick-page { opacity: 1; }
