@@ -546,10 +546,11 @@
   }
 
   function sendCorrection(rec) {
-    return fetch('/api/correction', {
+    return fetch('/api/qa', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        action: 'correction',
         item: rec.item, itemTitle: rec.itemTitle, current: rec.current,
         claim: rec.claim, evidence: rec.evidence, contact: rec.contact
       })
@@ -778,7 +779,7 @@
           btn.disabled = true;
           msg.className = 'v184-msg';
           msg.textContent = '계정을 지우는 중입니다…';
-          fetch('/api/account', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token() } })
+          fetch('/api/members', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token() } })
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (!d || !d.ok) throw new Error((d && d.error) || 'fail');
@@ -1008,7 +1009,7 @@
         + '<div class="v184-msg" id="v184WishAggMsg" role="status" aria-live="polite"></div>';
     }
     paint(st.agg);
-    fetch('/api/wish', { cache: 'no-store' }).then(function (r) { return r.json(); })
+    fetch('/api/members?wish=1', { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.ok) { var s = wishState(); s.agg = d; wishSave(s); }
         paint(d);
@@ -1023,10 +1024,10 @@
     }
     var st = wishState();
     if (msg) { msg.className = 'v184-msg'; msg.textContent = '보내는 중…'; }
-    fetch('/api/wish', {
+    fetch('/api/members', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
-      body: JSON.stringify({ order: st.ranks })
+      body: JSON.stringify({ action: 'wish-save', order: st.ranks })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok) throw new Error((d && d.error) || 'fail');
       st.agg = d; wishSave(st);

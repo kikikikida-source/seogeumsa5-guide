@@ -72,6 +72,38 @@ export default async function handler(req, res) {
     /* ── 1) 목록 조회 ── */
     if (req.method === 'GET') {
       const isNotice = String((req.query && req.query.type) || '') === 'notice';
+      const isCorrection = String((req.query && req.query.type) || '') === 'correction';
+      if (isCorrection) {
+        /* v184 · 정정 제보 큐는 운영진만 */
+        const adminId = await verifyAdmin(req, supabaseUrl, supabaseSecret);
+        if (!adminId) return res.status(401).json({ ok: false, error: 'admin_required' });
+        const cr = await fetch(
+          `${supabaseUrl}/rest/v1/${TABLE}?select=id,question,answer,created_at&nickname=eq.${encodeURIComponent(CORRECTION_NICK)}&order=created_at.desc&limit=300`,
+          { headers: sbHeaders(supabaseSecret) }
+        );
+        const crows = await cr.json();
+        if (!cr.ok) return res.status(502).json({ ok: false, error: 'read_failed' });
+        const parsed = (Array.isArray(crows) ? crows : []).map((row) => {
+          let p = {};
+          try { p = JSON.parse(row.question || '{}') || {}; } catch (e) { p = { claim: row.question || '' }; }
+          return {
+            id: row.id,
+            item: String(p.item || ''),
+            itemTitle: String(p.itemTitle || p.item || ''),
+            current: String(p.current || ''),
+            claim: String(p.claim || ''),
+            evidence: String(p.evidence || ''),
+            contact: String(p.contact || ''),
+            created_at: row.created_at,
+            resolved: !!row.answer,
+          };
+        });
+        return res.status(200).json({
+          ok: true,
+          items: parsed.filter((it) => !it.resolved),
+          resolved: parsed.filter((it) => it.resolved).length,
+        });
+      }
       const filter = isNotice
         ? `nickname=eq.${encodeURIComponent(NOTICE_NICK)}`
         : `nickname=neq.${encodeURIComponent(NOTICE_NICK)}`;
@@ -136,6 +168,39 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, item: Array.isArray(inserted) ? inserted[0] : null });
     }
 
+    /* ── 2-2) 수치 정정 제보 (누구나 · 운영진 검토 큐로) ── */
+    if (action === 'correction') {
+      const itemTitle = clean(body.itemTitle || body.item, 80);
+      const claim = clean(body.claim, 600);
+      if (itemTitle.length < 2) return res.status(400).json({ ok: false, error: 'item_required' });
+      if (claim.length < 5) return res.status(400).json({ ok: false, error: 'claim_too_short' });
+      const payload = {
+        item: clean(body.item, 60),
+        itemTitle,
+        current: clean(body.current, 120),
+        claim,
+        evidence: clean(body.evidence, 300),
+        contact: clean(body.contact, 80),
+      };
+      const dupRes = await fetch(
+        `${supabaseUrl}/rest/v1/${TABLE}?select=id,created_at&question=eq.${encodeURIComponent(JSON.stringify(payload))}&order=created_at.desc&limit=1`,
+        { headers: sbHeaders(supabaseSecret) }
+      );
+      const dups = await dupRes.json();
+      const dup = Array.isArray(dups) ? dups[0] : null;
+      if (dup && dup.created_at && Date.now() - new Date(dup.created_at).getTime() < 60 * 1000) {
+        return res.status(429).json({ ok: false, error: 'duplicate_too_soon' });
+      }
+      const insRes = await fetch(`${supabaseUrl}/rest/v1/${TABLE}`, {
+        method: 'POST',
+        headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ nickname: CORRECTION_NICK, question: JSON.stringify(payload) }),
+      });
+      const inserted = await insRes.json();
+      if (!insRes.ok) return res.status(502).json({ ok: false, error: 'insert_failed' });
+      return res.status(200).json({ ok: true, item: Array.isArray(inserted) ? inserted[0] : null });
+    }
+
     /* ── 3) 이하 관리는 관리자(Supabase role=admin)만 ── */
     const adminId = await verifyAdmin(req, supabaseUrl, supabaseSecret);
     if (!adminId) return res.status(401).json({ ok: false, error: 'admin_required' });
@@ -189,6 +254,19 @@ export default async function handler(req, res) {
       const up = await upRes.json();
       if (!upRes.ok) return res.status(502).json({ ok: false, error: 'update_failed', detail: up });
       return res.status(200).json({ ok: true, item: Array.isArray(up) ? up[0] : null });
+    }
+
+    if (action === 'correction-resolve') {
+      const upRes = await fetch(
+        `${supabaseUrl}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(id)}&nickname=eq.${encodeURIComponent(CORRECTION_NICK)}`,
+        {
+          method: 'PATCH',
+          headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answer: '처리완료', answered_at: new Date().toISOString() }),
+        }
+      );
+      if (!upRes.ok) return res.status(502).json({ ok: false, error: 'update_failed' });
+      return res.status(200).json({ ok: true });
     }
 
     if (action === 'pin') {
