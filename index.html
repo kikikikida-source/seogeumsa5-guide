@@ -40941,7 +40941,7 @@ var MYE_LUNAR_BITS = [
     + '  <div class="sg5-set-sec">'
     + '    <div class="sg5-set-label">서비스 정보</div>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetPrivacyRow"><svg class="sg5-set-ic"><use href="#i-doc"></use></svg><span class="sg5-set-row-t">개인정보처리방침 · 약관</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v168</span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetVerRow"><svg class="sg5-set-ic"><use href="#i-alert"></use></svg><span class="sg5-set-row-t">VERSION</span><span class="sg5-set-ver">v169</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
     + '</div>';
   document.body.appendChild(setBackdrop);
@@ -48509,6 +48509,651 @@ html.sg5-december-xmas #rvHeader {
     setTimeout(boot, 60);
   }
   window.addEventListener('load', function () { setTimeout(boot, 400); });
+})();
+
+</script>
+<style id="apExtCss">
+/* v169 — 애플 디자인 확장 (나머지 탭 투톤 · 세그먼트 · 글래스 검색 · 시트 손잡이) */
+/* ============================================================================
+   v169 · 애플 디자인 확장
+   1) 홈 이외 탭의 주요 섹션도 "핵심. 한 줄 설명." 두 색 타이포 + 둥근 카드
+   2) 세부 전환 탭을 iOS식 세그먼트 컨트롤로 (연회색 트랙 + 흰 알약)
+   3) 검색 입력창에 유리 질감 + 포커스 블루 글로우
+   4) 모든 바텀 시트 상단 손잡이(36 × 4.5px) 통일 + 시트 버튼 위계
+   ========================================================================== */
+
+:root {
+  --ap-seg-track: #EDF1F6;
+  --ap-seg-on: #FFFFFF;
+  --ap-seg-on-shadow: 0 1px 1px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(17, 24, 39, 0.09);
+  --ap-grab: rgba(17, 24, 39, 0.20);
+  --ap-glow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+  --ap-fill: #0071E3;
+}
+:root[data-theme="dark"] {
+  --ap-seg-track: #232B34;
+  --ap-seg-on: #4A5461;
+  --ap-seg-on-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --ap-grab: rgba(255, 255, 255, 0.30);
+  --ap-glow: 0 0 0 3px rgba(76, 155, 255, 0.24);
+  --ap-fill: #0A6CFF;
+}
+
+/* ---------------------------------------------------------------------------
+   1) 투톤 헤더 — 나머지 탭
+   ------------------------------------------------------------------------- */
+:root[data-theme] .section .ap-h2 {
+  font-size: 1.44rem !important;
+  line-height: 1.28 !important;
+  margin: 0 0 10px !important;
+  text-wrap: pretty;
+}
+:root[data-theme] .ap-h2 .ap-k {
+  color: var(--ap-ink);
+  font-weight: 700;
+}
+:root[data-theme] .ap-h2 .ap-d {
+  display: inline;
+  margin-left: 0.24em;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  color: var(--ap-dim);
+}
+@media (max-width: 380px) {
+  :root[data-theme] .section .ap-h2 { font-size: 1.3rem !important; }
+  :root[data-theme] .ap-h2 .ap-d { font-size: 0.86em; }
+}
+/* 출석체크표처럼 자체 머리 디자인을 가진 카드에서도 헤딩만은 같은 위계로 */
+:root[data-theme] #attendance .ap-h2 {
+  font-size: 1.28rem !important;
+  margin: 6px 0 6px !important;
+  color: var(--ap-ink) !important;
+  letter-spacing: -0.04em !important;
+}
+
+/* 섹션 킥커(아이브로우)는 한 줄로 또렷하게 */
+:root[data-theme] .section:not(.sky-att) > .section-kicker {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--ap-dim-2);
+  letter-spacing: 0.09em !important;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* ---------------------------------------------------------------------------
+   2) iOS식 세그먼트 컨트롤
+   ------------------------------------------------------------------------- */
+:root[data-theme] .rv-subtabs,
+:root[data-theme] .sim-tabs,
+:root[data-theme] .bd-tabs .bd-tab-row,
+:root[data-theme] .v4-mode-tabs,
+:root[data-theme] .ap-seg {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 0 14px;
+  border: 1px solid var(--ap-hair);
+  border-radius: 13px;
+  background: var(--ap-seg-track);
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+:root[data-theme="dark"] .rv-subtabs,
+:root[data-theme="dark"] .sim-tabs,
+:root[data-theme="dark"] .bd-tabs .bd-tab-row,
+:root[data-theme="dark"] .v4-mode-tabs,
+:root[data-theme="dark"] .ap-seg {
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+:root[data-theme] .rv-subtabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+:root[data-theme] .rv-subtabs::-webkit-scrollbar { display: none; }
+
+:root[data-theme] .rv-subtabs .rv-subtab,
+:root[data-theme] .sim-tabs .sim-tab,
+:root[data-theme] .bd-tabs .bd-tab-row .bd-tab,
+:root[data-theme] .v4-mode-tabs .v4-mode-tab,
+:root[data-theme] .ap-seg .um-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ap-dim) !important;
+  font-family: var(--sans) !important;
+  font-size: 0.77rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+  padding: 9px 10px !important;
+  min-height: 36px;
+  white-space: nowrap;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 260ms var(--ap-ease),
+    color 200ms var(--ap-ease-soft),
+    box-shadow 260ms var(--ap-ease);
+}
+:root[data-theme] .rv-subtabs .rv-subtab:hover,
+:root[data-theme] .sim-tabs .sim-tab:hover,
+:root[data-theme] .v4-mode-tabs .v4-mode-tab:hover {
+  color: var(--ap-ink) !important;
+}
+
+:root[data-theme] .rv-subtabs .rv-subtab.is-active,
+:root[data-theme] .sim-tabs .sim-tab.active,
+:root[data-theme] .v4-mode-tabs .v4-mode-tab.active,
+:root[data-theme] .ap-seg .um-tab.is-on {
+  background: var(--ap-seg-on) !important;
+  color: var(--ap-ink) !important;
+  box-shadow: var(--ap-seg-on-shadow) !important;
+  font-weight: 700 !important;
+}
+
+/* 라디오로 동작하는 부산 전체 / 금정구 탭 */
+:root[data-theme] .bd-tabs #bd-tab-busan:checked ~ .bd-tab-row label[for="bd-tab-busan"],
+:root[data-theme] .bd-tabs #bd-tab-geumjeong:checked ~ .bd-tab-row label[for="bd-tab-geumjeong"] {
+  background: var(--ap-seg-on) !important;
+  color: var(--ap-ink) !important;
+  border: 0 !important;
+  box-shadow: var(--ap-seg-on-shadow) !important;
+  font-weight: 700 !important;
+}
+
+/* 인기 순위 모달의 3탭 */
+:root[data-theme] .sg5-rank-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  margin: 10px 16px;
+  border: 1px solid var(--ap-hair);
+  border-bottom: 1px solid var(--ap-hair);
+  border-radius: 13px;
+  background: var(--ap-seg-track);
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+:root[data-theme] .sg5-rank-tabs .sg5-rank-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ap-dim);
+  box-shadow: none;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+:root[data-theme] .sg5-rank-tabs .sg5-rank-tab.is-active {
+  background: var(--ap-seg-on);
+  color: var(--ap-ink);
+  box-shadow: var(--ap-seg-on-shadow);
+  font-weight: 700;
+}
+
+/* 지도 위 범위 전환 — 탭 두 개만 트랙에 담는다 */
+:root[data-theme] .um-bar { gap: 7px; }
+:root[data-theme] .um-bar .ap-seg {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 2px;
+  border-radius: 11px;
+}
+:root[data-theme] .um-bar .ap-seg .um-tab {
+  flex: 0 1 auto;
+  max-width: 132px;
+  min-height: 28px;
+  padding: 5px 8px !important;
+  font-size: 0.6rem !important;
+  font-weight: 700 !important;
+}
+:root[data-theme] .um-bar .ap-seg .um-ic { width: 12px; height: 12px; }
+
+/* 세그먼트 안에서 긴 이름은 살짝 줄여 한 줄 유지 */
+@media (max-width: 380px) {
+  :root[data-theme] .rv-subtabs .rv-subtab,
+  :root[data-theme] .sim-tabs .sim-tab,
+  :root[data-theme] .v4-mode-tabs .v4-mode-tab { font-size: 0.71rem !important; padding: 9px 7px !important; }
+  :root[data-theme] .sg5-rank-tabs .sg5-rank-tab { font-size: 0.66rem; padding: 8px 4px; }
+}
+
+/* ---------------------------------------------------------------------------
+   3) 검색창 — 반투명 유리 · 둥근 모서리 · 포커스 블루 글로우
+   ------------------------------------------------------------------------- */
+:root[data-theme] .ph-search.an-search,
+:root[data-theme] .ph-search.rv-search {
+  height: 46px;
+  border-radius: 14px !important;
+  border: 1px solid var(--ap-glass-line) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 100%) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(17, 24, 39, 0.06) !important;
+  transition: box-shadow 300ms var(--ap-ease), border-color 300ms var(--ap-ease-soft);
+}
+:root[data-theme="dark"] .ph-search.an-search,
+:root[data-theme="dark"] .ph-search.rv-search {
+  background: linear-gradient(180deg, rgba(38, 47, 58, 0.86) 0%, rgba(30, 38, 48, 0.74) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.30) !important;
+}
+:root[data-theme] .ph-search.an-search:focus-within,
+:root[data-theme] .ph-search.rv-search:focus-within {
+  border-color: rgba(0, 113, 227, 0.42) !important;
+  box-shadow: var(--ap-glow), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+:root[data-theme="dark"] .ph-search.an-search:focus-within,
+:root[data-theme="dark"] .ph-search.rv-search:focus-within {
+  border-color: rgba(76, 155, 255, 0.55) !important;
+}
+:root[data-theme] .ph-search input {
+  background: transparent !important;
+  -webkit-appearance: none;
+  appearance: none;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+:root[data-theme] .ph-search input:focus,
+:root[data-theme] .ph-search input:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 안쪽 검색 입력창(FAQ·용어·지난 상식)도 같은 유리 질감으로 */
+:root[data-theme] .faq-search,
+:root[data-theme] .gloss-search,
+:root[data-theme] .dl-arch-search {
+  border-radius: 12px !important;
+  border: 1px solid var(--ap-hair-2) !important;
+  background: var(--ap-tile-2) !important;
+  color: var(--ap-ink) !important;
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.03);
+  transition: box-shadow 300ms var(--ap-ease), border-color 300ms var(--ap-ease-soft);
+}
+:root[data-theme="dark"] .faq-search,
+:root[data-theme="dark"] .gloss-search,
+:root[data-theme="dark"] .dl-arch-search {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+:root[data-theme] .faq-search:focus,
+:root[data-theme] .gloss-search:focus,
+:root[data-theme] .dl-arch-search:focus {
+  border-color: rgba(0, 113, 227, 0.42) !important;
+  box-shadow: var(--ap-glow);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------------
+   4) 바텀 시트 손잡이 — 모든 시트에 36 × 4.5px 하나로
+   ------------------------------------------------------------------------- */
+:root[data-theme] .news-modal::before,
+:root[data-theme] .pdf-modal::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: var(--ap-grab);
+  margin: 0 auto 12px;
+  flex: 0 0 auto;
+}
+:root[data-theme] .rv-sheet-grab,
+:root[data-theme] .sky-sheet-grab,
+:root[data-theme] .att-grab {
+  width: 36px !important;
+  height: 4.5px !important;
+  border-radius: 999px !important;
+  background: var(--ap-grab) !important;
+  margin: 0 auto 12px !important;
+  flex: 0 0 auto;
+}
+:root[data-theme] .jb-grab { height: 13px; }
+:root[data-theme] .jb-grab i {
+  width: 36px !important;
+  height: 4.5px !important;
+  border-radius: 999px !important;
+  background: var(--ap-grab) !important;
+}
+@media (min-width: 720px) {
+  :root[data-theme] .news-modal::before,
+  :root[data-theme] .pdf-modal::before { display: none; }
+  :root[data-theme] .att-grab { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   5) 시트 안 버튼 위계 — 단색 알약 · 보조는 옅은 회색, 카톡은 노랑 유지
+   ------------------------------------------------------------------------- */
+/* 신문 시트는 테마와 관계없이 지면(종이) 색을 유지하므로 손잡이·닫기도 종이 톤 */
+:root[data-theme] .news-modal::before {
+  background: rgba(17, 24, 39, 0.18);
+}
+:root[data-theme] .news-modal .news-modal-close {
+  background: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid rgba(60, 50, 30, 0.22) !important;
+  color: #4a4438 !important;
+}
+:root[data-theme] .news-modal .nm-close-btn {
+  background: #F1ECE0 !important;
+  color: #3F3A2E !important;
+}
+/* 닫기 X — 모든 시트 공통 유리 원형 */
+:root[data-theme] .news-modal-close,
+:root[data-theme] .rv-sheet-x,
+:root[data-theme] .sky-sheet-x,
+:root[data-theme] .att-close,
+:root[data-theme] .jb-x,
+:root[data-theme] .sg5-auth-x {
+  border: 1px solid var(--ap-hair) !important;
+  background: var(--ap-tile-2) !important;
+  color: var(--ap-dim) !important;
+  box-shadow: none !important;
+}
+
+/* PDF 시트 */
+:root[data-theme] .pdf-modal .pdf-choice-btn {
+  border: 0 !important;
+  border-radius: 16px !important;
+  font-weight: 700;
+}
+:root[data-theme] .pdf-modal .pdf-choice-btn.view {
+  background: var(--ap-fill) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.24);
+}
+:root[data-theme] .pdf-modal .pdf-choice-btn.download {
+  background: rgba(0, 113, 227, 0.09) !important;
+  color: var(--ap-blue) !important;
+}
+:root[data-theme="dark"] .pdf-modal .pdf-choice-btn.download {
+  background: rgba(76, 155, 255, 0.14) !important;
+  color: #CFE4FF !important;
+}
+:root[data-theme] .pdf-modal .pdf-modal-close {
+  height: 44px;
+  margin-top: 10px;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--ap-tile-2) !important;
+  color: var(--ap-ink) !important;
+  font-weight: 600;
+}
+
+/* 신문 기사 시트 */
+:root[data-theme] .news-modal .nm-close-btn {
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 11px 18px !important;
+  background: var(--ap-tile-2) !important;
+  color: var(--ap-ink) !important;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+:root[data-theme] .news-modal #newsModalShareImgBtn {
+  background: var(--ap-fill) !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme] .news-modal .nm-origin {
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--ap-blue) !important;
+  border: 0;
+  font-weight: 600;
+}
+
+/* 공유 시트 — 기본은 파란 단색, 보조는 옅은 회색, 카톡은 노랑 고정 */
+:root[data-theme] .rv-sheet-card .share-btn {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--ap-fill) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+:root[data-theme] .rv-sheet-card .share-btn.sub {
+  background: var(--ap-tile-3) !important;
+  color: var(--ap-ink) !important;
+}
+:root[data-theme] .rv-sheet-card .share-btn.kk-btn,
+:root[data-theme] .share-btn.kk-btn,
+:root[data-theme] .sg5v-btn.kk {
+  background: #FEE500 !important;
+  color: #191600 !important;
+  border-color: #FEE500 !important;
+}
+:root[data-theme] .rv-sheet-card .share-btn.kk-btn svg.ic,
+:root[data-theme] .share-btn.kk-btn svg.ic { color: #191600 !important; }
+
+/* 출석 인증 시트 · 출석체크 등록 버튼 */
+:root[data-theme] .att-sheet .att-submit,
+:root[data-theme] .sky-sheet-card .att-submit {
+  border-radius: 14px !important;
+  background: var(--ap-fill) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+
+/* 마이페이지(내 정보) — 카드와 저장 버튼 */
+:root[data-theme] .sg5-auth-backdrop .sg5-auth-box {
+  border-radius: var(--ap-r-xl) !important;
+}
+:root[data-theme] .sg5-auth-backdrop .sg5-auth-submit {
+  border-radius: 14px !important;
+  background: var(--ap-fill) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+:root[data-theme] .sg5-auth-backdrop .sg5-auth-tab {
+  border-radius: 12px !important;
+  font-weight: 600;
+}
+:root[data-theme] .sg5-auth-backdrop .sg5-mp-card {
+  border-radius: var(--ap-r-md);
+  background: var(--ap-tile-2);
+  border: 1px solid var(--ap-hair);
+}
+
+/* 사주 입력의 성별 · 달력 전환도 같은 세그먼트 트랙으로 */
+:root[data-theme] #fortune .ft1-seg {
+  height: auto;
+  min-height: 42px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ap-seg-track);
+  border: 1px solid var(--ap-hair);
+  border-radius: 13px;
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+:root[data-theme] #fortune .ft1-seg button {
+  border-radius: 10px;
+  color: var(--ap-dim) !important;
+  font-weight: 600 !important;
+}
+:root[data-theme] #fortune .ft1-seg button.active,
+:root[data-theme] #fortune .ft1-seg.ft1-seg-gender button.active[data-val="M"],
+:root[data-theme] #fortune .ft1-seg.ft1-seg-gender button.active[data-val="F"] {
+  background: var(--ap-seg-on) !important;
+  color: var(--ap-ink) !important;
+  box-shadow: var(--ap-seg-on-shadow) !important;
+  font-weight: 700 !important;
+}
+
+/* 세그먼트·검색창 호버/눌림이 모션 규칙과 부딪히지 않게 */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] .rv-subtabs .rv-subtab,
+  :root[data-theme] .sim-tabs .sim-tab,
+  :root[data-theme] .v4-mode-tabs .v4-mode-tab { transition: none !important; }
+}
+
+</style>
+<script id="apExtJs">
+/* ============================================================================
+   v169 · 애플 디자인 확장 (JS)
+   · 홈 이외 4개 탭 + 내 정보의 주요 섹션 제목을 "핵심. 한 줄 설명." 두 색으로
+   · 지도 범위 전환 두 탭을 iOS 세그먼트 트랙에 담는다
+   · 기존 v167/v168 레이어가 만든 홈 헤더·모션·뒤로가기는 건드리지 않는다
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__apExt169) return;
+  window.__apExt169 = 1;
+
+  /* id, 진한 핵심어, 연한 한 줄 설명 */
+  var SECTIONS = [
+    /* 사업·계산 */
+    ['rgSummary', '사업 요약', '지금 이 사업을 어떻게 봐야 하나'],
+    ['delay', '지연 경과', ''],
+    ['progress', '8단계 현황', '지금은 4단계, 관리처분인가를 준비합니다'],
+    ['timeline', '주요 일정', '완료·진행·예정 절차를 한 줄로'],
+    ['design', '단지 비전', '3,802세대 대단지의 가치'],
+    ['rightValueCalc', '권리가액 역산기', '공시가격만으로 감정가 범위를'],
+    ['calc', '분담금 계산기', ''],
+    ['safetyMargin', '안전마진', '인근 대장 단지와 같은 평형끼리'],
+    ['fundPlan', '이주비·자금 계획', '얼마까지 빌리고, 언제 얼마를 내나'],
+    ['moveLoanCalc', '이주비 대출', '한도와 월 이자까지'],
+    ['facts', '핵심 쟁점', '설명과 확인된 사실을 나눠서'],
+    ['compare', '확인 필요', '무엇을 확인하고 어디로 요청하나'],
+    ['rights', '조합원 권리', '총회 의결 요건과 자료 공개'],
+    ['action', '정상화 체크리스트', '조합원이 지금 할 수 있는 5가지'],
+
+    /* 시세·지도 */
+    ['neighbor', '주변 실거래', '옆 구역이 이번 주에 움직인 곳'],
+    ['busanRdev', '부산 정비사업', '378곳을 유형별로 한눈에'],
+    ['zoneCompare', '옆 구역 1:1 비교', '같은 기준으로 나란히'],
+    ['daily', '실거래 시세', '금정구·비교단지 흐름'],
+    ['asilNationalBox', '전국 실거래', '어디가 비싸고 많이 거래되나'],
+    ['market', '분양권 시세', '인근 신축 실거래가 비교'],
+    ['busanPreSaleCal', '분양 캘린더', '다음에 어디가 분양하나'],
+    ['bigdata', '수요·입주 물량', '숫자로 보는 서금사5의 자리'],
+
+    /* 자료·교육 */
+    ['busanEdu', '부동산 강의', '지금 신청할 수 있는 강의'],
+    ['archive', '자료실', '팩트체크와 원문 아카이브'],
+    ['v4meeting', '서면결의', '철회하고 직접 나가려면'],
+    ['v4pollBoard', '총회 준비', '모의투표와 준비물 체크'],
+    ['v4poll', '조합원 투표', '한 번만 눌러 다음 안건 준비'],
+    ['faq', '자주 묻는 50가지', '조합원이 가장 많이 묻는 질문'],
+
+    /* 커뮤니티 */
+    ['sg5QaBox', '질문·답변', '자주 묻는 질문과 관리자 답변함'],
+    ['comments', '사랑방·Q&A', ''],
+    ['lounge', '동행 사랑방', '조합원이 편하게 들르는 오프라인 공간'],
+    ['attendance', '출석체크표', '서동마님 동행방'],
+    ['aiLounge', '만세력·사주', '오늘 흐름과 이사 택일'],
+    ['fortune', '사주팔자', '생년월일시로 보는 오늘의 흐름'],
+    ['lesson', '30초 Q&A', '단톡방에 붙이기 좋은 재개발 상식'],
+    ['share', '이웃에게 알리기', '링크 복사와 QR로 바로 열기']
+  ];
+
+  function twoTone(section, key, desc) {
+    if (!section || !key) return;
+    var h2 = section.querySelector(':scope > h2');
+    if (!h2) h2 = section.querySelector(':scope > .sky-att-head > h2');
+    if (!h2) h2 = section.querySelector(':scope > .sg5v-h > h2');
+    if (!h2) h2 = section.querySelector(':scope > .hq-hero h2');
+    if (!h2) return;
+    if (h2.getAttribute('data-apx') === key) return;
+    /* v167 레이어가 이미 투톤으로 바꿔 둔 헤더는 그대로 둔다 */
+    if (h2.hasAttribute('data-ap-head') || h2.querySelector(':scope > .ap-k')) return;
+
+    /* 헤딩 앞 작은 아이콘은 활자를 살리기 위해 걷어낸다 (v167과 같은 처리) */
+    var icons = h2.querySelectorAll(':scope > svg.ic');
+    for (var i = 0; i < icons.length; i++) {
+      if (icons[i].parentNode) icons[i].parentNode.removeChild(icons[i]);
+    }
+
+    var d = document.createElement('span');
+    d.className = 'ap-d';
+    var dynamic = h2.querySelector('*') !== null;
+
+    if (dynamic) {
+      /* JS가 채우는 값(#v4CalcTitle 등)은 그대로 살려 설명 줄로 옮긴다 */
+      while (h2.firstChild) d.appendChild(h2.firstChild);
+    } else {
+      var original = (h2.textContent || '').replace(/\s+/g, ' ').trim();
+      d.textContent = (desc && desc.length) ? desc : original;
+    }
+
+    var k = document.createElement('span');
+    k.className = 'ap-k';
+    k.textContent = key + '.';
+
+    h2.textContent = '';
+    h2.appendChild(k);
+    h2.appendChild(document.createTextNode(' '));
+    h2.appendChild(d);
+    h2.classList.add('ap-h2');
+    h2.setAttribute('data-apx', key);
+  }
+
+  function applySections() {
+    SECTIONS.forEach(function (row) {
+      twoTone(document.getElementById(row[0]), row[1], row[2]);
+    });
+  }
+
+  /* 지도 범위 전환 두 버튼만 작은 세그먼트 트랙으로 묶는다 */
+  function wrapMapSeg() {
+    var bar = document.querySelector('.um-bar');
+    if (!bar || bar.querySelector('.ap-seg')) return;
+    var tabs = [].slice.call(bar.querySelectorAll(':scope > .um-tab'));
+    if (tabs.length < 2) return;
+    var seg = document.createElement('div');
+    seg.className = 'ap-seg';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', '지도 범위 선택');
+    bar.insertBefore(seg, tabs[0]);
+    tabs.forEach(function (t) { seg.appendChild(t); });
+  }
+
+  function boot() {
+    applySections();
+    wrapMapSeg();
+    watchQaBox();
+  }
+
+  /* 자주 묻는 질문 카드는 로그인·데이터 로드 뒤에 다시 그려져 한 번 더 확인한다 */
+  function watchQaBox() {
+    var box = document.getElementById('sg5QaBox');
+    if (!box || box.__apWatch) return;
+    box.__apWatch = 1;
+    try {
+      new MutationObserver(function () {
+        var row = SECTIONS.filter(function (r) { return r[0] === 'sg5QaBox'; })[0];
+        if (row) twoTone(box, row[1], row[2]);
+      }).observe(box, { childList: true, subtree: false });
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 80); });
+  } else {
+    setTimeout(boot, 80);
+  }
+  window.addEventListener('load', function () { setTimeout(boot, 300); });
+  /* 지도는 탭을 열 때 늦게 그려질 수 있어 몇 번 더 확인한다 */
+  [900, 2000, 4000].forEach(function (ms) {
+    setTimeout(function () { applySections(); wrapMapSeg(); }, ms);
+  });
 })();
 
 </script>
