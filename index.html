@@ -13905,6 +13905,42 @@ button.bx-row-a {
     }
     .sg5-qe-save:active { transform: scale(0.99); }
 
+    /* ---------- v170 · iOS 홈 화면 편집(지글) + 실시간 드래그 ---------- */
+    .sg5-qe-item { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    .sg5-qe-item.is-pool { touch-action: auto; cursor: pointer; }
+    .sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool) { will-change: transform; }
+    @keyframes sg5QeJiggle {
+      0%, 100% { transform: rotate(calc(var(--jd, 1.6deg) * -1)); }
+      50%      { transform: rotate(var(--jd, 1.6deg)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool) {
+        animation: sg5QeJiggle var(--jdur, 0.27s) ease-in-out var(--jdel, 0s) infinite;
+      }
+    }
+    .sg5-qe-modal.is-dragging .sg5-qe-item:not(.is-pool) { animation: none !important; }
+    .sg5-qe-modal.is-dragging .sg5-qe-scroll { overflow: hidden; overscroll-behavior: contain; }
+    .sg5-qe-item.is-drag-src { background: rgba(148, 163, 184, 0.16); border-radius: 16px; transition: none; }
+    .sg5-qe-item.is-drag-src > * { opacity: 0; }
+    :root[data-theme="dark"] .sg5-qe-item.is-drag-src { background: rgba(148, 163, 184, 0.13); }
+    .sg5-qe-ghost {
+      position: fixed; left: 0; top: 0; margin: 0; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      box-sizing: border-box; padding: 8px 2px; border-radius: 18px;
+      background: var(--an-card, #ffffff);
+      box-shadow: 0 18px 38px rgba(15, 42, 74, 0.26), 0 4px 10px rgba(15, 42, 74, 0.12);
+      pointer-events: none; user-select: none; -webkit-user-select: none;
+      transition: none; animation: none !important; will-change: transform;
+    }
+    :root[data-theme="dark"] .sg5-qe-ghost { background: #1e293b; box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55); }
+    .sg5-qe-ghost .sg5-qe-badge { border-color: var(--an-card, #ffffff); }
+    :root[data-theme="dark"] .sg5-qe-ghost .sg5-qe-badge { border-color: #1e293b; }
+    .sg5-qe-pg-pill { transition: background 0.18s ease, color 0.18s ease; }
+    .sg5-qe-pg-pill.is-target { background: #3182f6; color: #ffffff; }
+    .sg5-qe-inner { animation: sg5QeFadeIn 0.26s ease both; }
+    @keyframes sg5QeFadeIn { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+    .an-quick a.an-q { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
     :root[data-theme] .an-quick-vp {
       display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; transition: height 0.22s ease;
       scroll-snap-type: x mandatory;
@@ -36894,6 +36930,40 @@ var MYE_LUNAR_BITS = [
       }, 120);
     });
 
+    /* v170 · 홈 바로가기를 길게 누르면 편집 모달 (iOS 홈 화면과 같은 결) */
+    var homeLpTimer = 0, homeLpFired = false, homeLpXY = null;
+    function homeLpClear() { clearTimeout(homeLpTimer); homeLpTimer = 0; homeLpXY = null; }
+    vp.addEventListener('pointerdown', function (e) {
+      var a = e.target.closest ? e.target.closest('.an-q') : null;
+      if (!a) return;
+      homeLpFired = false;
+      homeLpXY = { x: e.clientX, y: e.clientY };
+      clearTimeout(homeLpTimer);
+      homeLpTimer = setTimeout(function () {
+        if (!homeLpXY) return;
+        homeLpFired = true;
+        homeLpClear();
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (e2) {}
+        openEditModal();
+        setTimeout(function () { homeLpFired = false; }, 900);
+      }, 520);
+    });
+    vp.addEventListener('pointermove', function (e) {
+      if (!homeLpXY) return;
+      if (Math.abs(e.clientX - homeLpXY.x) > 9 || Math.abs(e.clientY - homeLpXY.y) > 9) homeLpClear();
+    }, { passive: true });
+    vp.addEventListener('pointerup', homeLpClear);
+    vp.addEventListener('pointercancel', homeLpClear);
+    vp.addEventListener('click', function (e) {
+      if (!homeLpFired) return;
+      homeLpFired = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    vp.addEventListener('contextmenu', function (e) {
+      if (homeLpXY || homeLpFired) e.preventDefault();
+    });
+
     /* ---------- 키즈노트형 카테고리 편집 모달 ---------- */
     var modalHtml = ''
       + '<div class="sg5-qe-modal" id="sg5QuickEditModal" role="dialog" aria-modal="true" aria-label="카테고리 순서·추가·삭제 편집">'
@@ -36904,7 +36974,7 @@ var MYE_LUNAR_BITS = [
       + '  <div class="sg5-qe-scroll"><div class="sg5-qe-inner">'
       + '    <h2 class="sg5-qe-title">자주 사용하는 기능으로<br>순서를 변경해 보세요.</h2>'
       + '    <div class="sg5-qe-card">'
-      + '      <p class="sg5-qe-desc">메뉴를 끌어다 놓거나 두 번 탭해 위치를 바꿀 수 있어요. <b>−</b>로 빼고 아래에서 <b>+</b>로 추가할 수 있어요.</p>'
+      + '      <p class="sg5-qe-desc">아이콘을 꾹 누른 채 끌어서 순서를 바꿔 보세요. <b>−</b>로 빼고 아래에서 <b>+</b>로 다시 넣을 수 있어요.</p>'
       + '      <div id="sg5QeActiveWrap"></div>'
       + '    </div>'
       + '    <div class="sg5-qe-card" id="sg5QePoolCard">'
@@ -36928,21 +36998,35 @@ var MYE_LUNAR_BITS = [
 
     var draftIds = [];
     var selectedIdx = null;
-    var dragFromIdx = null;
 
-    function renderEditModal() {
+    /* v170 · 지글 변주값 — 아이콘마다 주기·각도를 조금씩 달리해 기계적으로 보이지 않게 */
+    var JIG = [
+      ['1.5deg', '0.27s', '-0.04s'], ['2.0deg', '0.25s', '-0.12s'],
+      ['1.7deg', '0.29s', '-0.07s'], ['2.2deg', '0.24s', '-0.16s'],
+      ['1.6deg', '0.28s', '-0.02s'], ['1.9deg', '0.26s', '-0.10s'],
+      ['1.4deg', '0.30s', '-0.06s'], ['2.1deg', '0.245s', '-0.14s']
+    ];
+    function itemVars(seed) {
+      var j = JIG[((seed % 8) + 8) % 8];
+      return ' style="--jd:' + j[0] + ';--jdur:' + j[1] + ';--jdel:' + j[2] + '"';
+    }
+
+    /* 활성 메뉴 그리드만 다시 그립니다 (드래그 중 자리교체 때 사용) */
+    function renderActive() {
       var html = [];
+      var dragId = (drag && drag.active) ? drag.id : null;
       for (var p = 0; p < draftIds.length; p += 8) {
         var pgNum = Math.floor(p / 8) + 1;
-        html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill">' + pgNum + '페이지' + (PAGE_THEMES[pgNum - 1] ? ' · ' + PAGE_THEMES[pgNum - 1] : '') + '</span></div>');
-        html.push('<div class="sg5-qe-grid">');
-        var chunk = draftIds.slice(p, p + 8);
-        chunk.forEach(function (id, j) {
+        html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill" data-pg="' + pgNum + '">' + pgNum + '페이지' + (PAGE_THEMES[pgNum - 1] ? ' · ' + PAGE_THEMES[pgNum - 1] : '') + '</span></div>');
+        html.push('<div class="sg5-qe-grid" data-pg="' + pgNum + '">');
+        draftIds.slice(p, p + 8).forEach(function (id, j) {
           var idx = p + j;
           var it = MAP[id];
+          if (!it) return;
           var selCls = (selectedIdx === idx) ? ' is-selected' : '';
+          var srcCls = (dragId && dragId === id) ? ' is-drag-src' : '';
           html.push(
-            '<div class="sg5-qe-item' + selCls + '" draggable="true" data-idx="' + idx + '">'
+            '<div class="sg5-qe-item' + selCls + srcCls + '" data-idx="' + idx + '" data-id="' + id + '"' + itemVars(j + pgNum * 5) + '>'
             + '<button type="button" class="sg5-qe-badge is-del" data-del="' + idx + '" aria-label="' + it.label + ' 숨기기">−</button>'
             + '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>'
             + '<b>' + it.label + '</b>'
@@ -36952,7 +37036,9 @@ var MYE_LUNAR_BITS = [
         html.push('</div>');
       }
       activeWrap.innerHTML = html.join('');
+    }
 
+    function renderPool() {
       var activeSet = {};
       draftIds.forEach(function (id) { activeSet[id] = true; });
       var pool = CATALOG.filter(function (it) { return !activeSet[it.id]; });
@@ -36961,13 +37047,18 @@ var MYE_LUNAR_BITS = [
         poolGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px 0;font-size:0.8rem;color:var(--muted,#6b7684);">모든 기능이 홈 바로가기에 올라가 있어요.</div>';
       } else {
         poolGrid.innerHTML = pool.map(function (it) {
-          return '<div class="sg5-qe-item" data-add="' + it.id + '">'
+          return '<div class="sg5-qe-item is-pool" data-add="' + it.id + '">'
             + '<button type="button" class="sg5-qe-badge is-add" data-add="' + it.id + '" aria-label="' + it.label + ' 추가">+</button>'
             + '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>'
             + '<b>' + it.label + '</b>'
             + '</div>';
         }).join('');
       }
+    }
+
+    function renderEditModal() {
+      renderActive();
+      renderPool();
     }
 
     function swapItems(a, b) {
@@ -36977,7 +37068,10 @@ var MYE_LUNAR_BITS = [
       draftIds.splice(b, 0, moved);
     }
 
+    var suppressClick = false;
+
     activeWrap.addEventListener('click', function (e) {
+      if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
       var del = e.target.closest('[data-del]');
       if (del) {
         e.stopPropagation();
@@ -36985,10 +37079,11 @@ var MYE_LUNAR_BITS = [
           alert('최소 4개 메뉴는 남겨 두어야 합니다.');
           return;
         }
-        var idx = Number(del.getAttribute('data-del'));
-        draftIds.splice(idx, 1);
+        var didx = Number(del.getAttribute('data-del'));
+        draftIds.splice(didx, 1);
         selectedIdx = null;
         renderEditModal();
+        tap();
         return;
       }
       var item = e.target.closest('.sg5-qe-item[data-idx]');
@@ -36996,47 +37091,304 @@ var MYE_LUNAR_BITS = [
       var clicked = Number(item.getAttribute('data-idx'));
       if (selectedIdx === null) {
         selectedIdx = clicked;
-        renderEditModal();
+        item.classList.add('is-selected');
       } else if (selectedIdx === clicked) {
         selectedIdx = null;
-        renderEditModal();
+        item.classList.remove('is-selected');
       } else {
         swapItems(selectedIdx, clicked);
         selectedIdx = null;
-        renderEditModal();
+        renderActive();
       }
     });
 
-    /* HTML5 드래그 앤 드롭 (데스크톱/지원 브라우저) */
-    activeWrap.addEventListener('dragstart', function (e) {
-      var item = e.target.closest('.sg5-qe-item[data-idx]');
-      if (!item) return;
-      dragFromIdx = Number(item.getAttribute('data-idx'));
-      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-    });
-    activeWrap.addEventListener('dragover', function (e) {
-      var item = e.target.closest('.sg5-qe-item[data-idx]');
-      if (!item) return;
-      e.preventDefault();
-      item.classList.add('is-drag-over');
-    });
-    activeWrap.addEventListener('dragleave', function (e) {
-      var item = e.target.closest('.sg5-qe-item[data-idx]');
-      if (item) item.classList.remove('is-drag-over');
-    });
-    activeWrap.addEventListener('drop', function (e) {
-      var item = e.target.closest('.sg5-qe-item[data-idx]');
-      if (!item) return;
-      e.preventDefault();
-      item.classList.remove('is-drag-over');
-      var toIdx = Number(item.getAttribute('data-idx'));
-      if (dragFromIdx !== null && dragFromIdx !== toIdx) {
-        swapItems(dragFromIdx, toIdx);
-        selectedIdx = null;
-        renderEditModal();
+    /* ------------------------------------------------------------
+       v170 · 포인터 이벤트 기반 실시간 드래그 (iOS 홈 화면 편집)
+       · 130ms 롱프레스(또는 가로 이동) → 드래그 모드 진입, 모달 스크롤 잠금
+       · 롱프레스 전 세로 스와이프 → 모달이 부드럽게 스크롤(모멘텀 포함)
+       · 아이콘을 잡으면 1.12배로 떠오르며 손끝을 1:1로 따라오고,
+         이웃 아이콘들은 FLIP 으로 스르르 자리를 비켜 줍니다.
+       ------------------------------------------------------------ */
+    var scrollEl = modal.querySelector('.sg5-qe-scroll');
+    var drag = null;
+    var autoRaf = 0;
+    var lastHaptic = 0;
+
+    function tap() {
+      try { if (navigator.vibrate) navigator.vibrate(6); } catch (e0) {}
+    }
+    function elsOfActive() {
+      return Array.prototype.slice.call(activeWrap.querySelectorAll('.sg5-qe-item[data-idx]'));
+    }
+    function setScroll(top) {
+      var max = scrollEl.scrollHeight - scrollEl.clientHeight;
+      if (max < 0) max = 0;
+      scrollEl.scrollTop = Math.max(0, Math.min(max, top));
+    }
+
+    function onDown(e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('[data-del]')) return;   /* − 배지는 드래그 없이 즉시 삭제 */
+      var el = e.target.closest('.sg5-qe-item[data-idx]');
+      if (!el || drag) return;
+      drag = {
+        el: el, id: el.getAttribute('data-id'), idx: Number(el.getAttribute('data-idx')),
+        pid: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY,
+        active: false, scrolling: false, timer: 0,
+        top0: scrollEl.scrollTop, sample: [], ghost: null, ox: 0, oy: 0
+      };
+      drag.timer = setTimeout(function () {
+        if (drag && !drag.active && !drag.scrolling) beginDrag(drag.lx, drag.ly);
+      }, 130);
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function pushSample(y) {
+      var now = performance.now();
+      drag.sample.push({ t: now, y: y });
+      while (drag.sample.length > 2 && now - drag.sample[0].t > 110) drag.sample.shift();
+      if (drag.sample.length > 6) drag.sample.shift();
+    }
+
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.pid) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      drag.lx = e.clientX; drag.ly = e.clientY;
+      if (drag.active) {
+        if (e.cancelable) e.preventDefault();
+        paintGhost(e.clientX, e.clientY);
+        hitTest(e.clientX, e.clientY);
+        return;
       }
-      dragFromIdx = null;
-    });
+      if (drag.scrolling) {
+        if (e.cancelable) e.preventDefault();
+        setScroll(drag.top0 - dy);
+        pushSample(e.clientY);
+        return;
+      }
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      var isTouch = e.pointerType !== 'mouse';
+      if (isTouch && ady > 8 && ady > adx * 1.1) {
+        drag.scrolling = true;
+        clearTimeout(drag.timer);
+        setScroll(drag.top0 - dy);
+        pushSample(e.clientY);
+        return;
+      }
+      if (adx > (isTouch ? 10 : 6) && adx >= ady) {
+        clearTimeout(drag.timer);
+        beginDrag(e.clientX, e.clientY);
+        return;
+      }
+      if (!isTouch && (adx > 6 || ady > 6)) {
+        clearTimeout(drag.timer);
+        beginDrag(e.clientX, e.clientY);
+      }
+    }
+
+    function beginDrag(x, y) {
+      var d = drag;
+      if (!d || d.active) return;
+      d.active = true;
+      clearTimeout(d.timer);
+      selectedIdx = null;
+      try { if (navigator.vibrate) navigator.vibrate(9); } catch (e0) {}
+      var r = d.el.getBoundingClientRect();
+      d.ox = x - r.left; d.oy = y - r.top;
+      var g = d.el.cloneNode(true);
+      g.className = 'sg5-qe-item sg5-qe-ghost';
+      g.removeAttribute('data-idx');
+      g.removeAttribute('data-id');
+      g.style.width = r.width + 'px';
+      g.style.height = r.height + 'px';
+      g.style.transform = 'translate3d(' + r.left + 'px,' + r.top + 'px,0) scale(1.12)';
+      document.body.appendChild(g);
+      d.ghost = g;
+      d.el.classList.remove('is-selected');
+      d.el.classList.add('is-drag-src');
+      modal.classList.add('is-dragging');
+      startAutoScroll();
+      hitTest(x, y);
+    }
+
+    function paintGhost(x, y) {
+      var g = drag && drag.ghost;
+      if (!g) return;
+      g.style.transform = 'translate3d(' + (x - drag.ox) + 'px,' + (y - drag.oy) + 'px,0) scale(1.12)';
+    }
+
+    function hitTest(x, y) {
+      var d = drag;
+      if (!d || !d.active) return;
+      var els = elsOfActive();
+      var best = null, bestDist = Infinity, bestR = null;
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.getAttribute('data-id') === d.id) continue;
+        var r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dist = Math.abs(x - cx) + Math.abs(y - cy) * 1.15;
+        if (dist < bestDist) { bestDist = dist; best = el; bestR = r; }
+      }
+      if (!best || bestDist > 150) return;
+      markPage(best);
+      var t = Number(best.getAttribute('data-idx'));
+      var after = x > bestR.left + bestR.width / 2;
+      var D = d.idx;
+      var ins = t + (after ? 1 : 0);
+      if (ins > D) ins -= 1;
+      if (ins === D || ins < 0) return;
+      if (ins >= draftIds.length) ins = draftIds.length - 1;
+      var arr = draftIds.slice();
+      var moved = arr.splice(D, 1)[0];
+      arr.splice(ins, 0, moved);
+      draftIds = arr;
+      d.idx = ins;
+      flipReorder();
+      var now = performance.now();
+      if (now - lastHaptic > 70) {
+        lastHaptic = now;
+        try { if (navigator.vibrate) navigator.vibrate(5); } catch (e0) {}
+      }
+    }
+
+    function markPage(el) {
+      var grid = (el && el.closest) ? el.closest('.sg5-qe-grid') : null;
+      var pg = grid ? grid.getAttribute('data-pg') : '';
+      var pills = activeWrap.querySelectorAll('.sg5-qe-pg-pill');
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.toggle('is-target', !!pg && pills[i].getAttribute('data-pg') === pg);
+      }
+    }
+
+    /* 자리 교체 → 이웃 아이콘을 FLIP 으로 스르르 옮깁니다 */
+    function flipReorder() {
+      var d = drag;
+      var before = {};
+      var els = elsOfActive();
+      for (var i = 0; i < els.length; i++) {
+        var k = els[i].getAttribute('data-id');
+        if (k && !before[k]) before[k] = els[i].getBoundingClientRect();
+      }
+      var top = scrollEl.scrollTop;
+      renderActive();
+      if (scrollEl.scrollTop !== top) scrollEl.scrollTop = top;
+      var after = elsOfActive();
+      for (var j = 0; j < after.length; j++) {
+        var el = after[j], id = el.getAttribute('data-id');
+        if (!d) continue;
+        if (id === d.id) { d.el = el; continue; }
+        var r0 = before[id];
+        if (!r0) continue;
+        var r1 = el.getBoundingClientRect();
+        var dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (!dx && !dy) continue;
+        el.style.transition = 'none';
+        el.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+      }
+      void activeWrap.offsetHeight;
+      for (var k2 = 0; k2 < after.length; k2++) {
+        var e2 = after[k2];
+        if (e2.style.transform && e2.style.transform !== 'none') {
+          e2.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+          e2.style.transform = '';
+        }
+      }
+    }
+
+    function startAutoScroll() {
+      if (autoRaf) cancelAnimationFrame(autoRaf);
+      autoRaf = requestAnimationFrame(autoTick);
+    }
+    function autoTick() {
+      autoRaf = 0;
+      var d = drag;
+      if (!d || !d.active) return;
+      var r = scrollEl.getBoundingClientRect();
+      var edge = 74, speed = 0;
+      if (d.ly < r.top + edge) speed = -9 * Math.min(1, (r.top + edge - d.ly) / edge);
+      else if (d.ly > r.bottom - edge) speed = 9 * Math.min(1, (d.ly - (r.bottom - edge)) / edge);
+      if (speed) {
+        var top = scrollEl.scrollTop, max = scrollEl.scrollHeight - scrollEl.clientHeight;
+        var next = Math.max(0, Math.min(max, top + speed));
+        if (next !== top) {
+          scrollEl.scrollTop = next;
+          hitTest(d.lx, d.ly);
+        }
+      }
+      autoRaf = requestAnimationFrame(autoTick);
+    }
+
+    function endDrag() {
+      var d = drag;
+      if (!d) return;
+      if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = 0; }
+      var target = activeWrap.querySelector('.sg5-qe-item[data-id="' + d.id + '"]');
+      var g = d.ghost;
+      if (target) {
+        var r = target.getBoundingClientRect();
+        if (g) {
+          g.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)';
+          g.style.transform = 'translate3d(' + r.left + 'px,' + r.top + 'px,0) scale(1)';
+          setTimeout(function () {
+            if (g.parentNode) g.parentNode.removeChild(g);
+            target.classList.remove('is-drag-src');
+            modal.classList.remove('is-dragging');
+          }, 185);
+        } else {
+          target.classList.remove('is-drag-src');
+          modal.classList.remove('is-dragging');
+        }
+      } else {
+        if (g && g.parentNode) g.parentNode.removeChild(g);
+        modal.classList.remove('is-dragging');
+      }
+      if (d.el && d.el.classList && d.el !== target) d.el.classList.remove('is-drag-src');
+      markPage(null);
+      try { if (navigator.vibrate) navigator.vibrate(7); } catch (e0) {}
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 380);
+    }
+
+    function momentum(sample) {
+      if (!sample || sample.length < 2) return;
+      var a = sample[0], b = sample[sample.length - 1];
+      var dt = b.t - a.t;
+      if (dt <= 0) return;
+      var v = (b.y - a.y) / dt;   /* px/ms (양수 = 손가락이 아래로) */
+      if (Math.abs(v) < 0.05) return;
+      v = Math.max(-3, Math.min(3, v));
+      var last = performance.now();
+      function step() {
+        var now = performance.now(), delta = Math.min(40, now - last);
+        last = now;
+        setScroll(scrollEl.scrollTop - v * delta);
+        v *= Math.pow(0.986, delta);
+        if (Math.abs(v) > 0.04) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function onUp(e) {
+      if (!drag || (e && e.pointerId !== drag.pid)) return;
+      var d = drag;
+      clearTimeout(d.timer);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      if (d.active) {
+        endDrag();
+      } else if (d.scrolling) {
+        momentum(d.sample);
+      }
+      drag = null;
+    }
+
+    activeWrap.addEventListener('pointerdown', onDown);
 
     poolGrid.addEventListener('click', function (e) {
       var addEl = e.target.closest('[data-add]');
@@ -37055,9 +37407,17 @@ var MYE_LUNAR_BITS = [
       renderEditModal();
       modal.classList.add('is-open');
       document.body.style.overflow = 'hidden';
+      scrollEl.scrollTop = 0;
     }
     function closeEditModal() {
+      if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = 0; }
+      drag = null;
+      var gs = document.querySelectorAll('.sg5-qe-ghost');
+      for (var gi = 0; gi < gs.length; gi++) if (gs[gi].parentNode) gs[gi].parentNode.removeChild(gs[gi]);
+      var srcs = activeWrap.querySelectorAll('.is-drag-src');
+      for (var si = 0; si < srcs.length; si++) srcs[si].classList.remove('is-drag-src');
       modal.classList.remove('is-open');
+      modal.classList.remove('is-dragging');
       document.body.style.overflow = '';
     }
     window.sg5OpenQuickEdit = openEditModal;
@@ -37068,6 +37428,7 @@ var MYE_LUNAR_BITS = [
       draftIds = DEFAULT_IDS.slice();
       selectedIdx = null;
       renderEditModal();
+      tap();
     });
     if (saveBtn) saveBtn.addEventListener('click', function () {
       saveOrder(draftIds);
