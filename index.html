@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v186';
+      window.SG5_BUILD_VERSION = 'v187';
     })();
   </script>
   <style id="phHubStyles">
@@ -11376,9 +11376,18 @@
   padding: 1.5px 5px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: var(--zc, #2563EB);
   border: 1px solid var(--zc, #2563EB); box-shadow: 0 1px 4px -2px rgba(9, 25, 50, .5);
   transform: translate(-50%, -50%);
-  animation: umLblIn .3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: opacity .18s ease;
+  animation: umLblIn .3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 .um-zlab.is-mine { background: #0F295C; border-color: #0F295C; color: #fff; }
+/* v187 — 폴리곤 이름표(항상 표시) · 점 이름표(점 아래) · 겹칠 때 흐리게 */
+.um-zlab.is-poly { box-shadow: 0 1px 5px -1px rgba(9, 25, 50, .45), 0 0 0 1px rgba(255, 255, 255, .55) inset; }
+.um-zlab.is-pt { transform: translate(-50%, 6px) !important; font-size: .46rem; padding: 1px 4px; }
+.um-zlab.is-dim { opacity: .35; }
+.um-zlab.is-off { display: none; }
+/* 위성 위에서는 진한 배경으로 읽히게 */
+#rgMap.jb-sat .um-zlab { background: rgba(15, 23, 42, .88); color: #fff; border-color: rgba(255, 255, 255, .7); text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+#rgMap.jb-sat .um-zlab.is-mine { background: #0F295C; border-color: #F3D69B; color: #fff; }
 @keyframes umLblIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 :root[data-theme="dark"] .um-zlab { background: rgba(23, 36, 59, .95); color: var(--zcd, var(--zc, #8FB4F7)); border-color: var(--zcd, var(--zc, #8FB4F7)); }
 :root[data-theme="dark"] .um-zlab.is-mine { background: #2F7BF0; border-color: #2F7BF0; color: #fff; }
@@ -38454,6 +38463,8 @@ var MYE_LUNAR_BITS = [
   var SITE_LL = [35.2108, 129.104];
 
   var zones = window.SG5_BUSAN_ZONES || ((typeof BXZONES !== 'undefined' && BXZONES) ? BXZONES : []);
+  /* 이름표가 같은 구역을 계속 찾을 수 있게 구역마다 고정 키를 붙인다 */
+  zones.forEach(function (q, i) { if (!q.__lid) q.__lid = 'z' + i; });
   var UM = { mode: 'site', k: '전체', g: '전체', s: '전체', pts: false };
   var map = null, zLayer = null, zLabels = [], siteSaved = null, inited = false;
 
@@ -38732,6 +38743,7 @@ var MYE_LUNAR_BITS = [
     if (!map) return;
     if (zLayer) { map.removeLayer(zLayer); zLayer = null; }
     zLabels = [];
+    zLabMk = {}; zLabSig = '';
     zLayer = L.layerGroup().addTo(map);
     var vis = visibleZones();
     vis.forEach(function (z) {
@@ -38753,44 +38765,180 @@ var MYE_LUNAR_BITS = [
     updateCount(vis);
   }
 
+  /* ── 구역 이름표(v187) ────────────────────────────────────────────────
+     · 폴리곤 구역: 경계 가운데(라벨 좌표)에 이름을 **항상** 붙인다. 점 마커나
+       다른 이름표에 자리를 양보해 사라지지 않는다. 폴리곤이 화면에 걸치면
+       라벨은 그 폴리곤이 보이는 범위 안으로 밀어 넣어 화면 밖으로 나가지 않는다.
+     · 폴리곤끼리 이름표가 크게 겹치면 낮은 우선순위(작은 면적)만 조금 흐리게
+       (opacity .35) 하고, 아예 숨기지는 않는다. `내 구역`은 언제나 최우선.
+     · 점 구역(개별·가로주택 등): 확대 15 이상에서 점 아래에 짧은 이름을 붙이고,
+       겹치면 예전처럼 일부만 숨긴다(폴리곤 이름표에는 양보).
+     · 다시 계산은 이동·확대가 끝났을 때(moveend/zoomend)만. 화면 안 구역 집합이
+       그대로면 마커 DOM을 새로 만들지 않고 위치·클래스만 갱신한다. */
+  var zLabMk = {}, zLabSig = '';
+
+  /* 폴리곤 위경도 경계 — 한 번만 계산해 구역에 붙여 둔다 */
+  function zoneBB(q) {
+    if (q.__bb) return q.__bb;
+    var co = q.poly.coordinates, rings = q.poly.type === 'Polygon' ? co : [].concat.apply([], co);
+    var s = 90, w = 180, n = -90, e = -180, i, j, p;
+    for (i = 0; i < rings.length; i++) {
+      for (j = 0; j < rings[i].length; j++) {
+        p = rings[i][j];
+        if (p[1] < s) s = p[1];
+        if (p[1] > n) n = p[1];
+        if (p[0] < w) w = p[0];
+        if (p[0] > e) e = p[0];
+      }
+    }
+    q.__bb = { s: s, w: w, n: n, e: e };
+    return q.__bb;
+  }
+
+  function labText(q) { return pillText(q); }
+  function labW(txt) { return Math.max(24, txt.length * 6.4 + 10); }
+
+  function makeZLab(q, txt, isPt) {
+    var tc = typeColor(q);
+    var ll = (q.lab && q.lab[0] != null) ? [q.lab[0], q.lab[1]] : [q.la, q.ln];
+    var mk = L.marker(ll, {
+      icon: L.divIcon({
+        className: 'um-zlab-wrap',
+        html: '<span class="um-zlab' + (q.me ? ' is-mine' : '') + (isPt ? ' is-pt' : ' is-poly') +
+          '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '" data-z="' + esc(q.n) + '" data-lid="' + esc(q.__lid || '') + '">' + esc(txt) + '</span>',
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      }),
+      interactive: true, keyboard: false,
+      zIndexOffset: q.me ? 1200 : (isPt ? 400 : 700)
+    });
+    mk.on('click', function () { openZ(q, ll); });
+    mk.addTo(zLayer);
+    return { mk: mk, txt: txt };
+  }
+  function zLabEl(rec) {
+    var w = rec && rec.mk ? rec.mk.getElement() : null;
+    return w ? w.firstChild : null;
+  }
+  function clearZLabels() {
+    for (var k in zLabMk) {
+      var rec = zLabMk[k];
+      if (rec && rec.mk && zLayer) { try { zLayer.removeLayer(rec.mk); } catch (e) {} }
+    }
+    zLabMk = {}; zLabSig = '';
+  }
+
   function layoutLabels() {
-    if (!map) return;
+    if (!map || !zLayer) return;
     var el = $('rgMap');
     var z = map.getZoom();
     if (el) el.classList.toggle('um-low', z < 12);
-    zLabels.forEach(function (m) { if (zLayer) { try { zLayer.removeLayer(m); } catch (e) {} } });
-    zLabels = [];
-    if (!zLayer) return;
-    var vis = visibleZones().filter(function (q) { return q.la != null; });
-    /* 확대했을 때만 이름표를 붙인다 — 축소 상태는 숫자 버블이 정보를 대신하고,
-       우리 구역 이름은 그 자리를 덮는 버블이 "서금사5"로 보여준다 */
-    var mine = z >= 13 ? vis.filter(function (q) { return q.me; }) : [];
-    var others = vis.filter(function (q) { return !q.me; });
-    var extras = z >= 13 ? others.slice(0, 70) : [];
-    var list = mine.concat(extras);
     var size = map.getSize();
-    var boxes = [];
-    list.forEach(function (q) {
-      var lab = q.lab ? [q.lab[0], q.lab[1]] : [q.la, q.ln];
-      var p = map.latLngToContainerPoint(lab);
-      var txt = pillText(q);
-      var w = Math.max(30, txt.length * 6.4 + 10), h = 16;
-      var box = { x: p.x - w / 2, y: p.y - h / 2, w: w, h: h };
-      if (box.x < 2 || box.y < 2 || box.x + box.w > size.x - 2 || box.y + box.h > size.y - 2) return;
-      for (var i = 0; i < boxes.length; i++) {
-        var b = boxes[i];
-        if (box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y) return;
+    var vis = visibleZones();
+    var padL = 3, padT = 3, padR = size.x - 3, padB = size.y - 3;
+    var polys = [], pts = [], i, q;
+
+    for (i = 0; i < vis.length; i++) {
+      q = vis[i];
+      if (q.poly) {
+        if (z < 13) continue;
+        var bb = zoneBB(q);
+        var a = map.latLngToContainerPoint([bb.n, bb.w]);
+        var b = map.latLngToContainerPoint([bb.s, bb.e]);
+        var x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
+        var y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+        if (x1 < padL || x0 > padR || y1 < padT || y0 > padB) continue;
+        polys.push({ q: q, x0: x0, y0: y0, x1: x1, y1: y1 });
+      } else if (z >= 15 && q.la != null && q.ln != null) {
+        var p = map.latLngToContainerPoint([q.la, q.ln]);
+        if (p.x < padL || p.x > padR || p.y < padT || p.y > padB) continue;
+        pts.push({ q: q, x: p.x, y: p.y });
       }
-      boxes.push(box);
-      var tc = typeColor(q);
-      var mk = L.marker(lab, {
-        icon: L.divIcon({ className: 'um-zlab-wrap', html: '<span class="um-zlab' + (q.me ? ' is-mine' : '') + '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '">' + esc(txt) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] }),
-        keyboard: false, zIndexOffset: q.me ? 900 : 0
-      });
-      mk.on('click', function () { openZ(q, lab); });
-      mk.addTo(zLayer);
-      zLabels.push(mk);
+    }
+    /* 내 구역 → 넓은 면적 순 */
+    polys.sort(function (A, B) {
+      if (A.q.me !== B.q.me) return A.q.me ? -1 : 1;
+      return (B.q.area || 0) - (A.q.area || 0);
     });
+
+    var want = {}, key;
+    for (i = 0; i < polys.length; i++) want[polys[i].q.__lid] = 1;
+    for (i = 0; i < pts.length; i++) want[pts[i].q.__lid] = 1;
+    var sig = Object.keys(want).sort().join(',');
+    if (sig !== zLabSig) {
+      for (key in zLabMk) {
+        if (want[key]) continue;
+        try { zLayer.removeLayer(zLabMk[key].mk); } catch (e) {}
+        delete zLabMk[key];
+      }
+      zLabSig = sig;
+    }
+
+    var boxes = [];   /* 폴리곤 이름표 자리 — 겹치면 낮은 우선순위를 흐리게 */
+    var h = 17;
+    for (i = 0; i < polys.length; i++) {
+      var o = polys[i];
+      q = o.q;
+      var txt = labText(q), w = labW(txt);
+      var cx, cy;
+      var lab = q.lab ? map.latLngToContainerPoint([q.lab[0], q.lab[1]]) : null;
+      if (lab) { cx = lab.x; cy = lab.y; }
+      else { cx = (o.x0 + o.x1) / 2; cy = (o.y0 + o.y1) / 2; }
+      /* 보이는 폴리곤 범위(∩ 화면) 안으로 이름표를 밀어 넣는다 */
+      var ix0 = Math.max(o.x0, padL), ix1 = Math.min(o.x1, padR);
+      var iy0 = Math.max(o.y0, padT), iy1 = Math.min(o.y1, padB);
+      if (ix1 < ix0) { ix0 = ix1 = (ix0 + ix1) / 2; }
+      if (iy1 < iy0) { iy0 = iy1 = (iy0 + iy1) / 2; }
+      var loX = ix0 + w / 2, hiX = ix1 - w / 2;
+      cx = hiX < loX ? (ix0 + ix1) / 2 : Math.min(Math.max(cx, loX), hiX);
+      var loY = iy0 + h / 2, hiY = iy1 - h / 2;
+      cy = hiY < loY ? (iy0 + iy1) / 2 : Math.min(Math.max(cy, loY), hiY);
+
+      var box = { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+      var dim = false;
+      for (var j = 0; j < boxes.length; j++) {
+        var bb2 = boxes[j];
+        if (box.x < bb2.x + bb2.w && box.x + box.w > bb2.x && box.y < bb2.y + bb2.h && box.y + box.h > bb2.y) { dim = true; break; }
+      }
+      /* 내 구역은 흐려지지도 않는다 */
+      if (q.me) dim = false;
+      boxes.push(box);
+
+      key = q.__lid;
+      var rec = zLabMk[key];
+      if (!rec) { rec = zLabMk[key] = makeZLab(q, txt, false); }
+      else if (rec.txt !== txt) { var rel = zLabEl(rec); if (rel) rel.textContent = txt; rec.txt = txt; }
+      rec.mk.setLatLng(map.containerPointToLatLng([cx, cy]));
+      var le = zLabEl(rec);
+      if (le) {
+        le.classList.toggle('is-dim', dim);
+        le.classList.remove('is-off');
+      }
+    }
+
+    /* 점 이름 — 폴리곤 이름표·앞선 점 이름표와 겹치면 숨긴다 */
+    for (i = 0; i < pts.length; i++) {
+      var po = pts[i];
+      q = po.q;
+      var ptxt = labText(q), pw = labW(ptxt);
+      var pbox = { x: po.x - pw / 2, y: po.y + 5, w: pw, h: h };
+      var hide = false;
+      for (var k = 0; k < boxes.length; k++) {
+        var bk = boxes[k];
+        if (pbox.x < bk.x + bk.w && pbox.x + pbox.w > bk.x && pbox.y < bk.y + bk.h && pbox.y + pbox.h > bk.y) { hide = true; break; }
+      }
+      if (pbox.x < padL || pbox.x + pbox.w > padR || pbox.y + pbox.h > padB) hide = true;
+      if (!hide) boxes.push(pbox);
+      key = q.__lid;
+      var prec = zLabMk[key];
+      if (!prec) { prec = zLabMk[key] = makeZLab(q, ptxt, true); }
+      else if (prec.txt !== ptxt) { var pel = zLabEl(prec); if (pel) pel.textContent = ptxt; prec.txt = ptxt; }
+      prec.mk.setLatLng([q.la, q.ln]);
+      var pel2 = zLabEl(prec);
+      if (pel2) {
+        pel2.classList.remove('is-dim');
+        pel2.classList.toggle('is-off', hide);
+      }
+    }
   }
 
   function updateCount(vis) {
@@ -38843,6 +38991,7 @@ var MYE_LUNAR_BITS = [
       if (chip) chip.hidden = true;
       if (note) note.textContent = '구역 경계 · 주변 시세 · 학군 · 역';
       if (zLayer) { map.removeLayer(zLayer); zLayer = null; zLabels = []; }
+      zLabMk = {}; zLabSig = '';
       if (pinGroup) { map.removeLayer(pinGroup); pinGroup = null; }
       if (clusterGroup) { map.removeLayer(clusterGroup); clusterGroup = null; }
       var r2 = RG();

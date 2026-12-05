@@ -861,8 +861,7 @@
     var html = document.documentElement;
     if (on) html.setAttribute('data-bighand', '1'); else html.removeAttribute('data-bighand');
     LSset(K.bh, on ? '1' : '');
-    var sw = $('v185SetBhSwitch');
-    if (sw) sw.classList.toggle('on', !!on);
+    syncSetSwitch('v185SetBhSwitch', !!on);
     renderBigHand();
   }
   function buildBigHand(anchor) {
@@ -1391,6 +1390,33 @@
   }
 
   /* ═══════════════ 10. 설정 · 부팅 ═══════════════ */
+  /* v187 — 설정 스위치는 `.sg5-switch.is-on` 이 켜진 모양이다.
+     예전에는 클래스 `on` 을 붙여서 눌러도 회색 OFF 로 남아 있었다. */
+  function syncSetSwitch(id, on) {
+    var sw = $(id);
+    if (!sw) return;
+    sw.classList.toggle('is-on', !!on);
+    sw.classList.remove('on');
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  function syncSettingsSwitches() {
+    syncSetSwitch('v185SetBhSwitch', bhOn());
+    syncSetSwitch('v185SetTermSwitch', termsOn());
+  }
+
+  /* 용어 풀이 끄기 — 본문에 감싼 용어를 원래 글자로 되돌린다 */
+  function unmarkTerms() {
+    var spans = qsa('.v185-term');
+    spans.forEach(function (sp) {
+      var p = sp.parentNode;
+      if (!p) return;
+      p.replaceChild(document.createTextNode(sp.textContent), sp);
+    });
+    qsa('[data-v185tm]').forEach(function (el) { el.removeAttribute('data-v185tm'); });
+    TERM_TOTAL = 0;
+    closePop(true);
+  }
+
   function injectSettings() {
     var backdrop = $('sg5SettingsBackdrop');
     if (!backdrop || $('v185SetSec')) return;
@@ -1412,26 +1438,9 @@
     });
     if (target) inner.insertBefore(sec, target); else inner.appendChild(sec);
 
-    $('v185SetBhRow').addEventListener('click', function () { applyBigHand(!bhOn()); });
-    $('v185SetOnbRow').addEventListener('click', function () {
-      LSdel(K.onb);
-      var s = $('v185Onb');
-      if (s) s.hidden = true;
-      var c = $('v185MyCards');
-      if (c) c.hidden = true;
-      try { if (typeof window.sg5CloseSettings === 'function') window.sg5CloseSettings(); } catch (e) {}
-      jump('rvMy');
-      setTimeout(function () { renderOnboard(); }, 300);
-    });
-    $('v185SetTermRow').addEventListener('click', function () {
-      var on = termsOn();
-      LSset(K.terms, on ? '0' : '1');
-      var sw = $('v185SetTermSwitch');
-      if (sw) sw.classList.toggle('on', !on);
-      if (!on) setTimeout(markTerms, 200);
-    });
-    $('v185SetBhSwitch').classList.toggle('on', bhOn());
-    $('v185SetTermSwitch').classList.toggle('on', termsOn());
+    /* v187 — 리스너는 문서 위임(bindDelegates) 한 곳에만 건다.
+       설정 화면이 다시 그려져도 항상 동작하고, 두 번 켜지지 않는다. */
+    syncSettingsSwitches();
   }
 
   function buildAll() {
@@ -1454,6 +1463,28 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      /* ── v187 설정 · 큰 글씨/처음 안내 섹션 (문서 위임) ── */
+      if (t.closest('#v185SetBhRow')) { applyBigHand(!bhOn()); return; }
+      if (t.closest('#v185SetOnbRow')) {
+        LSdel(K.onb);
+        var onbS = $('v185Onb');
+        if (onbS) onbS.hidden = true;
+        var onbC = $('v185MyCards');
+        if (onbC) onbC.hidden = true;
+        try { if (typeof window.sg5CloseSettings === 'function') window.sg5CloseSettings(); } catch (e0) {}
+        jump('rvMy');
+        setTimeout(function () { renderOnboard(); }, 300);
+        return;
+      }
+      if (t.closest('#v185SetTermRow')) {
+        var tOn = termsOn();
+        LSset(K.terms, tOn ? '0' : '1');
+        syncSetSwitch('v185SetTermSwitch', !tOn);
+        if (!tOn) setTimeout(function () { try { markTerms(); } catch (e1) {} }, 160);
+        else { try { unmarkTerms(); } catch (e2) {} }
+        return;
+      }
 
       var ob = t.closest('[data-ob]');
       if (ob && ob.closest('#v185Onb')) {
@@ -1516,6 +1547,19 @@
   function boot() {
     try { injectCss(); } catch (e) {}
     try { bindDelegates(); } catch (e) {}
+    /* 설정을 열 때마다 스위치를 저장값과 맞춘다 */
+    try {
+      var openSet = window.sg5OpenSettings;
+      if (typeof openSet === 'function' && !openSet.__v185Wrapped) {
+        var wrappedSet = function () {
+          var r = openSet.apply(this, arguments);
+          try { syncSettingsSwitches(); } catch (e0) {}
+          return r;
+        };
+        wrappedSet.__v185Wrapped = 1;
+        window.sg5OpenSettings = wrappedSet;
+      }
+    } catch (e1) {}
     try { initTerms(); } catch (e) {}
     try { initLiquid(); } catch (e) {}
     try { buildAll(); } catch (e) {}
