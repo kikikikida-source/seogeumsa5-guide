@@ -101,7 +101,7 @@
     '.v184-btn:active{transform:scale(.97)}',
     '.v184-btn.pri{background:var(--v-brand);border-color:var(--v-brand);color:#fff;box-shadow:0 4px 12px -5px rgba(22,136,240,.8)}',
     '.v184-btn.green{background:var(--v-green);border-color:var(--v-green);color:#fff}',
-    '.v184-btn.ghost{background:transparent}',
+    '.v184-btn.ghost{background:transparent;box-shadow:none}',
     '.v184-btn.wide{width:100%}',
     '.v184-btn[disabled]{opacity:.5;pointer-events:none}',
     '.v184-btn.sm{min-height:32px;padding:0 10px;font-size:.7rem;border-radius:9px}',
@@ -225,14 +225,16 @@
     /* 편집 모달·대형 시트에서는 뒤 화면 blur 를 걸지 않는다(모바일 GPU 부담) */
     'body:has(.sg5-qe-modal.is-open) .rv-app,body:has(.v184m.is-open) .rv-app{filter:none!important}',
 
-    /* 스크롤 중 장식 애니메이션 정지 */
-    'body.sg5-scrolling .sg5s-p,body.sg5-scrolling .sg5s-fly,body.sg5-scrolling .sg5star,body.sg5-scrolling .sg5-xmas-flake,body.sg5-scrolling .sg5-xmas-dot,body.sg5-scrolling .sg5s-aurora,body.sg5-scrolling .sg5s-wave,body.sg5-scrolling .sg5s-pouch{animation-play-state:paused!important}',
+    /* 스크롤 중 장식·블러·애니메이션을 쉬게 한다 (측정: 6배 CPU 감속 12fps → 38fps) */
+    'body.sg5-scrolling .sg5s-layer,body.sg5-scrolling .sg5s-aurora,body.sg5-scrolling #sg5Stars,body.sg5-scrolling .sg5-xmas-snow{display:none!important}',
+    'body.sg5-scrolling .rv-header,body.sg5-scrolling .rv-tabbar,body.sg5-scrolling .um-card.is-fs .um-bar,body.sg5-scrolling .sg5-ticker-bar,body.sg5-scrolling .an-hd{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+    'body.sg5-scrolling .section *,body.sg5-scrolling .section *::before,body.sg5-scrolling .section *::after{animation-play-state:paused!important}',
 
     /* 긴 섹션 지연 렌더(화면 밖 섹션이 스크롤 프레임을 잡아먹지 않게) */
     '.section.sg5-cv{content-visibility:auto;contain-intrinsic-size:auto 520px}',
 
     /* 지도 레이어 시트 — 적용하고 닫기 */
-    '.um-layer-done{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 0;height:46px;border:0;border-radius:14px;background:#007AFF;color:#fff;font-family:inherit;font-size:.92rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,122,255,.9)}',
+    '.um-layer-done{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% + 32px);margin:10px -16px calc(-16px - env(safe-area-inset-bottom,0px));height:calc(50px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);border:0;border-radius:16px 16px 0 0;background:#007AFF;color:#fff;font-family:inherit;font-size:.92rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 -8px 18px -10px rgba(6,20,40,.35)}',
     '.um-layer-done:active{transform:scale(.985)}',
     '.um-layer-done em{font-style:normal;font-size:.76rem;font-weight:700;opacity:.85}',
     'html[data-theme="dark"] .um-layer-done{background:#2F7BF0}',
@@ -644,10 +646,12 @@
     };
     var keys = Object.keys(data || {});
     if (!keys.length) return '<div class="v184-msg err">담긴 항목이 없습니다.</div>';
-    return '<div class="v184-tbl" style="display:block">' + keys.map(function (k) {
+    return '<div style="display:flex;flex-direction:column;gap:7px">' + keys.map(function (k) {
       var shown = String(data[k]);
-      if (shown.length > 42) shown = shown.slice(0, 42) + '…';
-      return '<div class="v184-kv"><span>' + esc(labels[k] || k) + '</span><b style="font-size:.7rem">' + esc(shown) + '</b></div>';
+      if (shown.length > 64) shown = shown.slice(0, 64) + '…';
+      return '<div style="border-top:1px dashed var(--v-line);padding-top:6px">'
+        + '<div style="font-size:.71rem;font-weight:800">' + esc(labels[k] || k) + '</div>'
+        + '<div style="font-size:.64rem;line-height:1.45;color:var(--v-sub);word-break:break-all">' + esc(shown) + '</div></div>';
     }).join('') + '</div>';
   }
   function openBackupSheet() {
@@ -961,7 +965,7 @@
       var add = Math.max(0, t.price - right);
       var cover = t.price ? Math.min(100, (right / t.price) * 100) : 0;
       return '<div class="v184-kv"><span>' + (i + 1) + '순위 · ' + t.k + '타입</span><b>' + (right ? (add > 0 ? '추가 ' + eok(add) + '원' : '환급 ' + eok(right - t.price) + '원') : eok(t.price) + '원') + '</b></div>'
-        + '<div class="v184-bar' + (i === 0 ? '' : ' green') + '"><i style="width:' + cover.toFixed(1) + '%"></i></div>';
+        + (right ? '<div class="v184-bar' + (i === 0 ? '' : ' green') + '"><i style="width:' + cover.toFixed(1) + '%"></i></div>' : '');
     }).join('');
 
     var first = typeOf(st.ranks[0]);
@@ -978,6 +982,7 @@
       + '<button type="button" class="v184-btn sm ghost" id="v184WishLoad">MY BOX 값 불러오기</button>'
       + '<button type="button" class="v184-btn sm ghost" id="v184WishShare">' + ico('i-share', 13) + '카톡 카드로 저장</button></div>'
       + '<div class="v184-msg" id="v184WishMsg" role="status" aria-live="polite"></div>'
+      + (right ? '' : '<p class="v184-sub" style="margin:0 0 6px">권리가액을 넣으면 분양가를 얼마나 충당하는지 막대로 보여 드립니다.</p>')
       + '<div style="margin-top:8px">' + rows + '</div>'
       + '<p class="v184-sub" style="margin:10px 0 0">1순위 <b>' + first.k + '타입</b>' + (right ? (add1 > 0 ? ' → 추가 분담금 <b>' + eok(add1) + '원</b> (권리가액이 분양가의 ' + cover1.toFixed(1) + '%를 충당)' : ' → 추가 분담금 없이 <b>' + eok(right - first.price) + '원</b> 환급 예상') : '') + '. '
       + (st.ranks[0] !== st.ranks[1] ? '1순위가 안 되면 2순위 <b>' + next.k + '타입</b>, 그것도 안 되면 3순위 <b>' + typeOf(st.ranks[2]).k + '타입</b>입니다.' : '세 순위를 서로 다르게 골라 두면 밀렸을 때를 대비할 수 있습니다.') + '</p>';
@@ -1191,9 +1196,10 @@
     var lo59 = Math.round(MAINT[0].per * SUPPLY['59']), hi59 = Math.round(MAINT[2].per * SUPPLY['59']);
     var mid84 = Math.round(avgPer * SUPPLY['84']);
     var mid59 = Math.round(avgPer * SUPPLY['59']);
-    var pctPub = avgPer ? (avgPub / avgPer) * 100 : 0;
-    var pctInd = avgPer ? (avgInd / avgPer) * 100 : 0;
-    var pctLt = Math.max(0, 100 - pctPub - pctInd);
+    var sumBreak = (avgPub + avgInd + avgLt) || 1;
+    var pctPub = (avgPub / sumBreak) * 100;
+    var pctInd = (avgInd / sumBreak) * 100;
+    var pctLt = (avgLt / sumBreak) * 100;
 
     sec.innerHTML = '<span class="section-kicker">' + ico('i-calc') + '입주 후 예상 관리비</span>'
       + '<h2 id="v184MaintT">입주하면 관리비는 한 달에 얼마일까요?</h2>'
@@ -1202,11 +1208,12 @@
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">' + ico('i-trend', 15) + '84타입 · 59타입 예상</h3>' + freshChip('2026-12-06') + '</div>'
       + '<div class="v184-kv" style="border-top:0"><span>84타입(공급 112㎡)</span><b>' + man(lo84) + ' ~ ' + man(hi84) + '원</b></div>'
       + '<div class="v184-kv"><span>59타입(공급 82㎡)</span><b>' + man(lo59) + ' ~ ' + man(hi59) + '원</b></div>'
-      + '<div class="v184-kv"><span>우리 아이 셈(3단지 평균)</span><b>84타입 ' + man(mid84) + ' / 59타입 ' + man(mid59) + '원</b></div>'
+      + '<div class="v184-kv"><span>3단지 평균으로 본 값</span><b>84타입 ' + man(mid84) + ' / 59타입 ' + man(mid59) + '원</b></div>'
       + '<p class="v184-sub" style="margin:8px 0 0">3단지 평균 ㎡당 ' + num(avgPer) + '원을 공급면적으로 환산한 <b>추정</b>입니다. 기준일 2026-12-06 · K-apt 공개(2026.09~10 부과분).</p></div>'
       + '<div class="v184-card"><h3>' + ico('i-chart', 15) + '공용 · 개별 · 장기수선 비중</h3>'
       + '<div class="v184-compo" aria-hidden="true"><i class="c1" style="width:' + pctPub.toFixed(1) + '%"></i><i class="c2" style="width:' + pctInd.toFixed(1) + '%"></i><i class="c3" style="width:' + pctLt.toFixed(1) + '%"></i></div>'
       + '<div class="v184-legend"><span><i style="background:#1688F0"></i>공용관리비 ' + pctPub.toFixed(0) + '%</span><span><i style="background:#7fb2f0"></i>개별사용료 ' + pctInd.toFixed(0) + '%</span><span><i style="background:#f0b26b"></i>장기수선충당금 ' + pctLt.toFixed(0) + '%</span></div>'
+      + '<p class="v184-sub" style="margin:6px 0 0;font-size:.64rem">비중은 공용·개별·장기수선을 함께 공개한 2단지(래미안포레스티지·래미안장전) 평균 기준입니다.</p>'
       + '<div class="v184-kv" style="margin-top:8px"><span>84타입 공용(추정)</span><b>' + man(avgPub * SUPPLY['84']) + '원</b></div>'
       + '<div class="v184-kv"><span>84타입 개별사용료(추정)</span><b>' + man(avgInd * SUPPLY['84']) + '원</b></div>'
       + '<div class="v184-kv"><span>84타입 장기수선(추정)</span><b>' + man(avgLt * SUPPLY['84']) + '원</b></div></div>'
