@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v180';
+      window.SG5_BUILD_VERSION = 'v181';
     })();
   </script>
   <style id="phHubStyles">
@@ -38211,7 +38211,11 @@ var MYE_LUNAR_BITS = [
       var narrow = el.clientWidth < 260;
       rgMap = L.map(el, {
         center: narrow ? [35.2128, 129.1026] : [35.2108, 129.104], zoom: narrow ? 14 : 15, minZoom: 12, maxZoom: 18,
-        zoomControl: false, scrollWheelZoom: false, zoomSnap: 1, attributionControl: true, minZoom: 9
+        zoomControl: false, scrollWheelZoom: false, zoomSnap: 1, attributionControl: true, minZoom: 9,
+        /* v181 — Apple Maps 스타일 부드러운 이동: 줌·페이드·마커 줌 애니메이션 + 관성 */
+        zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true, zoomAnimationThreshold: 4,
+        inertia: true, inertiaDeceleration: 3000, inertiaMaxSpeed: 1800, easeLinearity: 0.28,
+        preferCanvas: true
       });
       rgMap.attributionControl.setPrefix('');
       L.control.zoom({ position: 'bottomright' }).addTo(rgMap);
@@ -38395,6 +38399,7 @@ var MYE_LUNAR_BITS = [
   else rgInit();
   window.addEventListener('load', function () { setTimeout(function () { if (rgMap) { rgMap.invalidateSize(); rgRePop(); } else { rgInit(); } }, 400); });
   window.rgSelect = rgSelect;
+  window.SG5_APTS = RG_APTS;
   window.rgFocusMap = rgFocusMap;
 })();
 </script>
@@ -38477,6 +38482,7 @@ var MYE_LUNAR_BITS = [
         UM.s = s; buildChips(); paintZones(false);
       }));
     });
+    try { document.dispatchEvent(new CustomEvent('sg5:chips')); } catch (e) {}
   }
 
   /* ── 부산정비사업현황 그리기 ── */
@@ -38527,8 +38533,14 @@ var MYE_LUNAR_BITS = [
       '<dl>' + rows.join('') + '</dl>' +
       '<p class="rg-pop-n">' + esc(z.tg) + ' · ' + esc(z.src || '부산광역시') + '</p>' + link + '</div>';
   }
+  /* 핀·구역을 누르면 먼저 Apple Maps식 하단 요약 카드(v181)를 띄우고,
+     카드의 `상세 보기 ›`가 이 함수(기존 상세 모달/말풍선)를 연다. */
   function openZ(z, ll) {
     if (window.SG5_TOOL_CATCH && window.SG5_TOOL_CATCH(ll)) return;
+    if (window.SG5_CARD && window.SG5_CARD.open) { window.SG5_CARD.open(z, ll); return; }
+    openZDirect(z, ll);
+  }
+  function openZDirect(z, ll) {
     if (window.SG5_DETAIL && window.SG5_DETAIL.open) { window.SG5_DETAIL.open(z, ll); return; }
     if (!map || !ll) return;
     try { if (window.__umPop) map.closePopup(window.__umPop); } catch (e) {}
@@ -38539,6 +38551,7 @@ var MYE_LUNAR_BITS = [
     }).setLatLng(ll).setContent(zPop(z));
     window.__umPop.openOn(map);
   }
+  window.SG5_OPEN_ZONE = openZDirect;
 
   function fitZones(vis) {
     if (!map) return;
@@ -38565,6 +38578,115 @@ var MYE_LUNAR_BITS = [
     }
   }
 
+  /* ── 개별 핀·번호 버블 클러스터 (v181) ─────────────────────────────
+     378곳을 한 번에 찍으면 지도가 덮이고 버벅이므로, 줌 14 미만에서는
+     화면 격자(거리) 기준으로 묶어 iOS 숫자 버블(예: 18 · 금정 32)로 보여주고,
+     버블을 누르면 부드럽게 확대되며 개별 핀이 펼쳐진다. 외부 CDN 없이 순수 JS. */
+  var pinGroup = null, clusterGroup = null;
+  function pinClsOf(z) {
+    return z.me ? 'is-mine' : (z.tg === '가로주택' ? 'is-ga' : (z.tg === '소규모정비' ? 'is-sq' : (z.tg === '지역주택조합' ? 'is-dia' : (z.tg === '관리지역' ? 'is-reg' : ''))));
+  }
+  function pinMarker(z) {
+    var tc = typeColor(z);
+    var mk = L.marker([z.la, z.ln], {
+      icon: L.divIcon({ className: 'um-zpin-wrap', html: '<span class="um-zpin ' + pinClsOf(z) + '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '"></span>', iconSize: [10, 10], iconAnchor: [5, 5] }),
+      keyboard: false, title: z.n
+    });
+    mk.on('click', function () { openZ(z, [z.la, z.ln]); });
+    return mk;
+  }
+  function renderPins(vis) {
+    if (!map) return;
+    if (pinGroup) { map.removeLayer(pinGroup); pinGroup = null; }
+    if (clusterGroup) { map.removeLayer(clusterGroup); clusterGroup = null; }
+    var list = (vis || visibleZones()).filter(function (q) { return q.la != null && q.ln != null; });
+    if (!list.length) return;
+    var z = map.getZoom();
+    if (z >= 13) {
+      /* 확대 상태 — 화면에 보이는 구역만 개별 핀 (경계 도형이 있는 구역은 도형으로) */
+      var bounds = map.getBounds().pad(0.12);
+      pinGroup = L.layerGroup();
+      list.forEach(function (q) {
+        if (q.poly) return;
+        if (!bounds.contains([q.la, q.ln])) return;
+        pinMarker(q).addTo(pinGroup);
+      });
+      pinGroup.addTo(map);
+      return;
+    }
+    /* 축소 상태 — 화면 격자 클러스터 */
+    var cell = z <= 9 ? 132 : (z <= 10 ? 124 : (z <= 11 ? 82 : 62));
+    var cells = {}, groups = [];
+    list.forEach(function (q) {
+      var ll = (q.lab && q.lab[0] != null) ? [q.lab[0], q.lab[1]] : [q.la, q.ln];
+      var p = map.project(L.latLng(ll[0], ll[1]), z);
+      var k = Math.floor(p.x / cell) + '|' + Math.floor(p.y / cell);
+      var c = cells[k];
+      if (!c) { c = cells[k] = { n: 0, px: 0, py: 0, g: {} }; groups.push(c); }
+      c.n++; c.px += p.x; c.py += p.y;
+      var g = q.g || '기타';
+      c.g[g] = (c.g[g] || 0) + 1;
+      if (!c.one) c.one = q; else c.one = null;
+      if (q.me) c.hasMine = 1;
+    });
+    groups.forEach(function (c) { c.px /= c.n; c.py /= c.n; });
+    clusterGroup = L.layerGroup();
+    /* 이름표가 붙은 버블은 폭이 넓어 이웃 버블과 겹치기 쉬우므로,
+       예상 폭을 기준으로 가까운 클러스터를 서로 합친다(최대 4회). */
+    var mineQ = list.filter(function (q) { return q.me; })[0];
+    function labelOf(c) {
+      if (c.hasMine && z >= 11 && c.n <= 80) return '서금사5';
+      var top = '', tn = -1;
+      Object.keys(c.g).forEach(function (g) { if (c.g[g] > tn) { tn = c.g[g]; top = g; } });
+      /* 그 구역이 버블의 절반 이상일 때만 이름을 붙인다 — 아니면 숫자만 */
+      var nm = (top && tn >= c.n * 0.55) ? top.replace(/구$/, '') : '';
+      return ((z <= 10 && nm) ? nm + ' ' : '') + c.n;
+    }
+    function wear(c) { return Math.min(106, 30 + labelOf(c).length * 7.4); }
+    var pass = 0, changed = true;
+    while (changed && pass < 4) {
+      changed = false; pass++;
+      for (var i = 0; i < groups.length; i++) {
+        var A = groups[i];
+        if (!A) continue;
+        for (var j = i + 1; j < groups.length; j++) {
+          var B = groups[j];
+          if (!B) continue;
+          var dx = A.px - B.px, dy = A.py - B.py;
+          var need = (wear(A) + wear(B)) / 2 + 4;
+          if (dx * dx + dy * dy < need * need) {
+            var tot = A.n + B.n;
+            A.px = (A.px * A.n + B.px * B.n) / tot;
+            A.py = (A.py * A.n + B.py * B.n) / tot;
+            A.n = tot;
+            for (var gk in B.g) A.g[gk] = (A.g[gk] || 0) + B.g[gk];
+            A.one = null;
+            if (B.hasMine) A.hasMine = 1;
+            groups.splice(j, 1); j--; changed = true;
+          }
+        }
+      }
+    }
+    groups.forEach(function (c) {
+      if (c.n === 1 && c.one) { pinMarker(c.one).addTo(clusterGroup); return; }
+      var label = labelOf(c);
+      var sz = (c.hasMine ? ' is-mine' : '') + (c.n >= 60 ? ' is-big' : (c.n >= 25 ? ' is-mid' : ''));
+      var ll = map.unproject(L.point(c.px, c.py), z);
+      var mk = L.marker(ll, {
+        icon: L.divIcon({ className: 'um-clu-wrap', html: '<span class="um-clu' + sz + '">' + label + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] }),
+        keyboard: false, title: c.n + '곳 — 눌러서 확대'
+      });
+      mk.on('click', function (e) {
+        if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+        try { map.flyTo(ll, Math.min(16, z + 2), { duration: .55 }); }
+        catch (err) { map.setView(ll, Math.min(16, z + 2)); }
+      });
+      mk.addTo(clusterGroup);
+    });
+    clusterGroup.addTo(map);
+  }
+  window.SG5_RENDER_PINS = renderPins;
+
   function paintZones(fit) {
     if (!map) return;
     if (zLayer) { map.removeLayer(zLayer); zLayer = null; }
@@ -38582,17 +38704,9 @@ var MYE_LUNAR_BITS = [
             l.on('mouseout', function () { l.setStyle(zoneStyle(z)); });
           }
         }).addTo(zLayer);
-      } else if (z.la != null && z.ln != null) {
-        var cls = z.me ? 'is-mine' : (z.tg === '가로주택' ? 'is-ga' : (z.tg === '소규모정비' ? 'is-sq' : (z.tg === '지역주택조합' ? 'is-dia' : (z.tg === '관리지역' ? 'is-reg' : ''))));
-        var tc = typeColor(z);
-        var mk = L.marker([z.la, z.ln], {
-          icon: L.divIcon({ className: 'um-zpin-wrap', html: '<span class="um-zpin ' + cls + '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '"></span>', iconSize: [10, 10], iconAnchor: [5, 5] }),
-          keyboard: false, title: z.n
-        });
-        mk.on('click', function () { openZ(z, [z.la, z.ln]); });
-        mk.addTo(zLayer);
       }
     });
+    renderPins(vis);
     if (fit) fitZones(vis);
     layoutLabels();
     updateCount(vis);
@@ -38607,12 +38721,11 @@ var MYE_LUNAR_BITS = [
     zLabels = [];
     if (!zLayer) return;
     var vis = visibleZones().filter(function (q) { return q.la != null; });
-    var mine = vis.filter(function (q) { return q.me; });
+    /* 확대했을 때만 이름표를 붙인다 — 축소 상태는 숫자 버블이 정보를 대신하고,
+       우리 구역 이름은 그 자리를 덮는 버블이 "서금사5"로 보여준다 */
+    var mine = z >= 13 ? vis.filter(function (q) { return q.me; }) : [];
     var others = vis.filter(function (q) { return !q.me; });
-    var extras;
-    if (z >= 14) extras = others.slice(0, 70);
-    else if (z >= 10) extras = others.filter(function (q) { return q.poly; }).sort(function (a, b) { return (b.area || 0) - (a.area || 0); }).slice(0, 12);
-    else extras = [];
+    var extras = z >= 13 ? others.slice(0, 70) : [];
     var list = mine.concat(extras);
     var size = map.getSize();
     var boxes = [];
@@ -38689,6 +38802,8 @@ var MYE_LUNAR_BITS = [
       if (chip) chip.hidden = true;
       if (note) note.textContent = '구역 경계 · 주변 시세 · 학군 · 역';
       if (zLayer) { map.removeLayer(zLayer); zLayer = null; zLabels = []; }
+      if (pinGroup) { map.removeLayer(pinGroup); pinGroup = null; }
+      if (clusterGroup) { map.removeLayer(clusterGroup); clusterGroup = null; }
       var r2 = RG();
       if (r2 && r2.siteMarker && !map.hasLayer(r2.siteMarker)) r2.siteMarker.addTo(map);
       if (siteSaved && r2 && r2.setLayer) {
@@ -38793,8 +38908,9 @@ var MYE_LUNAR_BITS = [
     inited = true;
     wireUI();
     buildChips();
-    map.on('zoomend moveend', function () { if (UM.mode === 'busan') layoutLabels(); });
-    window.sg5Unified = { setMode: setMode, setFilters: setFilters, showZone: showZone, goMine: goMine, map: map, colors: TYPE_COLOR };
+    map.on('zoomend', function () { if (UM.mode === 'busan') { renderPins(); layoutLabels(); } });
+    map.on('moveend', function () { if (UM.mode === 'busan') layoutLabels(); });
+    window.sg5Unified = { setMode: setMode, setFilters: setFilters, showZone: showZone, goMine: goMine, map: map, colors: TYPE_COLOR, paint: paintZones, types: TYPE_ORDER, typeLabel: TYPE_LBL, counts: countZ, typeState: function () { return UM.k; } };
     if (pendingBusan) applyBusan(0);
     return true;
   }
@@ -52531,7 +52647,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
     sheet.id = 'umLayerSheet';
     sheet.hidden = true;
     sheet.innerHTML = '<div class="um-layer-scrim" data-uml-close></div>'
-      + '<div class="um-layer-card" role="dialog" aria-modal="true" aria-label="지도에 표시할 항목">'
+      + '<div class="um-layer-card" role="group" aria-label="지도에 표시할 항목">'
       + '  <div class="um-layer-grab" aria-hidden="true"></div>'
       + '  <div class="um-layer-head"><b>지도 레이어</b>'
       + '    <button type="button" class="um-layer-x" data-uml-close aria-label="닫기">✕</button></div>'
@@ -52574,7 +52690,6 @@ html:root[data-theme] .np-more { margin-top: 7px; }
     countOn();
 
     function open() {
-      if (card.classList.contains('is-busan')) return;
       sheet.hidden = false;
       /* 레이아웃을 한 번 확정한 뒤 클래스를 붙여야 트랜지션이 산다 */
       void sheet.offsetHeight;
@@ -52608,15 +52723,16 @@ html:root[data-theme] .np-more { margin-top: 7px; }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !sheet.hidden) { close(); }
     });
-    /* 부산정비사업현황 모드에서는 캡슐을 숨긴다 */
+    /* v181 — 두 지도 모드 모두 같은 캡슐·바텀시트로 조작한다 (부산 모드에서도 보임) */
     if (window.MutationObserver) {
       new MutationObserver(function () {
         var busan = card.classList.contains('is-busan');
-        btn.hidden = busan;
-        if (busan && !sheet.hidden) close();
+        btn.hidden = false;
+        var body2 = document.getElementById('umLayerBody');
+        if (body2) body2.classList.toggle('is-busan', busan);
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     }
-    btn.hidden = card.classList.contains('is-busan');
+    btn.hidden = false;
   }
 
   /* ── 3. 섹션 설명 1줄 접기 ────────────────────────────────────────────── */
@@ -52742,6 +52858,662 @@ html:root[data-theme] .np-more { margin-top: 7px; }
   });
 })();
 
+</script>
+
+<style id="sg5AppleMapsCss">
+/* ══════════════════════════════════════════════════════════════════════════
+   v181 · Apple Maps 스타일 지도 개편
+   1) 통합 유리질감 `지도 레이어` 캡슐 + 바텀시트 (두 지도 모드 공통)
+   2) 숫자 버블 클러스터 · 60fps 이동
+   3) 한 줄 가로 스크롤 유형 칩 + 하단 유리 요약 카드
+   4) 몰입형 전체화면(100dvh)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 지도 밖 하단 정보 줄 (검은 칩 띠 제거) ───────────────────────────── */
+.um-footline {
+  display: flex; align-items: center; gap: 6px; min-height: 26px;
+  padding: 4px 10px; border-top: 1px solid var(--border-soft);
+  background: var(--card); overflow: hidden;
+}
+html:root[data-theme] .um-footline .rg-map-hint {
+  position: static; right: auto; left: auto; top: auto;
+  justify-content: flex-start; max-width: none; display: flex; gap: 5px;
+  pointer-events: none; flex-wrap: nowrap;
+}
+html:root[data-theme] .um-footline .rg-chip {
+  background: rgba(120, 120, 128, .13); color: #46586F;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+}
+html:root[data-theme] .um-footline .rg-chip.is-live {
+  background: rgba(0, 122, 255, .13); color: #0A63D8;
+}
+html:root[data-theme="dark"] .um-footline .rg-chip { background: rgba(255, 255, 255, .1); color: #C6D6EA; }
+html:root[data-theme="dark"] .um-footline .rg-chip.is-live { background: rgba(56, 140, 255, .22); color: #8FC0FF; }
+.um-footline-note {
+  margin-left: auto; flex: none; font-size: 10px; font-weight: 700;
+  letter-spacing: -.01em; color: var(--muted); white-space: nowrap;
+}
+.um-card.is-fs .um-footline { display: none; }
+
+/* ── 2. 숫자 버블 클러스터 ──────────────────────────────────────────────── */
+.um-clu-wrap { background: none !important; border: 0 !important; }
+.um-clu {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, .93); color: #1160D8;
+  border: 1.6px solid rgba(31, 111, 229, .5);
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px -3px rgba(9, 25, 50, .55), 0 0 0 3px rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  animation: umCluIn .3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.um-clu.is-mid { min-width: 36px; height: 36px; font-size: 13.5px; }
+.um-clu.is-big {
+  min-width: 42px; height: 42px; font-size: 15px;
+  background: linear-gradient(180deg, #2F7BF0, #1D5FD0); color: #fff;
+  border-color: rgba(255, 255, 255, .92);
+  box-shadow: 0 6px 16px -5px rgba(9, 30, 70, .7), 0 0 0 3px rgba(255, 255, 255, .45);
+}
+html:root[data-theme="dark"] .um-clu {
+  background: rgba(24, 36, 58, .94); color: #8FC0FF; border-color: rgba(120, 176, 255, .55);
+  box-shadow: 0 3px 10px -3px rgba(0, 0, 0, .7), 0 0 0 3px rgba(15, 23, 42, .5);
+}
+html:root[data-theme="dark"] .um-clu.is-big { background: linear-gradient(180deg, #3D87F5, #2368D8); color: #fff; }
+.um-clu.is-mine {
+  background: linear-gradient(180deg, #17325E, #0F295C); color: #fff;
+  border-color: rgba(255, 255, 255, .9);
+  box-shadow: 0 6px 16px -5px rgba(9, 25, 50, .75), 0 0 0 3px rgba(255, 255, 255, .5);
+}
+html:root[data-theme="dark"] .um-clu.is-mine { background: linear-gradient(180deg, #2F7BF0, #1B58C8); border-color: rgba(255, 255, 255, .8); }
+@keyframes umCluIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* ── 3. 한 줄 가로 스크롤 유형 칩 ───────────────────────────────────────── */
+.um-chips {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  white-space: nowrap; padding-bottom: 2px; min-width: 0;
+}
+.um-chips::-webkit-scrollbar { display: none; }
+.um-chips .um-chip { flex: 0 0 auto; white-space: nowrap; }
+.um-frow { align-items: center; }
+.um-frow > span { padding-top: 0; }
+
+/* ── 4. Apple Maps 하단 요약 카드 ───────────────────────────────────────── */
+.um-mini {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 670;
+  padding: 11px 12px 11px; border-radius: 18px;
+  background: rgba(255, 255, 255, .84); color: #0F172A;
+  -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 14px 38px -14px rgba(9, 20, 38, .6), 0 1px 0 rgba(255, 255, 255, .6) inset;
+  transform: translate3d(0, 150%, 0); opacity: 0; pointer-events: none;
+  transition: transform 420ms cubic-bezier(.32, .72, 0, 1), opacity 260ms ease;
+}
+.um-mini[hidden] { display: none; }
+.um-mini.is-open { transform: none; opacity: 1; pointer-events: auto; }
+html:root[data-theme="dark"] .um-mini {
+  background: rgba(22, 30, 44, .88); color: #EAF1FB;
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 14px 38px -14px rgba(0, 0, 0, .8);
+}
+.um-mini-x {
+  position: absolute; top: 8px; right: 8px; width: 26px; height: 26px;
+  display: grid; place-items: center; border: 0; border-radius: 999px;
+  background: rgba(120, 120, 128, .18); color: inherit; font-size: 12px;
+  font-weight: 800; cursor: pointer; line-height: 1;
+}
+.um-mini-x:active { transform: scale(.92); }
+.um-mini-badge {
+  display: inline-flex; align-items: center; gap: 4px; max-width: calc(100% - 40px);
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
+  color: var(--bc, #2563EB);
+}
+.um-mini-badge::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--bc, #2563EB); flex: none;
+}
+.um-mini-n {
+  display: block; margin-top: 3px; padding-right: 30px;
+  font-size: 16.5px; font-weight: 800; letter-spacing: -.035em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.um-mini-meta {
+  margin-top: 3px; font-size: 12.5px; font-weight: 600; letter-spacing: -.02em;
+  color: #5A6B80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html:root[data-theme="dark"] .um-mini-meta { color: #9FB0C6; }
+.um-mini-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.um-mini-foot > span {
+  min-width: 0; font-size: 11px; font-weight: 700; color: #8A97A8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.um-mini-go {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 3px;
+  height: 32px; padding: 0 13px; border: 0; border-radius: 999px;
+  background: #007AFF; color: #fff; font-family: inherit;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+  box-shadow: 0 4px 12px -4px rgba(0, 122, 255, .8);
+}
+.um-mini-go i { font-style: normal; font-size: 14px; line-height: 1; margin-top: -1px; }
+.um-mini-go:active { transform: scale(.96); }
+.um-card.is-fs .um-mini { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; }
+.um-card.is-fs:not(.is-busan) .um-mini { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+/* 바텀시트는 전체화면 카드(3500)보다 위에 — 부산 전체화면에서도 열린다 */
+.um-layer-sheet { z-index: 4200; }
+.um-layer-btn em[data-off="1"] { display: none; }
+
+/* ── 5. 바텀시트 — 두 모드 공통 그룹 리스트 ─────────────────────────────── */
+.um-layer-sec {
+  padding: 13px 16px 5px; font-size: 12px; font-weight: 700;
+  letter-spacing: -.01em; color: #8A8A8E;
+}
+html:root[data-theme="dark"] .um-layer-sec { color: #9AA3AF; }
+.um-layer-body.is-busan .um-sec-site,
+.um-layer-body.is-busan .um-rail { display: none; }
+.um-layer-body:not(.is-busan) .um-row-tool-meas { display: none; }
+.um-layer-src {
+  padding: 10px 16px 2px; font-size: 10.5px; font-weight: 600;
+  line-height: 1.45; color: #9AA3AF; word-break: keep-all;
+}
+/* 시트 안 지도 도구 — iOS 목록 행 */
+.um-layer-body .jb-rail {
+  position: static; right: auto; top: auto; inset: auto;
+  display: flex !important; flex-direction: column; align-items: stretch; gap: 0;
+  width: 100%; max-height: none; overflow: visible;
+  padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  z-index: auto;
+}
+.um-layer-body .jb-rail-h, .um-layer-body .jb-sep { display: none; }
+.um-layer-body .jb-tb {
+  position: relative; width: 100%; height: auto; min-height: 56px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 14px; border: 0; border-top: 1px solid var(--ios-hair);
+  border-radius: 0; background: transparent; box-shadow: none;
+  color: inherit; font-family: inherit; font-size: 15px; font-weight: 600;
+  letter-spacing: -.02em; text-align: left; place-items: initial;
+  transition: background-color 160ms var(--ios-ease);
+}
+.um-layer-body .jb-tb[aria-pressed="true"],
+.um-layer-body .jb-tb.is-on { background: transparent; color: inherit; }
+.um-layer-body .jb-tb:active { background: rgba(120, 120, 128, .12); transform: none; }
+.um-layer-body .jb-tb[aria-pressed="true"] .um-sw { background: var(--ios-green); }
+.um-layer-body .jb-tb[aria-pressed="true"] .um-sw::after { transform: translateX(20px); }
+/* `라벨·단계 표시` 하위 패널 — 시트 안 인라인 목록 */
+.um-layer-body #jbMarkPanel {
+  position: static !important; top: auto !important; right: auto !important;
+  bottom: auto !important; transform: none !important; z-index: auto !important;
+  width: 100% !important; margin: 0 !important; padding: 2px 10px 10px !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+html:root[data-theme="dark"] .um-layer-body .jb-tb { color: #EAF1FB; }
+
+/* ── 6. 몰입형 전체화면 (100dvh) ────────────────────────────────────────── */
+.um-card.is-fs {
+  position: fixed; inset: 0; height: 100vh; height: 100dvh; width: 100vw;
+  z-index: 3500; display: flex; flex-direction: column;
+  border-radius: 0; border: 0; box-shadow: none;
+  background: var(--card-solid, #fff);
+}
+.um-card.is-fs .um-bar {
+  flex: 0 0 auto; padding: 10px 10px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: rgba(255, 255, 255, .78); border-bottom: 1px solid rgba(17, 24, 39, .07);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+}
+html:root[data-theme="dark"] .um-card.is-fs .um-bar { background: rgba(18, 26, 40, .82); border-bottom-color: rgba(255, 255, 255, .1); }
+.um-card.is-fs .um-stage { flex: 1 1 auto; min-height: 0; }
+.um-card.is-fs .rg-map { height: 100% !important; }
+.um-card.is-fs .um-panel { display: none !important; }
+.um-card.is-fs .leaflet-control-zoom { display: none !important; }
+.um-card.is-fs .jb-fs { display: none !important; }
+.um-card.is-fs .um-layer-btn { top: 10px; right: 10px; }
+
+.um-fs-x {
+  display: none; flex: 0 0 auto; margin-left: 2px;
+  width: 34px; height: 34px; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(120, 120, 128, .16); color: #41546E;
+  font-family: inherit; font-size: 14px; font-weight: 800; line-height: 1;
+}
+html:root[data-theme="dark"] .um-fs-x { background: rgba(255, 255, 255, .12); color: #DCE7F6; }
+.um-card.is-fs .um-fs-x { display: inline-flex; }
+.um-fs-x:active { transform: scale(.94); }
+
+.um-fs-zoom {
+  display: none; position: absolute; right: 10px; top: 52px; z-index: 645;
+  flex-direction: column; border-radius: 13px; overflow: hidden;
+  background: rgba(255, 255, 255, .9); border: 1px solid rgba(17, 24, 39, .07);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 6px 18px -8px rgba(9, 20, 38, .45);
+}
+html:root[data-theme="dark"] .um-fs-zoom { background: rgba(24, 33, 48, .9); border-color: rgba(255, 255, 255, .12); }
+.um-card.is-fs .um-fs-zoom { display: flex; }
+.um-fs-zoom button {
+  width: 44px; height: 44px; border: 0; background: transparent; color: #1F6FE5;
+  font-family: inherit; font-size: 21px; font-weight: 500; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+}
+.um-fs-zoom button + button { border-top: 1px solid rgba(17, 24, 39, .08); }
+html:root[data-theme="dark"] .um-fs-zoom button { color: #8FC0FF; }
+html:root[data-theme="dark"] .um-fs-zoom button + button { border-top-color: rgba(255, 255, 255, .1); }
+.um-fs-zoom button:active { background: rgba(120, 120, 128, .14); }
+
+.um-fs-chips {
+  display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 640;
+  gap: 6px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  background: linear-gradient(to top, rgba(255, 255, 255, .92) 30%, rgba(255, 255, 255, 0));
+}
+.um-fs-chips::-webkit-scrollbar { display: none; }
+html:root[data-theme="dark"] .um-fs-chips { background: linear-gradient(to top, rgba(15, 22, 34, .94) 30%, rgba(15, 22, 34, 0)); }
+.um-card.is-fs.is-busan .um-fs-chips { display: flex; }
+.um-fs-chips .um-chip {
+  flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: -.02em;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(17, 24, 39, .08);
+  box-shadow: 0 3px 10px -5px rgba(9, 20, 38, .45);
+}
+html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55, .92); border-color: rgba(255, 255, 255, .12); color: #DCE7F6; }
+.um-fs-chips .um-chip.is-on { background: #007AFF; border-color: #007AFF; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .um-mini, .um-clu, .um-layer-card, .um-fs-chips .um-chip { transition: none !important; animation: none !important; }
+}
+</style>
+<script id="sg5AppleMapsJs">
+/* ══════════════════════════════════════════════════════════════════════════
+   v181 · Apple Maps 스타일 지도 — 동작
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function cardEl() { return document.querySelector('.um-card'); }
+  function stageEl() { return document.querySelector('.um-stage'); }
+  function api() { return window.sg5Unified || null; }
+  function mapObj() { return (window.SG5_RG && window.SG5_RG.map) || null; }
+
+  /* ── 1. 지도 위 검은 칩 띠를 지도 밖 하단 정보 줄로 ─────────────────── */
+  function buildFootline() {
+    var c = cardEl(), st = stageEl();
+    if (!c || !st) return;
+    var hint = document.querySelector('.rg-map-hint');
+    if (!hint) return;
+    var fl = c.querySelector('.um-footline');
+    if (!fl) {
+      fl = document.createElement('div');
+      fl.className = 'um-footline';
+      var panel = st.querySelector('.um-panel');
+      if (panel && panel.parentNode === st) st.insertBefore(fl, panel);
+      else st.appendChild(fl);
+      var note = document.createElement('span');
+      note.className = 'um-footline-note';
+      note.textContent = '핀을 누르면 요약 카드';
+      fl.appendChild(note);
+    }
+    if (hint.parentNode !== fl) fl.insertBefore(hint, fl.firstChild);
+  }
+
+  /* ── 2. 지도 도구 레일을 바텀시트 안 iOS 목록으로 ────────────────────── */
+  var TOOL_META = {
+    jbSat:   { t: '위성 뷰',        s: '항공사진 (Esri World Imagery)' },
+    jbCad:   { t: '지적도',          s: '브이월드 필지 경계 · 확대 18 이상' },
+    jbUse:   { t: '용도지역',        s: '도시·관리·농림·자연환경보전' },
+    jbOld:   { t: '노후·저층 분포',  s: '건물 층수별 색' },
+    jbSlope: { t: '경사도 분석',     s: '지도를 눌러 경사 확인' },
+    jbSt:    { t: '역세권',          s: '역과 반경 500m' },
+    jbRv:    { t: '거리뷰',          s: '지도를 누르면 카카오 로드뷰' },
+    jbMeas:  { t: '거리재기',        s: '여러 지점 눌러 재기' },
+    jbMark:  { t: '라벨·단계 표시',  s: '구역 이름표 · 단계 배지' }
+  };
+
+  function decorateTools() {
+    var rail = $('jbRail');
+    if (!rail) return;
+    Array.prototype.forEach.call(rail.querySelectorAll('.jb-tb'), function (b) {
+      if (b.getAttribute('data-v181')) return;
+      var m = TOOL_META[b.id];
+      if (!m) return;
+      b.setAttribute('data-v181', '1');
+      b.innerHTML = '<span class="um-row-tx"><b>' + m.t + '</b><i>' + m.s + '</i></span>'
+        + '<span class="um-sw" aria-hidden="true"></span>';
+      if (b.id === 'jbMeas') b.classList.add('um-row-tool-meas');
+    });
+  }
+
+  var toolTries = 0;
+  function moveTools() {
+    var rail = $('jbRail'), body = $('umLayerBody');
+    if (!rail || !body) { if (toolTries++ < 80) setTimeout(moveTools, 200); return; }
+    if (rail.parentNode !== body) {
+      if (!$('umSecTool')) {
+        var s = document.createElement('div');
+        s.id = 'umSecTool'; s.className = 'um-layer-sec';
+        s.textContent = '지도 도구 · 위성 · 분석';
+        body.appendChild(s);
+      }
+      body.appendChild(rail);
+      rail.classList.add('jb-rail-in-sheet');
+      if (!$('umLayerSrc')) {
+        var src = document.createElement('div');
+        src.id = 'umLayerSrc'; src.className = 'um-layer-src';
+        src.textContent = '위성 © Esri · 지적·용도·노후 © 브이월드 · 경사 © AWS Terrain';
+        body.appendChild(src);
+      }
+    }
+    decorateTools();
+    /* `라벨·단계 표시`의 하위 패널은 지도 위에 그려지므로 시트 안으로 옮긴다 */
+    parkMarkPanel();
+    if (!$('umSecSite')) {
+      var ss = document.createElement('div');
+      ss.id = 'umSecSite'; ss.className = 'um-layer-sec um-sec-site';
+      ss.textContent = '단지 주변 표시';
+      body.insertBefore(ss, body.firstChild);
+    }
+    refreshCount();
+  }
+
+  function parkMarkPanel() {
+    var p = $('jbMarkPanel'), body = $('umLayerBody'), mark = $('jbMark');
+    if (!p || !body || !mark) return;
+    if (p.parentNode === body) return;
+    var sec = $('umLayerSrc');
+    if (sec && sec.parentNode === body) body.insertBefore(p, sec);
+    else body.appendChild(p);
+  }
+
+  /* 캡슐 배지 — 켜져 있는 레이어 수(사이트 + 지도 도구) */
+  function refreshCount() {
+    var body = $('umLayerBody');
+    var em = $('umLayerCount');
+    if (!body || !em) return;
+    var n = body.querySelectorAll('.um-tg[aria-pressed="true"]').length
+      + body.querySelectorAll('.jb-tb[aria-pressed="true"]').length;
+    var fly = body.querySelector('#umHakgun .um-fly-i');
+    if (fly) n += body.querySelectorAll('#umHakgun .um-fly-i.is-on').length ? 1 : 0;
+    em.textContent = String(n);
+    if (n) em.removeAttribute('data-off'); else em.setAttribute('data-off', '1');
+  }
+
+  /* ── 3. Apple Maps 하단 요약 카드 ────────────────────────────────────── */
+  var MINI = { z: null, ll: null, apt: null };
+  function fmtMan(m) {
+    m = Number(m) || 0;
+    if (m >= 10000) {
+      var e = Math.floor(m / 10000), r = m % 10000;
+      return e + '억' + (r ? ' ' + r.toLocaleString('ko-KR') : '');
+    }
+    return m.toLocaleString('ko-KR') + '만';
+  }
+  function buildMini() {
+    if ($('umMini')) return;
+    var st = stageEl();
+    if (!st) return;
+    var el = document.createElement('div');
+    el.id = 'umMini'; el.className = 'um-mini'; el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', '지도에서 고른 곳 요약');
+    el.innerHTML =
+      '<button type="button" class="um-mini-x" aria-label="요약 닫기">✕</button>'
+      + '<div class="um-mini-badge" id="umMiniBadge"></div>'
+      + '<b class="um-mini-n" id="umMiniName"></b>'
+      + '<div class="um-mini-meta" id="umMiniMeta"></div>'
+      + '<div class="um-mini-foot"><span id="umMiniExtra"></span>'
+      + '<button type="button" class="um-mini-go" id="umMiniGo">상세 보기 <i aria-hidden="true">›</i></button></div>';
+    st.appendChild(el);
+    el.querySelector('.um-mini-x').addEventListener('click', function (e) {
+      e.stopPropagation(); closeMini();
+    });
+    $('umMiniGo').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var z = MINI.z, ll = MINI.ll, apt = MINI.apt;
+      closeMini();
+      if (apt != null) { if (window.rgSelect) window.rgSelect(apt); return; }
+      if (z && window.SG5_OPEN_ZONE) window.SG5_OPEN_ZONE(z, ll);
+    });
+    el.addEventListener('click', function (e) { e.stopPropagation(); });
+  }
+  function showMini() {
+    var el = $('umMini');
+    if (!el) return;
+    placeMini(el);
+    el.hidden = false;
+    void el.offsetHeight;
+    el.classList.add('is-open');
+  }
+  /* 카드를 지도 아래쪽(정보 줄·필터보다 위)에 붙인다 */
+  function placeMini(el) {
+    try {
+      var st = stageEl(), mp = $('rgMap');
+      if (!st || !mp) return;
+      var stR = st.getBoundingClientRect(), mpR = mp.getBoundingClientRect();
+      var off = Math.max(8, Math.round(stR.bottom - mpR.bottom) + 8);
+      if (document.querySelector('.um-card.is-fs')) {
+        off = 8 + (document.querySelector('.um-card.is-fs.is-busan') ? 62 : 0);
+      }
+      el.style.bottom = off + 'px';
+    } catch (e) {}
+  }
+  window.addEventListener('resize', function () {
+    var el = $('umMini');
+    if (el && !el.hidden) placeMini(el);
+  });
+  function closeMini() {
+    var el = $('umMini');
+    if (!el || el.hidden) return;
+    el.classList.remove('is-open');
+    setTimeout(function () {
+      if (!el.classList.contains('is-open')) { el.hidden = true; MINI.z = null; MINI.apt = null; MINI.ll = null; }
+    }, 440);
+  }
+  function nudgeMap(ll) {
+    var m = mapObj();
+    if (!m || !ll) return;
+    try {
+      var p = m.latLngToContainerPoint(ll);
+      var h = m.getSize().y;
+      if (p.y > h * 0.42) m.panBy([0, Math.round(p.y - h * 0.28)], { animate: true, duration: .35 });
+    } catch (e) {}
+  }
+  function setBadge(txt, color) {
+    var b = $('umMiniBadge');
+    if (b) { b.textContent = txt; b.style.setProperty('--bc', color || '#3B82F6'); }
+  }
+
+  window.SG5_CARD = {
+    open: function (z, ll) {
+      if (!z) return;
+      buildMini();
+      if (!$('umMini')) return;
+      MINI.z = z; MINI.ll = ll || (z.la != null ? [z.la, z.ln] : null); MINI.apt = null;
+      var m0 = mapObj();
+      if (m0 && MINI.ll) {
+        try {
+          if (!m0.getBounds().pad(-0.08).contains(MINI.ll)) {
+            m0.flyTo(MINI.ll, Math.max(13, m0.getZoom()), { duration: .5 });
+          }
+        } catch (e) {}
+      }
+      var cols = (api() && api().colors) || {};
+      var tc = cols[z.tg] || { c: '#3B82F6' };
+      setBadge((z.me ? '우리 구역 · ' : '') + (z.tg || '정비구역') + (z.poly ? ' · 경계' : ' · 지번'), tc.c);
+      $('umMiniName').textContent = z.n || '';
+      var meta = [];
+      if (z.stl || z.st) meta.push(z.stl || z.st);
+      if (z.hh) meta.push(z.hh + '세대');
+      if (z.area) meta.push(z.area >= 10000 ? (Math.round(z.area / 1000) / 10) + '만㎡' : Math.round(z.area).toLocaleString('ko-KR') + '㎡');
+      $('umMiniMeta').textContent = meta.join(' · ') || (z.d || '');
+      $('umMiniExtra').textContent = z.g || '';
+      showMini();
+      nudgeMap(MINI.ll);
+    },
+    openApt: function (id) {
+      var list = window.SG5_APTS || [], a = null;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) { a = list[i]; break; }
+      if (!a) return;
+      buildMini();
+      if (!$('umMini')) return;
+      MINI.z = null; MINI.ll = a.ll; MINI.apt = id;
+      var m1 = mapObj();
+      if (m1) {
+        try {
+          if (!m1.getBounds().pad(-0.08).contains(a.ll)) m1.flyTo(a.ll, Math.max(15, m1.getZoom()), { duration: .5 });
+        } catch (e) {}
+      }
+      setBadge('주변 시세 · 아파트 실거래', '#2563EB');
+      $('umMiniName').textContent = a.n;
+      var yr = new Date().getFullYear();
+      var py = (Math.round(a.area / 3.3058 * 10) / 10).toFixed(1).replace(/\.0$/, '');
+      $('umMiniMeta').textContent = a.dong + ' · ' + a.area + '㎡(' + py + '평) · ' + (yr - a.y) + '년';
+      $('umMiniExtra').textContent = fmtMan(a.man) + ' · ' + a.mon + ' 신고';
+      showMini();
+      nudgeMap(a.ll);
+    },
+    close: closeMini
+  };
+
+  /* 단지 핀은 큰 팝업 대신 요약 카드 먼저 (상세 보기 → 기존 동작) */
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    var pin = e.target.closest('#rgMap .rg-pin-apt');
+    if (!pin) return;
+    var id = pin.getAttribute('data-apt');
+    if (!id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.SG5_CARD.openApt(id);
+  }, true);
+
+  /* 지도를 다른 곳 눌러 이동하면 요약 카드 닫기 */
+  function bindMapDismiss() {
+    var m = mapObj();
+    if (!m || m.__sg5MiniDismiss) return;
+    m.__sg5MiniDismiss = 1;
+    /* 사용자가 지도를 끌거나 빈 곳을 누를 때만 닫기 (flyTo 의 zoomstart 는 무시) */
+    m.on('dragstart click', closeMini);
+  }
+
+  /* ── 4. 전체화면 — 닫기·확대/축소·한 줄 필터 ─────────────────────────── */
+  function buildFs() {
+    var st = stageEl(), c = cardEl();
+    if (!st || !c) return;
+    if (!$('umFsZoom')) {
+      var z = document.createElement('div');
+      z.id = 'umFsZoom'; z.className = 'um-fs-zoom';
+      z.innerHTML = '<button type="button" data-fsz="in" aria-label="지도 확대">+</button>'
+        + '<button type="button" data-fsz="out" aria-label="지도 축소">−</button>';
+      st.appendChild(z);
+      z.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fsz]');
+        var m = mapObj();
+        if (!b || !m) return;
+        m.setZoom(m.getZoom() + (b.getAttribute('data-fsz') === 'in' ? 1 : -1));
+      });
+    }
+    if (!$('umFsClose')) {
+      var bar = c.querySelector('.um-bar');
+      if (bar) {
+        var x = document.createElement('button');
+        x.type = 'button'; x.id = 'umFsClose'; x.className = 'um-fs-x';
+        x.setAttribute('aria-label', '전체화면 닫기');
+        x.textContent = '✕';
+        bar.appendChild(x);
+        x.addEventListener('click', function () {
+          var f = $('jbFs');
+          closeMini();
+          if (f && f.getAttribute('aria-pressed') === 'true') f.click();
+        });
+      }
+    }
+    if (!$('umFsChips')) {
+      var ch = document.createElement('div');
+      ch.id = 'umFsChips'; ch.className = 'um-fs-chips';
+      st.appendChild(ch);
+    }
+    renderFsChips();
+  }
+  function renderFsChips() {
+    var el = $('umFsChips');
+    var a = api();
+    if (!el || !a || !a.types) return;
+    var cur = a.typeState ? a.typeState() : '전체';
+    var html = '';
+    a.types.forEach(function (t) {
+      var lbl = (t === '전체') ? '전체' : (a.typeLabel[t] || t);
+      var n = a.counts(t, '전체', '전체');
+      html += '<button type="button" class="um-chip' + (cur === t ? ' is-on' : '') + '" data-fstype="' + t + '">' + lbl + ' ' + n + '</button>';
+    });
+    el.innerHTML = html;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-fstype]'), function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-fstype');
+        if (a.setFilters) a.setFilters(t, '전체', '전체');
+        if (a.paint) a.paint(true);
+        renderFsChips();
+      });
+    });
+  }
+
+  document.addEventListener('sg5:chips', function () { renderFsChips(); refreshCount(); });
+  if (window.MutationObserver) {
+    var c0 = cardEl();
+    if (c0) {
+      new MutationObserver(function () {
+        if (c0.classList.contains('is-fs')) { buildFs(); renderFsChips(); }
+        var body = $('umLayerBody');
+        if (body) body.classList.toggle('is-busan', c0.classList.contains('is-busan'));
+        var el = $('umMini');
+        if (el && !el.hidden) placeMini(el);
+        var sh = $('umLayerSheet');
+        if (sh) sh.style.zIndex = c0.classList.contains('is-fs') ? '4200' : '';
+      }).observe(c0, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  /* 시트 안을 누르면 배지 숫자·모드 표시를 다시 맞춘다 */
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('#umLayerSheet')) setTimeout(function () { refreshCount(); renderFsChips(); parkMarkPanel(); }, 120);
+    /* 지도를 바꾸는 도구는 결과를 볼 수 있게 시트를 닿는다 */
+    var jt = e.target.closest('#umLayerSheet .jb-tb');
+    if (jt && jt.id !== 'jbMark' && window.sg5MapLayerClose) setTimeout(window.sg5MapLayerClose, 160);
+    if (e.target.closest('#umLayerBtn')) setTimeout(function () {
+      closeMini();
+      buildFootline(); moveTools();
+    }, 60);
+  });
+
+  function boot() {
+    try { buildFootline(); } catch (e) {}
+    try { buildMini(); } catch (e) {}
+    try { buildFs(); } catch (e) {}
+    try { moveTools(); } catch (e) {}
+    try { bindMapDismiss(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 120); });
+  else setTimeout(boot, 120);
+  window.addEventListener('load', function () {
+    setTimeout(boot, 500);
+    setTimeout(boot, 1600);
+  });
+  document.addEventListener('sg5:rg-ready', function () {
+    setTimeout(function () { buildFootline(); moveTools(); buildFs(); bindMapDismiss(); }, 200);
+  });
+  /* 지도 도구 레일은 늦게 생기므로 몇 번 더 확인 */
+  var late = 0;
+  var lateT = setInterval(function () {
+    late++;
+    buildFootline(); moveTools(); buildFs(); bindMapDismiss();
+    if (late >= 24) clearInterval(lateT);
+  }, 500);
+})();
 </script>
 
 </body>
