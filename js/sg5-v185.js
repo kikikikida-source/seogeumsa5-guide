@@ -873,8 +873,9 @@
     sec.setAttribute('data-group', 'home');
     sec.setAttribute('aria-label', '큰손 모드 바로가기');
     sec.style.scrollMarginTop = '80px';
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
-    else { var pane = $('pane-home'); if (pane) pane.appendChild(sec); }
+    var pane0 = $('pane-home');
+    if (pane0) pane0.insertBefore(sec, pane0.firstChild);
+    else if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
     renderBigHand();
   }
   function renderBigHand() {
