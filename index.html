@@ -7727,7 +7727,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v188';
+      window.SG5_BUILD_VERSION = 'v189';
     })();
   </script>
   <style id="phHubStyles">
@@ -53851,41 +53851,61 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55
 </script>
 
 <style id="sg5V188Css">
-/* ══════════════ v188 · 상단 앱바 · 하단 탭바 불투명 (가독성) ══════════════
-   v186에서 스크롤 중 backdrop-filter를 끄면서 반투명 배경만 남아 뒤 내용이
-   비쳐 글자가 겹쳐 보였다. 배경을 알분 1인 색으로 바꿔 겹침을 없앤다.
-   블러를 쓰지 않으므로 오히려 더 가벼우며, transform/opacity 외 애니메이션은 없다. */
+/* ══════════════ v189 · 상단 앱바·서브탭 = 프로스트 유리 복원 ══════════════
+   v188에서 불투명 단색으로 바꿨던 것을 되돌린다. 단, v186처럼 뒤 글자가 그대로
+   겹쳐 읽히면 안 되므로 blur(18px)+saturate(180%)로 뒤 콘텐츠를 흐리게 비친다.
+   스크롤 중에도 상단 앱바·서브탭 줄만은 유리를 유지한다(사용자 요구 우선).
+   blur 반경은 12~18px 범위로 두고, 다른 요소의 중첩 blur는 그대로 꺼 둔다. */
 html:root[data-theme] #rvHeader {
   background:
-    radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .16) 0%, rgba(0, 0, 0, 0) 44%),
-    radial-gradient(circle at 18% 15%, rgba(196, 181, 253, .12) 0%, rgba(0, 0, 0, 0) 40%),
-    linear-gradient(180deg, #1574D6 0%, #1E90F2 100%) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .22) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset !important;
+    radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .20) 0%, rgba(0, 0, 0, 0) 44%),
+    radial-gradient(circle at 18% 15%, rgba(196, 181, 253, .15) 0%, rgba(0, 0, 0, 0) 40%),
+    linear-gradient(160deg, rgba(11, 68, 116, .84) 0%, rgba(2, 114, 196, .80) 52%, rgba(24, 128, 226, .78) 100%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .24) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset !important;
 }
 html:root[data-theme="dark"] #rvHeader {
-  background: linear-gradient(180deg, #0A4E9C 0%, #0E63C4 100%) !important;
-  border-bottom-color: rgba(255, 255, 255, .12) !important;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, .16) 0%, rgba(0, 0, 0, 0) 44%),
+    linear-gradient(160deg, rgba(7, 38, 62, .86) 0%, rgba(9, 62, 110, .82) 55%, rgba(13, 86, 156, .80) 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, .13) !important;
 }
 html:root[data-theme] body.ap-scrolled #rvHeader {
-  background:
-    radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .14) 0%, rgba(0, 0, 0, 0) 44%),
-    linear-gradient(180deg, #146FD0 0%, #1A86E8 100%) !important;
-  box-shadow: 0 10px 24px -18px rgba(6, 32, 64, .85) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 10px 24px -18px rgba(6, 32, 64, .9) !important;
 }
-html:root[data-theme="dark"] body.ap-scrolled #rvHeader {
-  background: linear-gradient(180deg, #0A4A94 0%, #0D5CB8 100%) !important;
+/* blur를 지원하지 않는 브라우저는 기존 불투명 배경으로 폴백 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root[data-theme] #rvHeader {
+    background:
+      radial-gradient(circle at 82% 20%, rgba(165, 243, 252, .16) 0%, rgba(0, 0, 0, 0) 44%),
+      linear-gradient(180deg, #1574D6 0%, #1E90F2 100%) !important;
+  }
+  html:root[data-theme="dark"] #rvHeader {
+    background: linear-gradient(180deg, #0A4E9C 0%, #0E63C4 100%) !important;
+  }
+  html:root[data-theme] .rv-pane > .rv-subtabs { background: var(--bg, #F4F6F9) !important; }
+  html:root[data-theme="dark"] .rv-pane > .rv-subtabs { background: #0B1220 !important; }
 }
-/* 서브탭 줄은 상단바 바로 아래에 붙어 따라온다 — 칩·아이콘과 겹치지 않는다 */
+/* 서브탭 줄도 같은 유리 — sticky로 따라오며 뒤 카드가 흐릿하게 비친다 */
 html:root[data-theme] .rv-pane > .rv-subtabs {
   position: sticky;
   top: var(--sg5-hdr-h, 82px);
   z-index: 60;
-  padding: 6px 4px;
+  padding: 8px 4px 9px;
   margin: -6px -4px 8px;
-  box-shadow: 0 0 0 12px var(--bg, #F4F6F9), 0 10px 14px -12px rgba(15, 23, 42, .45);
+  background: color-mix(in srgb, var(--sky-card, #FFFFFF) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .07), 0 10px 16px -16px rgba(15, 23, 42, .5);
+}
+html:root[data-theme="dark"] .rv-pane > .rv-subtabs {
+  background: rgba(15, 23, 42, .72);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .07), 0 10px 16px -16px rgba(0, 0, 0, .8);
+}
+@supports not (background: color-mix(in srgb, #fff 50%, transparent)) {
+  html:root[data-theme] .rv-pane > .rv-subtabs { background: rgba(255, 255, 255, .72); }
 }
 /* 하단 탭바도 같은 이유로 불투명 (유리 느낌은 선·그림자로 유지) */
 html:root[data-theme] .rv-tabbar {
