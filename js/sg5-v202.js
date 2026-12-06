@@ -416,6 +416,9 @@
     /* 도중에 모달이 열리거나 위로 스크롤되면 즉시 취소 */
     if (scrollTop() > 1 || overlayOpen()) { cancelGesture(); return; }
 
+    /* 브라우저가 이미 스크롤을 가져간 순간(취소 불가 이동)에는 싸우지 않고 양보한다 */
+    if (e.cancelable === false) { cancelGesture(); return; }
+
     if (dy <= 0) {                       /* 다시 위로 밀면 원위치 */
       if (G.d === 0) return;
       G.d = 0;
