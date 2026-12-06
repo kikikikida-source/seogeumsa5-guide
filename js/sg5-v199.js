@@ -544,8 +544,9 @@
       close: function () { if (typeof window.sg5MapLayerClose === 'function') window.sg5MapLayerClose(); } });
     bindDrag({ sheet: '#sg5ApkSheet', card: '.sg5-aps-sheet', scroll: 'self',
       close: function () { if (typeof window.sg5CloseApkSheet === 'function') window.sg5CloseApkSheet(); } });
-    bindDrag({ sheet: '#sg5SettingsBackdrop', card: '.sg5-set-in', scroll: '#sg5SettingsBackdrop',
-      handle: '.sg5-set-top', close: clickClose('#sg5SetCloseBtn') });
+    /* v206 · 설정 화면은 시트가 아니라 풀스크린 페이지다. 맨 위에서 손가락을 아래로
+       내리면(또는 화면을 내리다 스크롤이 0에 닿으면) 시트처럼 닫혀 "팅겨" 보였다.
+       그래서 당겨서 닫기를 끄고, 닫기는 ‹ 뒤로 버튼·폰 뒤로가기로만 한다. */
     bindDrag({ sheet: '#jbSheet', card: '.jb-panel', scroll: '#jbBody',
       close: clickClose('#jbClose') });
     bindDrag({ sheet: '.sg5-rank-modal', card: '.sg5-rank-card,.sg5is-card', scroll: '.sg5is-body',
