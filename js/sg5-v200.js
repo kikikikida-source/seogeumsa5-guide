@@ -1445,6 +1445,7 @@
     { sel: '#faqList', cards: 2, kind: 'row' },
     { sel: '#cmtList', cards: 2, kind: 'card' }
   ];
+  var skelGaveUp = {};
   function skelReal(host) {
     for (var i = 0; i < host.children.length; i++) {
       if (!host.children[i].hasAttribute || !host.children[i].hasAttribute('data-v200skel')) return true;
@@ -1472,6 +1473,7 @@
         return;
       }
       if (skelReal(host)) return;
+      if (skelGaveUp[d.sel]) return;
       var wrap = document.createElement(d.table ? 'tr' : 'div');
       wrap.setAttribute('data-v200skel', '1');
       wrap.className = 'v200-skel-wrap';
@@ -1491,6 +1493,7 @@
       setTimeout(function () {
         var sk0 = host.querySelector('[data-v200skel]');
         if (sk0 && sk0.parentNode) sk0.parentNode.removeChild(sk0);
+        skelGaveUp[d.sel] = 1;
       }, 3800);
       if (window.MutationObserver) {
         try {
