@@ -2,10 +2,23 @@
 // 필요 환경변수: SUPABASE_URL, SUPABASE_SECRET_KEY, VAPID_PUBLIC_KEY
 //
 //  GET    /api/push-subscribe  → { ok, publicKey, count }
-//  POST   /api/push-subscribe  { subscription: { endpoint, keys: { p256dh, auth } } }
+//  POST   /api/push-subscribe  { subscription: { endpoint, keys: { p256dh, auth } }, topics?: ['gosi','news','deal','briefing'] }
+//         topics 는 알림 주제 설정이다. 테이블에 topics 컬럼이 아직 없으면
+//         구독 정보만 안전하게 저장하고(구독을 깨지 않음) topics_saved:false 로 알린다.
 //  DELETE /api/push-subscribe  { endpoint }  또는  ?endpoint=...
 
 const TABLE = 'push_subscriptions';
+const TOPIC_KEYS = ['gosi', 'news', 'deal', 'briefing'];
+
+function cleanTopics(v) {
+  if (!Array.isArray(v)) return null;
+  const out = [];
+  v.forEach((t) => {
+    const k = String(t == null ? '' : t).trim().slice(0, 20);
+    if (TOPIC_KEYS.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
+  });
+  return out;
+}
 
 function sbHeaders(secret) {
   return { apikey: secret, Authorization: `Bearer ${secret}` };
@@ -57,20 +70,32 @@ export default async function handler(req, res) {
       if (!endpoint || !p256dh || !auth) {
         return res.status(400).json({ ok: false, error: 'subscription_incomplete' });
       }
-      const upRes = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?on_conflict=endpoint`, {
-        method: 'POST',
-        headers: {
-          ...sbHeaders(supabaseSecret),
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates,return=minimal',
-        },
-        body: JSON.stringify([{ endpoint, p256dh, auth }]),
-      });
+      const topics = cleanTopics(body.topics);
+      const row = { endpoint, p256dh, auth };
+      const upsert = async (withTopics) => {
+        const payload = withTopics ? [{ ...row, topics: topics.join(',') }] : [row];
+        return fetch(`${supabaseUrl}/rest/v1/${TABLE}?on_conflict=endpoint`, {
+          method: 'POST',
+          headers: {
+            ...sbHeaders(supabaseSecret),
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify(payload),
+        });
+      };
+      let topicsSaved = false;
+      let upRes = await upsert(topics !== null);
+      if (upRes.ok && topics !== null) topicsSaved = true;
+      /* topics 컬럼이 아직 없는 스키마에서도 구독 저장을 깨지 않는다 */
+      if (!upRes.ok && topics !== null) {
+        upRes = await upsert(false);
+      }
       if (!upRes.ok) {
         const detail = await upRes.text().catch(() => '');
         return res.status(502).json({ ok: false, error: 'save_failed', detail: detail.slice(0, 300) });
       }
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, topics_saved: topicsSaved });
     }
 
     if (req.method === 'DELETE') {

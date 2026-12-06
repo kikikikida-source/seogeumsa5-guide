@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v197';
+      window.SG5_BUILD_VERSION = 'v198';
     })();
   </script>
   <style id="phHubStyles">
@@ -19325,7 +19325,6 @@ window.SG5Share = (function () {
     <section class="section asl-sec" id="asilNationalBox" aria-labelledby="asilTitle" data-group="info">
       <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>전국 실거래·거래량 · <span id="asilAsOf">아실 공개 데이터</span></span>
       <h2 id="asilTitle">전국 아파트, 어디가 비싸고 어디가 많이 거래될까요?</h2>
-      <p class="section-desc">아실(asil.kr)이 공개하는 <b>지역별 최고가 실거래 순위</b>와 <b>거래 많은 단지 순위</b>를 그대로 가져옵니다. 시·도를 고르고 구·군을 좁혀 보세요.</p>
 
       <div class="asl-card">
         <div class="asl-chips" id="asilSidoChips" role="group" aria-label="시·도 선택">
@@ -19366,7 +19365,6 @@ window.SG5Share = (function () {
         <ol class="asl-list" id="asilList" aria-live="polite"></ol>
 
         <p class="asl-src">출처 · <b>아실 실거래·매물 공개 데이터</b>(asil.kr) · <span id="asilPeriod">—</span></p>
-        <p class="asl-note">아실 공개 순위에는 단지별 변동률이 없어 <b>가격·거래 건수</b>만 표시합니다. 거래 많은 순은 최근 90일 건수이며, 직전 90일과 비교한 증감(▲▼)은 두 기간 모두 순위에 오른 단지만 표시됩니다.</p>
       </div>
     </section>
   <script>
@@ -31669,7 +31667,11 @@ var MYE_LUNAR_BITS = [
         { id: 'pollRead', t: '총회 안건 해설', k: '총회 안건 해설 찬성 반대 정족수 가결 권리가액 영향', sub: '자료·투표 · 총회' },
         { id: 'infoGraphic', t: '인포그래픽 3종', k: '인포그래픽 포지션 워터폴 공사비 민감도 게이지 378곳 상위', sub: '사업·계산 · 그림' },
         { id: 'v185Onb', t: '처음 안내 3문항', k: '처음 온보딩 3문항 소유 형태 종전자산 규모 궁금한 것 내 카드', sub: '홈 · 처음' },
-        { id: 'v185MyCards', t: '내 카드 3개', k: '내 카드 분담금 다음 일정 궁금한 것 맞춤', sub: '홈 · 내 화면' }
+        { id: 'v185MyCards', t: '내 카드 3개', k: '내 카드 분담금 다음 일정 궁금한 것 맞춤', sub: '홈 · 내 화면' },
+        /* v198 · 배치 A — 분양 vs 현금청산 · 평형별 자산가치 · 서면결의/이의신청 양식 */
+        { id: 'liquidationVsSale', t: '분양 vs 현금청산', k: '분양 현금청산 청산금 손익 비교 순자산 양도세 취득세 전세 시세 어느쪽 유리', sub: '사업·계산 · 계산기' },
+        { id: 'typeAssetCompare', t: '평형별 입주 자산가치', k: '평형별 59 84 99 총투자금 취득원가 인근 신축 시세 래미안포레스티지 래미안장전 삼한골든뷰', sub: '사업·계산 · 계산기' },
+        { id: 'sg5PrintForms', t: '서면결의·이의신청 양식', k: '서면결의서 이의신청서 인쇄 pdf 저장 양식 안건 찬성 반대 기권 동호수 생년월일 A4 출력', sub: '자료·투표 · 서식' },
       ];
 
       var TOOLS = [
@@ -32590,6 +32592,7 @@ var MYE_LUNAR_BITS = [
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
         asilNationalBox: 'market', busanPreSaleCal: 'market',
         rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz',
+        liquidationVsSale: 'biz', typeAssetCompare: 'biz', sg5PrintForms: 'docs',
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
         lesson: 'lounge',
@@ -32606,6 +32609,7 @@ var MYE_LUNAR_BITS = [
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc',
+        liquidationVsSale: 'biz-calc', typeAssetCompare: 'biz-calc',
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
         sg5QaBox: 'lng-qa', comments: 'lng-qa', lounge: 'lng-qa',
         attendance: 'lng-fun', loungeHealthQuiz: 'lng-fun', aiLounge: 'lng-fun', fortune: 'lng-fun', lesson: 'lng-fun'
@@ -47217,10 +47221,15 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     }
     function saveToServer(sub) {
       var json = (sub && sub.toJSON) ? sub.toJSON() : sub;
+      var payload = { subscription: json };
+      /* v198 · 고른 알림 주제도 함께 보낸다(없으면 빈 배열). 서버는 모르는 항목을 무시한다. */
+      try {
+        if (typeof window.sg5PushTopics === 'function') payload.topics = window.sg5PushTopics() || [];
+      } catch (e) {}
       return fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscription: json })
+        body: JSON.stringify(payload)
       }).then(function (r) { return r.json(); });
     }
     function subscribe() {
@@ -54542,5 +54551,6 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v184.js?v=191" defer></script>
 <script src="js/sg5-v185.js?v=191" defer></script>
 <script src="js/sg5-v186.js?v=191" defer></script>
+<script src="js/sg5-v198.js?v=198" defer></script>
 </body>
 </html>

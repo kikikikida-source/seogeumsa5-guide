@@ -167,6 +167,8 @@ export default async function handler(req, res) {
     const message = str(body.body, 300) || DEFAULT_BODY;
     const url = str(body.url, 300) || '/?view=news';
     const tag = str(body.tag, 40) || 'sg5-daily';
+    /* v198 · 알림 주제 — 서비스워커가 이 값을 보고 사용자가 끈 주제는 표시하지 않는다 */
+    const topic = str(body.topic, 20);
 
     if (body.dryRun) {
       return res.status(200).json({ ok: true, dryRun: true, subscribers: subs.length, title, body: message, url });
@@ -181,7 +183,7 @@ export default async function handler(req, res) {
       privateKey
     );
 
-    const payload = JSON.stringify({ title, body: message, url, tag });
+    const payload = JSON.stringify(topic ? { title, body: message, url, tag, topic } : { title, body: message, url, tag });
     let sent = 0;
     let failed = 0;
     const staleIds = [];

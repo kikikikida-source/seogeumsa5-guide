@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const CACHE_NAME = 'sg5-pwa-v197';
+const CACHE_NAME = 'sg5-pwa-v198';
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
   '/',
@@ -137,6 +137,30 @@ self.addEventListener('fetch', (event) => {
    · 서버에서 보낸 push(JSON)를 알림으로 표시합니다.
    · 알림을 누르면 사이트의 해당 주소를 엽니다(없으면 루트).
    · data.url 이 없으면 '/?view=news' 로 이동합니다. */
+/* ── v198 · 알림 주제 선호 읽기 ──────────────────────────────
+   페이지가 IndexedDB(sg5-prefs/kv)에 적어 둔 { gosi, news, deal, briefing } 를 읽는다.
+   서비스워커는 localStorage를 못 쓰기 때문에 IndexedDB를 쓴다. 값이 없으면 보낸다(기존 구독자 보호). */
+function readTopicPrefs() {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    setTimeout(() => finish(null), 1200);
+    try {
+      const rq = indexedDB.open('sg5-prefs', 1);
+      rq.onupgradeneeded = (e) => { try { e.target.result.createObjectStore('kv'); } catch (err) {} };
+      rq.onerror = () => finish(null);
+      rq.onsuccess = (e) => {
+        try {
+          const db = e.target.result;
+          const g = db.transaction('kv', 'readonly').objectStore('kv').get('pushTopics');
+          g.onsuccess = () => finish(g.result || null);
+          g.onerror = () => finish(null);
+        } catch (err) { finish(null); }
+      };
+    } catch (e) { finish(null); }
+  });
+}
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (e) {
@@ -146,16 +170,23 @@ self.addEventListener('push', (event) => {
   const body = (payload && payload.body) || '오늘의 뉴스·시세 요약이 올라왔습니다.';
   const url = (payload && payload.url) || '/?view=news';
   const tag = (payload && payload.tag) || 'sg5-daily';
+  const topic = (payload && payload.topic) || '';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      tag,
-      renotify: false,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-      data: { url },
-      lang: 'ko-KR'
-    })
+    (async () => {
+      if (topic) {
+        const prefs = await readTopicPrefs();
+        if (prefs && prefs[topic] === false) return; /* 사용자가 끈 주제는 조용히 건너뛴다 */
+      }
+      await self.registration.showNotification(title, {
+        body,
+        tag,
+        renotify: false,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        data: { url },
+        lang: 'ko-KR'
+      });
+    })()
   );
 });
 
