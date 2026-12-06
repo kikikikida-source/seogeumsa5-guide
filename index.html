@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v191';
+      window.SG5_BUILD_VERSION = 'v192';
     })();
   </script>
   <style id="phHubStyles">
@@ -49043,8 +49043,8 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
   z-index: 80;
   padding: 12px 16px 16px;
   background: linear-gradient(180deg, rgba(28, 138, 240, 0.74) 0%, rgba(27, 154, 245, 0.52) 100%) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
   transition:
@@ -49803,8 +49803,8 @@ html.sg5-december-xmas[data-theme="dark"] #rvHeader {
     linear-gradient(135deg, rgba(8, 47, 73, 0.82) 0%, rgba(12, 74, 110, 0.72) 52%, rgba(3, 105, 161, 0.64) 100%) !important;
 }
 html.sg5-december-xmas #rvHeader {
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* PDF 시트 다운로드 버튼 — 다크에서 파란 글자가 배경에 묻히던 것만 보정 */
@@ -53888,8 +53888,8 @@ html:root[data-theme] .rv-pane > .rv-subtabs {
   z-index: 60;
   margin: -6px -4px 8px;
   background: rgba(237, 241, 246, 0.72);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: inset 0 1px 1px rgba(17, 24, 39, .035), 0 10px 16px -16px rgba(15, 23, 42, .45);
 }
 html:root[data-theme="dark"] .rv-pane > .rv-subtabs {
