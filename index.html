@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v195';
+      window.SG5_BUILD_VERSION = 'v196';
     })();
   </script>
   <style id="phHubStyles">
@@ -53353,6 +53353,7 @@ html:root[data-theme="dark"] .um-card.is-fs .um-bar .ap-seg {
   background: rgba(24, 33, 48, .76); border-color: rgba(255, 255, 255, .16);
   box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
+.um-card.is-fs .um-bar-note { display: none; }
 .um-card.is-fs .um-stage { flex: 1 1 auto; min-height: 0; height: 100%; }
 .um-card.is-fs .rg-map { height: 100% !important; }
 .um-card.is-fs .um-panel { display: none !important; }
@@ -53422,7 +53423,8 @@ html:root[data-theme="dark"] .um-fs-chips {
   box-shadow: none; color: #1E293B;
 }
 html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(255, 255, 255, .08); color: #DCE7F6; }
-.um-fs-chips .um-chip.is-on {
+.um-fs-chips .um-chip.is-on,
+.um-fs-chips .um-chip[aria-pressed="true"] {
   background: #007AFF; color: #fff;
   box-shadow: 0 4px 12px -3px rgba(0, 122, 255, .45);
 }
