@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v192';
+      window.SG5_BUILD_VERSION = 'v193';
     })();
   </script>
   <style id="phHubStyles">
@@ -13817,6 +13817,8 @@ button.bx-row-a {
     }
     .sg5-qe-scroll {
       flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain; touch-action: pan-y;
+      transform: translateZ(0);
       padding: 4px 18px 24px;
     }
     .sg5-qe-inner {
@@ -13911,9 +13913,10 @@ button.bx-row-a {
     }
     .sg5-qe-save:active { transform: scale(0.99); }
 
-    /* ---------- v170 · iOS 홈 화면 편집(지글) + 실시간 드래그 ---------- */
-    .sg5-qe-item { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-    .sg5-qe-item.is-pool { touch-action: auto; cursor: pointer; }
+    /* ---------- v170 · iOS 홈 화면 편집(지글) + 실시간 드래그 + v193 네이티브 스크롤 ---------- */
+    .sg5-qe-item { touch-action: pan-y; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    .sg5-qe-item.is-pool { touch-action: pan-y; cursor: pointer; }
+    .sg5-qe-modal.is-dragging .sg5-qe-item { touch-action: none !important; }
     .sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool) { will-change: transform; }
     @keyframes sg5QeJiggle {
       0%, 100% { transform: rotate(calc(var(--jd, 1.9deg) * -1)) translate3d(-0.3px, 0.2px, 0); }
@@ -13927,7 +13930,7 @@ button.bx-row-a {
     .sg5-qe-ghost .an-q-ic {
       animation: none !important;
     }
-    .sg5-qe-modal.is-dragging .sg5-qe-scroll { overflow: hidden; overscroll-behavior: contain; }
+    .sg5-qe-modal.is-dragging .sg5-qe-scroll { overflow: hidden; overscroll-behavior: contain; touch-action: none !important; }
     /* 떠난 자리는 아이콘 크기의 둥근 빈 자리만 */
     .sg5-qe-item.is-drag-src { background: none; box-shadow: none; transition: none; }
     .sg5-qe-item.is-drag-src > * { opacity: 0; }
@@ -37536,6 +37539,23 @@ var MYE_LUNAR_BITS = [
       scrollEl.scrollTop = Math.max(0, Math.min(max, top));
     }
 
+    function onTouchMoveGuard(e) {
+      if (drag && drag.active && e.cancelable) e.preventDefault();
+    }
+    function cleanupPointer() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('touchmove', onTouchMoveGuard);
+    }
+    scrollEl.addEventListener('scroll', function () {
+      if (drag && !drag.active) {
+        clearTimeout(drag.timer);
+        cleanupPointer();
+        drag = null;
+      }
+    }, { passive: true });
+
     function onDown(e) {
       if (!modal.classList.contains('is-open')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -37545,23 +37565,15 @@ var MYE_LUNAR_BITS = [
       drag = {
         el: el, id: el.getAttribute('data-id'), idx: Number(el.getAttribute('data-idx')),
         pid: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY,
-        active: false, scrolling: false, timer: 0,
-        top0: scrollEl.scrollTop, sample: [], ghost: null, ox: 0, oy: 0
+        active: false, timer: 0, ghost: null, ox: 0, oy: 0
       };
-      /* v172 · 0.5초 꾹 누르면 그 아이콘만 지글거리며 드래그 시작 (그 전에는 가만히) */
+      /* v172 · 0.5초 꾹 누르면 그 아이콘만 지글거리며 드래그 시작 (그 전에는 네이티브 스크롤) */
       drag.timer = setTimeout(function () {
-        if (drag && !drag.active && !drag.scrolling) beginDrag(drag.lx, drag.ly, true);
+        if (drag && !drag.active) beginDrag(drag.lx, drag.ly, true);
       }, 500);
       window.addEventListener('pointermove', onMove, { passive: false });
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
-    }
-
-    function pushSample(y) {
-      var now = performance.now();
-      drag.sample.push({ t: now, y: y });
-      while (drag.sample.length > 2 && now - drag.sample[0].t > 110) drag.sample.shift();
-      if (drag.sample.length > 6) drag.sample.shift();
     }
 
     function onMove(e) {
@@ -37582,19 +37594,13 @@ var MYE_LUNAR_BITS = [
         }
         return;
       }
-      if (drag.scrolling) {
-        if (e.cancelable) e.preventDefault();
-        setScroll(drag.top0 - dy);
-        pushSample(e.clientY);
-        return;
-      }
       var adx = Math.abs(dx), ady = Math.abs(dy);
       var isTouch = e.pointerType !== 'mouse';
-      if (isTouch && ady > 8 && ady > adx * 1.1) {
-        drag.scrolling = true;
+      if (isTouch && ady > 6 && ady > adx * 1.1) {
+        /* 세로 스와이프는 브라우저 네이티브 관성 스크롤에 100% 위임 */
         clearTimeout(drag.timer);
-        setScroll(drag.top0 - dy);
-        pushSample(e.clientY);
+        cleanupPointer();
+        drag = null;
         return;
       }
       if (adx > (isTouch ? 10 : 6) && adx >= ady) {
@@ -37613,6 +37619,7 @@ var MYE_LUNAR_BITS = [
       if (!d || d.active) return;
       d.active = true;
       clearTimeout(d.timer);
+      window.addEventListener('touchmove', onTouchMoveGuard, { passive: false });
       selectedIdx = null;
       try { if (navigator.vibrate) navigator.vibrate(byLongPress ? 14 : 9); } catch (e0) {}
       var r = d.el.getBoundingClientRect();
@@ -37785,37 +37792,14 @@ var MYE_LUNAR_BITS = [
       setTimeout(function () { suppressClick = false; }, 380);
     }
 
-    function momentum(sample) {
-      if (!sample || sample.length < 2) return;
-      var a = sample[0], b = sample[sample.length - 1];
-      var dt = b.t - a.t;
-      if (dt <= 0) return;
-      var v = (b.y - a.y) / dt;   /* px/ms (양수 = 손가락이 아래로) */
-      if (Math.abs(v) < 0.05) return;
-      v = Math.max(-3, Math.min(3, v));
-      var last = performance.now();
-      function step() {
-        var now = performance.now(), delta = Math.min(40, now - last);
-        last = now;
-        setScroll(scrollEl.scrollTop - v * delta);
-        v *= Math.pow(0.986, delta);
-        if (Math.abs(v) > 0.04) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
     function onUp(e) {
       if (!drag || (e && e.pointerId !== drag.pid)) return;
       if (drag.raf) { cancelAnimationFrame(drag.raf); drag.raf = 0; }
       var d = drag;
       clearTimeout(d.timer);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      cleanupPointer();
       if (d.active) {
         endDrag();
-      } else if (d.scrolling) {
-        momentum(d.sample);
       }
       drag = null;
     }
@@ -37843,6 +37827,8 @@ var MYE_LUNAR_BITS = [
     }
     function closeEditModal() {
       if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = 0; }
+      if (drag && drag.timer) clearTimeout(drag.timer);
+      cleanupPointer();
       drag = null;
       var gs = document.querySelectorAll('.sg5-qe-ghost');
       for (var gi = 0; gi < gs.length; gi++) if (gs[gi].parentNode) gs[gi].parentNode.removeChild(gs[gi]);

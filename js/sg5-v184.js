@@ -217,7 +217,7 @@
     /* 메뉴 편집 모달 스크롤 최적화 */
     '.sg5-qe-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scroll-behavior:auto}',
     '.sg5-qe-modal.is-open .sg5-qe-item:not(.is-pool){will-change:auto}',
-    '.sg5-qe-modal.is-scrolling .sg5-qe-item .an-q-ic{animation:none!important;will-change:auto}',
+    '.sg5-qe-modal.is-scrolling .sg5-qe-item .an-q-ic{animation-play-state:paused!important}',
     '.sg5-qe-modal.is-dragging .sg5-qe-item:not(.is-pool){will-change:transform}',
     '.sg5-qe-card{box-shadow:0 2px 10px rgba(15,42,74,.07)}',
     ':root[data-theme="dark"] .sg5-qe-card{box-shadow:0 4px 14px rgba(0,0,0,.3)}',
@@ -312,19 +312,13 @@
     if (!scrollEl) return;
     var timer = 0;
     function markScrolling() {
-      if (!modal.classList.contains('is-open')) return;
+      if (!modal.classList.contains('is-open') || modal.classList.contains('is-dragging')) return;
       if (!modal.classList.contains('is-scrolling')) modal.classList.add('is-scrolling');
       clearTimeout(timer);
-      timer = setTimeout(function () { modal.classList.remove('is-scrolling'); }, 150);
+      timer = setTimeout(function () { modal.classList.remove('is-scrolling'); }, 140);
     }
     scrollEl.addEventListener('scroll', markScrolling, { passive: true });
-    modal.addEventListener('pointermove', function (e) {
-      if (!e.isPrimary) return;
-      if (e.pointerType === 'mouse' && e.buttons === 0) return;
-      markScrolling();
-    }, { passive: true });
-    modal.addEventListener('touchmove', markScrolling, { passive: true });
-    modal.addEventListener('wheel', markScrolling, { passive: true });
+    scrollEl.addEventListener('wheel', markScrolling, { passive: true });
     var open = window.sg5OpenQuickEdit;
     if (typeof open === 'function' && !open.__v184) {
       var wrapped = function () {
