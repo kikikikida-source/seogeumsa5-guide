@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const CACHE_NAME = 'sg5-pwa-v199';
+const CACHE_NAME = 'sg5-pwa-v200';
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
   '/',
@@ -21,7 +21,8 @@ const PRECACHE = [
   '/og-cover.png',
   '/js/sg5-glossary-extra.js',
   '/js/sg5-subway-geo.js',
-  '/js/sg5-v199.js'
+  '/js/sg5-v199.js',
+  '/js/sg5-v200.js'
 ];
 
 self.addEventListener('install', (event) => {
