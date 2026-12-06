@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v207';
+      window.SG5_BUILD_VERSION = 'v208';
     })();
   </script>
   <style id="phHubStyles">
@@ -16865,14 +16865,13 @@ window.SG5Share = (function () {
 
 <section class="section wk-sec" id="walkCommute" aria-labelledby="wkTitle">
   <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>도보 · 경사 · 통학 · 출퇴근</span>
-  <h2 id="wkTitle">걸어서 잰 서동 — 역 18분, 초등학교 9분</h2>
-  <p class="section-desc">구역 중심에서 잰 실제 도보 시간과 경사</p>
+  <h2 id="wkTitle">역·학교까지 걸어서 몇 분</h2>
 
   <div class="wk-sum">
-    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>18분</b><span class="wk-tile-s">1.2km · 내리막</span></div>
-    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>22분</b><span class="wk-tile-s">1.4km · 버스 4정거장</span></div>
-    <div class="wk-tile"><span class="wk-tile-k">서명초등학교</span><b>8분</b><span class="wk-tile-s">300m · 오르막 11%</span></div>
-    <div class="wk-tile"><span class="wk-tile-k">서면역</span><b>36분</b><span class="wk-tile-s">189번 + 1호선</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>7분</b><span class="wk-tile-s">400m · 평지</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>17분</b><span class="wk-tile-s">1.1km · 내리막</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">서명초등학교</span><b>2분</b><span class="wk-tile-s">100m · 경계 바로 옆</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">서면역</span><b>38분</b><span class="wk-tile-s">189번 + 1호선</span></div>
   </div>
 
   <div class="wk-tabs" role="tablist" aria-label="도보 카드 항목">
@@ -16885,112 +16884,112 @@ window.SG5Share = (function () {
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">서동역<span class="wk-ln wk-ln-4">4호선</span></div>
-          <div class="wk-sub">서동로 800m 내리막, 역 앞 300m만 살짝 오름</div>
+          <div class="wk-sub">동쪽 경계에서 반송로로 400m, 표고 차 2m로 거의 평지</div>
         </div>
-        <div class="wk-time">18분<small class="wk-down">내리막 −5%</small></div>
+        <div class="wk-time">7분<small class="wk-flat">평지</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">온천장역<span class="wk-ln wk-ln-1">1호선</span></div>
-          <div class="wk-sub">처음 400m만 살짝 오르고, 이후 서동로를 따라 내려갑니다</div>
+          <div class="wk-sub">북서쪽 경계에서 서동로로 내려가는 1.1km, 오는 길은 오르막</div>
         </div>
-        <div class="wk-time">22분<small class="wk-down">내리막</small></div>
+        <div class="wk-time">17분<small class="wk-down">내리막 −5%</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">금사역<span class="wk-ln wk-ln-4">4호선</span></div>
-          <div class="wk-sub">서동로를 다 내려온 뒤 금사교차로부터 평지</div>
+          <div class="wk-sub">동쪽 경계에서 반송로·서동로를 따라 1.2km</div>
         </div>
-        <div class="wk-time">26분<small class="wk-down">내리막</small></div>
+        <div class="wk-time">18분<small class="wk-down">완만</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">부산대역<span class="wk-ln wk-ln-1">1호선</span></div>
-          <div class="wk-sub">서동로 서쪽 500m 오르막 뒤 장전 방면으로 내려갑니다</div>
+          <div class="wk-sub">북서쪽 경계에서 장전 방면으로 1.9km, 계속 내려갑니다</div>
         </div>
-        <div class="wk-time">33분<small class="wk-flat">완만</small></div>
+        <div class="wk-time">29분<small class="wk-down">내리막</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">명륜역<span class="wk-ln wk-ln-1">1호선</span></div>
-          <div class="wk-sub">서동 고개를 넘어 부곡로로 내려가는 먼 길입니다</div>
+          <div class="wk-sub">중간 90m 고개를 넘어 부곡로로 내려갑니다</div>
         </div>
-        <div class="wk-time">37분<small class="wk-flat">완만</small></div>
+        <div class="wk-time">37분<small class="wk-up">고갯길</small></div>
       </div>
     <div class="wk-chart">
-      <div class="wk-chart-h"><b>구역 → 서동역 고도 변화</b><span>30m 격자 · 1.2km</span></div>
-<svg class="wk-prof" viewBox="0 0 320 104" role="img" aria-label="서금사5구역(표고 약 64m)에서 서동역(표고 약 28m)까지 도보 1.2km 구간의 고도 변화. 800m 지점까지 약 43m 내려가고 역 앞에서 7m 다시 오릅니다.">
+      <div class="wk-chart-h"><b>가까운 경계 → 온천장역 고도 변화</b><span>30m 격자 · 1.1km</span></div>
+<svg class="wk-prof" viewBox="0 0 320 104" role="img" aria-label="서금사5구역 북서쪽 경계(표고 약 74m)에서 온천장역(표고 약 13m)까지 도보 1.1km 구간의 고도 변화. 오르내림 없이 계속 내려갑니다.">
         <defs><linearGradient id="wkProfG" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#3182F6" stop-opacity=".28"/>
           <stop offset="100%" stop-color="#3182F6" stop-opacity="0"/>
         </linearGradient></defs>
         <line x1="10" y1="78" x2="310" y2="78" class="wk-axis"/>
-        <path d="M10.0,78 L10.0,29.7 L31.4,33.4 L52.9,35.2 L74.3,39.8 L95.7,46.2 L117.1,49.9 L138.6,54.5 L160.0,61.9 L181.4,66.5 L202.9,69.2 L224.3,68.3 L245.7,67.4 L267.1,64.6 L288.6,63.7 L310.0,62.8 L310.0,78 Z" fill="url(#wkProfG)"/>
-        <polyline points="10.0,29.7 31.4,33.4 52.9,35.2 74.3,39.8 95.7,46.2 117.1,49.9 138.6,54.5 160.0,61.9 181.4,66.5 202.9,69.2 224.3,68.3 245.7,67.4 267.1,64.6 288.6,63.7 310.0,62.8" class="wk-line"/>
-        <circle cx="10.0" cy="29.7" r="2.6" class="wk-dot"/><circle cx="31.4" cy="33.4" r="1.5" class="wk-dot"/><circle cx="52.9" cy="35.2" r="1.5" class="wk-dot"/><circle cx="74.3" cy="39.8" r="1.5" class="wk-dot"/><circle cx="95.7" cy="46.2" r="1.5" class="wk-dot"/><circle cx="117.1" cy="49.9" r="1.5" class="wk-dot"/><circle cx="138.6" cy="54.5" r="1.5" class="wk-dot"/><circle cx="160.0" cy="61.9" r="1.5" class="wk-dot"/><circle cx="181.4" cy="66.5" r="1.5" class="wk-dot"/><circle cx="202.9" cy="69.2" r="1.5" class="wk-dot"/><circle cx="224.3" cy="68.3" r="1.5" class="wk-dot"/><circle cx="245.7" cy="67.4" r="1.5" class="wk-dot"/><circle cx="267.1" cy="64.6" r="1.5" class="wk-dot"/><circle cx="288.6" cy="63.7" r="1.5" class="wk-dot"/><circle cx="310.0" cy="62.8" r="2.6" class="wk-dot"/>
-        <text x="10" y="20.7" class="wk-lb">구역 약 64m</text>
-        <text x="310" y="53.8" text-anchor="end" class="wk-lb">서동역 약 28m</text>
+        <path d="M10.0,78 L10.0,20.0 L37.3,22.9 L64.5,26.7 L91.8,30.5 L119.1,34.3 L146.4,39.0 L173.6,49.5 L200.9,51.4 L228.2,60.9 L255.5,64.7 L282.7,76.1 L310.0,78.0 L310.0,78 Z" fill="url(#wkProfG)"/>
+        <polyline points="10.0,20.0 37.3,22.9 64.5,26.7 91.8,30.5 119.1,34.3 146.4,39.0 173.6,49.5 200.9,51.4 228.2,60.9 255.5,64.7 282.7,76.1 310.0,78.0" class="wk-line"/>
+        <circle cx="10.0" cy="20.0" r="2.6" class="wk-dot"/><circle cx="37.3" cy="22.9" r="1.5" class="wk-dot"/><circle cx="64.5" cy="26.7" r="1.5" class="wk-dot"/><circle cx="91.8" cy="30.5" r="1.5" class="wk-dot"/><circle cx="119.1" cy="34.3" r="1.5" class="wk-dot"/><circle cx="146.4" cy="39.0" r="1.5" class="wk-dot"/><circle cx="173.6" cy="49.5" r="1.5" class="wk-dot"/><circle cx="200.9" cy="51.4" r="1.5" class="wk-dot"/><circle cx="228.2" cy="60.9" r="1.5" class="wk-dot"/><circle cx="255.5" cy="64.7" r="1.5" class="wk-dot"/><circle cx="282.7" cy="76.1" r="1.5" class="wk-dot"/><circle cx="310.0" cy="78.0" r="2.6" class="wk-dot"/>
+        <text x="10" y="12" class="wk-lb">경계 약 74m</text>
+        <text x="310" y="58" text-anchor="end" class="wk-lb">온천장역 약 13m</text>
         <text x="10" y="94" class="wk-lb2">0</text>
-        <text x="310" y="94" text-anchor="end" class="wk-lb2">도보 1.2km</text>
+        <text x="310" y="94" text-anchor="end" class="wk-lb2">도보 1.1km</text>
       </svg>
     </div>
-    <p class="wk-note"><b>서동로는 옛 ‘서동 고갯길’</b>입니다. 폭 10m·2차선으로 서동으로 들어가던 고갯길이라, 구역에서 역으로 내려가는 800m는 평균 <b>−5%</b> 내리막이고 역 바로 앞 300m에서만 약 7m 다시 오릅니다. <b>집으로 오는 길이 오르막</b>인 셈입니다.</p>
-    <p class="wk-note">구역이 19만 3,895㎡로 넓어 위치에 따라 다릅니다. 남측(서명로·동행사랑방 쪽)에서는 서동역까지 <b>0.9km·13분</b>, 사이트 ‘찾아오시는 길’ 약도의 700m·11분은 이 남측 기준입니다.</p>
+    <p class="wk-note"><b>구역은 서고동저</b>입니다. 서명초 쪽 경계가 약 98m, 서동역 쪽 경계가 약 25m로 1km 남짓에 70m 넘게 낮아집니다. 그래서 동쪽 블록은 서동역까지 평지 7분, 서쪽 블록은 온천장역까지 내리막 17분이고, <b>집으로 오는 길은 오르막</b>입니다.</p>
+    <p class="wk-note">위 시간은 목적지와 <b>가장 가까운 구역 경계</b>에서 출발한 최단 기준입니다. 구역 중앙(557-16 부근)에서 출발하면 서동역 <b>1.2km·18분</b>, 서명초 <b>0.3km·8분</b>으로 길어집니다.</p>
   </div>
 
   <div class="wk-panel" id="wkSchool" role="tabpanel" aria-labelledby="wkTabSchool" hidden>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">서명초등학교<span class="wk-lv wk-lv-e">초</span></div>
-          <div class="wk-sub">명서로45번길 골목으로 300m에 30m 이상 올라갑니다</div>
+          <div class="wk-sub">서쪽 경계와 명서로 하나 사이, 경계와 같은 높이(약 98m)</div>
         </div>
-        <div class="wk-time">8분<small class="wk-up">오르막 11%</small></div>
+        <div class="wk-time">2분<small class="wk-flat">평지</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">서동초등학교<span class="wk-lv wk-lv-e">초</span></div>
-          <div class="wk-sub">서동로91번길~동현로 시장 골목, 높낮이 거의 없음</div>
+          <div class="wk-sub">북쪽 경계에서 서동로92번길~동현로로 400m, 높낮이 거의 없음</div>
         </div>
-        <div class="wk-time">9분<small class="wk-flat">평지</small></div>
+        <div class="wk-time">7분<small class="wk-flat">평지</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">동현중학교<span class="wk-lv wk-lv-m">중</span></div>
-          <div class="wk-sub">처음 300m 살짝 오른 뒤 서동로를 따라 내려갑니다</div>
+          <div class="wk-sub">경계에서 서동로로 400m, 26m 내려갑니다</div>
         </div>
-        <div class="wk-time">11분<small class="wk-down">내리막</small></div>
+        <div class="wk-time">6분<small class="wk-down">내리막</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">내성고등학교<span class="wk-lv wk-lv-h">고</span></div>
-          <div class="wk-sub">서동로31번길로 꺾어 들어가는 마지막 구간</div>
+          <div class="wk-sub">서동로31번길로 700m, 조금씩 내려갑니다</div>
         </div>
-        <div class="wk-time">18분<small class="wk-down">완만</small></div>
+        <div class="wk-time">12분<small class="wk-down">완만</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">금사중학교<span class="wk-lv wk-lv-m">중</span></div>
-          <div class="wk-sub">서동시장길로 내려갔다가 서금로에서 다시 올라갑니다</div>
+          <div class="wk-sub">경계에서 서부로·서금로로 1.0km, 20m 올라갑니다</div>
         </div>
-        <div class="wk-time">20분<small class="wk-flat">완만</small></div>
+        <div class="wk-time">16분<small class="wk-up">오르막</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">금정고등학교<span class="wk-lv wk-lv-h">고</span></div>
-          <div class="wk-sub">148번 버스로 22분, 파리바게뜨 앞 횡단보도 1곳</div>
+          <div class="wk-sub">동쪽 경계에서 800m, 파리바게뜨 앞 횡단보도 1곳</div>
         </div>
-        <div class="wk-time">28분<small class="wk-flat">완만</small></div>
+        <div class="wk-time">14분<small class="wk-flat">평지</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">부산외국어고등학교<span class="wk-lv wk-lv-h">고</span></div>
-          <div class="wk-sub">179번 → 연산역에서 54번 환승(버스 2회, 3,100원)</div>
+          <div class="wk-sub">179번 → 연산역에서 54번 환승(버스 2회)</div>
         </div>
-        <div class="wk-time">47분<small class="wk-bus">대중교통</small></div>
+        <div class="wk-time">46분<small class="wk-bus">대중교통</small></div>
       </div>
     <ul class="wk-bul">
+      <li><b>서명초</b>는 구역 서쪽 경계와 명서로 하나를 사이에 둔 바로 옆 학교입니다. 서쪽 블록에서는 100m·2분 평지이고, 낮은 동쪽 끝에서 걸으면 1.2km·23분 오르막이 됩니다.</li>
       <li><b>서동로</b>는 폭 10m·2차선의 옛 서동 고갯길입니다. 등하교 시간에는 차량 통행에 주의가 필요합니다.</li>
-      <li><b>서명초</b>는 큰길 대신 명서로45번길 골목으로 바로 올라갑니다. 가깝지만 300m에 30m 이상 오르는 가파른 길입니다.</li>
       <li><b>서동초</b>는 서동로91번길~동현로 시장 골목, <b>금정고</b>는 서동중심로 파리바게뜨 앞 횡단보도를 건넙니다.</li>
       <li><b>부산외고</b>는 안락교차로·충렬대로 횡단보도와 교량 3곳을 지나 179번 → 54번으로 환승합니다.</li>
     </ul>
@@ -17003,45 +17002,45 @@ window.SG5Share = (function () {
           <div class="wk-nm">부산대역</div>
           <div class="wk-sub">29번 버스 7정거장, 환승 없음</div>
         </div>
-        <div class="wk-time">21분<small class="wk-when">08:30 → 08:51</small></div>
+        <div class="wk-time">19분<small class="wk-when">08:39 → 08:48</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">연산역</div>
-          <div class="wk-sub">179번 버스 14정거장, 환승 없음</div>
+          <div class="wk-sub">179번 버스 15정거장, 환승 없음</div>
         </div>
-        <div class="wk-time">32분<small class="wk-when">08:30 → 09:01</small></div>
+        <div class="wk-time">30분<small class="wk-when">08:38 → 08:59</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">서면역</div>
-          <div class="wk-sub">189번 4정거장 → 온천장역 → 1호선 8정거장</div>
+          <div class="wk-sub">189번 7정거장 → 명륜역 → 1호선 7정거장</div>
         </div>
-        <div class="wk-time">36분<small class="wk-when">08:30 → 09:06</small></div>
+        <div class="wk-time">38분<small class="wk-when">08:38 → 09:08</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">부산시청</div>
-          <div class="wk-sub">179번 버스 16정거장, 환승 없음</div>
+          <div class="wk-sub">179번 버스 15정거장, 연산역에서 도보</div>
         </div>
-        <div class="wk-time">36분<small class="wk-when">08:30 → 09:05</small></div>
+        <div class="wk-time">34분<small class="wk-when">08:38 → 09:03</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">부산역</div>
-          <div class="wk-sub">189번 4정거장 → 온천장역 → 1호선 14정거장</div>
+          <div class="wk-sub">189번 7정거장 → 명륜역 → 1호선 13정거장</div>
         </div>
-        <div class="wk-time">49분<small class="wk-when">08:30 → 09:19</small></div>
+        <div class="wk-time">49분<small class="wk-when">08:38 → 09:19</small></div>
       </div>
       <div class="wk-row">
         <div class="wk-mid">
           <div class="wk-nm">센텀시티역</div>
           <div class="wk-sub">155번 버스 41정거장, 환승 없음</div>
         </div>
-        <div class="wk-time">54분<small class="wk-when">08:30 → 09:23</small></div>
+        <div class="wk-time">52분<small class="wk-when">08:38 → 09:22</small></div>
       </div>
-    <p class="wk-note">평일 오전 <b>8:30 출발</b> 기준(구글 지도 경로). 버스 요금은 <b>1,550원</b>이고 지하철 환승 요금은 부산시 환승 규정을 따릅니다. 배차·정체에 따라 달라집니다.</p>
-    <p class="wk-note">버스 정류장은 <b>서1동 새마을금고</b>로 구역에서 도보 2분(90m). 29·148·155·179·189번이 섭니다.</p>
+    <p class="wk-note">평일 오전 <b>8:30</b> 이후 출발 기준(구글 지도 경로)이고, 출발점은 구역 안 <b>서1동 새마을금고</b> 정류장입니다. 버스 요금은 <b>1,550원</b>이며 환승은 부산시 규정을 따릅니다. 배차·정체에 따라 달라집니다.</p>
+    <p class="wk-note">정류장은 구역 북쪽에 있어 가까운 블록은 도보 1분이고, 동쪽 끝 블록은 반송로 정류장을 씁니다. 29·148·155·179·189번이 섭니다.</p>
   </div>
 
   <div class="wk-act">
@@ -17050,7 +17049,7 @@ window.SG5Share = (function () {
     <span class="wk-msg" id="wkMsg" role="status" aria-live="polite"></span>
   </div>
 
-  <p class="wk-src">기준: 서동 557-16(조합 사무실 부근) 출발 · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30 출발) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전.</p>
+  <p class="wk-src">기준: 목적지와 가장 가까운 구역 경계 출발(브이월드 정비구역 경계 도형) · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30, 서1동 새마을금고) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전.</p>
 </section>
 
 <script id="wkJs">
@@ -17077,12 +17076,12 @@ window.SG5Share = (function () {
 
   function wkText() {
     return [
-      '🚶 서금사5구역 도보·경사 요약 (2026.12.6 기준)',
-      '· 4호선 서동역 1.2km·도보 18분 (내리막 −5%)',
-      '· 1호선 온천장역 1.4km·도보 22분 (189번 4정거장)',
-      '· 서명초 300m·8분 (오르막 11%) / 서동초 500m·9분',
-      '· 서면 36분 / 부산대 21분 / 연산 32분 / 시청 36분',
-      '· 버스 정류장 서1동 새마을금고 도보 2분'
+      '🚶 서금사5 도보·통학 요약 (2026.12.6, 가장 가까운 경계 기준)',
+      '· 4호선 서동역 400m·도보 7분 (평지)',
+      '· 1호선 온천장역 1.1km·도보 17분 (내리막)',
+      '· 서명초 100m·2분 (경계 바로 옆) / 서동초 400m·7분',
+      '· 서면 38분 / 부산대 19분 / 연산 30분 / 시청 34분',
+      '· 버스 정류장 서1동 새마을금고 29·148·155·179·189번'
     ].join('\n');
   }
   function wkMsg(t) {
@@ -32103,8 +32102,8 @@ var MYE_LUNAR_BITS = [
       /* ---------- 섹션 색인 (검색 · 바로가기) ---------- */
       var SECTIONS = [
         { id: 'location',  t: '단지 위치·입지',    k: '지도 입지 위치 약도 단지위치 구역위치 교통 서동역 서동 금사동 역세권', sub: '홈 · 지도' },
-        /* v207 · 걸어서 잰 도보·경사·통학로·출퇴근 실측 카드 */
-        { id: 'walkCommute', t: '도보·경사·출퇴근 실측', k: '도보 경사 통학로 출퇴근 서동역 서명초 도보시간 걸어서 걷는시간 통학 역까지', sub: '홈 · 지도' },
+        /* v208 · 목적지와 가장 가까운 구역 경계 기준 도보·경사·통학로·출퇴근 카드 */
+        { id: 'walkCommute', t: '도보·경사·출퇴근 실측', k: '도보 경사 통학로 출퇴근 서동역 서명초 초품아 도보시간 걸어서 걷는시간 통학 역까지', sub: '홈 · 지도' },
         { id: 'news',      t: '오늘의 신문',       k: '신문 뉴스 헤드라인 오늘의신문 지면 기사 조간', sub: '홈 · 뉴스' },
         { id: 'daily',     t: '오늘의 실거래',     k: '실거래 실거래가 오늘체결 매매 신고가 시세', sub: '시세·뉴스' },
         { id: 'neighbor',  t: '옆 동네 속보',      k: '옆동네 부산 재개발 속보 인근구역 소식', sub: '시세·뉴스' },
