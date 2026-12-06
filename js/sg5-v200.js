@@ -1560,18 +1560,29 @@
     el.classList.add('v200-focus');
     setTimeout(function () { el.classList.remove('v200-focus'); }, 2400);
   }
+  /* 스티키 헤더 + (고정된) 세부 탭 바까지 비켜 세우는 오프셋 */
+  function jumpOffset(el) {
+    /* 숨은 화면의 세부 탭 바는 offsetHeight가 0이라, 화면 종류와 글자 크기로 안전한 값을 잡는다.
+       biz·market·lounge는 상단에 고정(sticky top 89px) 세부 탭 바가 있어 헤더와 겹친다. */
+    var pane = el && el.closest ? el.closest('.rv-pane') : null;
+    var hasSub = pane ? !!pane.querySelector('.rv-subtabs') : !!document.querySelector('.rv-pane.is-active .rv-subtabs');
+    var cls = document.documentElement.classList;
+    var xl = cls.contains('fs-xlarge'), lg = cls.contains('fs-large');
+    if (hasSub) return xl ? 182 : (lg ? 168 : 152);
+    return xl ? 116 : 100;
+  }
   function afterJump(id) {
     var el = $(id);
     if (!el) return;
     revealDeep(el);
     focusRing(el);
     try { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {}
+    var want = parseFloat(el.style.scrollMarginTop) || jumpOffset(el);
     /* 늦게 커지는 영역(지도·그래프)까지 감안해 두 번 더 위치를 맞춘다 */
     [180, 520].forEach(function (ms) {
       setTimeout(function () {
         if (!document.documentElement.contains(el)) return;
-        var hd = document.querySelector('.rv-header');
-        var off = el.getBoundingClientRect().top - (hd ? hd.offsetHeight + 12 : 64);
+        var off = el.getBoundingClientRect().top - want;
         if (Math.abs(off) > 12 && (!window.__sg5UserScrollAt || Date.now() - window.__sg5UserScrollAt > 600)) {
           try { window.scrollBy({ top: off, behavior: 'auto' }); } catch (e) { window.scrollBy(0, off); }
         }
@@ -1582,7 +1593,9 @@
     if (typeof window.sg5JumpTo === 'function' && !window.sg5JumpTo.__v200) {
       var orig = window.sg5JumpTo;
       var wrapped = function (id, opts) {
-        revealDeep($(id));
+        var el = $(id);
+        if (el) { try { el.style.scrollMarginTop = jumpOffset(el) + 'px'; } catch (e) {} }
+        revealDeep(el);
         var r = orig.apply(this, arguments);
         try { afterJump(id); } catch (e) {}
         return r;
