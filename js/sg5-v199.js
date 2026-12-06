@@ -342,6 +342,7 @@
 
   function countUp() {
     if (REDUCED) return;
+    if (window.__sg5num204) return;   /* v204 숫자 카운트업이 전담한다(중복 애니메이션 방지) */
     if (cuRunning) return;            /* 도중에 다시 걸리면 먼저 것의 목표값을 망치지 않는다 */
     collectTargets();
     if (!cuNodes.length) return;
