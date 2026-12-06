@@ -85,8 +85,18 @@
     '#sg5Ptr.is-refreshing svg{transition:none;}',
     '@keyframes sg5PtrSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}',
 
+    /* 헤더·빠른 메뉴·인기 바·검색·본문을 한꺼번에 내린다
+       (하단 탭바는 fixed 라 제외 — .rv-app 자체를 변형하면 탭바가 문서 끝으로 튄다) */
+    'body.sg5-ptr-shift #rvApp > .rv-header,',
+    'body.sg5-ptr-shift #rvApp > .an-quick,',
+    'body.sg5-ptr-shift #rvApp > .sg5-rank-bar,',
+    'body.sg5-ptr-shift #rvApp > .ph-search,',
+    'body.sg5-ptr-shift #rvApp > .rv-panes{',
+    'transform:translate3d(0,var(--sg5-ptr-y,0px),0);',
+    'transition:transform .3s cubic-bezier(.22,1,.36,1);}',
+
     /* 당기는 동안에는 복귀 트랜지션이 끼어들지 않게 */
-    'body.sg5-ptr-drag .rv-header,body.sg5-ptr-drag .rv-panes,body.sg5-ptr-drag #sg5Ptr{transition:none !important;}',
+    'body.sg5-ptr-drag #rvApp > *,body.sg5-ptr-drag #sg5Ptr{transition:none !important;}',
 
     /* 헤더 타이틀 = 홈 버튼 */
     '#sg5HomeTitle{cursor:pointer;-webkit-tap-highlight-color:transparent;',
@@ -130,11 +140,11 @@
   }
   var svgEl = ptr.querySelector('svg');
   var arcEl = ptr.querySelector('.sg5-ptr-arc');
-  var headEl = null, panesEl = null;
+  var rvApp = null;
 
-  function pickTargets() {
-    if (!headEl) headEl = document.getElementById('rvHeader') || $('.rv-header');
-    if (!panesEl) panesEl = document.getElementById('rvPanes') || $('.rv-panes');
+  function appRoot() {
+    if (!rvApp) rvApp = document.getElementById('rvApp') || $('.rv-app');
+    return rvApp;
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -144,10 +154,17 @@
   var targetTimer = 0;
 
   function setShift(px) {
-    pickTargets();
-    var v = px > 0.4 ? 'translate3d(0,' + px.toFixed(1) + 'px,0)' : '';
-    if (headEl) headEl.style.transform = v;
-    if (panesEl) panesEl.style.transform = v;
+    var a = appRoot();
+    if (!a) return;
+    a.style.setProperty('--sg5-ptr-y', px.toFixed(1) + 'px');
+  }
+
+  function shiftOn() { document.body.classList.add('sg5-ptr-shift'); }
+
+  function shiftOff() {
+    document.body.classList.remove('sg5-ptr-shift');
+    var a = appRoot();
+    if (a) a.style.removeProperty('--sg5-ptr-y');
   }
 
   function render() {
@@ -176,16 +193,15 @@
     }
   }
 
-  function clearTransforms(force) {
-    if (G.dragging && !force) return;
+  function clearTransforms() {
+    if (G.dragging) return;
     setShift(0);
-    /* 복귀 애니메이션이 끝난 뒤 인라인 transform 을 완전히 지운다
+    /* 복귀 애니메이션이 끝난 뒤 transform 을 완전히 없앤다
        (남겨 두면 fixed 자식의 기준 상자가 바뀐다) */
     clearTimeout(targetTimer);
     targetTimer = setTimeout(function () {
       if (G.dragging) return;
-      if (headEl) headEl.style.transform = '';
-      if (panesEl) panesEl.style.transform = '';
+      shiftOff();
     }, 380);
   }
 
@@ -201,7 +217,7 @@
     band.style.opacity = '0';
     arcEl.style.strokeDashoffset = ARC_LEN;
     svgEl.style.transform = 'rotate(0deg)';
-    clearTransforms(false);
+    clearTransforms();
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -327,6 +343,7 @@
       st.axis = 'y';
       if (G.refreshing) { st = null; return; }
       G.dragging = true;
+      shiftOn();
       document.body.classList.add('sg5-ptr-drag');
     }
     if (st.axis !== 'y') return;
@@ -370,8 +387,7 @@
   window.addEventListener('pagehide', function () {
     G.dragging = false;
     document.body.classList.remove('sg5-ptr-drag');
-    if (headEl) headEl.style.transform = '';
-    if (panesEl) panesEl.style.transform = '';
+    shiftOff();
   });
   window.addEventListener('pageshow', function () {
     if (G.refreshing) return;
@@ -381,8 +397,7 @@
     ptr.style.transform = 'translate3d(0,' + HIDDEN_Y + 'px,0)';
     ptr.style.opacity = '0';
     band.style.height = '0px'; band.style.opacity = '0';
-    if (headEl) headEl.style.transform = '';
-    if (panesEl) panesEl.style.transform = '';
+    shiftOff();
   });
 
   /* 지금 상태를 밖에서 확인할 수 있게 (검증·디버그용) */
@@ -394,6 +409,7 @@
     simulate: function (dist) {
       if (!st) st = { x0: 0, y0: 0, axis: 'y', d: 0 };
       G.dragging = true;
+      shiftOn();
       document.body.classList.add('sg5-ptr-drag');
       G.d = Math.min(Math.max(dist, 0), MAX_PULL);
       render();
@@ -449,9 +465,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { initHomeTitle(); pickTargets(); });
+    document.addEventListener('DOMContentLoaded', function () { initHomeTitle(); appRoot(); });
   } else {
     initHomeTitle();
-    pickTargets();
+    appRoot();
   }
 })();
