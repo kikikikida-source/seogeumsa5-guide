@@ -93,6 +93,8 @@
   /* 날짜·전화번호는 같은 길이의 '·' 로 가려 토큰에서 뺀다 */
   var DATE_RE = /\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}|\d{4}-\d{1,2}-\d{1,2}|\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일?/g;
   var PHONE_RE = /\d{2,3}\s*-\s*\d{3,4}\s*-\s*\d{4}/g;
+  var DATE_TEST = /\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}|\d{4}-\d{1,2}-\d{1,2}|\d{4}\s*년\s*\d{1,2}\s*월/;
+  var PHONE_TEST = /\d{2,3}\s*-\s*\d{3,4}\s*-\s*\d{4}/;
   function maskDates(s) {
     return s.replace(DATE_RE, function (m) { return m.replace(/[^\s]/g, '·'); })
             .replace(PHONE_RE, function (m) { return m.replace(/[^\s]/g, '·'); });
@@ -175,6 +177,7 @@
 
   function dominant(text) {
     if (text.indexOf('\n') > -1) return false;           /* 여러 줄 라벨 */
+    if (DATE_TEST.test(text) || PHONE_TEST.test(text)) return false;   /* 날짜·전화번호가 섞인 줄은 통째로 제외 */
     var t = text.replace(/\s+/g, ' ').trim();
     if (!t.length || t.length > MAX_TEXT) return false;
     var digits = (t.match(/\d/g) || []).length;
