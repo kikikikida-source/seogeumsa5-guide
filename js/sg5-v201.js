@@ -101,7 +101,7 @@
     /* 헤더 타이틀 = 홈 버튼 */
     '#sg5HomeTitle{cursor:pointer;-webkit-tap-highlight-color:transparent;',
     '-webkit-user-select:none;user-select:none;transition:opacity .15s ease;}',
-    '#sg5HomeTitle:active{opacity:.5;}',
+    '#sg5HomeTitle:active,#sg5HomeTitle.is-pressed{opacity:.5;}',
     '#sg5HomeTitle:focus-visible{outline:2px solid rgba(14,165,233,.9);outline-offset:3px;border-radius:6px;}',
 
     '@media (prefers-reduced-motion: reduce){',
