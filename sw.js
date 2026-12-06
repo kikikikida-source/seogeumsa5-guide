@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const CACHE_NAME = 'sg5-pwa-v196';
+const CACHE_NAME = 'sg5-pwa-v197';
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
   '/',
@@ -19,7 +19,8 @@ const PRECACHE = [
   '/apple-touch-icon.png',
   '/og-image.jpg',
   '/og-cover.png',
-  '/js/sg5-glossary-extra.js'
+  '/js/sg5-glossary-extra.js',
+  '/js/sg5-subway-geo.js'
 ];
 
 self.addEventListener('install', (event) => {

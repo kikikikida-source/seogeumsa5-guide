@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v196';
+      window.SG5_BUILD_VERSION = 'v197';
     })();
   </script>
   <style id="phHubStyles">
@@ -10982,11 +10982,11 @@
 }
 .rg-map { width: 100%; height: 342px; background: #E9EFF6; z-index: 0; }
 @media (min-width: 620px) { .rg-map { height: 420px; } }
-.rg-map .leaflet-tile-pane { filter: grayscale(.9) brightness(1.05) contrast(.94); }
+.rg-map .leaflet-tile-pane { filter: saturate(.5) brightness(1.06) contrast(.92); }
 :root[data-theme="dark"] .rg-mapcard { background: #101A2C; border-color: rgba(255, 255, 255, .09); }
 :root[data-theme="dark"] .rg-map { background: #0E1729; }
 :root[data-theme="dark"] .rg-map .leaflet-tile-pane {
-  filter: invert(1) grayscale(1) sepia(.42) hue-rotate(190deg) saturate(1.15) brightness(.92) contrast(1.02);
+  filter: invert(1) grayscale(.72) sepia(.3) hue-rotate(188deg) saturate(.85) brightness(.94) contrast(1.02);
 }
 .rg-map .leaflet-control-attribution {
   font-size: 8.5px; background: rgba(255, 255, 255, .78); color: #33445c;
@@ -38279,8 +38279,12 @@ var MYE_LUNAR_BITS = [
         });
       })();
       L.control.zoom({ position: 'bottomright' }).addTo(rgMap);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, minZoom: 9, keepBuffer: 4, updateWhenZooming: false,
+      /* v197 — 레티나 파스텔 타일: 키 없이 쓰는 OSM 타일을 기기 픽셀비 2배로 받아
+         고해상도(레티나)로 그리고, 색은 CSS(톤 조정)에서 파스텔로 낮춘다.
+         detectRetina 는 한 단계 위 줌 타일을 128px 로 깔아 실제 2배 해상도가 된다. */
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        subdomains: 'abc', maxZoom: 19, minZoom: 9, keepBuffer: 4, updateWhenZooming: false,
+        detectRetina: true, crossOrigin: true,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 경계 &copy; 브이월드'
       }).addTo(rgMap);
       L.polygon(RG_ZONE, {
@@ -54033,28 +54037,32 @@ html:root[data-theme="dark"] .rv-tabbar {
 </script>
 
 <style id="sg5V190Css">
-/* ══════════════ v190 · 지하철 노선 = 호선별 실선 ══════════════
-   역마다 찍히던 원형 숫자 마커 다발을 없애고, 호선 색 폴리라인 + 작은 역 점으로 바꾼다.
-   색은 부산교통공사·부산김해경전철·코레일 공식 노선색(위키백과 「틀:한국 철도 노선색」). */
-.jb-stlbl-wrap, .jb-linelbl-wrap { background: none !important; border: 0 !important; }
+/* ══════════════ v197 · 지하철 노선 = 실제 선로 + 환승역 알약 + 출입구 번호 ══════════════
+   네이버지도 캡처처럼: 호선 색 유선형 선로, 환승역은 흰 캡슐 안 2색 점,
+   단독역은 흰 점, 확대(16+)에서만 노란 출입구 번호 배지.
+   색은 부산교통공사·부산김해경전철·코레일 공식 노선색. */
+.jb-stlbl-wrap, .jb-linelbl-wrap, .jb-xfer-wrap, .jb-ent-wrap { background: none !important; border: 0 !important; }
 .jb-stlbl {
   display: inline-block;
   transform: translate(-50%, 7px);
-  padding: 0 4px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .9);
-  color: #0F172A;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .86);
+  color: #26313f;
   font-size: 9px;
   font-weight: 700;
-  line-height: 14px;
+  line-height: 13px;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgba(9, 25, 50, .18);
+  text-shadow: 0 0 2px rgba(255, 255, 255, .95), 0 0 2px rgba(255, 255, 255, .95);
   pointer-events: none;
 }
+.jb-stlbl.is-x { transform: translate(-50%, 11px); font-weight: 900; color: #101a28; }
 .jb-stlbl.is-off { display: none; }
-#rgMap.jb-sat .jb-stlbl { background: rgba(15, 23, 42, .88); color: #fff; }
-:root[data-theme="dark"] .jb-stlbl { background: rgba(23, 36, 59, .94); color: #E7EEF9; }
+#rgMap.rg-z2 .jb-stlbl { font-size: 10px; line-height: 14px; padding: 0 4px; border-radius: 5px; }
+#rgMap.rg-z2 .jb-stlbl.is-x { transform: translate(-50%, 12px); }
+#rgMap.jb-sat .jb-stlbl { background: rgba(15, 23, 42, .82); color: #fff; text-shadow: none; }
+:root[data-theme="dark"] .jb-stlbl { background: rgba(23, 36, 59, .92); color: #E7EEF9; text-shadow: none; }
 .jb-linelbl {
   display: inline-block;
   transform: translate(-50%, -14px);
@@ -54071,94 +54079,164 @@ html:root[data-theme="dark"] .rv-tabbar {
   box-shadow: 0 1px 4px rgba(9, 25, 50, .32);
   pointer-events: none;
 }
+/* 환승역 — 흰 둥근 알약(캡슐) 안에 호선 색 점을 나란히 */
+.jb-xfer {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  padding: 2.5px 3.5px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1.2px rgba(15, 23, 42, .14), 0 1px 3px rgba(15, 23, 42, .26);
+  pointer-events: none;
+}
+.jb-xd {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, #64748B);
+  box-shadow: inset 0 0 0 .6px rgba(0, 0, 0, .18);
+}
+:root[data-theme="dark"] .jb-xfer { background: #F8FAFC; }
+/* 출입구 번호 — 확대 16 이상에서만 붙는다 */
+.jb-ent {
+  display: inline-block;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 2px;
+  border-radius: 7px;
+  transform: translate(-50%, -50%);
+  background: #F7C948;
+  color: #3B2B00;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 13px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  box-shadow: 0 0 0 1.2px #fff, 0 1px 3px rgba(15, 23, 42, .3);
+  pointer-events: none;
+}
 </style>
 <script id="sg5V190Js">
-/* ══════════════ v190 · 지하철 노선 실선 레이어 ══════════════
-   - window.SG5_ZD.stations(133곳)를 호선별로 묶어 최근접 순서로 잇는다(실선).
-   - 역은 지름 4~6px 작은 점 + 흰 테두리. 이름은 확대 15 이상에서만.
-   - 지도 레이어 시트의 `지하철 노선` 스위치(기본 ON)와 연동한다.
-   - 폴리라인·점은 지도가 preferCanvas라 캔버스로 그려진다(프레임 비용 최소). */
+/* ══════════════ v197 · 지하철 노선 레이어 (네이버지도 스타일) ══════════════
+   - js/sg5-subway-geo.js: OpenStreetMap 부산 도시철도 노선 관계의 실제 선로 형상 +
+     실제 지하철 출입구(railway=subway_entrance, ref 번호)를 미리 받아 둔 정적 파일.
+     → 실행 중 외부 API 호출 없이 즉시 그린다.
+   - 선로는 Catmull-Rom 보간으로 다듬은 좌표(빌드 시 계산)라 역 사이가 각지지 않는다.
+   - 역 점은 선로 위로 스냅한 좌표를 쓴다. 환승역은 흰 알약 + 호선 색 점 2개.
+   - 출입구 번호(노란 배지)는 확대 16 이상에서 화면 안 것만.
+   - 지도 레이어 시트의 `지하철 노선` 스위치(기본 ON)와 100% 연동한다. */
 (function () {
   'use strict';
   var COLORS = {
     '1': '#F06A00', '2': '#81BF48', '3': '#BB8C00', '4': '#217DCB',
-    '동해선': '#003DA5', '김해경전철': '#8652A1'
+    '동해선': '#4E7DB9', '김해경전철': '#8652A1'
   };
   var NAMES = { '1': '1호선', '2': '2호선', '3': '3호선', '4': '4호선', '동해선': '동해선', '김해경전철': '김해경전철' };
-  var group = null, lblGroup = null, built = false, cullQueued = false;
+  var group = null, lblGroup = null, entGroup = null, dotGroup = null, built = false;
+  var casings = [], strokes = [], dotMarks = [];
+  var cullQueued = false, entTimer = null, tries = 0, tries2 = 0;
 
   function sg5Map() { return (window.SG5_RG && window.SG5_RG.map) || null; }
-  function zd() { return window.SG5_ZD || null; }
+  function geo() { return window.SG5_SUBWAY_GEO || null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function d2(a, b) { var dy = a[0] - b[0], dx = (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
 
-  /* 최근접 체이닝 — 시작역을 바꿔 가며 총길이가 가장 짧은 순서를 고른다 */
-  function chain(pts) {
-    var best = null;
-    for (var s = 0; s < pts.length; s++) {
-      var rem = pts.slice(), cur = rem.splice(s, 1)[0], out = [cur], total = 0;
-      while (rem.length) {
-        var bi = 0, bd = Infinity;
-        for (var i = 0; i < rem.length; i++) {
-          var dd = d2(cur.ll, rem[i].ll);
-          if (dd < bd) { bd = dd; bi = i; }
-        }
-        total += bd;
-        cur = rem.splice(bi, 1)[0];
-        out.push(cur);
+  /* 선로 길이의 50% 지점 — 호선 이름표를 다는 자리 */
+  function midOf(path) {
+    var total = 0, i;
+    for (i = 1; i < path.length; i++) total += d2(path[i - 1], path[i]);
+    var half = total / 2, acc = 0;
+    for (i = 1; i < path.length; i++) {
+      var seg = d2(path[i - 1], path[i]);
+      if (acc + seg >= half && seg > 0) {
+        var t = (half - acc) / seg;
+        return [path[i - 1][0] + t * (path[i][0] - path[i - 1][0]), path[i - 1][1] + t * (path[i][1] - path[i - 1][1])];
       }
-      if (!best || total < best.total) best = { list: out, total: total };
+      acc += seg;
     }
-    return best ? best.list : pts;
+    return path[Math.floor(path.length / 2)];
   }
 
   function build() {
-    var m = sg5Map(), z = zd();
-    if (!m || !z || !z.stations || !z.stations.length || typeof L === 'undefined') return false;
+    var m = sg5Map(), g = geo();
+    if (!m || typeof L === 'undefined') return false;
     if (built) return true;
-    var by = {};
-    z.stations.forEach(function (s) {
-      (s.l || []).forEach(function (l) { (by[l] = by[l] || []).push(s); });
-    });
+    if (!g || !g.lines || !g.st) return false;
+
     group = L.layerGroup();
     lblGroup = L.layerGroup();
-    var stationMeta = [];
-    Object.keys(by).forEach(function (l) {
+    entGroup = L.layerGroup();
+    dotGroup = L.layerGroup();
+    /* 출입구 배지는 역 알약·이름표보다 아래 pane 에 둔다(번호가 역 이름을 가리지 않게) */
+    if (!m.getPane('jbEntPane')) {
+      m.createPane('jbEntPane');
+      var ep = m.getPane('jbEntPane');
+      ep.style.zIndex = '575';
+      ep.style.pointerEvents = 'none';
+    }
+    /* 역 알약·이름표는 가장 위 pane — 출입구 번호보다 항상 위에 온다 */
+    if (!m.getPane('jbTopPane')) {
+      m.createPane('jbTopPane');
+      var tp = m.getPane('jbTopPane');
+      tp.style.zIndex = '620';
+      tp.style.pointerEvents = 'none';
+    }
+
+    /* ① 선로 — 흰 테두리(케이싱) + 호선 색 유선형 실선 */
+    Object.keys(g.lines).forEach(function (l) {
       var color = COLORS[l] || '#64748B';
-      var order = chain(by[l]);
-      L.polyline(order.map(function (s) { return s.ll; }), {
-        color: color, weight: 4, opacity: 0.92,
-        lineCap: 'round', lineJoin: 'round', interactive: false
-      }).addTo(group);
-      order.forEach(function (s) {
-        L.circleMarker(s.ll, {
-          radius: 2.7, color: '#FFFFFF', weight: 1.4, opacity: 1,
-          fillColor: color, fillOpacity: 1, interactive: false
-        }).addTo(group);
-        stationMeta.push({ s: s, c: color });
+      var longest = null, longestLen = -1;
+      (g.lines[l] || []).forEach(function (path) {
+        if (!path || path.length < 2) return;
+        var len = 0;
+        for (var i = 1; i < path.length; i++) len += d2(path[i - 1], path[i]);
+        if (len > longestLen) { longestLen = len; longest = path; }
+        casings.push(L.polyline(path, { color: '#FFFFFF', weight: 8.5, opacity: .8, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(group));
+        strokes.push(L.polyline(path, { color: color, weight: 4.6, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(group));
       });
-      var mid = order[Math.floor(order.length / 2)];
-      L.marker(mid.ll, {
-        icon: L.divIcon({
-          className: 'jb-linelbl-wrap',
-          html: '<span class="jb-linelbl" style="--lc:' + color + '">' + esc(NAMES[l] || l) + '</span>',
-          iconSize: [0, 0], iconAnchor: [0, 0]
-        }),
-        interactive: false, keyboard: false, zIndexOffset: 240
-      }).addTo(group);
+      if (longest) {
+        L.marker(midOf(longest), {
+          icon: L.divIcon({
+            className: 'jb-linelbl-wrap',
+            html: '<span class="jb-linelbl" style="--lc:' + color + '">' + esc(NAMES[l] || l) + '</span>',
+            iconSize: [0, 0], iconAnchor: [0, 0]
+          }),
+          interactive: false, keyboard: false, zIndexOffset: 240
+        }).addTo(group);
+      }
     });
 
-    /* 역 이름표 — 확대 15 이상일 때만 지도에 붙인다 */
-    stationMeta.forEach(function (it) {
-      var mk = L.marker(it.s.ll, {
+    /* ② 역 — 단독역은 흰 점, 환승역은 흰 알약 안 2색 점 */
+    g.st.forEach(function (s) {
+      var anchor = s.a || (s.p && s.p[0]);
+      if (!anchor) return;
+      var lines = s.l || [];
+      var isX = lines.length > 1;
+      if (isX) {
+        var dots = '';
+        lines.forEach(function (l) { dots += '<i class="jb-xd" style="--c:' + (COLORS[l] || '#64748B') + '"></i>'; });
+        L.marker(anchor, {
+          icon: L.divIcon({ className: 'jb-xfer-wrap', html: '<span class="jb-xfer">' + dots + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] }),
+          pane: 'jbTopPane', interactive: false, keyboard: false, zIndexOffset: 320
+        }).addTo(group);
+      } else {
+        var col = COLORS[lines[0]] || '#64748B';
+        dotMarks.push(L.circleMarker((s.p && s.p[0]) || anchor, {
+          radius: 3, color: col, weight: 1.7, opacity: 1,
+          fillColor: '#FFFFFF', fillOpacity: 1, interactive: false
+        }).addTo(dotGroup));
+      }
+      L.marker(anchor, {
         icon: L.divIcon({
           className: 'jb-stlbl-wrap',
-          html: '<span class="jb-stlbl">' + esc(it.s.n) + '</span>',
+          html: '<span class="jb-stlbl' + (isX ? ' is-x' : '') + '">' + esc(s.n) + '</span>',
           iconSize: [0, 0], iconAnchor: [0, 0]
         }),
-        interactive: false, keyboard: false, zIndexOffset: 120
-      });
-      lblGroup.addLayer(mk);
+        pane: 'jbTopPane', interactive: false, keyboard: false, zIndexOffset: 340
+      }).addTo(lblGroup);
     });
 
     window.SG5_RG.layers.subway = group;
@@ -54171,11 +54249,16 @@ html:root[data-theme="dark"] .rv-tabbar {
     return !b || b.getAttribute('aria-pressed') === 'true';
   }
 
+  function layersOn() {
+    var m = sg5Map();
+    return !!(m && group && m.hasLayer(group));
+  }
+
+  /* ── 역 이름표: 확대 15 이상, 겹치면 뒤엣것 숨김 ── */
   function labelsWanted() {
     var m = sg5Map();
-    if (!m || !group || !m.hasLayer(group)) return false;
-    if (!subwayOn()) return false;
-    return m.getZoom() >= 15;
+    if (!m || !lblGroup || !layersOn()) return false;
+    return subwayOn() && m.getZoom() >= 15;
   }
 
   function syncLabels() {
@@ -54187,7 +54270,6 @@ html:root[data-theme="dark"] .rv-tabbar {
     if (want) queueCull();
   }
 
-  /* 이름표끼리 겹치면 뒤에 오는 것을 숨긴다 — moveend·zoomend에서만(스크롤 중 계산 없음) */
   function cull() {
     cullQueued = false;
     var m = sg5Map();
@@ -54199,14 +54281,14 @@ html:root[data-theme="dark"] .rv-tabbar {
       var span = el.querySelector('.jb-stlbl');
       if (!span) return;
       var p = m.latLngToContainerPoint(mk.getLatLng());
-      items.push({ mk: mk, span: span, x: p.x, y: p.y, w: span.offsetWidth || 30 });
+      items.push({ span: span, x: p.x, y: p.y, w: span.offsetWidth || 30, x2: span.classList.contains('is-x') });
     });
     items.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
-    var placed = [];
-    var W = m.getSize().x, H = m.getSize().y;
+    var placed = [], W = m.getSize().x, H = m.getSize().y;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      var box = { x: it.x - it.w / 2, y: it.y + 7, w: it.w, h: 14 };
+      var top = it.y + (it.x2 ? 9 : 7);
+      var box = { x: it.x - it.w / 2, y: top, w: it.w, h: 14 };
       var hide = box.x < 0 || box.x + box.w > W || box.y + box.h > H;
       if (!hide) {
         for (var j = 0; j < placed.length; j++) {
@@ -54224,15 +54306,71 @@ html:root[data-theme="dark"] .rv-tabbar {
     requestAnimationFrame(cull);
   }
 
+  /* ── 줌에 맞춰 선 굵기·역 점 크기 조정 (축소하면 가늘게) ── */
+  function syncWeight() {
+    var m = sg5Map();
+    if (!m) return;
+    var z = m.getZoom();
+    var w = z >= 16 ? 5.4 : z >= 14 ? 4.8 : z >= 12 ? 3.8 : 3.2;
+    var cw = w + (z >= 13 ? 3.9 : 2.6);
+    var r = z >= 16 ? 3.4 : z >= 14 ? 3.1 : 2.7;
+    casings.forEach(function (p) { p.setStyle({ weight: cw }); });
+    strokes.forEach(function (p) { p.setStyle({ weight: w }); });
+    dotMarks.forEach(function (c) { c.setRadius(r); });
+  }
+
+  /* ── 단독역 점: 확대 13 이상에서만 (축소하면 선과 환승역 알약만 남긴다) ── */
+  function syncDots() {
+    var m = sg5Map();
+    if (!m || !dotGroup) return;
+    var want = layersOn() && subwayOn() && m.getZoom() >= 13;
+    if (want) { if (!m.hasLayer(dotGroup)) dotGroup.addTo(m); }
+    else if (m.hasLayer(dotGroup)) m.removeLayer(dotGroup);
+  }
+
+  /* ── 출입구 번호: 확대 16 이상 + 화면 안 역만 (스크롤 때 다시 계산) ── */
+  function entMark(e) {
+    return L.marker(e.ll, {
+      icon: L.divIcon({
+        className: 'jb-ent-wrap',
+        html: '<span class="jb-ent">' + esc(e.r) + '</span>',
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      }),
+      pane: 'jbEntPane', interactive: false, keyboard: false, zIndexOffset: 230
+    });
+  }
+
+  function syncEnts() {
+    entTimer = null;
+    var m = sg5Map(), g = geo();
+    if (!m || !entGroup || !g || !g.ent) return;
+    var want = layersOn() && subwayOn() && m.getZoom() >= 16;
+    if (!want) {
+      if (m.hasLayer(entGroup)) m.removeLayer(entGroup);
+      if (entGroup.getLayers().length) entGroup.clearLayers();
+      return;
+    }
+    var b = m.getBounds().pad(.12);
+    entGroup.clearLayers();
+    for (var i = 0; i < g.ent.length; i++) {
+      var e = g.ent[i];
+      if (b.contains(e.ll)) entGroup.addLayer(entMark(e));
+    }
+    if (!m.hasLayer(entGroup)) entGroup.addTo(m);
+  }
+  function queueEnts() {
+    if (entTimer) clearTimeout(entTimer);
+    entTimer = setTimeout(syncEnts, 90);
+  }
+
   function attach() {
     var m = sg5Map();
     if (!m || m.__sg5SubwayBound) return;
     m.__sg5SubwayBound = true;
-    m.on('zoomend', syncLabels);
-    m.on('moveend', function () { if (labelsWanted()) queueCull(); });
+    m.on('zoomend', function () { syncLabels(); syncWeight(); syncDots(); syncEnts(); });
+    m.on('moveend', function () { if (labelsWanted()) queueCull(); queueEnts(); });
   }
 
-  var tries = 0;
   function boot() {
     if (!build()) {
       if (tries++ < 40) setTimeout(boot, 250);
@@ -54244,14 +54382,17 @@ html:root[data-theme="dark"] .rv-tabbar {
     if (on && !m.hasLayer(group)) group.addTo(m);
     if (!on && m.hasLayer(group)) m.removeLayer(group);
     syncLabels();
+    syncWeight();
+    syncDots();
+    syncEnts();
     ensureRow();
   }
 
-  /* 스위치를 누르면 rgSetLayer → rgApplyLayers가 처리한다. 그 뒤 이름표를 다시 맞춘다. */
+  /* 스위치 ON/OFF — rgSetLayer → rgApplyLayers 가 레이어를 붙이고 떼면 이름표·출입구도 따라간다 */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-um-layer="subway"]');
     if (!b) return;
-    setTimeout(function () { if (!built) boot(); syncLabels(); }, 40);
+    setTimeout(function () { if (!built) boot(); syncLabels(); syncWeight(); syncDots(); syncEnts(); }, 50);
   }, true);
 
   /* 지도 레이어 시트에 '지하철 노선' 행 — 두 지도 모드 모두에서 같은 자리에 보인다 */
@@ -54275,8 +54416,11 @@ html:root[data-theme="dark"] .rv-tabbar {
       + '<span class="um-sw" aria-hidden="true"></span>';
     body.appendChild(b);
   }
-  var tries2 = 0;
-  window.sg5Subway = { build: build, sync: syncLabels, hasLayer: function () { var m = sg5Map(); return !!(m && group && m.hasLayer(group)); } };
+
+  window.sg5Subway = {
+    build: build, sync: syncLabels, ents: syncEnts, dots: syncDots,
+    hasLayer: function () { return layersOn(); }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
   else setTimeout(boot, 300);
@@ -54394,6 +54538,7 @@ html:root[data-theme="dark"] .rv-tabbar {
 })();
 </script>
 
+<script src="js/sg5-subway-geo.js?v=197" defer></script>
 <script src="js/sg5-v184.js?v=191" defer></script>
 <script src="js/sg5-v185.js?v=191" defer></script>
 <script src="js/sg5-v186.js?v=191" defer></script>
