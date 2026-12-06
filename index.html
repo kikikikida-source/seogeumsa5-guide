@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v206';
+      window.SG5_BUILD_VERSION = 'v207';
     })();
   </script>
   <style id="phHubStyles">
@@ -16724,6 +16724,407 @@ window.SG5Share = (function () {
   </div>
 
 </section>
+
+<style id="wkCss">
+    /* ══════════ 🚶 도보·경사·출퇴근 실측 카드 (샘플) ══════════ */
+    #walkCommute .wk-sum {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin: 0 0 16px;
+    }
+    #walkCommute .wk-tile {
+      padding: 11px 12px 10px; border-radius: 14px;
+      background: var(--sky-card-2); border: 1px solid var(--sky-line);
+      min-width: 0;
+    }
+    #walkCommute .wk-tile-k {
+      display: block; font-size: 0.66rem; font-weight: 800;
+      color: var(--sky-ink-3); letter-spacing: -0.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #walkCommute .wk-tile b {
+      display: block; margin: 2px 0 1px;
+      font-size: 1.12rem; font-weight: 900; letter-spacing: -0.04em;
+      color: var(--sky-ink); line-height: 1.2;
+    }
+    #walkCommute .wk-tile-s { display: block; font-size: 0.64rem; font-weight: 700; color: var(--sky-ink-3); }
+
+    #walkCommute .wk-tabs {
+      display: flex; gap: 6px; margin: 0 0 6px; padding: 2px 0 4px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    #walkCommute .wk-tabs::-webkit-scrollbar { display: none; }
+    #walkCommute .wk-tab {
+      flex: 0 0 auto; padding: 8px 13px; border-radius: 999px;
+      border: 1px solid var(--sky-line); background: var(--sky-card);
+      color: var(--sky-ink-3); font-family: inherit;
+      font-size: 0.74rem; font-weight: 800; letter-spacing: -0.02em;
+      cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    #walkCommute .wk-tab.is-on {
+      background: var(--sky-pill-bg); border-color: transparent; color: var(--sky-pill-fg);
+      box-shadow: 0 8px 18px rgba(10, 31, 68, 0.18);
+    }
+    :root[data-theme="dark"] #walkCommute .wk-tab.is-on { box-shadow: 0 8px 18px rgba(14, 165, 233, 0.22); }
+
+    #walkCommute .wk-panel { display: none; }
+    #walkCommute .wk-panel.is-on { display: block; animation: wkFade .18s ease both; }
+    @keyframes wkFade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #walkCommute .wk-panel.is-on { animation: none; } }
+
+    #walkCommute .wk-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--sky-line);
+    }
+    #walkCommute .wk-row:last-child { border-bottom: 0; }
+    #walkCommute .wk-mid { min-width: 0; flex: 1 1 auto; }
+    #walkCommute .wk-nm {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      font-size: 0.85rem; font-weight: 900; letter-spacing: -0.03em; color: var(--sky-ink);
+    }
+    #walkCommute .wk-sub {
+      margin-top: 2px; font-size: 0.665rem; line-height: 1.45;
+      color: var(--sky-ink-3); word-break: keep-all;
+    }
+    #walkCommute .wk-time {
+      flex: 0 0 auto; text-align: right; font-size: 0.92rem; font-weight: 900;
+      letter-spacing: -0.03em; color: var(--sky-ink); line-height: 1.25;
+    }
+    #walkCommute .wk-time small { display: block; font-size: 0.6rem; font-weight: 800; letter-spacing: -0.01em; }
+    #walkCommute .wk-time small.wk-when { color: var(--sky-ink-3); font-weight: 700; }
+    #walkCommute .wk-ln {
+      padding: 1px 6px; border-radius: 6px; font-size: 0.56rem; font-weight: 900;
+      letter-spacing: 0; color: #fff; background: #3182F6;
+    }
+    #walkCommute .wk-ln-1 { background: #E8542F; }
+    #walkCommute .wk-ln-4 { background: #2E7BC4; }
+    #walkCommute .wk-lv {
+      padding: 1px 5px; border-radius: 5px; font-size: 0.55rem; font-weight: 900;
+      letter-spacing: 0; background: var(--sky-soft-blue); color: var(--sky-cyan-ink);
+    }
+    :root[data-theme="dark"] #walkCommute .wk-lv { color: #9CC8FF; }
+
+    #walkCommute .wk-down { color: #1B72E8; }
+    #walkCommute .wk-up { color: #D93A3A; }
+    #walkCommute .wk-flat { color: var(--sky-ink-3); }
+    #walkCommute .wk-bus { color: #7A5AF8; }
+    :root[data-theme="dark"] #walkCommute .wk-down { color: #6FB1FF; }
+    :root[data-theme="dark"] #walkCommute .wk-up { color: #FF9B9B; }
+    :root[data-theme="dark"] #walkCommute .wk-bus { color: #B9A7FF; }
+
+    #walkCommute .wk-chart {
+      margin: 12px 0 0; padding: 10px 10px 6px; border-radius: 14px;
+      background: var(--sky-card-2); border: 1px solid var(--sky-line);
+    }
+    #walkCommute .wk-chart-h {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 0 2px 4px;
+    }
+    #walkCommute .wk-chart-h b { font-size: 0.72rem; font-weight: 900; color: var(--sky-ink); letter-spacing: -0.03em; }
+    #walkCommute .wk-chart-h span { font-size: 0.6rem; font-weight: 700; color: var(--sky-ink-3); }
+    #walkCommute .wk-prof { display: block; width: 100%; height: auto; }
+    #walkCommute .wk-axis { stroke: var(--sky-line-2); stroke-width: 1; }
+    #walkCommute .wk-line { fill: none; stroke: #3182F6; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+    #walkCommute .wk-dot { fill: #3182F6; }
+    #walkCommute .wk-lb { font-size: 9.5px; font-weight: 800; fill: var(--sky-ink-2); }
+    #walkCommute .wk-lb2 { font-size: 8.5px; font-weight: 700; fill: var(--sky-ink-3); }
+    :root[data-theme="dark"] #walkCommute .wk-line,
+    :root[data-theme="dark"] #walkCommute .wk-dot { stroke: #6FB1FF; }
+    :root[data-theme="dark"] #walkCommute .wk-dot { fill: #6FB1FF; stroke: none; }
+
+    #walkCommute .wk-note {
+      margin: 10px 0 0; padding: 0 0 0 10px;
+      border-left: 2px solid var(--sky-line-2);
+      font-size: 0.665rem; line-height: 1.62; color: var(--sky-ink-3); word-break: keep-all;
+    }
+    #walkCommute .wk-note b { color: var(--sky-ink-2); font-weight: 800; }
+    #walkCommute .wk-bul { margin: 10px 0 0; padding: 0; list-style: none; }
+    #walkCommute .wk-bul li {
+      position: relative; padding: 0 0 0 10px; margin: 0 0 6px;
+      font-size: 0.665rem; line-height: 1.6; color: var(--sky-ink-3); word-break: keep-all;
+    }
+    #walkCommute .wk-bul li::before {
+      content: ""; position: absolute; left: 0; top: .58em;
+      width: 3px; height: 3px; border-radius: 50%; background: var(--sky-ink-3);
+    }
+    #walkCommute .wk-bul b { color: var(--sky-ink-2); font-weight: 800; }
+
+    #walkCommute .wk-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    #walkCommute .wk-act .copy-btn { font-size: 0.72rem; padding: 9px 12px; }
+    #walkCommute .wk-msg {
+      flex: 1 1 100%; min-height: .1em; font-size: 0.64rem; font-weight: 700; color: var(--sky-cyan-ink);
+    }
+    #walkCommute .wk-src {
+      margin: 10px 0 0; font-size: 0.6rem; line-height: 1.55; color: var(--sky-ink-3); word-break: keep-all;
+    }
+    @media (max-width: 360px) {
+      #walkCommute .wk-tile b { font-size: 1.04rem; }
+      #walkCommute .wk-nm { font-size: 0.8rem; }
+      #walkCommute .wk-time { font-size: 0.86rem; }
+    }
+  </style>
+
+<section class="section wk-sec" id="walkCommute" aria-labelledby="wkTitle">
+  <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>도보 · 경사 · 통학 · 출퇴근</span>
+  <h2 id="wkTitle">걸어서 잰 서동 — 역 18분, 초등학교 9분</h2>
+  <p class="section-desc">구역 중심에서 잰 실제 도보 시간과 경사</p>
+
+  <div class="wk-sum">
+    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>18분</b><span class="wk-tile-s">1.2km · 내리막</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>22분</b><span class="wk-tile-s">1.4km · 버스 4정거장</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">서명초등학교</span><b>8분</b><span class="wk-tile-s">300m · 오르막 11%</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">서면역</span><b>36분</b><span class="wk-tile-s">189번 + 1호선</span></div>
+  </div>
+
+  <div class="wk-tabs" role="tablist" aria-label="도보 카드 항목">
+    <button class="wk-tab is-on" type="button" role="tab" id="wkTabStation" aria-selected="true" aria-controls="wkStation" data-wk="station" aria-label="지하철·경사" onclick="wkTab('station',this)">역·경사</button>
+    <button class="wk-tab" type="button" role="tab" id="wkTabSchool" aria-selected="false" aria-controls="wkSchool" data-wk="school" onclick="wkTab('school',this)">통학로</button>
+    <button class="wk-tab" type="button" role="tab" id="wkTabCommute" aria-selected="false" aria-controls="wkCommute" data-wk="commute" aria-label="도심 출퇴근" onclick="wkTab('commute',this)">출퇴근</button>
+  </div>
+
+  <div class="wk-panel is-on" id="wkStation" role="tabpanel" aria-labelledby="wkTabStation">
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">서동역<span class="wk-ln wk-ln-4">4호선</span></div>
+          <div class="wk-sub">서동로 800m 내리막, 역 앞 300m만 살짝 오름</div>
+        </div>
+        <div class="wk-time">18분<small class="wk-down">내리막 −5%</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">온천장역<span class="wk-ln wk-ln-1">1호선</span></div>
+          <div class="wk-sub">처음 400m만 살짝 오르고, 이후 서동로를 따라 내려갑니다</div>
+        </div>
+        <div class="wk-time">22분<small class="wk-down">내리막</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">금사역<span class="wk-ln wk-ln-4">4호선</span></div>
+          <div class="wk-sub">서동로를 다 내려온 뒤 금사교차로부터 평지</div>
+        </div>
+        <div class="wk-time">26분<small class="wk-down">내리막</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">부산대역<span class="wk-ln wk-ln-1">1호선</span></div>
+          <div class="wk-sub">서동로 서쪽 500m 오르막 뒤 장전 방면으로 내려갑니다</div>
+        </div>
+        <div class="wk-time">33분<small class="wk-flat">완만</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">명륜역<span class="wk-ln wk-ln-1">1호선</span></div>
+          <div class="wk-sub">서동 고개를 넘어 부곡로로 내려가는 먼 길입니다</div>
+        </div>
+        <div class="wk-time">37분<small class="wk-flat">완만</small></div>
+      </div>
+    <div class="wk-chart">
+      <div class="wk-chart-h"><b>구역 → 서동역 고도 변화</b><span>30m 격자 · 1.2km</span></div>
+<svg class="wk-prof" viewBox="0 0 320 104" role="img" aria-label="서금사5구역(표고 약 64m)에서 서동역(표고 약 28m)까지 도보 1.2km 구간의 고도 변화. 800m 지점까지 약 43m 내려가고 역 앞에서 7m 다시 오릅니다.">
+        <defs><linearGradient id="wkProfG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3182F6" stop-opacity=".28"/>
+          <stop offset="100%" stop-color="#3182F6" stop-opacity="0"/>
+        </linearGradient></defs>
+        <line x1="10" y1="78" x2="310" y2="78" class="wk-axis"/>
+        <path d="M10.0,78 L10.0,29.7 L31.4,33.4 L52.9,35.2 L74.3,39.8 L95.7,46.2 L117.1,49.9 L138.6,54.5 L160.0,61.9 L181.4,66.5 L202.9,69.2 L224.3,68.3 L245.7,67.4 L267.1,64.6 L288.6,63.7 L310.0,62.8 L310.0,78 Z" fill="url(#wkProfG)"/>
+        <polyline points="10.0,29.7 31.4,33.4 52.9,35.2 74.3,39.8 95.7,46.2 117.1,49.9 138.6,54.5 160.0,61.9 181.4,66.5 202.9,69.2 224.3,68.3 245.7,67.4 267.1,64.6 288.6,63.7 310.0,62.8" class="wk-line"/>
+        <circle cx="10.0" cy="29.7" r="2.6" class="wk-dot"/><circle cx="31.4" cy="33.4" r="1.5" class="wk-dot"/><circle cx="52.9" cy="35.2" r="1.5" class="wk-dot"/><circle cx="74.3" cy="39.8" r="1.5" class="wk-dot"/><circle cx="95.7" cy="46.2" r="1.5" class="wk-dot"/><circle cx="117.1" cy="49.9" r="1.5" class="wk-dot"/><circle cx="138.6" cy="54.5" r="1.5" class="wk-dot"/><circle cx="160.0" cy="61.9" r="1.5" class="wk-dot"/><circle cx="181.4" cy="66.5" r="1.5" class="wk-dot"/><circle cx="202.9" cy="69.2" r="1.5" class="wk-dot"/><circle cx="224.3" cy="68.3" r="1.5" class="wk-dot"/><circle cx="245.7" cy="67.4" r="1.5" class="wk-dot"/><circle cx="267.1" cy="64.6" r="1.5" class="wk-dot"/><circle cx="288.6" cy="63.7" r="1.5" class="wk-dot"/><circle cx="310.0" cy="62.8" r="2.6" class="wk-dot"/>
+        <text x="10" y="20.7" class="wk-lb">구역 약 64m</text>
+        <text x="310" y="53.8" text-anchor="end" class="wk-lb">서동역 약 28m</text>
+        <text x="10" y="94" class="wk-lb2">0</text>
+        <text x="310" y="94" text-anchor="end" class="wk-lb2">도보 1.2km</text>
+      </svg>
+    </div>
+    <p class="wk-note"><b>서동로는 옛 ‘서동 고갯길’</b>입니다. 폭 10m·2차선으로 서동으로 들어가던 고갯길이라, 구역에서 역으로 내려가는 800m는 평균 <b>−5%</b> 내리막이고 역 바로 앞 300m에서만 약 7m 다시 오릅니다. <b>집으로 오는 길이 오르막</b>인 셈입니다.</p>
+    <p class="wk-note">구역이 19만 3,895㎡로 넓어 위치에 따라 다릅니다. 남측(서명로·동행사랑방 쪽)에서는 서동역까지 <b>0.9km·13분</b>, 사이트 ‘찾아오시는 길’ 약도의 700m·11분은 이 남측 기준입니다.</p>
+  </div>
+
+  <div class="wk-panel" id="wkSchool" role="tabpanel" aria-labelledby="wkTabSchool" hidden>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">서명초등학교<span class="wk-lv wk-lv-e">초</span></div>
+          <div class="wk-sub">명서로45번길 골목으로 300m에 30m 이상 올라갑니다</div>
+        </div>
+        <div class="wk-time">8분<small class="wk-up">오르막 11%</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">서동초등학교<span class="wk-lv wk-lv-e">초</span></div>
+          <div class="wk-sub">서동로91번길~동현로 시장 골목, 높낮이 거의 없음</div>
+        </div>
+        <div class="wk-time">9분<small class="wk-flat">평지</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">동현중학교<span class="wk-lv wk-lv-m">중</span></div>
+          <div class="wk-sub">처음 300m 살짝 오른 뒤 서동로를 따라 내려갑니다</div>
+        </div>
+        <div class="wk-time">11분<small class="wk-down">내리막</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">내성고등학교<span class="wk-lv wk-lv-h">고</span></div>
+          <div class="wk-sub">서동로31번길로 꺾어 들어가는 마지막 구간</div>
+        </div>
+        <div class="wk-time">18분<small class="wk-down">완만</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">금사중학교<span class="wk-lv wk-lv-m">중</span></div>
+          <div class="wk-sub">서동시장길로 내려갔다가 서금로에서 다시 올라갑니다</div>
+        </div>
+        <div class="wk-time">20분<small class="wk-flat">완만</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">금정고등학교<span class="wk-lv wk-lv-h">고</span></div>
+          <div class="wk-sub">148번 버스로 22분, 파리바게뜨 앞 횡단보도 1곳</div>
+        </div>
+        <div class="wk-time">28분<small class="wk-flat">완만</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">부산외국어고등학교<span class="wk-lv wk-lv-h">고</span></div>
+          <div class="wk-sub">179번 → 연산역에서 54번 환승(버스 2회, 3,100원)</div>
+        </div>
+        <div class="wk-time">47분<small class="wk-bus">대중교통</small></div>
+      </div>
+    <ul class="wk-bul">
+      <li><b>서동로</b>는 폭 10m·2차선의 옛 서동 고갯길입니다. 등하교 시간에는 차량 통행에 주의가 필요합니다.</li>
+      <li><b>서명초</b>는 큰길 대신 명서로45번길 골목으로 바로 올라갑니다. 가깝지만 300m에 30m 이상 오르는 가파른 길입니다.</li>
+      <li><b>서동초</b>는 서동로91번길~동현로 시장 골목, <b>금정고</b>는 서동중심로 파리바게뜨 앞 횡단보도를 건넙니다.</li>
+      <li><b>부산외고</b>는 안락교차로·충렬대로 횡단보도와 교량 3곳을 지나 179번 → 54번으로 환승합니다.</li>
+    </ul>
+    <p class="wk-note">배정 학교는 통학구역에 따라 달라질 수 있습니다. 위 목록은 <b>도보 거리 기준</b>으로 가까운 학교입니다.</p>
+  </div>
+
+  <div class="wk-panel" id="wkCommute" role="tabpanel" aria-labelledby="wkTabCommute" hidden>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">부산대역</div>
+          <div class="wk-sub">29번 버스 7정거장, 환승 없음</div>
+        </div>
+        <div class="wk-time">21분<small class="wk-when">08:30 → 08:51</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">연산역</div>
+          <div class="wk-sub">179번 버스 14정거장, 환승 없음</div>
+        </div>
+        <div class="wk-time">32분<small class="wk-when">08:30 → 09:01</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">서면역</div>
+          <div class="wk-sub">189번 4정거장 → 온천장역 → 1호선 8정거장</div>
+        </div>
+        <div class="wk-time">36분<small class="wk-when">08:30 → 09:06</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">부산시청</div>
+          <div class="wk-sub">179번 버스 16정거장, 환승 없음</div>
+        </div>
+        <div class="wk-time">36분<small class="wk-when">08:30 → 09:05</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">부산역</div>
+          <div class="wk-sub">189번 4정거장 → 온천장역 → 1호선 14정거장</div>
+        </div>
+        <div class="wk-time">49분<small class="wk-when">08:30 → 09:19</small></div>
+      </div>
+      <div class="wk-row">
+        <div class="wk-mid">
+          <div class="wk-nm">센텀시티역</div>
+          <div class="wk-sub">155번 버스 41정거장, 환승 없음</div>
+        </div>
+        <div class="wk-time">54분<small class="wk-when">08:30 → 09:23</small></div>
+      </div>
+    <p class="wk-note">평일 오전 <b>8:30 출발</b> 기준(구글 지도 경로). 버스 요금은 <b>1,550원</b>이고 지하철 환승 요금은 부산시 환승 규정을 따릅니다. 배차·정체에 따라 달라집니다.</p>
+    <p class="wk-note">버스 정류장은 <b>서1동 새마을금고</b>로 구역에서 도보 2분(90m). 29·148·155·179·189번이 섭니다.</p>
+  </div>
+
+  <div class="wk-act">
+    <button class="copy-btn btn-kakao kk-btn" type="button" onclick="wkShare(this)"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
+    <button class="copy-btn ghost" type="button" onclick="wkCopy(this)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>요약 복사</button>
+    <span class="wk-msg" id="wkMsg" role="status" aria-live="polite"></span>
+  </div>
+
+  <p class="wk-src">기준: 서동 557-16(조합 사무실 부근) 출발 · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30 출발) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전.</p>
+</section>
+
+<script id="wkJs">
+(function () {
+  window.wkTab = function (key, btn) {
+    try {
+      var sec = document.getElementById('walkCommute');
+      if (!sec) return;
+      sec.querySelectorAll('.wk-tab').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var map = { station: 'wkStation', school: 'wkSchool', commute: 'wkCommute' };
+      Object.keys(map).forEach(function (k) {
+        var p = document.getElementById(map[k]);
+        if (!p) return;
+        var on = k === key;
+        p.classList.toggle('is-on', on);
+        if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+      });
+    } catch (e) {}
+  };
+
+  function wkText() {
+    return [
+      '🚶 서금사5구역 도보·경사 요약 (2026.12.6 기준)',
+      '· 4호선 서동역 1.2km·도보 18분 (내리막 −5%)',
+      '· 1호선 온천장역 1.4km·도보 22분 (189번 4정거장)',
+      '· 서명초 300m·8분 (오르막 11%) / 서동초 500m·9분',
+      '· 서면 36분 / 부산대 21분 / 연산 32분 / 시청 36분',
+      '· 버스 정류장 서1동 새마을금고 도보 2분'
+    ].join('\n');
+  }
+  function wkMsg(t) {
+    var m = document.getElementById('wkMsg');
+    if (m) { m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 4000); }
+  }
+  window.wkShare = function () {
+    var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href;
+    var text = wkText();
+    try {
+      if (typeof sg5ShareLinkVia === 'function') {
+        sg5ShareLinkVia(url, text, '서금사5 도보·경사·출퇴근').then(function (r) {
+          if (r === 'copy') { wkCopy(); }
+          else if (r === 'shared') { wkMsg('카카오톡으로 보냈습니다.'); }
+          else { wkMsg('카카오톡 공유 창을 엽니다.'); }
+        });
+        return;
+      }
+    } catch (e) {}
+    if (navigator.share) {
+      navigator.share({ title: '서금사5 도보·경사·출퇴근', text: text, url: url }).catch(function () {});
+    } else { wkCopy(); }
+  };
+  window.wkCopy = function () {
+    var text = wkText() + '\n' + ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href);
+    var done = function () { wkMsg('요약을 복사했습니다. 카톡에 붙여 넣으세요.'); };
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () { wkFallbackCopy(text, done); });
+      } else { wkFallbackCopy(text, done); }
+    } catch (e) { wkFallbackCopy(text, done); }
+  };
+  function wkFallbackCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); done();
+    } catch (e) { wkMsg('복사하지 못했습니다. 길게 눌러 선택해 주세요.'); }
+  }
+})();
+</script>
 
       <div class="react-bar" id="reactBar" role="group" aria-label="페이지 반응">
   <div class="react-item static" title="페이지 조회수">
@@ -31702,6 +32103,8 @@ var MYE_LUNAR_BITS = [
       /* ---------- 섹션 색인 (검색 · 바로가기) ---------- */
       var SECTIONS = [
         { id: 'location',  t: '단지 위치·입지',    k: '지도 입지 위치 약도 단지위치 구역위치 교통 서동역 서동 금사동 역세권', sub: '홈 · 지도' },
+        /* v207 · 걸어서 잰 도보·경사·통학로·출퇴근 실측 카드 */
+        { id: 'walkCommute', t: '도보·경사·출퇴근 실측', k: '도보 경사 통학로 출퇴근 서동역 서명초 도보시간 걸어서 걷는시간 통학 역까지', sub: '홈 · 지도' },
         { id: 'news',      t: '오늘의 신문',       k: '신문 뉴스 헤드라인 오늘의신문 지면 기사 조간', sub: '홈 · 뉴스' },
         { id: 'daily',     t: '오늘의 실거래',     k: '실거래 실거래가 오늘체결 매매 신고가 시세', sub: '시세·뉴스' },
         { id: 'neighbor',  t: '옆 동네 속보',      k: '옆동네 부산 재개발 속보 인근구역 소식', sub: '시세·뉴스' },
