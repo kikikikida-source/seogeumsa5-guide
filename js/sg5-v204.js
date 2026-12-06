@@ -282,6 +282,8 @@
     var same = true;
     for (var j = 0; j < to.length; j++) if (Math.round(st.from[j]) !== Math.round(to[j])) { same = false; break; }
     if (same) { D.same++; write(st, st.finalText); remember(st); return; }
+    /* 앱이 새 값을 먼저 써 둔 한 프레임이 깜빡이지 않도록, 지금 보이던 값으로 즉시 되돌려 놓는다 */
+    draw(st, 0);
     st.raf = requestAnimationFrame(function step(ts) {
       if (!st.node.isConnected) { st.raf = 0; return; }
       if (!st.t0) st.t0 = ts;

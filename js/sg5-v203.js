@@ -96,7 +96,7 @@
     'background:#ffffff;border:1px solid rgba(2,132,199,.14);',
     'box-shadow:0 6px 16px rgba(2,40,80,.16),0 1px 2px rgba(2,40,80,.08);',
     'transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;}',
-    ':root[data-theme="dark"] #sg5PtrBadge{background:#232C38;border-color:rgba(125,180,235,.34);',
+    ':root[data-theme="dark"] #sg5PtrBadge{background:#1d242d;border-color:rgba(125,180,235,.22);',
     'box-shadow:0 8px 20px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);}',
 
     '.sg5-ptr-track{fill:none;stroke:#e2ecf7;stroke-width:3.2;}',
