@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v194';
+      window.SG5_BUILD_VERSION = 'v195';
     })();
   </script>
   <style id="phHubStyles">
@@ -38257,18 +38257,30 @@ var MYE_LUNAR_BITS = [
     try {
       el.innerHTML = '';
       var narrow = el.clientWidth < 260;
+      var rgCanvasRenderer = L.canvas({ padding: 0.65 });
       rgMap = L.map(el, {
         center: narrow ? [35.2128, 129.1026] : [35.2108, 129.104], zoom: narrow ? 14 : 15, minZoom: 12, maxZoom: 18,
-        zoomControl: false, scrollWheelZoom: false, zoomSnap: 1, attributionControl: true, minZoom: 9,
-        /* v181 — Apple Maps 스타일 부드러운 이동: 줌·페이드·마커 줌 애니메이션 + 관성 */
+        zoomControl: false, scrollWheelZoom: false, zoomSnap: 0.5, zoomDelta: 0.5, attributionControl: true, minZoom: 9,
+        /* v195 — Apple Maps 스타일 매끄러운 관성·줌 + 캔버스 여백 렌더 */
         zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true, zoomAnimationThreshold: 4,
-        inertia: true, inertiaDeceleration: 3000, inertiaMaxSpeed: 1800, easeLinearity: 0.28,
-        preferCanvas: true
+        inertia: true, inertiaDeceleration: 1850, inertiaMaxSpeed: 2400, easeLinearity: 0.20,
+        preferCanvas: true, renderer: rgCanvasRenderer
       });
       rgMap.attributionControl.setPrefix('');
+      (function () {
+        var panT = 0;
+        rgMap.on('movestart zoomstart', function () {
+          clearTimeout(panT);
+          el.classList.add('um-panning');
+        });
+        rgMap.on('moveend zoomend', function () {
+          clearTimeout(panT);
+          panT = setTimeout(function () { el.classList.remove('um-panning'); }, 120);
+        });
+      })();
       L.control.zoom({ position: 'bottomright' }).addTo(rgMap);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, minZoom: 9,
+        maxZoom: 19, minZoom: 9, keepBuffer: 4, updateWhenZooming: false,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 경계 &copy; 브이월드'
       }).addTo(rgMap);
       L.polygon(RG_ZONE, {
@@ -52292,15 +52304,15 @@ html:root[data-theme] .np-item:active {
 .um-layer-btn {
   position: absolute; top: 8px; right: 8px; z-index: 645;
   display: inline-flex; align-items: center; gap: 6px;
-  height: 34px; padding: 0 12px 0 10px;
-  border: 1px solid rgba(17, 24, 39, 0.08); border-radius: var(--ios-r-chip);
-  background: rgba(255, 255, 255, 0.92); color: #0F172A;
-  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow: 0 4px 14px rgba(9, 20, 38, 0.16);
+  height: 36px; padding: 0 13px 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.58); border-radius: var(--ios-r-chip);
+  background: rgba(255, 255, 255, 0.74); color: #0F172A;
+  -webkit-backdrop-filter: blur(22px) saturate(1.85); backdrop-filter: blur(22px) saturate(1.85);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
   cursor: pointer; transition: transform 180ms var(--ios-ease), background-color 200ms var(--ios-ease);
 }
-.um-layer-btn:active { transform: scale(0.96); background: #fff; }
+.um-layer-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.92); }
 .um-layer-btn svg.ic { width: 15px; height: 15px; color: var(--ios-blue); }
 .um-layer-btn em {
   font-style: normal; min-width: 18px; height: 18px; padding: 0 5px;
@@ -52310,7 +52322,8 @@ html:root[data-theme] .np-item:active {
 }
 .um-layer-btn em[data-off="1"] { background: rgba(120, 120, 128, 0.45); }
 html:root[data-theme="dark"] .um-layer-btn {
-  background: rgba(22, 30, 44, 0.9); color: #EAF1FB; border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 33, 48, 0.76); color: #EAF1FB; border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 /* 지도 위 실거래 칩은 캡슐 바로 아래로 (겹치지 않게) */
 html:root[data-theme] .rg-chip { background: rgba(11, 24, 46, 0.62); }
@@ -53308,7 +53321,11 @@ html:root[data-theme="dark"] .um-layer-sec { color: #9AA3AF; }
 }
 html:root[data-theme="dark"] .um-layer-body .jb-tb { color: #EAF1FB; }
 
-/* ── 6. 몰입형 전체화면 (100dvh) ────────────────────────────────────────── */
+/* ── 6. 몰입형 전체화면 (100dvh · Apple Maps 플로팅 리퀴드 글래스) ──────── */
+#rgMap.um-panning .leaflet-map-pane { will-change: transform; }
+#rgMap .leaflet-tile-container img { will-change: transform; }
+#rgMap.um-panning .um-clu, #rgMap.um-panning .um-zlab, #rgMap.um-panning .um-zpin, #rgMap.um-panning .rg-pin { transition: none !important; }
+
 .um-card.is-fs {
   position: fixed; inset: 0; height: 100vh; height: 100dvh; width: 100vw;
   z-index: 3500; display: flex; flex-direction: column;
@@ -53316,67 +53333,99 @@ html:root[data-theme="dark"] .um-layer-body .jb-tb { color: #EAF1FB; }
   background: var(--card-solid, #fff);
 }
 .um-card.is-fs .um-bar {
-  flex: 0 0 auto; padding: 10px 10px;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  background: rgba(255, 255, 255, .78); border-bottom: 1px solid rgba(17, 24, 39, .07);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  position: absolute; top: 0; left: 0; right: 0; z-index: 650;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .36), rgba(255, 255, 255, 0));
+  border-bottom: 0; pointer-events: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html:root[data-theme="dark"] .um-card.is-fs .um-bar { background: rgba(18, 26, 40, .82); border-bottom-color: rgba(255, 255, 255, .1); }
-.um-card.is-fs .um-stage { flex: 1 1 auto; min-height: 0; }
+html:root[data-theme="dark"] .um-card.is-fs .um-bar {
+  background: linear-gradient(to bottom, rgba(11, 18, 30, .48), rgba(11, 18, 30, 0));
+}
+.um-card.is-fs .um-bar .ap-seg {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.85); backdrop-filter: blur(22px) saturate(1.85);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+html:root[data-theme="dark"] .um-card.is-fs .um-bar .ap-seg {
+  background: rgba(24, 33, 48, .76); border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.um-card.is-fs .um-stage { flex: 1 1 auto; min-height: 0; height: 100%; }
 .um-card.is-fs .rg-map { height: 100% !important; }
 .um-card.is-fs .um-panel { display: none !important; }
 .um-card.is-fs .leaflet-control-zoom { display: none !important; }
 .um-card.is-fs .jb-fs { display: none !important; }
-.um-card.is-fs .um-layer-btn { top: 10px; right: 10px; }
+.um-card.is-fs .um-layer-btn { top: calc(58px + env(safe-area-inset-top, 0px)); right: 12px; }
+.um-card.is-fs .rg-map-hint { top: calc(102px + env(safe-area-inset-top, 0px)); right: 12px; }
 
 .um-fs-x {
-  display: none; flex: 0 0 auto; margin-left: 2px;
-  width: 34px; height: 34px; align-items: center; justify-content: center;
-  border: 0; border-radius: 999px; cursor: pointer;
-  background: rgba(120, 120, 128, .16); color: #41546E;
+  display: none; flex: 0 0 auto; margin-left: auto; pointer-events: auto;
+  width: 36px; height: 36px; align-items: center; justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .58); border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .74); color: #1E293B;
+  -webkit-backdrop-filter: blur(22px) saturate(1.85); backdrop-filter: blur(22px) saturate(1.85);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .65);
   font-family: inherit; font-size: 14px; font-weight: 800; line-height: 1;
 }
-html:root[data-theme="dark"] .um-fs-x { background: rgba(255, 255, 255, .12); color: #DCE7F6; }
+html:root[data-theme="dark"] .um-fs-x {
+  background: rgba(24, 33, 48, .76); border-color: rgba(255, 255, 255, .16); color: #EAF1FB;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
 .um-card.is-fs .um-fs-x { display: inline-flex; }
 .um-fs-x:active { transform: scale(.94); }
 
 .um-fs-zoom {
-  display: none; position: absolute; right: 10px; top: 52px; z-index: 645;
-  flex-direction: column; border-radius: 13px; overflow: hidden;
-  background: rgba(255, 255, 255, .9); border: 1px solid rgba(17, 24, 39, .07);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: 0 6px 18px -8px rgba(9, 20, 38, .45);
+  display: none; position: absolute; right: 12px; top: calc(104px + env(safe-area-inset-top, 0px)); z-index: 645;
+  flex-direction: column; border-radius: 14px; overflow: hidden;
+  background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.85); backdrop-filter: blur(22px) saturate(1.85);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .65);
 }
-html:root[data-theme="dark"] .um-fs-zoom { background: rgba(24, 33, 48, .9); border-color: rgba(255, 255, 255, .12); }
+html:root[data-theme="dark"] .um-fs-zoom {
+  background: rgba(24, 33, 48, .76); border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
 .um-card.is-fs .um-fs-zoom { display: flex; }
 .um-fs-zoom button {
-  width: 44px; height: 44px; border: 0; background: transparent; color: #1F6FE5;
-  font-family: inherit; font-size: 21px; font-weight: 500; line-height: 1; cursor: pointer;
+  width: 40px; height: 40px; border: 0; background: transparent; color: #007AFF;
+  font-family: inherit; font-size: 20px; font-weight: 500; line-height: 1; cursor: pointer;
   display: grid; place-items: center;
 }
 .um-fs-zoom button + button { border-top: 1px solid rgba(17, 24, 39, .08); }
 html:root[data-theme="dark"] .um-fs-zoom button { color: #8FC0FF; }
-html:root[data-theme="dark"] .um-fs-zoom button + button { border-top-color: rgba(255, 255, 255, .1); }
+html:root[data-theme="dark"] .um-fs-zoom button + button { border-top-color: rgba(255, 255, 255, .12); }
 .um-fs-zoom button:active { background: rgba(120, 120, 128, .14); }
 
 .um-fs-chips {
-  display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 640;
-  gap: 6px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: none; position: absolute; left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 640;
+  gap: 5px; padding: 6px; border-radius: 22px;
   overflow-x: auto; overflow-y: hidden; white-space: nowrap;
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  background: linear-gradient(to top, rgba(255, 255, 255, .92) 30%, rgba(255, 255, 255, 0));
+  background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.85); backdrop-filter: blur(22px) saturate(1.85);
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, .22), inset 0 1px 0 rgba(255, 255, 255, .65);
 }
 .um-fs-chips::-webkit-scrollbar { display: none; }
-html:root[data-theme="dark"] .um-fs-chips { background: linear-gradient(to top, rgba(15, 22, 34, .94) 30%, rgba(15, 22, 34, 0)); }
+html:root[data-theme="dark"] .um-fs-chips {
+  background: rgba(24, 33, 48, .76); border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
 .um-card.is-fs.is-busan .um-fs-chips { display: flex; }
 .um-fs-chips .um-chip {
-  flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 999px;
-  font-size: 12.5px; font-weight: 700; letter-spacing: -.02em;
-  background: rgba(255, 255, 255, .92); border: 1px solid rgba(17, 24, 39, .08);
-  box-shadow: 0 3px 10px -5px rgba(9, 20, 38, .45);
+  flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: -.02em;
+  background: rgba(120, 120, 128, .08); border: 0;
+  box-shadow: none; color: #1E293B;
 }
-html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(28, 38, 55, .92); border-color: rgba(255, 255, 255, .12); color: #DCE7F6; }
-.um-fs-chips .um-chip.is-on { background: #007AFF; border-color: #007AFF; color: #fff; }
+html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(255, 255, 255, .08); color: #DCE7F6; }
+.um-fs-chips .um-chip.is-on {
+  background: #007AFF; color: #fff;
+  box-shadow: 0 4px 12px -3px rgba(0, 122, 255, .45);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .um-mini, .um-clu, .um-layer-card, .um-fs-chips .um-chip { transition: none !important; animation: none !important; }
