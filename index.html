@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v193';
+      window.SG5_BUILD_VERSION = 'v194';
     })();
   </script>
   <style id="phHubStyles">
@@ -33057,6 +33057,7 @@ var MYE_LUNAR_BITS = [
           var sel = card.querySelector('.rv-type[data-price="' + myPrice + '"]');
           var all = card.querySelectorAll('.rv-type');
           for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-sel', all[i] === sel);
+          if (window.apRefreshMyCard) window.apRefreshMyCard();
           return;
         }
         var t = typeOf(data.price);
@@ -33074,6 +33075,7 @@ var MYE_LUNAR_BITS = [
           : '권리가액 ' + eokText(data.right) + ' · 분양가 ' + eokText(t[1]) + ' 기준';
         $('rvMyGain').innerHTML = '약 ' + eokText(gain) + ' 원<em>' + Math.round(gain / t[1] * 100) + '% 수준</em>';
         paintStage();
+        if (window.apRefreshMyCard) window.apRefreshMyCard();
       }
       window.rvPaintMy = paintMy;
 
@@ -50113,6 +50115,51 @@ html.sg5-december-xmas #rvHeader {
     return hit;
   }
 
+  function readMyCard() {
+    var def = {
+      tag: '내 예상 분담금', pill: '내 것만', hero: true, isMy: true,
+      num: '설정 전', numText: true,
+      line: '평형과 권리가액을 넣으면 홈에서 바로 보여 드립니다',
+      link: '30초 만에 설정하기', act: 'my'
+    };
+    try {
+      var d = JSON.parse(localStorage.getItem('sg5_my_home_v1') || 'null');
+      if (!d || typeof d.right !== 'number' || d.right <= 0 || !d.price) return def;
+      var TYPES_MAP = {
+        '450000000': '59타입', '627780000': '84타입', '740000000': '99타입',
+        '860000000': '116타입', '940000000': '127타입', '780000000': '95T타입', '840000000': '103T타입'
+      };
+      var price = Number(d.price);
+      var typeName = TYPES_MAP[String(price)] || '선택 평형';
+      var pay = Math.max(0, price - d.right);
+      var refund = Math.max(0, d.right - price);
+      var amt = refund > 0 ? refund : pay;
+      var fmtEok = function (n) {
+        n = Math.max(0, Math.round(n));
+        var eok = Math.floor(n / 100000000);
+        var man = Math.round((n % 100000000) / 10000);
+        if (eok && man) return eok + '억 ' + man.toLocaleString();
+        if (eok) return eok + '억';
+        return man.toLocaleString();
+      };
+      var numHtml = (refund > 0 ? '<small>환급 </small>' : '') + fmtEok(amt) + '<small>' + (amt >= 100000000 && (Math.round((amt % 100000000) / 10000) === 0) ? ' 원' : '만 원') + '</small>';
+      var eokTxt = function (n) {
+        n = Math.max(0, Math.round(n));
+        var eok = Math.floor(n / 100000000);
+        var man = Math.round((n % 100000000) / 10000);
+        if (eok && man) return eok + '억 ' + man.toLocaleString() + '만';
+        if (eok) return eok + '억';
+        return man.toLocaleString() + '만';
+      };
+      return {
+        tag: '내 예상 분담금', pill: typeName, hero: true, isMy: true,
+        num: numHtml, numText: false,
+        line: '권리가액 ' + eokTxt(d.right) + ' · 분양가 ' + eokTxt(price) + (refund > 0 ? ' (환급)' : ''),
+        link: 'MY BOX 수정하기', act: 'my'
+      };
+    } catch (e) { return def; }
+  }
+
   function buildRail() {
     if ($('#apNumbers')) return;
     var stage = readStage();
@@ -50126,12 +50173,7 @@ html.sg5-december-xmas #rvHeader {
         line: stage.name + ' · ' + months + '개월째',
         link: '사업 현황 보기', go: 'progress'
       },
-      {
-        tag: '내 예상 분담금', pill: '내 것만', hero: true,
-        num: '설정 전', numText: true,
-        line: '평형과 권리가액을 넣으면 홈에서 바로 보여 드립니다',
-        link: '30초 만에 설정하기', act: 'my'
-      },
+      readMyCard(),
       {
         tag: '총 세대수', pill: '',
         num: households + '<small>세대</small>',
@@ -50175,21 +50217,30 @@ html.sg5-december-xmas #rvHeader {
     rail.setAttribute('role', 'group');
     rail.setAttribute('aria-label', '핵심 수치 카드 6장 — 한 화면에 모두 표시');
 
-    cards.forEach(function (c) {
-      var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : ''));
-      b.type = 'button';
-      b.setAttribute('data-ap-go', c.go || '');
-      b.setAttribute('data-ap-act', c.act || '');
-      b.innerHTML =
-        '<span class="ap-card-top"><span class="ap-tag">' + c.tag + '</span>' +
+    function renderCardInner(c) {
+      return '<span class="ap-card-top"><span class="ap-tag">' + c.tag + '</span>' +
           (c.pill ? '<span class="ap-pill' + (c.warn ? ' is-warn' : '') + '">' + c.pill + '</span>' : '') +
         '</span>' +
         '<span class="ap-num' + (c.numText ? ' is-text' : '') + '">' + c.num + '</span>' +
         '<span class="ap-line">' + c.line + '</span>' +
         '<span class="ap-link">' + c.link + ' <span aria-hidden="true">›</span></span>';
+    }
+
+    cards.forEach(function (c) {
+      var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : ''));
+      b.type = 'button';
+      b.setAttribute('data-ap-go', c.go || '');
+      b.setAttribute('data-ap-act', c.act || '');
+      if (c.isMy) b.setAttribute('data-ap-my-card', '1');
+      b.innerHTML = renderCardInner(c);
       rail.appendChild(b);
     });
     sec.appendChild(rail);
+
+    window.apRefreshMyCard = function () {
+      var mc = rail.querySelector('[data-ap-my-card="1"]');
+      if (mc) mc.innerHTML = renderCardInner(readMyCard());
+    };
 
 
     var anchor = $('#rvMy');
