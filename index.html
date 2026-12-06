@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v198';
+      window.SG5_BUILD_VERSION = 'v199';
     })();
   </script>
   <style id="phHubStyles">
@@ -31657,6 +31657,7 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '사랑방·쉼터 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '자료·투표' },
         { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
+        { id: 'sg5ShareCard', t: '단톡방 1장 요약 이미지', k: '단톡방 요약 이미지 카톡 공유 저장 png 사업단계 시세 분담금 공고 뉴스 한장', sub: '홈 · 공유' },
         { id: 'brief', t: '1분 브리핑', k: '1분 브리핑 요약 지인 소개 매수자 공유 카드', sub: '홈 · 도구', act: function () {
           if (typeof window.sg5OpenBrief === 'function') window.sg5OpenBrief();
           else phGo('location');
@@ -54552,5 +54553,6 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v185.js?v=191" defer></script>
 <script src="js/sg5-v186.js?v=191" defer></script>
 <script src="js/sg5-v198.js?v=198" defer></script>
+<script src="js/sg5-v199.js?v=199" defer></script>
 </body>
 </html>
