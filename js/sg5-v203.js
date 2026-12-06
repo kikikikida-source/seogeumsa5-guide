@@ -1,37 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v204 · 당겨서 새로고침 — v202 모양 그대로 + 120Hz 경량 (헤더 타이틀 → 홈)
+   v205 · 당겨서 새로고침 — 마무리(닫힘) 모션까지 네이버처럼
    ───────────────────────────────────────────────────────────────────────────
-   사용자 피드백 (v203 배포 직후 캡처)
-     "이상한데?! 아까 처음 그대로 유지하되 부드럽게 120hz 느낌을 살려달라 한건데"
-   → v203 은 배지만 떠오르는 모양이라 '처음 그대로'가 아니었다. 모양은 v202 로 되돌린다.
-
-   1) 모양 = v202 그대로
-      · 위에서 흰 띠(#sg5PtrBand, 120px 고정 + scaleY)가 열리고
-      · 헤더 · 빠른 메뉴 · 인기 바 · 검색 · 본문(.rv-panes)이 함께 아래로 내려오며
-        그 빈 공간에 원형 배지(파란 그라데이션 아크)가 따라 올라온다
-      · 임계치에서 링이 닫히고(햅틱), 놓으면 배지 바로 아래로 안착한 뒤 rvRefreshPage()
-   2) 무게 = v203 의 교훈을 살린 경량화 (v202 가 뻑뻑했던 두 원인 제거)
-      · 원인 A: 드래그 시작마다 body.sg5-ptr-drag / sg5-ptr-shift 클래스 + --sg5-ptr-y
-        상속 → 4.5MB 트리 전체 스타일 재계산(0.77s). 이번엔 **body 클래스를 전혀 쓰지 않고**
-        직계 요소 5개에만 el.style.transform 을 직접 쓴다 (상속·재계산 없음).
-        · .rv-header, .an-quick, .sg5-rank-bar, .ph-search, .rv-panes (1회 캐시)
-        · 드래그 시작 1회 willChange='transform', 복귀 트랜지션 끝난 뒤에만 비운다
-      · 원인 B: v202 의 K=62 는 손가락보다 덜 내려와 뻑뻑했다
-        → MAX_SHIFT=100, K=105 : shift = 100 * (1 - exp(-eff / 105))
-          출발 기울기 0.95 (손가락 1px → 0.95px), 30→25, 66(임계)→46.7, 120→68.2, 300→94.4
-          softStart 감쇄 없음 — 판정 직후부터 거의 1:0.95 로 쫀득하게 따라온다
-      · touchmove 는 좌표만 저장, DOM 반영은 requestAnimationFrame 1프레임 1회
-   3) 안전장치·기능 100% 유지
-      · 모달·바텀시트·지도·입력칸·가로 스냅 캐러셀·중간 스크롤 차단 그대로
-      · 헤더 왼쪽 '서금사5구역' 타이틀 = 홈 버튼(role/aria/Enter/Space/햅틱) 그대로
-      · 놓으면 상단 새로고침 버튼(rvRefreshPage)과 같은 최신 강제 리로드
-   ═══════════════════════════════════════════════════════════════════════════ */
+   사용자 피드백 (v204 배포 뒤 실기기 캡처)
+     "화면을 아래로 땡겨서 새로고침을 할때 한번 올라가 화면전환될때 한번에 끊기듯
+      올라가네. 네이버처럼 마무리도 부드럽고 깔끔하게 올라가도록 해줘."
+   → 원인: 놓으면 55px(≈46.7px) 내려온 자리에서 그대로 reload 되어, 새 화면이
+     0px 에서 시작할 때 그 차이만큼 "뚝" 끊겨 올라갔다.
+   → v205 마무리: 안착 → 스피너 240ms → 본문·흰 띠·배지가 0.26s
+     cubic-bezier(.22,1,.36,1) 로 함께 제자리(0px)까지 접힘 → 바탕 커튼(120ms)
+     → 리로드 → 새 화면은 헤드 커튼이 이어받아 220ms 페이드인.
+ */
 (function () {
   'use strict';
   if (window.__sg5ptr204) return;
   window.__sg5ptr204 = 1;
+  window.__sg5ptr205 = 1;
   window.__sg5v203 = 1;          /* 이전 모듈과의 중복 실행 가드 호환 */
-  var V = 'v204';
+  var V = 'v205';
 
   var THRESHOLD = 66;      /* 임계치(px) — 손가락 이동량 기준 */
   var MAX_PULL = 520;      /* 손가락 이동량 안전 상한(사실상 곡선이 먼저 포화) */
@@ -43,6 +28,9 @@
   var BADGE_TRAVEL = 62;   /* 배지가 내려오는 거리(-54 → +8) */
   var ARC_LEN = 94.25;     /* r=15 원 둘레 (2π·15) */
   var RETURN_MS = 380;     /* 복귀 트랜지션(.36s) 뒤 인라인 스타일 청소 시점 */
+  var SPIN_MS = 240;       /* v205 · 놓은 뒤 스피너가 도는 시간 */
+  var CLOSE_MS = 260;      /* v205 · 본문·흰 띠·배지가 0px 로 스르륵 접히는 시간 */
+  var CLOSE_EASE = 'cubic-bezier(.22,1,.36,1)';
 
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function reduceMotion() {
@@ -111,6 +99,12 @@
     ':root[data-theme="dark"] #sg5Ptr.is-armed #sg5PtrBadge{box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 4px rgba(34,195,245,.2);}',
 
     '#sg5Ptr.is-refreshing #sg5PtrBadge .sg5-ptr-svg{animation:sg5PtrSpin .78s linear infinite;}',
+
+    /* v205 · 리로드 직전 화면 전체를 바탕색으로 덮는 커튼 (헤드 커튼과 같은 색) */
+    '#sg5ReloadCover{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147482000;pointer-events:none;',
+    'opacity:0;background:#F1F8FD;transition:opacity .12s linear;}',
+    ':root[data-theme="dark"] #sg5ReloadCover{background:#061428;}',
+    '#sg5ReloadCover.is-on{opacity:1;}',
     '@keyframes sg5PtrSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}',
 
     /* 헤더 타이틀 = 홈 버튼 */
@@ -221,8 +215,8 @@
   /* ═══════════════════════════════════════════════════════════════════════
      3. 그리기 — 좌표는 touchmove 에서 저장만, DOM 반영은 rAF 1프레임 1회
      ═══════════════════════════════════════════════════════════════════════ */
-  var G = { d: 0, armed: false, dragging: false, refreshing: false };
-  var rafId = 0, cleanTimer = 0, refreshTimer = 0;
+  var G = { d: 0, armed: false, dragging: false, refreshing: false, reloaded: false };
+  var rafId = 0, cleanTimer = 0, refreshTimer = 0, reloadTimer = 0;
 
   function paintBand(shift) {
     band.style.transform = 'translate3d(0,0,0) scaleY(' + (shift / BAND_H).toFixed(4) + ')';
@@ -296,8 +290,67 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
-     4. 새로고침 — 상단 새로고침 버튼과 같은 최신 강제 리로드
+     4. 새로고침 — 안착 → 스피너 → 0px 로 부드럽게 접힘 → 바탕 커튼 → 리로드
+        (v205) 예전에는 55px 내려온 자리에서 그대로 reload 되어, 새 화면이 0px 에서
+        시작할 때 "뚝" 끊겨 올라갔다. 이제 놓으면 배지 아래로 안착한 뒤 스피너가
+        잠깐 돌고, 본문·흰 띠·배지가 0.26s 로 함께 스르륵 제자리에 접힌 다음
+        바탕색 커튼이 덮이며 리로드된다. 되돌아온 화면은 헤드 커튼이 이어받아
+        자리 잡기가 끝난 뒤 220ms 로 페이드인한다.
      ═══════════════════════════════════════════════════════════════════════ */
+
+  /* 리로드 직전 화면을 바탕색으로 덮는 커튼 — 헤드의 sg5-curtain 과 같은 색 */
+  var coverEl = document.getElementById('sg5ReloadCover');
+  if (!coverEl) {
+    coverEl = document.createElement('div');
+    coverEl.id = 'sg5ReloadCover';
+    coverEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(coverEl);
+  }
+  function coverOut() {
+    try { coverEl.classList.add('is-on'); } catch (e) {}
+  }
+  window.sg5ReloadCover = coverOut;      /* rvRefreshPage(상단 새로고침)도 같이 쓴다 */
+
+  function transitionFor() {
+    return reduceMotion() ? 'transform .01s linear' : 'transform ' + (CLOSE_MS / 1000) + 's ' + CLOSE_EASE;
+  }
+
+  /* 본문·띠·배지를 한 박자로 0px 까지 접어 올린다 */
+  function collapseAll() {
+    var t = transitionFor();
+    if (!els.length && !cacheContent()) return;
+    for (var i = 0; i < els.length; i++) {
+      els[i].style.transition = t;
+      els[i].style.transform = 'translate3d(0,0,0)';
+    }
+    shiftNow = 0;
+    band.style.transition = t;
+    band.style.transform = 'translate3d(0,0,0) scaleY(0)';
+    band.style.opacity = '1';
+    ptr.style.transition = t;
+    ptr.style.transform = 'translate3d(0,' + HIDDEN_Y + 'px,0)';
+    ptr.style.opacity = '1';
+    clearTimeout(cleanTimer);
+    cleanTimer = setTimeout(function () { ptr.style.opacity = '0'; }, CLOSE_MS - 50);
+  }
+
+  /* 접힘이 끝난 뒤 — 플래그를 남기고 커튼을 덮은 다음 리로드 */
+  function finishReload() {
+    if (G.reloaded) return;
+    G.reloaded = true;
+    try { sessionStorage.setItem('sg5_ptr_fade', String(Date.now())); } catch (e) {}
+    coverOut();
+    if (typeof window.rvRefreshPage === 'function') {
+      try { window.rvRefreshPage(); return; } catch (e) {}
+    }
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+      }
+    } catch (e) {}
+    setTimeout(function () { location.reload(); }, 300);
+  }
+
   function doRefresh() {
     G.dragging = false;
     G.refreshing = true;
@@ -305,19 +358,30 @@
     G.armed = false;
     cancelFrame();
     clearTimeout(refreshTimer);
+    clearTimeout(reloadTimer);
     dragEnd();
     ptr.classList.remove('is-armed');
 
-    /* 본문은 배지 바로 아래로 부드럽게 안착 */
-    paintBand(SETTLE);
-    applyShift(SETTLE);
+    /* 1) 손을 놓으면 배지 바로 아래로 안착 */
+    var t0 = reduceMotion() ? 'transform .01s linear' : 'transform .26s ' + CLOSE_EASE;
+    if (els.length || cacheContent()) {
+      for (var i = 0; i < els.length; i++) {
+        els[i].style.transition = t0;
+        els[i].style.transform = 'translate3d(0,' + SETTLE.toFixed(1) + 'px,0)';
+      }
+      shiftNow = SETTLE;
+    }
+    band.style.transition = t0;
+    band.style.transform = 'translate3d(0,0,0) scaleY(' + (SETTLE / BAND_H).toFixed(4) + ')';
+    band.style.opacity = '1';
+    ptr.style.transition = t0;
     ptr.style.transform = 'translate3d(0,8px,0)';
     ptr.style.opacity = '1';
     arcEl.style.strokeDashoffset = '0';
     svgEl.style.transform = 'rotate(0deg)';
     haptic('save');
 
-    /* 안착(.36s) 뒤 스피너가 돌면서 넘어간다 */
+    /* 2) 안착 뒤 스피너가 잠깐 돌고 */
     refreshTimer = setTimeout(function () {
       ptr.classList.add('is-refreshing');
       arcEl.style.strokeDashoffset = (ARC_LEN * 0.72).toFixed(2);
@@ -326,16 +390,13 @@
           navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.update) r.update(); })['catch'](function () {});
         }
       } catch (e) {}
-      if (typeof window.rvRefreshPage === 'function') {
-        try { window.rvRefreshPage(); return; } catch (e) {}
-      }
-      try {
-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
-        }
-      } catch (e) {}
-      setTimeout(function () { location.reload(); }, 300);
-    }, 340);
+
+      /* 3) 본문이 0px 로 다 올라온 시점에 커튼 → 리로드 */
+      reloadTimer = setTimeout(function () {
+        collapseAll();
+        reloadTimer = setTimeout(finishReload, reduceMotion() ? 40 : CLOSE_MS + 20);
+      }, SPIN_MS);
+    }, 30);
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -470,19 +531,20 @@
   /* 남아 있는 인라인 상태 청소 */
   window.addEventListener('pagehide', function () {
     G.dragging = false;
-    cancelFrame(); clearTimeout(refreshTimer); clearTimeout(cleanTimer);
+    cancelFrame(); clearTimeout(refreshTimer); clearTimeout(cleanTimer); clearTimeout(reloadTimer);
     dragEnd();
     clearContentInline();
   });
   window.addEventListener('pageshow', function () {
     if (G.refreshing) return;
-    G.dragging = false; G.d = 0; G.armed = false; G.refreshing = false;
-    cancelFrame(); clearTimeout(refreshTimer); clearTimeout(cleanTimer);
+    G.dragging = false; G.d = 0; G.armed = false; G.refreshing = false; G.reloaded = false;
+    cancelFrame(); clearTimeout(refreshTimer); clearTimeout(cleanTimer); clearTimeout(reloadTimer);
     dragEnd();
     ptr.classList.remove('is-refreshing', 'is-armed');
     hideBadge();
     paintBand(0);
     clearContentInline();
+    try { coverEl.classList.remove('is-on'); } catch (e) {}
     arcEl.style.strokeDashoffset = ARC_LEN;
     svgEl.style.transform = 'rotate(0deg)';
   });
@@ -494,7 +556,7 @@
     maxShift: MAX_SHIFT,
     settle: SETTLE,
     curve: function (eff) { return shiftFor(eff); },
-    state: function () { return { d: G.d, armed: G.armed, dragging: G.dragging, refreshing: G.refreshing, shift: shiftNow }; },
+    state: function () { return { d: G.d, armed: G.armed, dragging: G.dragging, refreshing: G.refreshing, reloaded: G.reloaded, shift: shiftNow }; },
     /* 자동 검증에서 손가락 없이 같은 경로를 태울 때 */
     simulate: function (dist) {
       if (!st) st = { x0: 0, y0: 0, axis: 'y', d: 0 };
