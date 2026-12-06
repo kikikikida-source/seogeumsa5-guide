@@ -7731,7 +7731,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v200';
+      window.SG5_BUILD_VERSION = 'v201';
     })();
   </script>
   <style id="phHubStyles">
@@ -16228,7 +16228,7 @@ window.SG5Share = (function () {
     <header class="rv-header" id="rvHeader">
       <div class="rv-head an-head">
         <div class="an-hd-l">
-          <h1 class="an-title" role="button" tabindex="0" onclick="rvRefreshPage()" style="cursor:pointer;" title="최신 내용으로 새로고침">서금사5구역</h1>
+          <h1 class="an-title" id="sg5HomeTitle" role="button" tabindex="0" aria-label="홈으로 이동" title="홈으로 이동">서금사5구역</h1>
           <button class="sg5-auth-top-btn" type="button" id="sg5AuthTopBtn" title="로그인 / 내 정보">로그인</button>
         </div>
         <div class="rv-utils">
@@ -54570,5 +54570,6 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v198.js?v=198" defer></script>
 <script src="js/sg5-v199.js?v=199" defer></script>
 <script src="js/sg5-v200.js?v=200" defer></script>
+<script src="js/sg5-v201.js?v=201" defer></script>
 </body>
 </html>
