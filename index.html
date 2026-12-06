@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v209';
+      window.SG5_BUILD_VERSION = 'v210';
     })();
   </script>
   <style id="phHubStyles">
@@ -16582,7 +16582,7 @@ window.SG5Share = (function () {
       <div class="ct-b">
         <b>서금사5 ‘오~동행’ 사랑방</b>
         <span>부산 금정구 서동 302-1832 · 1층</span>
-        <span class="ct-sub">김정옥(서동마님) · 카톡 오픈채팅 함께 운영 · 서동역 도보 약 11분</span>
+        <span class="ct-sub">김정옥(서동마님) · 카톡 오픈채팅 함께 운영 · 서동역에서 도보 약 13분(900m)</span>
       </div>
     </div>
     <div class="ct-acts">
@@ -16640,7 +16640,7 @@ window.SG5Share = (function () {
             <button class="um-hk" type="button" id="umHakgunBtn" aria-expanded="false" aria-controls="umHakgun" title="학군 항목 접기·펼치기"><span>학군</span><i aria-hidden="true">▾</i></button>
             <button class="um-tg is-on" type="button" data-um-layer="station" aria-pressed="true" style="--c:#F97316" title="지하철역">역</button>
             <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="주변 아파트 실거래">시세</button>
-            <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 도보 5·10·15분 반경">도보권</button>
+            <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 400m·800m·1.2km 반경">도보권</button>
             <button class="um-tg" type="button" id="umMeasBtn" aria-pressed="false" style="--c:#EF4444" title="지도에서 두 지점 이상 눌러 거리 재기">재기</button>
           </div>
           <div class="um-fly" id="umHakgun" hidden>
@@ -16690,7 +16690,7 @@ window.SG5Share = (function () {
       <div class="loc-row"><span>정비구역</span><b>194,548.10㎡ · 서금사재정비촉진지구 내 최대 규모</b></div>
       <div class="loc-row"><span>규모</span><b>지하 7층 ~ 지상 49층 · 28개동 3,802세대(임대 386세대 포함)</b></div>
       <div class="loc-row"><span>시공</span><b>포스코이앤씨 · GS건설 컨소시엄</b></div>
-      <div class="loc-row"><span>교통</span><b>4호선 서동역 703m(도보 9분) · 명장역 1.0km · 1호선 온천장역 1.4km</b></div>
+      <div class="loc-row"><span>교통</span><b>4호선 서동역 400m(도보 7분) · 명장역 1.0km · 1호선 온천장역 1.1km</b></div>
       <div class="loc-row"><span>교육</span><b>서명초 · 교동초 · 동현중 · 용인고 등 인근</b></div>
       <div class="loc-btns">
         <a class="loc-btn kakao" href="https://map.kakao.com/?q=%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20557-16"
@@ -21832,7 +21832,7 @@ window.SG5Share = (function () {
 <div class="simple-map-card" id="loungeDirections">
   <div class="simple-map-head">
     <div class="simple-map-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-compass"></use></svg>찾아오시는 길 약도 (서동 302-1832)</div>
-    <div class="simple-map-sub">4호선 서동역 도보 약 11분 (700m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>크게 보기</button></div>
+    <div class="simple-map-sub">4호선 서동역에서 사랑방까지 도보 약 13분 (900m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>크게 보기</button></div>
   </div>
   <div class="sg5-dir-svg-wrap" role="button" tabindex="0" aria-label="찾아오시는 길 약도 크게 보기" onclick="sg5OpenDirZoom()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sg5OpenDirZoom();}">
   <svg class="simple-map-svg" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서금사5구역 동행 사랑방 약도">
@@ -21879,7 +21879,7 @@ window.SG5Share = (function () {
 
     <!-- Walking badge -->
     <rect x="218" y="132" width="136" height="24" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="286" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" font-family="sans-serif">도보 약 11분 (700m)</text>
+    <text x="286" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" font-family="sans-serif">도보 약 13분 (900m)</text>
   </svg>
   <span class="sg5-dir-tap-hint">눌러서 크게 확대</span>
   </div>
@@ -38889,9 +38889,9 @@ var MYE_LUNAR_BITS = [
       // ── 도보권 5/10/15분 반경 ──
       var walkGroup = L.layerGroup();
       var walkData = [
-        { r: 400, c: '#10B981', label: '도보 5분 (400m) · 서동역·서명초' },
-        { r: 800, c: '#0EA5E9', label: '도보 10분 (800m) · 명장역·서동시장' },
-        { r: 1200, c: '#6366F1', label: '도보 15분 (1.2km) · 온천장·동래권' }
+        { r: 400, c: '#10B981', label: '400m · 서동역·서명초' },
+        { r: 800, c: '#0EA5E9', label: '800m · 명장역·서동시장' },
+        { r: 1200, c: '#6366F1', label: '1.2km · 온천장·동래권' }
       ];
       walkData.forEach(function (w) {
         L.circle(RG_SITE.ll, {
@@ -47386,7 +47386,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       return [
         {
           ic: 'i-pin', t: '입지 · 교통',
-          d: '부산 금정구 서동 일원 · 4호선 <em>서동역 도보 약 11분(700m)</em> · 반송로·서동중심로 바로 옆'
+          d: '부산 금정구 서동 일원 · 4호선 <em>서동역 도보 7분(400m)</em> · 반송로·서동중심로 바로 옆'
         },
         {
           ic: 'i-buildings', t: '규모 · 시공',
@@ -53481,7 +53481,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
     'station': { t: '지하철역', s: '주변 역 마커 표시' },
     'subway': { t: '지하철 노선', s: '1~4호선·동해선·김해경전철 실선' },
     'apt': { t: '주변 시세', s: '아파트 실거래 가격 말풍선' },
-    'walk': { t: '도보권', s: '5 · 10 · 15분 반경' },
+    'walk': { t: '도보권', s: '400m · 800m · 1.2km 반경' },
     'meas': { t: '거리 재기', s: '지도에서 두 지점 선택' }
   };
 

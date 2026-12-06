@@ -928,7 +928,7 @@
   var IG = {
     hh: { v: '3,802세대', rank: 5, of: 378, pct: 1.3 },
     stage: { v: '사업시행인가', rank: 317, of: 378, pct: 16.4, ahead: 61 },
-    sub: { v: '서동역 703m', rank: 26, of: 36, pct: 72.2 }
+    sub: { v: '서동역 400m', rank: 9, of: 36, pct: 25 }
   };
   function cl(p) { return Math.min(97, Math.max(3, Number(p) || 0)); }
   function igRight() {
@@ -965,11 +965,11 @@
       + '<div><div class="v185-pos-t"><b>사업단계</b><span>' + IG.stage.v + ' · 뒤에 ' + IG.stage.ahead + '곳</span></div>'
       + '<div class="v185-track"><i style="left:' + cl(IG.stage.pct) + '%"></i></div>'
       + '<div class="v185-pos-ax"><span>착공·준공</span><span class="v185-pos-v">상위 ' + IG.stage.pct + '%</span><span>초기 단계</span></div></div>'
-      + '<div><div class="v185-pos-t"><b>역세권</b><span>최근접 서동역 703m</span></div>'
+      + '<div><div class="v185-pos-t"><b>역세권</b><span>최근접 서동역 400m (가까운 경계)</span></div>'
       + '<div class="v185-track"><i style="left:' + cl(IG.sub.pct) + '%"></i></div>'
       + '<div class="v185-pos-ax"><span>역 가까움</span><span class="v185-pos-v">상위 ' + IG.sub.pct + '%</span><span>먼 편</span></div></div>'
       + '</div>'
-      + '<p class="v185-sub" style="margin:9px 0 0">세대수·사업단계는 <b>부산 정비구역 378곳</b>(브이월드·재개발닷컴 공개 자료, 2026.12. 기준) 전체와 비교했습니다. 역세권 거리 자료는 상세 DB가 있는 <b>36곳</b>만 있어 표본이 작습니다 — 36곳 중 26번째로 가까운 편입니다.</p>'
+      + '<p class="v185-sub" style="margin:9px 0 0">세대수·사업단계는 <b>부산 정비구역 378곳</b>(브이월드·재개발닷컴 공개 자료, 2026.12. 기준) 전체와 비교했습니다. 역세권 거리 자료는 상세 DB가 있는 <b>36곳</b>만 있어 표본이 작습니다 — 36곳 중 9번째로 가까운 편입니다.</p>'
       + '<div class="v185-act"><button type="button" class="v185-btn sm" data-ig="1">' + ico('i-share', 13) + '이미지로 저장 · 카톡</button></div>'
       + '</div>'
 
@@ -1087,7 +1087,7 @@
       var rows = [
         { t: '세대수', v: '3,802세대 · 5위 / 378곳', pct: IG.hh.pct, a: '많은 편', b: '적은 편' },
         { t: '사업단계', v: '사업시행인가 · 뒤에 61곳', pct: IG.stage.pct, a: '착공·준공', b: '초기 단계' },
-        { t: '역세권', v: '서동역 703m · 26위 / 36곳', pct: IG.sub.pct, a: '역 가까움', b: '먼 편' }
+        { t: '역세권', v: '서동역 400m · 9위 / 36곳', pct: IG.sub.pct, a: '역 가까움', b: '먼 편' }
       ];
       rows.forEach(function (r, i) {
         var top = y0 + 40 + i * 300;
