@@ -275,6 +275,18 @@
     try { paintCounts(); } catch (e) {}
   }
 
+  /* 모달을 열 때마다 접힌 상태로 — 지난번에 열어 둔 패널·입력값이 남지 않게 */
+  function resetPanels() {
+    var m = $('v220ManagePanel'), n = $('v220NickPanel'), pw = $('v220PwBox'), btn = $('v220Manage');
+    if (m) m.setAttribute('hidden', '');
+    if (n) n.setAttribute('hidden', '');
+    if (pw) pw.setAttribute('hidden', '');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    var inp = $('v220PwNew');
+    if (inp) { try { inp.value = ''; } catch (e) {} }
+    mpMsg('');
+  }
+
   /* ═══════════════════════════════════════════════════════════════════════
      3. 동작 연결
      ═══════════════════════════════════════════════════════════════════════ */
@@ -397,7 +409,7 @@
     if (mp && !mp.__v220mo && window.MutationObserver) {
       mp.__v220mo = 1;
       new MutationObserver(function () {
-        if (mp.classList.contains('is-open')) setTimeout(function () { safe('render-open', render); }, 70);
+        if (mp.classList.contains('is-open')) setTimeout(function () { safe('reset-open', resetPanels); safe('render-open', render); }, 70);
       }).observe(mp, { attributes: true, attributeFilter: ['class'] });
     }
   }
@@ -414,6 +426,7 @@
   window.SG5V220 = {
     version: V,
     render: render,
+    resetPanels: resetPanels,
     counts: paintCounts,
     open: function () { closeMypage(); goMyBox(); }
   };
