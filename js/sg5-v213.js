@@ -1390,8 +1390,8 @@
   }
 
   function buildActs(row) {
-    if (row.__sg5sw) return;
-    row.__sg5sw = 1;
+    if (row.__sg5acts) return;
+    row.__sg5acts = 1;
     var meta = rowMeta(row);
     row.__sg5meta = meta;
     row.classList.add('sg5sw-host');
@@ -1595,7 +1595,7 @@
 
   function decorateSwipe() {
     $$(SW_SEL).forEach(function (row) {
-      if (row.__sg5sw) return;
+      if (row.__sg5acts && row.__sg5sw) return;
       try { buildActs(row); } catch (e) {}
     });
   }
