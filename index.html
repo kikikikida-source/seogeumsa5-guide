@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v222';
+      window.SG5_BUILD_VERSION = 'v223';
     })();
   </script>
   <style id="phHubStyles">
@@ -33518,6 +33518,10 @@ var MYE_LUNAR_BITS = [
         /* v215 · 고도화 3차 */
         { id: 'resolution', t: '의결 이행 추적표', k: '의결 이행 추적 총회 가결률 요구한 것 지금 상태 미착수 확인 중 다음 확인일 조합설립인가 사업시행인가 분양신청 임원회의 회의록 설계변경', sub: '자료·투표 · 총회' },
         { id: 'vault', t: '내 서류 사진 보관함', k: '서류 보관함 사진 등기부등본 분양신청 통지서 감정평가 통지 서면결의서 사본 기기 저장 백업 내 서류', sub: '자료·투표 · 내 서류' },
+        /* v223 · 고도화 1차 */
+        { id: 'sg5LeaseTimeline', t: '임대차·명도 타임라인', k: '임대차 명도 타임라인 세입자 만기 갱신거절 통지 기한 6개월 2개월 내용증명 명도 완료 전세금 반환 자금 이주일 문자 초안', sub: '사업·계산 · 계산기' },
+        { id: 'sg5JointOwnerCalc', t: '공동명의 설계표', k: '공동명의 단독명의 기본공제 250만 500만 종부세 12억 18억 부부특례 세율구간 분산 취득세 장기보유특별공제 장특공제 비과세 대표조합원', sub: '사업·계산 · 계산기' },
+        { id: 'sg5DdayCalendar', t: '내 재개발 D-Day', k: '디데이 dday 캘린더 ics 구역 마일스톤 관리처분 인가 예상 이주 철거 공사비 회신 조합장 선거 내 일정 세무 상담 서류 마감', sub: '사업·계산 · 일정' },
       ];
 
       var TOOLS = [
@@ -34449,7 +34453,8 @@ var MYE_LUNAR_BITS = [
         comments: 'lounge', lounge: 'lounge', aiLounge: 'lounge', loungeDirections: 'lounge', attendance: 'lounge', loungeHealthQuiz: 'lounge', lesson: 'lounge', fortune: 'lounge', share: 'lounge',
         v200Hub: 'home', v200HubBuy: 'home', v200HubMovein: 'home', v200HubExit: 'home', v200HubTax: 'home', v200HubLease: 'home',
         v200Lease: 'biz', v200Joint: 'biz',
-        v200DDay: 'docs'
+        v200DDay: 'docs',
+        sg5LeaseTimeline: 'biz', sg5JointOwnerCalc: 'biz', sg5DdayCalendar: 'biz'
       };
       var SECTION_SUB = {
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
@@ -34462,7 +34467,9 @@ var MYE_LUNAR_BITS = [
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
         sg5QaBox: 'lng-qa', comments: 'lng-qa', lounge: 'lng-qa',
         attendance: 'lng-fun', loungeHealthQuiz: 'lng-fun', aiLounge: 'lng-fun', fortune: 'lng-fun', lesson: 'lng-fun',
-        v200Lease: 'biz-calc', v200Joint: 'biz-calc'
+        v200Lease: 'biz-calc', v200Joint: 'biz-calc',
+        sg5LeaseTimeline: 'biz-calc', sg5JointOwnerCalc: 'biz-calc',
+        sg5DdayCalendar: 'biz-status'
       };
 
       /* 그룹 필터(구 4탭)는 새 셸에서 쓰지 않습니다 — 숨김을 풀어 둡니다. */
@@ -39072,7 +39079,11 @@ var MYE_LUNAR_BITS = [
       { id: 'brief', label: '1분 브리핑', color: 'q-s', icon: 'i-send', action: 'brief' },
       /* v215 · 고도화 3차 */
       { id: 'resolution', label: '의결 이행 추적', color: 'q-s', icon: 'i-check-circle', go: 'resolution' },
-      { id: 'vault', label: '내 서류 보관함', color: 'q-g', icon: 'i-folder', go: 'vault' }
+      { id: 'vault', label: '내 서류 보관함', color: 'q-g', icon: 'i-folder', go: 'vault' },
+      /* v223 · 고도화 1차 (편집에서 추가) */
+      { id: 'sg5LeaseTimeline', label: '명도 타임라인', color: 'q-o', icon: 'i-clock', go: 'sg5LeaseTimeline' },
+      { id: 'sg5JointOwnerCalc', label: '공동명의 설계', color: 'q-b', icon: 'i-buildings', go: 'sg5JointOwnerCalc' },
+      { id: 'sg5DdayCalendar', label: '내 D-Day', color: 'q-p', icon: 'i-calendar', go: 'sg5DdayCalendar' }
     ];
     /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
     var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
@@ -57100,6 +57111,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v219-ios.js?v=218" defer></script>
 <script src="js/sg5-v220.js?v=220" defer></script>
 <script src="js/sg5-v222-liquid.js?v=222" defer></script>
+<script src="js/sg5-v223.js?v=223" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
