@@ -1560,6 +1560,16 @@
       }
     }
     row.addEventListener('pointerup', end);
+    /* 손을 떼는 순간이 행 밖에서 감지되는 경우까지 받아 준다 — 안 받으면 반쯤 열린 채로 링크가 눌린다 */
+    document.addEventListener('pointerup', function (e) { if (d.on) end(e); }, true);
+    document.addEventListener('pointercancel', function () {
+      if (!d.on) return;
+      d.on = false; d.decided = false;
+      row.classList.remove('sg5sw-drag');
+      var hint = row.querySelector(':scope > .sg5sw-hint');
+      if (hint) hint.style.opacity = '0';
+      if (swX(row) > -60) swClose(row);
+    }, true);
     row.addEventListener('pointercancel', function () {
       d.on = false; d.decided = false;
       row.classList.remove('sg5sw-drag');
