@@ -554,7 +554,7 @@
   }
   function fanCapText(d) {
     return '가정 · 평당 공사비 <b>750만 원</b>(2025. 2. 통지) · 이주비 <b>추가분담금의 70%</b> · 금리 <b>연 4.5%</b> · 지연 금융비용 <b>연 710만 원</b>. '
-      + '내 값: ' + d.t.label + ' ' + d.t.py + '평 · 권리가액 ' + eok(d.box.right) + '원 · 분양가 ' + eok(d.t.price) + '원. 확정 금액이 아닙니다.';
+      + '내 값: ' + d.t.label + ' ' + d.t.py + '평 · 권리가액 ' + won(d.box.right) + ' · 분양가 ' + won(d.t.price) + '. 확정 금액이 아닙니다.';
   }
 
   function bindFan(host) {
