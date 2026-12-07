@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v221 · iOS 18 ~ iOS 26 Liquid Glass — 디자인 구성 · 모션 12종 전수 적용
+   v222 · iOS 18 ~ iOS 26 Liquid Glass — 디자인 구성 · 모션 12종 전수 적용
    ───────────────────────────────────────────────────────────────────────────
    1) 플로팅 리퀴드 글래스 하단 탭바 + 스크롤 축소
    2) 탭바 물방울(Droplet) 인디케이터 + 드래그 탭 전환
@@ -20,9 +20,9 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v221) return;
-  window.__sg5v221 = 1;
-  var V = 'v221';
+  if (window.__sg5v222) return;
+  window.__sg5v222 = 1;
+  var V = 'v222';
   var D = document, W = window;
   var REDUCE = false;
   try { REDUCE = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
@@ -30,7 +30,7 @@
   function $(s, r) { return (r || D).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
   function raf(fn) { return (W.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(fn); }
-  function guard(n, fn) { try { fn(); } catch (e) { if (W.console && console.warn) console.warn('[sg5-v221] ' + n, e); } }
+  function guard(n, fn) { try { fn(); } catch (e) { if (W.console && console.warn) console.warn('[sg5-v222] ' + n, e); } }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function narr(v) { return parseInt(v, 10) || 0; }
 
@@ -97,7 +97,7 @@
     ':root{--sg5-liq-ease:cubic-bezier(.22,1,.36,1);--sg5-liq-spring:cubic-bezier(.2,1.35,.32,1);}',
 
     /* ── 1) 플로팅 리퀴드 글래스 탭바 ─────────────────────────────────── */
-    'html body .rv-tabbar.sg5-liq-bar{left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom,0px));',
+    'html body .rv-tabbar.sg5-liq-bar{left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom,0px));touch-action:pan-y;user-select:none;',
     'padding:0;border:0;border-radius:999px;background:transparent !important;',
     '-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important;z-index:900;}',
     'html body .rv-tabbar.sg5-liq-bar .rv-tabbar-in{position:relative;display:grid;grid-template-columns:repeat(5,1fr);',
@@ -279,9 +279,9 @@
   ].join('\n');
 
   function injectCSS() {
-    if (D.getElementById('sg5v221Css')) return;
+    if (D.getElementById('sg5v222Css')) return;
     var st = D.createElement('style');
-    st.id = 'sg5v221Css';
+    st.id = 'sg5v222Css';
     st.textContent = CSS;
     (D.head || D.documentElement).appendChild(st);
   }
@@ -1292,7 +1292,7 @@
     setInterval(function () { guard('animRestore', restoreHiddenAnims); }, 900);
   }
 
-  window.SG5V221 = {
+  window.SG5V222 = {
     version: V,
     island: island,
     resyncTabs: function () { try { TAB.place && TAB.place(true); } catch (e) {} },
