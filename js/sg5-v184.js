@@ -1104,10 +1104,11 @@
     var st = LSjson(WISH_KEY) || {};
     var ranks = Array.isArray(st.ranks) ? st.ranks.slice(0, 3) : [];
     while (ranks.length < 3) ranks.push(['84', '99', '59'][ranks.length]);
-    return { right: Number(st.right) || 0, ranks: ranks.map(function (r) { return typeOf(r).k; }), tab: 0, agg: st.agg || null };
+    var tab = (st.tab === 1 || st.tab === 2) ? st.tab : 0;
+    return { right: Number(st.right) || 0, ranks: ranks.map(function (r) { return typeOf(r).k; }), tab: tab, agg: st.agg || null };
   }
   function wishSave(st) {
-    LSset(WISH_KEY, JSON.stringify({ right: st.right, ranks: st.ranks, agg: st.agg || null }));
+    LSset(WISH_KEY, JSON.stringify({ right: st.right, ranks: st.ranks, tab: (st.tab === 1 || st.tab === 2) ? st.tab : 0, agg: st.agg || null }));
   }
   function readRightFromMyBox() {
     var my = LSjson('sg5_my_home_v1');
