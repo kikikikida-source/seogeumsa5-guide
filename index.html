@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v217';
+      window.SG5_BUILD_VERSION = 'v218';
     })();
   </script>
   <style id="phHubStyles">
@@ -15730,6 +15730,42 @@ button.bx-row-a {
 .be-sep { display: flex; align-items: center; gap: 8px; margin: 6px 0 1px; }
 .be-sep::before, .be-sep::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--border-soft); }
 .be-sep span { font-size: 0.62rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+/* v218 — 마감·지난 강의 접기/펼치기 바 (기본은 접힌 상태) */
+.be-more { list-style: none; margin: 8px 0 0; }
+.be-more-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 11px 13px; border-radius: 13px; border: 1px dashed var(--border-soft);
+  background: var(--card-tint); color: var(--muted); font-family: inherit;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: -0.01em;
+  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.be-more-btn:focus-visible { outline: 2px solid var(--bx-s1); outline-offset: 2px; }
+.be-more-lbl { flex: 1 1 auto; min-width: 0; color: var(--text); font-weight: 900; word-break: keep-all; }
+.be-more-lbl em { font-style: normal; color: var(--bx-s1); }
+.be-more-act {
+  flex: 0 0 auto; padding: 3px 9px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border-soft);
+  font-size: 0.6rem; font-weight: 900; color: var(--muted); white-space: nowrap;
+}
+.be-more-btn[aria-expanded="true"] { border-style: solid; }
+.be-more-btn[aria-expanded="true"] .be-more-act { color: var(--bx-s1); border-color: currentColor; }
+.be-more-chev {
+  flex: 0 0 auto; width: 7px; height: 7px; margin-left: 1px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.be-more-btn[aria-expanded="true"] .be-more-chev { transform: rotate(225deg) translate(-1px, -1px); }
+.be-past-wrap { list-style: none; }
+.be-past-wrap[hidden] { display: none; }
+.be-past-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.be-empty-note {
+  list-style: none; margin: 0; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid var(--border-soft); background: var(--card);
+  font-size: 0.68rem; font-weight: 700; line-height: 1.5; color: var(--muted); word-break: keep-all;
+}
+.be-empty-note b { color: var(--text); }
 .be-caret { font-size: 0.58rem; font-weight: 700; color: var(--muted); transition: transform 0.15s ease; }
 .be-item.is-open .be-caret { transform: rotate(180deg); }
 .be-detail { padding: 2px 12px 12px; border-top: 1px dashed var(--border-soft); }
@@ -38510,6 +38546,7 @@ var MYE_LUNAR_BITS = [
   var beList = document.getElementById('beList');
   var beChips = document.getElementById('beChips');
   var cSel = 'all';
+  var bePastOpen = false; /* v218 — 마감·지난 강의는 기본 접힘, 눌렀을 때만 펼침 */
 
   function beChip(label, on, fn) {
     var b = document.createElement('button');
@@ -38551,16 +38588,13 @@ var MYE_LUNAR_BITS = [
       if (r) return r;
       return a.it.key < b.it.key ? -1 : (a.it.key > b.it.key ? 1 : 0);
     });
-    var sepDone = false;
+    var pastOut = [];
+    var upN = 0;
     list.forEach(function (row) {
       var it = row.it, i = row.i;
       if (cSel !== 'all' && it.cat !== cSel) return;
       var past = isBePast(it, today);
       var closed = it.st === 'closed';
-      if ((closed || past) && !sepDone) {
-        sepDone = true;
-        out.push('<li class="be-sep" aria-hidden="true"><span>마감 · 지난 강의</span></li>');
-      }
       var stCls = past ? 'closed' : it.st;
       var stLbl = (past && !closed) ? '기간 종료' : it.stl;
       var tags = [];
@@ -38569,7 +38603,7 @@ var MYE_LUNAR_BITS = [
       else if (it.fee) tags.push('<i class="be-tag be-fee pay">유료 ' + esc(it.fee) + '</i>');
       tags.push('<i class="be-tag be-st ' + esc(stCls) + '">' + esc(stLbl) + '</i>');
       tags.push('<i class="be-caret" aria-hidden="true">▾</i>');
-      out.push(
+      var itemHtml =
         '<li class="be-item' + (closed ? ' is-closed' : '') + (past ? ' is-past' : '') + '" data-i="' + i + '">' +
         '<button class="be-row" type="button" aria-expanded="false" aria-controls="beD' + i + '">' +
         '<span class="be-date"><b>' + esc(it.d1) + '</b>' + (it.d2 ? '<em>' + esc(it.d2) + '</em>' : '') + '</span>' +
@@ -38584,9 +38618,39 @@ var MYE_LUNAR_BITS = [
         (it.how ? '<dt>신청</dt><dd>' + esc(it.how) + '</dd>' : '') +
         '</dl>' +
         (it.link ? '<a class="be-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(it.lnk || '원문 보기') + ' ↗</a>' : '') +
-        '</div></li>');
+        '</div></li>';
+      if (closed || past) {
+        pastOut.push(itemHtml);
+      } else {
+        upN++;
+        out.push(itemHtml);
+      }
     });
+    if (pastOut.length) {
+      if (!upN) {
+        out.push('<li class="be-empty-note">지금 <b>모집 중인 강의가 없습니다</b>. 지난 강의 ' + pastOut.length + '건은 아래에서 펼쳐 볼 수 있어요.</li>');
+      }
+      out.push(
+        '<li class="be-more">' +
+        '<button class="be-more-btn" type="button" id="beMoreBtn" aria-expanded="' + (bePastOpen ? 'true' : 'false') + '" aria-controls="bePastList">' +
+        '<span class="be-more-lbl">마감 · 지난 강의 <em>' + pastOut.length + '건</em></span>' +
+        '<span class="be-more-act">' + (bePastOpen ? '접기' : '보기') + '</span>' +
+        '<i class="be-more-chev" aria-hidden="true"></i>' +
+        '</button></li>');
+      out.push('<li class="be-past-wrap" id="bePastList"' + (bePastOpen ? '' : ' hidden') + '><ul class="be-past-ul">' + pastOut.join('') + '</ul></li>');
+    }
     beList.innerHTML = out.join('');
+    var beMoreBtn = document.getElementById('beMoreBtn');
+    if (beMoreBtn) {
+      beMoreBtn.addEventListener('click', function () {
+        bePastOpen = !bePastOpen;
+        beMoreBtn.setAttribute('aria-expanded', bePastOpen ? 'true' : 'false');
+        var act = beMoreBtn.querySelector('.be-more-act');
+        if (act) act.textContent = bePastOpen ? '접기' : '보기';
+        var wrap = document.getElementById('bePastList');
+        if (wrap) wrap.hidden = !bePastOpen;
+      });
+    }
     Array.prototype.forEach.call(beList.querySelectorAll('.be-row'), function (btn) {
       btn.addEventListener('click', function () {
         var item = btn.closest('.be-item');
