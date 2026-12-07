@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v213';
+      window.SG5_BUILD_VERSION = 'v214';
     })();
   </script>
   <style id="phHubStyles">
@@ -13461,6 +13461,750 @@ button.bx-row-a {
   #calToast { transition-duration: 0.01ms !important; animation: none !important; }
 }
 </style>
+<style id="dsrCss">
+/* ============================================================================
+   서금사5구역 안내 — 잔금대출 · DSR 계산기 (v214 라이브)
+   · index.html 안에 style#dsrCss 로 인라인된다.
+   · 애플 스토어 감각(둥근 카드 · iOS 세그먼트 · 투톤 헤더 · 헤어라인)을
+     기존 사이트의 sky/ap 토큰 위에 얹어 라이트·다크·글자 크기에 함께 반응한다.
+   ========================================================================== */
+
+#loanDsrCalc { scroll-margin-top: 86px; }
+
+#loanDsrCalc .dsr-card {
+  background: var(--sky-card-2);
+  border: 1px solid var(--sky-line);
+  border-radius: 18px;
+  padding: 15px 14px 14px;
+  margin-bottom: 10px;
+}
+#loanDsrCalc .dsr-card:last-of-type { margin-bottom: 0; }
+
+/* ---------- 카드 머리 ---------- */
+#loanDsrCalc .dsr-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 2px;
+}
+#loanDsrCalc .dsr-head > span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--sky-ink-2);
+}
+#loanDsrCalc .dsr-head > em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  white-space: nowrap;
+}
+
+/* ---------- 금액 ---------- */
+#loanDsrCalc .dsr-amt-big {
+  font-size: 1.72rem;
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  margin: 6px 0 10px;
+}
+#loanDsrCalc .dsr-amt-big .u {
+  font-size: 0.58em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sky-ink-2);
+}
+
+#loanDsrCalc .dsr-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+  transition: border-color 220ms var(--ap-ease, ease), box-shadow 220ms var(--ap-ease, ease);
+}
+#loanDsrCalc .dsr-input-row:focus-within {
+  border-color: var(--sky-cyan);
+  box-shadow: 0 0 0 3px var(--sky-cyan-soft);
+}
+#loanDsrCalc .dsr-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: right;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+#loanDsrCalc .dsr-input-row input:focus { outline: none; }
+#loanDsrCalc .dsr-input-row .dsr-unit {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  white-space: nowrap;
+}
+
+/* ---------- 슬라이더 ---------- */
+#loanDsrCalc .dsr-range {
+  display: block;
+  width: 100%;
+  margin: 12px 0 2px;
+  accent-color: var(--sky-cyan);
+  height: 26px;
+}
+#loanDsrCalc .dsr-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+#loanDsrCalc .dsr-scale span:nth-child(2) { text-align: center; }
+#loanDsrCalc .dsr-scale span:last-child { text-align: right; }
+
+/* ---------- 칩 ---------- */
+#loanDsrCalc .dsr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+#loanDsrCalc .dsr-chips button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--ap-hair-2, var(--sky-line));
+  background: var(--sky-card);
+  color: var(--sky-ink-2);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 240ms var(--ap-ease, ease), color 200ms linear, border-color 200ms linear;
+}
+#loanDsrCalc .dsr-chips button.on {
+  background: var(--sky-pill-bg, var(--sky-cyan));
+  border-color: var(--sky-pill-bg, var(--sky-cyan));
+  color: var(--sky-pill-fg, #fff);
+}
+
+/* ---------- 분담금 계산기에서 불러오기 ---------- */
+#loanDsrCalc .dsr-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sky-cyan-ink);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#loanDsrCalc .dsr-linkbtn .ic { width: 13px; height: 13px; }
+#loanDsrCalc .dsr-linkbtn:active { opacity: 0.6; }
+
+/* ---------- 조건 행 ---------- */
+#loanDsrCalc .dsr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 2px;
+}
+#loanDsrCalc .dsr-row + .dsr-row,
+#loanDsrCalc .dsr-row-top { margin-top: 14px; }
+#loanDsrCalc .dsr-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--sky-ink-2);
+  white-space: nowrap;
+}
+
+/* 금리 스테퍼 */
+#loanDsrCalc .dsr-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 11px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+}
+#loanDsrCalc .dsr-stepper button {
+  width: 30px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sky-ink-2);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#loanDsrCalc .dsr-stepper button:active { background: var(--sky-card-3); }
+#loanDsrCalc .dsr-stepper output {
+  min-width: 52px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--sky-cyan-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS 세그먼트 */
+#loanDsrCalc .dsr-seg {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  border: 1px solid var(--ap-hair, var(--sky-line));
+  background: var(--ap-seg-track, var(--sky-card-3));
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+#loanDsrCalc .dsr-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ap-seg-off, var(--sky-ink-3));
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 260ms var(--ap-ease, ease), color 200ms linear, box-shadow 260ms var(--ap-ease, ease);
+}
+#loanDsrCalc .dsr-seg button.is-on {
+  background: var(--ap-seg-on, #fff);
+  color: var(--ap-ink, var(--sky-ink));
+  box-shadow: var(--ap-seg-on-shadow, 0 1px 2px rgba(17, 24, 39, 0.09));
+  font-weight: 700;
+}
+#loanDsrCalc .dsr-hint {
+  margin: 9px 0 0;
+  font-size: 0.64rem;
+  line-height: 1.6;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-hint b { color: var(--sky-ink-2); }
+
+/* ---------- 소득 ---------- */
+#loanDsrCalc .dsr-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 11px;
+}
+#loanDsrCalc .dsr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+#loanDsrCalc .dsr-field > span {
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--sky-ink-3);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-field .dsr-fbox {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+}
+#loanDsrCalc .dsr-field .dsr-fbox:focus-within {
+  border-color: var(--sky-cyan);
+  box-shadow: 0 0 0 3px var(--sky-cyan-soft);
+}
+#loanDsrCalc .dsr-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: right;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#loanDsrCalc .dsr-field input:focus { outline: none; }
+#loanDsrCalc .dsr-field i {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+}
+
+/* ---------- 결과 ---------- */
+#loanDsrCalc .dsr-out {
+  margin-top: 12px;
+  padding: 16px 14px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--sky-cyan-soft, var(--sky-line));
+  background: var(--sky-card);
+  box-shadow: var(--sky-shadow-sm);
+}
+:root[data-theme="dark"] #loanDsrCalc .dsr-out {
+  border-color: rgba(56, 189, 248, 0.22);
+  background: #101E2C;
+}
+#loanDsrCalc .dsr-out-top {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#loanDsrCalc .dsr-out-l {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+#loanDsrCalc .dsr-out-l > span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--sky-ink-3);
+}
+#loanDsrCalc .dsr-out-l > em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-pay {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 1.92rem;
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -0.05em;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-pay .u {
+  font-size: 0.55em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sky-ink-2);
+  margin-left: 2px;
+}
+#loanDsrCalc .dsr-pay-sub {
+  margin: 5px 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--sky-ink-2);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-pay-sub b { color: var(--sky-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* 총 이자 · 총 상환 */
+#loanDsrCalc .dsr-kpi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 13px;
+}
+#loanDsrCalc .dsr-kpi > div {
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--sky-card-2);
+  border: 1px solid var(--sky-line-2, var(--sky-line));
+}
+#loanDsrCalc .dsr-kpi span {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--sky-ink-3);
+  letter-spacing: -0.01em;
+}
+#loanDsrCalc .dsr-kpi b {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+/* ---------- DSR 게이지 ---------- */
+#loanDsrCalc .dsr-gauge { margin-top: 18px; }
+#loanDsrCalc .dsr-gauge-h {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 9px;
+}
+#loanDsrCalc .dsr-gauge-h > span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--sky-ink-2);
+  letter-spacing: -0.01em;
+}
+#loanDsrCalc .dsr-gauge-h > b {
+  font-size: 1.34rem;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+}
+#loanDsrCalc .dsr-badge {
+  font-style: normal;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+#loanDsrCalc .dsr-badge.ok {
+  background: rgba(52, 199, 89, 0.14);
+  border-color: rgba(52, 199, 89, 0.34);
+  color: #1B7A3A;
+}
+#loanDsrCalc .dsr-badge.warn {
+  background: rgba(255, 159, 10, 0.16);
+  border-color: rgba(255, 159, 10, 0.36);
+  color: #8A4B00;
+}
+#loanDsrCalc .dsr-badge.over {
+  background: rgba(255, 59, 48, 0.13);
+  border-color: rgba(255, 59, 48, 0.34);
+  color: #B42318;
+}
+#loanDsrCalc .dsr-badge.none {
+  background: var(--sky-card-3);
+  border-color: var(--sky-line);
+  color: var(--sky-ink-3);
+}
+:root[data-theme="dark"] #loanDsrCalc .dsr-badge.ok { color: #6EE7A2; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-badge.warn { color: #F5C76B; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-badge.over { color: #FF9A93; }
+
+#loanDsrCalc .dsr-track {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.22);
+  gap: 2px;
+}
+#loanDsrCalc .dsr-zone { height: 100%; }
+#loanDsrCalc .dsr-zone.z1 { flex: 0 0 calc(50% - 1.34px); background: #34C759; opacity: 0.85; }
+#loanDsrCalc .dsr-zone.z2 { flex: 0 0 calc(16.6667% - 1.34px); background: #FF9F0A; opacity: 0.9; }
+#loanDsrCalc .dsr-zone.z3 { flex: 1 1 auto; background: #FF3B30; opacity: 0.82; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-zone.z1 { opacity: 0.78; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-zone.z2 { opacity: 0.82; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-zone.z3 { opacity: 0.76; }
+
+#loanDsrCalc .dsr-needle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--sky-ink);
+  box-shadow: 0 0 0 2px var(--sky-card);
+  left: 0;
+  transition: left 460ms var(--ap-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+#loanDsrCalc .dsr-ticks {
+  position: relative;
+  height: 15px;
+  margin-top: 5px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+#loanDsrCalc .dsr-ticks span { position: absolute; top: 0; white-space: nowrap; }
+#loanDsrCalc .dsr-ticks .t0 { left: 0; }
+#loanDsrCalc .dsr-ticks .t30 { left: 50%; transform: translateX(-50%); }
+#loanDsrCalc .dsr-ticks .t40 { left: 66.6667%; transform: translateX(-50%); }
+#loanDsrCalc .dsr-ticks .t60 { right: 0; }
+#loanDsrCalc .dsr-ticks .t40 { color: var(--sky-cyan-ink); font-weight: 900; }
+
+#loanDsrCalc .dsr-cmt {
+  margin: 8px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.62;
+  color: var(--sky-ink-2);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-cmt b { color: var(--sky-ink); font-weight: 800; }
+
+#loanDsrCalc .dsr-limit {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--sky-line);
+}
+#loanDsrCalc .dsr-limit-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+#loanDsrCalc .dsr-limit-row > span {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-limit-row > b {
+  flex: 0 1 auto;
+  max-width: 62%;
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: var(--sky-cyan-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-limit-note {
+  margin: 5px 0 0;
+  font-size: 0.65rem;
+  line-height: 1.55;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-limit-note b { color: var(--sky-ink-2); font-weight: 800; }
+#loanDsrCalc .dsr-limit-note b.neg { color: #B42318; }
+:root[data-theme="dark"] #loanDsrCalc .dsr-limit-note b.neg { color: #FF9A93; }
+
+/* ---------- 버튼 ---------- */
+#loanDsrCalc .dsr-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+#loanDsrCalc .dsr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card-2);
+  color: var(--sky-ink);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ap-ease, ease), opacity 160ms linear;
+}
+#loanDsrCalc .dsr-btn .ic { width: 14px; height: 14px; }
+#loanDsrCalc .dsr-btn:active { transform: scale(0.975); }
+#loanDsrCalc .dsr-btn.kakao {
+  flex: 1 1 auto;
+  background: #FEE500;
+  border-color: #FEE500;
+  color: #191600;
+}
+#loanDsrCalc .dsr-btn.copied {
+  border-color: var(--sky-cyan);
+  color: var(--sky-cyan-ink);
+}
+
+#loanDsrCalc .dsr-note {
+  margin: 11px 0 0;
+  font-size: 0.62rem;
+  line-height: 1.62;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+
+/* ---------- 계산 기준 ---------- */
+#loanDsrCalc .dsr-details { margin-top: 11px; }
+#loanDsrCalc .dsr-details summary {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--sky-ink-3);
+  cursor: pointer;
+  list-style: none;
+}
+#loanDsrCalc .dsr-details summary::-webkit-details-marker { display: none; }
+#loanDsrCalc .dsr-details summary::after { content: ' ▾'; }
+#loanDsrCalc .dsr-details[open] summary::after { content: ' ▴'; }
+#loanDsrCalc .dsr-details p {
+  margin: 7px 0 0;
+  font-size: 0.62rem;
+  line-height: 1.68;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+#loanDsrCalc .dsr-details b { color: var(--sky-ink-2); }
+
+/* ---------- 토스트 ---------- */
+.dsr-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--rv-tabbar-h, 64px) + 22px);
+  transform: translate(-50%, 8px);
+  max-width: min(86vw, 360px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #fff;
+  font-family: var(--sans, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 120;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root[data-theme="dark"] .dsr-toast { background: rgba(232, 242, 251, 0.94); color: #0B1B33; }
+.dsr-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 좁은 화면 · 글자 크게 ---------- */
+@media (max-width: 390px) {
+  #loanDsrCalc .dsr-amt-big { font-size: 1.5rem; }
+  #loanDsrCalc .dsr-pay { font-size: 1.66rem; }
+  #loanDsrCalc .dsr-chips button { padding: 0 11px; font-size: 0.69rem; }
+  #loanDsrCalc .dsr-gauge-h > b { font-size: 1.2rem; }
+}
+
+@media (max-width: 390px) {
+  /* 빠른 금액 5칩은 다섯 칸으로 나눠 한 줄에 */
+  #loanDsrCalc #dsrChips {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #loanDsrCalc #dsrChips button {
+    padding: 0 4px;
+    font-size: 0.66rem;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  #loanDsrCalc .dsr-amt-big { font-size: 1.34rem; }
+  #loanDsrCalc .dsr-pay { font-size: 1.46rem; }
+  #loanDsrCalc .dsr-kpi { grid-template-columns: 1fr; }
+}
+
+/* 아주 크게(zoom 1.26) — 두 칸을 한 칸으로, 숫자는 한 단계 줄여 잘리지 않게 */
+:root.fs-xlarge #loanDsrCalc .dsr-kpi,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-kpi,
+:root.fs-large #loanDsrCalc .dsr-kpi,
+#fs-large:checked ~ .rv-app #loanDsrCalc .dsr-kpi {
+  grid-template-columns: 1fr;
+}
+:root.fs-xlarge #loanDsrCalc .dsr-grid2,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-grid2 {
+  grid-template-columns: 1fr;
+}
+:root.fs-xlarge #loanDsrCalc .dsr-amt-big,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-amt-big { font-size: 1.42rem; }
+:root.fs-xlarge #loanDsrCalc .dsr-pay,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-pay { font-size: 1.5rem; }
+:root.fs-xlarge #loanDsrCalc .dsr-gauge-h > b,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-gauge-h > b { font-size: 1.12rem; }
+:root.fs-xlarge #loanDsrCalc .dsr-kpi b,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-kpi b { font-size: 0.82rem; }
+:root.fs-xlarge #loanDsrCalc .dsr-limit-row > b,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-limit-row > b { font-size: 0.82rem; max-width: 100%; }
+:root.fs-xlarge #loanDsrCalc .dsr-limit-row,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-limit-row { flex-wrap: wrap; }
+:root.fs-xlarge #loanDsrCalc .dsr-btn,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-btn { flex: 1 1 100%; min-height: 44px; }
+:root.fs-xlarge #loanDsrCalc #dsrChips,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc #dsrChips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+:root.fs-xlarge #loanDsrCalc .dsr-chips button,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-chips button { padding: 0 4px; font-size: 0.66rem; }
+:root.fs-xlarge #loanDsrCalc .dsr-stepper button,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-stepper button { width: 34px; height: 32px; }
+:root.fs-xlarge #loanDsrCalc .dsr-seg button,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-seg button { font-size: 0.72rem; padding: 8px 4px; }
+:root.fs-xlarge #loanDsrCalc .dsr-ticks,
+#fs-xlarge:checked ~ .rv-app #loanDsrCalc .dsr-ticks { font-size: 0.53rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  #loanDsrCalc .dsr-needle,
+  #loanDsrCalc .dsr-btn,
+  #loanDsrCalc .dsr-chips button,
+  #loanDsrCalc .dsr-seg button,
+  .dsr-toast { transition: none !important; }
+}
+</style>
 </head>
   <style id="aptnerTheme">
     /* ============================================================
@@ -15968,7 +16712,28 @@ window.SG5Share = (function () {
       }
       y += 8;
     }
-    if (spec.rows && spec.rows.length) {
+    if (spec.rows && spec.rows.length && spec.cols && spec.cols.length === 2) {
+      /* 두 열 비교표 — 왼쪽 항목 · 가운데 기준(서금사5) · 오른쪽 비교 구역 */
+      var tkw = Math.round(CW * 0.283);
+      var tcw = Math.floor((CW - tkw) / 2);
+      var hls = [];
+      for (var c0 = 0; c0 < 2; c0++) hls.push(wrap(ctx, rich(spec.cols[c0]), tcw - 26, 26, 800, 800));
+      var hh = 0;
+      for (var c1 = 0; c1 < 2; c1++) hh = Math.max(hh, hls[c1].length);
+      hh = hh * 38 + 26;
+      items.push({ t: 'row2head', y: y, h: hh, cols: hls, kw: tkw, cw: tcw });
+      y += hh;
+      for (var j = 0; j < spec.rows.length; j++) {
+        var row = spec.rows[j];
+        var kl = wrap(ctx, rich(row.k), tkw - 18, 26, 600, 700);
+        var al = wrap(ctx, rich(row.a), tcw - 28, 29, 800, 800);
+        var bl = wrap(ctx, rich(row.b), tcw - 28, 29, 800, 800);
+        var h = Math.max(kl.length * 40, al.length * 42, bl.length * 42) + 26;
+        items.push({ t: 'row2', y: y, h: h, k: kl, a: al, b: bl, kw: tkw, cw: tcw });
+        y += h;
+      }
+      y += 14;
+    } else if (spec.rows && spec.rows.length) {
       var kw = Math.round(CW * 0.44);
       for (var j = 0; j < spec.rows.length; j++) {
         var row = spec.rows[j];
@@ -16007,6 +16772,25 @@ window.SG5Share = (function () {
         ctx.fillStyle = color;
         ctx.fillText(run.t, cx, y + i * lh);
         cx += ctx.measureText(run.t).width;
+      }
+    }
+  }
+
+  /* 가운데 정렬로 글자 줄을 그린다 (열 너비 안에서) */
+  function centerRuns(ctx, lines, x, w, y, lh, size, baseW, boldW, color) {
+    for (var i = 0; i < lines.length; i++) {
+      var total = 0, widths = [];
+      for (var j = 0; j < lines[i].length; j++) {
+        ctx.font = f(size, lines[i][j].b ? boldW : baseW);
+        var ww = ctx.measureText(lines[i][j].t).width;
+        widths.push(ww); total += ww;
+      }
+      var cx = x + (w - total) / 2;
+      for (var k = 0; k < lines[i].length; k++) {
+        ctx.font = f(size, lines[i][k].b ? boldW : baseW);
+        ctx.fillStyle = color;
+        ctx.fillText(lines[i][k].t, cx, y + i * lh);
+        cx += widths[k];
       }
     }
   }
@@ -16058,6 +16842,27 @@ window.SG5Share = (function () {
         ctx.fillStyle = C.blue;
         ctx.fill();
         drawRuns(ctx, it.lines, PX + 42, it.y, it.lh, 30, 400, 700, C.body);
+      } else if (it.t === 'row2head') {
+        ctx.fillStyle = '#F4F8FD';
+        ctx.fillRect(PX, it.y, CW, it.h);
+        ctx.fillStyle = C.line;
+        ctx.fillRect(PX, it.y + it.h - 1, CW, 1);
+        ctx.font = f(24, 700);
+        ctx.fillStyle = C.mu;
+        ctx.fillText('항목', PX + 4, it.y + 15);
+        centerRuns(ctx, it.cols[0], PX + it.kw, it.cw, it.y + 13, 38, 26, 800, 800, C.deep);
+        centerRuns(ctx, it.cols[1], PX + it.kw + it.cw, it.cw, it.y + 13, 38, 26, 800, 800, C.ink);
+      } else if (it.t === 'row2') {
+        ctx.fillStyle = '#F3F9FF';
+        ctx.fillRect(PX + it.kw, it.y, it.cw, it.h);
+        ctx.fillStyle = C.line;
+        ctx.fillRect(PX + it.kw, it.y, 1, it.h);
+        ctx.fillRect(PX + it.kw + it.cw, it.y, 1, it.h);
+        drawRuns(ctx, it.k, PX + 4, it.y + 14, 40, 26, 600, 700, C.sub);
+        centerRuns(ctx, it.a, PX + it.kw, it.cw, it.y + 13, 42, 29, 800, 800, C.deep);
+        centerRuns(ctx, it.b, PX + it.kw + it.cw, it.cw, it.y + 13, 42, 29, 800, 800, C.ink);
+        ctx.fillStyle = '#EDF3F9';
+        ctx.fillRect(PX, it.y + it.h - 1, CW, 1);
       } else if (it.t === 'row') {
         drawRuns(ctx, it.k, PX, it.y + 15, 42, 28, 600, 700, C.sub);
         for (var v = 0; v < it.v.length; v++) {
@@ -18732,6 +19537,128 @@ window.SG5Share = (function () {
       </div>
       <p class="sg5x-note">※ <b>추정 계산</b>입니다. 이자는 원금을 만기에 갚는 만기일시상환·단리 기준이고, 실제 한도·금리는 조합·금융기관 협약과 규제지역 여부에 따라 달라집니다. 확정 조건은 관리처분계획(안)과 개별 통지서로 정해집니다.</p>
     </section>
+
+    <!-- dsr:start -->
+<section class="section" id="loanDsrCalc" data-group="status" aria-labelledby="dsrTitle">
+  <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calc"></use></svg>잔금대출 · DSR</span>
+  <h2 class="ap-h2" id="dsrTitle"><span class="ap-k">잔금대출.</span> <span class="ap-d">매달 얼마, DSR은 얼마일까요?</span></h2>
+  <p class="section-desc">잔금대출 <b>금액·금리·만기·상환 방식</b>만 고르면 매달 갚을 돈과 총 이자, 은행권 <b>DSR 40%</b> 기준 여유를 바로 보여 드립니다. 연소득을 넣으면 <b>대출 가능 한도</b>까지 함께 계산합니다.</p>
+
+  <div class="dsr-card">
+    <div class="dsr-head"><span>잔금대출 금액</span><em>만 원 단위 · 직접 입력</em></div>
+    <div class="dsr-amt-big" id="dsrAmtBig"><span class="v">3억</span><span class="u">원</span></div>
+    <div class="dsr-input-row">
+      <input id="dsrAmount" type="text" inputmode="numeric" autocomplete="off" value="30,000" aria-label="잔금대출 금액 (만 원)" />
+      <span class="dsr-unit">만 원</span>
+    </div>
+    <input class="dsr-range" id="dsrAmountRange" type="range" min="1000" max="200000" step="500" value="30000" aria-label="잔금대출 금액 슬라이더 (만 원)" aria-valuetext="3억 원" />
+    <div class="dsr-scale" aria-hidden="true"><span>1,000만</span><span>10억</span><span>20억</span></div>
+    <div class="dsr-chips" id="dsrChips" role="group" aria-label="빠른 금액 선택">
+      <button type="button" data-amt="10000">1억</button>
+      <button type="button" data-amt="20000">2억</button>
+      <button type="button" data-amt="30000">3억</button>
+      <button type="button" data-amt="40000">4억</button>
+      <button type="button" data-amt="50000">5억</button>
+    </div>
+    <button type="button" class="dsr-linkbtn" id="dsrFromCalc"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>내 분담금 계산기 결과 불러오기</button>
+  </div>
+
+  <div class="dsr-card">
+    <div class="dsr-row">
+      <span class="dsr-lbl">예상 금리</span>
+      <div class="dsr-stepper">
+        <button type="button" id="dsrRateDown" aria-label="금리 0.1%포인트 낮추기">−</button>
+        <output id="dsrRateOut" for="dsrRate">4.0%</output>
+        <button type="button" id="dsrRateUp" aria-label="금리 0.1%포인트 높이기">+</button>
+      </div>
+    </div>
+    <input class="dsr-range" id="dsrRate" type="range" min="2.5" max="7" step="0.1" value="4" aria-label="예상 금리 (연 %)" aria-valuetext="4.0%" />
+    <div class="dsr-scale" aria-hidden="true"><span>2.5%</span><span>4.75%</span><span>7.0%</span></div>
+
+    <div class="dsr-row dsr-row-top">
+      <span class="dsr-lbl">대출 만기</span>
+    </div>
+    <div class="dsr-chips" id="dsrYears" role="group" aria-label="대출 만기">
+      <button type="button" data-y="20">20년</button>
+      <button type="button" data-y="30" class="on">30년</button>
+      <button type="button" data-y="40">40년</button>
+    </div>
+
+    <div class="dsr-row dsr-row-top">
+      <span class="dsr-lbl">상환 방식</span>
+    </div>
+    <div class="dsr-seg" id="dsrMethod" role="group" aria-label="상환 방식">
+      <button type="button" data-m="equal" class="is-on">원리금균등</button>
+      <button type="button" data-m="principal">원금균등</button>
+    </div>
+    <p class="dsr-hint" id="dsrMethodHint"><b>원리금균등</b>은 매달 같은 금액(원금+이자)을 갚습니다. 금리가 같다면 총 이자는 원금균등보다 조금 많습니다.</p>
+  </div>
+
+  <div class="dsr-card">
+    <div class="dsr-head"><span>소득 · 기존 대출</span><em>DSR 계산용</em></div>
+    <div class="dsr-grid2">
+      <label class="dsr-field" for="dsrIncome">
+        <span>연소득 (세전)</span>
+        <span class="dsr-fbox"><input id="dsrIncome" type="text" inputmode="numeric" autocomplete="off" value="6,000" aria-label="연소득 세전 (만 원)" /><i>만 원</i></span>
+      </label>
+      <label class="dsr-field" for="dsrOther">
+        <span>기존 연 대출 원리금</span>
+        <span class="dsr-fbox"><input id="dsrOther" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="기존 연 대출 원리금 (만 원)" /><i>만 원</i></span>
+      </label>
+    </div>
+    <p class="dsr-hint">기존 대출이 없으면 0으로 두세요. 신용대출·자동차 할부 등 <b>연간 갚는 원리금 전체</b>를 넣으면 DSR이 실제에 가까워집니다.</p>
+  </div>
+
+  <div class="dsr-out" role="status" aria-live="polite">
+    <div class="dsr-out-top">
+      <div class="dsr-out-l">
+        <span id="dsrPayLbl">매달 갚는 돈</span>
+        <em id="dsrPeriod">원리금균등 · 30년</em>
+      </div>
+      <b class="dsr-pay" id="dsrPay">—</b>
+      <p class="dsr-pay-sub" id="dsrPaySub"></p>
+    </div>
+
+    <div class="dsr-kpi">
+      <div><span>총 이자</span><b id="dsrInt">—</b></div>
+      <div><span>총 상환액</span><b id="dsrTot">—</b></div>
+    </div>
+
+    <div class="dsr-gauge">
+      <div class="dsr-gauge-h">
+        <span>예상 DSR</span>
+        <b id="dsrDsrVal">—</b>
+        <i class="dsr-badge none" id="dsrBadge">—</i>
+      </div>
+      <div class="dsr-track" aria-hidden="true">
+        <span class="dsr-zone z1"></span><span class="dsr-zone z2"></span><span class="dsr-zone z3"></span>
+        <i class="dsr-needle" id="dsrNeedle"></i>
+      </div>
+      <div class="dsr-ticks" aria-hidden="true">
+        <span class="t0">0%</span><span class="t30">30%</span><span class="t40">40%</span><span class="t60">60%+</span>
+      </div>
+      <p class="dsr-cmt" id="dsrCmt">연소득을 입력하면 DSR을 계산합니다.</p>
+      <div class="dsr-limit">
+        <div class="dsr-limit-row"><span>은행권 40% 기준 대출 한도</span><b id="dsrLimit">—</b></div>
+        <p class="dsr-limit-note" id="dsrLimitNote"></p>
+      </div>
+    </div>
+
+    <div class="dsr-acts">
+      <button type="button" class="dsr-btn" id="dsrCopy"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>요약 복사</button>
+      <button type="button" class="dsr-btn kakao" id="dsrCopyKakao"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡 공유 문구 복사</button>
+    </div>
+    <p class="dsr-note" id="dsrNote">스트레스 DSR(가산금리)·개인 신용·기존 부채에 따라 실제 은행 한도와 다를 수 있는 참고용 계산기입니다.</p>
+    <details class="dsr-details">
+      <summary>계산 기준과 가정 (펼치기)</summary>
+      <p>· <b>원리금균등</b>은 매달 같은 상환액, <b>원금균등</b>은 원금을 매달 같게 나누고 남은 원금에 이자를 붙입니다.<br />
+        · DSR은 <b>(새 대출의 1년치 원리금 + 기존 연 대출 원리금) ÷ 연소득</b>입니다. 원금균등은 1년차 실제 상환액으로 계산했습니다.<br />
+        · 40% 한도는 연소득의 40%에서 기존 대출 원리금을 뺀 금액을, 지금 고른 금리·만기·상환 방식으로 다시 대출받는다고 보고 역산했습니다.<br />
+        · 은행은 여기에 <b>스트레스 DSR 가산금리</b>와 신용도·담보·규제지역 조건을 더해 한도를 정합니다. 중도상환수수료·인지세·근저당 설정비는 넣지 않았습니다.</p>
+    </details>
+  </div>
+</section>
+    <!-- dsr:end -->
 
     <script>
     /* 이주비 · 단계별 자금계획 시뮬레이터 */
@@ -32202,6 +33129,7 @@ var MYE_LUNAR_BITS = [
         { id: 'rightValueCalc', t: '감정가·대지지분 역산', k: '감정가 감정평가액 역산 공시가격 공시지가 대지지분 빌라 단독 상가 권리가액', sub: '사업·계산 · 계산기' },
         { id: 'taxDiagnosis', t: '세금 1분 진단', k: '세금 진단 취득세 양도세 입주권 세금 계산', sub: '사업·계산 · 계산기' },
         { id: 'moveLoanCalc', t: '이주비 한도·이자', k: '이주비 한도 월이자 이주기간 ltv 대출 계산', sub: '사업·계산 · 계산기' },
+        { id: 'loanDsrCalc', t: '잔금대출·DSR 계산기', k: '잔금대출 DSR dsr계산 월상환액 원리금균등 원금균등 상환액 이자 대출한도 40% 스트레스dsr 소득 대출', sub: '사업·계산 · 계산기' },
         { id: 'busanPreSaleCal', t: '분양 캘린더', k: '분양 캘린더 청약 일정 금정 동래 연제 분양가', sub: '시세·뉴스 · 분양' },
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '사랑방·쉼터 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '자료·투표' },
@@ -33152,7 +34080,7 @@ var MYE_LUNAR_BITS = [
         location: 'home',
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
         asilNationalBox: 'market', busanPreSaleCal: 'market',
-        rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz',
+        rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz', loanDsrCalc: 'biz',
         liquidationVsSale: 'biz', typeAssetCompare: 'biz', sg5PrintForms: 'docs',
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
@@ -33172,7 +34100,7 @@ var MYE_LUNAR_BITS = [
         bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
-        rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc',
+        rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc', loanDsrCalc: 'biz-calc',
         liquidationVsSale: 'biz-calc', typeAssetCompare: 'biz-calc',
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
         sg5QaBox: 'lng-qa', comments: 'lng-qa', lounge: 'lng-qa',
@@ -48987,14 +49915,17 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     if (shareBtn) shareBtn.addEventListener('click', function () {
       if (!window.SG5Share) return;
       var rows = rowsFor(cur).map(function (r) {
-        return { k: r.k, v: plain(r.o) };
+        /* 기준(서금사5)과 비교 구역을 두 열로 나란히 — 예전에는 비교 구역 값만 실려
+           "비교표가 아니라 대조군만 있다"는 지적을 받았다. */
+        return { k: r.k, a: plain(r.b), b: plain(r.o) };
       });
       var msg = $('zcMsg');
       shareBtn.disabled = true;
       window.SG5Share.share({
         chip: '서금사5 vs ' + (Z[cur].name || ''),
         title: '서금사5와 ' + (Z[cur].name || '') + ', 같은 기준으로 비교',
-        lead: '진행 단계·세대수·시공사·역세권·학군을 나란히 놓았습니다. 왼쪽 기준은 서금사5구역(가칭 센텀 더샵 자이)입니다.',
+        lead: '진행 단계·세대수·시공사·역세권·학군을 두 구역 나란히 놓았습니다. 왼쪽 열이 서금사5구역(가칭 센텀 더샵 자이), 오른쪽 열이 비교 구역입니다.',
+        cols: ['서금사5', (Z[cur].name || '비교 구역')],
         rows: rows,
         src: '출처: 재개발닷컴 구역 정보(2026. 12. 04. 확인) · 부산광역시 정비사업 추진현황',
         note: '※ 단계는 인가·고시 기준입니다. 계약·매수 전에는 구청과 조합에서 다시 확인하세요.',
@@ -55140,5 +56071,474 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v204.js?v=205" defer></script>
 <script src="js/sg5-v212.js?v=212" defer></script>
 <script src="js/sg5-v213.js?v=213" defer></script>
+<script id="dsrScript">
+/* ============================================================================
+   서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
+   · index.html 안 script#dsrScript 로 들어간다. 사업·계산 › 계산기 › 이주비 대출 바로 뒤.
+   · 원리금균등 / 원금균등, 금리 2.5~7.0%, 만기 20·30·40년
+   · DSR = (새 대출 1년차 원리금 + 기존 연 대출 원리금) / 연소득
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var HOST = document.getElementById('loanDsrCalc');
+  if (!HOST || HOST.__dsrBound) return;
+  HOST.__dsrBound = 1;
+
+  var KEY = 'sg5_dsr_v1';
+  var DEF = { amount: 300000000, rate: 4.0, years: 30, method: 'equal', income: 60000000, other: 0 };
+  var MIN_AMT = 10000000;        /* 1,000만 원 */
+  var MAX_AMT = 2000000000;      /* 20억 원 */
+  var RATE_MIN = 2.5, RATE_MAX = 7.0;
+  var MAX_INCOME = 10000000000;  /* 100억 원 */
+
+  var state = loadState();
+
+  /* ---------- 작은 도구 ---------- */
+  function el(id) { return document.getElementById(id); }
+  function qsa(sel) { return [].slice.call(HOST.querySelectorAll(sel)); }
+  function clamp(n, lo, hi) { n = Number(n); if (!isFinite(n)) n = lo; return Math.max(lo, Math.min(hi, n)); }
+  function digits(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function fmtNum(n) {
+    n = Math.round(Number(n) || 0);
+    return n.toLocaleString('ko-KR');
+  }
+  function rateText() { return state.rate.toFixed(1) + '%'; }
+  function methodName() { return state.method === 'principal' ? '원금균등' : '원리금균등'; }
+
+  function wonBody(n) {
+    n = Math.round(Number(n) || 0);
+    if (n < 10000) return fmtNum(n);
+    var eok = Math.floor(n / 100000000);
+    var man = Math.round((n % 100000000) / 10000);
+    if (man >= 10000) { eok += Math.floor(man / 10000); man = man % 10000; }
+    var out = '';
+    if (eok > 0) out += eok + '억';
+    if (man > 0) out += (out ? ' ' : '') + fmtNum(man) + '만';
+    return out || '0';
+  }
+  function won(n) {
+    n = Math.round(Number(n) || 0);
+    if (n < 10000) return fmtNum(n) + '원';
+    return wonBody(n) + ' 원';
+  }
+  function exact(n) { return fmtNum(Math.round(Number(n) || 0)); }
+
+  function haptic() {
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+  }
+
+  /* ---------- 상태 저장 ---------- */
+  function fresh() { return { amount: DEF.amount, rate: DEF.rate, years: DEF.years, method: DEF.method, income: DEF.income, other: DEF.other }; }
+
+  function loadState() {
+    var d = fresh();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return d;
+      var o = JSON.parse(raw) || {};
+      var years = Number(o.years), method = String(o.method || '');
+      return {
+        amount: clamp(o.amount, 0, MAX_AMT),
+        rate: clamp(o.rate, RATE_MIN, RATE_MAX),
+        years: years === 20 || years === 30 || years === 40 ? years : 30,
+        method: method === 'principal' ? 'principal' : 'equal',
+        income: clamp(o.income, 0, MAX_INCOME),
+        other: clamp(o.other, 0, MAX_INCOME)
+      };
+    } catch (e) { return d; }
+  }
+
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    }, 200);
+  }
+
+  /* ---------- 계산 ---------- */
+  function compute() {
+    var P = state.amount, n = state.years * 12, i = state.rate / 1200;
+    var monthly = 0, first = 0, last = 0, total = 0, interest = 0, year1 = 0;
+
+    if (P > 0 && n > 0 && i > 0) {
+      if (state.method === 'equal') {
+        var disc = 1 - Math.pow(1 + i, -n);
+        monthly = P * i / disc;
+        first = monthly;
+        last = monthly;
+        total = monthly * n;
+        interest = total - P;
+        year1 = monthly * 12;
+      } else {
+        var pp = P / n;
+        first = pp + P * i;
+        last = pp + pp * i;
+        interest = P * i * (n + 1) / 2;
+        total = P + interest;
+        /* 1년차 실제 상환액 = 12개월 원금 + 1~12회차 이자 합 */
+        year1 = 12 * pp + P * i * (12 - 66 / n);
+      }
+    }
+
+    var dsr = state.income > 0 ? (year1 + state.other) / state.income * 100 : null;
+    var cap = state.income * 0.4 - state.other;   /* 40% 기준 남은 연간 상환 여력 */
+    var limit = 0;
+    if (cap > 0 && i > 0 && n > 0) {
+      if (state.method === 'equal') {
+        limit = cap / (12 * i / (1 - Math.pow(1 + i, -n)));
+      } else {
+        limit = cap / (12 / n + i * (12 - 66 / n));
+      }
+    }
+
+    return {
+      monthly: monthly, first: first, last: last,
+      total: total, interest: interest, year1: year1,
+      dsr: dsr, cap: cap, limit: Math.max(0, limit)
+    };
+  }
+
+  function statusOf(dsr) {
+    if (dsr == null) return { cls: 'none', label: '—' };
+    if (dsr <= 30) return { cls: 'ok', label: '여유' };
+    if (dsr <= 40) return { cls: 'warn', label: '주의' };
+    return { cls: 'over', label: '초과' };
+  }
+
+  /* ---------- 화면 반영 ---------- */
+  function render() {
+    var r = compute();
+
+    /* 금액 */
+    var big = el('dsrAmtBig');
+    if (big) big.innerHTML = '<span class="v">' + wonBody(state.amount) + '</span> <span class="u">원</span>';
+
+    var amt = el('dsrAmount');
+    if (amt && document.activeElement !== amt) amt.value = fmtNum(Math.round(state.amount / 10000));
+
+    var ar = el('dsrAmountRange');
+    if (ar) {
+      ar.value = String(clamp(Math.round(state.amount / 10000), 1000, 200000));
+      ar.setAttribute('aria-valuetext', won(state.amount));
+    }
+
+    qsa('#dsrChips button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-amt')) * 10000 === Math.round(state.amount));
+    });
+
+    /* 금리 */
+    var rr = el('dsrRate');
+    if (rr) { rr.value = String(state.rate); rr.setAttribute('aria-valuetext', rateText()); }
+    var ro = el('dsrRateOut');
+    if (ro) ro.textContent = rateText();
+
+    /* 만기 · 방식 */
+    qsa('#dsrYears button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-y')) === state.years);
+    });
+    qsa('#dsrMethod button').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-m') === state.method);
+    });
+
+    var inc = el('dsrIncome');
+    if (inc && document.activeElement !== inc) inc.value = fmtNum(Math.round(state.income / 10000));
+    var oth = el('dsrOther');
+    if (oth && document.activeElement !== oth) oth.value = fmtNum(Math.round(state.other / 10000));
+
+    var hint = el('dsrMethodHint');
+    if (hint) {
+      hint.innerHTML = state.method === 'equal'
+        ? '<b>원리금균등</b>은 매달 같은 금액(원금+이자)을 갚습니다. 금리가 같다면 총 이자는 원금균등보다 조금 많습니다.'
+        : '<b>원금균등</b>은 매달 원금을 같게 나눠 갚아 <b>첫 달 부담이 가장 크고</b> 갈수록 줄어듭니다. 총 이자는 원리금균등보다 적습니다.';
+    }
+
+    /* 월 상환액 */
+    var pay = el('dsrPay');
+    var payLbl = el('dsrPayLbl');
+    var period = el('dsrPeriod');
+    var paySub = el('dsrPaySub');
+
+    if (period) period.textContent = methodName() + ' · ' + state.years + '년 · 금리 ' + rateText();
+
+    if (pay) {
+      if (state.method === 'equal') {
+        if (payLbl) payLbl.textContent = '매달 갚는 돈';
+        pay.innerHTML = exact(r.monthly) + '<span class="u">원</span>';
+        if (paySub) paySub.innerHTML = '매달 같은 금액 · 총 <b>' + (state.years * 12) + '회</b> 상환';
+      } else {
+        if (payLbl) payLbl.textContent = '첫 달 상환액 (원금+이자)';
+        pay.innerHTML = exact(r.first) + '<span class="u">원</span>';
+        if (paySub) paySub.innerHTML = '마지막 달 <b>' + exact(r.last) + '원</b> · 매달 원금 <b>' + exact(state.amount / (state.years * 12)) + '원</b>씩';
+      }
+    }
+
+    var intEl = el('dsrInt'), totEl = el('dsrTot');
+    if (intEl) { intEl.textContent = won(r.interest); intEl.setAttribute('title', exact(r.interest) + '원'); }
+    if (totEl) { totEl.textContent = won(r.total); totEl.setAttribute('title', exact(r.total) + '원'); }
+
+    /* DSR */
+    var st = statusOf(r.dsr);
+    var dv = el('dsrDsrVal'), badge = el('dsrBadge'), needle = el('dsrNeedle'), cmt = el('dsrCmt');
+
+    if (dv) dv.textContent = r.dsr == null ? '—' : r.dsr.toFixed(1) + '%';
+    if (badge) { badge.className = 'dsr-badge ' + st.cls; badge.textContent = st.label; }
+    if (needle) {
+      var pct = r.dsr == null ? 0 : Math.min(Math.max(r.dsr, 0), 60) / 60 * 100;
+      needle.style.left = pct + '%';
+      needle.style.opacity = r.dsr == null ? '0.25' : '1';
+    }
+
+    if (cmt) {
+      if (r.dsr == null) {
+        cmt.innerHTML = '연소득을 입력하면 DSR을 계산합니다. 기존 대출이 있으면 연간 원리금도 함께 넣어 주세요.';
+      } else {
+        var head = '1년 원리금 <b>' + won(r.year1 + state.other) + '</b>이 연소득의 <b>' + r.dsr.toFixed(1) + '%</b>입니다. ';
+        if (st.cls === 'ok') head += '은행권 40% 기준에서 <b>여유</b>가 있습니다.';
+        else if (st.cls === 'warn') head += '40% 기준에 <b>가깝습니다</b>. 금리가 오르거나 기존 대출이 늘면 한도를 넘을 수 있습니다.';
+        else head += '40% 기준을 <b>넘습니다</b>. 금액을 줄이거나 만기를 늘려 보세요.';
+        cmt.innerHTML = head;
+      }
+    }
+
+    /* 40% 한도 */
+    var lim = el('dsrLimit'), limNote = el('dsrLimitNote');
+    if (lim && limNote) {
+      if (state.income <= 0) {
+        lim.textContent = '—';
+        limNote.innerHTML = '연소득을 입력하면 40% 기준 한도를 계산합니다.';
+      } else if (r.cap <= 0) {
+        lim.textContent = '0원';
+        limNote.innerHTML = '기존 대출 원리금만으로 이미 연소득의 40%를 넘어 <b class="neg">새 대출 한도가 없습니다</b>.';
+      } else {
+        lim.textContent = won(r.limit);
+        lim.setAttribute('title', exact(r.limit) + '원');
+        var diff = state.amount - r.limit;
+        if (state.amount <= 0) {
+          limNote.innerHTML = '대출 금액을 넣으면 한도와 비교해 드립니다.';
+        } else if (diff <= 0) {
+          limNote.innerHTML = '지금 금액은 한도보다 <b>' + won(-diff) + '</b> 적습니다.';
+        } else {
+          limNote.innerHTML = '지금 금액은 한도보다 <b class="neg">' + won(diff) + '</b> 많습니다.';
+        }
+      }
+    }
+  }
+
+  /* ---------- 복사 · 토스트 ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'dsr-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2400);
+  }
+
+  function doCopy(text, btn) {
+    function ok() {
+      if (btn) { btn.classList.add('copied'); setTimeout(function () { btn.classList.remove('copied'); }, 1400); }
+      toast('복사했어요. 카톡에 붙여 넣으세요.');
+      haptic();
+    }
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (done) ok();
+        else toast('복사가 막혀 있어요. 문구를 길게 눌러 복사해 주세요.');
+      } catch (e) {
+        toast('복사가 막혀 있어요. 문구를 길게 눌러 복사해 주세요.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(legacy);
+    } else legacy();
+  }
+
+  function summaryText() {
+    var r = compute();
+    var lines = [];
+    lines.push('[서금사5구역] 잔금대출 · DSR 요약');
+    lines.push('· 대출 ' + won(state.amount) + ' · 금리 ' + rateText() + ' · ' + state.years + '년 · ' + methodName());
+    if (state.method === 'equal') lines.push('· 월 상환액 ' + exact(r.monthly) + '원');
+    else lines.push('· 첫 달 ' + exact(r.first) + '원 / 마지막 달 ' + exact(r.last) + '원');
+    lines.push('· 총 이자 ' + exact(r.interest) + '원 · 총 상환 ' + exact(r.total) + '원');
+    if (r.dsr != null) {
+      lines.push('· 예상 DSR ' + r.dsr.toFixed(1) + '% (' + statusOf(r.dsr).label + ')');
+      lines.push('· 은행권 40% 기준 한도 ' + won(r.limit) + ' (기존 대출 원리금 ' + won(state.other) + ' 반영)');
+    }
+    lines.push('※ 스트레스 DSR(가산금리)·개인 신용·기존 부채에 따라 실제 은행 한도와 다를 수 있는 참고용 계산기입니다.');
+    return lines.join('\n');
+  }
+
+  function kakaoText() {
+    var r = compute();
+    var lines = [];
+    lines.push('[서금사5구역 잔금대출 계산]');
+    lines.push('대출 ' + won(state.amount) + ' · ' + rateText() + ' · ' + state.years + '년 · ' + methodName());
+    lines.push('');
+    if (state.method === 'equal') lines.push('매달 ' + exact(r.monthly) + '원');
+    else lines.push('첫 달 ' + exact(r.first) + '원 / 마지막 달 ' + exact(r.last) + '원');
+    lines.push('총 이자 ' + exact(r.interest) + '원');
+    lines.push('총 상환 ' + exact(r.total) + '원');
+    lines.push('');
+    if (r.dsr != null) {
+      lines.push('예상 DSR ' + r.dsr.toFixed(1) + '% (' + statusOf(r.dsr).label + ')');
+      lines.push('40% 기준 한도 ' + won(r.limit));
+      lines.push('');
+    }
+    lines.push('https://seogeumsa5-guide.vercel.app/#loanDsrCalc');
+    return lines.join('\n');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function setAmount(v, silent) {
+    state.amount = clamp(v, 0, MAX_AMT);
+    render(); save();
+    if (!silent) haptic();
+  }
+
+  var amtRange = el('dsrAmountRange');
+  if (amtRange) amtRange.addEventListener('input', function () {
+    state.amount = clamp((Number(this.value) || 0) * 10000, MIN_AMT, MAX_AMT);
+    render(); save();
+  });
+
+  var amtInput = el('dsrAmount');
+  if (amtInput) {
+    amtInput.addEventListener('input', function () {
+      var man = parseInt(digits(this.value), 10);
+      if (!isFinite(man)) man = 0;
+      state.amount = clamp(man * 10000, 0, MAX_AMT);
+      render(); save();
+    });
+    amtInput.addEventListener('blur', function () {
+      this.value = fmtNum(Math.round(state.amount / 10000));
+      render();
+    });
+    amtInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+    });
+  }
+
+  qsa('#dsrChips button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setAmount(Number(b.getAttribute('data-amt')) * 10000);
+    });
+  });
+
+  var fromCalc = el('dsrFromCalc');
+  if (fromCalc) fromCalc.addEventListener('click', function () {
+    var src = el('simTotal');
+    var v = src ? parseWon(src.textContent || '') : 0;
+    if (!v) {
+      toast('분담금 계산기 결과를 찾지 못했어요. 계산기를 먼저 열어 주세요.');
+      return;
+    }
+    setAmount(v);
+    toast('분담금 계산기의 최종 예상 분담금 ' + won(v) + '을 불러왔어요.');
+  });
+
+  function parseWon(text) {
+    var t = String(text || '').replace(/\s/g, '');
+    var eok = /([\d,]+)억/.exec(t);
+    var man = /([\d,]+)만/.exec(t);
+    var n = 0;
+    if (eok) n += parseInt(eok[1].replace(/,/g, ''), 10) * 100000000;
+    if (man) n += parseInt(man[1].replace(/,/g, ''), 10) * 10000;
+    if (!eok && !man) {
+      var d = /^([\d,]+)원?$/.exec(t);
+      if (d) n = parseInt(d[1].replace(/,/g, ''), 10);
+    }
+    return isFinite(n) ? n : 0;
+  }
+
+  var rateRange = el('dsrRate');
+  if (rateRange) rateRange.addEventListener('input', function () {
+    state.rate = clamp(Math.round((Number(this.value) || 0) * 10) / 10, RATE_MIN, RATE_MAX);
+    render(); save();
+  });
+
+  function bumpRate(d) {
+    state.rate = clamp(Math.round((state.rate + d) * 10) / 10, RATE_MIN, RATE_MAX);
+    render(); save(); haptic();
+  }
+  if (el('dsrRateDown')) el('dsrRateDown').addEventListener('click', function () { bumpRate(-0.1); });
+  if (el('dsrRateUp')) el('dsrRateUp').addEventListener('click', function () { bumpRate(0.1); });
+
+  qsa('#dsrYears button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.years = Number(b.getAttribute('data-y')) || 30;
+      render(); save(); haptic();
+    });
+  });
+
+  qsa('#dsrMethod button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.method = b.getAttribute('data-m') === 'principal' ? 'principal' : 'equal';
+      render(); save(); haptic();
+    });
+  });
+
+  function bindMoney(id, key) {
+    var inp = el(id);
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      var man = parseInt(digits(this.value), 10);
+      if (!isFinite(man)) man = 0;
+      state[key] = clamp(man * 10000, 0, MAX_INCOME);
+      render(); save();
+    });
+    inp.addEventListener('blur', function () {
+      this.value = fmtNum(Math.round(state[key] / 10000));
+      render();
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+    });
+  }
+  bindMoney('dsrIncome', 'income');
+  bindMoney('dsrOther', 'other');
+
+  if (el('dsrCopy')) el('dsrCopy').addEventListener('click', function () { doCopy(summaryText(), this); });
+  if (el('dsrCopyKakao')) el('dsrCopyKakao').addEventListener('click', function () { doCopy(kakaoText(), this); });
+
+  render();
+
+  /* ---------- 자리 잡기 ----------
+     정적 사본에서는 이주비 대출 섹션 뒤에 오지만, v200 의 임대차·공동명의
+     계산기가 실행 중에 같은 자리에 끼어듭니다. 잔금대출은 이주비와 같은
+     묶음이므로 이주비 섹션 '바로 뒤'로 한 번 더 맞춥니다. */
+  function placeAfterLoan() {
+    var anchor = document.getElementById('moveLoanCalc');
+    if (!anchor || !anchor.parentNode) return;
+    if (anchor.nextElementSibling === HOST) return;
+    anchor.parentNode.insertBefore(HOST, anchor.nextElementSibling);
+  }
+  placeAfterLoan();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', placeAfterLoan);
+  }
+  setTimeout(placeAfterLoan, 900);
+  setTimeout(placeAfterLoan, 2400);
+})();
+</script>
 </body>
 </html>

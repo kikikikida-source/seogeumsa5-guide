@@ -1073,6 +1073,14 @@
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       blob = new Blob([arr], { type: 'image/png' });
     } catch (e) {}
+    /* 전용 앱(.apk) WebView: 웹 다운로드는 막히고 네이티브 공유 브리지만 열린다 — 브리지 우선 */
+    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function') {
+      try {
+        window.SG5Android.shareImages(JSON.stringify([dataUrl]));
+        toast('카카오톡 공유창을 열었습니다.');
+        return;
+      } catch (e) {}
+    }
     var file = null;
     try { if (blob) file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {

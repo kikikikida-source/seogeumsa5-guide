@@ -1211,16 +1211,44 @@
     }
     function fname() { return '서금사5구역_요약_' + ymd() + '.png'; }
 
+    /* 전용 앱(.apk) WebView — 네이티브 브리지가 있으면 카톡 공유는 브리지로 보낸다.
+       앱은 blob/data 다운로드를 막고 "이 파일은 앱에서 바로 저장할 수 없습니다. 공유 버튼을 이용해 주세요."
+       토스트만 띄우므로, 브리지 없이 downloadBlob 으로 넘어가면 공유가 실패한 것처럼 보였다. */
+    function appBridge() {
+      return (window.SG5Android && typeof window.SG5Android.shareImages === 'function') ? window.SG5Android : null;
+    }
+    function canvasDataUrl() {
+      try { return cv ? cv.toDataURL('image/png') : ''; } catch (e) { return ''; }
+    }
+    function shareViaApp(dataUrl) {
+      var bridge = appBridge();
+      if (!bridge || !dataUrl || dataUrl.indexOf('data:image/png') !== 0) return false;
+      try {
+        bridge.shareImages(JSON.stringify([dataUrl]));
+        toast('카카오톡 공유창을 열었습니다.');
+        return true;
+      } catch (e) { return false; }
+    }
+
     var saveBtn = $('v199ScSave');
     if (saveBtn) saveBtn.addEventListener('click', function () {
       blob(function (b) {
         if (!b) { toast('이미지를 만들지 못했어요'); return; }
+        if (appBridge()) {
+          /* 앱은 바로 저장(downloadBlob)을 막는다 — 저장 대신 공유로 안내 */
+          toast('전용 앱에서는 바로 저장이 안 돼요. [카톡으로 공유]를 누른 뒤 카톡에서 사진을 저장해 주세요.');
+          return;
+        }
         if (downloadBlob(b, fname())) toast('이미지를 저장했어요. 사진첩에서 확인하세요.');
         else toast('저장이 막혔어요. 이미지를 길게 눌러 저장해 주세요.');
       });
     });
     var shareBtn = $('v199ScShare');
     if (shareBtn) shareBtn.addEventListener('click', function () {
+      redraw();
+      /* ① 전용 앱 브리지 최우선 — data:image/png;base64 1건 배열 */
+      if (shareViaApp(canvasDataUrl())) return;
+      /* ② 브라우저 — 파일 공유 시트, 안 되면 PNG 저장 */
       blob(function (b) {
         if (!b) { toast('이미지를 만들지 못했어요'); return; }
         var file = null;
