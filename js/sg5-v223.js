@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v223 · 고도화 1차 — 임대차·명도 타임라인 / 공동명의 설계표 / 내 재개발 D-Day 캘린더
+   v224 · 고도화 1차 (파일명은 sg5-v223.js 유지) — 임대차·명도 타임라인 / 공동명의 설계표 / 내 재개발 D-Day 캘린더
    ───────────────────────────────────────────────────────────────────────────
    기존 v200 배치와 겹치지 않게 '빈칸'만 채운다.
    1) #sg5LeaseTimeline  — v200Lease(금액)와 달리 '날짜'만 계산
@@ -23,7 +23,7 @@
   if (window.__sg5v223) return;
   window.__sg5v223 = 1;
 
-  var V = 'v223';
+  var V = 'v224';
   var PAGE = 'https://seogeumsa5-guide.vercel.app/';
 
   /* ── 기본 도구 ─────────────────────────────────────────────────────── */
@@ -909,7 +909,7 @@
       + (est.lo ? ' 지금은 사업시행인가 후 ' + est.ours.toFixed(1) + '개월째 · 예상 ' + isoOf(est.lo).slice(0, 7).replace('-', '.') + '~' + isoOf(est.hi).slice(0, 7).replace('-', '.') : '') + '</p>'
       + '</div>'
       + '<div class="v223-card">'
-      + '  <p class="v223-lbl">' + ico('i-doc', 14) + '내 일정 담기 <em>내 서류 D-Day와 같은 목록</em></p>'
+      + '  <p class="v223-lbl">' + ico('i-doc', 14) + '내 일정 담기 <em>이 기기에만 저장</em></p>'
       + '  <div class="v223-grid2">'
       + '    <div class="v223-field"><label for="v223DdLabel">일정 이름</label><input id="v223DdLabel" type="text" autocomplete="off" maxlength="24" placeholder="예: 세무 상담"></div>'
       + '    <div class="v223-field"><label for="v223DdDate">날짜</label><input id="v223DdDate" type="date"></div>'
@@ -923,7 +923,7 @@
       + '</div>'
       + '<div class="v223-acts v223-row2">'
       + '  <button type="button" class="v223-btn ghost sm" data-v223go="scheduleCal">' + ico('i-calendar', 13) + '주요 일정 캘린더</button>'
-      + '  <button type="button" class="v223-btn ghost sm" data-v223go="v200DDay">' + ico('i-folder', 13) + '내 서류 D-Day</button>'
+      + '  <button type="button" class="v223-btn ghost sm" data-v223go="sg5LeaseTimeline">' + ico('i-clock', 13) + '세입자 만기 타임라인</button>'
       + '</div>';
 
     ref.parentNode.insertBefore(sec, ref.nextSibling);
@@ -1037,11 +1037,20 @@
     });
 
     paint();
-    /* 다른 탭/화면에서 목록이 바뀌면 다시 그린다 */
+    /* 다른 곳에서 목록이 바뀌었거나 다시 화면에 들어오면 새로 읽는다 */
     try {
       window.addEventListener('storage', function (e) {
         if (e && e.key === DDAY_KEY) paint();
       });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) paint();
+      });
+      if (window.IntersectionObserver) {
+        var io = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { paint(); break; }
+        }, { threshold: 0.05 });
+        io.observe(sec);
+      }
     } catch (e) {}
     return true;
   }
