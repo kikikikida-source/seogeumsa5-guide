@@ -174,7 +174,7 @@
     '.v230-fan-num{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:2px}',
     '.v230-fan-num b{font-size:1.28rem;font-weight:900;letter-spacing:-.05em;color:var(--v5-ink);font-variant-numeric:tabular-nums;line-height:1.1}',
     '.v230-fan-num span{font-size:.64rem;font-weight:800;color:var(--v5-sub)}',
-    '.v230-key{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:7px;font-size:.6rem;font-weight:800;color:var(--v5-sub);letter-spacing:-.03em}',
+    '.v230-key{display:flex;flex-wrap:nowrap;gap:4px 6px;margin-top:7px;font-size:.56rem;font-weight:800;color:var(--v5-sub);letter-spacing:-.045em;white-space:nowrap}',
     '.v230-key span{display:inline-flex;align-items:center;gap:4px}',
     '.v230-key i{width:14px;height:3px;border-radius:2px;display:inline-block}',
 
@@ -533,8 +533,8 @@
       + '<span><i style="background:#1688F0"></i>+3% ' + eok(s.tot) + '</span>'
       + '<span><i style="background:#C0392B"></i>+6% ' + eok(w.tot) + '</span>'
       + '</div>'
-      + '<p class="v230-cap">' + FAN.year + '년 <b>공사비 +6%면 ' + eok(w.tot) + '</b> — 같은 해 +3%(' + eok(s.tot) + ')보다 <b>' + eok(w.tot - s.tot) + ' 더</b>. '
-      + '지금(' + d.years[0] + '년) ' + eok(now) + '보다는 +3% 기준 <b>' + eok(s.tot - now) + ' 늘어납니다</b>.</p>';
+      + '<p class="v230-cap">' + FAN.year + '년 <b>공사비 +6%면 ' + won(w.tot) + '</b> — 같은 해 +3%(' + won(s.tot) + ')보다 <b>' + won(w.tot - s.tot) + ' 더</b>. '
+      + '지금(' + d.years[0] + '년) ' + won(now) + '보다는 +3% 기준 <b>' + won(s.tot - now) + ' 늘어납니다</b>.</p>';
   }
 
   function fanHtml() {
