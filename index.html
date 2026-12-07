@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v228';
+      window.SG5_BUILD_VERSION = 'v229';
     })();
   </script>
   <style id="phHubStyles">
@@ -26909,7 +26909,7 @@ window.SG5Share = (function () {
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
     <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
       <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
-      <!-- v228 — 기사 전체를 가로 scroll-snap 슬라이드로 한 번만 렌더링한다 (JS 가 넘기는 동안 DOM 을 건드리지 않는다) -->
+      <!-- v229 — 기사 전체를 가로 scroll-snap 슬라이드로 한 번만 렌더링한다 (JS 가 넘기는 동안 DOM 을 건드리지 않는다) -->
       <div class="nm-flip-stage" id="newsFlipStage"></div>
       <div class="nm-flip-bar">
         <button type="button" class="nm-flip-btn" id="newsPrevBtn" aria-label="이전 기사"><span class="nm-flip-arrow" aria-hidden="true">‹</span> 이전</button>
@@ -27599,7 +27599,7 @@ window.SG5Share = (function () {
         if (dateEl) dateEl.textContent = meta.dateLabel;
 
         var newsEnrich = sg5EnrichNewsImages(NEWS_ITEMS);
-        try { nmRebuild(); } catch (e) { nm.sig = ''; }   /* v228 — 새 지면이면 슬라이드도 새로 */
+        try { nmRebuild(); } catch (e) { nm.sig = ''; }   /* v229 — 새 지면이면 슬라이드도 새로 */
         if (newsEnrich && newsEnrich.then) {
           newsEnrich.then(function () { try { nmSyncImages(); } catch (e) {} },
                           function () { try { nmSyncImages(); } catch (e) {} });
@@ -28353,10 +28353,10 @@ window.SG5Share = (function () {
         }
       };
 
-      /* ── 기사 상세 모달 · 네이티브 가로 스냅 슬라이더 (v228) ─────────────
+      /* ── 기사 상세 모달 · 네이티브 가로 스냅 슬라이더 (v229) ─────────────
          v172 의 책 넘김은 두 레이어의 zIndex·innerHTML 을 넘길 때마다 바꿔서
          넘긴 직후 1~2프레임 이미지·DOM 재파싱으로 화면이 깜빡였다.
-         v228 은 기사 전체를 가로 scroll-snap 슬라이드로 **한 번만** 렌더링하고,
+         v229 은 기사 전체를 가로 scroll-snap 슬라이드로 **한 번만** 렌더링하고,
          손가락 이동은 브라우저 컴포지터 스레드가 그대로 처리한다.
          JS 는 스크롤이 멈춘 뒤 현재 번호만 옮긴다 — 넘기는 동안 DOM/style 쓰기 0. */
       var nm = {
@@ -28706,14 +28706,23 @@ window.SG5Share = (function () {
         }
       }
 
-      /* 지면이 새로 오면 슬라이드를 새로 만든다 (열려 있으면 그 자리를 지킨다) */
+      /* 지면이 새로 오면 슬라이드를 새로 만든다.
+         모달이 닫혀 있으면 한가한 때 미리 만들어 두어, 기사를 눌렀을 때 파싱 지연이 없다. */
       function nmRebuild() {
         nm.sig = '';
-        if (!nm.open) return;
-        var i = nm.idx;
-        nmEnsureSlides(i);
-        nmScrollTo(i, false);
-        nmSetIndex(i, true);
+        if (nm.open) {
+          var i = nm.idx;
+          nmEnsureSlides(i);
+          nmScrollTo(i, false);
+          nmSetIndex(i, true);
+          return;
+        }
+        var run = function () { try { nmEnsureSlides(-1); } catch (e) {} };
+        if (window.requestIdleCallback) {
+          setTimeout(function () { requestIdleCallback(run, { timeout: 2500 }); }, 600);
+        } else {
+          setTimeout(run, 2500);
+        }
       }
 
       window.openNewsModal = openNewsModal;
@@ -53127,7 +53136,7 @@ html.sg5-december-xmas #rvHeader {
   #newsModalCard { padding: 20px 18px 16px; }
 }
 
-/* v228 · 네이티브 가로 스냅 슬라이더 무대
+/* v229 · 네이티브 가로 스냅 슬라이더 무대
    기사 전체를 한 번만 렌더링해 두고, 손가락 이동은 브라우저 컴포지터 스레드가
    화면 주사율 그대로 처리한다. 넘기는 동안 JS 는 DOM·style 을 한 번도 쓰지 않는다. */
 #newsModalCard .nm-flip-stage {
@@ -53177,6 +53186,8 @@ html.sg5-december-xmas #rvHeader {
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
   contain: layout style paint;
   touch-action: auto;
+  /* 화면 밖 기사는 레이아웃·페인트를 건너뛴다 (열 때 26장을 한꺼번에 그리지 않게) */
+  content-visibility: auto;
 }
 #newsModalCard .nm-slide::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; }
 
