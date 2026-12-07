@@ -1411,40 +1411,78 @@
       cursor: pointer;
     }
 
-    /* ===== 부동산지인 빅데이터 · 수요/입주 ===== */
+    /* ===== v219 · 수요·입주 물량 — iOS 스타일 ===== */
     .bd-radio {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
 
+    /* iOS 세그먼트 컨트롤 (회색 트랙 + 흰 알약) */
+    .bd-tabs { margin: 4px 0 16px; }
+
     .bd-tab-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 3px;
+      margin-bottom: 0;
+      border-radius: 999px;
+      background: rgba(118, 118, 128, 0.14);
+      isolation: isolate;
     }
 
-    .bd-tab {
-      border: 1px solid var(--border-soft);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 7px 14px;
+    .bd-tab-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 0;
+      width: 0;
       border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(9, 20, 38, 0.14), 0 1px 1px rgba(9, 20, 38, 0.06);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.24s ease, opacity 0.24s ease;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .bd-tab-pill { background: #48484A; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+
+    .bd-tab {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       cursor: pointer;
       user-select: none;
-      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.24s ease, font-weight 0.24s ease;
     }
 
     #bd-tab-busan:checked ~ .bd-tab-row label[for="bd-tab-busan"],
     #bd-tab-geumjeong:checked ~ .bd-tab-row label[for="bd-tab-geumjeong"] {
-      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
-      color: #0A1F44;
-      border-color: var(--gold);
+      background: transparent;
+      color: var(--text);
+      border-color: transparent;
       font-weight: 800;
     }
+    #bd-tab-busan:checked ~ .bd-tab-row label[for="bd-tab-busan"] { color: #0B1B33; }
+    #bd-tab-geumjeong:checked ~ .bd-tab-row label[for="bd-tab-geumjeong"] { color: #0B1B33; }
+    :root[data-theme="dark"] #bd-tab-busan:checked ~ .bd-tab-row label[for="bd-tab-busan"],
+    :root[data-theme="dark"] #bd-tab-geumjeong:checked ~ .bd-tab-row label[for="bd-tab-geumjeong"] { color: #FFFFFF; }
 
     .bd-panel {
       display: none;
@@ -1453,81 +1491,252 @@
     #bd-tab-busan:checked ~ .bd-panel-busan,
     #bd-tab-geumjeong:checked ~ .bd-panel-geumjeong {
       display: block;
+      animation: bdPanelIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes bdPanelIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
     }
 
+    /* 그래프 — iOS 건강/주식 느낌 */
+    .bd-chart-wrap { position: relative; padding-top: 40px; }
+
+    .bd-tip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(18, 26, 40, 0.82);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 26px -14px rgba(9, 20, 38, 0.6);
+      color: #F8FAFC;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate3d(var(--tip-x, 50%), 8px, 0) translateX(-50%) scale(0.9);
+      transition: opacity 0.18s ease, transform 0.46s cubic-bezier(0.22, 1.36, 0.36, 1);
+      pointer-events: none;
+      max-width: calc(100% - 2px);
+    }
+    .bd-tip.is-tight { flex-wrap: wrap; row-gap: 3px; border-radius: 20px; }
+    .bd-tip .lb { font-style: normal; }
+    .bd-tip.is-tight .lb { display: none; }
+    .bd-tip.is-on {
+      opacity: 1;
+      transform: translate3d(var(--tip-x, 50%), 0, 0) translateX(-50%) scale(1);
+    }
+    .bd-tip-yr {
+      font-style: normal;
+      font-weight: 900;
+      font-size: 0.72rem;
+      letter-spacing: -0.03em;
+    }
+    .bd-tip-row { display: inline-flex; align-items: center; gap: 4px; color: rgba(248, 250, 252, 0.78); }
+    .bd-tip-row b { color: #FFFFFF; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .bd-tip-row i {
+      width: 6px; height: 6px; border-radius: 50%;
+      display: inline-block;
+    }
+    .bd-tip-row i.demand { background: #7DD3FC; }
+    .bd-tip-row i.supply { background: #6EE7B7; }
+    .bd-tip-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.6rem;
+      font-weight: 900;
+    }
+    .bd-tip-badge.ok { background: rgba(52, 211, 153, 0.2); color: #6EE7B7; }
+    .bd-tip-badge.short { background: rgba(248, 113, 113, 0.2); color: #FCA5A5; }
+
     .bd-chart {
+      position: relative;
+      --bd-gutter: 34px;
+      height: 156px;
+      margin: 0 2px;
+      padding: 0 var(--bd-gutter) 0 2px;
+      touch-action: manipulation;
+    }
+    .bd-chart::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: var(--border-soft);
+    }
+
+    .bd-grid {
+      position: absolute;
+      inset: 0 var(--bd-gutter) 0 0;
+      pointer-events: none;
+    }
+    .bd-grid i {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border-soft) 0%, var(--border-soft) 88%, transparent 100%);
+      opacity: 0.75;
+    }
+    .bd-grid i b {
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      margin-left: 6px;
+      transform: translateY(-50%);
+      font-size: 0.55rem;
+      font-weight: 700;
+      font-style: normal;
+      color: var(--muted);
+      opacity: 0.62;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .bd-cols {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: flex-end;
-      gap: 8px;
-      height: 150px;
-      padding: 0 4px;
-      border-bottom: 1px solid var(--border-soft);
+      gap: 6px;
+      height: 100%;
     }
 
     .bd-col {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .bd-bars {
-    .bd-yr { font-size: 0.72rem; font-weight: 700; color: #475569; margin-top: 6px; text-align: center; line-height: 1; }
-    :root[data-theme="dark"] .bd-yr { color: #94A3B8; }
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 3px;
+      gap: 5px;
       width: 100%;
-      height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     .bd-bar {
-      width: 44%;
-      max-width: 20px;
+      position: relative;
+      display: block;
+      width: 27%;
+      max-width: 17px;
+      min-width: 6px;
+      height: var(--h, 0%);
       min-height: 2px;
-      border-radius: 5px 5px 0 0;
+      border-radius: 999px;
+      transform-origin: bottom center;
+      transition: opacity 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease;
     }
 
     .bd-bar.demand {
-      background: linear-gradient(180deg, #BAE6FD 0%, #0284C7 100%);
+      background: linear-gradient(180deg, #7DD3FC 0%, #38BDF8 42%, #0284C7 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
     .bd-bar.supply {
-      background: linear-gradient(180deg, #6ee7b7 0%, #0f766e 100%);
+      background: linear-gradient(180deg, #86EFAC 0%, #34D399 42%, #0F9E7A 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .bd-bar.is-zero {
+      height: 3px !important;
+      opacity: 0.5;
+      background: rgba(148, 163, 184, 0.55);
+      box-shadow: none;
+    }
+
+    .bd-yr {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--muted);
+      transition: color 0.24s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 선택된 연도 — 나머지는 살짝 물러나고 선택 열만 또렷하게 */
+    .bd-chart.is-focus .bd-col:not(.is-on) .bd-bar { opacity: 0.34; }
+    .bd-chart.is-focus .bd-col:not(.is-on) .bd-yr { opacity: 0.62; }
+    .bd-col.is-on .bd-yr {
+      color: var(--text);
+      font-weight: 900;
+      transform: translateY(-1px) scale(1.04);
+    }
+    .bd-col.is-on .bd-bar { filter: saturate(1.1); }
+    .bd-col.is-on .bd-bar.demand { box-shadow: 0 4px 12px -4px rgba(2, 132, 199, 0.55); }
+    .bd-col.is-on .bd-bar.supply { box-shadow: 0 4px 12px -4px rgba(15, 158, 122, 0.5); }
+
+    /* 막대가 아래에서 차오르는 스프링 */
+    #bigdata .bd-anim .bd-bar { transform: scaleY(0); }
+    #bigdata .bd-anim.is-seen .bd-bar {
+      animation: bdGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--bd-i, 0) * 74ms + var(--bd-j, 0) * 55ms);
+    }
+    @keyframes bdGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
     }
 
     .bd-legend {
       display: flex;
-      gap: 14px;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
-      margin: 10px 0 14px;
-      font-size: 0.75rem;
+      margin: 12px 0 16px;
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
     .bd-legend i {
       display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
       margin-right: 5px;
+      vertical-align: 1px;
     }
 
-    .bd-legend i.demand { background: #0EA5E9; }
-    .bd-legend i.supply { background: #34d399; }
+    .bd-legend i.demand { background: linear-gradient(180deg, #7DD3FC, #0284C7); }
+    .bd-legend i.supply { background: linear-gradient(180deg, #86EFAC, #0F9E7A); }
+    .bd-legend .rate { margin-left: auto; font-weight: 600; font-size: 0.68rem; }
 
+    /* 표 — iOS 인셋 그룹 */
     .bd-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .bd-table th,
     .bd-table td {
-      padding: 7px 4px;
+      padding: 9px 4px;
       border-bottom: 1px solid var(--border-soft);
       text-align: right;
       white-space: nowrap;
@@ -1535,20 +1744,27 @@
 
     .bd-table th:first-child,
     .bd-table td:first-child {
+      padding-left: 12px;
       text-align: left;
     }
 
+    .bd-table th:last-child,
+    .bd-table td:last-child { padding-right: 12px; }
+
     .bd-table thead th {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
     }
 
+    .bd-table tbody tr:last-child td { border-bottom: 0; }
     .bd-table tbody td:first-child {
-      font-weight: 700;
-      color: #f8fafc;
+      font-weight: 800;
+      color: var(--text);
     }
+    .bd-table tbody tr { transition: background 0.24s ease; }
+    .bd-table tbody tr.is-on { background: rgba(14, 165, 233, 0.08); }
 
     .bd-table .rate {
       color: var(--muted);
@@ -1556,23 +1772,23 @@
 
     .bd-badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
       border: 1px solid transparent;
     }
 
     .bd-badge.ok {
       background: rgba(52, 211, 153, 0.14);
       color: #6ee7b7;
-      border-color: rgba(52, 211, 153, 0.35);
+      border-color: rgba(52, 211, 153, 0.3);
     }
 
     .bd-badge.short {
       background: var(--danger-soft);
       color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.35);
+      border-color: rgba(248, 113, 113, 0.3);
     }
 
     .bd-insight {
@@ -1580,7 +1796,7 @@
       background: var(--gold-soft);
       border: 1px solid var(--border);
       border-left: 3px solid var(--gold);
-      border-radius: 10px;
+      border-radius: 14px;
       padding: 12px 14px;
       font-size: 0.82rem;
       color: #e2e8f0;
@@ -1595,7 +1811,7 @@
       margin-top: 12px;
       background: rgba(6, 20, 40, 0.55);
       border: 1px solid var(--border-soft);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 14px;
       font-size: 0.81rem;
       color: #cbd5e1;
@@ -1604,11 +1820,22 @@
 
     .bd-plan b {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--gold);
       margin-bottom: 4px;
       font-weight: 700;
     }
+
+    .bd-sub-h {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .bd-sub-h svg.ic { width: 17px; height: 17px; color: var(--gold); }
 
     .bd-kpis {
       display: grid;
@@ -1620,8 +1847,9 @@
     .bd-kpi {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-soft);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 13px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
     }
 
     .bd-kpi-label {
@@ -1633,8 +1861,9 @@
     .bd-kpi-value {
       font-size: 1.03rem;
       font-weight: 800;
-      color: #f8fafc;
+      color: var(--text);
       line-height: 1.4;
+      font-variant-numeric: tabular-nums;
     }
 
     .bd-kpi-value em {
@@ -1663,7 +1892,7 @@
       gap: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 11px 13px;
       font-size: 0.81rem;
       font-weight: 700;
@@ -1677,11 +1906,32 @@
       white-space: nowrap;
     }
 
+    /* 라이트 모드 — iOS 흰 카드 위 */
+    :root[data-theme="light"] .bd-tab-row { background: rgba(118, 118, 128, 0.12); }
+    :root[data-theme="light"] .bd-tab-pill { background: #FFFFFF; box-shadow: 0 3px 8px rgba(9, 20, 38, 0.16), 0 1px 1px rgba(9, 20, 38, 0.05); }
+    :root[data-theme="light"] .bd-tab { color: #6B7280; }
+    :root[data-theme="light"] .bd-table thead th { color: #6B7280; }
+    :root[data-theme="light"] .bd-table tbody tr.is-on { background: rgba(2, 132, 199, 0.07); }
+    :root[data-theme="light"] .bd-kpi { background: #F8FAFC; }
+    :root[data-theme="light"] .bd-grid i b { color: #64748B; }
+    :root[data-theme="light"] .bd-yr { color: #64748B; }
+    :root[data-theme="light"] .bd-col.is-on .bd-yr { color: #0F172A; }
+
     @media (max-width: 640px) {
       .bd-kpis { grid-template-columns: 1fr; }
       .bd-links { grid-template-columns: 1fr; }
-      .bd-chart { height: 128px; }
+      .bd-chart { height: 138px; --bd-gutter: 30px; }
       .bd-table { font-size: 0.74rem; }
+      .bd-table th, .bd-table td { padding: 8px 3px; }
+      .bd-tip { font-size: 0.63rem; padding: 6px 10px; gap: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bd-panel, .bd-tab-pill, .bd-tip, #bigdata .bd-anim .bd-bar {
+        animation: none !important;
+        transition: none !important;
+      }
+      #bigdata .bd-anim .bd-bar { transform: none; }
     }
 
     /* ===== 빠른 목차 바 (모바일 가로 스크롤) ===== */
@@ -7817,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v218';
+      window.SG5_BUILD_VERSION = 'v219';
     })();
   </script>
   <style id="phHubStyles">
@@ -21418,58 +21668,74 @@ window.SG5Share = (function () {
 
 
     <section class="section" id="bigdata" data-group="info">
-<span class="section-kicker">지인빅데이터 · 부동산지인</span>
+<span class="section-kicker">수요 · 입주 물량</span>
 <h2>부산·금정구 수요와 입주 물량, 숫자로 보는 서금사5의 자리</h2>
 <p class="section-desc">
-  부동산지인(aptgin.com)이 국토교통부 실거래·통계누리·행정안전부 자료를 가공해 공개한 수치를
-  2026년 11월 23일 직접 조회해 정리했습니다. 부산 전체와 우리 구역이 속한 금정구를 나눠 봅니다.
+  국토교통부 실거래·통계누리·행정안전부 공개 자료를 바탕으로, 부산 전체와 우리 구역이 속한 금정구의 수요·입주 흐름을 정리했습니다.
 </p>
 
 <div class="bd-tabs">
   <input class="bd-radio" type="radio" name="bd_region" id="bd-tab-busan" checked />
   <input class="bd-radio" type="radio" name="bd_region" id="bd-tab-geumjeong" />
   <div class="bd-tab-row">
+    <span class="bd-tab-pill" aria-hidden="true"></span>
     <label class="bd-tab" for="bd-tab-busan">부산 전체</label>
     <label class="bd-tab" for="bd-tab-geumjeong">부산 금정구</label>
   </div>
 
   <!-- 부산 전체 -->
   <div class="bd-panel bd-panel-busan">
-    <div class="bd-chart" role="img" aria-label="부산 아파트 연도별 수요량·입주량 막대 그래프">
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 94.9%" title="2025 수요 16,924"></div>
-          <div class="bd-bar supply" style="height: 100%" title="2025 입주 17,827"></div>
-        </div>
-        <div class="bd-yr">2025</div>
+    <div class="bd-chart-wrap">
+      <div class="bd-tip" aria-hidden="true">
+        <em class="bd-tip-yr">2025</em>
+        <span class="bd-tip-row"><i class="demand"></i><em class="lb">수요</em> <b>0</b></span>
+        <span class="bd-tip-row"><i class="supply"></i><em class="lb">입주</em> <b>0</b></span>
+        <span class="bd-tip-row"><em class="lb">공급률</em> <b>0%</b></span>
+        <span class="bd-tip-badge ok">적정</span>
       </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 94.8%" title="2026 수요 16,911"></div>
-          <div class="bd-bar supply" style="height: 84.9%" title="2026 입주 15,134"></div>
+      <div class="bd-chart" role="img" aria-label="부산 아파트 연도별 수요량·입주량 막대 그래프">
+        <div class="bd-grid" aria-hidden="true">
+          <i style="bottom: 100%"><b>17,835</b></i>
+          <i style="bottom: 50%"><b>8,918</b></i>
+          <i style="bottom: 0"><b>0</b></i>
         </div>
-        <div class="bd-yr">2026</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 94.8%" title="2027 수요 16,914"></div>
-          <div class="bd-bar supply" style="height: 100%" title="2027 입주 17,835"></div>
+        <div class="bd-cols">
+          <button class="bd-col" type="button" data-yr="2025" data-demand="16924" data-supply="17827" data-rate="105" data-judge="적정" aria-label="2025년 수요 16,924세대, 입주 17,827세대, 공급률 105퍼센트 적정">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 94.9%"></i>
+              <i class="bd-bar supply" style="--h: 100%"></i>
+            </span>
+            <span class="bd-yr">2025</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2026" data-demand="16911" data-supply="15134" data-rate="89" data-judge="적정" aria-label="2026년 수요 16,911세대, 입주 15,134세대, 공급률 89퍼센트 적정">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 94.8%"></i>
+              <i class="bd-bar supply" style="--h: 84.9%"></i>
+            </span>
+            <span class="bd-yr">2026</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2027" data-demand="16914" data-supply="17835" data-rate="105" data-judge="적정" aria-label="2027년 수요 16,914세대, 입주 17,835세대, 공급률 105퍼센트 적정">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 94.8%"></i>
+              <i class="bd-bar supply" style="--h: 100%"></i>
+            </span>
+            <span class="bd-yr">2027</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2028" data-demand="16920" data-supply="6781" data-rate="40" data-judge="부족" aria-label="2028년 수요 16,920세대, 입주 6,781세대, 공급률 40퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 94.9%"></i>
+              <i class="bd-bar supply" style="--h: 38%"></i>
+            </span>
+            <span class="bd-yr">2028</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2029" data-demand="16913" data-supply="11752" data-rate="69" data-judge="부족" aria-label="2029년 수요 16,913세대, 입주 11,752세대, 공급률 69퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 94.8%"></i>
+              <i class="bd-bar supply" style="--h: 65.9%"></i>
+            </span>
+            <span class="bd-yr">2029</span>
+          </button>
         </div>
-        <div class="bd-yr">2027</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 94.9%" title="2028 수요 16,920"></div>
-          <div class="bd-bar supply" style="height: 38%" title="2028 입주 6,781"></div>
-        </div>
-        <div class="bd-yr">2028</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 94.8%" title="2029 수요 16,913"></div>
-          <div class="bd-bar supply" style="height: 65.9%" title="2029 입주 11,752"></div>
-        </div>
-        <div class="bd-yr">2029</div>
       </div>
     </div>
     <div class="bd-legend">
@@ -21489,11 +21755,11 @@ window.SG5Share = (function () {
         </tr>
       </thead>
       <tbody>
-        <tr><td>2025</td><td>16,924</td><td>17,827</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr><td>2026</td><td>16,911</td><td>15,134</td><td class="rate">89%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr><td>2027</td><td>16,914</td><td>17,835</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr><td>2028</td><td>16,920</td><td>6,781</td><td class="rate">40%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr><td>2029</td><td>16,913</td><td>11,752</td><td class="rate">69%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2025"><td>2025</td><td>16,924</td><td>17,827</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
+        <tr data-yr="2026"><td>2026</td><td>16,911</td><td>15,134</td><td class="rate">89%</td><td><span class="bd-badge ok">적정</span></td></tr>
+        <tr data-yr="2027"><td>2027</td><td>16,914</td><td>17,835</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
+        <tr data-yr="2028"><td>2028</td><td>16,920</td><td>6,781</td><td class="rate">40%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2029"><td>2029</td><td>16,913</td><td>11,752</td><td class="rate">69%</td><td><span class="bd-badge short">부족</span></td></tr>
       </tbody>
     </table>
 
@@ -21506,41 +21772,57 @@ window.SG5Share = (function () {
 
   <!-- 부산 금정구 -->
   <div class="bd-panel bd-panel-geumjeong">
-    <div class="bd-chart" role="img" aria-label="부산 금정구 연도별 수요량·입주량 막대 그래프">
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 99.9%" title="2025 수요 1,142"></div>
-          <div class="bd-bar supply" style="height: 0.5%" title="2025 입주 0"></div>
-        </div>
-        <div class="bd-yr">2025</div>
+    <div class="bd-chart-wrap">
+      <div class="bd-tip" aria-hidden="true">
+        <em class="bd-tip-yr">2025</em>
+        <span class="bd-tip-row"><i class="demand"></i><em class="lb">수요</em> <b>0</b></span>
+        <span class="bd-tip-row"><i class="supply"></i><em class="lb">입주</em> <b>0</b></span>
+        <span class="bd-tip-row"><em class="lb">공급률</em> <b>0%</b></span>
+        <span class="bd-tip-badge short">부족</span>
       </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 99.9%" title="2026 수요 1,142"></div>
-          <div class="bd-bar supply" style="height: 44.6%" title="2026 입주 510"></div>
+      <div class="bd-chart" role="img" aria-label="부산 금정구 연도별 수요량·입주량 막대 그래프">
+        <div class="bd-grid" aria-hidden="true">
+          <i style="bottom: 100%"><b>1,142</b></i>
+          <i style="bottom: 50%"><b>571</b></i>
+          <i style="bottom: 0"><b>0</b></i>
         </div>
-        <div class="bd-yr">2026</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 99.9%" title="2027 수요 1,142"></div>
-          <div class="bd-bar supply" style="height: 87%" title="2027 입주 994"></div>
+        <div class="bd-cols">
+          <button class="bd-col" type="button" data-yr="2025" data-demand="1142" data-supply="0" data-rate="0" data-judge="부족" aria-label="2025년 수요 1,142세대, 입주 0세대, 공급률 0퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 99.9%"></i>
+              <i class="bd-bar supply is-zero" style="--h: 0%"></i>
+            </span>
+            <span class="bd-yr">2025</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2026" data-demand="1142" data-supply="510" data-rate="45" data-judge="부족" aria-label="2026년 수요 1,142세대, 입주 510세대, 공급률 45퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 99.9%"></i>
+              <i class="bd-bar supply" style="--h: 44.6%"></i>
+            </span>
+            <span class="bd-yr">2026</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2027" data-demand="1142" data-supply="994" data-rate="87" data-judge="적정" aria-label="2027년 수요 1,142세대, 입주 994세대, 공급률 87퍼센트 적정">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 99.9%"></i>
+              <i class="bd-bar supply" style="--h: 87%"></i>
+            </span>
+            <span class="bd-yr">2027</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2028" data-demand="1141" data-supply="0" data-rate="0" data-judge="부족" aria-label="2028년 수요 1,141세대, 입주 0세대, 공급률 0퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 99.8%"></i>
+              <i class="bd-bar supply is-zero" style="--h: 0%"></i>
+            </span>
+            <span class="bd-yr">2028</span>
+          </button>
+          <button class="bd-col" type="button" data-yr="2029" data-demand="1143" data-supply="743" data-rate="65" data-judge="부족" aria-label="2029년 수요 1,143세대, 입주 743세대, 공급률 65퍼센트 부족">
+            <span class="bd-bars">
+              <i class="bd-bar demand" style="--h: 100%"></i>
+              <i class="bd-bar supply" style="--h: 65%"></i>
+            </span>
+            <span class="bd-yr">2029</span>
+          </button>
         </div>
-        <div class="bd-yr">2027</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 99.8%" title="2028 수요 1,141"></div>
-          <div class="bd-bar supply" style="height: 0.5%" title="2028 입주 0"></div>
-        </div>
-        <div class="bd-yr">2028</div>
-      </div>
-      <div class="bd-col">
-        <div class="bd-bars">
-          <div class="bd-bar demand" style="height: 100%" title="2029 수요 1,143"></div>
-          <div class="bd-bar supply" style="height: 65%" title="2029 입주 743"></div>
-        </div>
-        <div class="bd-yr">2029</div>
       </div>
     </div>
     <div class="bd-legend">
@@ -21560,16 +21842,16 @@ window.SG5Share = (function () {
         </tr>
       </thead>
       <tbody>
-        <tr><td>2025</td><td>1,142</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr><td>2026</td><td>1,142</td><td>510</td><td class="rate">45%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr><td>2027</td><td>1,142</td><td>994</td><td class="rate">87%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr><td>2028</td><td>1,141</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr><td>2029</td><td>1,143</td><td>743</td><td class="rate">65%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2025"><td>2025</td><td>1,142</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2026"><td>2026</td><td>1,142</td><td>510</td><td class="rate">45%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2027"><td>2027</td><td>1,142</td><td>994</td><td class="rate">87%</td><td><span class="bd-badge ok">적정</span></td></tr>
+        <tr data-yr="2028"><td>2028</td><td>1,141</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
+        <tr data-yr="2029"><td>2029</td><td>1,143</td><td>743</td><td class="rate">65%</td><td><span class="bd-badge short">부족</span></td></tr>
       </tbody>
     </table>
 
     <div class="bd-plan">
-      <b>금정구 입주 예정 단지 (부동산지인 조회)</b>
+      <b>금정구 입주 예정 단지</b>
       <strong>더샵 금정위버시티 1단지</strong> · 994세대 · 부산 금정구 부곡동 200-1 · 2027년 2월 입주 예정 · 시공 ㈜포스코이앤씨<br />
       금정구 2027년 입주량 994세대의 전부가 이 단지입니다. 2025·2028년은 입주 예정 단지가 확인되지 않았습니다.
     </div>
@@ -21582,12 +21864,7 @@ window.SG5Share = (function () {
   </div>
 </div>
 
-<div class="note" style="margin-top: 14px; margin-bottom: 18px;">
-  ※ 수치는 부동산지인 ‘수요/입주’ 화면(2026-11-23 조회) 기준입니다. 판정은 부동산지인 표기(공급률 80% 이하 부족 · 80~120% 적정 · 120~140% 초과 · 140% 초과 과잉)를 그대로 따랐습니다.
-  수요량은 인구·세대 구조로 산출한 추정치이며, 실제 입주 시점은 사업 일정에 따라 달라질 수 있습니다.
-</div>
-
-<h3 style="font-size: 0.98rem; font-weight: 800; color: #f8fafc; margin-bottom: 4px;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>지인빅데이터 핵심 지표</h3>
+<h3 class="bd-sub-h"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>주요 부동산 핵심 지표</h3>
 <p class="section-desc" style="margin-bottom: 12px;">
   거래·미분양·인구·전출입을 부산과 금정구로 나눠 봤습니다. 기준일은 항목별로 표기했습니다.
 </p>
@@ -21616,8 +21893,9 @@ window.SG5Share = (function () {
 </div>
 
 <div class="note" style="margin-top: 14px;">
-  ※ 부동산지인의 수치와 판정은 참고 자료입니다. 서금사5구역의 분양가·분담금은 관리처분계획(안)과 개인별 통지서로 확정되며, 이 페이지의 어떤 수치도 분양 성과를 보장하지 않습니다.
+  ※ 국토교통부 실거래·통계누리·행정안전부 공개 자료를 바탕으로 정리한 참고 수치입니다. 판정은 공급률(입주량÷수요량) 80% 이하 부족 · 80~120% 적정 · 120~140% 초과 · 140% 초과 과잉 기준입니다. 수요량은 인구·세대 구조로 산출한 추정치이며 실제 입주 시점은 사업 일정에 따라 달라질 수 있습니다. 서금사5구역의 분양가·분담금은 관리처분계획(안)과 개인별 통지서로 확정되며, 이 페이지의 어떤 수치도 분양 성과를 보장하지 않습니다.
 </div>
+    </section>
     </section>
         </div>
       </section>
@@ -33192,7 +33470,7 @@ var MYE_LUNAR_BITS = [
         { id: 'archive',   t: '고시·자료실',       k: '자료실 고시 공고 고시문 pdf 다운로드 설계변경도 회의록 임원회의 제86차', sub: '자료·투표' },
         { id: 'docTimeline', t: '고시·공문 수치 타임라인', k: '고시 공문 타임라인 변경 전 후 수치 설계변경 28쪽 공사비 회신 2026 12 31 세대수 주차 층고 상가', sub: '자료·투표 · 자료실' },
         { id: 'market',    t: '주변 시세',         k: '시세 실거래가 평당가 단지 시세 표 아파트', sub: '시세·뉴스' },
-        { id: 'bigdata',   t: '지인 빅데이터',     k: '빅데이터 수요 입주 부동산지인 지표', sub: '시세·뉴스' },
+        { id: 'bigdata',   t: '수요·입주 물량',   k: '수요 입주 물량 공급률 부족 적정', sub: '시세·뉴스' },
         { id: 'comments',  t: '조합원 의견',       k: '의견 댓글 소통 게시판 글쓰기', sub: '사랑방·쉼터' },
         { id: 'lounge',    t: '동행 사랑방',       k: '사랑방 오프라인 약도 전화 모임', sub: '사랑방·쉼터' },
         { id: 'attendance', t: '출석체크표',       k: '출석 체크표 동행방 서동마님 도장 달력', sub: '사랑방·쉼터' },
@@ -38764,7 +39042,7 @@ var MYE_LUNAR_BITS = [
       { id: 'zoneCompare', label: '구역 1:1 비교', color: 'q-b', icon: 'i-scale', go: 'zoneCompare' },
       { id: 'docTimeline', label: '공문 수치 타임라인', color: 'q-o', icon: 'i-scroll', go: 'docTimeline' },
       { id: 'daily', label: '실거래 시세', color: 'q-p', icon: 'i-trend', go: 'daily' },
-      { id: 'bigdata', label: '지인 빅데이터', color: 'q-b', icon: 'i-chart', go: 'bigdata' },
+      { id: 'bigdata', label: '수요·입주', color: 'q-b', icon: 'i-chart', go: 'bigdata' },
       { id: 'news', label: '오늘의 신문', color: 'q-b', icon: 'i-news', go: 'news' },
       { id: 'neighbor', label: '옆 동네 속보', color: 'q-p', icon: 'i-megaphone', go: 'neighbor' },
       { id: 'busanEdu', label: '부산 강의', color: 'q-s', icon: 'i-book-open', go: 'busanEdu' },
@@ -47304,63 +47582,7 @@ var MYE_LUNAR_BITS = [
 @keyframes sg5PaneIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rv-pane.is-active { animation: none; } }
 
-/* ── 8) 연도별 수요·입주 막대 — 스프링 성장 · 광택 · 통통 ───── */
-#bigdata .bd-chart { position: relative; }
-#bigdata .bd-col { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#bigdata .bd-bar { position: relative; overflow: hidden; transform-origin: bottom center; }
-
-/* JS 가 붙은 뒤에만 0에서 자라도록 (스크립트가 없으면 그대로 보입니다) */
-#bigdata .bd-anim .bd-bar { transform: scaleY(0); }
-#bigdata .bd-anim.is-seen .bd-bar {
-  animation: bdGrow 0.82s cubic-bezier(0.34, 1.45, 0.64, 1) both;
-  animation-delay: calc(var(--bd-i, 0) * 72ms + var(--bd-j, 0) * 55ms);
-}
-@keyframes bdGrow {
-  from { transform: scaleY(0); opacity: 0.4; }
-  70% { opacity: 1; }
-  to { transform: scaleY(1); opacity: 1; }
-}
-
-/* 자라고 난 뒤 표면을 한 번 스쳐 지나가는 은은한 광택 */
-#bigdata .bd-anim.is-seen .bd-bar::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: 0;
-  height: 45%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
-  opacity: 0;
-  pointer-events: none;
-  animation: bdSheen 1.05s ease-out 1;
-  animation-delay: calc(620ms + var(--bd-i, 0) * 72ms + var(--bd-j, 0) * 55ms);
-}
-@keyframes bdSheen {
-  0% { transform: translateY(120%); opacity: 0; }
-  18% { opacity: 0.8; }
-  100% { transform: translateY(-220%); opacity: 0; }
-}
-
-/* '부족' 배지 — 과하지 않은 호흡 */
-#bigdata .bd-anim.is-seen .bd-badge.short { animation: bdBadgeBreath 2.8s ease-in-out infinite; }
-@keyframes bdBadgeBreath {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-  50% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.09); }
-}
-
-/* 막대를 터치하면 살짝 통통 */
-#bigdata .bd-col.is-bump .bd-bars { animation: bdBump 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
-@keyframes bdBump {
-  0% { transform: scale(1, 1); }
-  35% { transform: scale(1.09, 0.95); }
-  68% { transform: scale(0.985, 1.02); }
-  100% { transform: scale(1, 1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #bigdata .bd-anim .bd-bar { transform: none; }
-  #bigdata .bd-anim.is-seen .bd-bar,
-  #bigdata .bd-anim.is-seen .bd-bar::after,
-  #bigdata .bd-anim.is-seen .bd-badge.short,
-  #bigdata .bd-col.is-bump .bd-bars { animation: none; }
-}
+/* ── 8) 연도별 수요·입주 막대 — 애니메이션은 v219 CSS(bd.css)로 이동 ── */
 
 /* 390px 이하 미세 조정 */
 @media (max-width: 400px) {
@@ -52231,38 +52453,47 @@ html.sg5-december-xmas #rvHeader {
     rail.__apRail = 1;
     var dotsWrap = opts.dots, prev = opts.prev, next = opts.next, gap = opts.gap || 12;
 
+    /* v219 — 스크롤 프레임마다 offsetWidth 를 다시 읽어 레이아웃을 흔들던
+       계산을 한 번만 재고 캐시한다. 스크롤 중에는 DOM 읽기 없이 점만 갱신한다. */
+    var cache = { step: 0, pages: 0 };
+
     function items() {
       return Array.prototype.slice.call(rail.children).filter(function (el) {
         return el.nodeType === 1 && el.offsetWidth > 0;
       });
     }
-    function step() {
+    function measure() {
       var list = items();
-      if (!list.length) return rail.clientWidth || 1;
-      return list[0].offsetWidth + gap;
+      if (!list.length) { cache.step = rail.clientWidth || 1; cache.pages = 1; return; }
+      cache.step = list[0].offsetWidth + gap;
+      var per = Math.max(1, Math.round((rail.clientWidth + gap) / cache.step));
+      cache.pages = Math.max(1, list.length - per + 1);
     }
-    function pages() {
-      var list = items();
-      if (!list.length) return 1;
-      var per = Math.max(1, Math.round((rail.clientWidth + gap) / step()));
-      return Math.max(1, list.length - per + 1);
-    }
+    function invalidate() { cache.step = 0; cache.pages = 0; }
+    function step() { if (!cache.step) measure(); return cache.step || 1; }
+    function pages() { if (!cache.pages) measure(); return cache.pages; }
+
     function paint(i) {
       var total = pages();
       i = Math.max(0, Math.min(total - 1, i));
       if (dotsWrap) {
         var dots = $$('.ap-dot', dotsWrap);
-        dots.forEach(function (d, k) {
-          d.classList.toggle('is-on', k === i);
-          if (k === i) d.setAttribute('aria-current', 'true');
-          else d.removeAttribute('aria-current');
-        });
+        for (var k = 0; k < dots.length; k++) {
+          var on = k === i;
+          if (dots[k].classList.contains('is-on') !== on) dots[k].classList.toggle('is-on', on);
+          if (on) {
+            if (dots[k].getAttribute('aria-current') !== 'true') dots[k].setAttribute('aria-current', 'true');
+          } else if (dots[k].hasAttribute('aria-current')) {
+            dots[k].removeAttribute('aria-current');
+          }
+        }
       }
       if (prev) prev.disabled = i <= 0;
       if (next) next.disabled = i >= total - 1;
     }
     function buildDots() {
       if (!dotsWrap) return;
+      invalidate();
       var total = pages();
       if (dotsWrap.children.length === total) return;
       dotsWrap.innerHTML = '';
@@ -52286,6 +52517,22 @@ html.sg5-december-xmas #rvHeader {
       raf = requestAnimationFrame(function () { raf = 0; paint(current()); });
     }, { passive: true });
 
+    /* 스크롤이 멈춘 뒤 한 번만 정확히 다시 잰다 (스냅이 붙은 위치) */
+    var endTimer = 0;
+    function settle() {
+      if (!rail.isConnected || !rail.clientWidth) return;
+      invalidate();
+      measure();
+      paint(current());
+    }
+    if ('onscrollend' in rail) {
+      rail.addEventListener('scrollend', settle, { passive: true });
+    }
+    rail.addEventListener('scroll', function () {
+      clearTimeout(endTimer);
+      endTimer = setTimeout(settle, 160);
+    }, { passive: true });
+
     if (prev) prev.addEventListener('click', function () {
       rail.scrollTo({ left: Math.max(0, (current() - 1) * step()), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
@@ -52294,19 +52541,19 @@ html.sg5-december-xmas #rvHeader {
     });
 
     window.addEventListener('resize', function () {
+      invalidate();
       buildDots();
       paint(current());
     }, { passive: true });
 
     buildDots();
     paint(0);
-    setTimeout(function () { buildDots(); paint(current()); }, 900);
+    setTimeout(function () { invalidate(); buildDots(); paint(current()); }, 900);
     RAILS.push({
       el: rail,
-      refresh: function () { buildDots(); paint(current()); }
+      refresh: function () { invalidate(); buildDots(); paint(current()); }
     });
   }
-
   function dotsOnlyRow(rail, opts) {
     var nav = make('div', 'ap-rail-nav');
     nav.innerHTML = '<div class="ap-dots"></div>';
@@ -56460,6 +56707,354 @@ html:root[data-theme="dark"] .rv-tabbar {
 })();
 </script>
 
+<style id="sg5V219Css">
+/* ════════════════════════════════════════════════════════════════════════════
+   v218 · iOS 디자인 구성 · 부드러운 움직임 (전수 적용 레이어)
+   ─ 터치 눌림 · 세그먼트 알약 · 아코디언 · 글래스 토스트 · 인셋 리스트
+   ─ 가로 스냅 레일 120Hz 최적화 · 넓은 표 스크롤 · 슬라이더/스위치
+   ════════════════════════════════════════════════════════════════════════════ */
+html:root {
+  --sg5-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --sg5-spring-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --sg5-press: 0.972;
+  --sg5-glass: rgba(20, 26, 38, 0.72);
+  --sg5-hair: rgba(60, 60, 67, 0.12);
+  --sg5-track: rgba(118, 118, 128, 0.14);
+  --sg5-pill: #FFFFFF;
+}
+html:root[data-theme="dark"] {
+  --sg5-glass: rgba(28, 34, 46, 0.78);
+  --sg5-hair: rgba(255, 255, 255, 0.11);
+  --sg5-track: rgba(120, 120, 128, 0.24);
+  --sg5-pill: #48484A;
+}
+
+/* ── 1. 터치 눌림 — iOS 스프링 (scale 은 transform 과 따로 움직인다) ─────── */
+@keyframes sg5PressIn { from { scale: 1; } to { scale: var(--sg5-press, 0.972); } }
+@keyframes sg5PressOut {
+  0% { scale: var(--sg5-press, 0.972); }
+  58% { scale: 1.006; }
+  100% { scale: 1; }
+}
+.sg5-press { animation: sg5PressIn 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.sg5-press-out { animation: sg5PressOut 0.44s var(--sg5-spring) both; }
+.sg5-press-soft { --sg5-press: 0.988; }
+
+/* 카드·큰 표면은 눌림을 조금 더 부드럽게 */
+.v184-card, .v200-card, .dsr-card, .sg5pb-card, .bd-kpi, .ap-card { --sg5-press: 0.988; }
+
+/* ── 2. 세그먼트 알약 ───────────────────────────────────────────────────── */
+.sg5-seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  background: var(--sg5-pill);
+  box-shadow: 0 3px 8px rgba(9, 20, 38, 0.14), 0 1px 1px rgba(9, 20, 38, 0.05);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.42s var(--sg5-spring), width 0.42s var(--sg5-spring),
+              height 0.24s ease, opacity 0.24s ease;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+html:root[data-theme="dark"] .sg5-seg-pill {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+
+/* 기존 .seg-row → iOS 트랙 */
+html:root .seg-row.sg5-track {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sg5-track);
+  isolation: isolate;
+}
+html:root .seg-row.sg5-track > .seg {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 9px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 700;
+  transition: color 0.24s ease;
+}
+html:root .seg-row.sg5-track > .seg.active {
+  background: transparent;
+  color: #0B1B33;
+  box-shadow: none;
+  font-weight: 800;
+}
+html:root[data-theme="dark"] .seg-row.sg5-track > .seg.active { color: #FFFFFF; }
+html:root .seg-row.sg5-track > .seg small { color: inherit; opacity: 0.7; }
+
+/* DSR 상환 방식 — 트랙은 원래 모양 그대로, 알약만 미끄러진다 */
+#loanDsrCalc .dsr-seg { position: relative; isolation: isolate; }
+#loanDsrCalc .dsr-seg button { position: relative; z-index: 1; }
+#loanDsrCalc .dsr-seg button.is-on {
+  background: transparent;
+  color: #0B1B33;
+  box-shadow: none;
+}
+html:root[data-theme="dark"] #loanDsrCalc .dsr-seg button.is-on { color: #FFFFFF; }
+
+/* 설정 글자 크기 — 흰 알약이 미끄러진다 */
+.sg5-set-fs-pills { position: relative; isolation: isolate; }
+.sg5-set-fs-pills .sg5-set-fs-pill { position: relative; z-index: 1; border-color: transparent !important; }
+.sg5-set-fs-pills .sg5-set-fs-pill.is-on { background: transparent !important; box-shadow: none; color: #0B1B33; }
+html:root[data-theme="dark"] .sg5-set-fs-pills .sg5-set-fs-pill.is-on { color: #FFFFFF; }
+
+/* ── 3. 접이식 — 쉐브론 회전 + 부드러운 펼침 ───────────────────────────── */
+details.sg5-dd { overflow-anchor: none; }
+
+.v4-fold > summary::after,
+.rv-fold > summary::after,
+.fp-manual > summary::after,
+.v3-formula-box > summary::after,
+.mye-zdetails > summary::after,
+.dsr-details > summary::after,
+.v200-details > summary::after {
+  content: "" !important;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin-left: 6px;
+  border-right: 1.9px solid currentColor;
+  border-bottom: 1.9px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transform-origin: 50% 50%;
+  transition: transform 0.34s var(--sg5-spring), opacity 0.2s ease;
+  opacity: 0.85;
+  vertical-align: middle;
+}
+.v4-fold > summary::after,
+.rv-fold > summary::after { margin-left: 0; }
+.v4-fold[open] > summary::after,
+.rv-fold[open] > summary::after,
+.fp-manual[open] > summary::after,
+.v3-formula-box[open] > summary::after,
+.mye-zdetails[open] > summary::after,
+.dsr-details[open] > summary::after,
+.v200-details[open] > summary::after {
+  content: "" !important;
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.rg-chr > summary::after,
+.sg5ps-more > summary::after,
+.ft1-more > summary::after,
+#sensCard .sv-note > summary::after {
+  transition: transform 0.34s var(--sg5-spring), opacity 0.2s ease;
+}
+
+/* ── 4. 토스트 — iOS 글래스 알약 + 스프링 ──────────────────────────────── */
+.v200-toast.v200-toast {
+  bottom: calc(var(--rv-tabbar-h, 64px) + 68px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--sg5-glass);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 16px 34px -18px rgba(4, 12, 26, 0.75);
+  color: #F8FAFC;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transform: translate(-50%, 16px) scale(0.94);
+  transition: opacity 0.2s ease, transform 0.46s cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+.v200-toast.v200-toast.is-on { transform: translate(-50%, 0) scale(1); }
+.dsr-toast {
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  transition: opacity 0.2s ease, transform 0.46s cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+.jb-toast {
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+
+/* ── 5. iOS 인셋 그룹 리스트 · 입력 · 슬라이더 ─────────────────────────── */
+.sg5-set-row { position: relative; }
+.sg5-set-row:has(+ .sg5-set-row)::after {
+  content: "";
+  position: absolute;
+  left: 46px;
+  right: 4px;
+  bottom: 0;
+  height: 1px;
+  background: var(--sg5-hair);
+  pointer-events: none;
+}
+.sg5-set-row:active { background: rgba(118, 118, 128, 0.08); }
+.sg5-set-row .sg5-switch { transition: background 0.28s var(--sg5-spring-soft); }
+.sg5-set-row .sg5-switch::after {
+  transition: transform 0.34s cubic-bezier(0.22, 1.36, 0.36, 1), width 0.2s ease;
+  box-shadow: 0 2px 5px rgba(9, 20, 38, 0.28);
+}
+.sg5-set-row .sg5-switch:active::after { width: 24px; }
+.sg5-set-row .sg5-switch.is-on:active::after { transform: translateX(16px); }
+
+/* 값 행 — 얇은 인셋 구분선 */
+.v184-kv + .v184-kv,
+.dsr-kv + .dsr-kv { border-top: 1px solid var(--sg5-hair); }
+
+/* 입력 — 둥근 그룹 곡률에 맞춘 포커스 링 */
+html:root input.sg5-ring:focus-visible,
+html:root input:focus-visible,
+html:root textarea:focus-visible,
+html:root select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.18);
+  border-color: rgba(0, 122, 255, 0.5);
+}
+
+/* 슬라이더 — iOS 썸 + 채움 */
+html:root input[type="range"].sg5-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+html:root input[type="range"].sg5-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, #0A84FF 0%, #0A84FF var(--fill, 40%), rgba(118, 118, 128, 0.22) var(--fill, 40%), rgba(118, 118, 128, 0.22) 100%);
+}
+html:root input[type="range"].sg5-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9.5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(9, 20, 38, 0.3), 0 0 0 0.5px rgba(9, 20, 38, 0.06);
+  transition: box-shadow 0.24s ease;
+}
+html:root input[type="range"].sg5-range:active::-webkit-slider-thumb {
+  box-shadow: 0 3px 10px rgba(9, 20, 38, 0.34), 0 0 0 6px rgba(10, 132, 255, 0.16);
+}
+html:root input[type="range"].sg5-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 2px 6px rgba(9, 20, 38, 0.3), 0 0 0 6px rgba(10, 132, 255, 0.2);
+}
+
+/* ── 6. 가로 스냅 레일 — 120Hz처럼 부드럽게 ────────────────────────────── */
+html:root[data-theme] .ap-rail,
+html:root[data-theme] #docTimeline.ap-snap .dtl,
+html:root[data-theme] .ph-cards.ap-snap,
+html:root[data-theme] .mye-dscroll,
+html:root[data-theme] .sg5ps-chips,
+html:root[data-theme] .stepper-list,
+html:root[data-theme] .cch-rail {
+  /* 손가락 관성을 끊던 즉시 스냅·부드러운 스크롤을 걷어낸다 */
+  scroll-behavior: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scroll-padding-left: 0;
+}
+/* 손을 떼면 반드시 카드 위치에 딱 착지 — 중간에 잘린 채 멈추지 않는다 */
+html:root[data-theme] .ap-rail,
+html:root[data-theme] #docTimeline.ap-snap .dtl,
+html:root[data-theme] .ph-cards.ap-snap {
+  scroll-snap-type: x mandatory;
+  scroll-snap-stop: normal;
+}
+html:root[data-theme] .ap-rail { scroll-padding-inline: 0; }
+html:root[data-theme] #docTimeline.ap-snap .dtl { scroll-padding-inline: 1px; }
+html:root[data-theme] .ph-cards.ap-snap { scroll-padding-inline: 1px; }
+/* 마지막 카드도 왼쪽 끝에 딱 맞출 수 있게 뒤에 빈 칸을 둔다 */
+html:root[data-theme] #docTimeline.ap-snap .dtl::after,
+html:root[data-theme] .ph-cards.ap-snap::after {
+  content: "";
+  flex: 0 0 auto;
+  align-self: stretch;
+  pointer-events: none;
+}
+html:root[data-theme] #docTimeline.ap-snap .dtl::after { flex-basis: 14%; }
+html:root[data-theme] .ph-cards.ap-snap::after { flex-basis: 24%; }
+html:root[data-theme] .ap-rail > *,
+html:root[data-theme] #docTimeline.ap-snap .dtl > *,
+html:root[data-theme] .ph-cards.ap-snap > *,
+html:root[data-theme] .mye-dscroll > *,
+html:root[data-theme] .sg5ps-chips > *,
+html:root[data-theme] .stepper-list > * {
+  scroll-snap-stop: normal;
+}
+/* 카드마다 독립 레이어 — 스크롤 중 리페인트가 옆 카드로 번지지 않게 */
+html:root[data-theme] .ap-card,
+html:root[data-theme] #docTimeline.ap-snap .dtl-item,
+html:root[data-theme] .ph-cards.ap-snap .ph-card {
+  contain: layout style paint;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+html:root .ap-card,
+html:root #docTimeline.ap-snap .dtl-item,
+html:root .ph-cards.ap-snap .ph-card {
+  transition: box-shadow 0.24s ease;
+}
+/* 좌우 양 끝 — 부모(세로 스와이프·PTR)로 넘어가지 않는다 */
+html:root[data-theme] .ap-rail-sec { overscroll-behavior-x: contain; }
+
+/* ── 7. 넓은 표 — 카드 안에서만 가로 스크롤 ────────────────────────────── */
+html:root .sg5-tbl-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0 -2px;
+  padding: 0 2px 2px;
+}
+html:root .sg5-tbl-scroll::-webkit-scrollbar { display: none; }
+html:root .sg5-tbl-scroll > table { width: 100%; }
+
+/* ── 8. 하단 탭바 · 공통 디테일 ────────────────────────────────────────── */
+html:root .rv-tab {
+  transition: color 0.2s ease, background 0.24s ease, scale 0.2s ease;
+  border-radius: 14px;
+}
+html:root .rv-tab.is-active { background: rgba(10, 132, 255, 0.1); }
+html:root[data-theme="dark"] .rv-tab.is-active { background: rgba(10, 132, 255, 0.16); }
+html:root .rv-tab.is-active::before {
+  transition: transform 0.34s var(--sg5-spring), opacity 0.24s ease;
+}
+html:root .to-top {
+  transition: opacity 0.24s ease, transform 0.4s var(--sg5-spring), box-shadow 0.24s ease;
+  will-change: transform, opacity;
+}
+
+/* 누를 때 기본 회색 하이라이트·플래시 제거 (앱 같은 느낌) */
+html:root body { -webkit-tap-highlight-color: transparent; }
+html:root button, html:root [role="button"], html:root summary, html:root label,
+html:root a { -webkit-tap-highlight-color: transparent; }
+
+/* 세부 탭 — 스크롤이 끝나면 스냅 */
+html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg5-press, .sg5-press-out, .sg5-seg-pill,
+  .v200-toast.v200-toast, .dsr-toast, .jb-toast,
+  html:root .rv-tab, html:root .to-top { animation: none !important; transition: none !important; }
+}
+</style>
+
 <script src="js/sg5-subway-geo.js?v=197" defer></script>
 <script src="js/sg5-v184.js?v=191" defer></script>
 <script src="js/sg5-v185.js?v=191" defer></script>
@@ -56472,6 +57067,7 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v212.js?v=212" defer></script>
 <script src="js/sg5-v213.js?v=213" defer></script>
 <script src="js/sg5-v215.js?v=216" defer></script>
+<script src="js/sg5-v219-ios.js?v=218" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
