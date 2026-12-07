@@ -417,9 +417,19 @@
   }
 
   /* 우리 구역 대비 한 줄 */
+  function stageIdxOf(label) {
+    var s = String(label || '');
+    if (!s) return null;
+    var keys = ['구역지정', '구역 지정', '추진위', '조합설립', '사업시행', '심의', '관리처분', '착공', '준공'];
+    for (var i = 0; i < keys.length; i++) {
+      if (s.indexOf(keys[i]) >= 0) return STAGE_IDX[keys[i].replace(/\s/g, '')];
+    }
+    return null;
+  }
+
   function vsOurs(f) {
     var out = [];
-    var si = STAGE_IDX[f.stage];
+    var si = stageIdxOf(f.stage);
     if (typeof si === 'number') {
       var d = si - OUR_STAGE;
       if (Math.abs(d) < 0.6) out.push('같은 단계');
@@ -1197,7 +1207,10 @@
     var nameEl = $('#jbDeckName', bar);
     var vsEl = $('#jbDeckVs', bar);
     if (nameEl) nameEl.textContent = z.n;
-    if (vsEl) vsEl.textContent = vsOurs(zoneFacts({ kind: 'zone', rawName: z.n, g: z.g, name: z.n, sub: '' }));
+    if (vsEl) {
+      var f = zoneFacts({ kind: 'zone', rawName: z.n, g: z.g, name: z.n, sub: '' });
+      vsEl.textContent = f.mine ? '우리 구역 · ‹ › 로 옆 구역을 넘겨 보세요' : vsOurs(f);
+    }
     var prev = $('#jbDeckPrev', bar);
     if (prev) prev.disabled = trail.length < 2;
     var cmpBtn = $('#jbDeckCmp', bar);
@@ -1521,11 +1534,12 @@
     }, { passive: false });
 
     function end(e) {
-      if (!d.on) { return; }
+      if (!d.on) { window.__sg5swLast = { why: 'not-on', decided: d.decided }; return; }
       d.on = false;
       row.classList.remove('sg5sw-drag');
       var hint = row.querySelector(':scope > .sg5sw-hint');
       if (hint) { hint.style.opacity = '0'; hint.style.transform = ''; }
+      window.__sg5swLast = { decided: d.decided, x: swX(row), hint: d.hintOn };
       if (!d.decided) return;
       swState.suppress = Date.now() + 420;
       var x = swX(row);
@@ -1654,6 +1668,6 @@
       clear: function () { CMP = []; cmpSave(); }
     },
     deck: { next: deckNext, prev: deckPrev, current: function () { return deckCur; }, trail: function () { return trail.slice(); } },
-    swipe: { decorate: decorateSwipe, closeAll: function () { swCloseAll(); } }
+    swipe: { decorate: decorateSwipe, closeAll: function () { swCloseAll(); }, state: function () { return { open: swState.open, suppress: swState.suppress, last: window.__sg5swLast || null }; } }
   };
 })();
