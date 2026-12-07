@@ -16,7 +16,7 @@
   if (window.__sg5v231) return;
   window.__sg5v231 = 1;
 
-  var V = 'v232';
+  var V = 'v233';
 
   /* ── 기본 도구 ─────────────────────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
@@ -1573,6 +1573,16 @@
     el.style.top = Math.max(52, top) + 'px';
   }
 
+  /* 지도 카드가 캡슐 자리를 덮고 있으면 숨긴다 — 지도 조작·제목을 가리지 않게 */
+  function capBlocked() {
+    var m = $('rgMap');
+    if (!m || !m.getClientRects().length) return false;
+    var r = m.getBoundingClientRect();
+    if (r.height < 40) return false;
+    var band = CAP.el ? CAP.el.getBoundingClientRect().top : 88;
+    return r.top < band + 54 && r.bottom > band;
+  }
+
   function capShow() {
     if (!CAP.el || CAP.off) return;
     if (CAP.on) return;
@@ -1606,6 +1616,7 @@
     var th = capThreshold();
     if (y < th) { capHide(false); return; }
     if (CAP.off) return;
+    if (capBlocked()) { capHide(false); return; }
     if (CAP.on) {
       /* 위로 올리면 사라진다 — 손가락이 40px 넘게 올라가면 숨김 */
       if (CAP.dir === 'up' && CAP.up > 40) { capHide(false); return; }
