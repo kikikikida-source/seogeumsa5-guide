@@ -425,6 +425,9 @@
     var card = sheet.querySelector(cfg.card);
     if (!card) return false;
     if (card.__v199drag) return true;
+    /* v212 — 지도 레이어·구역 상세 시트는 3단 스냅(v212)이 직접 끈다.
+       같은 손짓에 두 리스너가 붙으면 시트가 튀므로 여기서는 건너뛴다. */
+    if (window.__sg5v212 && card.matches && card.matches('.jb-panel,.um-layer-card')) return true;
     card.__v199drag = 1;
 
     var startY = 0, startX = 0, dy = 0, mode = '', t0 = 0, active = false;
