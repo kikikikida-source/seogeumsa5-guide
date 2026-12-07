@@ -23,7 +23,7 @@
   if (window.__sg5v223) return;
   window.__sg5v223 = 1;
 
-  var V = 'v224';
+  var V = 'v225';
   var PAGE = 'https://seogeumsa5-guide.vercel.app/';
 
   /* ── 기본 도구 ─────────────────────────────────────────────────────── */
@@ -854,8 +854,8 @@
     if (est.lo) {
       out.push({
         id: 'm-mdc-approve', kind: 'sg5', date: isoOf(est.lo), state: 'estimate', p: 'day',
-        title: '관리처분 인가 예상 (가장 이른 경우)',
-        note: '범위 ' + isoOf(est.lo).slice(0, 7).replace('-', '.') + ' ~ ' + isoOf(est.hi).slice(0, 7).replace('-', '.') + ' · 부산 378곳 통과기간 분포(중앙값 13.8개월) 기반 예상, 확정 아님'
+        title: '관리처분 인가 예상',
+        note: '범위 ' + isoOf(est.lo).slice(0, 7).replace('-', '.') + '~' + isoOf(est.hi).slice(0, 7).replace('-', '.') + ' · 가장 이른 경우 기준'
       });
     }
     var mine = ddayRead();
