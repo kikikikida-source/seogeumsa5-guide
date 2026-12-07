@@ -1384,29 +1384,9 @@
   }
 
   /* ── 내 정보(마이페이지) · 로그인 창 연결 ─────────────────────────────── */
-  function mpCardHtml() {
-    return '<span class="v215-mp-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg></span>' +
-      '<span class="v215-mp-tx"><b>내 서류 사진 보관함</b><em><span id="v215MpCount">0</span>장 · 기기에만 저장</em></span>' +
-      '<span class="v215-mp-go">열기 ›</span>';
-  }
-
   function mountMypage() {
-    var box = document.querySelector('#sg5MyPageModal .sg5-auth-box');
-    if (box && !$('v215VaultCard')) {
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.id = 'v215VaultCard';
-      card.className = 'v215-mp-card';
-      card.innerHTML = mpCardHtml();
-      card.addEventListener('click', openVault);
-      var nb = $('v199NoteBody');
-      if (nb && nb.parentNode) nb.parentNode.insertBefore(card, nb.nextSibling);
-      else {
-        var hd = box.querySelector('.sg5-auth-hd');
-        if (hd && hd.nextSibling) box.insertBefore(card, hd.nextSibling);
-        else box.appendChild(card);
-      }
-    }
+    /* v219 · 마이페이지는 Bento 위젯 그리드로 개편됐다. 보관함은 “서류 사진 보관함”
+       타일(#v219Vault)이 열고, 장수는 그 타일 안의 #v215MpCount 가 받는다. */
     var authBox = document.querySelector('#sg5AuthModal .sg5-auth-box');
     if (authBox && !authBox.querySelector('.v215-auth-mini')) {
       var mini = document.createElement('button');

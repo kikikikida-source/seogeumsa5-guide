@@ -864,16 +864,12 @@
     if (sheet) sheet.innerHTML = notebookHTML();
   }
 
+  var nbBound = false;
   function initNotebook() {
-    /* 마이페이지(내 정보) 최상단 */
-    var mpBox = document.querySelector('#sg5MyPageModal .sg5-auth-box');
-    if (mpBox && !$('v199NoteBody')) {
-      var holder = document.createElement('div');
-      holder.id = 'v199NoteBody';
-      holder.innerHTML = notebookHTML();
-      var firstChild = mpBox.children[1] || null;
-      mpBox.insertBefore(holder, firstChild);
-    }
+    /* v219 · 마이페이지는 Bento 위젯 그리드로 개편됐다. 수첩은 전용 시트
+       (#v199NoteSheet)에서만 보여 주고, 마이페이지 안에는 끼워 넣지 않는다. */
+    if (nbBound) { renderNotebook(); return; }
+    nbBound = true;
     /* 로그인 안 했을 때 — 로그인 창 맨 위에 수첩 바로가기 */
     var authBox = document.querySelector('#sg5AuthModal .sg5-auth-box');
     if (authBox && !authBox.querySelector('.v199-nb-mini')) {
@@ -1298,6 +1294,13 @@
     shareData: shareData,
     drawCard: drawCard,
     bookmarks: function () { return BMS; },
+    counts: function () {
+      return {
+        bookmarks: Object.keys(BMS).length,
+        polls: pollSummary().length,
+        comments: myComments()
+      };
+    },
     renderNotebook: renderNotebook,
     openNotebook: openNoteSheet
   };

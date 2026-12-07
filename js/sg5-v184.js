@@ -1083,6 +1083,8 @@
     $('v184SetCbRow').addEventListener('click', function () { setA11y('cb', !a11yState().cb); });
     $('v184SetSaverRow').addEventListener('click', function () { setSaver(LSget(SAVER_KEY, '') !== '1'); });
     $('v184SetDeleteRow').addEventListener('click', openDeleteSheet);
+    /* v219 · 마이페이지 “관리” 패널의 회원 탈퇴 행이 같은 시트를 연다 */
+    window.sg5OpenDeleteSheet = openDeleteSheet;
     syncPrefSwitches();
   }
 

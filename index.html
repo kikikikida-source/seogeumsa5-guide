@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v219';
+      window.SG5_BUILD_VERSION = 'v220';
     })();
   </script>
   <style id="phHubStyles">
@@ -44294,17 +44294,42 @@ var MYE_LUNAR_BITS = [
     + '</div>'
 
     + '<div class="sg5-auth-backdrop" id="sg5MyPageModal" role="dialog" aria-modal="true" aria-label="마이페이지">'
-    + '  <div class="sg5-auth-box">'
-    + '    <div class="sg5-auth-hd"><h3>마이페이지</h3><button type="button" class="sg5-auth-x" data-close="sg5MyPageModal" aria-label="닫기">×</button></div>'
-    + '    <div class="sg5-mp-card" id="sg5MpInfo"></div>'
-    + '    <div class="sg5-auth-field"><label for="sg5MpNick">닉네임 수정</label><input id="sg5MpNick" type="text" /></div>'
-    + '    <div class="sg5-auth-field"><label for="sg5MpDong">동·번지 / 메모</label><input id="sg5MpDong" type="text" placeholder="예: 서동 557번지" /></div>'
-    + '    <button type="button" class="sg5-auth-submit" id="sg5MpSave">내 정보 저장</button>'
-    + '    <div class="sg5-auth-msg" id="sg5MpMsg"></div>'
-    + '    <div style="display:flex;gap:8px;margin-top:12px;">'
-    + '      <button type="button" class="sg5-auth-tab" style="flex:1;background:rgba(148,163,184,0.14);" id="sg5MpToAdmin">회원관리 열기</button>'
-    + '      <button type="button" class="sg5-auth-tab" style="flex:1;background:rgba(239,68,68,0.12);color:#dc2626;" id="sg5MpLogout">로그아웃</button>'
+    + '  <div class="sg5-auth-box v220-mp">'
+    + '   <div class="v220-sheet">'
+    + '    <div class="v220-hd">'
+    + '     <div class="v220-hd-tx"><span class="v220-hd-sub" id="v220HdSub"><span class="ok">✓ 서금사5 소유주</span></span><h3>마이페이지</h3></div>'
+    + '     <button type="button" class="v220-x" data-close="sg5MyPageModal" aria-label="닫기">✕</button>'
     + '    </div>'
+    + '    <div class="v220-bento">'
+    + '     <div class="v220-w v220-pay">'
+    + '      <div class="v220-pay-h"><span class="v220-pay-lb" id="v220PayLb">예상 분담금</span>'
+    + '       <button type="button" class="v220-share" id="v220PayShare" aria-label="단톡방 1장 요약 이미지 만들기">공유 <b aria-hidden="true">↗</b></button></div>'
+    + '      <button type="button" class="v220-pay-body" id="v220Pay"><b class="v220-pay-num is-empty" id="v220PayNum" data-sg5-numskip>설정하기 ›</b><span class="v220-pay-note" id="v220PayNote" data-sg5-numskip>권리가액·평형 30초 설정</span></button>'
+    + '     </div>'
+    + '     <button type="button" class="v220-w v220-side" id="v220Right"><span class="v220-side-lb">내 권리가액</span><b class="v220-side-val" id="v220RightVal" data-sg5-numskip>—</b></button>'
+    + '     <button type="button" class="v220-w v220-side" id="v220OwnTile"><span class="v220-side-lb">소유주 지번</span><b class="v220-own-val is-none" id="v220OwnVal">인증하기 ›</b></button>'
+    + '     <div class="v220-tiles">'
+    + '      <button type="button" class="v220-t" id="v220Vault"><span class="v220-t-h"><i class="v220-t-ic ic-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.1c.7 0 1.37.28 1.86.78l.82.8c.2.2.47.31.75.31h6.47A2.5 2.5 0 0 1 21 9.39v7.11A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5Z"/></svg></i><em><span id="v215MpCount">0</span>장</em></span><b>서류 사진 보관함</b><span class="v220-t-sub">기기에만 저장</span></button>'
+    + '      <button type="button" class="v220-t" id="v220Bookmarks"><span class="v220-t-h"><i class="v220-t-ic ic-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.4c.36 0 .69.2.86.52l2.2 4.47 4.93.72c.35.05.64.3.76.63.11.34.03.71-.22.96l-3.57 3.48.85 4.9c.06.35-.09.7-.38.9-.3.2-.68.23-1 .06L12 17.73l-4.41 2.31c-.32.17-.7.14-1-.06-.29-.2-.44-.55-.38-.9l.85-4.9-3.57-3.48a.99.99 0 0 1-.22-.96c.12-.34.41-.58.76-.63l4.93-.72 2.2-4.47c.17-.32.5-.52.86-.52Z"/></svg></i><em><span id="v220BmCount">0</span>개</em></span><b>찜한 공고·자료</b><span class="v220-t-sub">눌러서 바로 보기</span></button>'
+    + '      <button type="button" class="v220-t" id="v220Votes"><span class="v220-t-h"><i class="v220-t-ic ic-violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7.8" width="17" height="12.4" rx="3.1" fill="currentColor"/><path d="M8.5 13.6l2.45 2.55 4.6-5.1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 4.9h4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></i><em><span id="v220VoteCount">0</span>건</em></span><b>참여 투표·의견</b><span class="v220-t-sub">내 참여 내역</span></button>'
+    + '      <button type="button" class="v220-t" id="v220Nick"><span class="v220-t-h"><i class="v220-t-ic ic-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 3.2c.5-.5 1.3-.5 1.8 0l2.6 2.6c.5.5.5 1.3 0 1.8l-9.6 9.6-4.9 1.3 1.3-4.9Z"/><path d="M4.2 19.9c.9-.2 1.6-.4 2.2-.9l1.4-1.4-1.3-1.3-1.4 1.4c-.5.6-.7 1.3-.9 2.2Z" opacity=".55"/></svg></i><em class="is-act">변경 ›</em></span><b>닉네임</b><span class="v220-t-sub is-blue" id="v220NickVal">닉네임 설정</span></button>'
+    + '     </div>'
+    + '     <div class="v220-w v220-acct"><div class="v220-acct-tx" id="sg5MpInfo"></div><button type="button" class="v220-admin" id="v220Manage" aria-expanded="false" aria-controls="v220ManagePanel">관리 <b aria-hidden="true">›</b></button></div>'
+    + '    </div>'
+    + '    <div class="v220-panel" id="v220ManagePanel" hidden>'
+    + '     <button type="button" class="v220-row" id="sg5MpToAdmin"><span>회원관리 · 회원 목록</span><b aria-hidden="true">›</b></button>'
+    + '     <button type="button" class="v220-row" id="v220PwRow"><span>비밀번호 변경</span><b aria-hidden="true">›</b></button>'
+    + '     <div class="v220-pw" id="v220PwBox" hidden><input id="v220PwNew" type="password" autocomplete="new-password" placeholder="새 비밀번호 6자 이상" /><button type="button" class="v220-pw-go" id="v220PwSave">변경 저장</button></div>'
+    + '     <button type="button" class="v220-row is-danger" id="v220DelRow"><span>회원 탈퇴 · 내 데이터 삭제</span><b aria-hidden="true">›</b></button>'
+    + '     <button type="button" class="v220-row is-danger" id="sg5MpLogout"><span>로그아웃</span><b aria-hidden="true">›</b></button>'
+    + '    </div>'
+    + '    <div class="v220-panel" id="v220NickPanel" hidden>'
+    + '     <div class="sg5-auth-field"><label for="sg5MpNick">닉네임 수정</label><input id="sg5MpNick" type="text" maxlength="12" placeholder="예: 서동마님" /></div>'
+    + '     <input id="sg5MpDong" type="hidden" />'
+    + '     <button type="button" class="sg5-auth-submit" id="sg5MpSave">내 정보 저장</button>'
+    + '    </div>'
+    + '    <div class="sg5-auth-msg" id="sg5MpMsg"></div>'
+    + '   </div>'
     + '  </div>'
     + '</div>'
 
@@ -44524,11 +44549,12 @@ var MYE_LUNAR_BITS = [
       return;
     }
     var p = curProfile || {};
-    var pvMap = { id: '고유 ID', kakao: '카카오', naver: '네이버', google: '구글' };
+    var pvMap = { id: '이메일', kakao: '카카오', naver: '네이버', google: '구글' };
     var roleTxt = p.role === 'admin' ? '운영진(관리자)' : '조합원';
+    /* v220 · 하단 와이드 위젯(계정 상태) — 두 줄만 */
     document.getElementById('sg5MpInfo').innerHTML =
-      '<div><b>아이디:</b> ' + (p.username || '-') + '<span class="sg5-mp-badge">' + roleTxt + '</span></div>' +
-      '<div><b>가입 방식:</b> ' + (pvMap[p.provider] || p.provider || '고유 ID') + ' · <b>상태:</b> ' + (p.status === 'active' ? '정상 활동' : (p.status || '정상')) + '</div>';
+      '<div class="v220-acct-t">' + roleTxt + ' 계정</div>' +
+      '<div class="v220-acct-s">' + (pvMap[p.provider] || p.provider || '이메일') + ' 가입 · ' + (p.status === 'active' ? '정상 활동 중' : (p.status || '정상')) + '</div>';
     document.getElementById('sg5MpNick').value = p.nickname || '';
     document.getElementById('sg5MpDong').value = p.dong_ho || '';
     setMsg(mpMsg, '');
@@ -44537,6 +44563,20 @@ var MYE_LUNAR_BITS = [
   window.sg5OpenMyPage = openMyPage;
   window.sg5OpenAuth = function () { openModal(authModal); };
   window.sg5AuthHeaderRefresh = updateHeader;
+  /* v220 · 마이페이지 위젯 그리드가 읽는 값들 */
+  window.sg5MyProfile = function () { return curProfile || null; };
+  window.sg5MySession = function () { return curSession || null; };
+  window.sg5ChangePassword = async function (pw) {
+    if (!sb || !curSession) return { ok: false, error: '로그인이 필요합니다.' };
+    if (String(pw || '').length < 6) return { ok: false, error: '비밀번호는 6자 이상이어야 합니다.' };
+    try {
+      var r = await sb.auth.updateUser({ password: pw });
+      if (r && r.error) return { ok: false, error: r.error.message || '바꾸지 못했습니다.' };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '바꾸지 못했습니다.' };
+    }
+  };
 
   if (topBtn) {
     topBtn.addEventListener('click', function () {
@@ -45166,29 +45206,24 @@ var MYE_LUNAR_BITS = [
           : (s === 'pending' ? '관리자가 명부를 확인하고 있습니다' : (s === 'rejected' ? '명부와 맞지 않아 반려되었습니다. 다시 신청해 주세요.' : '주소·성함으로 소유주 인증을 신청하세요'));
       }
     }
-    var strip = $('ownMpStrip');
-    if (strip) {
-      var t = strip.querySelector('b');
-      var em = strip.querySelector('em');
-      var go = strip.querySelector('.own-go');
+    /* v220 · 내 정보는 Bento 위젯 그리드 — 소유주 지번 위젯 하나만 칠한다 */
+    var ownVal = $('v220OwnVal');
+    if (ownVal) {
       if (s === 'approved') {
-        if (t) t.innerHTML = chipIco('i-check-circle', 15) + '서금사5 소유주';
-        if (em) em.textContent = (ownState.rec && ownState.rec.dong ? ownState.rec.dong + ' ' + ownState.rec.jibun + (ownState.rec.detail ? ' ' + ownState.rec.detail : '') : '인증이 완료되었습니다.') + ' · 인증 완료';
-        if (go) go.textContent = '보기 ›';
+        ownVal.textContent = (ownState.rec && ownState.rec.dong ? ownState.rec.dong + ' ' + ownState.rec.jibun : '인증 완료');
+        ownVal.className = 'v220-own-val is-ok';
       } else if (s === 'pending') {
-        if (t) t.innerHTML = chipIco('i-clock', 15) + '소유주 인증 심사 중';
-        if (em) em.textContent = '관리자가 명부를 확인하고 있습니다. 승인되면 자동으로 표시됩니다.';
-        if (go) go.textContent = '내용 보기 ›';
+        ownVal.textContent = '심사 중 ›';
+        ownVal.className = 'v220-own-val is-wait';
       } else if (s === 'rejected') {
-        if (t) t.textContent = '소유주 인증 반려';
-        if (em) em.textContent = '명부와 맞지 않아 반려되었습니다. 주소·성함을 다시 확인해 신청해 주세요.';
-        if (go) go.textContent = '다시 신청 ›';
+        ownVal.textContent = '다시 신청 ›';
+        ownVal.className = 'v220-own-val is-no';
       } else {
-        if (t) t.textContent = '소유주 인증';
-        if (em) em.textContent = '주소·성함만 적으면 관리자 확인 후 ✔ 소유주 표시가 붙습니다.';
-        if (go) go.textContent = '인증 신청 ›';
+        ownVal.textContent = '인증하기 ›';
+        ownVal.className = 'v220-own-val is-none';
       }
     }
+    if (typeof window.sg5MpHeaderPaint === 'function') { try { window.sg5MpHeaderPaint(); } catch (e) {} }
     /* v160 · 홈 MY BOX 카드에는 소유주 인증 배지를 두지 않습니다(요청). 인증 표시는 상단 닉네임 씰과 내 정보에만 남깁니다. */
     /* v133 · 소유주 인증이 바뀌면 상단 닉네임 알약의 블루 체크 씰도 함께 다시 그린다 */
     if (typeof window.sg5AuthHeaderRefresh === 'function') {
@@ -45472,23 +45507,17 @@ var MYE_LUNAR_BITS = [
     paint();
   }
 
-  function mountMyPage() {
-    var mp = $('sg5MyPageModal');
-    if (!mp) return;
-    var box = mp.querySelector('.sg5-auth-box');
-    var info = $('sg5MpInfo');
-    if (!box || !info || $('ownMpStrip')) return;
-    var strip = document.createElement('button');
-    strip.type = 'button';
-    strip.id = 'ownMpStrip';
-    strip.className = 'own-mp-strip';
-    strip.innerHTML = '<span><b>소유주 인증</b><em>주소·성함으로 인증을 신청하세요.</em></span><span class="own-go">인증 신청 ›</span>';
-    strip.addEventListener('click', function () {
-      mp.classList.remove('is-open');
+  /* v220 · 소유주 인증은 마이페이지의 “소유주 지번” 위젯이 맡는다(별도 strip 없음).
+     위젯 클릭은 아래 boot 의 위임 리스너가 처리한다. */
+  function bindOwnerTile() {
+    var tile = $('v220OwnTile');
+    if (!tile || tile.__ownTile) return;
+    tile.__ownTile = 1;
+    tile.addEventListener('click', function () {
+      var mp = $('sg5MyPageModal');
+      if (mp) mp.classList.remove('is-open');
       window.sg5OwnerOpenApply();
     });
-    box.insertBefore(strip, info);
-    paint();
   }
 
   function boot() {
@@ -45500,7 +45529,8 @@ var MYE_LUNAR_BITS = [
       }
     } catch (e) {}
     mountSettings();
-    mountMyPage();
+    bindOwnerTile();
+    paint();
     var wrapOpen = window.sg5OpenMyPage;
     if (typeof wrapOpen === 'function') {
       window.sg5OpenMyPage = function () {
@@ -45517,7 +45547,7 @@ var MYE_LUNAR_BITS = [
     setTimeout(function () { clearInterval(t); }, 12000);
     refresh();
     setTimeout(mountSettings, 300);
-    setTimeout(mountMyPage, 300);
+    setTimeout(bindOwnerTile, 300);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -57068,6 +57098,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v213.js?v=213" defer></script>
 <script src="js/sg5-v215.js?v=216" defer></script>
 <script src="js/sg5-v219-ios.js?v=218" defer></script>
+<script src="js/sg5-v220.js?v=220" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

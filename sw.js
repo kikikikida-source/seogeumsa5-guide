@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v219';
+const VERSION = 'v220';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -29,6 +29,7 @@ const PRECACHE = [
   '/js/sg5-v212.js',
   '/js/sg5-v213.js',
   '/js/sg5-v215.js',
+  '/js/sg5-v220.js',
   /* v213 · 총회 모드 — 총회 당일 인터넷이 느려도 이 다섯 화면은 열리도록 미리 받아 둔다 */
   '/data/busan_zone_detail.json',
   '/js/redev-zones-data.js'
