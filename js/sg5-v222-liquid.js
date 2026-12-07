@@ -676,7 +676,13 @@
     '.ap-rail', '.overflow-x', '.um-map', '.rg-map', 'canvas', 'input[type="range"]',
     '.sg5-tbl-scroll', '.sc-seg', '.rv-subtabs', '.an-quick-vp', '.mye-dscroll',
     '.sg5ps-chips', '.cch-rail', '.ph-cards', '.dtl', '.sg5sw-host', '.seg-row',
-    '.sg5-liq-bar', '.rv-header', '.sg5-drag', '.leaflet-container', '.mapboxgl-map'
+    '.sg5-liq-bar', '.rv-header', '.sg5-drag', '.leaflet-container', '.mapboxgl-map',
+    /* v224 — 오늘의 신문 기사 모달 안에서는 본문 스와이프 뒤로가기를 끈다.
+       기사 좌우 넘기기(이전/다음)와 같은 제스처라, 둘이 함께 움직이면 버벅이고
+       오른쪽으로 밀다 모달이 닫혀 버린다. 모달은 X·바깥 탭·폰 뒤로가기로 닫는다.
+       (#newsModal 안쪽만 — 같은 .news-modal-backdrop 클래스를 쓰는 다른 모달은 그대로 둔다) */
+    '#newsModal', '.nm-flip-stage', '.nm-flip-page',
+    '.nm-flip-sheet', '.nm-flip-under', '.nm-flip-scroll'
   ].join(',');
 
   function topOverlay() {
@@ -700,6 +706,8 @@
       if (e.target.closest(EX_SEL)) return;
       var ov = topOverlay();
       if (!ov) return;
+      /* v224 — 오늘의 신문 모달은 기사 좌우 넘기기가 주인공이다 (기사 넘김과 스와이프 백 분리) */
+      if (ov.id === 'newsModal') return;
       sw = { x: e.clientX, y: e.clientY, ov: ov, surf: surfaceOf(ov), active: false, id: e.pointerId,
         t: e.target, prevT: '', prevO: '', at: Date.now() };
       if (!sw.surf) sw.surf = ov;
