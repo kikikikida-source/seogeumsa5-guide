@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v214';
+      window.SG5_BUILD_VERSION = 'v215';
     })();
   </script>
   <style id="phHubStyles">
@@ -14203,6 +14203,27 @@ button.bx-row-a {
   #loanDsrCalc .dsr-chips button,
   #loanDsrCalc .dsr-seg button,
   .dsr-toast { transition: none !important; }
+}
+
+/* ---------- 금액 숫자 표시 ----------
+   사이트 전역 고정폭 숫자(tabular-nums)와 음수 자간 때문에
+   '1,561'의 1이 '1,56 1'처럼 떨어져 보이던 문제(2026-12-07 라이브 화면 확인).
+   이 화면의 금액은 비례폭 숫자로 또렷하게 그린다. */
+#loanDsrCalc .dsr-amt-big,
+#loanDsrCalc .dsr-amt-big .v,
+#loanDsrCalc .dsr-pay,
+#loanDsrCalc .dsr-pay .u,
+#loanDsrCalc .dsr-pay-sub,
+#loanDsrCalc .dsr-pay-sub b,
+#loanDsrCalc .dsr-kpi b,
+#loanDsrCalc .dsr-gauge-h b,
+#loanDsrCalc .dsr-limit-row b,
+#loanDsrCalc .dsr-limit-note,
+#loanDsrCalc .dsr-cmt b,
+#loanDsrCalc .dsr-hint b {
+  font-variant-numeric: normal;
+  font-feature-settings: normal;
+  letter-spacing: 0;
 }
 </style>
 </head>
