@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v231';
+      window.SG5_BUILD_VERSION = 'v232';
     })();
   </script>
   <style id="phHubStyles">
@@ -39054,7 +39054,10 @@ var MYE_LUNAR_BITS = [
       /* v223 · 고도화 1차 (편집에서 추가) */
       { id: 'sg5LeaseTimeline', label: '명도 타임라인', color: 'q-o', icon: 'i-clock', go: 'sg5LeaseTimeline' },
       { id: 'sg5JointOwnerCalc', label: '공동명의 설계', color: 'q-b', icon: 'i-buildings', go: 'sg5JointOwnerCalc' },
-      { id: 'sg5DdayCalendar', label: '내 D-Day', color: 'q-p', icon: 'i-calendar', go: 'sg5DdayCalendar' }
+      { id: 'sg5DdayCalendar', label: '내 D-Day', color: 'q-p', icon: 'i-calendar', go: 'sg5DdayCalendar' },
+      /* v231 · 고도화 R2 2차 (편집에서 추가) */
+      { id: 'sg5PaymentLedger', label: '납부 영수증 대장', color: 'q-g', icon: 'i-calc', go: 'sg5PaymentLedger' },
+      { id: 'sg5MoveLoanBlockCheck', label: '이주비 사전 점검', color: 'q-o', icon: 'i-alert', go: 'sg5MoveLoanBlockCheck' }
     ];
     /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
     var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
@@ -57085,6 +57088,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=230" defer></script>
 <script src="js/sg5-v231-applemaps.js?v=231" defer></script>
+<script src="js/sg5-v231-features.js?v=232" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

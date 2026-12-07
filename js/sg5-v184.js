@@ -657,7 +657,8 @@
     'sg5_calc_v1', 'sg5_my_home_v1', 'sg5_check_v1', 'sg5_fund_plan_v1',
     'sg5_quick_order_v1', 'sg5_calc_mode_v1', 'sg5_buyer_v1', 'sg5_like_on',
     'sg5_cmt_hearts_v1', 'sg5_recent_q_v1', 'sg5_theme', 'sg5_fs', 'sg5_season_off',
-    'sg5_wish_v1', 'sg5_move_v1', 'sg5_a11y_v1', 'sg5_saver_v1'
+    'sg5_wish_v1', 'sg5_move_v1', 'sg5_a11y_v1', 'sg5_saver_v1',
+    'sg5_pay_ledger_v1', 'sg5_loan_block_v1'
   ];
   function b64enc(str) {
     return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -687,7 +688,8 @@
     sg5_cmt_hearts_v1: '의견 공감', sg5_recent_q_v1: '최근 검색어',
     sg5_theme: '다크모드', sg5_fs: '글자 크기', sg5_season_off: '계절 효과',
     sg5_wish_v1: '희망평형 순위', sg5_move_v1: '이주 준비 체크',
-    sg5_a11y_v1: '접근성 설정', sg5_saver_v1: '데이터 절약'
+    sg5_a11y_v1: '접근성 설정', sg5_saver_v1: '데이터 절약',
+    sg5_pay_ledger_v1: '납부 영수증 대장', sg5_loan_block_v1: '이주비 점검 답'
   };
   function manWon(n) {
     n = Number(n) || 0;
@@ -757,6 +759,13 @@
           d = parts.length ? parts.join(' · ') : '켜진 항목 없음';
         } else if (k === 'sg5_saver_v1') {
           d = '데이터 절약 켜짐';
+        } else if (k === 'sg5_pay_ledger_v1') {
+          var pl = bkArr(v), tot = 0;
+          pl.forEach(function (x) { tot += Number(x && x.amount) || 0; });
+          d = pl.length ? pl.length + '건 · ' + manWon(tot) + ' 원' : '기록 없음';
+        } else if (k === 'sg5_loan_block_v1') {
+          var lb = bkJson(v) || {};
+          d = '7문항 중 ' + Object.keys(lb).length + '개 답함';
         }
       } catch (e) { d = '저장됨'; }
       out.push({ k: k, t: BACKUP_LABELS[k] || '저장 항목', d: d });
