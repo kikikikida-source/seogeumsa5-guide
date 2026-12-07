@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v234 · 고도화 R3 1차 — 5종
+   v235 · 고도화 R3 1차 — 5종
    ───────────────────────────────────────────────────────────────────────────
    설계: benchmarking/2026-12-08-upgrade-r3.md 의 ⑧①⑤④⑩
      ⑧ 스마트 스택 위젯      #sg5SmartStack        홈 맨 위 · 카드 3장 세로 넘김 · 8초 자동
@@ -140,7 +140,8 @@
     /* 홈 맨 위 위젯 — 바깥 카드 없이 카드만 떠 있게(:root[data-theme] .section 보다 세게) */
     '.section.v234-stack-sec,:root[data-theme] .section.v234-stack-sec{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 8px!important;backdrop-filter:none!important;border-radius:0!important}',
     'html[data-theme="dark"] .v234-stack-sec{background:transparent;border:0;box-shadow:none}',
-    '.v234-stk{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;outline:none}',
+    '.v234-stk{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;outline:none;border-radius:20px}',
+    '.v234-stk:focus-visible{outline:2px solid #1688F0;outline-offset:3px}',
     '.v234-track{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:8px;transition:transform .46s cubic-bezier(.32,.72,0,1);will-change:transform}',
     'html[data-motion="reduce"] .v234-track{transition:none}',
     '.v234-scard{position:relative;flex:0 0 auto;height:132px;border-radius:20px;padding:12px 14px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;background:linear-gradient(168deg,rgba(255,255,255,.94),rgba(246,250,255,.86));border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 20px -16px rgba(15,23,42,.5),0 2px 6px -4px rgba(15,23,42,.18);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);-webkit-tap-highlight-color:transparent;transition:transform .2s ease,opacity .3s ease}',
