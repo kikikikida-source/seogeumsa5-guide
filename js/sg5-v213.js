@@ -625,9 +625,13 @@
       '<svg aria-hidden="true" focusable="false"><use href="#i-vote"></use></svg>' +
       '<b>총회 모드</b><span>총회 당일 5개만 크게</span><em>켜기 ›</em>';
     b.addEventListener('click', function () { setAsm(true, true); });
-    var my = document.getElementById('rvMy');
-    if (my && my.parentNode === pane) pane.insertBefore(b, my.nextSibling);
-    else pane.insertBefore(b, pane.firstChild);
+    var anchor = document.getElementById('apNumbers');
+    if (anchor && anchor.parentNode === pane) pane.insertBefore(b, anchor);
+    else {
+      var my = document.getElementById('rvMy');
+      if (my && my.parentNode === pane) pane.insertBefore(b, my.nextSibling);
+      else pane.insertBefore(b, pane.firstChild);
+    }
   }
 
   /* 서비스워커에 총회 모드 필수 자산을 미리 받아 두게 한다 */
@@ -1375,14 +1379,16 @@
 
     var hint = document.createElement('span');
     hint.className = 'sg5sw-hint';
+    hint.setAttribute('aria-hidden', 'true');
     hint.innerHTML = ACT_ICON.star + '<b>저장</b>';
 
     var acts = document.createElement('div');
     acts.className = 'sg5sw-acts';
+    acts.setAttribute('aria-hidden', 'true');
     acts.innerHTML =
-      '<button type="button" class="sg5sw-act save" data-sw="save">' + ACT_ICON.star + '<span>저장</span></button>' +
-      '<button type="button" class="sg5sw-act share" data-sw="share">' + ACT_ICON.share + '<span>공유</span></button>' +
-      '<button type="button" class="sg5sw-act read" data-sw="read">' + ACT_ICON.read + '<span>읽음</span></button>';
+      '<button type="button" class="sg5sw-act save" data-sw="save" tabindex="-1">' + ACT_ICON.star + '<span>저장</span></button>' +
+      '<button type="button" class="sg5sw-act share" data-sw="share" tabindex="-1">' + ACT_ICON.share + '<span>공유</span></button>' +
+      '<button type="button" class="sg5sw-act read" data-sw="read" tabindex="-1">' + ACT_ICON.read + '<span>읽음</span></button>';
     row.appendChild(hint);
     row.appendChild(acts);
 
@@ -1430,7 +1436,14 @@
     }
     if (hint) hint.style.opacity = '0';
     row.setAttribute('data-sw-x', String(x));
-    row.classList.toggle('sg5sw-open', x <= -OPEN_W + 1);
+    var openNow = x <= -OPEN_W + 1;
+    row.classList.toggle('sg5sw-open', openNow);
+    if (acts) {
+      acts.setAttribute('aria-hidden', openNow ? 'false' : 'true');
+      Array.prototype.forEach.call(acts.querySelectorAll('button'), function (b) {
+        b.tabIndex = openNow ? 0 : -1;
+      });
+    }
     if (live && x <= -OPEN_W + 1 && !row.__sg5h) { row.__sg5h = 1; haptic('light'); }
     if (x > -OPEN_W + 20) row.__sg5h = 0;
   }
@@ -1440,7 +1453,12 @@
     row.classList.add('sg5sw-snap');
     row.style.transform = 'translate3d(0,0,0)';
     var acts = row.querySelector(':scope > .sg5sw-acts');
-    if (acts) { acts.style.width = '0px'; acts.style.transform = 'translate3d(' + OPEN_W + 'px,0,0)'; }
+    if (acts) {
+      acts.style.width = '0px';
+      acts.style.transform = 'translate3d(' + OPEN_W + 'px,0,0)';
+      acts.setAttribute('aria-hidden', 'true');
+      Array.prototype.forEach.call(acts.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
+    }
     row.setAttribute('data-sw-x', '0');
     if (swState.row === row) { swState.row = null; swState.open = false; }
   }
