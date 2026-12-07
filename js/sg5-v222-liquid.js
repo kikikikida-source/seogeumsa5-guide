@@ -584,6 +584,10 @@
       setTimeout(checkOpen, 520);
     }, true);
 
+    /* v233 — 오늘의 신문처럼 '누른 즉시' 열려야 하는 목록은 폴링을 기다리지 않고
+       클릭 직후(같은 틱) 이 함수를 불러 모프를 바로 시작한다. */
+    try { W.__sg5ZoomCheck = checkOpen; } catch (e) {}
+
     function checkOpen() {
       var p = ZOOM.pending;
       if (!p) return;

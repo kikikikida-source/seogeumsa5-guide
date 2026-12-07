@@ -56,6 +56,14 @@
 
   if (REDUCED) { window.SG5V204 = { version: V, reduced: true, recent: function () { return []; }, nodes: function () { return 0; } }; return; }
 
+  /* ── v233 · 카운트업 끔 (사용자 요청: "숫자 올라가는 애니메이션은 없애도 될 것 같애") ──
+     숫자는 처음부터 확정값으로 보인다. 아래 코드는 되살릴 때를 위해 그대로 둔다. */
+  var COUNTUP_OFF = true;
+  if (COUNTUP_OFF) {
+    window.SG5V204 = { version: V, off: true, reduced: false, recent: function () { return []; }, nodes: function () { return 0; } };
+    return;
+  }
+
   /* ── 기존 카운터 정리 ──────────────────────────────────────────────────
      v146 인라인 카운터(9개 id)와 v199 카운터(.ap-num)가 같은 글자를
      다시 0부터 굴리면 중간값을 목표로 삼아 숫자가 깨진다 → v204 가 전담한다. */

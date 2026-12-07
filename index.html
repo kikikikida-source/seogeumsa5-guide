@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v233';
+      window.SG5_BUILD_VERSION = 'v234';
     })();
   </script>
   <style id="phHubStyles">
@@ -27704,17 +27704,44 @@ window.SG5Share = (function () {
         return lines;
       }
 
+      /* v233 — 캔버스에 글자를 그리기 전에 웹폰트(한글 서브셋 포함)를 확실히 받아 둔다.
+         서브셋이 아직 안 와 있으면 그 글자만 다른 글꼴로 떨어져 굵기가 들쭉날쭉해진다. */
+      var sg5NewsFontsDone = false;
+      function sg5NewsFontsReady(text) {
+        try {
+          if (!document.fonts || !document.fonts.load) return Promise.resolve();
+          if (sg5NewsFontsDone) return document.fonts.ready || Promise.resolve();
+          var t = String(text || '가나다라마바사아자차카타파하 0123456789 % · “” … 〜');
+          var faces = [
+            '800 44px "pretendard"', '800 44px Pretendard', '800 44px "Noto Sans KR"',
+            '800 28px "Noto Sans KR"', '400 34px "Noto Sans KR"', '600 34px "Noto Sans KR"',
+            '700 22px "Noto Sans KR"', '600 29px "Noto Sans KR"', '800 24px "Noto Sans KR"'
+          ];
+          var jobs = faces.map(function (f) {
+            try { return document.fonts.load(f, t); } catch (e) { return Promise.resolve(); }
+          });
+          return Promise.all(jobs).then(function () {
+            return document.fonts.ready;
+          }).then(function () {
+            sg5NewsFontsDone = true;
+          })['catch'](function () {});
+        } catch (e) { return Promise.resolve(); }
+      }
+
       function renderArticleClip(item, dateLabel, pageIdx, pageTotal) {
         var imgUrl = item.image || item.img || item.thumbnail || (item.url && typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[item.url]) || '';
-        return loadCorsImage(imgUrl).then(function (loadedImg) {
+        return Promise.all([loadCorsImage(imgUrl), sg5NewsFontsReady(item && item.title)]).then(function (__ready) {
+          var loadedImg = __ready[0];
           var W = 1080, PX = 68, CW = W - PX * 2;
           var SANS = '"Noto Sans KR","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-          var SERIF = '"Noto Serif KR","Nanum Myeongjo",Georgia,serif';
+          /* v233 — 명조 웹폰트에서 빠지는 글자(잡·% 등)가 굵기만 얇게 떨어지던 문제.
+             한글 완성형·숫자·기호를 모두 같은 굵기로 가진 산세리프로 통일한다. */
+          var SERIF = '"pretendard",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,sans-serif';
 
           var tmp = document.createElement('canvas');
           var tctx = tmp.getContext('2d');
 
-          tctx.font = '900 44px ' + SERIF;
+          tctx.font = '800 44px ' + SERIF;
           var titleLines = wrapLines(tctx, item.title || '', CW);
 
           var bodyParas = Array.isArray(item.body) && item.body.length ? item.body : (item.summary ? [item.summary] : []);
@@ -27765,7 +27792,7 @@ window.SG5Share = (function () {
 
           /* 머리줄(‘오늘의 신문’·날짜)은 검은 선 위 맨 위 띄에, 카테고리 배지는 선 아래에 크게 (v137) */
           ctx.fillStyle = '#17150f';
-          ctx.font = '900 24px ' + SANS;
+          ctx.font = '800 24px ' + SANS;
           ctx.fillText('오늘의 신문', PX, 32);
           ctx.fillStyle = '#64748b';
           ctx.font = '700 20px ' + SANS;
@@ -27794,7 +27821,7 @@ window.SG5Share = (function () {
 
           var curY = 176;
           ctx.fillStyle = '#17150f';
-          ctx.font = '900 44px ' + SERIF;
+          ctx.font = '800 44px ' + SERIF;
           titleLines.forEach(function (ln) {
             ctx.fillText(ln, PX, curY);
             curY += 58;
@@ -28080,6 +28107,7 @@ window.SG5Share = (function () {
 
 
       function renderGridSheet(items4, dateLabel, pageIdx, pageTotal) {
+        return sg5NewsFontsReady((items4[0] && items4[0].title) || '').then(function () {
         return new Promise(function (res) {
           var W = 1240, H = 1720, PX = 54, GAP = 26;
           var CW = W - PX * 2;
@@ -28087,7 +28115,9 @@ window.SG5Share = (function () {
           var TOP_Y = 112, BOT_Y = H - 130;
           var ROW_H = Math.floor((BOT_Y - TOP_Y - GAP) / 2);
           var SANS = '"Noto Sans KR","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-          var SERIF = '"Noto Serif KR","Nanum Myeongjo",Georgia,serif';
+          /* v233 — 명조 웹폰트에서 빠지는 글자(잡·% 등)가 굵기만 얇게 떨어지던 문제.
+             한글 완성형·숫자·기호를 모두 같은 굵기로 가진 산세리프로 통일한다. */
+          var SERIF = '"pretendard",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,sans-serif';
 
           var canvas = document.createElement('canvas');
           canvas.width = W;
@@ -28101,7 +28131,7 @@ window.SG5Share = (function () {
           ctx.fillStyle = '#17150f';
           ctx.fillRect(PX, 36, CW, 4);
           ctx.fillRect(PX, 43, CW, 1.5);
-          ctx.font = '900 24px ' + SANS;
+          ctx.font = '800 24px ' + SANS;
           ctx.fillText('서금사5구역 조합원 정보소통공간 · 오늘의 신문', PX, 78);
           ctx.fillStyle = '#64748b';
           ctx.font = '700 22px ' + SANS;
@@ -28151,7 +28181,7 @@ window.SG5Share = (function () {
 
             cy += 38;
             ctx.fillStyle = '#17150f';
-            ctx.font = '900 28px ' + SERIF;
+            ctx.font = '800 28px ' + SERIF;
             var tLines = wrapLines(ctx, item.title || '', innerW).slice(0, 3);
             tLines.forEach(function (ln) {
               ctx.fillText(ln, x + pad, cy);
@@ -28217,6 +28247,7 @@ window.SG5Share = (function () {
           canvas.toBlob(function (blob) {
             res({ blob: blob, dataUrl: canvas.toDataURL('image/png'), title: '신문 지면 ' + pageIdx + '면' });
           }, 'image/png');
+        });
         });
       }
 
@@ -30793,6 +30824,8 @@ window.SG5Share = (function () {
       var __dlChartState = { apt: '금정구 평균', period: '1y', metric: 'sale_jeonse', activeIdx: -1 };
 
       function drawTrendChart(wrapEl, legendEl, prof, state) {
+        /* v233 — iOS Stocks 스타일(베지어·영역·크로스헤어) 렌더러가 있으면 그쪽이 그린다 */
+        if (window.SG5V233 && window.SG5V233.trend && window.SG5V233.trend.draw(wrapEl, legendEl, prof, state)) return;
         if (!wrapEl || !prof) return;
         var pts = (prof.series && prof.series[state.period]) || prof.series['1y'];
         if (!pts || !pts.length) return;
@@ -57089,6 +57122,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v230-infographic.js?v=230" defer></script>
 <script src="js/sg5-v231-applemaps.js?v=231" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
+<script src="js/sg5-v233-ios.js?v=234" defer></script>
+<script src="js/sg5-v233-news.js?v=234" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
