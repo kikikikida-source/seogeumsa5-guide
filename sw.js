@@ -32,6 +32,7 @@ const PRECACHE = [
   '/js/sg5-v220.js',
   '/js/sg5-v222-liquid.js',
   '/js/sg5-v223.js',
+  '/js/sg5-v226.js',
   /* v213 · 총회 모드 — 총회 당일 인터넷이 느려도 이 다섯 화면은 열리도록 미리 받아 둔다 */
   '/data/busan_zone_detail.json',
   '/js/redev-zones-data.js'
@@ -42,7 +43,8 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       await Promise.allSettled(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
-      await self.skipWaiting();
+      /* v226 · 새 버전은 바로 덮어쓰지 않고 '설치 대기'로 둔다.
+         페이지(v226 배너·새로고침 버튼)가 SKIP_WAITING 신호를 보내면 그때 활성화된다. */
     })()
   );
 });
@@ -227,10 +229,15 @@ self.addEventListener('notificationclick', (event) => {
 
 // 페이지에서 '지금 설치'를 눌렀을 때 새 서비스워커를 바로 적용
 self.addEventListener('message', (event) => {
-  if (event.data === 'skip-waiting') self.skipWaiting();
+  /* v226 · 두 가지 표기를 모두 받는다(문자열 'skip-waiting' / 객체 {type:'SKIP_WAITING'}) */
+  const d = event.data;
+  if (d === 'skip-waiting' || d === 'SKIP_WAITING') self.skipWaiting();
+  else if (d && typeof d === 'object') {
+    const t = String(d.type || '').toLowerCase();
+    if (t === 'skip_waiting' || t === 'skip-waiting') self.skipWaiting();
+  }
 
   /* v213 · 총회 모드 필수 자산 미리 받기 — 페이지가 목록을 보내면 캐시에 담아 둔다 */
-  const d = event.data;
   if (d && d.type === 'sg5-precache-assembly' && Array.isArray(d.urls) && d.urls.length) {
     event.waitUntil((async () => {
       const cache = await caches.open(CACHE_NAME);

@@ -3,18 +3,26 @@
 //
 //  GET  /api/push-send  (x-cron-secret)                → 구독자 수만 확인
 //  POST /api/push-send  (x-cron-secret)
-//       { title?, body?, url?, tag?, dryRun? }        → 전체 구독자에게 발송
+//       { title?, body?, url?, tag?, topic?, dryRun? } → 전체 구독자(또는 topic 켠 구독자)에게 발송
+//
+//  v226 · 맞춤 푸시 토픽
+//   topic 을 넣으면 ① 응답 payload 에 topic 이 실려 기기 서비스워커가 설정을 한 번 더 보고,
+//   ② push_subscriptions.topics 컬럼이 있으면 서버에서도 그 주제를 켠 구독자만 골라 보낸다.
+//   (컬럼이 없거나 아직 비어 있는 예전 구독자는 그대로 보낸다 — 기기에서 최종으로 걸러진다.)
+//   topic 키: 'briefing'(아침 7시 브리핑) · 'gosi'(고시·총회 공고) · 'news'(뉴스 속보) · 'deal'(실거래 변동)
 //
 // 예약 작업에서는 아래처럼 호출합니다.
 //   curl -s -X POST https://seogeumsa5-guide.vercel.app/api/push-send \
 //        -H "x-cron-secret: $PUSH_CRON_SECRET" -H "Content-Type: application/json" \
-//        -d '{"title":"오늘의 서금사5 소식","body":"오늘의 신문·실거래 시세가 올라왔습니다."}'
+//        -d '{"title":"오늘의 서금사5 소식","body":"오늘의 신문·실거래 시세가 올라왔습니다.","topic":"briefing"}'
 
 import webpush from 'web-push';
 
 const TABLE = 'push_subscriptions';
 const DEFAULT_TITLE = '오늘의 서금사5 소식';
 const DEFAULT_BODY = '오늘의 신문·실거래 시세·공고가 업데이트됐습니다. 눌러서 확인하세요.';
+/* v226 · 알림 주제 키 — 페이지 설정 스위치와 같은 값 */
+const TOPIC_KEYS = ['gosi', 'news', 'deal', 'briefing'];
 
 /* v153 · 소유주 인증 신청 알림 — 공개 호출이지만 개인정보를 받지 않고,
    IP 1분 1회 · 서버 30초 1회로 제한합니다. (새 함수를 만들지 않고 여기에 붙임) */
@@ -101,12 +109,13 @@ function str(v, max) {
   return String(v == null ? '' : v).trim().slice(0, max);
 }
 
-async function loadSubscriptions(supabaseUrl, secret) {
+async function loadSubscriptions(supabaseUrl, secret, withTopics) {
   const out = [];
   const pageSize = 1000;
+  const select = withTopics ? 'id,endpoint,p256dh,auth,topics' : 'id,endpoint,p256dh,auth';
   for (let from = 0; from < 20000; from += pageSize) {
     const r = await fetch(
-      `${supabaseUrl}/rest/v1/${TABLE}?select=id,endpoint,p256dh,auth&order=created_at.asc&limit=${pageSize}&offset=${from}`,
+      `${supabaseUrl}/rest/v1/${TABLE}?select=${select}&order=created_at.asc&limit=${pageSize}&offset=${from}`,
       { headers: sbHeaders(secret) }
     );
     if (!r.ok) throw new Error('subscription_read_failed');
@@ -116,6 +125,26 @@ async function loadSubscriptions(supabaseUrl, secret) {
     if (rows.length < pageSize) break;
   }
   return out;
+}
+
+/* v226 · topics 컬럼이 있는 스키마인지 확인한다(없으면 알림을 깨지 않고 컬럼 없이 읽는다) */
+async function hasTopicsColumn(supabaseUrl, secret) {
+  try {
+    const r = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?select=id,topics&limit=1`, {
+      headers: sbHeaders(secret),
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* topics 는 'gosi,news' 같은 콤마 문자열이다.
+   비어 있으면(예전 구독자·아직 저장 전) 보낸다 — 기기 서비스워커가 설정을 보고 최종으로 거른다. */
+function topicsAllow(csv, topic) {
+  const s = String(csv == null ? '' : csv).trim();
+  if (!s) return true;
+  return s.split(',').map((x) => x.trim()).filter(Boolean).indexOf(topic) >= 0;
 }
 
 async function removeStale(supabaseUrl, secret, ids) {
@@ -155,26 +184,52 @@ export default async function handler(req, res) {
   }
 
   try {
-    const subs = await loadSubscriptions(supabaseUrl, supabaseSecret);
+    /* v226 · topic 이 오면 서버에서도 걸러 본다(컬럼이 없으면 그냥 전체 발송) */
+    const body = req.method === 'POST' ? parseBody(req) : {};
+    const topic = str(body.topic, 20);
+    const wantTopics = !!topic;
+    const withTopics = wantTopics ? await hasTopicsColumn(supabaseUrl, supabaseSecret) : false;
+    const subs = await loadSubscriptions(supabaseUrl, supabaseSecret, withTopics);
+    const targets = withTopics ? subs.filter((s) => topicsAllow(s.topics, topic)) : subs;
+    const topicInfo = {
+      topic: topic || null,
+      topic_known: !topic || TOPIC_KEYS.indexOf(topic) >= 0,
+      topics_column: withTopics,
+    };
 
     if (req.method === 'GET') {
-      return res.status(200).json({ ok: true, subscribers: subs.length });
+      return res.status(200).json({ ok: true, subscribers: subs.length, ...topicInfo });
     }
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
 
-    const body = parseBody(req);
     const title = str(body.title, 80) || DEFAULT_TITLE;
     const message = str(body.body, 300) || DEFAULT_BODY;
     const url = str(body.url, 300) || '/?view=news';
     const tag = str(body.tag, 40) || 'sg5-daily';
-    /* v198 · 알림 주제 — 서비스워커가 이 값을 보고 사용자가 끈 주제는 표시하지 않는다 */
-    const topic = str(body.topic, 20);
 
     if (body.dryRun) {
-      return res.status(200).json({ ok: true, dryRun: true, subscribers: subs.length, title, body: message, url });
+      return res.status(200).json({
+        ok: true,
+        dryRun: true,
+        subscribers: subs.length,
+        matched: targets.length,
+        ...topicInfo,
+        title,
+        body: message,
+        url,
+      });
     }
-    if (!subs.length) {
-      return res.status(200).json({ ok: true, total: 0, sent: 0, failed: 0, removed: 0, note: 'no_subscribers' });
+    if (!targets.length) {
+      return res.status(200).json({
+        ok: true,
+        total: subs.length,
+        matched: 0,
+        sent: 0,
+        failed: 0,
+        removed: 0,
+        ...topicInfo,
+        note: subs.length ? 'no_subscribers_for_topic' : 'no_subscribers',
+      });
     }
 
     webpush.setVapidDetails(
@@ -190,7 +245,7 @@ export default async function handler(req, res) {
     const errors = [];
 
     await Promise.all(
-      subs.map(async (s) => {
+      targets.map(async (s) => {
         const subscription = { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } };
         try {
           await webpush.sendNotification(subscription, payload, { TTL: 60 * 60 * 12, urgency: 'normal' });
@@ -209,9 +264,11 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       total: subs.length,
+      matched: targets.length,
       sent,
       failed,
       removed: staleIds.length,
+      ...topicInfo,
       errors,
     });
   } catch (e) {
