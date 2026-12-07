@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v215';
+      window.SG5_BUILD_VERSION = 'v216';
     })();
   </script>
   <style id="phHubStyles">
@@ -22364,6 +22364,14 @@ window.SG5Share = (function () {
 </div>
     </section>
 
+    <!-- v215 · ④ 내 서류 사진 보관함 — 기기(IndexedDB)에만 저장 -->
+    <section class="section" id="vault" aria-labelledby="v215VaultH">
+<span class="section-kicker">내 서류 · 기기 저장</span>
+<h2 id="v215VaultH">내 서류 사진 보관함</h2>
+<p class="section-desc">등기부등본 · 분양신청 통지서 · 감정평가 통지 · 서면결의서 사본을 사진으로 모아 둡니다. 총회·이주 현장에서 바로 꺼내 보세요.</p>
+<div id="v215Vault"></div>
+    </section>
+
     <section class="section v4-meet" id="v4meeting" data-group="comm">
 <span class="section-kicker">총회 · 서면결의 한 장 요약</span>
 <h2>서면결의서, 철회하고 직접 나가려면 이 순서입니다</h2>
@@ -22424,6 +22432,21 @@ window.SG5Share = (function () {
   ※ 2026년 7월 1일 시행 도시정비법 조문을 기준으로 정리했습니다. 정족수와 절차는 정관과 개정 법령에 따라 달라질 수 있어,
   총회 전에는 조합이 배포한 공고문 · 안건 설명서 · 정관을 함께 확인하시기를 권합니다.
 </p>
+    </section>
+
+    <!-- v215 · ② 총회 의결 → 이행 추적표 — 공개 원문에서 확인되는 범위만 -->
+    <section class="section" id="resolution" aria-labelledby="v215ResH">
+<span class="section-kicker">총회 · 의결 이행</span>
+<h2 id="v215ResH">의결한 일, 지금 어디까지 왔나</h2>
+<p class="section-desc">고시문·회의록에서 확인되는 안건만 모았습니다. 원문에 없는 칸은 <b>자료 확인 중</b>으로 두었습니다. 안건을 누르면 근거 원문이 열립니다.</p>
+<div class="v215-res-sum" id="v215ResSummary"></div>
+<div class="v215-res-head" aria-hidden="true"><span>의결일</span><span>안건 · 요구한 것</span><span>가결률</span><span>지금 상태</span><span>다음 확인일</span></div>
+<div class="v215-res-list" id="v215ResList" role="table" aria-label="총회 의결 이행 추적표"></div>
+<div class="v215-res-next">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+  <div><b>다음 확인일 · 2026. 12. 31.</b><span>시공사 공사비 검토 회신(공문 원문). 이 답이 늦어지면 관리처분 일정도 함께 밀립니다.</span></div>
+</div>
+<p class="v215-res-note"><b>근거</b> · 금정구 고시 제2024-113호, 제86차 임원회의 회의록(2026. 11. 19.), 설계변경안(2026. 08.). 표의 상태는 공개 자료에서 확인되는 범위만 적었고, 조합 내부 집행 기록은 조합에 열람·복사 청구로 확인합니다.</p>
     </section>
 
         <!-- v153 · 4) 총회 안건 모의투표 · 준비물 체크 -->
@@ -33182,6 +33205,9 @@ var MYE_LUNAR_BITS = [
         { id: 'v200HubTax', t: '세금 — 취득·양도', k: '세금 취득세 양도세 종부세 공동명의 절세', sub: '내 상황 · 세금', act: function () { if (window.v200ShowHub) window.v200ShowHub('tax'); } },
         { id: 'v200HubLease', t: '임대 — 세입자·명도', k: '임대 세입자 명도 보증금 월세 갱신 이주', sub: '내 상황 · 임대', act: function () { if (window.v200ShowHub) window.v200ShowHub('lease'); } },
         { id: 'v200BriefIntro', t: '1분 브리핑 · 처음 안내', k: '1분 브리핑 처음 온보딩 안내 요약 소개', sub: '홈 · 도구', act: function () { if (window.v200OpenBriefIntro) window.v200OpenBriefIntro(); else phGo('rvMy'); } },
+        /* v215 · 고도화 3차 */
+        { id: 'resolution', t: '의결 이행 추적표', k: '의결 이행 추적 총회 가결률 요구한 것 지금 상태 미착수 확인 중 다음 확인일 조합설립인가 사업시행인가 분양신청 임원회의 회의록 설계변경', sub: '자료·투표 · 총회' },
+        { id: 'vault', t: '내 서류 사진 보관함', k: '서류 보관함 사진 등기부등본 분양신청 통지서 감정평가 통지 서면결의서 사본 기기 저장 백업 내 서류', sub: '자료·투표 · 내 서류' },
       ];
 
       var TOOLS = [
@@ -38705,7 +38731,10 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5QaBox', label: 'Q&A 답변함', color: 'q-v', icon: 'i-help', go: 'sg5QaBox' },
       { id: 'v4pollBoard', label: '총회 모의투표', color: 'q-b', icon: 'i-vote', go: 'v4pollBoard' },
       { id: 'asilNationalBox', label: '전국 매물·거래', color: 'q-p', icon: 'i-buildings', go: 'asilNationalBox' },
-      { id: 'brief', label: '1분 브리핑', color: 'q-s', icon: 'i-send', action: 'brief' }
+      { id: 'brief', label: '1분 브리핑', color: 'q-s', icon: 'i-send', action: 'brief' },
+      /* v215 · 고도화 3차 */
+      { id: 'resolution', label: '의결 이행 추적', color: 'q-s', icon: 'i-check-circle', go: 'resolution' },
+      { id: 'vault', label: '내 서류 보관함', color: 'q-g', icon: 'i-folder', go: 'vault' }
     ];
     /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
     var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
@@ -56092,6 +56121,7 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script src="js/sg5-v204.js?v=205" defer></script>
 <script src="js/sg5-v212.js?v=212" defer></script>
 <script src="js/sg5-v213.js?v=213" defer></script>
+<script src="js/sg5-v215.js?v=216" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
