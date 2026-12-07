@@ -681,8 +681,8 @@
        기사 좌우 넘기기(이전/다음)와 같은 제스처라, 둘이 함께 움직이면 버벅이고
        오른쪽으로 밀다 모달이 닫혀 버린다. 모달은 X·바깥 탭·폰 뒤로가기로 닫는다.
        (#newsModal 안쪽만 — 같은 .news-modal-backdrop 클래스를 쓰는 다른 모달은 그대로 둔다) */
-    '#newsModal', '.nm-flip-stage', '.nm-flip-page',
-    '.nm-flip-sheet', '.nm-flip-under', '.nm-flip-scroll'
+    '#newsModal', '.nm-flip-stage', '.nm-slide',
+    '.nm-flip-scroll'
   ].join(',');
 
   function topOverlay() {
