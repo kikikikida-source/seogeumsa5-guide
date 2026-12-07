@@ -1451,7 +1451,8 @@
     var w = -x;
     if (acts) {
       acts.style.width = w.toFixed(1) + 'px';
-      acts.style.transform = 'translate3d(' + (OPEN_W - w).toFixed(1) + 'px,0,0)';
+      /* 행을 왼쪽으로 밀어낸 만큼(w) 액션을 오른쪽으로 되돌려, 액션 오른쪽 끝이 항상 컨테이너 오른쪽 끝에 붙게 한다 */
+      acts.style.transform = 'translate3d(' + w.toFixed(1) + 'px,0,0)';
     }
     if (hint) hint.style.opacity = '0';
     row.setAttribute('data-sw-x', String(x));
@@ -1474,7 +1475,7 @@
     var acts = row.querySelector(':scope > .sg5sw-acts');
     if (acts) {
       acts.style.width = '0px';
-      acts.style.transform = 'translate3d(' + OPEN_W + 'px,0,0)';
+      acts.style.transform = 'translate3d(0,0,0)';
       acts.setAttribute('aria-hidden', 'true');
       Array.prototype.forEach.call(acts.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
     }
