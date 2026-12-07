@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v234';
+      window.SG5_BUILD_VERSION = 'v235';
     })();
   </script>
   <style id="phHubStyles">
@@ -33526,6 +33526,10 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5LeaseTimeline', t: '임대차·명도 타임라인', k: '임대차 명도 타임라인 세입자 만기 갱신거절 통지 기한 6개월 2개월 내용증명 명도 완료 전세금 반환 자금 이주일 문자 초안', sub: '사업·계산 · 계산기' },
         { id: 'sg5JointOwnerCalc', t: '공동명의 설계표', k: '공동명의 단독명의 기본공제 250만 500만 종부세 12억 18억 부부특례 세율구간 분산 취득세 장기보유특별공제 장특공제 비과세 대표조합원', sub: '사업·계산 · 계산기' },
         { id: 'sg5DdayCalendar', t: '내 재개발 D-Day', k: '디데이 dday 캘린더 ics 구역 마일스톤 관리처분 인가 예상 이주 철거 공사비 회신 조합장 선거 내 일정 세무 상담 서류 마감', sub: '사업·계산 · 일정' },
+        /* v234 · R3 1차 */
+        { id: 'sg5NoticeVerify', t: '통지서 검산', k: '통지서 검산 관리처분 통지서 분양신청 안내문 종전자산 감정가 비례율 권리가액 분양가 분담금 환급금 기준일 산식 차이 조합 문구 복사', sub: '사업·계산 · 받은 서류' },
+        { id: 'sg5BreakevenChart', t: '손익분기 분양가', k: '손익분기 분양가 일반분양 평당가 비례율 100% 기준선 커브 내 분담금 손익분기점', sub: '사업·계산 · 그림' },
+        { id: 'sg5Budget100', t: '사업수지 100원', k: '사업수지 수입 지출 구성 100원 조합원 분양 일반분양 상가 공사비 보상비 설계 감리 용역 이주비 이자 일반관리비 비례율 공식', sub: '사업·계산 · 그림' },
       ];
 
       var TOOLS = [
@@ -57124,6 +57128,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v231-features.js?v=233" defer></script>
 <script src="js/sg5-v233-ios.js?v=234" defer></script>
 <script src="js/sg5-v233-news.js?v=234" defer></script>
+<script src="js/sg5-v235-r3a.js?v=235" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

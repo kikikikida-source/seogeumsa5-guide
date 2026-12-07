@@ -658,7 +658,8 @@
     'sg5_quick_order_v1', 'sg5_calc_mode_v1', 'sg5_buyer_v1', 'sg5_like_on',
     'sg5_cmt_hearts_v1', 'sg5_recent_q_v1', 'sg5_theme', 'sg5_fs', 'sg5_season_off',
     'sg5_wish_v1', 'sg5_move_v1', 'sg5_a11y_v1', 'sg5_saver_v1',
-    'sg5_pay_ledger_v1', 'sg5_loan_block_v1'
+    'sg5_pay_ledger_v1', 'sg5_loan_block_v1',
+    'sg5_notice_verify_v1', 'sg5_haptic_v1', 'sg5_stack_auto_v1'
   ];
   function b64enc(str) {
     return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -689,7 +690,8 @@
     sg5_theme: '다크모드', sg5_fs: '글자 크기', sg5_season_off: '계절 효과',
     sg5_wish_v1: '희망평형 순위', sg5_move_v1: '이주 준비 체크',
     sg5_a11y_v1: '접근성 설정', sg5_saver_v1: '데이터 절약',
-    sg5_pay_ledger_v1: '납부 영수증 대장', sg5_loan_block_v1: '이주비 점검 답'
+    sg5_pay_ledger_v1: '납부 영수증 대장', sg5_loan_block_v1: '이주비 점검 답',
+    sg5_notice_verify_v1: '통지서 검산 입력', sg5_haptic_v1: '진동(햅틱)', sg5_stack_auto_v1: '홈 카드 자동 넘김'
   };
   function manWon(n) {
     n = Number(n) || 0;
@@ -766,6 +768,15 @@
         } else if (k === 'sg5_loan_block_v1') {
           var lb = bkJson(v) || {};
           d = '7문항 중 ' + Object.keys(lb).length + '개 답함';
+        } else if (k === 'sg5_notice_verify_v1') {
+          var nv = bkJson(v) || {};
+          d = (nv.asset ? '종전자산 ' + manWon(nv.asset) : '입력 전') +
+            (nv.ratio ? ' · 비례율 ' + nv.ratio + '%' : '') +
+            (nv.pay || nv.right ? ' · 권리가액 ' + manWon(nv.right) : '');
+        } else if (k === 'sg5_haptic_v1') {
+          d = String(v) === '0' ? '진동 끔' : '진동 켬';
+        } else if (k === 'sg5_stack_auto_v1') {
+          d = String(v) === '0' ? '자동 넘김 끔' : '자동 넘김 켬';
         }
       } catch (e) { d = '저장됨'; }
       out.push({ k: k, t: BACKUP_LABELS[k] || '저장 항목', d: d });
