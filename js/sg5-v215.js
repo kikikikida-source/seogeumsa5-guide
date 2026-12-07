@@ -442,25 +442,25 @@
   var DOCS = {
     gosi: {
       title: '사업시행계획인가 고시',
-      sub: '금정구 고시 제2024-113호 · 2024. 07. 29.',
+      sub: '금정구 고시 제2024-113호 · 2024. 07. 29. · 19쪽 · 0.4MB',
       href: 'files/seogeumsa5-gosi-2024-113.pdf',
       name: '서금사5구역_사업시행계획인가_고시'
     },
     design: {
       title: '설계변경안 (2026. 08.)',
-      sub: '28쪽 · 검토 중인 변경안',
+      sub: '28쪽 · 21MB · 검토 중인 변경안',
       href: 'files/seogeumsa5-design-change-260807.pdf',
       name: '서금사5구역_설계변경안'
     },
     board86: {
       title: '제86차 임원회의 회의록',
-      sub: '2026. 11. 19. · 7쪽',
+      sub: '2026. 11. 19. · 7쪽 · 1.0MB',
       href: 'files/seogeumsa5-board-86-20261119.pdf',
       name: '20261119_서금사5구역_제86차_임원회의_회의록'
     },
     costreply: {
       title: '시공사 공사비 산출·회신 일정 답변 공문',
-      sub: '2026. 10. 28. · 1쪽',
+      sub: '2026. 10. 28. · 1쪽 · 0.2MB',
       href: 'files/seogeumsa5-contractor-cost-reply-20261028.pdf',
       name: '20261028_서금사5구역_시공사_공사비산출_회신일정_답변공문'
     }
@@ -1037,6 +1037,7 @@
         for (var i = 0; i < VAULT.list.length; i++) if (VAULT.list[i].id === VW.id) rec = VAULT.list[i];
         if (rec) {
           rec.cat = k;
+          VAULT.cat = 'all';
           dbPut(rec).then(function () {
             toast('분류를 ' + catLabel(k) + '(으)로 바꿨습니다');
             loadVault();
