@@ -326,7 +326,8 @@
       (N.exhausted
         ? '통과 구역 22곳 모두보다 오래 머물고 있습니다. 남은 기간을 분포로 가늠하기 어려워 조합 공고로 확인이 필요합니다.'
         : '통과 구역 22곳 중 ' + N.within + '곳은 우리가 지금 머문 ' + Math.floor(N.ours) + '개월 안에 인가를 받았습니다. ' +
-          '우리처럼 더 오래 걸린 ' + N.remain.length + '곳의 <b>남은 기간 ' + N.remain[0] + '~' + N.remain[N.remain.length - 1] + '개월</b>을 적용해 범위를 잡았습니다.') + '</p>' +
+          '우리처럼 더 오래 걸린 ' + N.remain.length + '곳의 <b>남은 기간 ' + Math.round(N.remain[0]) + '~' +
+            Math.round(N.remain[N.remain.length - 1]) + '개월</b>을 적용해 범위를 잡았습니다.') + '</p>' +
       '<div class="sg5-mw-foot">' +
       '<span class="sg5-mw-src">부산시 정비사업 통합홈페이지 378곳 단계별 인가일(2026.09.30 기준) · 계산 ' + mmdd(today) + '</span>' +
       '<button type="button" class="sg5-mw-share" data-sg5-mw-share>카톡 공유</button>' +
@@ -429,7 +430,8 @@
         setTimeout(function () { ltEl.classList.remove('is-swap'); }, 320);
       }
     }
-    if (crumbEl) crumbEl.textContent = name;
+    /* 홈은 헤더의 '서금사5구역'과 같은 뜻이라 표제를 붙이지 않는다 */
+    if (crumbEl) crumbEl.textContent = (tab === 'home') ? '' : name;
     updateLargeTitle();
   }
 
