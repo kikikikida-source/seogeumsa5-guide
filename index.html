@@ -7817,7 +7817,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v210';
+      window.SG5_BUILD_VERSION = 'v211';
     })();
   </script>
   <style id="phHubStyles">
@@ -46865,7 +46865,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
         tag: '서금사13', tone: 'hot',
         title: '정비구역 지정(안) 공람 12/7 마감',
         meta: '금정구 공고 제2026-1416호 · 2026.11.04 게시',
-        body: '서금사13 재개발사업 정비계획 결정 및 정비구역 지정(안) 공람이 <b>2026.11.04 ~ 12.07</b> 진행됩니다(서동 141번지 일원). 공람 도서는 금정구청 건축과에 비치되어 있고, 의견 제출 방법은 공고문으로 확인해야 합니다.',
+        body: '서금사13 재개발사업 정비계획 결정 및 정비구역 지정(안) 공람이 <b>2026.11.04 ~ 12.07</b> ' + (Date.now() >= new Date('2026-12-08T00:00:00+09:00').getTime() ? '마감됐습니다' : '진행됩니다') + '(서동 141번지 일원). 공람 도서는 금정구청 건축과에 비치되어 있고, 의견 제출 방법은 공고문으로 확인해야 합니다.',
         href: 'https://www.busan.go.kr/news/gosiboard/view?articlNo=2&curPage=2&dataNo=113195'
       },
       {
