@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v212';
+const VERSION = 'v213';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -26,7 +26,11 @@ const PRECACHE = [
   '/js/sg5-v200.js',
   '/js/sg5-v203.js',
   '/js/sg5-v204.js',
-  '/js/sg5-v212.js'
+  '/js/sg5-v212.js',
+  '/js/sg5-v213.js',
+  /* v213 · 총회 모드 — 총회 당일 인터넷이 느려도 이 다섯 화면은 열리도록 미리 받아 둔다 */
+  '/data/busan_zone_detail.json',
+  '/js/redev-zones-data.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -220,4 +224,15 @@ self.addEventListener('notificationclick', (event) => {
 // 페이지에서 '지금 설치'를 눌렀을 때 새 서비스워커를 바로 적용
 self.addEventListener('message', (event) => {
   if (event.data === 'skip-waiting') self.skipWaiting();
+
+  /* v213 · 총회 모드 필수 자산 미리 받기 — 페이지가 목록을 보내면 캐시에 담아 둔다 */
+  const d = event.data;
+  if (d && d.type === 'sg5-precache-assembly' && Array.isArray(d.urls) && d.urls.length) {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      for (let i = 0; i < d.urls.length; i++) {
+        try { await cache.add(new Request(d.urls[i], { cache: 'reload' })); } catch (e) { /* 하나 실패해도 나머지는 담는다 */ }
+      }
+    })());
+  }
 });
