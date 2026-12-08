@@ -310,7 +310,7 @@ html[data-bighand="1"] .v243-zsec>.v243-zbtn{width:32px;height:32px;font-size:.8
 #sg5ZoomPop{position:fixed;inset:0;z-index:9970;display:none}
 #sg5ZoomPop.is-open{display:block}
 #sg5ZoomPop .v243-zpop-bd{position:absolute;inset:0;background:rgba(8,20,38,.18)}
-#sg5ZoomPop .v243-zpop-card{position:absolute;max-width:min(86vw,420px);padding:13px 16px 12px;border-radius:16px;
+#sg5ZoomPop .v243-zpop-card{position:absolute;max-width:min(86vw,420px);max-height:74vh;overflow:auto;padding:13px 16px 12px;border-radius:16px;
   background:var(--sky-card);border:1px solid var(--sky-line);box-shadow:0 18px 44px rgba(10,31,68,.26);
   transform:scale(.94);opacity:0;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;text-align:center}
 #sg5ZoomPop.is-in .v243-zpop-card{transform:scale(1);opacity:1}
@@ -1456,9 +1456,11 @@ html[data-bighand="1"] .v243-paper dl{grid-template-columns:84px 1fr}
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|SVG|USE|IMG|SCRIPT|STYLE|SUMMARY|LABEL)$/.test(el.tagName)) return false;
     if (el.closest && el.closest('input,select,textarea,a,button,label')) return false;
     var t = (el.textContent || '').trim();
-    if (!t || t.length > 36) return false;
+    if (!t) return false;
+    /* 표 셀은 긴 문장도 그 자리에서 크게 — 숫자가 없어도 표는 읽기 어렵다 */
+    if (el.tagName === 'TD' || el.tagName === 'TH') return t.length <= 140;
+    if (t.length > 36) return false;
     if (!/[0-9]/.test(t)) return false;
-    if (el.tagName === 'TD' || el.tagName === 'TH') return true;
     return el.children.length === 0;
   }
   function zFind(node) {
