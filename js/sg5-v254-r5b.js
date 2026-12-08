@@ -1140,8 +1140,10 @@
         try { range.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {}
       }
       var ratioEl = $('beRatio'), payEl = $('bePay');
-      showTip('<b>평당 ' + P.toLocaleString() + '만 원</b>\n비례율 ' + (ratioEl ? ratioEl.textContent.trim() : '—')
-        + '\n내 분담금 ' + (payEl ? payEl.textContent.trim() : '—'), e.clientX, e.clientY);
+      /* 숫자 굴림(rollTo) 중에는 textContent 가 중간값이라, 목표 값(__nrText)을 읽습니다 */
+      var rtx = ratioEl ? (ratioEl.__nrText || ratioEl.textContent || '').trim() : '—';
+      var ptx = payEl ? (payEl.__nrText || payEl.textContent || '').trim() : '—';
+      showTip('<b>평당 ' + P.toLocaleString() + '만 원</b>\n비례율 ' + rtx + '\n내 분담금 ' + ptx, e.clientX, e.clientY);
     });
   }
 
