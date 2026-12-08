@@ -193,6 +193,51 @@ body.sg5-tab-moving .section { transition: none !important; }
     });
   }
 
+  /* ── 기사 넘김 — 짧은 스와이프도 한 장씩 ────────────────────────────────
+     스크롤 자체는 브라우저가 한다(손가락 1:1). 다만 네이티브 스냅은 페이지 폭의
+     절반을 넘겨야 넘어가서, 예전 v239 의 '조금만 밀어도 한 장' 감각보다 둔하다.
+     → 손을 뗐는데도 스냅이 제자리로 돌아왔을 때만, 기존 '다음/이전' 버튼과
+       같은 경로로 한 장 넘긴다. (DOM·스크롤은 그대로, 이동만 v229 스무스) */
+  function initArticleSwipe() {
+    if (document.__sg5ArtSwipe) return;
+    document.__sg5ArtSwipe = 1;
+    var sw = null;
+
+    /* 네이티브 스크롤이 시작되면 브라우저는 pointer 이벤트를 cancel 한다.
+       그래서 손을 뗐는지는 touch 이벤트로 받는다. */
+    document.addEventListener('touchstart', function (e) {
+      var st = $('newsFlipStage');
+      var t = e.target;
+      if (!st || !t || !t.closest || !t.closest('#newsFlipStage')) { sw = null; return; }
+      if (e.touches.length !== 1) { sw = null; return; }        /* 두 손가락(사진 확대)은 그만 */
+      var p = e.touches[0];
+      var w = Math.round(st.clientWidth) || 1;
+      sw = { x: p.clientX, y: p.clientY, i0: Math.round(st.scrollLeft / w), stage: st };
+    }, { capture: true, passive: true });
+
+    document.addEventListener('touchend', function (e) {
+      var s = sw; sw = null;
+      if (!s || !e.changedTouches || e.changedTouches.length !== 1) return;
+      var p = e.changedTouches[0];
+      var dx = p.clientX - s.x;
+      var dy = Math.abs(p.clientY - s.y);
+      if (Math.abs(dx) < 46 || Math.abs(dx) < dy * 1.2) return;   /* 탭·세로 읽기 */
+      var dir = dx < 0 ? 1 : -1;
+      setTimeout(function () {
+        var st = s.stage;
+        if (!st || !st.isConnected) return;
+        if (document.body && document.body.classList.contains('nmz-on')) return;
+        var w = Math.round(st.clientWidth) || 1;
+        if (Math.round(st.scrollLeft / w) !== s.i0) return;        /* 이미 네이티브가 넘겼다 */
+        var btn = $(dir > 0 ? 'newsNextBtn' : 'newsPrevBtn');
+        if (!btn || btn.classList.contains('is-disabled')) return;
+        try { btn.click(); } catch (err) {}
+      }, 170);
+    }, { capture: true, passive: true });
+
+    document.addEventListener('touchcancel', function () { sw = null; }, { capture: true, passive: true });
+  }
+
   /* ── 관찰 — 탭·서브탭이 바뀔 때마다 뉴스 화면 여부를 다시 판단 ─────────── */
   function watch() {
     var mo = ('MutationObserver' in window) ? new MutationObserver(function () {
@@ -217,6 +262,7 @@ body.sg5-tab-moving .section { transition: none !important; }
     try { injectCss(); } catch (e) {}
     try { initPress(); } catch (e) {}
     try { initTabPress(); } catch (e) {}
+    try { initArticleSwipe(); } catch (e) {};
     try { clearInlineTouch(); } catch (e) {}
     try { syncNewsScroll(); } catch (e) {}
     try { watch(); } catch (e) {}
