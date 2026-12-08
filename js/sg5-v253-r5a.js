@@ -540,21 +540,24 @@
   DENS.ground = Math.round(DENS.area * DENS.rr / 100);   /* 지상 연면적 ≈ 560,145㎡ */
 
   function densFigSvg() {
-    /* 땅 1㎡ 위에 지상 2.89㎡ — 1단위 = 36px */
-    var u = 36, bh = 26;
-    return '<svg class="sg5d-fig" viewBox="0 0 330 190" role="img"'
+    /* 땅 1㎡(정사각형 한 칸) 위에 지상 2.89칸 — 비율을 실제로 지킨 그림 */
+    var s = 62;                       /* 1㎡ = 62px */
+    var top = 34, baseY = top + s * 2.89;
+    var H = Math.ceil(baseY + s + 54);
+    return '<svg class="sg5d-fig" viewBox="0 0 330 ' + H + '" role="img"'
       + ' aria-label="땅 1제곱미터 위에 지상 연면적 2.89제곱미터가 올라갑니다.">'
-      + '<rect class="base" x="20" y="140" width="120" height="' + bh + '" rx="4"/>'
-      + '<text class="tx" x="20" y="182">땅 1㎡</text>'
-      + '<text class="ts" x="145" y="157">= 193,895㎡</text>'
-      + '<rect class="stack" x="20" y="' + (140 - u * 2.89) + '" width="120" height="' + (u * 2.89) + '" rx="4"/>'
-      + '<line class="fl" x1="20" y1="' + (140 - u * 0.96) + '" x2="140" y2="' + (140 - u * 0.96) + '"/>'
-      + '<line class="fl" x1="20" y1="' + (140 - u * 1.93) + '" x2="140" y2="' + (140 - u * 1.93) + '"/>'
-      + '<text class="tx" x="150" y="' + (140 - u * 1.45) + '">2.89㎡</text>'
-      + '<text class="ts" x="150" y="' + (140 - u * 1.45 + 11) + '">용적률 288.91%</text>'
-      + '<text class="tx" x="20" y="18">지상 연면적 ' + n0(DENS.ground) + '㎡</text>'
-      + '<text class="ts" x="20" y="30">= 193,895㎡ × 288.91%</text>'
-      + '<path d="M258 140 L258 ' + (140 - u * 2.89) + '" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".35"/>'
+      + '<text class="tx" x="16" y="22">지상 연면적 ' + n0(DENS.ground) + '㎡</text>'
+      + '<text class="ts" x="16" y="33">= 193,895㎡ × 288.91%</text>'
+      + '<rect class="stack" x="16" y="' + top + '" width="' + s + '" height="' + (s * 2.89).toFixed(1) + '" rx="5"/>'
+      + '<line class="fl" x1="16" y1="' + (top + s * 0.96).toFixed(1) + '" x2="' + (16 + s) + '" y2="' + (top + s * 0.96).toFixed(1) + '"/>'
+      + '<line class="fl" x1="16" y1="' + (top + s * 1.93).toFixed(1) + '" x2="' + (16 + s) + '" y2="' + (top + s * 1.93).toFixed(1) + '"/>'
+      + '<rect class="base" x="16" y="' + baseY.toFixed(1) + '" width="' + s + '" height="' + s + '" rx="5"/>'
+      + '<text class="tx" x="' + (16 + s + 12) + '" y="' + (top + 18) + '">2.89㎡</text>'
+      + '<text class="ts" x="' + (16 + s + 12) + '" y="' + (top + 30) + '">용적률 288.91%</text>'
+      + '<text class="ts" x="' + (16 + s + 12) + '" y="' + (top + 44) + '">건폐율 13.4~21.4%</text>'
+      + '<text class="tx" x="16" y="' + (baseY + s + 18).toFixed(1) + '">땅 1㎡</text>'
+      + '<text class="ts" x="' + (16 + s + 12) + '" y="' + (baseY + s / 2 + 4).toFixed(1) + '">= 193,895㎡</text>'
+      + '<path d="M' + (16 + s + 6) + ' ' + baseY.toFixed(1) + ' L' + (16 + s + 6) + ' ' + top + '" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".3"/>'
       + '</svg>';
   }
 
