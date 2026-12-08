@@ -1336,6 +1336,8 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
         : '<span class="a246-cur-chip">계산기를 먼저 한 번 열어 주세요</span>';
       var add = sec.querySelector('#a246ScenAdd');
       if (add) add.disabled = !cur || list.length >= 3;
+      var clr = sec.querySelector('#a246ScenClear');
+      if (clr) clr.disabled = list.length === 0;
 
       var html = '';
       for (var i = 0; i < 3; i++) {
