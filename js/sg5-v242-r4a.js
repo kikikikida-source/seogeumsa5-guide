@@ -194,7 +194,7 @@ html[data-theme="dark"] .v242-verdict.is-no{background:rgba(248,113,113,.12);bor
   .v242-zones{grid-template-columns:1fr;gap:6px}
   .v242-zones>div{display:flex;align-items:center;gap:8px;padding:8px 10px}
   .v242-zones b{flex:0 0 auto;width:72px}
-  .v242-zones strong{margin-top:0;flex:1 1 auto;font-size:.88rem}
+  .v242-zones strong{margin-top:0;flex:1 1 auto;font-size:.88rem;white-space:nowrap}
   .v242-zones i{margin-top:0;flex:0 0 auto;font-size:.47rem;padding:2px 6px}
   .v242-out b{font-size:.92rem}
 }
@@ -212,9 +212,9 @@ html[data-bighand="1"] .v242-eq>div span{margin-top:0;font-size:.6rem;white-spac
 html[data-bighand="1"] .v242-eq>i{display:none}
 html[data-bighand="1"] .v242-zones{grid-template-columns:1fr;gap:6px}
 html[data-bighand="1"] .v242-zones>div{display:flex;align-items:center;gap:9px;padding:9px 11px}
-html[data-bighand="1"] .v242-zones b{flex:0 0 auto;width:84px}
-html[data-bighand="1"] .v242-zones strong{margin-top:0;flex:1 1 auto}
-html[data-bighand="1"] .v242-zones i{margin-top:0;flex:0 0 auto}
+html[data-bighand="1"] .v242-zones b{flex:0 0 auto;width:72px;font-size:.56rem}
+html[data-bighand="1"] .v242-zones strong{margin-top:0;flex:1 1 auto;white-space:nowrap}
+html[data-bighand="1"] .v242-zones i{margin-top:0;flex:0 0 auto;font-size:.47rem;padding:2px 6px}
 html[data-bighand="1"] .v242-q-grid>div,.v242-out>div{padding:9px 6px}
 
 /* ── ⑦ 내 나이 ────────────────────────────────────────────────────────── */
