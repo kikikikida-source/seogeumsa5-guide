@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v237';
+      window.SG5_BUILD_VERSION = 'v238';
     })();
   </script>
   <style id="phHubStyles">
@@ -17706,13 +17706,13 @@ window.SG5Share = (function () {
       <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg></span>
       <div class="ct-b">
         <b>조합사무실<em class="ct-tag">방문</em></b>
-        <span>부산 금정구 서동로 129, 3층</span>
+        <span>부산 금정구 서명로 15-1 (서동, 굿닥터의원 3층)</span>
         <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소</span>
       </div>
     </div>
     <div class="ct-acts">
       <a class="ct-call" href="tel:0519110351" aria-label="조합사무실로 전화"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화</a>
-      <a class="ct-mini" href="https://map.kakao.com/link/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%EB%A1%9C%20129" target="_blank" rel="noopener noreferrer">카카오맵</a>
+      <a class="ct-mini" href="https://map.kakao.com/link/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%AA%85%EB%A1%9C%2015-1" target="_blank" rel="noopener noreferrer">카카오맵</a>
       <button type="button" class="ct-mini ct-mini-btn" onclick="sg5OpenOfficeMap()">약도 크게 보기</button>
     </div>
   </div>
@@ -29528,7 +29528,7 @@ window.SG5Share = (function () {
             summary: '바로 옆 서·금사 재정비촉진6구역이 11.10~11.24 보상계획 열람공고를 진행했습니다. 이의신청이 없으면 감정평가·보상협의로 넘어갑니다.',
             body: [
               '부산 금정구 공고 제2026-11-01호(2026. 11. 10.)에 따른 보상계획 열람공고입니다. 대상은 금정구 서동 302-1204번지 일원 137,073.20㎡입니다.',
-              '열람·이의신청 기간은 2026. 11. 10. ~ 11. 24.(10:00~17:00)이었고, 조합사무실(서동로 129, 3층)과 금정구청 건축과에서 열람했습니다.',
+              '열람·이의신청 기간은 2026. 11. 10. ~ 11. 24.(10:00~17:00)이었고, 조합사무실(서명로 15-1, 굿닥터의원 3층)과 금정구청 건축과에서 열람했습니다.',
               '절차는 열람 → 감정평가 → 보상금 산정 → 보상협의 → 협의 불성립 시 수용재결 순으로 진행됩니다.',
               '사업시행계획인가는 2024. 12. 24.에 받았고(금정구 고시 2025-1호, 2025. 1. 1.), 다음 단계는 관리처분인가입니다.'
             ],
@@ -56677,12 +56677,12 @@ html:root[data-theme="dark"] .rv-tabbar {
 <script id="sg5V191Js">
 /* ══════════════ v191 · 조합사무실 약도(지도 큰 화면) ══════════════
    사랑방 약도 모달(#sg5DirZoomModal)과 같은 껍데기를 쓰되, 안쪽에 지도를 그린다.
-   좌표는 서동로 129(서동 302-191) 건물 위치. */
+   좌표는 서명로 15-1(서동 300-31, 굿닥터의원) 건물 위치. */
 (function () {
   'use strict';
-  var OFFICE = [35.215813, 129.100961];
+  var OFFICE = [35.213737, 129.101570];
   var TITLE_LOUNGE = '동행 사랑방 약도 (서동 302-1832)';
-  var TITLE_OFFICE = '조합사무실 약도 · 서동로 129, 3층';
+  var TITLE_OFFICE = '조합사무실 약도 · 서명로 15-1 (굿닥터의원 3층)';
   var mapInst = null;
 
   function setTitle(t) {
@@ -56712,7 +56712,7 @@ html:root[data-theme="dark"] .rv-tabbar {
         }),
         title: '조합사무실'
       }).addTo(mapInst)
-        .bindPopup('<div class="sg5-office-pop"><b>조합사무실</b><span>부산 금정구 서동로 129, 3층</span></div>', { closeButton: false })
+        .bindPopup('<div class="sg5-office-pop"><b>조합사무실</b><span>부산 금정구 서명로 15-1 (서동, 굿닥터의원 3층)</span></div>', { closeButton: false })
         .openPopup();
     }
     setTimeout(function () {
