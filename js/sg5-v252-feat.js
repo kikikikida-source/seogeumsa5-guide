@@ -347,6 +347,21 @@ html:root body .v252-sec > h2 {
 .v252-pin-del { flex: 0 0 34%; background: rgba(120,120,128,.14); color: inherit; }
 .v252-pin-msg { min-height: 1.1em; margin: 8px 0 0; font-size: .66rem; font-weight: 700; color: #007AFF; }
 
+/* 글자 크기 '크게/아주 크게'(zoom 1.13·1.26)에서도 금액이 한 줄에 서게 */
+html[data-sg5-fs="large"] body .v252-kpi b,
+html[data-sg5-fs="xlarge"] body .v252-kpi b {
+  font-size: .84rem !important; letter-spacing: -0.045em; white-space: nowrap;
+}
+html[data-sg5-fs="large"] body .v252-res-c b,
+html[data-sg5-fs="xlarge"] body .v252-res-c b {
+  font-size: .82rem !important; letter-spacing: -0.045em; white-space: nowrap;
+}
+html[data-sg5-fs="large"] body .v252-tile b,
+html[data-sg5-fs="xlarge"] body .v252-tile b { font-size: .88rem !important; }
+html[data-sg5-fs="xlarge"] body .v252-bar { grid-template-columns: 54px 1fr 54px; gap: 6px; padding: 6px 8px; }
+html[data-sg5-fs="xlarge"] body .v252-bar b { font-size: .74rem !important; }
+html[data-sg5-fs="xlarge"] body .v252-pinbar-line strong { font-size: .9rem !important; }
+
 @media (max-width: 360px) {
   .v252-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .v252-tile { padding: 9px 7px; }
