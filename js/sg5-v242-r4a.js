@@ -197,6 +197,9 @@ html[data-theme="dark"] .v242-verdict.is-no{background:rgba(248,113,113,.12);bor
   .v242-zones strong{margin-top:0;flex:1 1 auto;font-size:.88rem;white-space:nowrap}
   .v242-zones i{margin-top:0;flex:0 0 auto;font-size:.47rem;padding:2px 6px}
   .v242-out b{font-size:.92rem}
+  .v242-q-grid b{font-size:.8rem}
+  .v242-q-grid span{font-size:.5rem}
+  .v242-q-grid em{font-size:.47rem}
 }
 @media (max-width:360px){
   .v242-eq{flex-direction:column;align-items:stretch;gap:5px}
