@@ -103,6 +103,9 @@ html body .rv-tabbar.sg5-liq-bar::before {
   pointer-events: none;
   z-index: 0;
 }
+
+/* 커뮤니티 패널 서브탭이 좌우로 4px 씩 넘쳐 가로 스크롤을 만들던 것 (v240 이전부터) */
+html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right: 0; }
 `;
 
   function injectCss() {
