@@ -279,16 +279,6 @@
     }).catch(function () {}).then(finish, finish);
   }
 
-  /* 폴백 — 뉴스 데이터에 실린 오늘 날씨 */
-  function fallbackCity(c) {
-    var w = window.SG5_WEATHER_TODAY || null;
-    var t = (w && w.tempNow) || null;
-    return {
-      cur: { temp: t, feels: t, hum: null, wind: null, windDir: null, press: null, code: 3, isDay: true, time: '' },
-      hourly: [], daily: [], air: null, fb: true
-    };
-  }
-
   /* ── 마크업 ─────────────────────────────────────────────────── */
   var CSS = `
 #sg5WeatherModal{position:fixed;inset:0;z-index:2147483000;display:none;
