@@ -934,11 +934,11 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
       var a = 180 - (y / maxY) * 180;
       var i0 = pt(a, R - 9), i1 = pt(a, R + 1), lb = pt(a, R + 12);
       ticks += '<line class="tk" x1="' + i0[0].toFixed(1) + '" y1="' + i0[1].toFixed(1) + '" x2="' + i1[0].toFixed(1) + '" y2="' + i1[1].toFixed(1) + '"/>';
-      var anchor = 'middle', lx = lb[0];
-      if (y === 0) { anchor = 'start'; lx = lb[0] - 2; }
-      if (y === maxY) { anchor = 'end'; lx = lb[0] + 2; }
-      ticks += '<text class="lb" x="' + lx.toFixed(1) + '" y="' + (lb[1] + (y === 0 || y === maxY ? 4 : 3)).toFixed(1) +
-        '" text-anchor="' + anchor + '">' + y + '년</text>';
+      var lx = lb[0], ly = lb[1] + 3;
+      /* 양 끝 눈금은 호와 겹치지 않게 아래로 내려 둔다 */
+      if (y === 0) { lx = cx - R; ly = cy + 16; }
+      if (y === maxY) { lx = cx + R; ly = cy + 16; }
+      ticks += '<text class="lb" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle">' + y + '년</text>';
     }
     var nd = pt(180 - (n / maxY) * 180, R - 20);
     return '<svg class="a246-clock" viewBox="0 0 160 96" role="img" aria-label="사업 지연 ' + n + '년 눈금">' +
