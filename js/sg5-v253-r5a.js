@@ -530,9 +530,11 @@
     bcLow: 13.39, bcHigh: 21.37,
     dong: 26, ug: 7, fl: 49,
     upper: '5-2BL 419.29 · 5-3BL 419.19',
-    /* 부산 비교 — 같은 JSON에서 계산한 값(rr·bc가 숫자로 있는 구역) */
-    rrN: 216, rrMed: 269.81, rrAbove: 75,
-    bcN: 213, bcMed: 23.38,
+    /* 부산 비교 — 같은 JSON에서 계산한 값
+       · 용적률: 숫자로 있는 구역 중 50~600%만(범위 밖 이상치 제외) → 179곳
+       · 건폐율: 숫자로 있는 구역 중 1~80%만 → 211곳 */
+    rrN: 179, rrMed: 265.38, rrAbove: 39,
+    bcN: 211, bcMed: 23.38,
     asof: '2026-09-30'
   };
   DENS.ground = Math.round(DENS.area * DENS.rr / 100);   /* 지상 연면적 ≈ 560,145㎡ */
@@ -550,7 +552,7 @@
       + '<line class="fl" x1="20" y1="' + (140 - u * 1.93) + '" x2="140" y2="' + (140 - u * 1.93) + '"/>'
       + '<text class="tx" x="150" y="' + (140 - u * 1.45) + '">2.89㎡</text>'
       + '<text class="ts" x="150" y="' + (140 - u * 1.45 + 11) + '">용적률 288.91%</text>'
-      + '<text class="tx" x="20" y="18">지상 연면적 560,145㎡</text>'
+      + '<text class="tx" x="20" y="18">지상 연면적 ' + n0(DENS.ground) + '㎡</text>'
       + '<text class="ts" x="20" y="30">= 193,895㎡ × 288.91%</text>'
       + '<path d="M258 140 L258 ' + (140 - u * 2.89) + '" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".35"/>'
       + '</svg>';
@@ -603,7 +605,7 @@
       + '<ul class="sg5d-facts">'
       + '<li><span>규모</span><b>' + DENS.dong + '개동 · 지하 ' + DENS.ug + '층 · 지상 ' + DENS.fl + '층</b></li>'
       + '<li><span>상한용적률(JSON 표기)</span><b>' + esc(DENS.upper) + '</b></li>'
-      + '<li><span>부산 용적률 ' + DENS.rrN + '곳</span><b>중앙값 ' + DENS.rrMed.toFixed(2) + '% · ' + DENS.rrAbove + '곳이 우리보다 높음</b></li>'
+      + '<li><span>부산 용적률 ' + DENS.rrN + '곳</span><b>중앙값 ' + DENS.rrMed.toFixed(2) + '% · 상위 ' + ((DENS.rrAbove + 1) / DENS.rrN * 100).toFixed(1) + '%</b></li>'
       + '<li><span>부산 건폐율 ' + DENS.bcN + '곳</span><b>중앙값 ' + DENS.bcMed.toFixed(2) + '%</b></li>'
       + '</ul>'
       + '<p class="sg5c-foot"><i class="sg5c-date">' + ico('i-calendar', 9) + '기준일 ' + DENS.asof + '</i>'
