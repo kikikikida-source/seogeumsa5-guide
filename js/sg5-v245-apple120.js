@@ -815,7 +815,7 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     document.body.appendChild(hero);
 
     var tabEl = $('a120HeroTab'), secEl = $('a120HeroSec'), inEl = $('a120HeroIn');
-    var secCache = [], cacheAt = 0, raf = 0, heroOn = false, lastY = 0, upAt = 0, shrinkEl = null;
+    var secCache = [], cacheAt = 0, raf = 0, heroOn = false, lastY = 0, upAt = 0;
 
     function headerH() {
       var h = document.querySelector('.rv-header');
@@ -874,31 +874,8 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
         if (secCache[i].top <= st + hh + 46) cur = secCache[i];
         else break;
       }
-      /* 지금 읽는 섹션의 큰 제목이 헤더 쪽으로 접히며 작아진다(Apple 라지 타이틀) */
-      if (!window.__a120NoShrink) safe(function () {
-        if (!cur) return;
-        var h2 = cur.el.querySelector('h2');
-        if (!h2) return;
-        if (shrinkEl && shrinkEl !== h2) {
-          shrinkEl.style.transform = '';
-          shrinkEl.style.opacity = '';
-          shrinkEl.style.willChange = '';
-        }
-        shrinkEl = h2;
-        var rr = h2.getBoundingClientRect();
-        var p = (hh + 24 - rr.top) / 150;
-        p = Math.max(0, Math.min(1, p));
-        if (p <= 0) {
-          h2.style.transform = '';
-          h2.style.opacity = '';
-          h2.style.willChange = '';
-        } else {
-          h2.style.transformOrigin = 'left top';
-          h2.style.transform = 'translate3d(0,' + (-8 * p).toFixed(2) + 'px,0) scale(' + (1 - 0.055 * p).toFixed(3) + ')';
-          h2.style.opacity = (1 - 0.25 * p).toFixed(3);
-          h2.style.willChange = 'transform';
-        }
-      }, 'h2');
+      /* 큰 제목 축소는 사이트(v212 라지타이틀 · v222 리퀴드)가 이미 하고 있어
+         같은 속성을 두 번 쓰지 않는다. */
 
       if (cur && secEl) {
         var label = cur.t.length > 26 ? cur.t.slice(0, 25) + '…' : cur.t;
