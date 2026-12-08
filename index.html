@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v246.6';
+      window.SG5_BUILD_VERSION = 'v247';
     })();
   </script>
   <style id="phHubStyles">
@@ -33930,6 +33930,8 @@ var MYE_LUNAR_BITS = [
 
       function ensureSearchVisible() {
         if (!input) return;
+        /* v247 · 하단 탭바 위 도킹 중에는 fixed 라 화면을 굳이 끌어 올리지 않는다 */
+        if (window.SG5SearchDock && window.SG5SearchDock.active()) return;
         var box = input.closest ? input.closest('.ph-search') : null;
         var el = box || input;
         var r = el.getBoundingClientRect();
@@ -33945,6 +33947,8 @@ var MYE_LUNAR_BITS = [
       }
       function fitSug() {
         if (!sug || !input) return;
+        /* v247 · 도킹 중에는 도크가 키보드·탭바 위 가시 영역에 맞춰 높이를 정한다 */
+        if (window.SG5SearchDock && window.SG5SearchDock.active()) { window.SG5SearchDock.fitSug(); return; }
         var box = input.closest ? input.closest('.ph-search') : null;
         var r = (box || input).getBoundingClientRect();
         var vv = window.visualViewport;
@@ -57251,6 +57255,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
 <script src="js/sg5-v245-apple120.js?v=245" defer></script>
 <script src="js/sg5-v246-apple-motion.js?v=246.6" defer></script>
+<script src="js/sg5-v247-searchdock.js?v=247" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
