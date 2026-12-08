@@ -629,16 +629,21 @@ html[data-bighand="1"] .v243-paper dl{grid-template-columns:84px 1fr}
      2. ⑥ 이주비 4년의 돈 — #sg5BusanSupport 두 번째 카드
      ═══════════════════════════════════════════════════════════════════════ */
   var M4 = { loan: 0, from: '' };
+  var M4M = { manual: false };
 
   function m4Loan() {
+    /* 직접 넣은 값이 있으면 그것을 먼저 쓴다 */
+    if (M4M.manual) {
+      var own = digits(($('v243M4Loan') || {}).value);
+      if (own) return { loan: Math.min(own, LOAN_CAP), from: '직접 넣은 대출액' };
+      M4M.manual = false;
+    }
     /* 1차 배치의 지원금 계산기 입력(v242Loan)을 먼저, 없으면 이주비 계산기 값을 본다 */
     var v = digits(($('v242Loan') || {}).value);
     if (v) return { loan: Math.min(v, LOAN_CAP), from: '지원금 계산기의 내 대출액' };
     var asset = digits(($('mlcAsset') || {}).value);
     var ltv = Number(($('mlcLtvRange') || {}).value) || 50;
     if (asset) return { loan: Math.min(Math.round(asset * ltv / 100), LOAN_CAP), from: '이주비 계산기의 감정평가액 × LTV' };
-    v = digits(($('v243M4Loan') || {}).value);
-    if (v) return { loan: Math.min(v, LOAN_CAP), from: '직접 넣은 대출액' };
     return { loan: 0, from: '' };
   }
 
@@ -724,6 +729,7 @@ html[data-bighand="1"] .v243-paper dl{grid-template-columns:84px 1fr}
       input.addEventListener('input', function () {
         var d = String(input.value || '').replace(/[^0-9]/g, '').slice(0, 15);
         input.value = d ? Number(d).toLocaleString('ko-KR') : '';
+        M4M.manual = !!d;
         m4Paint();
       });
     }
