@@ -63,6 +63,16 @@ html:root body #newsModalCard.a249-clean {
   pointer-events: auto !important;
 }
 html:root body #newsModalCard.a249-clean .a248-zoom { animation: none !important; }
+
+/* ── 3) 모달 위에 떠 있는 알약·맨위로 버튼이 겹치지 않게
+     (v246 챕터 알약 z-index 9340 · v231 MY BOX 캡슐 9350 은 모달 위로 떠서 글자를 가린다) ── */
+body.news-modal-open .a246-pill,
+body.news-modal-open #sg5StickyKpiCapsule,
+body.news-modal-open .to-top {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .16s ease;
+}
 `;
 
   function injectCss() {
