@@ -222,7 +222,7 @@ html[data-theme="dark"] .a246-card { background: #1c1c1e; border-color: rgba(255
 html[data-theme="dark"] .a246-chip[aria-pressed="true"] { background: rgba(10,132,255,.24); color: #9ed3ff; }
 
 /* ── ⑤ 지연 인플레이션 시계 ───────────────────────────────────────── */
-.a246-clock { display: block; width: 100%; max-width: 300px; margin: 2px auto 0; overflow: visible; }
+.a246-clock { display: block; width: 100%; max-width: 286px; margin: 2px auto 0; overflow: visible; }
 .a246-clock .band { fill: none; stroke: var(--a246-track); stroke-width: 10; stroke-linecap: round; }
 .a246-clock .fill { fill: none; stroke: #34c759; stroke-width: 10; stroke-linecap: round;
   transition: stroke-dashoffset .5s cubic-bezier(.22,1,.36,1), stroke .3s ease; }
