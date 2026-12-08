@@ -133,6 +133,7 @@
     "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   color: var(--i3-ink);
   overflow: hidden; box-sizing: border-box; max-width: 100%;
+  container-type: inline-size;
 }
 .ig3-card * { box-sizing: border-box; }
 .ig3-tn, .ig3-spec-c .v, .ig3-fmeta b, .ig3-spark .v, .ig3-oh-v, .ig3-ringc .tx b, .ig3-tl-v, .ig3-dist-l b, .ig3-hl-h span, .ig3-gap-top b, .ig3-gapfill b { font-variant-numeric: tabular-nums; -webkit-font-feature-settings: "tnum" 1; font-feature-settings: "tnum" 1; }
@@ -490,6 +491,16 @@ body:has(#cmtPhotoModal.open) .to-top { opacity: 0 !important; pointer-events: n
 body.ig3-tab-fx .rv-header { transition: transform 260ms cubic-bezier(.22,1,.36,1) !important; }
 body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transform; }
 
+/* ── 좁은 카드(360 · 아주 크게) — 컨테이너 폭 기준 ─────────────────── */
+@container (max-width: 312px) {
+  .ig3-dist-legend { grid-template-columns: 1fr; }
+  .ig3-spec { grid-template-columns: 1fr; }
+  .ig3-rings { grid-template-columns: 1fr; }
+  .ig3-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig3-sparks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig3-oh-row { grid-template-columns: 22px 1fr 56px; }
+  .ig3-tl-row { grid-template-columns: 50px 1fr 58px; }
+}
 /* ── 좁은 화면(360 · 아주 크게) 보정 ──────────────────────────────── */
 @media (max-width: 380px) {
   .ig3-card { padding: 13px 12px 12px; border-radius: 20px; }
