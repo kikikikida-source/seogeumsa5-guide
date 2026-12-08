@@ -186,7 +186,7 @@ html body .rv-tabbar.sg5-liq-bar::before {
     var n = slideCount(st);
     var last = Math.max(0, n - 1);
     var i0 = Math.min(Math.max(0, d.i0), last);
-    var threshold = Math.max(22, Math.round(w * 0.15));   /* 화면 폭의 15% */
+    var threshold = Math.max(24, Math.round(w * 0.10));   /* 화면 폭의 10% — 조금만 밀어도 한 장 */
     var dir = 0;
     if (Math.abs(dx) >= threshold) dir = dx < 0 ? 1 : -1;
     else if (Math.abs(d.vx) > 0.35 && Math.abs(dx) >= 12) dir = d.vx < 0 ? 1 : -1;  /* 빠른 플릭 */
