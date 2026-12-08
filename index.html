@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v236';
+      window.SG5_BUILD_VERSION = 'v237';
     })();
   </script>
   <style id="phHubStyles">
@@ -33530,6 +33530,11 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5NoticeVerify', t: '통지서 검산', k: '통지서 검산 관리처분 통지서 분양신청 안내문 종전자산 감정가 비례율 권리가액 분양가 분담금 환급금 기준일 산식 차이 조합 문구 복사', sub: '사업·계산 · 받은 서류' },
         { id: 'sg5BreakevenChart', t: '손익분기 분양가', k: '손익분기 분양가 일반분양 평당가 비례율 100% 기준선 커브 내 분담금 손익분기점', sub: '사업·계산 · 그림' },
         { id: 'sg5Budget100', t: '사업수지 100원', k: '사업수지 수입 지출 구성 100원 조합원 분양 일반분양 상가 공사비 보상비 설계 감리 용역 이주비 이자 일반관리비 비례율 공식', sub: '사업·계산 · 그림' },
+        /* v237 · R3 2차 */
+        { id: 'sg5AgendaImpact', t: '안건 영향 시뮬레이터', k: '안건 영향 가결 부결 설계변경안 총회 안건 세대수 층고 지하주차 상가비율 스카이브릿지 내 세대 환산 물어볼 3개', sub: '자료·투표 · 총회' },
+        { id: 'sg5SunlightGuide', t: '향·층 일조 가이드', k: '일조 해의 길 동지 하지 춘추분 남향 동향 서향 북향 서광 층별 로얄층 조망 소음 향별', sub: '사업·계산 · 그림' },
+        { id: 'sg5DelayMap', t: '단계별 지연 지도', k: '지연 지도 구간 추진위 조합설립 사업시행 관리처분 소요기간 중앙값 배수 늦은 구간 부산 378곳', sub: '사업·계산 · 그림' },
+        { id: 'sg5StoreOwnerCalc', t: '상가 조합원 계산', k: '상가 근생 상가조합원 근린생활시설 상가 분양 권리가액 감정가 호실 층 전면폭 잔액 분담금 아파트 전환 임대차 승계 독립정산제 정관', sub: '사업·계산 · 상가' },
       ];
 
       var TOOLS = [
@@ -39094,7 +39099,9 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5DdayCalendar', label: '내 D-Day', color: 'q-p', icon: 'i-calendar', go: 'sg5DdayCalendar' },
       /* v231 · 고도화 R2 2차 (편집에서 추가) */
       { id: 'sg5PaymentLedger', label: '납부 영수증 대장', color: 'q-g', icon: 'i-calc', go: 'sg5PaymentLedger' },
-      { id: 'sg5MoveLoanBlockCheck', label: '이주비 사전 점검', color: 'q-o', icon: 'i-alert', go: 'sg5MoveLoanBlockCheck' }
+      { id: 'sg5MoveLoanBlockCheck', label: '이주비 사전 점검', color: 'q-o', icon: 'i-alert', go: 'sg5MoveLoanBlockCheck' },
+      /* v237 · 고도화 R3 2차 (편집에서 추가) */
+      { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' }
     ];
     /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
     var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
@@ -57130,6 +57137,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v233-news.js?v=234" defer></script>
 <script src="js/sg5-v235-r3a.js?v=235" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=236" defer></script>
+<script src="js/sg5-v237-r3b.js?v=237" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
