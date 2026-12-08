@@ -1156,7 +1156,7 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     { n: '1호선 부산대역', m: '1.9km', t: '29분', s: '내리막', g: 'down' }
   ];
 
-  var WALK_ORDER = ['서명초', '서동역', '금사역', '온천장역', '부산대역', '명륜역'];
+  var WALK_ORDER = ['서명초', '동현중', '서동역', '금사역', '온천장역', '부산대역', '명륜역'];
 
   function cleanName(el) {
     var out = '';
@@ -1234,7 +1234,10 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
       if (a.min !== b.min) return a.min - b.min;
       return a.idx - b.idx;
     });
-    return out.slice(0, 6);
+    /* 대표 지점만 — 학교·역이 뒤섞여 늘어놓지 않는다 */
+    var picked = out.filter(function (r) { return r.idx < 99; });
+    if (picked.length < 3) picked = out;
+    return picked.slice(0, 7);
   }
 
   function buildWalkLine() {
