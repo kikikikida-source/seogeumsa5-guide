@@ -2,11 +2,14 @@
    v252 · ③ 옆으로 이동할 때 120Hz + 얼음판 미끄러짐 물리
    ───────────────────────────────────────────────────────────────────────────
    손가락은 브라우저 컴포지터가 그대로 1:1 로 따라갑니다(여기서 가로채지 않음).
-   이 파일이 맡는 것은 '손을 뗀 뒤'입니다 —
-     1) 손을 뗀 순간의 속도를 재서, iOS UIScrollView 감속(0.996/ms 지수 감쇠)으로
-        스르륵 미끄러지는 관성 주행(rAF, 화면 주사율에 맞춰 그림)
-     2) 멈추기 직전 가장 가까운 카드에 cubic-bezier(0.22,1,0.36,1) 로 정확히 착지
-     3) 끝단에서는 짧은 고무줄(러버밴드)로 '툭' 튕겨 돌아옴
+   손을 뗀 뒤의 관성도 **컴포지터(120Hz) 네이티브 플링**에 맡깁니다 — v249 에서
+   "JS 로 scrollLeft 를 rAF 트윈하면 메인스레드가 밀릴 때 손가락보다 늦게 따라온다"를
+   겪고 네이티브로 돌려놓은 그 결정을 그대로 지킵니다. 이 파일이 더하는 것은
+     · 드래그 중 스냅 저항 제거(x proximity) + 카드 scale 변형 정지 → 얼음판처럼 1:1
+     · 네이티브 플링이 멈춘 뒤, 가장 가까운 카드에 cubic-bezier(0.22,1,0.36,1) 로
+       수십 px 만 부드럽게 마저 붙이는 '정확한 착지'(rAF 는 이 짧은 구간에만)
+     · 끝단 고무줄(러버밴드)
+     · 마우스(데스크톱)처럼 네이티브 플링이 없는 입력만 0.996/ms 감속으로 직접 주행
    · CSS 스냅은 x proximity 로 낮춰 드래그 중 브라우저가 손가락을 붙잡지 않게 하고,
      착지는 이 엔진이 맡습니다(주행·착지 중에는 인라인으로 snap=none).
    · 세로로 스크롤하려는 손짓(axis=y)에는 아무 것도 하지 않습니다.
@@ -144,6 +147,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
 
     function stop() {
       if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+      if (S.timer) { clearTimeout(S.timer); S.timer = 0; }
       S.glide = null;
     }
 
@@ -200,10 +204,47 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
       S.raf = requestAnimationFrame(frame);
     }
 
+    /* 멈춘 자리에서 가장 가까운 카드까지, 수십 px 만 부드럽게 붙인다 */
+    function settleTo() {
+      var list = anchors(el, center);
+      var from = el.scrollLeft;
+      var to = nearest(list, Math.round(from));
+      if (Math.abs(to - from) < 1) { setSnap(el, false); return; }
+      stop();
+      setSnap(el, true);
+      var t0 = performance.now();
+      var dur = clamp(160 + Math.abs(to - from) * 0.5, 180, 380);
+      function ease(t) { return 1 - Math.pow(1 - t, 4.2); }
+      function step(n) {
+        var k = clamp((n - t0) / dur, 0, 1);
+        el.scrollLeft = from + (to - from) * ease(k);
+        if (k < 1) { S.raf = requestAnimationFrame(step); }
+        else { el.scrollLeft = to; S.raf = 0; setSnap(el, false); el.classList.remove('ice-dragging'); }
+      }
+      S.raf = requestAnimationFrame(step);
+    }
+
+    /* 네이티브 플링이 멈춘 뒤 한 번만 — 스크롤이 조용해지면 가장 가까운 카드로 */
+    function scheduleSettle() {
+      var last = -1, quiet = 0, stopAt = Date.now() + 2600;
+      function tick() {
+        S.timer = 0;
+        if (!el.isConnected) return;
+        var cur = Math.round(el.scrollLeft);
+        quiet = (cur === last) ? quiet + 1 : 0;
+        last = cur;
+        if (quiet >= 2 || Date.now() > stopAt) { settleTo(); return; }
+        S.timer = setTimeout(tick, 90);
+      }
+      if (S.timer) clearTimeout(S.timer);
+      S.timer = setTimeout(tick, 90);
+    }
+
     function onDown(e) {
       var t = (e.touches && e.touches[0]) || e;
       if (!t) return;
       if (e.touches && e.touches.length > 1) return;
+      S.kind = (e.pointerType === 'mouse') ? 'mouse' : 'touch';
       stop();
       S.down = true; S.axis = ''; S.moved = 0;
       S.x0 = t.clientX; S.y0 = t.clientY;
@@ -264,27 +305,16 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
       }
       el.classList.remove('ice-dragging');
 
-      if (REDUCED || S.moved < 4) { if (!REDUCED) settleOnly(); return; }
-      if (Math.abs(v) > 0.03) startGlide(clamp(v, -3.4, 3.4));
-      else settleOnly();
-
-      function settleOnly() {
-        var list = anchors(el, center);
-        var from = el.scrollLeft;
-        var to = nearest(list, Math.round(from));
-        if (Math.abs(to - from) < 1) return;
-        setSnap(el, true);
-        var t0 = performance.now();
-        var dur = clamp(160 + Math.abs(to - from) * 0.5, 180, 380);
-        function ease(t) { return 1 - Math.pow(1 - t, 4.2); }
-        function step(n) {
-          var k = clamp((n - t0) / dur, 0, 1);
-          el.scrollLeft = from + (to - from) * ease(k);
-          if (k < 1) S.raf = requestAnimationFrame(step);
-          else { el.scrollLeft = to; S.raf = 0; setSnap(el, false); }
-        }
-        S.raf = requestAnimationFrame(step);
+      if (REDUCED) return;
+      if (S.moved < 4) { settleTo(); return; }
+      /* 손가락 입력: 관성은 컴포지터에 맡기고, 멈춘 뒤 착지만 맞춘다 */
+      if (S.kind === 'mouse') {
+        if (Math.abs(v) > 0.03) startGlide(clamp(v, -3.4, 3.4));
+        else settleTo();
+      } else {
+        scheduleSettle();
       }
+
     }
 
     el.addEventListener('touchstart', onDown, { passive: true });
