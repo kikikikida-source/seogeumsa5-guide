@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v249';
+      window.SG5_BUILD_VERSION = 'v250';
     })();
   </script>
   <style id="phHubStyles">
@@ -17618,17 +17618,33 @@ window.SG5Share = (function () {
           </div>
         </section>
 
-        <section class="section an-stats" aria-labelledby="anStatsT">
+        <!-- v250 · 핵심 수치 — 애플 제품 스펙 그리드(2열) -->
+        <section class="section an-stats v250-spec" aria-labelledby="anStatsT">
           <div class="an-card-h">
-            <h2 class="an-card-t" id="anStatsT">단지 정보</h2>
-            <a class="an-more" href="#location" data-go="location">전체보기 ›</a>
+            <h2 class="an-card-t" id="anStatsT">핵심 수치</h2>
+            <a class="an-more" href="#progress" data-go="progress">사업 현황 ›</a>
           </div>
-          <div class="an-stat-grid">
-            <div class="an-stat"><span>총 세대수</span><b>3,802<em>세대</em></b></div>
-            <div class="an-stat"><span>조합원</span><b>2,301<em>명</em></b></div>
-            <div class="an-stat"><span>시공사</span><b>포스코·GS</b></div>
-            <div class="an-stat"><span>사업 단계</span><b>4/8<em>사업시행인가</em></b></div>
+          <div class="an-stat-grid v250-spec-grid">
+            <a class="an-stat" href="#location" data-go="location">
+              <span>총 세대수</span><b>3,802<em>세대</em></b><small>임대 386 포함</small>
+            </a>
+            <a class="an-stat" href="#location" data-go="location">
+              <span>최고층</span><b>49<em>층</em></b><small>지하 7층 · 28개동</small>
+            </a>
+            <a class="an-stat" href="#calc" data-go="calc">
+              <span>예상 84 조합원가</span><b id="v250SpecPay">6억 2,778만</b><small id="v250SpecPaySub">34평 · 평당 1,846만</small>
+            </a>
+            <a class="an-stat" href="#safetyMargin" data-go="safetyMargin">
+              <span>84 시세</span><b id="v250SpecPrice">9억 4,900만</b><small id="v250SpecPriceSub">포레스티지 · 1년 평균</small>
+            </a>
+            <a class="an-stat is-up" href="#safetyMargin" data-go="safetyMargin">
+              <span>예상 안전마진</span><b id="v250SpecMargin">+3억 2,122만</b><small id="v250SpecMarginSub">취득가 대비 +51.2%</small>
+            </a>
+            <a class="an-stat" href="#progress" data-go="progress">
+              <span>현재 단계</span><b>4<em>/8</em></b><small>사업시행인가 · 28개월째</small>
+            </a>
           </div>
+          <p class="v250-spec-src">금정구 고시 제2024-113호 · 분담금 계산기·안전마진 기본값(84타입) 기준</p>
         </section>
 
         <button type="button" id="sg5TickerBar" aria-label="옆 동네 속보와 우리 구역 소식 — 눌러서 자세히 보기">
@@ -18526,6 +18542,44 @@ window.SG5Share = (function () {
   <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><strong>현재 위치</strong> — 2024. 07. 29. 사업시행인가 이후 2026. 11. 현재까지
   관리처분인가 단계로 넘어가지 못했습니다. 5단계가 확정되어야 <span class="nw">이주·철거</span> 일정이 정해집니다.
 </p>
+    </section>
+
+    <!-- v250 · 남은 절차 4단계 — 8단계 사다리와 겹치지 않는 '앞으로'만 한 줄씩 -->
+    <section class="section v250-remain" id="remainFlow" data-group="status" aria-labelledby="remainFlowT">
+      <span class="section-kicker">앞으로 남은 절차</span>
+      <h2 id="remainFlowT">관리처분부터 입주까지, 조합원이 챙길 것</h2>
+      <p class="section-desc">지금은 4단계(사업시행인가)입니다. 남은 네 단계에서 조합원이 직접 확인해야 할 것만 한 줄씩 적었습니다.</p>
+      <ol class="v250-rem-list">
+        <li class="v250-rem is-next">
+          <span class="v250-rem-n">5</span>
+          <div class="v250-rem-b">
+            <div class="v250-rem-h"><b>관리처분계획인가</b><span class="v250-rem-bd is-next">다음 단계</span></div>
+            <p>분담금·이주비가 확정됩니다. 총회 의결 전 의견서와 분담금 산정 근거를 확인하세요.</p>
+          </div>
+        </li>
+        <li class="v250-rem">
+          <span class="v250-rem-n">6</span>
+          <div class="v250-rem-b">
+            <div class="v250-rem-h"><b>이주·철거</b><span class="v250-rem-bd">예정</span></div>
+            <p>이주비·임시거처 신청 시기와 명도 일정을 확인하세요. 이주비 대출 조건도 이때 정해집니다.</p>
+          </div>
+        </li>
+        <li class="v250-rem">
+          <span class="v250-rem-n">7</span>
+          <div class="v250-rem-b">
+            <div class="v250-rem-h"><b>착공·일반분양</b><span class="v250-rem-bd">예정</span></div>
+            <p>일반분양가와 공사비 변동을 확인하세요. 추가분담금 여부가 여기서 갈립니다.</p>
+          </div>
+        </li>
+        <li class="v250-rem">
+          <span class="v250-rem-n">8</span>
+          <div class="v250-rem-b">
+            <div class="v250-rem-h"><b>준공·입주</b><span class="v250-rem-bd">예정</span></div>
+            <p>입주권 전환, 잔금 납부, 소유권 이전 순서를 미리 준비하세요.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="v250-rem-note">일정은 관리처분계획인가 시점에 따라 달라집니다. 확정된 날짜만 <a href="#scheduleCal" data-go="scheduleCal">주요 일정</a>에 반영합니다.</p>
     </section>
 
     <section class="section" id="timeline" data-group="status">
@@ -34463,7 +34517,7 @@ var MYE_LUNAR_BITS = [
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
         lesson: 'lounge',
-        delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz', scheduleCal: 'biz',
+        delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz', scheduleCal: 'biz', remainFlow: 'biz',
         calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
         busanEdu: 'docs',
         faq: 'docs', glossary: 'docs', archive: 'docs', v4poll: 'docs', v4meeting: 'docs',
@@ -34478,6 +34532,7 @@ var MYE_LUNAR_BITS = [
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
         bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
+        remainFlow: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc', loanDsrCalc: 'biz-calc',
         liquidationVsSale: 'biz-calc', typeAssetCompare: 'biz-calc',
@@ -57260,6 +57315,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-infographic.js?v=248.2" defer></script>
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
+<script src="js/sg5-v250-polish.js?v=250" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

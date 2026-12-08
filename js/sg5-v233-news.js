@@ -59,20 +59,32 @@
   background: rgba(8, 10, 14, .92);
   -webkit-backdrop-filter: saturate(140%) blur(6px); backdrop-filter: saturate(140%) blur(6px);
   opacity: 0; transition: opacity .18s ease;
-  overscroll-behavior: contain; touch-action: pinch-zoom;
+  overscroll-behavior: contain;
+  /* v250 — 두 손가락 확대는 브라우저 기본 동작 대신 직접 계산한다
+     (전용 앱·웹뷰의 user-scalable=no 영향을 받지 않는다) */
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
 }
 #nmImgZoom.open { display: flex; opacity: 1; }
 #nmImgZoom .nmz-frame {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; padding: 62px 12px 54px;
+  touch-action: none;
+  overflow: hidden;
 }
 #nmImgZoom img {
   max-width: 100%; max-height: 100%; object-fit: contain;
   border-radius: 12px; background: #0b0d11;
   box-shadow: 0 24px 60px -24px rgba(0,0,0,.9);
+  touch-action: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
   animation: nmzIn .22s cubic-bezier(.22,1,.36,1);
 }
-@keyframes nmzIn { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+#nmImgZoom.nmz-zoom img { animation: none; box-shadow: 0 30px 80px -26px rgba(0,0,0,.95); }
+#nmImgZoom.nmz-zoom .nmz-frame { cursor: grab; }
+@keyframes nmzIn { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #nmImgZoom img { animation: none; } }
 #nmImgZoom .nmz-x {
   position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px;
@@ -142,6 +154,185 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
   /* ══════════════ 2) 기사 사진 확대 ══════════════ */
   var zoomRoot = null, zoomImg = null, zoomCap = null, zOpen = false;
 
+  /* ══════════════ v250 · 사진 확대 뷰 제스처 ══════════════
+     · 두 손가락 벌리기/오므리기 = 1.0x ~ 4.0x (브라우저 기본 확대 대신 직접 계산 →
+       전용 앱·웹뷰의 user-scalable=no 와 무관하게 동작)
+     · 확대 상태에서 한 손가락 = 이동(pan), 이미지 밖으로 나가지 않게 잡아 준다
+     · 더블탭 = 1x ↔ 2.2x / 1x 에서 한 번 탭 = 닫기 / 확대 상태 탭 = 그대로 / ✕ = 닫기 */
+  var NZ = {
+    s: 1, x: 0, y: 0, mode: 0, muteUntil: 0,
+    t0: 0, x0: 0, y0: 0, d0: 0, s0: 1, sx0: 0, sy0: 0,
+    mx: 0, my: 0, mcx: 0, mcy: 0, moved: false,
+    lastTap: 0, tapT: 0, lastDblAt: 0
+  };
+  var NZ_MIN = 1, NZ_MAX = 4, NZ_DBL = 2.2;
+
+  function nzScale(v) { return Math.min(NZ_MAX, Math.max(NZ_MIN, v)); }
+
+  function nzFrameCenter() {
+    var f = zoomImg && zoomImg.parentElement;
+    if (!f) return { x: 0, y: 0 };
+    var r = f.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  /* 확대한 이미지가 프레임 밖으로 완전히 나가지 않도록 이동 범위를 제한 */
+  function nzLimit() {
+    var f = zoomImg && zoomImg.parentElement;
+    if (!f) return;
+    var cs = getComputedStyle(f);
+    var aw = f.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    var ah = f.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    var mx = Math.max(0, (zoomImg.offsetWidth * NZ.s - aw) / 2);
+    var my = Math.max(0, (zoomImg.offsetHeight * NZ.s - ah) / 2);
+    NZ.x = Math.min(mx, Math.max(-mx, NZ.x));
+    NZ.y = Math.min(my, Math.max(-my, NZ.y));
+  }
+
+  function nzApply() {
+    if (!zoomImg) return;
+    nzLimit();
+    zoomImg.style.transform = 'translate3d(' + NZ.x.toFixed(1) + 'px,' + NZ.y.toFixed(1) + 'px,0) scale(' + NZ.s.toFixed(3) + ')';
+    if (zoomRoot) zoomRoot.classList.toggle('nmz-zoom', NZ.s > 1.005);
+  }
+
+  function nzReset() {
+    NZ.s = 1; NZ.x = 0; NZ.y = 0;
+    if (zoomImg) zoomImg.style.transform = '';
+    if (zoomRoot) zoomRoot.classList.remove('nmz-zoom');
+  }
+
+  /* 한 점(px,py)을 기준으로 배율만 바꾼다 — 그 점 아래 그림이 제자리에 남는다 */
+  function nzScaleAt(s2, px, py) {
+    var c = nzFrameCenter();
+    var k = s2 / NZ.s;
+    NZ.x = (px - c.x) - ((px - c.x) - NZ.x) * k;
+    NZ.y = (py - c.y) - ((py - c.y) - NZ.y) * k;
+    NZ.s = s2;
+    nzApply();
+  }
+
+  function nzTap() {
+    if (!zOpen) return;
+    if (NZ.s <= 1.05) closeZoom();
+  }
+
+  function nzDouble(px, py) {
+    if (!zOpen) return;
+    NZ.lastDblAt = performance.now();
+    if (NZ.s > 1.05) { nzReset(); return; }
+    nzScaleAt(NZ_DBL, px, py);
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+  }
+
+  function bindGestures(root) {
+    if (!root || root.__nzBound) return;
+    root.__nzBound = 1;
+
+    root.addEventListener('touchstart', function (e) {
+      if (!zOpen) return;
+      NZ.muteUntil = performance.now() + 340;
+      var ts = e.touches;
+      if (!ts || !ts.length) return;
+      if (ts.length >= 2) {
+        var a = ts[0], b = ts[1];
+        NZ.mode = 2; NZ.moved = true;
+        NZ.d0 = Math.sqrt(Math.pow(b.clientX - a.clientX, 2) + Math.pow(b.clientY - a.clientY, 2)) || 1;
+        NZ.s0 = NZ.s; NZ.sx0 = NZ.x; NZ.sy0 = NZ.y;
+        NZ.mx = (a.clientX + b.clientX) / 2; NZ.my = (a.clientY + b.clientY) / 2;
+        var c = nzFrameCenter(); NZ.mcx = c.x; NZ.mcy = c.y;
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      NZ.mode = 1; NZ.moved = false;
+      NZ.x0 = ts[0].clientX; NZ.y0 = ts[0].clientY;
+      NZ.sx0 = NZ.x; NZ.sy0 = NZ.y; NZ.s0 = NZ.s;
+      NZ.t0 = performance.now();
+      NZ.mx = ts[0].clientX; NZ.my = ts[0].clientY;
+    }, { passive: false });
+
+    root.addEventListener('touchmove', function (e) {
+      if (!zOpen) return;
+      var ts = e.touches;
+      if (!ts || !ts.length) return;
+      /* 확대 뷰 안에서는 페이지·기사 넘김이 같이 움직이지 않게 여기서 멈춘다 */
+      if (e.cancelable) e.preventDefault();
+      if (ts.length >= 2) {
+        var a = ts[0], b = ts[1];
+        var d = Math.sqrt(Math.pow(b.clientX - a.clientX, 2) + Math.pow(b.clientY - a.clientY, 2)) || 1;
+        if (NZ.mode !== 2) {
+          NZ.mode = 2;
+          NZ.d0 = d; NZ.s0 = NZ.s; NZ.sx0 = NZ.x; NZ.sy0 = NZ.y;
+          NZ.mx = (a.clientX + b.clientX) / 2; NZ.my = (a.clientY + b.clientY) / 2;
+          var c0 = nzFrameCenter(); NZ.mcx = c0.x; NZ.mcy = c0.y;
+        }
+        var s2 = nzScale(NZ.s0 * (d / NZ.d0));
+        var mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
+        var k = s2 / NZ.s0;
+        NZ.x = (mx - NZ.mcx) - ((NZ.mx - NZ.mcx) - NZ.sx0) * k;
+        NZ.y = (my - NZ.mcy) - ((NZ.my - NZ.mcy) - NZ.sy0) * k;
+        NZ.s = s2;
+        nzApply();
+        return;
+      }
+      if (NZ.mode === 1) {
+        var p = ts[0];
+        var dx = p.clientX - NZ.x0, dy = p.clientY - NZ.y0;
+        if (!NZ.moved && Math.sqrt(dx * dx + dy * dy) > 8) NZ.moved = true;
+        if (NZ.s > 1.005 && NZ.moved) {
+          NZ.x = NZ.sx0 + dx;
+          NZ.y = NZ.sy0 + dy;
+          nzApply();
+        }
+      }
+    }, { passive: false });
+
+    function nzEnd() {
+      if (!zOpen) return;
+      NZ.muteUntil = performance.now() + 340;
+      var was = NZ.mode;
+      var tap = (was === 1 && !NZ.moved && performance.now() - NZ.t0 < 320);
+      NZ.mode = 0;
+      if (was === 2) {
+        if (NZ.s <= 1.02) { NZ.s = 1; NZ.x = 0; NZ.y = 0; }
+        nzApply();
+        return;
+      }
+      if (!tap) return;
+      var now = performance.now();
+      if (now - NZ.lastTap < 320) {
+        NZ.lastTap = 0;
+        clearTimeout(NZ.tapT);
+        nzDouble(NZ.mx, NZ.my);
+      } else {
+        NZ.lastTap = now;
+        clearTimeout(NZ.tapT);
+        NZ.tapT = setTimeout(function () { nzTap(); }, 300);
+      }
+    }
+    root.addEventListener('touchend', nzEnd, { passive: true });
+    root.addEventListener('touchcancel', function () { NZ.mode = 0; }, { passive: true });
+
+    /* 사파리·구형 웹뷰의 페이지 확대 제스처 차단 */
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (k) {
+      root.addEventListener(k, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+
+    /* 데스크톱 브라우저용 — 더블클릭·휠도 같은 동작 */
+    root.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      /* 두 번 탭이 이미 처리됐으면 브라우저가 따라 보내는 dblclick 은 건너뛴다 */
+      if (performance.now() - (NZ.lastDblAt || 0) < 600) return;
+      nzDouble(e.clientX, e.clientY);
+    });
+    root.addEventListener('wheel', function (e) {
+      if (!zOpen) return;
+      e.preventDefault();
+      var s2 = nzScale(NZ.s * (e.deltaY < 0 ? 1.12 : 0.89));
+      nzScaleAt(s2, e.clientX, e.clientY);
+    }, { passive: false });
+  }
+
   function buildZoom() {
     if (zoomRoot) return zoomRoot;
     var d = document.createElement('div');
@@ -161,12 +352,15 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     zoomImg = d.querySelector('img');
     zoomCap = d.querySelector('.nmz-cap');
     d.addEventListener('click', function (e) {
+      if (e.target.closest('.nmz-x')) { closeZoom(); return; }
+      /* v250 — 확대된 상태나 방금 조작한 직후의 클릭으로는 닫지 않는다 */
+      if (NZ.s > 1.05 || performance.now() < NZ.muteUntil) return;
       if (e.target === d || e.target.closest('.nmz-frame') === d.querySelector('.nmz-frame') && !e.target.closest('img')) {
         closeZoom();
         return;
       }
-      if (e.target.closest('.nmz-x')) closeZoom();
     });
+    bindGestures(d);
     return d;
   }
 
@@ -175,8 +369,11 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     buildZoom();
     zoomImg.src = src;
     zoomImg.alt = cap || '기사 사진 확대 보기';
-    zoomCap.textContent = '사진을 다시 눌러도 닫힙니다 · 두 손가락으로 확대';
-    if (cap) zoomCap.textContent = cap + ' · 두 손가락으로 확대';
+    zoomCap.textContent = '두 손가락으로 확대 · 두 번 탭 2.2배 · 한 번 탭 닫기';
+    if (cap) zoomCap.textContent = cap + ' · 두 손가락 확대 · 두 번 탭 2.2배';
+    NZ.s = 1; NZ.x = 0; NZ.y = 0; NZ.muteUntil = 0;
+    zoomRoot.classList.remove('nmz-zoom');
+    zoomImg.style.transform = '';
     zoomRoot.classList.add('open');
     document.body.classList.add('nmz-on');
     zOpen = true;
@@ -186,6 +383,9 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
   function closeZoom() {
     if (!zOpen || !zoomRoot) return;
     zOpen = false;
+    NZ.s = 1; NZ.x = 0; NZ.y = 0; NZ.mode = 0;
+    zoomRoot.classList.remove('nmz-zoom');
+    if (zoomImg) zoomImg.style.transform = '';
     zoomRoot.classList.remove('open');
     document.body.classList.remove('nmz-on');
     setTimeout(function () { if (!zOpen && zoomImg) { zoomImg.removeAttribute('src'); } }, 220);
@@ -217,6 +417,9 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#nmImgZoom')) {
+        if (t.closest('.nmz-x')) return;
+        /* v250 — 확대 중이거나 방금 손가락을 뗀 직후에는 닫지 않는다 */
+        if (NZ.s > 1.05 || performance.now() < NZ.muteUntil) { e.preventDefault(); return; }
         if (t.tagName === 'IMG') { e.preventDefault(); closeZoom(); }
         return;
       }
@@ -237,8 +440,11 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
       openZoom(src, title);
     }, true);
 
-    /* 확대 뷰 안에서 기사 슬라이더가 같이 움직이지 않게 — 터치를 여기서 끝낸다 */
-    ['pointerdown', 'touchstart', 'touchmove', 'wheel'].forEach(function (ev) {
+    /* 확대 뷰 안에서 기사 슬라이더가 같이 움직이지 않게 — 터치를 여기서 끝낸다
+       v250 · touchstart/touchmove 는 목록에서 뺐다. 캡처 단계에서 전파를 끊으면
+       확대 뷰 자신의 핀치·이동 핸들러까지 이벤트가 닿지 않는다.
+       (지금은 확대 뷰가 화면을 덮고, 그 핸들러가 preventDefault 로 스크롤을 막는다) */
+    ['pointerdown', 'wheel'].forEach(function (ev) {
       document.addEventListener(ev, function (e) {
         if (!zOpen) return;
         var t = e.target;
