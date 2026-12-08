@@ -1491,9 +1491,10 @@ html[data-bighand="1"] .v243-paper dl{grid-template-columns:84px 1fr}
       }
     }
     var prev = el.previousElementSibling;
-    if (prev && !/[0-9]/.test(prev.textContent || '')) {
-      var pt = (prev.textContent || '').trim().slice(0, 24);
-      if (pt) return pt;
+    if (prev) {
+      var pt = (prev.textContent || '').trim().replace(/\s+/g, ' ');
+      var letters = pt.replace(/[0-9.,%원만억천\s()]/g, '');
+      if (pt && pt.length <= 26 && letters.length >= 2 && !/[0-9]{3,}/.test(letters)) return pt.slice(0, 26);
     }
     var par = el.parentElement;
     if (par && par !== root) {
