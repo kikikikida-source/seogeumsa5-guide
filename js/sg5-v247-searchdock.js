@@ -147,11 +147,13 @@
       raf(sync);
     });
     settle();
+    startGuard();
   }
 
   function undock() {
     pick();
     state = 'off';
+    stopGuard();
     document.body.classList.remove('sg5-dock-on');
     removeSpacer();
     if (!form) return;
@@ -172,6 +174,25 @@
       sync();
       raf(step);
     });
+  }
+
+  /* 모달·시트가 열리면 .rv-app 에 transform/filter 가 걸린다(fixed 의 기준 상자가 바뀐다).
+     그때는 검색 도킹을 조용히 걷어 검색창이 화면 밖으로 날아가지 않게 한다. */
+  var guardTimer = 0;
+  function stopGuard() {
+    if (guardTimer) { clearInterval(guardTimer); guardTimer = 0; }
+  }
+  function startGuard() {
+    if (guardTimer) return;
+    guardTimer = setInterval(function () {
+      if (!isDocked()) { stopGuard(); return; }
+      var app = $('rvApp');
+      if (!app) return;
+      try {
+        var cs = getComputedStyle(app);
+        if ((cs.transform && cs.transform !== 'none') || (cs.filter && cs.filter !== 'none')) undock();
+      } catch (e) {}
+    }, 400);
   }
 
   /* ── 감시 ─────────────────────────────────────────────────────────── */
