@@ -53,6 +53,13 @@ html:root body #newsFlipStage > .nm-slide {
 }
 html:root body #newsFlipStage img { -webkit-user-drag: none; user-select: none; }
 
+/* 사진을 눌러 크게 보기(v233)가 살아 있게 — v241 이 사진에 걸어 둔
+   pointer-events:none 을 풀어 준다. (끌기·선택은 위에서 막아 둔다) */
+html:root body #newsFlipStage .nm-slide > .nm-figure,
+html:root body #newsFlipStage .nm-slide > .nm-figure > .nm-img {
+  pointer-events: auto !important;
+}
+
 /* ── 2) 신문 모달은 축소·흐림 없이 꽉 찬 크기로 ────────────────────────────
    줌 모프에서 제외했고(스크립트), 그래도 남은 값이 있으면 이 클래스로 눌러 둔다.
    (열려 있는 동안만 — 닫을 때 a249-clean 을 뗀다) */
