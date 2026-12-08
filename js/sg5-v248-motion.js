@@ -257,15 +257,34 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
 
   function pollForOverlay() {
     if (Z.poll) clearTimeout(Z.poll);
-    var until = Date.now() + 1300;
+    var until = Date.now() + 1400;
     Z.poll = setTimeout(function step() {
       Z.poll = 0;
       if (!Z.pending || Z.active) return;
       var ov = findOpenOverlay();
       if (ov) { var s = surfaceOf(ov); if (s) { morphIn(s, ov); return; } }
       if (Date.now() > until) { Z.pending = null; return; }
-      Z.poll = setTimeout(step, 70);
+      Z.poll = setTimeout(step, 30);
     }, 0);
+  }
+
+  /* 열림을 즉시 잡는 감시자 — 폴링보다 먼저 반응해 CSS 시트 애니메이션과 겹치지 않게 한다 */
+  function watchOpenOnce(ms) {
+    if (!('MutationObserver' in window) || !Z.pending) return;
+    var stopAt = Date.now() + (ms || 1400);
+    var mo = new MutationObserver(function () {
+      if (!Z.pending || Z.active) { mo.disconnect(); return; }
+      var ov = findOpenOverlay();
+      if (ov) {
+        var s2 = surfaceOf(ov);
+        mo.disconnect();
+        if (s2) morphIn(s2, ov);
+        return;
+      }
+      if (Date.now() > stopAt) mo.disconnect();
+    });
+    try { mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
+    setTimeout(function () { try { mo.disconnect(); } catch (e) {} }, (ms || 1400) + 200);
   }
 
   function wrapCloser(name) {
@@ -300,6 +319,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
       }
       if (!Z.pending) return;
       /* 스크롤·드래그로 끝난 클릭은 카드 모프를 하지 않는다 */
+      watchOpenOnce();
       pollForOverlay();
       setTimeout(function () { if (!Z.active) Z.pending = null; }, 1400);
     }, true);
