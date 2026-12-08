@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v239';
+      window.SG5_BUILD_VERSION = 'v240';
     })();
   </script>
   <style id="phHubStyles">
@@ -34511,6 +34511,23 @@ var MYE_LUNAR_BITS = [
         try { sessionStorage.setItem('sg5_scroll_v1', JSON.stringify(SG5_SCROLL)); } catch (e) {}
       }
 
+      /* v240 · 탭 전환은 '즉시' 이동합니다.
+         CSS 의 html{scroll-behavior:smooth} 를 타면 5,000px 넘는 거리를 몇백 ms 동안
+         날아가는데, 그 사이 새 화면이 그려지고 지도·목록이 초기화되면서 프레임이 끊겼습니다.
+         (아이폰도 탭을 바꾸면 새 화면을 그 자리에 바로 보여 줍니다.) */
+      function sg5ScrollInstant(y) {
+        y = Math.max(0, Math.round(Number(y) || 0));
+        try {
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        } catch (e) {
+          var de = document.documentElement, prev = de.style.scrollBehavior;
+          de.style.scrollBehavior = 'auto';
+          try { window.scrollTo(0, y); } catch (e2) {}
+          de.style.scrollBehavior = prev;
+        }
+      }
+      window.sg5ScrollInstant = sg5ScrollInstant;
+
       function showTab(tab, opts) {
         opts = opts || {};
         if (!document.getElementById('pane-' + tab)) tab = 'home';
@@ -34535,7 +34552,7 @@ var MYE_LUNAR_BITS = [
           /* opts.scroll === true 는 "맨 위로" (검색 등), 옵션이 없으면 그 탭의 기억 위치로 */
           var restoreY = 0;
           if (opts.scroll !== true && prevTab && prevTab !== tab && SG5_SCROLL[tab]) restoreY = SG5_SCROLL[tab];
-          window.scrollTo(0, restoreY);
+          sg5ScrollInstant(restoreY);
           if (!restoreY) sg5SaveScroll(tab, 0);
         }
         if (opts.keepHash !== true) clearHashForTab(tab);
@@ -34569,7 +34586,7 @@ var MYE_LUNAR_BITS = [
         }
         var panels = pane.querySelectorAll('.rv-subpane');
         for (var j = 0; j < panels.length; j++) panels[j].classList.toggle('is-active', showAll || panels[j].id === id);
-        if (opts.scroll !== false) window.scrollTo(0, 0);
+        if (opts.scroll !== false) sg5ScrollInstant(0);
         /* 손으로 서브탭을 고르면, 주소에 남아 있던 옛 해시(#delay·#calc …)가
            화면을 원래 서브탭으로 되돌리지 않도록 해시를 지운다. */
         if (opts.fromUser) {
@@ -34720,7 +34737,14 @@ var MYE_LUNAR_BITS = [
             }
             var locEl = document.getElementById('location');
             if (locEl) {
-              setTimeout(function () { locEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+              /* v240 · 지도 탭은 새 화면을 그 자리에 바로 보여 준다.
+                 먼 거리 smooth 스크롤은 화면 렌더·지도 초기화와 겹쳐 버벅였다. */
+              setTimeout(function () {
+                try { locEl.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+                catch (e) {
+                  sg5ScrollInstant(locEl.getBoundingClientRect().top + (window.pageYOffset || 0) - 96);
+                }
+              }, 40);
             }
             if (window.SG5Nav) { try { window.SG5Nav.anchorJump('location'); } catch (e) {} }
           } else if (act === 'search') {
@@ -34749,7 +34773,7 @@ var MYE_LUNAR_BITS = [
               var cs = document.getElementById('comments');
               if (!cs) return;
               var y = cs.getBoundingClientRect().top + window.pageYOffset - 62;
-              window.scrollTo(0, y > 0 ? y : 0);
+              sg5ScrollInstant(y > 0 ? y : 0);
             }, 70);
           }
           return;
@@ -50962,7 +50986,10 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
        드래그는 프레임마다 style 을 쓰는데, 관측기가 바로 스캔하면
        매 프레임 getBoundingClientRect 를 읽어 강제 리플로우가 생긴다.
        (드래그가 끝나지 않아도 2초 뒤에는 한 번은 스캔한다) */
-    if ((body.classList.contains('nm-dragging') || window.__sg5NMGliding) && scanDefer < 12) {
+    /* v240 — 탭 전환 모션(약 280ms) 중에도 미룬다. 전환 직후 관측기가
+       getBoundingClientRect 를 읽으면 새 화면 첫 프레임이 끊긴다. */
+    if ((body.classList.contains('nm-dragging') || window.__sg5NMGliding
+         || body.classList.contains('sg5-tab-moving')) && scanDefer < 12) {
       scanDefer++;
       scanTimer = setTimeout(function () { scanTimer = null; scheduleScan(); }, 180);
       return;
@@ -51266,8 +51293,11 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
   backdrop-filter: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+  /* v240 · padding·font-size 처럼 레이아웃을 다시 계산하는 속성은 전환하지 않는다.
+     탭을 바꾸면 scroll 이 0 으로 점프하며 ap-scrolled 가 붙는데, 그때마다 헤더 padding 을
+     440ms 동안 애니메이션하면 그 프레임마다 페이지 전체가 다시 배치되어 화면이 끊겼다.
+     지금은 색·그림자만 부드럽게 바뀌고 크기는 즉시 정해진다. */
   transition:
-    padding var(--ap-dur) var(--ap-ease),
     background var(--ap-dur-s) var(--ap-ease-soft),
     box-shadow var(--ap-dur-s) var(--ap-ease-soft);
 }
@@ -54434,22 +54464,25 @@ html:root[data-theme="dark"] {
 }
 
 /* ── 1. 탭 전환 (아이폰 Push/Pop) ────────────────────────────────────────── */
+/* v240 · 합성(transform·opacity)만 쓰고 260ms 로 줄임.
+   전에는 440ms · scale(.994) 이었는데, 화면 전체(수천 px) 레이어를 매 프레임
+   다시 래스터화해 탭을 누를 때마다 프레임이 끊겼다. */
 @keyframes sg5TabInNext {
-  from { opacity: 0.30; transform: translate3d(34px, 0, 0) scale(0.994); }
-  55%  { opacity: 0.92; }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0.34; transform: translate3d(16px, 0, 0); }
+  55%  { opacity: 0.94; }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes sg5TabInPrev {
-  from { opacity: 0.30; transform: translate3d(-34px, 0, 0) scale(0.994); }
-  55%  { opacity: 0.92; }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0.34; transform: translate3d(-16px, 0, 0); }
+  55%  { opacity: 0.94; }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 html:root[data-theme] .rv-pane.is-active.sg5-tab-next {
-  animation: sg5TabInNext 440ms var(--ios-ease) both;
+  animation: sg5TabInNext 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 html:root[data-theme] .rv-pane.is-active.sg5-tab-prev {
-  animation: sg5TabInPrev 440ms var(--ios-ease) both;
+  animation: sg5TabInPrev 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 /* 카드 스태거가 슬라이드와 겹치지 않게 (전환 중에만) */
@@ -55105,7 +55138,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
         pane.classList.remove('sg5-tab-next', 'sg5-tab-prev');
         document.body.classList.remove('sg5-tab-moving');
         try { decideDescs(); } catch (e) {}
-      }, 520);
+      }, 340);
     } catch (e) {}
   };
 
@@ -57139,7 +57172,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v236-news-scroll.js?v=236" defer></script>
 <script src="js/sg5-v237-r3b.js?v=237" defer></script>
 <script src="js/sg5-v239-ios2.js?v=239" defer></script>
-<script src="js/sg5-v239-touch.js?v=239" defer></script>
+<script src="js/sg5-v240-touch.js?v=240" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
