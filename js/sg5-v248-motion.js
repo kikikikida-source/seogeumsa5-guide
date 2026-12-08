@@ -114,7 +114,17 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     return cs;
   }
 
+  /* v249 — 오늘의 신문(#newsModal)은 이 줌 모프에서 완전히 제외한다.
+     기사 모달은 바텀 시트 등장 애니메이션(apSheetUp)만으로 열려야 하고,
+     카드 자리로 축소되는 모프가 겹치면 작게·반투명한 채로 멈춘다(제보). */
+  function isNewsOverlay(el) {
+    if (!el) return false;
+    if (el.id === 'newsModal' || el.id === 'newsModalCard') return true;
+    return !!(el.closest && el.closest('#newsModal'));
+  }
+
   function isOpenOverlay(el) {
+    if (isNewsOverlay(el)) return false;
     var cs = visible(el);
     if (!cs) return false;
     var c = cls(el);
@@ -180,6 +190,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     var o = Z.pending;
     Z.pending = null;
     if (!o || !surface || Z.active) return;
+    if (isNewsOverlay(overlay) || isNewsOverlay(surface)) { Z.pending = null; return; }
     /* v222(liquid)가 이미 이 겹침 화면을 모프했으면 두 번 그리지 않는다 */
     try { if (overlay && (overlay.__sg5ZoomSurf || overlay.__a248Zoomed)) return; } catch (e0) {}
     var b; try { b = surface.getBoundingClientRect(); } catch (e) { return; }

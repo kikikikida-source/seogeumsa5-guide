@@ -7,19 +7,14 @@
      "아래 글씨는 삭제."                          → 이 파일 3)
      "오늘의 뉴스 옆으로 슬라이딩이 안되네. 120hz 부드럽게" → 이 파일 1)
 
-   1) 기사 모달 좌우 넘김 — v248 에서 방식 변경
-      · v241 초기판은 손가락 이동을 브라우저에 맡기고 손을 뗄 때 한 장으로
-        맞췄는데, 스냅을 끈 동안의 네이티브 관성(플릭)이 두세 장을 미끄러져
-        "옆으로 밀면 두 장씩 넘어간다"는 제보가 들어왔다.
-      · 그래서 v248 은 가로 이동을 이 파일이 직접 그린다:
-        - #newsFlipStage 의 가로 스크롤·스냅을 끄고(touch-action: pan-y)
-          가로로 민 것이 판정되면 touchmove 기본 동작을 막는다.
-        - 손가락 1:1 로 scrollLeft 를 대신 써 주고(한 장 범위까지, 그 밖은 고무줄),
-          손을 떼면 '폭의 10% 이상 또는 빠른 플릭'이면 정확히 한 장,
-          아니면 제자리로 rAF 트윈(190~290ms)으로 보낸다.
-        - 관성·스냅이 끼어들 여지가 없으므로 어떤 빠르기로 밀어도 한 장만 넘어간다.
-      · 세로는 네이티브 그대로 — 축을 'y' 로 고정하면 슬라이드 안 읽기 스크롤만 한다.
-      · 첫/마지막 기사에서는 제자리로 돌아오고 안내 문구만 띄운다.
+   1) 기사 모달 좌우 넘김 — v249 에서 네이티브로 복귀
+      · v248 은 손끝 반응을 위해 이 파일이 scrollLeft 를 rAF 로 직접 그렸는데,
+        "넘기는 감도가 다시 뻑뻑하다"는 제보를 받았다 (메인스레드 트윈).
+      · v249 는 가로 이동을 브라우저 컴포지터(120Hz)에 돌려주고, 이 파일은
+        기사 넘김에 전혀 개입하지 않는다.
+        한 제스처 한 장은 CSS 로 보장한다 —
+        #newsFlipStage { scroll-snap-type: x mandatory } +
+        .nm-slide { scroll-snap-stop: always } (빠른 플릭도 한 칸에서 멈춘다).
 
    2) 읽은 기사 카드(.np-item.is-read)
       · 그라데이션 배경 + inset 그림자 + 밑줄 두께 변화는 누를 때마다 다시 그리는
@@ -45,20 +40,22 @@
   function modalOpen() { var m = D.getElementById('newsModal'); return !!(m && m.classList.contains('open')); }
 
   var CSS = `
-/* ── 1) 기사 모달 — 가로 넘김 중에만 스냅을 잠시 끈다(손끝 1:1 · 15% 커밋) ── */
-/* v248 — 기사 넘김은 이 파일이 직접 그린다. 네이티브 가로 스크롤·관성·스냅이
-   끼어들면 빠른 플릭에서 두세 장을 건너뛰므로, 가로 스크롤은 끄고 세로만 남긴다. */
+/* ── 1) 기사 모달 — 브라우저 네이티브 가로 스냅 (v249 에서 되돌림) ─────────── */
+/* v248 은 손끝 반응을 위해 JS 가 scrollLeft 를 대신 그렸는데, 그 방식이
+   "넘기는 감도가 다시 뻑뻑하다"는 제보의 원인이었다(메인스레드 rAF 트윈).
+   v249 는 손가락 이동을 다시 브라우저 컴포지터(120Hz)에 맡기고,
+   스냅 한 칸을 절대 건너뛰지 못하게 scroll-snap-stop: always 로 고정한다. */
 html:root #newsModalCard .nm-flip-stage,
 html:root #newsFlipStage {
-  scroll-snap-type: none !important;
-  touch-action: pan-y !important;
-  overscroll-behavior-x: none !important;
+  scroll-snap-type: x mandatory !important;
+  touch-action: pan-x pan-y !important;
+  overscroll-behavior-x: contain !important;
   scroll-behavior: auto !important;
 }
 html:root #newsModalCard .nm-flip-stage > .nm-slide,
 html:root #newsFlipStage > .nm-slide {
-  scroll-snap-align: none !important;
-  scroll-snap-stop: normal !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
 }
 /* 넘기는 동안 인접 기사가 레이아웃을 다시 잡지 않게 (스냅 계산은 그대로) */
 #newsModalCard .nm-flip-stage > .nm-slide { contain: layout style; }
@@ -131,125 +128,14 @@ html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right:
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     1) 기사 모달 좌우 넘김 — 축 판정 · 15% 커밋 · 한 제스처 한 장
+     1) 기사 모달 좌우 넘김 — v249: JS 가 그리지 않는다 (네이티브 120Hz 스냅)
+        · v248 은 scrollLeft 를 rAF 트윈으로 직접 써서 손끝 반응이 뻑뻑했다.
+        · v249 는 가로 이동을 브라우저 컴포지터에 그대로 넘기고,
+          CSS(scroll-snap-type: x mandatory + .nm-slide 의 scroll-snap-stop: always)
+          만으로 '한 제스처 한 장'을 보장한다. 여기서는 아무것도 가로채지 않는다.
      ══════════════════════════════════════════════════════════════════════════ */
-  var drag = null;
-  var tweenRaf = 0;
-  var LOCK_TH = 6;        /* 축 판정 최소 이동(px) */
-  var RUBBER = 0.24;      /* 한 장을 넘어가면 손가락에 주는 저항 */
-
   function stageW(st) { return Math.round(st.clientWidth) || 1; }
   function pageOf(st) { var w = stageW(st); return Math.round(st.scrollLeft / w); }
-  function slideCount(st) { return st ? st.children.length : 0; }
-
-  function stopTween() {
-    if (tweenRaf) { try { cancelAnimationFrame(tweenRaf); } catch (e) {} tweenRaf = 0; }
-  }
-
-  /* 우리가 직접 그리는 이동 — 네이티브 관성에 맡기지 않으므로 늘 정확히 한 장 */
-  function tweenTo(st, left, ms, done) {
-    stopTween();
-    if (!st) return;
-    var from = st.scrollLeft, to = left;
-    st.style.scrollBehavior = 'auto';
-    if (!ms || Math.abs(to - from) < 1) {
-      st.scrollLeft = to;
-      if (done) done();
-      return;
-    }
-    var t0 = performance.now();
-    (function step(now) {
-      var k = Math.min(1, (now - t0) / ms);
-      var e = 1 - Math.pow(1 - k, 3);
-      st.scrollLeft = from + (to - from) * e;
-      if (k < 1) tweenRaf = requestAnimationFrame(step);
-      else { tweenRaf = 0; st.scrollLeft = to; if (done) done(); }
-    })(performance.now());
-  }
-
-  function markPager(st) {
-    if (st && st.getAttribute('data-a248-pager') !== '1') st.setAttribute('data-a248-pager', '1');
-  }
-
-  function onTouchStart(e) {
-    if (!modalOpen()) { drag = null; return; }
-    var st = e.target && e.target.closest ? e.target.closest('#newsFlipStage') : null;
-    if (!st || e.touches.length !== 1) { drag = null; return; }
-    markPager(st);
-    stopTween();
-    var p = e.touches[0], now = performance.now();
-    var w0 = stageW(st);
-    var n0 = slideCount(st);
-    var i0 = Math.min(Math.max(0, pageOf(st)), Math.max(0, n0 - 1));
-    drag = {
-      st: st, x: p.clientX, y: p.clientY, t: now, axis: null,
-      w: w0, i0: i0, base: i0 * w0, dx: 0,
-      lastX: p.clientX, lastT: now, vx: 0
-    };
-  }
-
-  function onTouchMove(e) {
-    if (!drag || !e.touches.length) return;
-    var p = e.touches[0];
-    var dx = p.clientX - drag.x, dy = p.clientY - drag.y;
-    if (!drag.axis) {
-      if (Math.abs(dx) < LOCK_TH && Math.abs(dy) < LOCK_TH) return;
-      /* 한 번 정한 축은 끝까지 유지 — 세로로 읽다가 기사가 넘어가지 않게 */
-      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
-    }
-    if (drag.axis !== 'x') return;
-
-    /* 가로 넘김은 우리가 그린다 — 브라우저의 관성·스냅이 끼어들지 않게 기본 동작을 막는다 */
-    if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
-
-    var now = performance.now();
-    var dt = now - drag.lastT;
-    if (dt > 0) {
-      drag.vx = (p.clientX - drag.lastX) / dt;   /* px/ms */
-      drag.lastX = p.clientX;
-      drag.lastT = now;
-    }
-    drag.dx = dx;
-
-    var raw = drag.base - dx;                    /* 손가락을 왼쪽으로 밀면 다음 장 */
-    var lo = drag.base - drag.w, hi = drag.base + drag.w;
-    var v = raw;
-    if (raw < lo) v = lo - (lo - raw) * RUBBER;
-    else if (raw > hi) v = hi + (raw - hi) * RUBBER;
-    drag.st.style.scrollBehavior = 'auto';
-    drag.st.scrollLeft = v;
-  }
-
-  function onTouchEnd(e) {
-    var d = drag; drag = null;
-    if (!d) return;
-    if (d.axis !== 'x') return;
-    var st = d.st;
-    if (!st || !st.isConnected) return;
-    var w = d.w || stageW(st);
-    var last = Math.max(0, slideCount(st) - 1);
-    var i0 = Math.min(Math.max(0, d.i0), last);
-    var p = e.changedTouches && e.changedTouches[0];
-    var dx = p ? (p.clientX - d.x) : (d.dx || 0);
-    var threshold = Math.max(22, Math.round(w * 0.10));   /* 폭의 10% — 조금만 밀어도 한 장 */
-    var dir = 0;
-    if (Math.abs(dx) >= threshold) dir = dx < 0 ? 1 : -1;
-    else if (Math.abs(d.vx) > 0.3 && Math.abs(dx) >= 10) dir = d.vx < 0 ? 1 : -1;   /* 빠른 플릭 */
-
-    var want = Math.min(Math.max(0, i0 + dir), last);
-    var left = want * w;
-    tweenTo(st, left, dir === 0 ? 190 : 290, function () {
-      /* 착지 뒤 자리를 한 번 더 못 박는다 — 어떤 경로도 한 칸을 더 밀지 못하게 */
-      try { st.scrollLeft = left; } catch (err) {}
-    });
-  }
-
-  function onTouchCancel() {
-    var d = drag; drag = null;
-    if (!d || d.axis !== 'x' || !d.st) return;
-    var st = d.st;
-    tweenTo(st, Math.min(Math.max(0, d.i0), Math.max(0, slideCount(st) - 1)) * (d.w || stageW(st)), 190);
-  }
 
   /* ══════════════════════════════════════════════════════════════════════════
      2) 기사 카드 — click 을 기다리지 않고 touchend 에서 바로 연다
@@ -305,10 +191,7 @@ html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right:
     try { injectCss(); } catch (e) {}
     try { syncUnderbar(); } catch (e) {}
 
-    D.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
-    D.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
-    D.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
-    D.addEventListener('touchcancel', onTouchCancel, { capture: true, passive: true });
+    /* v249 — 기사 가로 넘김은 네이티브 스크롤이 맡는다 (여기서 손대지 않는다) */
 
     D.addEventListener('touchstart', onCardDown, { capture: true, passive: true });
     D.addEventListener('touchmove', onCardMove, { capture: true, passive: true });
