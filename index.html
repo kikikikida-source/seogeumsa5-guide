@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v253.6';
+      window.SG5_BUILD_VERSION = 'v254';
     })();
   </script>
   <style id="phHubStyles">
@@ -33606,6 +33606,10 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5AgendaImpact', t: '안건 영향 시뮬레이터', k: '안건 영향 가결 부결 설계변경안 총회 안건 세대수 층고 지하주차 상가비율 스카이브릿지 내 세대 환산 물어볼 3개', sub: '자료·투표 · 총회' },
         { id: 'sg5SunlightGuide', t: '향·층 일조 가이드', k: '일조 해의 길 동지 하지 춘추분 남향 동향 서향 북향 서광 층별 로얄층 조망 소음 향별', sub: '사업·계산 · 그림' },
         { id: 'sg5DelayMap', t: '단계별 지연 지도', k: '지연 지도 구간 추진위 조합설립 사업시행 관리처분 소요기간 중앙값 배수 늦은 구간 부산 378곳', sub: '사업·계산 · 그림' },
+        /* v254 · R5 2차 */
+        { id: 'sg5MoveCountdown', t: '이사일 역산 플래너', k: '이사 날짜 역산 명도 통지 전입신고 14일 확정일자 전학 상담 이주비 실행 ics 다섯 개 마감 이주 준비', sub: '사업·계산 · 계산기' },
+        { id: 'sg5LeaseLog', t: '명도 협의 기록', k: '명도 협의 기록 세입자 통화 문자 대면 합의금 다음 약속 문자 예시 내용증명 문구 복사', sub: '사업·계산 · 계산기' },
+        { id: 'sg5SiteConditions', t: '왜 오래 걸리나 — 5개 조건', k: '과소필지 접도율 4m 6m 노후도 호수밀도 반지하 조건 재개발닷컴 구역현황 지연 이유', sub: '사업·계산 · 그림' },
         { id: 'sg5StoreOwnerCalc', t: '상가 조합원 계산', k: '상가 근생 상가조합원 근린생활시설 상가 분양 권리가액 감정가 호실 층 전면폭 잔액 분담금 아파트 전환 임대차 승계 독립정산제 정관', sub: '사업·계산 · 상가' },
       ];
 
@@ -34543,7 +34547,8 @@ var MYE_LUNAR_BITS = [
         v200Hub: 'home', v200HubBuy: 'home', v200HubMovein: 'home', v200HubExit: 'home', v200HubTax: 'home', v200HubLease: 'home',
         v200Lease: 'biz', v200Joint: 'biz',
         v200DDay: 'docs',
-        sg5LeaseTimeline: 'biz', sg5JointOwnerCalc: 'biz', sg5DdayCalendar: 'biz'
+        sg5LeaseTimeline: 'biz', sg5JointOwnerCalc: 'biz', sg5DdayCalendar: 'biz',
+        sg5MoveCountdown: 'biz', sg5LeaseLog: 'biz', sg5SiteConditions: 'biz'
       };
       var SECTION_SUB = {
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
@@ -34559,6 +34564,8 @@ var MYE_LUNAR_BITS = [
         attendance: 'lng-fun', loungeHealthQuiz: 'lng-fun', aiLounge: 'lng-fun', fortune: 'lng-fun', lesson: 'lng-fun',
         v200Lease: 'biz-calc', v200Joint: 'biz-calc',
         sg5LeaseTimeline: 'biz-calc', sg5JointOwnerCalc: 'biz-calc',
+        sg5MoveCountdown: 'biz-calc', sg5LeaseLog: 'biz-calc',
+        sg5SiteConditions: 'biz-status',
         sg5DdayCalendar: 'biz-status'
       };
 
@@ -57342,6 +57349,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
 <script src="js/sg5-v252-feat.js?v=252.2" defer></script>
 <script src="js/sg5-v253-r5a.js?v=253" defer></script>
+<script src="js/sg5-v254-r5b.js?v=254" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

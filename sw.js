@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v253.6';
+const VERSION = 'v254';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -54,6 +54,7 @@ const PRECACHE = [
   '/js/sg5-v242-r4a.js',
   '/js/sg5-v243-r4b.js',
   '/js/sg5-v253-r5a.js',
+  '/js/sg5-v254-r5b.js',
   /* v213 · 총회 모드 — 총회 당일 인터넷이 느려도 이 다섯 화면은 열리도록 미리 받아 둔다 */
   '/data/busan_zone_detail.json',
   '/js/redev-zones-data.js'
@@ -149,6 +150,9 @@ self.addEventListener('fetch', (event) => {
 
   // PDF 등 큰 파일은 캐시하지 않는다.
   if (/\.pdf$/i.test(url.pathname)) return;
+
+  // v254 · 일정 구독 .ics 는 달력 앱이 직접 받아 가는 파일이라 서비스워커가 가로채지 않는다.
+  if (url.pathname.indexOf('/feeds/') === 0) return;
 
   // 페이지 이동·HTML 문서: 항상 네트워크 우선
   if (request.mode === 'navigate' || request.destination === 'document') {

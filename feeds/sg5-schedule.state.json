@@ -1,0 +1,62 @@
+{
+  "sg5feed-sup-hillstate-gaya1@seogeumsa5-guide": {
+    "hash": "40a78b4a8df2",
+    "seq": 1,
+    "title": "힐스테이트 가야 1단지",
+    "date": "20261201"
+  },
+  "sg5feed-sup-hillstate-gaya2@seogeumsa5-guide": {
+    "hash": "50ce4bafdbd0",
+    "seq": 1,
+    "title": "힐스테이트 가야 2단지",
+    "date": "20261201"
+  },
+  "sg5feed-sg5-cost-deadline@seogeumsa5-guide": {
+    "hash": "8725cc4968c3",
+    "seq": 1,
+    "title": "시공사 공사비 검토 회신 마감",
+    "date": "20261231"
+  },
+  "sg5feed-sup-thesharp-geumjeong@seogeumsa5-guide": {
+    "hash": "a06e4bfa5e9c",
+    "seq": 1,
+    "title": "더샵 금정위버시티",
+    "date": "20270201"
+  },
+  "sg5feed-sup-yangjeong-lotte@seogeumsa5-guide": {
+    "hash": "f80a28eb2382",
+    "seq": 1,
+    "title": "양정 롯데캐슬 프론티엘",
+    "date": "20270301"
+  },
+  "sg5feed-sup-seomyeon-desian@seogeumsa5-guide": {
+    "hash": "14aa4e60dc7f",
+    "seq": 1,
+    "title": "서면 어반센트 데시앙",
+    "date": "20270901"
+  },
+  "sg5feed-sup-dongnae-signature@seogeumsa5-guide": {
+    "hash": "9c980d63d464",
+    "seq": 1,
+    "title": "동래 롯데캐슬 시그니처",
+    "date": "20271101"
+  },
+  "sg5feed-sup-centumpark-sk@seogeumsa5-guide": {
+    "hash": "9a4ab70f1b9c",
+    "seq": 1,
+    "title": "센텀파크 SK VIEW",
+    "date": "20280501"
+  },
+  "sg5feed-sup-ssangyong-dongnae@seogeumsa5-guide": {
+    "hash": "1b32b2cef5c2",
+    "seq": 1,
+    "title": "쌍용 더 플래티넘 동래 아시아드",
+    "date": "20280801"
+  },
+  "sg5feed-sup-oneatteu@seogeumsa5-guide": {
+    "hash": "180025f642b5",
+    "seq": 1,
+    "title": "동래사적공원 오네뜨",
+    "date": "20281001"
+  }
+}
