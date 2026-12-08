@@ -180,6 +180,8 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     var o = Z.pending;
     Z.pending = null;
     if (!o || !surface || Z.active) return;
+    /* v222(liquid)가 이미 이 겹침 화면을 모프했으면 두 번 그리지 않는다 */
+    try { if (overlay && (overlay.__sg5ZoomSurf || overlay.__a248Zoomed)) return; } catch (e0) {}
     var b; try { b = surface.getBoundingClientRect(); } catch (e) { return; }
     if (b.width < 80 || b.height < 80) return;
 
@@ -190,6 +192,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     var r0 = Math.min(o.r || 14, o.rect.width / 2) / s;
 
     Z.active = { surface: surface, overlay: overlay, el: o.el, rect: o.rect, r: o.r || 14, baseRadius: baseRadius };
+    try { overlay.__a248Zoomed = 1; } catch (e1) {}
 
     surface.classList.add('a248-zoom');
     if (REDUCED || !surface.animate) return;
@@ -241,6 +244,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
   function cleanupZoom() {
     var A = Z.active;
     if (!A) return;
+    try { if (A.overlay) { A.overlay.__a248Zoomed = 0; A.overlay.__sg5ZoomSurf = null; } } catch (e0) {}
     try {
       if (A.surface) {
         A.surface.classList.remove('a248-zoom');
@@ -307,12 +311,25 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     /* 누른 자리 기억 — pointerdown 이 가장 정확하다 */
     document.addEventListener('pointerdown', function (e) {
       if (Z.active || Z.closing) return;
+      /* 이미 열린 겹침 화면 안을 누른 것은 출발 카드가 아니다 */
+      if (e.target && e.target.closest && e.target.closest(OVER_SEL)) { Z.pending = null; return; }
       var c = cardOf(e.target);
       Z.pending = c ? { el: c.el, rect: c.rect, r: c.r, at: Date.now() } : null;
     }, { passive: true, capture: true });
 
     document.addEventListener('click', function (e) {
       if (Z.bypass || Z.active) return;
+      var t = e.target;
+      var inOverlay = !!(t && t.closest && t.closest(OVER_SEL));
+      /* 손을 뗀 그 틱에 카드 핸들러가 모달을 열면, 따라오는 호환 클릭은 이미 모달 위에 떨어진다.
+         그때는 touchstart 에서 잡아 둔 출발 카드를 살려 둔다. */
+      if (inOverlay) {
+        var fresh = Z.pending && (Date.now() - Z.pending.at < 600);
+        if (!fresh) { Z.pending = null; return; }
+        watchOpenOnce(600);
+        pollForOverlay();
+        return;
+      }
       if (!Z.pending || Date.now() - Z.pending.at > 260) {
         var c = cardOf(e.target);
         Z.pending = c ? { el: c.el, rect: c.rect, r: c.r, at: Date.now() } : null;

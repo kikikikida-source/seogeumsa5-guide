@@ -218,6 +218,9 @@ body.sg5-tab-moving .section { transition: none !important; }
     document.addEventListener('touchend', function (e) {
       var s = sw; sw = null;
       if (!s || !e.changedTouches || e.changedTouches.length !== 1) return;
+      /* v248 — 기사 넘김을 v241 의 직접 그리는 페이저가 맡으면 여기서는 손을 뗀다
+         (두 곳이 함께 넘겨 '한 번에 두 장'이 되던 원인) */
+      if (s.stage && s.stage.getAttribute('data-a248-pager') === '1') return;
       var p = e.changedTouches[0];
       var dx = p.clientX - s.x;
       var dy = Math.abs(p.clientY - s.y);

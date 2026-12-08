@@ -598,6 +598,8 @@
       fresh.sort(function (a, b) { return zOf(a) - zOf(b); });
       var root = fresh[fresh.length - 1];
       ZOOM.pending = null;
+      /* v248 — 이 화면을 v248 줌 모프가 먼저 잡았으면 두 번 그리지 않는다 */
+      try { if (root.__a248Zoomed) return; } catch (e) {}
       if (root.__sg5ZoomSurf) return;
       morphOpen(root, p.rect);
     }
