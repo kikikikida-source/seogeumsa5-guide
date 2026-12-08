@@ -312,9 +312,9 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
   100% { opacity: 0; transform: scale(1.55); }
 }
 .ig2-bub-cap { margin: 12px 0 0; font-size: .6rem; font-weight: 700; color: var(--i2-sub); letter-spacing: -.01em; }
-.ig2-bubbles { display: flex; align-items: flex-end; gap: 8px; margin: 6px 0 2px; padding: 2px 0 0; }
+.ig2-bubbles { display: flex; align-items: flex-end; gap: 7px; margin: 6px 0 2px; padding: 2px 0 0; width: 100%; max-width: 100%; overflow: hidden; }
 .ig2-bub {
-  position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative; flex: 1 1 0; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .ig2-bub i {
@@ -461,6 +461,7 @@ html[data-theme="dark"] #ig2Tip b { color: #9ad4ff; }
   .ig2-ring svg, .ig2-ring-c { width: 66px; height: 66px; }
   .ig2-dd-it .rig, .ig2-dd-it svg { width: 60px; height: 60px; }
   .ig2-mix-legend { grid-template-columns: 1fr; }
+  .ig2-bub i { max-width: 38px; }
 }
 html[data-bighand="1"] .ig2-card, .fs-xlarge .ig2-card { --i2-sub: #5a6675; }
 html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark"] .ig2-card { --i2-sub: #c8d6e6; }
