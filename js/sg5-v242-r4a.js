@@ -497,6 +497,7 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
      ═══════════════════════════════════════════════════════════════════════ */
   function half(n) { return Math.floor(n / 2) + 1; }   /* 과반 */
   function pctOf(n, p) { return Math.ceil(n * p / 100 - 1e-9); }
+  function twoThirds(n) { return Math.ceil(n * 2 / 3 - 1e-9); }   /* 3분의 2 — 2,301 → 1,534 */
 
   var AGENDAS = [
     {
@@ -514,7 +515,7 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
     {
       k: 'up10', t: '10% 이상 증액', d: '정비사업비가 10% 넘게 늘 때',
       attend: half(MEMBER), direct: pctOf(MEMBER, 20), directLbl: '20% 이상',
-      yes: pctOf(MEMBER, 66.6667), yesLbl: '3분의 2',
+      yes: twoThirds(MEMBER), yesLbl: '3분의 2',
       note: '정비사업비가 10% 이상 늘어나는 관리처분 변경은 조합원 3분의 2 이상 찬성이 필요합니다.'
     },
     {
