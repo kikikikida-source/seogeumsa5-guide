@@ -965,9 +965,12 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
     grid.appendChild(b);
   }
 
+  var bhWatch = 0;
   function watchBigHand() {
+    if (bhWatch) return;
     var sec = $('v185BigHand');
     if (!sec || !window.MutationObserver) return;
+    bhWatch = 1;
     try {
       var mo = new MutationObserver(function () { linkBigHand(); });
       mo.observe(sec, { childList: true, subtree: false, attributes: true, attributeFilter: ['hidden'] });
@@ -1190,6 +1193,7 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
     safe('polllink', linkPollBoard);
     safe('agelink', yearsLink);
     safe('bighand', linkBigHand);
+    safe('bigwatch', watchBigHand);
     safe('reachset', reachSettings);
   }
 
