@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v240';
+      window.SG5_BUILD_VERSION = 'v241';
     })();
   </script>
   <style id="phHubStyles">
@@ -34528,6 +34528,80 @@ var MYE_LUNAR_BITS = [
       }
       window.sg5ScrollInstant = sg5ScrollInstant;
 
+      /* ── v241 · 탭 착지는 '한 번에, 끝까지' ────────────────────────────────
+         v240 은 40ms 뒤 sg5SettleScroll 로 한 번 점프하고 150ms 마다 보정했는데,
+         홈 화면(수천 px)을 처음 그리는 동안에는 브라우저가 스크롤 앵커를 붙잡아
+         점프가 통째로 되돌려지거나 문서 높이가 늘며 착지가 어긋났다.
+         (지도 탭을 눌러도 홈 맨 위에 그대로 서 있던 제보)
+         → 점프하는 동안만 CSS 부드러운 스크롤·스크롤 앵커를 끄고,
+           같은 프레임·다음 프레임에서 목표에 닿을 때까지 다시 맞춘 뒤,
+           탭 전환 모션이 끝난 뒤(≈360ms) 한 번 더 확인한다. */
+      function sg5JumpNow(el, opts) {
+        if (!el) return;
+        opts = opts || {};
+        var de = document.documentElement;
+        /* 같은 순간에 두 번 불려도 하나만 살아 있게 (이전 시도는 조용히 취소) */
+        var S = window.__sg5JumpRun || (window.__sg5JumpRun = { tok: 0, timers: [], anchor: null, depth: 0 });
+        S.tok++;
+        var tok = S.tok;
+        for (var ti = 0; ti < S.timers.length; ti++) clearTimeout(S.timers[ti]);
+        S.timers = [];
+        /* 이전 시도는 여기서 버린다 — 그 시도의 done() 은 더 이상 오지 않는다 */
+        S.depth = 0;
+        var startedAt = Date.now();
+        var tries = 0;
+        var want = 0;
+        try { want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
+        try {
+          var hd = document.querySelector('.rv-header');
+          if (hd) {
+            var hcs = getComputedStyle(hd);
+            if (hcs.position === 'sticky' || hcs.position === 'fixed') want = Math.max(want, hd.offsetHeight + 12);
+          }
+        } catch (e) {}
+        if (S.anchor === null) { S.anchor = de.style.overflowAnchor || ''; }
+        S.depth = 1;
+        de.classList.add('sg5-jumping');
+        de.style.overflowAnchor = 'none';
+        function alive() { return S.tok === tok; }
+        function put() {
+          if (!alive()) return;
+          if (!document.documentElement.contains(el)) { done(); return; }
+          var off = el.getBoundingClientRect().top - want;
+          if (Math.abs(off) > 2) {
+            var y = Math.max(0, Math.round((window.pageYOffset || 0) + off));
+            try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+            catch (e) { window.scrollTo(0, y); }
+          }
+        }
+        function done() {
+          if (!alive()) return;
+          S.tok++;
+          S.depth = 0;
+          de.classList.remove('sg5-jumping');
+          de.style.overflowAnchor = S.anchor || '';
+          S.anchor = null;
+        }
+        /* 사용자가 손으로 화면을 움직였으면 더 붙잡지 않는다 */
+        function userMoved() {
+          return !!(window.__sg5UserScrollAt && window.__sg5UserScrollAt > startedAt);
+        }
+        function later(ms, fn) { var t = setTimeout(function () { if (alive()) fn(); }, ms); S.timers.push(t); return t; }
+        function frame() {
+          if (!alive()) return;
+          if (userMoved()) { done(); return; }
+          put();
+          if (++tries <= 3) { requestAnimationFrame(frame); return; }
+          /* 늦게 커지는 영역(지도·그래프)과 탭 전환 모션(≈340ms) 뒤를 한 번 더 본다 */
+          later(120, function () { if (!userMoved()) put(); });
+          later(300, function () { if (!userMoved()) put(); });
+          later(440, function () { put(); done(); });
+        }
+        put();
+        requestAnimationFrame(frame);
+      }
+      window.sg5JumpNow = sg5JumpNow;
+
       function showTab(tab, opts) {
         opts = opts || {};
         if (!document.getElementById('pane-' + tab)) tab = 'home';
@@ -34737,20 +34811,9 @@ var MYE_LUNAR_BITS = [
             }
             var locEl = document.getElementById('location');
             if (locEl) {
-              /* v240 · 지도 탭은 새 화면을 그 자리에 바로 보여 준다(긴 smooth 스크롤 제거).
-                 한 번에 맞추면 지도·위쪽 섹션 레이아웃이 확정되며 위치가 밀리므로,
-                 기존 sg5JumpTo 의 '착지 후 짧게 보정하는' 루프를 그대로 쓴다.
-                 (둘 다 즉시 이동 — 부드러운 스크롤 예약을 타지 않는다) */
-              setTimeout(function () {
-                if (typeof window.sg5JumpTo === 'function') {
-                  window.sg5JumpTo('location', { href: false, flash: false });
-                  return;
-                }
-                try { locEl.scrollIntoView({ behavior: 'instant', block: 'start' }); }
-                catch (e) {
-                  sg5ScrollInstant(locEl.getBoundingClientRect().top + (window.pageYOffset || 0) - 96);
-                }
-              }, 40);
+              /* v241 · 지도 탭은 탭을 누른 그 프레임에 곧바로 착지한다.
+                 (즉시 이동 + 착지 보정 — sg5JumpNow 주석 참고) */
+              sg5JumpNow(locEl);
             }
             if (window.SG5Nav) { try { window.SG5Nav.anchorJump('location'); } catch (e) {} }
           } else if (act === 'search') {
@@ -34775,12 +34838,8 @@ var MYE_LUNAR_BITS = [
           var tabName = tabBtn.getAttribute('data-tab');
           showTab(tabName);
           if (tabName === 'lounge') {
-            setTimeout(function () {
-              var cs = document.getElementById('comments');
-              if (!cs) return;
-              var y = cs.getBoundingClientRect().top + window.pageYOffset - 62;
-              sg5ScrollInstant(y > 0 ? y : 0);
-            }, 70);
+            var cs = document.getElementById('comments');
+            if (cs) sg5JumpNow(cs);
           }
           return;
         }
@@ -54469,6 +54528,11 @@ html:root[data-theme="dark"] {
   --ap-fill: #0A84FF;
 }
 
+/* v241 · 탭 착지 점프 동안에는 부드러운 스크롤도, 스크롤 앵커도 끈다.
+   (점프가 되돌려지거나 목표가 밀리던 원인) */
+html.sg5-jumping,
+html.sg5-jumping body { scroll-behavior: auto !important; }
+
 /* ── 1. 탭 전환 (아이폰 Push/Pop) ────────────────────────────────────────── */
 /* v240 · 합성(transform·opacity)만 쓰고 260ms 로 줄임.
    전에는 440ms · scale(.994) 이었는데, 화면 전체(수천 px) 레이어를 매 프레임
@@ -57180,6 +57244,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v239-ios2.js?v=239" defer></script>
 <script src="js/sg5-v240-touch.js?v=240" defer></script>
 <script src="js/sg5-v240-ios3.js?v=240" defer></script>
+<script src="js/sg5-v241-touch.js?v=241" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
