@@ -34591,14 +34591,16 @@ var MYE_LUNAR_BITS = [
           if (!alive()) return;
           if (userMoved()) { done(); return; }
           put();
-          if (++tries <= 3) { requestAnimationFrame(frame); return; }
-          /* 늦게 커지는 영역(지도·그래프)과 탭 전환 모션(≈340ms) 뒤를 한 번 더 본다 */
-          later(120, function () { if (!userMoved()) put(); });
-          later(300, function () { if (!userMoved()) put(); });
-          later(440, function () { put(); done(); });
+          if (++tries <= 4) requestAnimationFrame(frame);
         }
         put();
         requestAnimationFrame(frame);
+        /* 늦게 커지는 영역(지도·그래프)과 탭 전환 모션(≈340ms) 뒤를 한 번 더 본다.
+           벽시계 기준으로 예약해, 첫 페인트가 무거워 프레임이 밀려도
+           '점프 중' 상태가 오래 남지 않게 한다. */
+        later(120, function () { if (!userMoved()) put(); });
+        later(300, function () { if (!userMoved()) put(); });
+        later(460, function () { put(); done(); });
       }
       window.sg5JumpNow = sg5JumpNow;
 
