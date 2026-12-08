@@ -694,6 +694,10 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     }
     scan();
     [700, 1800, 3600, 7000].forEach(function (ms) { setTimeout(function () { safe('depth', scan); }, ms); });
+    if ('MutationObserver' in window) {
+      new MutationObserver(function () { setTimeout(function () { safe('depth', scan); }, 420); })
+        .observe(document.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+    }
     document.addEventListener('click', function (e) {
       if (!e.target || !e.target.closest) return;
       if (e.target.closest('.rv-tab, .rv-subtab, [data-tab], [data-go], [data-nav-action]')) setTimeout(function () { safe('depth', scan); }, 420);
