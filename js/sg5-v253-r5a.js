@@ -99,7 +99,8 @@
     '.sg5ix-list li:first-child .sg5ix-row{border-top:0}',
     '.sg5ix-row:active{background:var(--v5-soft,#f6f9fd)}',
     '.sg5ix-n{flex:0 0 auto;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:var(--v5-soft,#f6f9fd);color:var(--v5-sub,#54657c);font-size:.55rem;font-weight:900;font-variant-numeric:tabular-nums}',
-    '.sg5ix-t{flex:0 0 auto;max-width:38%;font-size:.73rem;font-weight:800;letter-spacing:-.03em;color:var(--v5-ink,#0f172a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sg5ix-n i{width:8px;height:8px;border-radius:50%;display:block}',
+    '.sg5ix-t{flex:0 0 auto;max-width:44%;font-size:.73rem;font-weight:800;letter-spacing:-.03em;color:var(--v5-ink,#0f172a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.sg5ix-c2{flex:1 1 auto;min-width:0;font-size:.62rem;font-weight:700;color:var(--v5-sub,#54657c);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}',
     '.sg5ix-row .chev{flex:0 0 auto;font-size:.8rem;color:var(--v5-sub,#54657c);opacity:.6}',
     '.sg5ix-grp{margin:10px 0 2px;font-size:.56rem;font-weight:900;letter-spacing:.02em;color:var(--v5-brand,#1688F0)}',
@@ -368,7 +369,7 @@
     { id: 'infoGraphic', cat: '내 돈', t: '내 위치·내 돈 3장', c: '378곳 중 세대수 5위', pick: 1 },
     { id: 'sg5V230Info', cat: '내 돈', t: '세대·내 돈·흐름·기록', c: '84㎡ 57.4% · 6단계 자금 흐름', pick: 1 },
     { id: 'sg5V234Info', cat: '내 돈', t: '조합 전체의 돈', c: '손익분기 평당 1,930만 원' },
-    { id: 'sg5Density', cat: '사업', t: '땅 1㎡에 지상 2.89㎡', c: '용적률 289% · 건폐율 13~21%', pick: 1 },
+    { id: 'sg5Density', cat: '사업', t: '땅 1㎡에 2.89㎡', c: '용적률 289% · 건폐율 13~21%', pick: 1 },
     { id: 'sg5Tornado', cat: '내 돈', t: '분담금을 흔드는 것', c: '공사비가 가장 크게 흔듦', pick: 1 },
     { id: 'sg5SunlightGuide', cat: '권리', t: '겨울 햇빛 가이드', c: '부산 위도 35.23° 기준' },
     { id: 'taxDiagnosis', cat: '내 돈', t: '입주권·세금 진단', c: '취득세·양도세·지위승계' },
@@ -394,9 +395,9 @@
     return out;
   }
 
-  function ixRowHtml(f, n) {
+  function ixRowHtml(f, n, dot) {
     return '<li><button type="button" class="sg5ix-row" data-go="' + f.id + '">'
-      + '<span class="sg5ix-n">' + n + '</span>'
+      + '<span class="sg5ix-n">' + (dot ? '<i style="background:' + (CAT_COLOR[f.cat] || '#1688F0') + '"></i>' : n) + '</span>'
       + '<span class="sg5ix-t">' + esc(f.t) + '</span>'
       + '<span class="sg5ix-c2">' + esc(f.c) + '</span>'
       + '<span class="chev" aria-hidden="true">›</span></button></li>';
@@ -413,10 +414,10 @@
         var g = rows.filter(function (f) { return f.cat === c; });
         if (!g.length) return;
         body += '<li class="sg5ix-grp" role="presentation">' + c + ' ' + g.length + '장</li>';
-        g.forEach(function (f) { body += ixRowHtml(f, rows.indexOf(f) + 1); });
+        g.forEach(function (f) { body += ixRowHtml(f, rows.indexOf(f) + 1, false); });
       });
     } else {
-      base.forEach(function (f) { body += ixRowHtml(f, rows.indexOf(f) + 1); });
+      base.forEach(function (f) { body += ixRowHtml(f, rows.indexOf(f) + 1, true); });
     }
     var counts = {};
     rows.forEach(function (f) { counts[f.cat] = (counts[f.cat] || 0) + 1; });
