@@ -191,12 +191,12 @@
     '.v230-p{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:4px 7px;border-radius:8px;font-size:.6rem;font-weight:900;color:#fff;white-space:nowrap}',
     '.v230-arr{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}',
     '.v230-arr .l{position:relative;width:100%;height:2px;border-radius:2px;background:var(--v5-brand);opacity:.62}',
-    '.v230-arr .l::after{content:"";position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--v5-brand);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;opacity:.85}',
+    '.v230-arr .l::after{content:"";position:absolute;right:-1px;top:-3px;border-left:7px solid var(--v5-brand);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;opacity:.85}',
     '.v230-flow.rev .v230-arr .l::after{right:auto;left:-1px;border-left:0;border-right:7px solid var(--v5-brand)}',
     '.v230-arr em{font-style:normal;font-size:.56rem;font-weight:800;line-height:1.3;color:var(--v5-sub);text-align:center;word-break:keep-all;padding:0 2px}',
     '.v230-arr em b{color:var(--v5-ink);font-weight:900;font-variant-numeric:tabular-nums}',
-    '.v230-flow.tbd .v230-arr .l{background:none;border-top:2px dashed var(--v5-sub);height:0;opacity:.7}',
-    '.v230-flow.tbd .v230-arr .l::after{border-left-color:var(--v5-sub);opacity:.8}',
+    '.v230-flow.tbd .v230-arr .l{height:2px;border:0;background:repeating-linear-gradient(90deg,var(--v5-sub) 0 4px,transparent 4px 8px);opacity:.75}',
+    '.v230-flow.tbd .v230-arr .l::after{border-left-color:var(--v5-sub);border-right-color:var(--v5-sub);opacity:.85}',
 
     /* ⑦ 히트맵 */
     '.v230-heat{display:grid;grid-template-columns:31px repeat(12,minmax(0,1fr));gap:3px;margin-top:8px;align-items:center}',
