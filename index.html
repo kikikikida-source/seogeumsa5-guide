@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v250';
+      window.SG5_BUILD_VERSION = 'v251';
     })();
   </script>
   <style id="phHubStyles">
@@ -18805,6 +18805,23 @@ window.SG5Share = (function () {
     변경 전후 공사비 차액, 재협의·설계비, 공기 영향, 절감분의 분담금 반영 방식은 조합에 열람·복사를 요청해 확인할 수 있습니다(도시정비법 제124조).
     이 변경안은 확정 설계가 아니며 사업시행계획 변경과 총회 의결 등 후속 절차가 남아 있습니다.
   </p>
+</div>
+    </section>
+
+    <!-- v251 · 2026.08 설계변경안 기반 3D 일조량 체감 (샘플 _sun3d → Shadow DOM 카드) -->
+    <section class="section" id="sun3d" data-group="status" aria-labelledby="sun3dTitle">
+<span class="section-kicker">일조 · 3D 체감</span>
+<h2 id="sun3dTitle">우리 동·층에 겨울 햇빛이 몇 시간 들어올까</h2>
+<p class="section-desc">블록·동·층을 고르면 지금 햇빛이 드는지, 하루에 몇 시간 들어오는지 바로 나옵니다.</p>
+<div class="s3-bar">
+  <span class="s3-badge">2026. 08 설계변경안 배치도 · 규모 기반</span>
+  <button type="button" class="s3-full-btn" data-s3-full aria-label="3D 일조량 크게 보기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>
+    크게 보기
+  </button>
+</div>
+<div id="sun3dMount">
+  <p class="s3-loading">3D 일조량을 불러오는 중…</p>
 </div>
     </section>
         </div>
@@ -33516,6 +33533,7 @@ var MYE_LUNAR_BITS = [
         { id: 'timeline',  t: '사업 연혁',         k: '연혁 연표 타임라인 추진경과 날짜', sub: '사업·계산' },
         { id: 'scheduleCal', t: '주요 일정 캘린더', k: '주요 일정 캘린더 입주물량 입주 예정 입주 예정월 ics 캘린더 저장 공사비 회신 관리처분 총회 조합장 선거 이주 철거 착공 일반분양 주변 단지 청약', sub: '사업·계산' },
         { id: 'design',    t: '설계변경안 비교',   k: '설계변경 층고 커튼월 주차장 도면 원안 스카이브리지', sub: '사업·계산' },
+        { id: 'sun3d',     t: '3D 일조량 체감',    k: '일조량 일조 일조시간 햇빛 그림자 3D 동지 하지 춘추분 남향 향 채광 층별 일조 시뮬레이터 설계변경안 배치도', sub: '사업·계산' },
         { id: 'calc',      t: '분담금 계산기',     k: '분담금 계산기 공사비 시뮬레이터 평당 비례율 권리가액 분양가 연면적 환산표', sub: '사업·계산 · 계산기' },
         { id: 'fundPlan',  t: '이주비·단계별 자금계획', k: '이주비 자금 계획 중도금 대출 이자 시뮬레이터 후불제', sub: '사업·계산 · 계산기' },
         { id: 'compare',   t: '평형별 비교',       k: '평형 비교 59 84 99 116 127 103t 95t 타입', sub: '사업·계산' },
@@ -34517,7 +34535,7 @@ var MYE_LUNAR_BITS = [
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
         lesson: 'lounge',
-        delay: 'biz', progress: 'biz', design: 'biz', timeline: 'biz', scheduleCal: 'biz', remainFlow: 'biz',
+        delay: 'biz', progress: 'biz', design: 'biz', sun3d: 'biz', timeline: 'biz', scheduleCal: 'biz', remainFlow: 'biz',
         calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
         busanEdu: 'docs',
         faq: 'docs', glossary: 'docs', archive: 'docs', v4poll: 'docs', v4meeting: 'docs',
@@ -34531,7 +34549,7 @@ var MYE_LUNAR_BITS = [
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
         bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
-        delay: 'biz-status', progress: 'biz-status', design: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
+        delay: 'biz-status', progress: 'biz-status', design: 'biz-status', sun3d: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         remainFlow: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc', loanDsrCalc: 'biz-calc',
@@ -57316,6 +57334,10 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
+<script src="js/sg5-v251-sun3d.js?v=251" defer></script>
+<script src="js/sg5-v251.js?v=251" defer></script>
+<script src="js/sg5-v251-weather.js?v=251" defer></script>
+<script src="js/sg5-v251-cal.js?v=251" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

@@ -29,7 +29,7 @@
 
   /* 탭별 목차 칩 — [이동할 섹션 id, 칩 이름] (해당 탭의 실제 섹션만) */
   var CHIPS = {
-    biz: [['scheduleCal', '일정'], ['progress', '단계'], ['calc', '분담금'], ['fundPlan', '자금'], ['compare', '비교']],
+    biz: [['scheduleCal', '일정'], ['sun3d', '일조'], ['progress', '단계'], ['calc', '분담금'], ['fundPlan', '자금'], ['compare', '비교']],
     market: [['daily', '실거래'], ['news', '뉴스'], ['neighbor', '속보'], ['busanPreSaleCal', '분양'], ['bigdata', '빅데이터']],
     docs: [['busanEdu', '강의'], ['archive', '자료실'], ['v4meeting', '회의록'], ['v4poll', '투표'], ['faq', 'FAQ']],
     lounge: [['sg5QaBox', 'Q&A'], ['attendance', '출석'], ['loungeHealthQuiz', '퀴즈'], ['fortune', '사주'], ['aiLounge', 'AI 사랑방']]
