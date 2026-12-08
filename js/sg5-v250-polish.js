@@ -199,15 +199,16 @@ body.sg5-v250-overlay .f231-bar {
 .v250-spec-grid .an-stat b {
   display: block;
   margin-top: 5px;
-  font-size: 1.16rem;
+  font-size: clamp(0.96rem, 4.3vw, 1.16rem);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1.2;
   color: var(--ap-ink, #101828);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 아주 크게·좁은 폭에서는 숫자를 자르지 않고 두 줄로 내린다 */
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .v250-spec-grid .an-stat b em {
   font-style: normal;
@@ -222,12 +223,11 @@ body.sg5-v250-overlay .f231-bar {
   margin-top: 4px;
   font-size: 0.65rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: var(--ap-dim-2, #98A2B3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: keep-all;
 }
 .v250-spec-grid .an-stat.is-up b { color: #0E9F6E; }
 :root[data-theme="dark"] .v250-spec-grid .an-stat { background: rgba(255, 255, 255, .06); }
