@@ -873,7 +873,20 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
         + (best
           ? '<div class="ig2-save"><span>' + best.t + '가 유리 · 세금 차이</span><b>−' + eok(best.v) + '원</b></div>'
           : '<div class="ig2-save flat"><span>세금 차이</span><b>거의 없음</b></div>')
-        + '<div class="ig2-kv" style="margin-top:9px"><span>대출 한도 (단독 → 공동)</span><b>' + eok(soloLoan) + ' → ' + eok(jointLoan) + '</b></div>'
+        + (soloLoan && jointLoan ? '<div class="ig2-dual" style="margin-top:12px">'
+          + (function () {
+            var mx = Math.max(soloLoan, jointLoan, 1);
+            var rows2 = [
+              { k: '단독 대출 한도', v: soloLoan, c: 'c2', note: '내 소득 기준' },
+              { k: '공동 대출 한도', v: jointLoan, c: 'c1', note: '부부 소득 합산' }
+            ];
+            return rows2.map(function (r) {
+              var tipHtml = '<b>' + r.k + '</b><br/>' + eok(r.v) + '원 (DSR 40% · 30년 · 4.5% 가정)';
+              return '<div class="ig2-dual-row"><div class="ig2-dual-top"><span>' + r.k + '<em>' + r.note + '</em></span><b>' + eok(r.v) + '원</b></div>'
+                + '<div class="ig2-dual-bar" style="width:' + (r.v / mx * 100).toFixed(2) + '%" data-ig2tip="' + esc(tipHtml) + '"><i class="' + r.c + '" style="width:100%"></i></div></div>';
+            }).join('');
+          })()
+          + '</div>' : '')
         + '<p class="ig2-note">취득세·종부세·양도세·건보료를 일반 가정으로 계산한 참고값입니다. 실제 세액은 세무 상담으로 확정하세요.</p>';
     }
     paint();
