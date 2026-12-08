@@ -265,11 +265,11 @@
       'transition:transform ' + DUR + 'ms ' + EASE + ';',
       'will-change:transform;',
       'box-shadow:0 14px 34px rgba(2,20,40,.20),0 2px 8px rgba(2,20,40,.10);',
-      /* 내용 위에 떠 있으므로 유리 질감은 살리되 글자가 비치지 않게 조금 더 불투명하게 */
-      'background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.91) 100%) !important;',
+      /* 내용 위에 떠 있으므로 유리 질감은 살리되 뒤 내용이 비치지 않게 불투명하게 */
+      'background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFE 100%) !important;',
       '}',
       'html[data-theme="dark"] #phSearchForm.sg5-dock{',
-      'background:linear-gradient(180deg,rgba(34,42,53,.97) 0%,rgba(27,35,45,.95) 100%) !important;',
+      'background:linear-gradient(180deg,#232B36 0%,#1B232D 100%) !important;',
       '}',
       '#phSearchForm.sg5-dock .ph-sug{transform-origin:50% 0;}',
       '#phSearchForm.sg5-dock .ph-sug.open{animation:sg5DockUnfold ' + DUR + 'ms ' + EASE + ' both;}',
