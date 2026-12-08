@@ -525,7 +525,12 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     tipBound = true;
     document.addEventListener('pointerdown', function (e) {
       var el = e.target && e.target.closest ? e.target.closest('[data-ig2tip]') : null;
-      if (!el) { hideTip(); return; }
+      if (!el) {
+        /* 차트 자체 툴팁(산점도 점)이 방금 띄운 것은 지우지 않는다 */
+        if (e.target && e.target.closest && e.target.closest('#v3Scatter .v3-dot-btn')) return;
+        hideTip();
+        return;
+      }
       haptic();
       showTip(el.getAttribute('data-ig2tip'), e.clientX, e.clientY);
       clearTimeout(tipHide);
