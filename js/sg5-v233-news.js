@@ -191,9 +191,26 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     setTimeout(function () { if (!zOpen && zoomImg) { zoomImg.removeAttribute('src'); } }, 220);
   }
 
+  /* v249 — 기사를 탭해서 모달이 열린 직후 따라오는 호환 클릭이 사진 위에 떨어지면
+     기사 사진 확대가 저절로 열린다. 모달이 열린 시각을 기억해 그 클릭은 흘려보낸다. */
+  var nmOpenedAt = 0;
+  function watchNewsOpen() {
+    var m = document.getElementById('newsModal');
+    if (!m) { setTimeout(watchNewsOpen, 400); return; }
+    if ('MutationObserver' in window) {
+      try {
+        new MutationObserver(function () {
+          if (m.classList.contains('open')) nmOpenedAt = performance.now();
+        }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+    if (m.classList.contains('open')) nmOpenedAt = performance.now();
+  }
+
   function initZoom() {
     if (document.__sg5ZoomBound) return;
     document.__sg5ZoomBound = 1;
+    try { watchNewsOpen(); } catch (e) {}
 
     /* 사진을 누르면 확대 — 모달 안 기사 사진(.nm-img)만 */
     document.addEventListener('click', function (e) {
@@ -205,6 +222,8 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
       }
       var img = t.closest('#newsModal .nm-img');
       if (!img) return;
+      /* 모달을 연 탭의 여파로 온 클릭은 사진 확대로 보지 않는다 */
+      if (performance.now() - nmOpenedAt < 450) return;
       var fig = img.closest('.nm-figure');
       if (fig && fig.hidden) return;
       var src = img.currentSrc || img.src;
