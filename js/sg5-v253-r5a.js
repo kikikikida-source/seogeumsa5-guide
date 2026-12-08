@@ -457,7 +457,7 @@
       box = mk('div', 'sg5ix');
       box.id = 'sg5IgIndex';
       box.setAttribute('data-sg5-numskip', '1');
-      box.style.scrollMarginTop = '120px';
+      box.style.scrollMarginTop = '250px';
       box.innerHTML = '<div id="sg5ixBody"></div>';
       var desc = info.querySelector(':scope > .section-desc') || info.querySelector('.section-desc');
       if (desc && desc.parentNode === info) info.insertBefore(box, desc.nextSibling);
