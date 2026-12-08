@@ -673,13 +673,22 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
       setTimeout(kick, 120);
       setTimeout(kick, 800);
     }
+    /* v245 가 붙인 레일(.a120-rail) + 앱의 다른 가로 레일까지 */
+    var RAIL_SEL = '.a120-rail, .ap-rail, ol.dtl, #phCards, .v185-pick, #zcChips,' +
+      ' [class*="rail"], [class*="cards"], [class*="strip"], [class*="carousel"]';
     function scan() {
-      var rails = $$('.a120-rail');
-      for (var i = 0; i < rails.length; i++) {
-        var el = rails[i];
+      var scope = document.querySelector('.rv-pane.is-active') || document;
+      var nodes = scope.querySelectorAll(RAIL_SEL);
+      for (var i = 0; i < nodes.length && i < 40; i++) {
+        var el = nodes[i];
         if (el.__a246d) continue;
         var cls = typeof el.className === 'string' ? el.className : '';
-        if (/a120-chip/.test(cls)) continue;
+        if (/a120-chip|chip|pill|tabs|dots|nav/.test(cls)) continue;
+        if (el.clientWidth < 90 || el.children.length < 2) continue;
+        if (el.scrollWidth - el.clientWidth < 12) continue;
+        var cs;
+        try { cs = getComputedStyle(el); } catch (e) { continue; }
+        if (!/auto|scroll/.test(cs.overflowX)) continue;
         bind(el);
       }
     }
