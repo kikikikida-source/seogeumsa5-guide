@@ -5681,12 +5681,27 @@
       color: #17150f;
       word-break: keep-all;
     }
-    .nm-source {
+    html:root body .news-modal .nm-source {
       padding-bottom: 12px;
       margin-bottom: 14px;
       border-bottom: 1px solid #d3c6a9;
       font-size: 0.72rem;
       color: #7C8CA1;
+      /* v258 · 작은 글자에서 소수 자간(-0.015em)이 글자 폭을 반올림하며 '20 26.12.08'
+         처럼 숫자 사이가 벌어져 보였다. 자간을 0으로 두고 숫자는 고정폭으로 그린다. */
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      font-kerning: none;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    html:root body .news-modal .nm-source .nm-src-date {
+      white-space: nowrap;
+      /* 숫자는 라틴 폰트로 고정 — 한글 폰트로 폴백되면 자릿수 폭이 들쭉날쭉해진다 */
+      font-family: Roboto, "Helvetica Neue", Arial, "Segoe UI", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
     .news-modal .nm-figure {
       margin: 0 0 14px;
@@ -8067,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v258.1';
+      window.SG5_BUILD_VERSION = 'v258.2';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27296,6 +27311,21 @@ window.SG5Share = (function () {
         return /^https?:\/\//i.test(url) ? url : '';
       }
 
+      /* v258 · 출처 줄 — '연합뉴스 · 20 26.12.08' 처럼 숫자가 벌어져 보이던 문제.
+         · 데이터에 섞인 특수 공백(좁은·전각 공백, 제로폭)을 보통 공백으로 바꾸고
+         · 갈라진 날짜(20 26.12.08 · 2026. 12.08)를 2026.12.08 로 붙인다.
+         · 날짜는 한 덩어리(.nm-src-date)로 감싸 줄바꿈으로 갈라지지 않게 한다. */
+      function srcHTML(raw) {
+        var s = String(raw == null ? '' : raw)
+          .replace(/[\u200B-\u200D\uFEFF]/g, '')
+          .replace(/[\u00A0\u2007\u2008\u2009\u202F\u3000]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        s = s.replace(/(\d{2})\s(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/g, '$1$2.$3.$4');
+        s = s.replace(/(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/g, '$1.$2.$3');
+        return esc(s).replace(/(\d{4}\.\d{1,2}\.\d{1,2})/g, '<span class="nm-src-date">$1</span>');
+      }
+
       function formatDateLabel(dateStr, weekday) {
         var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
         if (!m) return String(dateStr || '');
@@ -28528,7 +28558,7 @@ window.SG5Share = (function () {
         html += '<div class="nm-tagrow"><span class="nm-cat">' + esc(item.categoryName || '뉴스') + '</span>'
               + '<span class="nm-date">' + esc(dateLabel) + '</span></div>';
         html += '<h3 class="nm-title">' + esc(item.title || '') + '</h3>';
-        html += '<p class="nm-source">' + esc(item.source || '') + '</p>';
+        html += '<p class="nm-source">' + srcHTML(item.source) + '</p>';
         html += '<figure class="nm-figure"' + (imgSrc ? '' : ' hidden') + '><img class="nm-img" draggable="false" alt="'
               + esc(item.title || '기사 관련 이미지') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" referrerpolicy="no-referrer"'
               + (priority ? ' fetchpriority="high"' : '')
@@ -57404,8 +57434,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
-<script src="js/sg5-v251-sun3d.js?v=251" defer></script>
-<script src="js/sg5-v251.js?v=251" defer></script>
+<script src="js/sg5-v259-sun3d.js?v=259" defer></script>
+<script src="js/sg5-v259-sun3d-mount.js?v=259" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v251-cal.js?v=251" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
@@ -57417,7 +57447,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
 <script src="js/sg5-v255-info.js?v=257" defer></script>
 <script src="js/sg5-v255-feat.js?v=257" defer></script>
-<script src="js/sg5-v258-parallax.js?v=258.1" defer></script>
+<script src="js/sg5-v258-parallax.js?v=258.2" defer></script>
 <script src="js/sg5-v256-nav.js?v=257" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
 <script src="js/sg5-v256-info.js?v=257" defer></script>
