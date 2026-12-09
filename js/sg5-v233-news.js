@@ -434,6 +434,16 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     /* 포인터 이벤트 하나로 마우스·터치·펜을 함께 처리 (한 손가락 이동 · 두 손가락 확대) */
     root.addEventListener('pointerdown', function (e) {
       if (!zOpen) return;
+      /* v261 — 확대된 상태에서는 탭으로 닫지 않는 설계라, ✕ 를 눌러도
+         (pointerdown 의 preventDefault 로 click 이 죽어) 닫히지 않았다.
+         ✕ 는 배율과 무관하게 바로 닫는다. */
+      var tb = e.target;
+      if (tb && tb.closest && tb.closest('.nmz-x')) {
+        if (e.cancelable) e.preventDefault();
+        try { e.stopPropagation(); } catch (err2) {}
+        closeZoom();
+        return;
+      }
       if (e.cancelable) e.preventDefault();
       try { root.setPointerCapture(e.pointerId); } catch (err) {}
       nzDown(e);
