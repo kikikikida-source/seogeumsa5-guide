@@ -1,14 +1,27 @@
 {
-  "verified_at": "2026-12-09T02:2x:00Z",
-  "build": "v259",
-  "checks": {
-    "floor_monotonicity": {"cells": 2835, "winter_violations": 0, "equinox_violations": 0, "summer_violations": 0,
-      "before_fix": {"winter": 34, "equinox": 49, "summer": 20}},
-    "winter_total_minutes": {"before": 737430, "after": 733920},
-    "pads_area_m2": {"5-1BL": 89834, "5-2BL": 23849, "5-3BL": 34603, "margin_m": 5},
-    "live_layout": {"402_light": {"js_errors": 0, "overflow_px": 0}, "402_dark": {"js_errors": 0, "overflow_px": 0},
-      "360_xl": {"js_errors": 0, "overflow_px": 0}},
-    "aggressive_input": {"drags": 25, "pinch_cycles": 8, "zoom_clamp": [0.6, 4.0], "polar": 50.4, "target_unchanged": true},
-    "fullscreen": {"open": true, "close": true}
-  }
+  "verified_at": "2026-12-09T13:2x:00+09:00",
+  "build": "v263",
+  "live": "https://seogeumsa5-guide.vercel.app",
+  "what_changed": [
+    "크게 보기 = 진짜 전체화면(상단 닫기 바 + 캔버스가 화면 전체, 하단 유리 독, 동·층 시트)",
+    "v219/v222 본문 스와이프 백이 Shadow DOM 캔버스 드래그를 잡아 전체화면이 날아가 닫히던 것 수정",
+    "카메라: 타깃 구역 바운딩 clamp, 최대 반경 1.5 fitR, 어떤 각도에서도 지면 아래로 내려가지 않음",
+    "120Hz: 이벤트당 draw 제거, 태양/가림/그림자/모서리 캐시, 원경 이웃 LOD, DPR 2, 캔버스 위 backdrop-filter 제거, updateUI 분리"
+  ],
+  "verified_live": {
+    "402_light": {"js_errors": 0, "overflow_px": 0, "canvas_card": "336x367", "canvas_fullscreen": "386x820", "dock_h": 180,
+      "drag_kept_open": true, "polar_max": 82, "zoom_range": [0.6, 4.0], "target_in_site": true, "cam_above_ground": true,
+      "close_restores_scroll_and_canvas": true},
+    "402_dark": {"js_errors": 0, "overflow_px": 0, "canvas_fullscreen": "386x820", "drag_kept_open": true,
+      "polar_max": 82, "target_in_site": true, "close_restores_scroll_and_canvas": true},
+    "360_xl": {"js_errors": 0, "overflow_px": 0, "canvas_fullscreen": "344x726", "drag_kept_open": true,
+      "polar_max": 82, "target_in_site": true, "close_restores_scroll_and_canvas": true}
+  },
+  "perf_headless": {
+    "viewport": "402x874 DPR2", "mode": "drag",
+    "draw_avg_ms_before_v259": 5.69, "draw_avg_ms_v263": 3.75,
+    "draw_max_ms_before_v259": 15.5, "draw_max_ms_v263": 15.2,
+    "back_button": "전체화면만 닫히고 사업 현황 탭·스크롤(14898) 유지"
+  },
+  "screenshots": "shots/11-fullscreen-light.png · 12-fullscreen-dark.png · 13-fullscreen-sheet.png · 14-fullscreen-360.png · 15-fullscreen-zoom.png"
 }
