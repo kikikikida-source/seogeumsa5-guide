@@ -968,7 +968,7 @@ function drawZone6(){
   for(i=0;i<Z6.length;i++){ if(!project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]])){ ok=false; break; } }
   if(ok){
     ctx.beginPath(); polyPathDyn(Z6,0.42);
-    ctx.fillStyle=light?"rgba(255,150,30,0.10)":"rgba(255,166,64,0.13)";
+    ctx.fillStyle=light?"rgba(255,150,30,0.10)":"rgba(255,166,64,0.12)";
     ctx.fill();
   }
   /* 경계 — 흰 밑선 위에 앰버 파선(다른 구역 파선 1.6 → 1.9) */
@@ -1428,21 +1428,16 @@ function boxHits(list,x,y,w,h,pad){
   }
   return false;
 }
-/* 라벨 자리 — 6구역 안쪽 점들을 (중심에서 가까운 순으로) 훑어 처음 비는 자리에 놓는다 */
+/* 라벨 자리 — 6구역 안쪽 점들을 훑어 (화면에서 중심에 가깝고 덜 띄운) 자리를 고른다 */
 function z6Anchors(){
   var out=[], i, j;
-  for(i=0;i<=3;i++){
-    for(j=0;j<=4;j++){
-      var x=Z6_CENTER[0]+(i-1.5)*70, z=Z6_CENTER[1]+(j-2)*38;
+  for(i=0;i<=6;i++){
+    for(j=0;j<=3;j++){
+      var x=Z6_CENTER[0]+(i-3)*60, z=Z6_CENTER[1]+(j-1.5)*40;
       if(!inPoly(Z6,x,z)) continue;
       out.push([x,z]);
     }
   }
-  out.sort(function(a,b){
-    var da=Math.hypot(a[0]-Z6_CENTER[0],a[1]-Z6_CENTER[1]);
-    var db=Math.hypot(b[0]-Z6_CENTER[0],b[1]-Z6_CENTER[1]);
-    return da-db;
-  });
   return out;
 }
 function drawZone6Label(){
@@ -1471,17 +1466,27 @@ function drawZone6Label(){
   /* 우리 배지·말풍선과 화면 UI 자리를 먼저 비워 둔다 — 6구역 라벨이 비켜 간다.
      자리가 없으면 라벨만 살짝 띄우고, 띄운 만큼 얇은 지시선을 내린다 */
   var blocks=BADGES.concat(UIBOX);
-  var anchors=z6Anchors(), pick=null, lift=0;
+  var anchors=z6Anchors(), cands=[], i2;
   var dys=[0,-34,34,-60,60,-84,84];
-  for(var di=0;di<dys.length&&!pick;di++){
-    for(i=0;i<anchors.length&&!pick;i++){
-      var ap=project([anchors[i][0],hgt(anchors[i][0],anchors[i][1])+1.0,anchors[i][1]]);
-      if(!ap) continue;
-      var cy=ap.y+dys[di];
-      if(ap.x-w/2<3||ap.x+w/2>VW-3||cy-h/2<3||cy+h/2>VH-3) continue;
-      if(boxHits(blocks,ap.x,cy,w,h,3)) continue;
-      pick={x:ap.x,y:cy,ax:ap.x,ay:ap.y}; lift=dys[di];
+  for(i2=0;i2<anchors.length;i2++){
+    var ap0=project([anchors[i2][0],hgt(anchors[i2][0],anchors[i2][1])+1.0,anchors[i2][1]]);
+    if(!ap0) continue;
+    for(var dj=0;dj<dys.length;dj++){
+      cands.push({x:ap0.x, y:ap0.y+dys[dj], ax:ap0.x, ay:ap0.y, d:Math.abs(dys[dj])});
     }
+  }
+  /* 중심(pc)에서 가까운 순 — 띄우는 값은 0.5배 무게로만 친다 */
+  cands.sort(function(a,b){
+    var da=Math.hypot(a.x-pc.x,a.y-pc.y)+a.d*0.5;
+    var db=Math.hypot(b.x-pc.x,b.y-pc.y)+b.d*0.5;
+    return da-db;
+  });
+  var pick=null, lift=0;
+  for(i2=0;i2<cands.length&&!pick;i2++){
+    var c2=cands[i2];
+    if(c2.x-w/2<8||c2.x+w/2>VW-8||c2.y-h/2<8||c2.y+h/2>VH-8) continue;
+    if(boxHits(blocks,c2.x,c2.y,w,h,3)) continue;
+    pick=c2; lift=c2.d?(c2.y-c2.ay):0;
   }
   if(!pick) return;   /* 자리가 없으면 우리 배지가 먼저다 */
   var x=pick.x, y=pick.y;
