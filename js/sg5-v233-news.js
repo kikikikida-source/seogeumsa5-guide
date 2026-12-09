@@ -79,6 +79,7 @@
   touch-action: none;
   transform-origin: 50% 50%;
   will-change: transform;
+  transition: none;   /* v256 — 이동·확대는 rAF 로만. CSS transition 이 붙으면 프레임이 끊긴다 */
   -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
   animation: nmzIn .22s cubic-bezier(.22,1,.36,1);
 }
@@ -154,61 +155,119 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
   /* ══════════════ 2) 기사 사진 확대 ══════════════ */
   var zoomRoot = null, zoomImg = null, zoomCap = null, zOpen = false;
 
-  /* ══════════════ v250 · 사진 확대 뷰 제스처 ══════════════
+  /* ══════════════ v256 · 사진 확대 뷰 제스처 (경계 클램프 · 120Hz · 관성) ══════════════
      · 두 손가락 벌리기/오므리기 = 1.0x ~ 4.0x (브라우저 기본 확대 대신 직접 계산 →
        전용 앱·웹뷰의 user-scalable=no 와 무관하게 동작)
-     · 확대 상태에서 한 손가락 = 이동(pan), 이미지 밖으로 나가지 않게 잡아 준다
-     · 더블탭 = 1x ↔ 2.2x / 1x 에서 한 번 탭 = 닫기 / 확대 상태 탭 = 그대로 / ✕ = 닫기 */
+     · 확대 상태에서 한 손가락 = 이동(pan). 사진 가장자리가 창 밖으로 나가지 않게 잡아 준다
+       (확대한 사진의 왼쪽 끝·오른쪽 끝까지 볼 수 있고, 배경이 드러나지 않는다)
+     · transform: translate3d + scale 만 사용 — 레이아웃 속성·transition 없음,
+       pointermove 는 requestAnimationFrame 으로 프레임당 한 번만 반영 → 120Hz 에서도 끊기지 않는다
+     · 손을 떼면 짧은 관성(0.94/프레임)으로 미끄러지다 경계에서 멈춘다
+     · 더블탭 = 1x ↔ 2.5x / 1x 에서 한 번 탭 = 닫기 / 확대 상태 탭 = 그대로 / ✕ = 닫기 */
   var NZ = {
-    s: 1, x: 0, y: 0, mode: 0, muteUntil: 0,
-    t0: 0, x0: 0, y0: 0, d0: 0, s0: 1, sx0: 0, sy0: 0,
-    mx: 0, my: 0, mcx: 0, mcy: 0, moved: false,
-    lastTap: 0, tapT: 0, lastDblAt: 0
+    s: 1, x: 0, y: 0,
+    mode: 0,                 /* 0 없음 · 1 한 손가락 이동 · 2 두 손가락 확대 */
+    muteUntil: 0, geo: null,
+    ptrs: {}, nptr: 0,
+    x0: 0, y0: 0, sx0: 0, sy0: 0, s0: 1,
+    d0: 0, mx0: 0, my0: 0,
+    moved: false, t0: 0,
+    lastTap: 0, tapT: 0, lastDblAt: 0,
+    vx: 0, vy: 0, lastT: 0, lastX: 0, lastY: 0,
+    raf: 0, inertia: 0
   };
-  var NZ_MIN = 1, NZ_MAX = 4, NZ_DBL = 2.2;
+  var NZ_MIN = 1, NZ_MAX = 4, NZ_DBL = 2.5;
 
   function nzScale(v) { return Math.min(NZ_MAX, Math.max(NZ_MIN, v)); }
 
-  function nzFrameCenter() {
-    var f = zoomImg && zoomImg.parentElement;
-    if (!f) return { x: 0, y: 0 };
-    var r = f.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
-
-  /* 확대한 이미지가 프레임 밖으로 완전히 나가지 않도록 이동 범위를 제한 */
-  function nzLimit() {
-    var f = zoomImg && zoomImg.parentElement;
+  /* 사진이 잘려 보이는 창(프레임)과, 변형 전 사진 상자의 크기·중심을 한 번 재어 둔다.
+     중심 = 지금 화면 위치 - 지금 이동값 (transform 은 translate 다음 scale 이라 이동값이 그대로 화면 이동) */
+  function nzCapture() {
+    if (!zoomImg) return;
+    var f = zoomImg.parentElement;
     if (!f) return;
-    var cs = getComputedStyle(f);
-    var aw = f.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-    var ah = f.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    var mx = Math.max(0, (zoomImg.offsetWidth * NZ.s - aw) / 2);
-    var my = Math.max(0, (zoomImg.offsetHeight * NZ.s - ah) / 2);
-    NZ.x = Math.min(mx, Math.max(-mx, NZ.x));
-    NZ.y = Math.min(my, Math.max(-my, NZ.y));
+    var fr = f.getBoundingClientRect();
+    var r = zoomImg.getBoundingClientRect();
+    var s = NZ.s || 1;
+    var bw = (r.width / s) || zoomImg.offsetWidth || 0;
+    var bh = (r.height / s) || zoomImg.offsetHeight || 0;
+    NZ.geo = {
+      left: fr.left, right: fr.right, top: fr.top, bottom: fr.bottom,
+      bw: bw, bh: bh,
+      bcx: (r.left + r.width / 2) - NZ.x,
+      bcy: (r.top + r.height / 2) - NZ.y
+    };
   }
 
-  function nzApply() {
+  function nzGeo() { if (!NZ.geo) nzCapture(); return NZ.geo; }
+
+  /* 이동 범위 — 확대한 사진의 가장자리가 창 가장자리보다 안쪽으로 들어오지 않는다.
+     사진이 창보다 작은 축은 이동 0(가운데 고정). */
+  function nzBounds(s) {
+    var g = nzGeo();
+    if (!g || !g.bw || s <= 1.005) return { xMin: 0, xMax: 0, yMin: 0, yMax: 0 };
+    var hw = g.bw * s / 2, hh = g.bh * s / 2;
+    var xMax = g.left - (g.bcx - hw);    /* 사진 왼쪽 끝을 창 왼쪽에 붙이는 최대 양수 이동 */
+    var xMin = g.right - (g.bcx + hw);   /* 사진 오른쪽 끝을 창 오른쪽에 붙이는 최소 음수 이동 */
+    var yMax = g.top - (g.bcy - hh);
+    var yMin = g.bottom - (g.bcy + hh);
+    if (!(xMin < xMax)) { xMin = 0; xMax = 0; }
+    if (!(yMin < yMax)) { yMin = 0; yMax = 0; }
+    return { xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax };
+  }
+
+  function nzClampX(v, b) { return v < b.xMin ? b.xMin : (v > b.xMax ? b.xMax : v); }
+  function nzClampY(v, b) { return v < b.yMin ? b.yMin : (v > b.yMax ? b.yMax : v); }
+
+  function nzLimit() {
+    if (NZ.s <= 1.005) { NZ.x = 0; NZ.y = 0; return; }
+    var b = nzBounds(NZ.s);
+    NZ.x = nzClampX(NZ.x, b);
+    NZ.y = nzClampY(NZ.y, b);
+  }
+
+  /* 화면 반영 — 프레임당 한 번, transform 만 (레이아웃·페인트 유발 없음) */
+  function nzPaint() {
     if (!zoomImg) return;
     nzLimit();
-    zoomImg.style.transform = 'translate3d(' + NZ.x.toFixed(1) + 'px,' + NZ.y.toFixed(1) + 'px,0) scale(' + NZ.s.toFixed(3) + ')';
+    zoomImg.style.transform = 'translate3d(' + NZ.x.toFixed(2) + 'px,' + NZ.y.toFixed(2) + 'px,0) scale(' + NZ.s.toFixed(4) + ')';
     if (zoomRoot) zoomRoot.classList.toggle('nmz-zoom', NZ.s > 1.005);
   }
 
+  function nzSchedule() {
+    if (NZ.raf) return;
+    NZ.raf = requestAnimationFrame(function () { NZ.raf = 0; nzPaint(); });
+  }
+
+  function nzApply() {
+    if (NZ.raf) { cancelAnimationFrame(NZ.raf); NZ.raf = 0; }
+    nzPaint();
+  }
+
+  function nzStopInertia() {
+    if (NZ.inertia) { cancelAnimationFrame(NZ.inertia); NZ.inertia = 0; }
+    NZ.vx = 0; NZ.vy = 0;
+  }
+
   function nzReset() {
+    nzStopInertia();
     NZ.s = 1; NZ.x = 0; NZ.y = 0;
-    if (zoomImg) zoomImg.style.transform = '';
+    if (zoomImg) zoomImg.style.transform = 'translate3d(0,0,0) scale(1)';
     if (zoomRoot) zoomRoot.classList.remove('nmz-zoom');
   }
 
-  /* 한 점(px,py)을 기준으로 배율만 바꾼다 — 그 점 아래 그림이 제자리에 남는다 */
+  /* 한 점(px,py) 아래 그림이 제자리에 남도록 배율만 바꾼다 */
   function nzScaleAt(s2, px, py) {
-    var c = nzFrameCenter();
-    var k = s2 / NZ.s;
-    NZ.x = (px - c.x) - ((px - c.x) - NZ.x) * k;
-    NZ.y = (py - c.y) - ((py - c.y) - NZ.y) * k;
+    var g = nzGeo();
+    s2 = nzScale(s2);
+    if (!g) { NZ.s = s2; nzApply(); return; }
+    var k = s2 / (NZ.s || 1);
+    var cx = g.bcx + NZ.x, cy = g.bcy + NZ.y;      /* 지금 사진 중심(화면 좌표) */
+    var ncx = px + (cx - px) * k, ncy = py + (cy - py) * k;
     NZ.s = s2;
+    NZ.x = ncx - g.bcx;
+    NZ.y = ncy - g.bcy;
+    if (s2 <= 1.005) { NZ.x = 0; NZ.y = 0; }
     nzApply();
   }
 
@@ -220,98 +279,172 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
   function nzDouble(px, py) {
     if (!zOpen) return;
     NZ.lastDblAt = performance.now();
+    nzStopInertia();
     if (NZ.s > 1.05) { nzReset(); return; }
+    nzCapture();
     nzScaleAt(NZ_DBL, px, py);
     try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+  }
+
+  /* 손을 뗀 뒤 관성 — 0.94/프레임으로 감속, 경계에 닿으면 그 축은 멈춘다 */
+  function nzInertia() {
+    nzStopInertia();
+    var vx = NZ.vx, vy = NZ.vy;
+    if (NZ.s <= 1.005) return;
+    if (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) return;
+    var b = nzBounds(NZ.s);
+    var last = performance.now();
+    function step(now) {
+      var dt = Math.min(48, Math.max(1, now - last));
+      last = now;
+      var k = Math.pow(0.94, dt / 16.7);
+      vx *= k; vy *= k;
+      var wantX = NZ.x + vx * dt, wantY = NZ.y + vy * dt;
+      var nx = nzClampX(wantX, b), ny = nzClampY(wantY, b);
+      if (nx !== wantX) vx = 0;
+      if (ny !== wantY) vy = 0;
+      NZ.x = nx; NZ.y = ny;
+      nzPaint();
+      if (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
+        NZ.inertia = requestAnimationFrame(step);
+      } else {
+        NZ.inertia = 0;
+      }
+    }
+    NZ.inertia = requestAnimationFrame(step);
+  }
+
+  function nzDown(e) {
+    if (!zOpen) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    nzStopInertia();
+    NZ.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    NZ.nptr = Object.keys(NZ.ptrs).length;
+    NZ.muteUntil = performance.now() + 420;
+    if (NZ.nptr === 1) nzCapture();
+    if (NZ.nptr >= 2) {
+      var ids = Object.keys(NZ.ptrs);
+      var a = NZ.ptrs[ids[0]], b = NZ.ptrs[ids[1]];
+      NZ.mode = 2;
+      NZ.moved = true;
+      NZ.d0 = Math.sqrt(Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2)) || 1;
+      NZ.s0 = NZ.s;
+      NZ.sx0 = NZ.x; NZ.sy0 = NZ.y;
+      NZ.mx0 = (a.x + b.x) / 2; NZ.my0 = (a.y + b.y) / 2;
+      return;
+    }
+    NZ.mode = 1; NZ.moved = false;
+    NZ.t0 = performance.now();
+    NZ.x0 = e.clientX; NZ.y0 = e.clientY;
+    NZ.sx0 = NZ.x; NZ.sy0 = NZ.y; NZ.s0 = NZ.s;
+    NZ.lastX = e.clientX; NZ.lastY = e.clientY; NZ.lastT = NZ.t0;
+  }
+
+  function nzMove(e) {
+    if (!zOpen || !NZ.ptrs[e.pointerId]) return;
+    NZ.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var now = performance.now();
+    if (NZ.mode === 2) {
+      var ids = Object.keys(NZ.ptrs);
+      if (ids.length < 2) return;
+      var a = NZ.ptrs[ids[0]], b = NZ.ptrs[ids[1]];
+      var d = Math.sqrt(Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2)) || 1;
+      var s2 = nzScale(NZ.s0 * (d / NZ.d0));
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var g = nzGeo();
+      if (!g) return;
+      var k = s2 / NZ.s0;
+      NZ.s = s2;
+      NZ.x = (mx + (g.bcx + NZ.sx0 - NZ.mx0) * k) - g.bcx;
+      NZ.y = (my + (g.bcy + NZ.sy0 - NZ.my0) * k) - g.bcy;
+      nzSchedule();                       /* 핀치 도중에도 같은 클램프가 걸린다 */
+      return;
+    }
+    if (NZ.mode !== 1) return;
+    var dx = e.clientX - NZ.x0, dy = e.clientY - NZ.y0;
+    if (!NZ.moved && (Math.abs(dx) + Math.abs(dy)) > 6) NZ.moved = true;
+    if (NZ.s <= 1.005) { NZ.vx = 0; NZ.vy = 0; return; }   /* 1배에서는 이동하지 않는다 */
+    if (!NZ.moved) return;
+    var dt = Math.max(1, now - NZ.lastT);
+    NZ.vx = (e.clientX - NZ.lastX) / dt;
+    NZ.vy = (e.clientY - NZ.lastY) / dt;
+    NZ.lastT = now; NZ.lastX = e.clientX; NZ.lastY = e.clientY;
+    var bd = nzBounds(NZ.s);
+    NZ.x = nzClampX(NZ.sx0 + dx, bd);
+    NZ.y = nzClampY(NZ.sy0 + dy, bd);
+    nzSchedule();
+  }
+
+  function nzUp(e, canceled) {
+    if (!zOpen) return;
+    var was = NZ.mode;
+    delete NZ.ptrs[e.pointerId];
+    NZ.nptr = Object.keys(NZ.ptrs).length;
+    NZ.muteUntil = performance.now() + 420;
+    if (was === 2) {
+      if (NZ.nptr >= 1) {
+        /* 두 손가락 → 한 손가락: 그 지점부터 다시 이동으로 이어 간다 */
+        var id = Object.keys(NZ.ptrs)[0];
+        var a = NZ.ptrs[id];
+        NZ.mode = 1; NZ.moved = true;
+        NZ.x0 = a.x; NZ.y0 = a.y;
+        NZ.sx0 = NZ.x; NZ.sy0 = NZ.y; NZ.s0 = NZ.s;
+        NZ.t0 = performance.now(); NZ.lastT = NZ.t0;
+        NZ.lastX = a.x; NZ.lastY = a.y;
+        return;
+      }
+      NZ.mode = 0;
+      nzStopInertia();
+      if (NZ.s <= 1.02) { NZ.s = 1; NZ.x = 0; NZ.y = 0; }
+      nzApply();
+      return;
+    }
+    if (was !== 1) return;
+    NZ.mode = 0;
+    if (canceled) { nzStopInertia(); return; }
+    if (!NZ.moved && performance.now() - NZ.t0 < 300) {
+      var now = performance.now();
+      if (now - NZ.lastTap < 320) {
+        NZ.lastTap = 0;
+        clearTimeout(NZ.tapT);
+        nzDouble(e.clientX, e.clientY);
+      } else {
+        NZ.lastTap = now;
+        clearTimeout(NZ.tapT);
+        NZ.tapT = setTimeout(function () { nzTap(); }, 300);
+      }
+      return;
+    }
+    if (NZ.s > 1.005) nzInertia();
   }
 
   function bindGestures(root) {
     if (!root || root.__nzBound) return;
     root.__nzBound = 1;
 
-    root.addEventListener('touchstart', function (e) {
+    /* 포인터 이벤트 하나로 마우스·터치·펜을 함께 처리 (한 손가락 이동 · 두 손가락 확대) */
+    root.addEventListener('pointerdown', function (e) {
       if (!zOpen) return;
-      NZ.muteUntil = performance.now() + 340;
-      var ts = e.touches;
-      if (!ts || !ts.length) return;
-      if (ts.length >= 2) {
-        var a = ts[0], b = ts[1];
-        NZ.mode = 2; NZ.moved = true;
-        NZ.d0 = Math.sqrt(Math.pow(b.clientX - a.clientX, 2) + Math.pow(b.clientY - a.clientY, 2)) || 1;
-        NZ.s0 = NZ.s; NZ.sx0 = NZ.x; NZ.sy0 = NZ.y;
-        NZ.mx = (a.clientX + b.clientX) / 2; NZ.my = (a.clientY + b.clientY) / 2;
-        var c = nzFrameCenter(); NZ.mcx = c.x; NZ.mcy = c.y;
-        if (e.cancelable) e.preventDefault();
-        return;
-      }
-      NZ.mode = 1; NZ.moved = false;
-      NZ.x0 = ts[0].clientX; NZ.y0 = ts[0].clientY;
-      NZ.sx0 = NZ.x; NZ.sy0 = NZ.y; NZ.s0 = NZ.s;
-      NZ.t0 = performance.now();
-      NZ.mx = ts[0].clientX; NZ.my = ts[0].clientY;
-    }, { passive: false });
-
-    root.addEventListener('touchmove', function (e) {
-      if (!zOpen) return;
-      var ts = e.touches;
-      if (!ts || !ts.length) return;
-      /* 확대 뷰 안에서는 페이지·기사 넘김이 같이 움직이지 않게 여기서 멈춘다 */
       if (e.cancelable) e.preventDefault();
-      if (ts.length >= 2) {
-        var a = ts[0], b = ts[1];
-        var d = Math.sqrt(Math.pow(b.clientX - a.clientX, 2) + Math.pow(b.clientY - a.clientY, 2)) || 1;
-        if (NZ.mode !== 2) {
-          NZ.mode = 2;
-          NZ.d0 = d; NZ.s0 = NZ.s; NZ.sx0 = NZ.x; NZ.sy0 = NZ.y;
-          NZ.mx = (a.clientX + b.clientX) / 2; NZ.my = (a.clientY + b.clientY) / 2;
-          var c0 = nzFrameCenter(); NZ.mcx = c0.x; NZ.mcy = c0.y;
-        }
-        var s2 = nzScale(NZ.s0 * (d / NZ.d0));
-        var mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
-        var k = s2 / NZ.s0;
-        NZ.x = (mx - NZ.mcx) - ((NZ.mx - NZ.mcx) - NZ.sx0) * k;
-        NZ.y = (my - NZ.mcy) - ((NZ.my - NZ.mcy) - NZ.sy0) * k;
-        NZ.s = s2;
-        nzApply();
-        return;
-      }
-      if (NZ.mode === 1) {
-        var p = ts[0];
-        var dx = p.clientX - NZ.x0, dy = p.clientY - NZ.y0;
-        if (!NZ.moved && Math.sqrt(dx * dx + dy * dy) > 8) NZ.moved = true;
-        if (NZ.s > 1.005 && NZ.moved) {
-          NZ.x = NZ.sx0 + dx;
-          NZ.y = NZ.sy0 + dy;
-          nzApply();
-        }
-      }
+      try { root.setPointerCapture(e.pointerId); } catch (err) {}
+      nzDown(e);
     }, { passive: false });
 
-    function nzEnd() {
-      if (!zOpen) return;
-      NZ.muteUntil = performance.now() + 340;
-      var was = NZ.mode;
-      var tap = (was === 1 && !NZ.moved && performance.now() - NZ.t0 < 320);
-      NZ.mode = 0;
-      if (was === 2) {
-        if (NZ.s <= 1.02) { NZ.s = 1; NZ.x = 0; NZ.y = 0; }
-        nzApply();
-        return;
-      }
-      if (!tap) return;
-      var now = performance.now();
-      if (now - NZ.lastTap < 320) {
-        NZ.lastTap = 0;
-        clearTimeout(NZ.tapT);
-        nzDouble(NZ.mx, NZ.my);
-      } else {
-        NZ.lastTap = now;
-        clearTimeout(NZ.tapT);
-        NZ.tapT = setTimeout(function () { nzTap(); }, 300);
-      }
-    }
-    root.addEventListener('touchend', nzEnd, { passive: true });
-    root.addEventListener('touchcancel', function () { NZ.mode = 0; }, { passive: true });
+    root.addEventListener('pointermove', function (e) {
+      if (!zOpen || !NZ.ptrs[e.pointerId]) return;
+      if (e.cancelable) e.preventDefault();
+      nzMove(e);
+    }, { passive: false });
+
+    root.addEventListener('pointerup', function (e) {
+      if (!zOpen || !NZ.ptrs[e.pointerId]) return;
+      nzUp(e, false);
+    });
+
+    root.addEventListener('pointercancel', function (e) {
+      if (!zOpen || !NZ.ptrs[e.pointerId]) return;
+      nzUp(e, true);
+    });
 
     /* 사파리·구형 웹뷰의 페이지 확대 제스처 차단 */
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (k) {
@@ -321,7 +454,6 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     /* 데스크톱 브라우저용 — 더블클릭·휠도 같은 동작 */
     root.addEventListener('dblclick', function (e) {
       e.preventDefault();
-      /* 두 번 탭이 이미 처리됐으면 브라우저가 따라 보내는 dblclick 은 건너뛴다 */
       if (performance.now() - (NZ.lastDblAt || 0) < 600) return;
       nzDouble(e.clientX, e.clientY);
     });
@@ -331,6 +463,10 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
       var s2 = nzScale(NZ.s * (e.deltaY < 0 ? 1.12 : 0.89));
       nzScaleAt(s2, e.clientX, e.clientY);
     }, { passive: false });
+
+    /* 화면 회전·크기 변화 — 창이 바뀌면 기준을 다시 잰다 */
+    window.addEventListener('resize', function () { if (zOpen) { nzCapture(); nzApply(); } });
+    window.addEventListener('orientationchange', function () { if (zOpen) setTimeout(function () { nzCapture(); nzApply(); }, 260); });
   }
 
   function buildZoom() {
@@ -360,6 +496,7 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
         return;
       }
     });
+    zoomImg.addEventListener('load', function () { if (zOpen) { nzCapture(); nzApply(); } });
     bindGestures(d);
     return d;
   }
@@ -369,21 +506,27 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     buildZoom();
     zoomImg.src = src;
     zoomImg.alt = cap || '기사 사진 확대 보기';
-    zoomCap.textContent = '두 손가락으로 확대 · 두 번 탭 2.2배 · 한 번 탭 닫기';
-    if (cap) zoomCap.textContent = cap + ' · 두 손가락 확대 · 두 번 탭 2.2배';
+    zoomCap.textContent = '두 손가락으로 확대 · 두 번 탭 2.5배 · 한 번 탭 닫기';
+    if (cap) zoomCap.textContent = cap + ' · 두 손가락 확대 · 두 번 탭 2.5배';
+    nzStopInertia();
     NZ.s = 1; NZ.x = 0; NZ.y = 0; NZ.muteUntil = 0;
+    NZ.ptrs = {}; NZ.nptr = 0; NZ.mode = 0; NZ.geo = null;
     zoomRoot.classList.remove('nmz-zoom');
     zoomImg.style.transform = '';
     zoomRoot.classList.add('open');
     document.body.classList.add('nmz-on');
     zOpen = true;
+    /* 사진이 실제로 배치된 다음 기준을 잰다 (그 전에는 창 크기를 알 수 없다) */
+    requestAnimationFrame(function () { if (zOpen) { nzCapture(); nzApply(); } });
     try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
   }
 
   function closeZoom() {
     if (!zOpen || !zoomRoot) return;
     zOpen = false;
+    nzStopInertia();
     NZ.s = 1; NZ.x = 0; NZ.y = 0; NZ.mode = 0;
+    NZ.ptrs = {}; NZ.nptr = 0; NZ.geo = null;
     zoomRoot.classList.remove('nmz-zoom');
     if (zoomImg) zoomImg.style.transform = '';
     zoomRoot.classList.remove('open');

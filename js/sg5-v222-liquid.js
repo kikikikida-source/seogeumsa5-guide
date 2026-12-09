@@ -714,8 +714,11 @@
       if (e.target.closest(EX_SEL)) return;
       var ov = topOverlay();
       if (!ov) return;
-      /* v224 — 오늘의 신문 모달은 기사 좌우 넘기기가 주인공이다 (기사 넘김과 스와이프 백 분리) */
+      /* v224 — 오늘의 신문 모달은 기사 좌우 넘기기가 주인공이다 (기사 넘김과 스와이프 백 분리)
+         v256 — 기사 사진 확대 뷰도 한 손가락 가로 이동이 '사진 이동'이라 스와이프 백에서 뺀다 */
       if (ov.id === 'newsModal') return;
+      if (ov.id === 'nmImgZoom') return;
+      if (e.target.closest('#nmImgZoom')) return;
       sw = { x: e.clientX, y: e.clientY, ov: ov, surf: surfaceOf(ov), active: false, id: e.pointerId,
         t: e.target, prevT: '', prevO: '', at: Date.now() };
       if (!sw.surf) sw.surf = ov;

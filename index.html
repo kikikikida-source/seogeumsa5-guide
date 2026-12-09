@@ -27715,39 +27715,51 @@ window.SG5Share = (function () {
 
       function sg5EnrichNewsImages(items) {
         if (!Array.isArray(items) || !items.length) return Promise.resolve();
-        var missing = [];
-        items.forEach(function (it) {
-          if (!it || !it.url) return;
-          var has = it.image || it.img || it.thumbnail || (typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[it.url]);
-          if (!has && missing.indexOf(it.url) === -1) missing.push(it.url);
-        });
-        if (!missing.length) return Promise.resolve();
-        // 앞선 조회가 진행 중이면 그 결과가 SG5_NEWS_IMAGE_MAP에 반영된 뒤 다시 계산한다.
-        // (그냥 기다리기만 하면 이번에 넘어온 목록은 채워지지 않아 사진이 빠진다)
-        if (window._SG5_META_PROMISE) {
-          return window._SG5_META_PROMISE.then(function () { return sg5EnrichNewsImages(items); },
-                                               function () { return sg5EnrichNewsImages(items); });
+        function pending() {
+          var out = [];
+          items.forEach(function (it) {
+            if (!it || !it.url) return;
+            var has = it.image || it.img || it.thumbnail || (typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[it.url]);
+            if (!has && out.indexOf(it.url) === -1) out.push(it.url);
+          });
+          return out;
         }
-        window._SG5_META_PROMISE = fetch('/api/article-meta', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ urls: missing })
-        })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (data && data.ok && data.images) {
-              if (typeof SG5_NEWS_IMAGE_MAP === 'undefined') window.SG5_NEWS_IMAGE_MAP = {};
-              items.forEach(function (it) {
-                if (it && it.url && data.images[it.url]) {
-                  it.image = data.images[it.url];
-                  SG5_NEWS_IMAGE_MAP[it.url] = data.images[it.url];
-                }
-              });
-            }
+        /* v256 — 한 번에 못 받은 기사(일시적 타임아웃·언론사 지연)는 1.2초 뒤 한 번 더 시도한다. */
+        function run(attempt) {
+          var missing = pending();
+          if (!missing.length) return Promise.resolve();
+          // 앞선 조회가 진행 중이면 그 결과가 SG5_NEWS_IMAGE_MAP에 반영된 뒤 다시 계산한다.
+          // (그냥 기다리기만 하면 이번에 넘어온 목록은 채워지지 않아 사진이 빠진다)
+          if (window._SG5_META_PROMISE) {
+            return window._SG5_META_PROMISE.then(function () { return run(attempt); },
+                                                 function () { return run(attempt); });
+          }
+          window._SG5_META_PROMISE = fetch('/api/article-meta', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ urls: missing })
           })
-          .catch(function () {})
-          .finally(function () { window._SG5_META_PROMISE = null; });
-        return window._SG5_META_PROMISE;
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (data && data.ok && data.images) {
+                if (typeof SG5_NEWS_IMAGE_MAP === 'undefined') window.SG5_NEWS_IMAGE_MAP = {};
+                items.forEach(function (it) {
+                  if (it && it.url && data.images[it.url]) {
+                    it.image = data.images[it.url];
+                    SG5_NEWS_IMAGE_MAP[it.url] = data.images[it.url];
+                  }
+                });
+              }
+            })
+            .catch(function () {})
+            .finally(function () { window._SG5_META_PROMISE = null; })
+            .then(function () {
+              if (attempt >= 1 || !pending().length) return;
+              return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return run(attempt + 1); });
+            });
+          return window._SG5_META_PROMISE;
+        }
+        return run(0);
       }
 
       function loadCorsImageOnce(src, timeoutMs) {
@@ -28502,7 +28514,7 @@ window.SG5Share = (function () {
       }
 
       /* 한 기사 = 한 장의 지면. eager 가 true 인 기사(현재 ±2)만 사진을 먼저 받는다. */
-      function articleHTML(item, eager) {
+      function articleHTML(item, eager, priority) {
         if (!item) return '';
         var imgSrc = item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]) || '';
         var paragraphs = Array.isArray(item.body) && item.body.length ? item.body : (item.summary ? [item.summary] : []);
@@ -28519,6 +28531,7 @@ window.SG5Share = (function () {
         html += '<p class="nm-source">' + esc(item.source || '') + '</p>';
         html += '<figure class="nm-figure"' + (imgSrc ? '' : ' hidden') + '><img class="nm-img" draggable="false" alt="'
               + esc(item.title || '기사 관련 이미지') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" referrerpolicy="no-referrer"'
+              + (priority ? ' fetchpriority="high"' : '')
               + (imgSrc ? ' src="' + esc(imgSrc) + '"' : '') + '></figure>';
         html += '<div class="nm-body">' + paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
         html += '<ul class="nm-points"' + (points.length ? '' : ' hidden') + '>'
@@ -28627,7 +28640,7 @@ window.SG5Share = (function () {
         var html = '', i;
         for (i = 0; i < NEWS_ITEMS.length; i++) {
           html += '<article class="nm-slide" data-nm-idx="' + i + '" aria-hidden="true">'
-               + articleHTML(NEWS_ITEMS[i], Math.abs(i - center) <= 2)
+               + articleHTML(NEWS_ITEMS[i], Math.abs(i - center) <= 2, i === center)
                + '</article>';
         }
         stage.innerHTML = html;
@@ -28655,6 +28668,9 @@ window.SG5Share = (function () {
           var near = Math.abs(i - center) <= 2;
           var want = near ? 'eager' : 'lazy';
           if (img.getAttribute('loading') !== want) img.setAttribute('loading', want);
+          /* 지금 보고 있는 기사 사진은 가장 먼저 받는다 */
+          var prio = i === center ? 'high' : 'auto';
+          if (img.getAttribute('fetchpriority') !== prio) img.setAttribute('fetchpriority', prio);
           if (near && !img.__nmDecoded) {
             img.__nmDecoded = 1;
             if (img.decode) { try { img.decode()['catch'](function () {}); } catch (e) {} }
