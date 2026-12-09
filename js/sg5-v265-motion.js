@@ -500,8 +500,9 @@ html body .v265-press, html body .v265-press-row{
 
   function alignGhost(g, oldTop, panesEl) {
     /* v262 는 '이전 스크롤'로만 밀어 둔다 → 스크롤이 0 이 아닌 탭에서 넘어오면
-       유령이 그만큼 어긋나고, 탭마다 달라지는 머리 높이만큼 더 틀어진다.
+       유령이 그만큼 어긋나고, 탭마다 달라지는 머리 높이만큼 더 틀어진다(실측 340px).
        지금 화면에 보이던 그 자리에 정확히 붙인다. */
+    if (!g || !g.isConnected || !g.classList.contains('v262-ghost')) return;
     var panesTopAfter = panesEl ? panesEl.getBoundingClientRect().top : 0;
     var T = Math.round(oldTop - panesTopAfter);
     try {
@@ -547,7 +548,12 @@ html body .v265-press, html body .v265-press-row{
       }
 
       var g = qs('.rv-pane.v262-ghost');
-      if (g && !REDUCED) safe('align', function () { alignGhost(g, oldTop, panes || $('rvPanes')); });
+      if (g && !REDUCED) {
+        /* 정렬은 다음 프레임(그리기 직전)에 — 여기서 재면 새 화면의 레이아웃을
+           강제로 계산해 탭을 누른 순간이 70ms 느려진다(실측). */
+        var panesEl = panes || $('rvPanes');
+        requestAnimationFrame(function () { safe('align', function () { alignGhost(g, oldTop, panesEl); }); });
+      }
       return r;
     };
   }
