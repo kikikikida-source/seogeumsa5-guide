@@ -83,7 +83,7 @@
   -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
   animation: nmzIn .22s cubic-bezier(.22,1,.36,1);
 }
-#nmImgZoom.nmz-zoom img { animation: none; box-shadow: 0 30px 80px -26px rgba(0,0,0,.95); }
+#nmImgZoom.nmz-zoom img { animation: none; box-shadow: none; background: transparent; }
 /* v256 — 확대해 끌고 다니는 동안에는 뒤 배경 흐림(backdrop-filter)을 끈다.
    매 프레임 다시 합성되는 비용이 커서 120Hz 에서 끊기는 원인이 된다. */
 #nmImgZoom.nmz-zoom { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8,10,14,.97); }
@@ -229,12 +229,17 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     NZ.y = nzClampY(NZ.y, b);
   }
 
-  /* 화면 반영 — 프레임당 한 번, transform 만 (레이아웃·페인트 유발 없음) */
+  /* 화면 반영 — 프레임당 한 번, transform 만 (레이아웃·페인트 유발 없음)
+     v260 — 값이 그대로인 프레임에는 style 을 쓰지 않는다(스타일 재계산 0회).
+     확대 뷰가 닫히거나 초기화될 때 직접 쓴 transform 도 여기서 같이 기억한다. */
+  var nzLastTr = '', nzLastZoom = false;
   function nzPaint() {
     if (!zoomImg) return;
     nzLimit();
-    zoomImg.style.transform = 'translate3d(' + NZ.x.toFixed(2) + 'px,' + NZ.y.toFixed(2) + 'px,0) scale(' + NZ.s.toFixed(4) + ')';
-    if (zoomRoot) zoomRoot.classList.toggle('nmz-zoom', NZ.s > 1.005);
+    var tr = 'translate3d(' + NZ.x.toFixed(2) + 'px,' + NZ.y.toFixed(2) + 'px,0) scale(' + NZ.s.toFixed(4) + ')';
+    if (tr !== nzLastTr) { nzLastTr = tr; zoomImg.style.transform = tr; }
+    var z = NZ.s > 1.005;
+    if (zoomRoot && z !== nzLastZoom) { nzLastZoom = z; zoomRoot.classList.toggle('nmz-zoom', z); }
   }
 
   function nzSchedule() {
@@ -255,8 +260,9 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
   function nzReset() {
     nzStopInertia();
     NZ.s = 1; NZ.x = 0; NZ.y = 0;
-    if (zoomImg) zoomImg.style.transform = 'translate3d(0,0,0) scale(1)';
+    if (zoomImg) { zoomImg.style.transform = 'translate3d(0,0,0) scale(1)'; nzLastTr = 'translate3d(0.00px,0.00px,0) scale(1.0000)'; }
     if (zoomRoot) zoomRoot.classList.remove('nmz-zoom');
+    nzLastZoom = false;
   }
 
   /* 한 점(px,py) 아래 그림이 제자리에 남도록 배율만 바꾼다 */
@@ -516,6 +522,7 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     NZ.ptrs = {}; NZ.nptr = 0; NZ.mode = 0; NZ.geo = null;
     zoomRoot.classList.remove('nmz-zoom');
     zoomImg.style.transform = '';
+    nzLastTr = ''; nzLastZoom = false;
     zoomRoot.classList.add('open');
     document.body.classList.add('nmz-on');
     zOpen = true;
@@ -532,6 +539,7 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     NZ.ptrs = {}; NZ.nptr = 0; NZ.geo = null;
     zoomRoot.classList.remove('nmz-zoom');
     if (zoomImg) zoomImg.style.transform = '';
+    nzLastTr = ''; nzLastZoom = false;
     zoomRoot.classList.remove('open');
     document.body.classList.remove('nmz-on');
     setTimeout(function () { if (!zOpen && zoomImg) { zoomImg.removeAttribute('src'); } }, 220);
@@ -586,19 +594,9 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
       openZoom(src, title);
     }, true);
 
-    /* 확대 뷰 안에서 기사 슬라이더가 같이 움직이지 않게 — 터치를 여기서 끝낸다
-       v250 · touchstart/touchmove 는 목록에서 뺐다. 캡처 단계에서 전파를 끊으면
-       확대 뷰 자신의 핀치·이동 핸들러까지 이벤트가 닿지 않는다.
-       (지금은 확대 뷰가 화면을 덮고, 그 핸들러가 preventDefault 로 스크롤을 막는다) */
-    ['pointerdown', 'wheel'].forEach(function (ev) {
-      document.addEventListener(ev, function (e) {
-        if (!zOpen) return;
-        var t = e.target;
-        if (t && t.closest && t.closest('#nmImgZoom')) {
-          if (e.cancelable && ev !== 'pointerdown') e.stopPropagation();
-        }
-      }, { capture: true, passive: true });
-    });
+    /* v260 — v250 이 여기서 wheel 전파를 끊고 있었는데, 그 바람에 확대 뷰 자신의
+       휠 확대 핸들러까지 막혀 데스크톱에서 휠 확대가 동작하지 않았다. 걷어냈다.
+       (확대 뷰는 화면을 덮고 있고, 그 핸들러가 preventDefault 로 뒤 스크롤을 막는다) */
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && zOpen) { e.stopPropagation(); closeZoom(); }
