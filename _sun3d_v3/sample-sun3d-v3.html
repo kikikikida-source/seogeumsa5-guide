@@ -589,6 +589,24 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 @media (prefers-reduced-motion: reduce){
   :host(.s3-fs) .lower{transition:none}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v266 · 직방 3D 단지투어 스타일 — 동·호수 중심 표기
+   ══════════════════════════════════════════════════════════════════ */
+.hud-u{display:flex;align-items:center;gap:5px;margin:0 0 5px;
+  font-size:calc(9.5px * var(--fsx));font-weight:800;letter-spacing:-.021em;
+  white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.hud-u i{flex:none;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.linebar button{padding:6px 1px 5px}
+.linebar button b{font-size:calc(12px * var(--fsx));letter-spacing:-.03em}
+.linebar button i{font-size:calc(7.5px * var(--fsx));letter-spacing:-.02em;opacity:.66}
+.linebar button[aria-pressed=\"true\"] i{opacity:.9}
+.hon{margin:7px 2px 0;font-size:calc(8.5px * var(--fsx));line-height:1.45;
+  color:var(--ink-3);letter-spacing:-.01em;word-break:keep-all}
+.hon b{color:var(--blue);font-weight:800}
+/* 창가 미니 평면도가 서면 확대·축소 버튼을 그 위로 올린다 */
+.viz.win .zoomctl{bottom:calc(78px + var(--planH, 0px))}
+:host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px + var(--planH, 0px))}
 </style>
 </head>
 <body>
@@ -616,6 +634,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
   <section class="viz" id="viz">
     <canvas id="cv" aria-label="3D 일조량 시뮬레이터"></canvas>
     <div class="hud">
+      <div class="hud-u"><i></i><span id="hudUnit">104동 2002호</span></div>
       <div class="hud-t" id="hudTime">12:00</div>
       <div class="hud-s"><em id="hudSun">☀</em><span id="hudAlt">고도 31.3° · 남</span></div>
       <div class="hud-x" id="hudShadow">그림자 최대 225m</div>
@@ -679,7 +698,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
     <div class="striplab"><span>07</span><span></span><span>09</span><span></span><span>11</span><span></span><span>13</span><span></span><span>15</span><span></span><span>17</span><span>18</span></div>
 
     <button type="button" class="fsunit" id="fsUnit">
-      <span id="fsUnitTxt">104동 · 20층 · 102 라인</span><em>동·층 고르기</em><i>›</i>
+      <span id="fsUnitTxt">104동 2002호 · 20층</span><em>동·호수 고르기</em><i>›</i>
     </button>
   </section>
 
@@ -689,7 +708,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
   <div class="fshead"><span class="grab"></span><b>동 · 층 · 일조 자세히</b><button type="button" class="fsx" id="fsSheetX" aria-label="자세히 닫기">✕</button></div>
 
   <section class="panel" data-s3="unit">
-    <div class="p-lab">블록 · 동 · 층 · 라인</div>
+    <div class="p-lab">블록 · 동 · 층 · 호수</div>
     <div class="blkbar" id="blkbar">
       <button data-blk="-1" aria-pressed="true">전체</button>
       <button data-blk="0" aria-pressed="false">5-1BL</button>
@@ -707,10 +726,11 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
     </div>
 
     <div class="linebar" id="linebar">
-      <button data-line="0" aria-pressed="false"><b>101</b><i>좌</i></button>
-      <button data-line="1" aria-pressed="true"><b>102</b><i>중앙</i></button>
-      <button data-line="2" aria-pressed="false"><b>103</b><i>우</i></button>
+      <button data-line="0" aria-pressed="false"><b>2001</b><i>1호 · 좌</i></button>
+      <button data-line="1" aria-pressed="true"><b>2002</b><i>2호 · 중앙</i></button>
+      <button data-line="2" aria-pressed="false"><b>2003</b><i>3호 · 우</i></button>
     </div>
+    <p class="hon">호수는 <b>전면 좌·중·우 기준 예시 호수</b>입니다 (20층 2호 → 2002호). 실제 동·호수 추첨 전이라 확정 호수가 아닙니다.</p>
 
     <div class="verdict" id="verdict" data-state="sun">
       <div class="vi" id="verdictIcon">☀️</div>
@@ -720,7 +740,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
       <div class="stat"><b id="statNow">3시간 40분</b><span>지금까지 받은 햇빛</span></div>
       <div class="stat"><b id="statDay">4시간 20분</b><span>동지 하루 일조 시간</span></div>
     </div>
-    <p class="note">호별 평면 자료가 없어 <b>전면 파사드를 좌·중앙·우 3개 라인(101·102·103)</b>으로 나눠 봅니다.
+    <p class="note">확정 호별 평면 자료가 없어 <b>전면 파사드를 좌·중앙·우 3호</b>로 나눠 봅니다(예: 20층 → 2001·2002·2003호).
       실제 세대 배치·발코니 깊이에 따라 달라질 수 있습니다.</p>
   </section>
 
@@ -1186,6 +1206,9 @@ var DIRS=[[0,"북"],[22.5,"북북동"],[45,"북동"],[67.5,"동북동"],[90,"동
  [135,"남동"],[157.5,"남남동"],[180,"남"],[202.5,"남남서"],[225,"남서"],[247.5,"서남서"],
  [270,"서"],[292.5,"서북서"],[315,"북서"],[337.5,"북북서"]];
 function dirName(az){ return DIRS[Math.round(((az%360)+360)%360/22.5)%16][1]; }
+/* v266 — 예시 호수: 층*100 + (좌·중앙·우 → 1·2·3)   예) 20층 2호 = 2002호 */
+function unitNo(f,line){ return clamp(Math.round(f),1,99)*100+(clamp(line,0,2)+1); }
+function unitTxt(b,f,line){ return b.short+"동 "+unitNo(f,line)+"호"; }
 function sunVec(alt,az){
   var a=rad(alt), z=rad(az);
   return {x:Math.cos(a)*Math.sin(z), y:Math.sin(a), z:-Math.cos(a)*Math.cos(z)};
@@ -1456,6 +1479,8 @@ function litUntil(b,f,tmin,line){
    8. 렌더 — 하늘 · 지형 · 구역 · 그림자 · 건물
    ══════════════════════════════════════════════════════════════════ */
 var LABELS=[];
+var BADGES=[];      /* v266 — 화면에 그린 동 배지(탭 판정용) */
+var PLANHIT=[];    /* v266 — 미니 평면도의 방 영역(탭 판정용) */
 function resize(){
   var r=cv.getBoundingClientRect();
   VW=Math.max(1,r.width); VH=Math.max(1,r.height);
@@ -1657,6 +1682,12 @@ function drawDistrict(sc){
     ctx.lineWidth=Math.max(1,p0.k*1.2);
     ctx.strokeStyle=S.theme==="light"?"rgba(198,205,211,0.5)":"rgba(0,0,0,0.3)";
     ctx.stroke();
+    /* v266 — 도로 중심점선을 한 줄 넣어 보도와 차도를 나눠 읽히게 */
+    ctx.beginPath(); polyPathDyn(DISTRICT,0.21);
+    ctx.setLineDash([6,9]);
+    ctx.lineWidth=Math.max(0.8,p0.k*0.9);
+    ctx.strokeStyle=S.theme==="light"?"rgba(152,164,178,0.62)":"rgba(186,202,224,0.30)";
+    ctx.stroke(); ctx.setLineDash([]);
   }
   /* 대지 면 */
   ctx.beginPath(); polyPathDyn(DISTRICT,0.45);
@@ -1666,11 +1697,15 @@ function drawDistrict(sc){
   ctx.fillStyle=g; ctx.fill();
   ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.85)":"rgba(255,255,255,0.10)";
   ctx.lineWidth=1; ctx.stroke();
-  /* 실제 경계 — 파란 파선 */
+  /* 실제 경계 — 흰 테두리 위에 파란 파선 */
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.7);
+  ctx.lineWidth=3.4;
+  ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.82)":"rgba(0,0,0,0.42)";
+  ctx.stroke();
   ctx.beginPath(); polyPathDyn(DISTRICT,0.7);
   ctx.setLineDash([9,6]);
-  ctx.lineWidth=1.5;
-  ctx.strokeStyle=S.theme==="light"?"rgba(0,122,255,0.52)":"rgba(10,132,255,0.65)";
+  ctx.lineWidth=1.6;
+  ctx.strokeStyle=S.theme==="light"?"rgba(0,122,255,0.55)":"rgba(10,132,255,0.7)";
   ctx.stroke(); ctx.setLineDash([]);
 }
 function drawPads(sc){
@@ -1935,6 +1970,16 @@ function drawNeighbor(n,sun){
   var pixH=mid.k*n.h;
   if(pixH<2.4) return;
   if(pixH<22 && (mid.x<-90||mid.x>VW+90||mid.y<-90||mid.y>VH+90)) return;
+  /* v266 — 주변 건물 접지 그림자: 회색 매스가 지면에 붙어 보이게 */
+  if(pixH>=26){
+    var pb0=project([n.x,gy+0.2,n.z]);
+    if(pb0){
+      ctx.beginPath();
+      ctx.ellipse(pb0.x,pb0.y,Math.max(2,mid.k*n.w*0.62),Math.max(1.3,mid.k*n.w*0.23),0,0,Math.PI*2);
+      ctx.fillStyle=S.theme==="light"?"rgba(40,55,80,0.10)":"rgba(0,0,0,0.32)";
+      ctx.fill();
+    }
+  }
   var cs=n._cs||(n._cs=wingCorners(b,0)), H=b.H, dist=Math.hypot(n.x-cam.x,n.z-cam.z);
   /* v262 — 아주 작게 보이는 집(9px 미만)은 한 면으로 대신한다.
      700여 동 x 3~4면 채우기가 120Hz 에서 가장 무거운 부분이었다. */
@@ -1983,27 +2028,97 @@ function drawNeighbor(n,sun){
   }
 }
 function drawLabels(){
-  var placed=[];
-  for(var i=LABELS.length-1;i>=0;i--){
-    var L=LABELS[i];
-    if(L.sel) continue;
-    if(L.rw<11) continue;
-    var fs=clamp(L.rw*0.28,8,13);
-    var w=fs*1.9, h=fs+2;
-    var hit=false;
-    for(var k=0;k<placed.length;k++){
-      var P=placed[k];
-      if(Math.abs(P.x-L.x)<(P.w+w)/2+1.5 && Math.abs(P.y-L.y)<(P.h+h)/2+1) {hit=true;break;}
+  /* ══════════════════════════════════════════════════════════════
+     v266 · 직방 스타일 동 배지 — 어두운 알약 위에 "104동 · 45F"
+     · 예전엔 지붕 위 얇은 숫자라 잘 안 보였고 rw<11 이면 통째로 사라졌다.
+     · 지금은 화면 크기와 상관없이 배지를 띄우고, 자리가 모자르면
+       동 번호만 남기고, 그것도 겹치면 그때만 빠진다(선택 동·큰 동 우선).
+     ══════════════════════════════════════════════════════════════ */
+  BADGES.length=0;
+  if(!LABELS.length) return;
+  var items=LABELS.slice(), selId=mainBox().id, i;
+  items.sort(function(a,b){
+    var as=(a.b.id===selId)?1:0, bs=(b.b.id===selId)?1:0;
+    if(as!==bs) return bs-as;              /* 선택 동을 먼저 자리잡게 */
+    return b.rw-a.rw;                       /* 가까운(큰) 동 우선 */
+  });
+  var placed=[], out=[];
+  for(i=0;i<items.length;i++){
+    var L=items[i], isSel=(L.b.id===selId), d=dongOfWing(L.b);
+    if(L.x<3||L.x>VW-3||L.y<-40||L.y>VH+40) continue;   /* 화면 밖 배지는 반쪽으로 잘리지 않게 뺀다 */
+    var fs0=clamp(L.rw*0.26,8.6,11.4);
+    var full=isSel?(L.b.short+"동 · "+unitFloor()+"층"):(L.b.short+"동 · "+(d?d.f:L.b.f)+"F");
+    var short=L.b.short+"동";
+    /* 제자리 → 동 번호만 → 한 칸 위 → 한 칸 아래 */
+    var tries=[[full,fs0,0],[short,Math.max(8.2,fs0-0.5),0],
+               [short,Math.max(8.2,fs0-0.5),-1],[short,Math.max(8.2,fs0-0.5),1]];
+    var picked=null;
+    for(var ti=0;ti<tries.length&&!picked;ti++){
+      var tf=tries[ti];
+      ctx.font="800 "+tf[1].toFixed(1)+"px -apple-system,system-ui,sans-serif";
+      var w2=ctx.measureText(tf[0]).width+(ti===0?15:12), h2=tf[1]+(ti===0?10:7);
+      var y2=L.y+tf[2]*(h2+3);
+      if(labelBoxesHit(placed,L.x,y2,w2,h2,ti===0?2.5:1.5)) continue;
+      picked={x:L.x,y:y2,w:w2,h:h2,text:tf[0],fs:tf[1],sel:isSel,
+              d:(d?(d.id===undefined?-1:d.id):-1),compact:ti>0};
     }
-    if(hit) continue;
-    placed.push({x:L.x,y:L.y,w:w,h:h});
-    ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillStyle=S.theme==="light"?"rgba(255,255,255,0.72)":"rgba(0,0,0,0.42)";
-    ctx.fillText(L.b.short,L.x+0.5,L.y+0.5);
-    ctx.fillStyle=S.theme==="light"?"rgba(52,68,92,0.74)":"rgba(206,218,236,0.66)";
-    ctx.fillText(L.b.short,L.x,L.y);
+    if(!picked) continue;
+    placed.push({x:picked.x,y:picked.y,w:picked.w,h:picked.h});
+    out.push(picked);
   }
+  /* 선택 동 배지가 맨 위에 오도록 역순으로 */
+  for(i=out.length-1;i>=0;i--){
+    var O=out[i];
+    drawBadge(O);
+    BADGES.push({x:O.x,y:O.y,w:O.w,h:O.h,d:O.d,kind:"badge"});
+    if(O.sel){
+      var ex=O.x, ey=O.y+O.h/2+12, ew=68, eh=19;
+      var bubble=S.theme==="dark"?"rgba(246,248,251,.97)":"rgba(255,255,255,.97)";
+      ctx.save();
+      ctx.shadowColor="rgba(10,24,48,.22)"; ctx.shadowBlur=8; ctx.shadowOffsetY=2;
+      roundRect(ctx,ex-ew/2,ey-eh/2,ew,eh,eh/2); ctx.fillStyle=bubble; ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(ex-4.5,ey-eh/2+0.6); ctx.lineTo(ex+4.5,ey-eh/2+0.6); ctx.lineTo(ex,ey-eh/2-4.8);
+      ctx.closePath(); ctx.fillStyle=bubble; ctx.fill();
+      ctx.font="800 9px -apple-system,system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillStyle=S.theme==="dark"?"#0A84FF":"#0B72F0";
+      ctx.fillText("세대 진입 ›",ex,ey+0.5);
+      BADGES.push({x:ex,y:ey,w:ew,h:eh,d:O.d,kind:"enter"});
+    }
+  }
+}
+function labelBoxesHit(list,x,y,w,h,pad){
+  var p=pad||0;
+  for(var i=0;i<list.length;i++){
+    var P=list[i];
+    if(Math.abs(P.x-x)<(P.w+w)/2+p && Math.abs(P.y-y)<(P.h+h)/2+p) return true;
+  }
+  return false;
+}
+function drawBadge(O){
+  var x=O.x, y=O.y, w=O.w, h=O.h, sel=O.sel;
+  ctx.save();
+  ctx.shadowColor=sel?"rgba(0,70,180,.30)":"rgba(0,0,0,.32)";
+  ctx.shadowBlur=sel?9:6; ctx.shadowOffsetY=2;
+  roundRect(ctx,x-w/2,y-h/2,w,h,h/2);
+  ctx.fillStyle=sel?"#0B72F0":(S.theme==="dark"?"rgba(46,50,60,.92)":"rgba(20,23,31,.78)");
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=sel?"rgba(255,255,255,.38)":"rgba(255,255,255,.18)";
+  ctx.lineWidth=1; ctx.stroke();
+  ctx.font="800 "+O.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle=sel?"#fff":"rgba(247,249,252,.96)";
+  ctx.fillText(O.text,x,y+0.5);
+}
+function dongOfWing(b){
+  if(b._d!==undefined&&b._d!==null) return b._d;
+  for(var i=0;i<D.length;i++){
+    if(D[i].blk===b.blk&&D[i].name===b.name){ b._d=D[i]; b._di=i; return D[i]; }
+  }
+  b._d=null; return null;
 }
 function drawSunPath(sun,withLabels){
   var R=S.mode==="window"?520:1500;
@@ -2070,19 +2185,29 @@ function drawSun(sun){
   ctx.fillStyle="rgba(255,206,84,"+a+")"; ctx.fill();
 }
 function drawCardinals(){
+  /* v266 — 단지 경계 바깥에 또렷한 방위 표시(흰 테두리). 창가에선 미니 평면도가 대신한다 */
+  if(S.mode==="window") return;
+  var cx=(SITE_BB.x0+SITE_BB.x1)/2, cz=(SITE_BB.z0+SITE_BB.z1)/2;
+  var rx=(SITE_BB.x1-SITE_BB.x0)/2+22, rz=(SITE_BB.z1-SITE_BB.z0)/2+18;
   var pts=[["북",0,-1],["동",1,0],["남",0,1],["서",-1,0]];
-  var R=S.mode==="window"?140:330;
-  ctx.font="700 10px -apple-system,system-ui,sans-serif";
+  var light=S.theme==="light";
+  ctx.save();
+  ctx.font="800 10px -apple-system,system-ui,sans-serif";
   ctx.textAlign="center"; ctx.textBaseline="middle";
   for(var i=0;i<pts.length;i++){
-    var pr=project([TARGET.x+pts[i][1]*R,0,TARGET.z+pts[i][2]*R]);
+    var px=cx+pts[i][1]*rx, pz=cz+pts[i][2]*rz;
+    var pr=project([px,hgt(px,pz)+1,pz]);
     if(!pr||pr.z<40) continue;
-    if(pr.y>VH-46||pr.y<4) continue;
+    if(pr.y>VH-28||pr.y<12||pr.x<10||pr.x>VW-10) continue;
     var south=pts[i][0]==="남";
-    ctx.fillStyle=south?(S.theme==="light"?"rgba(228,116,20,0.85)":"rgba(255,180,90,0.85)")
-      :(S.theme==="light"?"rgba(64,84,112,0.42)":"rgba(180,200,225,0.42)");
+    ctx.lineWidth=2.8;
+    ctx.strokeStyle=light?"rgba(255,255,255,0.92)":"rgba(0,0,0,0.62)";
+    ctx.strokeText(pts[i][0],pr.x,pr.y);
+    ctx.fillStyle=south?(light?"rgba(226,114,18,0.95)":"rgba(255,182,92,0.95)")
+      :(light?"rgba(56,76,104,0.66)":"rgba(186,206,230,0.60)");
     ctx.fillText(pts[i][0],pr.x,pr.y);
   }
+  ctx.restore();
 }
 function drawSelection(sun){
   var b=mainBox(), f=unitFloor(), line=S.line;
@@ -2113,15 +2238,7 @@ function drawSelection(sun){
       ctx.fillStyle="rgba(255,59,48,0.72)"; ctx.fill();
     }
   }
-  var label=b.short+"동 · "+f+"층";
-  ctx.font="800 10px -apple-system,system-ui,sans-serif";
-  var tw=ctx.measureText(label).width;
-  var lx=clamp(top.x,VW*0.16,VW*0.84), ly=Math.max(top.y-24,14);
-  ctx.fillStyle=S.theme==="light"?"rgba(255,255,255,0.96)":"rgba(30,32,38,0.94)";
-  roundRect(ctx,lx-tw/2-7,ly-10,tw+14,19,6); ctx.fill();
-  ctx.fillStyle=col;
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText(label,lx,ly-0.5);
+  /* v266 — 동·호수는 배지와 HUD 가 보여 준다(핀은 위치만) */
   ctx.restore();
 }
 function roundRect(c,x,y,w,h,r){
@@ -2165,17 +2282,31 @@ function drawScene3D(sun,sc){
     else drawNeighbor(list[i].o,sun);
   }
   /* 나무 */
+  var treeLight=S.theme==="light";
   for(i=0;i<TREES.length;i++){
     var tr=TREES[i];
     var pr=project([tr.x,groundAt(tr.x,tr.z)+2.4,tr.z]);
     if(!pr) continue;
     var rr=pr.k*tr.r;
     if(rr<0.5) continue;
+    if(rr>2.2){
+      var tb=project([tr.x,groundAt(tr.x,tr.z)+0.12,tr.z]);
+      if(tb){
+        ctx.beginPath(); ctx.ellipse(tb.x,tb.y,rr*0.92,rr*0.34,0,0,Math.PI*2);
+        ctx.fillStyle=treeLight?"rgba(72,104,70,0.16)":"rgba(0,0,0,0.34)"; ctx.fill();
+      }
+    }
     ctx.beginPath(); ctx.arc(pr.x,pr.y-rr*0.75,rr,0,Math.PI*2);
-    ctx.fillStyle=S.theme==="light"?"rgba(132,178,124,0.92)":"rgba(52,100,78,0.9)";
+    ctx.fillStyle=treeLight?"rgba(118,166,112,0.94)":"rgba(46,92,72,0.92)";
     ctx.fill();
+    if(rr>2.6){
+      ctx.beginPath(); ctx.arc(pr.x-rr*0.22,pr.y-rr*0.95,rr*0.6,0,Math.PI*2);
+      ctx.fillStyle=treeLight?"rgba(156,200,146,0.85)":"rgba(72,120,96,0.8)";
+      ctx.fill();
+    }
   }
-  drawLabels();
+  BADGES.length=0;
+  if(S.mode!=="window") drawLabels();
 }
 var PERF={n:0,sum:0,max:0,last:0};
 function draw(){
@@ -2337,6 +2468,7 @@ function drawRoomView(){
   var st=shadeAt(F.b,F.f,S.t,S.line);
   drawRoomBox(F,bay,sun,st);
   drawWinChip(F,bay,st);
+  drawMiniPlan(F,bay);
 }
 function drawRoomBox(F,bay,sun,st){
   var b=F.b, by=F.baseY, D0=F.D0, DEP=D0-ROOM_DEP;
@@ -2475,6 +2607,7 @@ function drawBayOverview(){
   var st=shadeAt(F.b,F.f,S.t,S.line);
   drawBayModel(F,BW,st,sun);
   drawWinChip(F,null,st);
+  drawMiniPlan(F,null);
 }
 function drawBayModel(F,BW,st,sun){
   var b=F.b, by=F.baseY, D0=F.D0, DEP=D0-ROOM_DEP;
@@ -2564,10 +2697,10 @@ function drawBayLabel(F,r){
 function drawWinChip(F,bay,st){
   var b=F.b, f=F.f;
   var room=(S.wbay<0)?"4베이 전체":(bay?bay.name:"거실");
-  var t1=b.short+"동 "+f+"층 · "+room;
+  var t1=b.short+"동 "+unitNo(f,S.line)+"호 · "+room;
   var dayM=dayMinutes(b,f,S.line), nowM=litUntil(b,f,S.t,S.line);
   var t2="일조 "+dur(dayM)+" · 지금 "+dur(nowM)+(st.state==="sun"?" · 햇빛":" · 그늘");
-  var t3="예시 4베이 구조 · 실제 평면 아님";
+  var t3="예시 4베이 평면 · 예시 호수";
   ctx.font="800 9.5px -apple-system,system-ui,sans-serif";
   var w1=ctx.measureText(t1).width;
   ctx.font="700 9px -apple-system,system-ui,sans-serif";
@@ -2588,6 +2721,129 @@ function drawWinChip(F,bay,st){
   ctx.font="700 8px -apple-system,system-ui,sans-serif";
   ctx.fillStyle=S.theme==="light"?"rgba(112,117,125,0.9)":"rgba(150,157,168,0.9)";
   ctx.fillText(t3,bx+bw/2,by2+35.5);
+}
+/* ══════════════════════════════════════════════════════════════════
+   v266 · 창가 미니 평면도 — 직방처럼 지금 방·바라보는 방향·방위
+     · 북쪽이 위인 예시 4베이 평면. 방을 누르면 그 방으로 시점이 간다.
+     · 평면 좌표: u(정면 파사드, 밖에서 볼 때 좌→우) · dep(창에서 안쪽)
+   ══════════════════════════════════════════════════════════════════ */
+function planGeom(){
+  var ctl=el.ctlbar?el.ctlbar.getBoundingClientRect():null;
+  var cvr=cv.getBoundingClientRect();
+  var bottom=ctl?Math.max(54,(cvr.bottom-ctl.top)+10):66;
+  var fsNow=!!(R.host&&R.host.classList&&R.host.classList.contains("s3-fs"));
+  /* v266 — 카드는 좁아서 조금 작게, 전체화면은 크게 */
+  var pw=fsNow?clamp(VW*0.30,86,116):clamp(VW*0.26,72,88), ph=pw*0.78+13;
+  return {x:VW-pw-16, y:VH-ph-bottom-2, w:pw, h:ph};
+}
+function drawMiniPlan(F,bay){
+  PLANHIT.length=0;
+  var G=planGeom(), BW=F.bays, b=F.b, light=S.theme==="light";
+  var Fd=rad(b.front), cf=Math.cos(Fd), sf=Math.sin(Fd);
+  function PP(u,dep){ return [u*(-cf)+dep*(-sf), u*(-sf)+dep*cf]; }
+  var corners=[], i, j, R, pp;
+  for(i=0;i<BW.list.length;i++){
+    R=BW.list[i];
+    var q=[[R.u0,0],[R.u1,0],[R.u1,ROOM_DEP],[R.u0,ROOM_DEP]];
+    for(j=0;j<4;j++){ pp=PP(q[j][0],q[j][1]); corners.push(pp); }
+  }
+  var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  for(i=0;i<corners.length;i++){
+    mnx=Math.min(mnx,corners[i][0]); mxx=Math.max(mxx,corners[i][0]);
+    mny=Math.min(mny,corners[i][1]); mxy=Math.max(mxy,corners[i][1]);
+  }
+  var padX=9, padT=7, padB=15;
+  var sc=Math.min((G.w-2*padX)/Math.max(0.6,mxx-mnx),(G.h-padT-padB)/Math.max(0.6,mxy-mny));
+  var ox=G.x+G.w/2-(mnx+mxx)/2*sc, oy=G.y+padT+(G.h-padT-padB)/2-(mny+mxy)/2*sc;
+  function SX(a){ return ox+a*sc; }
+  function SY(a){ return oy+a*sc; }
+
+  /* 카드 */
+  ctx.save();
+  ctx.shadowColor=light?"rgba(16,24,40,.16)":"rgba(0,0,0,.55)";
+  ctx.shadowBlur=12; ctx.shadowOffsetY=3;
+  roundRect(ctx,G.x,G.y,G.w,G.h,12);
+  ctx.fillStyle=light?"rgba(255,255,255,.90)":"rgba(26,28,34,.88)";
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=light?"rgba(60,60,67,.10)":"rgba(255,255,255,.14)";
+  ctx.lineWidth=1; ctx.stroke();
+
+  /* 방 — 창가 면을 밝은 선으로, 고른 방은 파란 테두리 */
+  for(i=0;i<BW.list.length;i++){
+    R=BW.list[i];
+    var on=(S.wbay===R.i);
+    var poly2=[PP(R.u0,0),PP(R.u1,0),PP(R.u1,ROOM_DEP),PP(R.u0,ROOM_DEP)];
+    var sp=[];
+    for(j=0;j<4;j++) sp.push([SX(poly2[j][0]),SY(poly2[j][1])]);
+    ctx.beginPath(); ctx.moveTo(sp[0][0],sp[0][1]);
+    for(j=1;j<4;j++) ctx.lineTo(sp[j][0],sp[j][1]);
+    ctx.closePath();
+    ctx.fillStyle=on?(light?"rgba(10,132,255,.15)":"rgba(10,132,255,.26)")
+      :(light?"rgba(238,240,244,.96)":"rgba(50,54,64,.92)");
+    ctx.fill();
+    ctx.strokeStyle=on?"rgba(10,132,255,.9)":(light?"rgba(126,134,146,.46)":"rgba(152,162,178,.38)");
+    ctx.lineWidth=on?1.4:0.9; ctx.stroke();
+    var w0=PP(R.wa0,0), w1=PP(R.wa1,0);
+    ctx.beginPath();
+    ctx.moveTo(SX(w0[0]),SY(w0[1])); ctx.lineTo(SX(w1[0]),SY(w1[1]));
+    ctx.strokeStyle=on?"#0A84FF":(light?"rgba(92,152,222,.9)":"rgba(120,180,255,.82)");
+    ctx.lineWidth=on?2.6:1.9; ctx.stroke();
+    PLANHIT.push({i:R.i,poly:sp});
+  }
+
+  /* 지금 보는 방·시선 부채꼴 */
+  if(bay){
+    var ucur=bay.uc+clamp(S.wu,-(bay.w/2-0.45),(bay.w/2-0.45));
+    var dp=PP(ucur,clamp(S.wt,0.8,ROOM_DEP-0.1));
+    var dx=SX(dp[0]), dy=SY(dp[1]);
+    var hf=Math.atan((VW*0.5)/focal)*180/Math.PI;   /* 화각 반각 */
+    var rr=Math.max(15,Math.min(G.w,G.h)*0.46);
+    ctx.save();
+    roundRect(ctx,G.x+1,G.y+1,G.w-2,G.h-2,11); ctx.clip();
+    var wg=ctx.createRadialGradient(dx,dy,0,dx,dy,rr);
+    wg.addColorStop(0,light?"rgba(255,160,48,.55)":"rgba(255,186,104,.52)");
+    wg.addColorStop(1,light?"rgba(255,160,48,0)":"rgba(255,186,104,0)");
+    ctx.beginPath(); ctx.moveTo(dx,dy);
+    for(var a=S.wyaw-hf;a<=S.wyaw+hf+0.01;a+=2){
+      ctx.lineTo(dx+Math.sin(rad(a))*rr, dy-Math.cos(rad(a))*rr);
+    }
+    ctx.closePath(); ctx.fillStyle=wg; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dx,dy);
+    ctx.lineTo(dx+Math.sin(rad(S.wyaw))*rr*0.92, dy-Math.cos(rad(S.wyaw))*rr*0.92);
+    ctx.strokeStyle=light?"rgba(226,113,18,.85)":"rgba(255,190,110,.9)";
+    ctx.lineWidth=1.4; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(dx,dy,3.4,0,Math.PI*2);
+    ctx.fillStyle="#FF9F0A"; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=1.4; ctx.stroke();
+  }
+
+  /* 방위 — 북쪽이 위 */
+  ctx.font="800 7.5px -apple-system,system-ui,sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="#FF453A"; ctx.fillText("북",G.x+G.w/2,G.y-6);
+  ctx.fillStyle=light?"rgba(92,100,112,.85)":"rgba(188,198,214,.82)";
+  ctx.fillText("남",G.x+G.w/2,G.y+G.h+6);
+  ctx.fillText("서",G.x-6,G.y+G.h/2);
+  ctx.fillText("동",G.x+G.w+6,G.y+G.h/2);
+
+  /* 작은 표기 — 예시 평면 */
+  ctx.font="700 6.8px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=light?"rgba(122,128,138,.95)":"rgba(158,166,180,.9)";
+  ctx.fillText("예시 4베이 평면",G.x+G.w/2,G.y+G.h-6.5);
+
+  if(el.viz) el.viz.style.setProperty("--planH",Math.max(0,Math.round(VH-G.y)-70)+"px");
+  PLANBOX=G;
+}
+var PLANBOX=null;
+function inPoly2(poly,x,y){
+  var c=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var a=poly[i], b=poly[j];
+    if(((a[1]>y)!==(b[1]>y)) && (x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) c=!c;
+  }
+  return c;
 }
 function clipNear(cp){
   var out=[], i;
@@ -2645,6 +2901,8 @@ var el={
   bays:document.getElementById("bays"), dists:document.getElementById("dists"),
   fsUnitTxt:document.getElementById("fsUnitTxt"), fsUnit:document.getElementById("fsUnit"),
   fsScrim:document.getElementById("fsScrim"), fsSheetX:document.getElementById("fsSheetX"),
+  hudUnit:document.getElementById("hudUnit"), linebar:document.getElementById("linebar"),
+  ctlbar:document.getElementById("ctlbar"),
   dock:document.querySelector('[data-s3="time"]')
 };
 
@@ -2734,7 +2992,7 @@ function updateVerdict(b,f,line,sun){
   if(el.verdict.getAttribute("data-state")!==st) el.verdict.setAttribute("data-state",st);
   setTxt(el.verdictIcon,icons[v.state]);
   setTxt(el.verdictTitle,title[v.state]);
-  var sub=SEASONS[S.season].label+" "+hhmm(S.t)+" · "+BLOCKS[b.blk].name+" "+b.name+" "+(101+line)+" 라인 "+f+"층 "+dirName(b.front)+" 창";
+  var sub=SEASONS[S.season].label+" "+hhmm(S.t)+" · "+BLOCKS[b.blk].name+" "+b.name+" "+unitNo(f,line)+"호 "+f+"층 "+dirName(b.front)+" 창";
   sub+=" · 표고 "+Math.round(b.gy+(f-1)*FLOOR_H)+"m";
   if(v.state==="shade") sub+= v.occ ? (" · "+(v.occ.name===b.name?"같은 동 다른 코어":v.occ.name)+" 그림자") : " · 지형(능선)에 가림";
   setTxt(el.verdictSub,sub);
@@ -2773,10 +3031,27 @@ function updateDetailUI(){
   el.tbl.innerHTML=th;
   setTxt(el.floorVal,String(f));
   setTxt(el.floorMax,"/"+b.f);
+  buildLinebar(f);
+  setTxt(el.hudUnit,unitTxt(b,f,line));
   var zt=(S.mode==="window"?S.wzoom:S.zoom).toFixed(1)+"×";
   if(el.zoomBadge.textContent!==zt) el.zoomBadge.textContent=zt;
-  setTxt(el.fsUnitTxt,b.name+" · "+f+"층 · "+(101+line)+" 라인"
+  setTxt(el.fsUnitTxt,b.name+" "+unitNo(f,line)+"호 · "+f+"층"
     +(S.mode==="window"?" · "+(S.wbay<0?"4베이":BAY_SPEC[clamp(S.wbay,0,BAY_SPEC.length-1)].name):""));
+}
+/* v266 — 101·102·103 라인 대신 "2002호" 처럼 호수로 고른다 */
+function buildLinebar(f){
+  if(!el.linebar) return;
+  var fv=f||unitFloor(), sub=["1호 · 좌","2호 · 중앙","3호 · 우"], h="";
+  for(var i=0;i<3;i++){
+    h+='<button data-line="'+i+'" aria-pressed="'+(S.line===i?"true":"false")+'"><b>'+unitNo(fv,i)+'</b><i>'+sub[i]+'</i></button>';
+  }
+  if(el.linebar.getAttribute("data-f")!==String(fv)){
+    el.linebar.setAttribute("data-f",String(fv)); el.linebar.innerHTML=h;
+  } else {
+    /* 값만 바뀌었으면 aria 만 맞춘다 */
+    var bs=el.linebar.children;
+    for(var j=0;j<bs.length;j++) bs[j].setAttribute("aria-pressed",j===S.line?"true":"false");
+  }
 }
 function viewAz(){ return S.mode==="window"? S.wyaw : S.az; }
 
@@ -2855,6 +3130,7 @@ function setMode(m){
   if(m==="window"){ windowBase(); setWinHint(); updateFocal(); }
   else if(el.dragHint){ el.dragHint.textContent="손가락으로 돌려 보세요 · 두 손가락 확대·이동"; }
   el.viz.classList.toggle("win",m==="window");
+  if(m!=="window"&&el.viz) el.viz.style.setProperty("--planH","0px");
   updateFocal(); S.dirty=true; updateUI(); draw();
 }
 function setBay(i){
@@ -3116,6 +3392,13 @@ function resetView(){
 function pickAt(cx,cy){
   var r=cv.getBoundingClientRect(), x=cx-r.left, y=cy-r.top;
   if(S.mode==="window"){
+    /* v266 — 미니 평면도의 방을 누르면 그 방으로 (지금 방이면 시점 초기화) */
+    for(var pi=0;pi<PLANHIT.length;pi++){
+      if(!inPoly2(PLANHIT[pi].poly,x,y)) continue;
+      if(PLANHIT[pi].i===S.wbay){ windowBase(); S.dirty=true; }
+      else setBay(PLANHIT[pi].i);
+      return;
+    }
     if(S.wbay>=0) return;
     var F=roomFrame(), L=F.bays.list, bi=-1, bd=1e9, dep=F.D0-2.0;
     for(var k=0;k<L.length;k++){
@@ -3125,6 +3408,15 @@ function pickAt(cx,cy){
       if(dk<bd){ bd=dk; bi=k; }
     }
     if(bi>=0 && bd<52) setBay(bi);
+    return;
+  }
+  /* v266 — 동 배지가 건물보다 먼저다. 선택된 동 배지를 다시 누르면 세대 진입 */
+  for(var bi0=BADGES.length-1;bi0>=0;bi0--){
+    var B0=BADGES[bi0];
+    if(Math.abs(x-B0.x)>B0.w/2+4||Math.abs(y-B0.y)>B0.h/2+4) continue;
+    if(B0.kind==="enter"){ setView("window"); return; }
+    if(B0.d===S.sel){ setView("window"); return; }
+    if(B0.d>=0) setBuilding(B0.d);
     return;
   }
   var best=-1,bestD=1e9;
@@ -3349,6 +3641,8 @@ function init(){
     hgt:hgt, groundAt:groundAt, winBaseYaw:winBaseYaw,
     siteBox:function(){ return SITE_BB; },
     setSheet:setSheet,
+    badges:function(){ return BADGES.slice(); },
+    planBox:function(){ return PLANBOX; }, planRooms:function(){ return PLANHIT.map(function(r){ return {i:r.i,x:r.poly[0][0]+0,y:r.poly[0][1]+0,poly:r.poly}; }); },
     isFullscreen:function(){ return !!(R.host&&R.host.classList.contains("s3-fs")); },
     syncDock:syncDockVar
   };
