@@ -2917,10 +2917,14 @@ function drawScene3D(sun,sc){
     var dx=b.x-cam.x,dz=b.z-cam.z,dy=b.gy+b.H*0.5-cam.y;
     list.push({k:"b",o:b,d2:dx*dx+dy*dy+dz*dz});
   }
+  /* v269 — 창가(실내)에서는 500m 밖 주변 동·나무를 그리지 않는다(창틀에 가려 안 보이는 비용) */
+  var winCut=S.mode==="window"?500*500:1e9;
   for(i=0;i<NB.length;i++){
     var n=NB[i];
     var ex=n.x-cam.x,ez=n.z-cam.z,ey=n.h*0.5-cam.y;
-    list.push({k:"n",o:n,d2:ex*ex+ey*ey+ez*ez});
+    var d2n=ex*ex+ey*ey+ez*ez;
+    if(d2n>winCut) continue;
+    list.push({k:"n",o:n,d2:d2n});
   }
   /* v268 — 6구역 매스: 창가(1인칭)에서도 그린다(창밖 이웃 단지) */
   for(i=0;i<Z6M.length;i++){
@@ -2939,6 +2943,7 @@ function drawScene3D(sun,sc){
   var treeLight=S.theme==="light";
   for(i=0;i<TREES.length;i++){
     var tr=TREES[i];
+    if(S.mode==="window"){ var tdx=tr.x-cam.x, tdz=tr.z-cam.z; if(tdx*tdx+tdz*tdz>250000) continue; }
     var pr=project([tr.x,groundAt(tr.x,tr.z)+2.4,tr.z]);
     if(!pr) continue;
     var rr=pr.k*tr.r;
