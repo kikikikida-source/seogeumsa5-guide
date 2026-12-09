@@ -237,14 +237,21 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
     });
     if (list) list.innerHTML = html || '<p class="a246-note">이 화면에는 목차로 쓸 섹션이 없습니다.</p>';
     if (title) title.textContent = (TAB_NAME[m.tab] || '이 화면') + ' 전체 목차 · ' + n + '개';
-    sheet.classList.add('is-open');
+    /* v262 · 처음 만든 시트는 display:none → block 과 동시에 .is-open 이 붙어
+       transition 이 시작될 '아래로 내려간 기준값'이 없었다 → 애니메이션 없이 툭 나타났다.
+       닫힌 상태를 한 번 확정(offsetWidth)한 뒤 다음 프레임에 연다. */
     sheet.removeAttribute('hidden');
+    sheet.classList.remove('is-open');
+    void sheet.offsetWidth;
+    var tok = (sheet.__v262tok = (sheet.__v262tok || 0) + 1);
+    requestAnimationFrame(function () { if (sheet.__v262tok === tok) sheet.classList.add('is-open'); });
     return true;
   }
 
   function closeSheet() {
     var sheet = $('v256Toc');
     if (!sheet) return;
+    sheet.__v262tok = (sheet.__v262tok || 0) + 1;
     sheet.classList.remove('is-open');
     setTimeout(function () { if (!sheet.classList.contains('is-open')) sheet.setAttribute('hidden', ''); }, 420);
   }

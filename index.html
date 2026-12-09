@@ -8082,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v261.3';
+      window.SG5_BUILD_VERSION = 'v262';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -34785,7 +34785,15 @@ var MYE_LUNAR_BITS = [
       }
       window.sg5JumpNow = sg5JumpNow;
 
+      /* v262 · 전환은 한 곳에서 — sg5PaneSwap 이 유령(이전 화면)과 방향을 맡고,
+         실제 적용은 sg5ApplyTab 이 그대로 한다(동기). */
       function showTab(tab, opts) {
+        opts = opts || {};
+        if (window.sg5PaneSwap && window.sg5PaneSwap(tab, opts, sg5ApplyTab)) return;
+        sg5ApplyTab(tab, opts);
+      }
+
+      function sg5ApplyTab(tab, opts) {
         opts = opts || {};
         if (!document.getElementById('pane-' + tab)) tab = 'home';
         var prevTab = document.body.getAttribute('data-rv-tab');
@@ -34821,6 +34829,13 @@ var MYE_LUNAR_BITS = [
       window.rvShowTab = showTab;
 
       function showSub(id, opts) {
+        opts = opts || {};
+        /* v262 · 세그먼트 전환도 한 곳에서 — 이전 서브패널을 그 자리에 남기고 겹쳐 넘긴다 */
+        if (window.sg5SubSwap && window.sg5SubSwap(id, opts, sg5ApplySub)) return;
+        sg5ApplySub(id, opts);
+      }
+
+      function sg5ApplySub(id, opts) {
         opts = opts || {};
         var btn = document.querySelector('[data-subtab="' + id + '"]');
         if (!btn) return;
@@ -35015,6 +35030,15 @@ var MYE_LUNAR_BITS = [
           }
           return;
         }
+        /* v262 · 세그먼트(서브탭)를 먼저 본다.
+           v250-nav 에 data-tab 이 붙어 있어, 아래 [data-tab] 가지가 먼저 걸리면
+           세그먼트를 눌러도 showTab 만 다시 돌고 패널이 바뀌지 않았다. */
+        var subBtn = e.target.closest('[data-subtab]');
+        if (subBtn) {
+          e.preventDefault();
+          showSub(subBtn.getAttribute('data-subtab'), { fromUser: true });
+          return;
+        }
         var tabBtn = e.target.closest('[data-tab]');
         if (tabBtn) {
           e.preventDefault();
@@ -35024,12 +35048,6 @@ var MYE_LUNAR_BITS = [
             var cs = document.getElementById('comments');
             if (cs) sg5JumpNow(cs);
           }
-          return;
-        }
-        var subBtn = e.target.closest('[data-subtab]');
-        if (subBtn) {
-          e.preventDefault();
-          showSub(subBtn.getAttribute('data-subtab'), { fromUser: true });
           return;
         }
         var go = e.target.closest('[data-go]');
@@ -57461,6 +57479,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v256-info.js?v=257" defer></script>
 <script src="js/sg5-v260-r6b.js?v=260" defer></script>
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
+<script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
