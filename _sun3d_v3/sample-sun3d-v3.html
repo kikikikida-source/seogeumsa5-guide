@@ -609,6 +609,11 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 :host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px + var(--planH, 0px))}
 
 /* ══════════════════════════════════════════════════════════════════
+   v268 · 6구역 배치도에서 딴 경계·동 매스(20개동)
+   · 경계·동 배치는 부산시 정비사업 통합홈페이지 6구역 배치도(2018-12-10 등록)를
+     축척 환산(0.13049 m/px, 정북)해 만들었다. 5구역과 겹침 0㎡.
+   · 창가(1인칭)에서도 6구역 매스가 보이고, 시트 토글로 우리 창가 일조 계산에
+     포함/제외를 바꿀 수 있다(기본 포함).
    v267 · 옆 구역(서금사6구역) 요약 시트
    · 카드에서는 카드 안에 펼치고(z6-inline), 전체화면에서는 v265 시트를 그대로 쓴다(z6-open)
    ══════════════════════════════════════════════════════════════════ */
@@ -630,6 +635,18 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 .z6row span{flex:1 1 auto;min-width:0;text-align:right;font-size:calc(11px * var(--fsx));
   font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .z6close{display:none}
+/* v268 — 6구역 매스를 우리 창가 일조 계산에 넣을지 */
+.z6tg{display:flex;align-items:center;gap:9px;margin:10px 2px 0;padding:10px 11px;
+  border-radius:12px;background:var(--chip, rgba(120,130,150,.10));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.z6tg input{position:absolute;opacity:0;width:0;height:0}
+.z6tg i{flex:none;position:relative;width:34px;height:20px;border-radius:10px;
+  background:rgba(120,130,150,.35);transition:background .18s ease}
+.z6tg i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.28);transition:transform .18s ease}
+.z6tg input:checked + i{background:#0A84FF}
+.z6tg input:checked + i::after{transform:translateX(14px)}
+.z6tg span{font-size:calc(11px * var(--fsx));font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.z6tg em{margin-left:auto;font-style:normal;font-size:calc(9.5px * var(--fsx));font-weight:800;color:var(--ink-3)}
 :host(.z6-inline) .z6close{display:block;width:100%;margin:10px 0 2px;padding:10px 0;
   border:.5px solid var(--line);background:var(--chip);color:var(--ink-2);font:inherit;
   font-size:calc(11px * var(--fsx));font-weight:800;letter-spacing:-.02em;border-radius:12px;cursor:pointer}
@@ -657,7 +674,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
     <i class="ni">i</i>
     <div><b>실제 구역 경계(브이월드) + SRTM 30m 표고</b> 위에 2026. 08 설계변경안 배치도(26개동)를 올린 <b>체감용</b> 화면입니다.<br>
       구역 경계는 브이월드 재정비촉진지구 레이어, 지형은 30m 격자 표고의 근사입니다. 확정 일조권은 인가·관리처분 도면으로만 확인됩니다.<br>
-      옆 <b>서금사6구역</b> 경계는 면적·중심 기준 <b>개략 표시</b>입니다(공식 도면 아님).</div>
+      옆 <b>서금사6구역</b>은 배치도(2018-12-10 등록) 축척 환산으로 <b>경계·동 배치</b>를 그렸습니다(20개동 · 층수는 조감도 기준 예시).</div>
   </div>
 
   <section class="viz" id="viz">
@@ -815,7 +832,8 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
       <div class="z6row"><b>조합 사무실</b><span>서동로 129, 3층 · 051-529-5600</span></div>
       <div class="z6row"><b>참고 시세</b><span>대지 평당 850만 원대</span></div>
     </div>
-    <p class="note"><b>경계는 공식 도면이 아닌 면적·중심 기준 개략 표시</b>입니다. 참고 시세는 재개발닷컴(거리 0.3km) 기준.</p>
+    <p class="note"><b>경계·동 배치는 6구역 배치도 축척 환산</b>입니다. 부산광역시 정비사업 통합홈페이지 6구역 배치도(2018-12-10 등록) 기준이며 <b>사업시행인가(2024.12.24)안과 다를 수 있음</b>. 층수는 조감도 기준 예시(최고 지상 40층). 참고 시세는 재개발닷컴(거리 0.3km) 기준.</p>
+    <label class="z6tg" for="z6Sun"><input type="checkbox" id="z6Sun" checked><i></i><span>우리 창가 일조 계산에 6구역 포함</span><em id="z6SunSt">켜짐</em></label>
     <button type="button" class="z6close" id="z6Close">6구역 요약 접기</button>
   </section>
   </div>
@@ -858,6 +876,7 @@ var S={
   theme:"light", sel:3, floor:20, line:1,
   view:"all", mode:"plan",
   wyaw:180, wpitch:6, wyawT:180, wpitchT:6,
+  z6sun:true,                               /* v268 — 우리 창가 일조 계산에 6구역 포함 */
   /* v264 — 창가 4베이 */
   wbay:1, wdist:1,                          /* wbay:-1 = 4베이 전체, wdist:0/1/2 = 가까이/중간/멀리 */
   wt:4.55, wtT:4.55, wu:0, wuT:0,           /* 방 안쪽으로 들어온 거리 · 좌우 이동(m) */
@@ -971,25 +990,56 @@ var DISTRICT=[
 ];
 
 /* ══════════════════════════════════════════════════════════════════
-   v267 · 옆 구역(서금사6구역) 개략 경계
-   · 공식 경계 도면 좌표는 구할 수 없어 **개략**이다. 화면·시트에 그 사실을 적는다.
-   · 공개 자료: 중심 35.217121 / 129.098671 → 로컬 (147.6, -85.6), 면적 136,972㎡
-     (브이월드 재정비촉진지구 속성 · 사업시행인가 고시)
-   · 만든 방법: 중심에서 5구역 북쪽 경계선(꼭짓점 -66.8,-64.3 → 171.5,-3.9)에 내린
-     수선 방향으로 띠를 두고, 5구역 폴리곤과 겹치는 부분을 잘라낸 뒤
-     남은 넓이가 136,972㎡, 무게중심이 중심점이 되도록 폭·깊이를 맞췄다.
-     → 면적 오차 -0.02%(13만 6,972㎡ 대비 31㎡ 작음), 5구역과 겹침 0㎡,
-       무게중심 (147.5,-85.6) = 공식 중심점에서 0.1m
-   · 6구역 안으로 확인된 지번(서동 302-1242·377-8·376-12)이 모두 폴리곤 안에 든다.
+   v268 · 옆 구역(서금사6구역) 경계 + 동 매스 20개동
+   · 출처: 부산광역시 정비사업 통합홈페이지 6구역 '배치도 및 건축물 계획'
+     https://dynamice.busan.go.kr/data/busi_ara/BARA_201812101113477920.jpg
+     (2018-12-10 등록 · 5233×3723). 사업시행인가(2024.12.24)안과 다를 수 있다.
+   · 만든 방법(축척 환산)
+     ① 배치도 청색 '6구역 경계선'을 픽셀로 따라 24점 폴리곤으로 만들고,
+        면적이 고시 136,972㎡ 가 되도록 축척을 맞춤 → 0.13049 m/px(7.66 px/m).
+        교차검증: 20M 도로 폭 155px ≈ 20.2m, 30M 도로 231px ≈ 30.1m.
+     ② 회전은 배치도 북쪽 화살표(정북) 기준 0°.
+     ③ 이동은 5구역 북쪽 경계(30M 도로)와의 관계로 잡았다 — 6구역 남쪽 경계가
+        도로 안쪽(중심선)에 오고 5구역과 겹침 0㎡. 이때 폴리곤 무게중심은
+        (147.6, -147.6)로, 브이월드 공식 중심점(147.6, -85.6)보다 약 62m 북쪽이다
+        (2018 배치도 경계 ≠ 2024 인가 경계 — 고지에 적는다).
+     ④ 확인된 지번 3곳(서동 302-1242·377-8·376-12)이 모두 폴리곤 안에 든다.
+   · 동 매스: 배치도 흰 매스를 성분분석해 꺾인 곳에서 1~2개 회전사각형(윙)으로
+     적합. 층수는 조감도(BARA_201812101113538990.jpg) 상대 높이를 참고한 예시
+     (최고 40층, 합계 2,543세대에 맞춘 배분).
    ══════════════════════════════════════════════════════════════════ */
 var Z6=[
-[-174.1,-69.7],[-171.8,-73.2],[-178.1,-77.4],[-149.9,-119.7],[-66.8,-64.3],[171.5,-3.9],
-[266.0,41.6],[518.9,105.9],[563.3,-69.4],[446.2,-90.0],[333.9,-129.3],[215.1,-143.2],
-[105.3,-192.7],[-13.9,-204.8],[-125.4,-247.6],[-242.5,-268.2],[-285.7,-98.0]
+[-61.5,-301.7],[-4.1,-297.4],[61.1,-290.2],[159.0,-375.7],[426.5,-86.6],[413.4,-55.3],[396.5,-16.2],[383.4,23.0],[374.3,51.7],[365.2,71.2],[348.2,72.9],[269.9,34.8],[152.5,-22.1],[54.6,-49.8],[-43.3,-74.6],[-102.0,-90.0],[-141.1,-115.2],[-160.7,-175.9],[-141.1,-204.7],[-121.6,-225.0],[-127.4,-241.9],[-42.6,-241.9],[-42.6,-262.8],[-60.9,-284.3]
 ];
-var Z6_CENTER=[147.6,-85.6];
-var Z6_AREA=136972;                 /* 공식 면적(㎡) */
-var Z6_POLY_AREA=Math.round(polyArea(Z6));   /* 이 폴리곤의 실제 넓이 — 공식 면적과 대조용 */
+var Z6_CENTER=[147.6,-147.6];
+var Z6_AREA=136972;
+var Z6_POLY_AREA=Math.round(polyArea(Z6));
+/* 동별 매스 — 배치도 흰 매스에서 딴 윙 사각형 [x, z, 폭, 깊이, 회전°] */
+var Z6B=[
+  {n:"101", f:30, w:[[185.0,-295.2,26.4,14.8,126.4],[167.6,-282.2,36.1,20.3,46.4]]},
+  {n:"102", f:35, w:[[228.0,-245.8,38.9,17.1,112.2],[208.8,-243.9,40.6,17.5,59.4]]},
+  {n:"103", f:26, w:[[96.9,-232.3,39.3,16.5,139.7],[76.6,-222.7,29.0,10.9,51.4]]},
+  {n:"104", f:40, w:[[251.6,-202.4,41.1,18.2,53.9]]},
+  {n:"105", f:40, w:[[272.5,-197.4,44.3,18.0,120.2]]},
+  {n:"106", f:22, w:[[-94.4,-190.3,26.9,17.7,132.2],[-105.6,-187.0,24.2,11.0,59.2]]},
+  {n:"107", f:22, w:[[-24.4,-186.1,19.3,11.9,58.5],[-11.6,-182.4,24.4,16.7,137.4]]},
+  {n:"108", f:26, w:[[79.4,-180.3,39.2,16.7,140.4],[59.2,-171.5,28.8,10.7,52.6]]},
+  {n:"109", f:30, w:[[178.4,-169.2,42.8,14.2,143.2],[152.3,-159.3,31.3,15.8,49.5]]},
+  {n:"110", f:35, w:[[315.5,-157.7,38.8,16.8,113.9],[295.7,-156.8,39.3,17.0,59.7]]},
+  {n:"111", f:26, w:[[-100.8,-144.4,40.0,16.1,43.7],[-80.8,-134.2,30.5,10.9,128.1]]},
+  {n:"112", f:30, w:[[-17.8,-136.7,40.9,16.8,139.0],[-38.1,-127.7,30.4,10.6,51.8]]},
+  {n:"113", f:30, w:[[59.1,-125.6,44.4,15.1,140.1],[36.3,-114.0,30.3,12.0,49.1]]},
+  {n:"114", f:40, w:[[338.2,-113.3,40.5,18.2,53.9]]},
+  {n:"115", f:40, w:[[359.6,-108.8,43.1,17.7,119.1]]},
+  {n:"116", f:30, w:[[156.3,-93.9,40.1,16.5,149.3],[134.6,-88.4,30.4,10.9,62.5]]},
+  {n:"117", f:35, w:[[401.4,-71.0,38.9,16.7,113.7],[381.9,-69.5,39.9,17.1,60.2]]},
+  {n:"118", f:22, w:[[205.8,-68.1,30.2,15.7,65.6],[229.0,-69.1,35.5,13.3,154.1]]},
+  {n:"119", f:26, w:[[268.0,-36.1,30.8,15.8,65.0],[291.6,-37.1,35.2,14.3,155.0]]},
+  {n:"120", f:22, w:[[329.7,-5.5,19.1,13.2,68.2],[336.7,4.5,20.5,14.4,149.2]]},
+];
+
+/* 매스 객체 — 그리기·가림·그림자 계산용 (groundAt 정의 뒤에 채운다) */
+var Z6M=[];
 
 /* ══════════════════════════════════════════════════════════════════
    2. 표고 — OpenTopoData SRTM 30m, 12×12 격자(3×3 스무딩)
@@ -1026,6 +1076,21 @@ function groundAt(x,z){
   var k=6;
   return (h*2 + hgt(x+k,z) + hgt(x-k,z) + hgt(x,z+k) + hgt(x,z-k))/6;
 }
+/* v268 — 6구역 매스 실체화: Z6B 윙 사각형 → 그리기/가림용 객체 */
+var Z6MOFF=9000;   /* 우리 동(B)과 id 가 겹치지 않게 */
+(function(){
+  var id=0;
+  for(var i=0;i<Z6B.length;i++){
+    var d=Z6B[i];
+    for(var k=0;k<d.w.length;k++){
+      var w=d.w[k];
+      Z6M.push({id:Z6MOFF+id, n:d.n, x:w[0], z:w[1], w:w[2], d:w[3], rot:w[4], f:d.f,
+                H:d.f*FLOOR_H+ROOF_H, gy:0});
+      id++;
+    }
+  }
+  for(var m=0;m<Z6M.length;m++) Z6M[m].gy=groundAt(Z6M[m].x,Z6M[m].z);
+})();
 
 /* ══════════════════════════════════════════════════════════════════
    3. 블록 · 동 — 2026.08 설계변경안 배치도
@@ -1535,6 +1600,13 @@ function shadeAt(b,f,tmin,line){
     var tt=hitBox(p.x,p.y,p.z,d.x,d.y,d.z,B[i]);
     if(tt!==null&&tt<bestT){ bestT=tt; best=B[i]; }
   }
+  /* v268 — 옆 6구역 매스도 우리 창가 일조를 가릴 수 있다(시트 토글, 기본 켜짐) */
+  if(S.z6sun!==false){
+    for(var iz=0;iz<Z6M.length;iz++){
+      var tz6=hitBox(p.x,p.y,p.z,d.x,d.y,d.z,Z6M[iz]);
+      if(tz6!==null&&tz6<bestT){ bestT=tz6; best=Z6M[iz]; }
+    }
+  }
   return {state:best?"shade":"sun", sun:sun, occ:best, t:tmin};
 }
 function dayMinutes(b,f,line){
@@ -1867,6 +1939,15 @@ function shadowPolys(sun){
     if(tTop>1600) tTop=1600;
     for(j=0;j<4;j++) pts.push([cs[j][0]-v.x*tTop, cs[j][1]-v.z*tTop]);
     out.push(hull(pts));
+  }
+  /* v268 — 6구역 매스도 지면 그림자에 넣는다 */
+  for(var z6=0;z6<Z6M.length;z6++){
+    var zm=Z6M[z6], cs2=wingCorners(zm,0), pts2=[], j2;
+    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0],cs2[j2][1]]);
+    var t2=zm.H/v.y;
+    if(t2>1600) t2=1600;
+    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0]-v.x*t2, cs2[j2][1]-v.z*t2]);
+    out.push(hull(pts2));
   }
   CACHE.shadowKey=CACHE.key; CACHE.shadow=out;
   return out;
@@ -2265,6 +2346,111 @@ function z6Anchors(){
   }
   return out;
 }
+/* v268 — 6구역 동 매스. 우리 동(회색·파랑)과 구분되게 옅은 슬레이트/베이지, 낮은 채도,
+   지붕은 옅은 사선 해치('계획' 느낌). 동 이름 배지는 달지 않는다. */
+function z6tone(key,nd,occluded){
+  var light=S.theme==="light";
+  var base={
+    side: light?[184,180,168]:[52,54,58],
+    lit:  light?[203,199,187]:[64,67,72],
+    roof: light?[172,168,157]:[60,63,68],
+    edge: light?[126,123,113]:[36,38,42]
+  }[key];
+  var c=mix(base,[255,252,244], clamp(nd,0,1)*(key==="roof"?0.16:0.24));
+  if(occluded) c=mix(c,[142,142,142],0.28);
+  return c;
+}
+function drawZone6Mass(m,sun){
+  var gy=m.gy, H=m.H;
+  var mid=project([m.x,gy+H*0.5,m.z]);
+  if(!mid) return;
+  var pixH=mid.k*H;
+  if(pixH<2.2) return;
+  if(pixH<20 && (mid.x<-90||mid.x>VW+90||mid.y<-90||mid.y>VH+90)) return;
+  var cs=wingCorners(m,0);
+  var light=S.theme==="light";
+  var sd=sunVecNow(sun);
+  /* 접지 그림자 */
+  if(pixH>=22){
+    var pb=project([m.x,gy+0.2,m.z]);
+    if(pb){
+      ctx.beginPath();
+      ctx.ellipse(pb.x,pb.y,Math.max(2,mid.k*m.w*0.60),Math.max(1.2,mid.k*m.w*0.22),0,0,Math.PI*2);
+      ctx.fillStyle=light?"rgba(40,55,80,0.09)":"rgba(0,0,0,0.30)";
+      ctx.fill();
+    }
+  }
+  var occ=false;
+  if(sun.alt>1){
+    var ok=CACHE.occ[m.id];
+    if(ok===undefined){
+      ok=false;
+      for(var i=0;i<B.length;i++){ if(hitBox(m.x,gy+H*0.55,m.z,sd.x,sd.y,sd.z,B[i])!==null){ok=true;break;} }
+      CACHE.occ[m.id]=ok;
+    }
+    occ=ok;
+  }
+  var faces=[];
+  for(var f=0;f<4;f++){
+    var p0=cs[f], p1=cs[(f+1)%4];
+    var mx=(p0[0]+p1[0])/2, mz=(p0[1]+p1[1])/2;
+    var nx=mx-m.x, nz=mz-m.z, nl=Math.sqrt(nx*nx+nz*nz)||1; nx/=nl; nz/=nl;
+    if((cam.x-mx)*nx+(cam.z-mz)*nz<=0) continue;
+    var q=[project([p0[0],gy,p0[1]]),project([p1[0],gy,p1[1]]),
+           project([p1[0],gy+H,p1[1]]),project([p0[0],gy+H,p0[1]])];
+    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+    faces.push({q:q,n:[nx,0,nz],p0:p0,p1:p1});
+  }
+  var dist=Math.hypot(m.x-cam.x,m.z-cam.z);
+  for(var k=0;k<faces.length;k++){
+    var F=faces[k];
+    var nd=Math.max(0,F.n[0]*sd.x+F.n[2]*sd.z);
+    var col=z6tone(nd>0.15?"lit":"side", Math.pow(nd,0.75), occ);
+    col=nfog(col,dist*0.48);
+    ctx.beginPath();
+    ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+    ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(col,0.96); ctx.fill();
+    if(pixH>24){
+      /* 옅은 층선 — 우리 동보다 흐리게 */
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle=light?"rgba(150,152,150,0.22)":"rgba(150,160,175,0.12)";
+      ctx.lineWidth=0.6;
+      var step=Math.max(3,Math.round(m.f/Math.max(4,pixH/14)));
+      for(var fl=step;fl<m.f;fl+=step){
+        var yy=gy+fl*FLOOR_H;
+        var a1=project([F.p0[0],yy,F.p0[1]]), a2=project([F.p1[0],yy,F.p1[1]]);
+        if(!a1||!a2) continue;
+        ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle=light?"rgba(118,115,105,0.70)":"rgba(0,0,0,0.42)";
+    ctx.lineWidth=0.8; ctx.stroke();
+  }
+  /* 지붕 + 옅은 사선 해치 */
+  var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
+          project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
+  if(rq[0]&&rq[1]&&rq[2]&&rq[3]){
+    var rc=nfog(z6tone("roof",clamp(sd.y*0.5,0,1),occ),dist*0.48);
+    ctx.beginPath();
+    ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
+    ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(rc); ctx.fill();
+    var rw=Math.abs(rq[1].x-rq[0].x);
+    if(rw>26){
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle=light?"rgba(150,148,140,0.20)":"rgba(150,160,175,0.12)";
+      ctx.lineWidth=0.7;
+      for(var d0=-VH;d0<VW+VH;d0+=9){
+        ctx.beginPath(); ctx.moveTo(rq[0].x+d0,rq[0].y-40); ctx.lineTo(rq[0].x+d0+ (rq[2].y-rq[0].y+80),rq[2].y+40); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.08)";
+    ctx.lineWidth=0.7; ctx.stroke();
+  }
+}
 function drawZone6Label(){
   Z6_HIT.length=0; Z6_SCREEN=null;
   if(S.mode==="window") return;
@@ -2285,7 +2471,7 @@ function drawZone6Label(){
   ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
   var w1=ctx.measureText(label).width;
   ctx.font="700 "+fs2.toFixed(1)+"px -apple-system,system-ui,sans-serif";
-  var w2=ctx.measureText("경계는 개략 표시").width;
+  var w2=ctx.measureText("배치도 축척 환산").width;
   var w=Math.ceil(Math.max(w1,w2))+18;
   var h=Math.round(fs+fs2+11);
   /* 우리 배지·말풍선과 화면 UI 자리를 먼저 비워 둔다 — 6구역 라벨이 비켜 간다.
@@ -2343,7 +2529,7 @@ function drawZone6Label(){
   ctx.fillText(label,x,y-h/2+5+fs/2);
   ctx.font="700 "+fs2.toFixed(1)+"px -apple-system,system-ui,sans-serif";
   ctx.fillStyle=light?"rgba(52,28,0,.60)":"rgba(40,22,0,.62)";
-  ctx.fillText("경계는 개략 표시",x,y+h/2-5-fs2/2);
+  ctx.fillText("배치도 축척 환산",x,y+h/2-5-fs2/2);
   Z6_HIT.push({x:x,y:y,w:w,h:h});
 }
 function toggleZone6(){
@@ -2507,10 +2693,17 @@ function drawScene3D(sun,sc){
     var ex=n.x-cam.x,ez=n.z-cam.z,ey=n.h*0.5-cam.y;
     list.push({k:"n",o:n,d2:ex*ex+ey*ey+ez*ez});
   }
+  /* v268 — 6구역 매스: 창가(1인칭)에서도 그린다(창밖 이웃 단지) */
+  for(i=0;i<Z6M.length;i++){
+    var zm=Z6M[i];
+    var gx=zm.x-cam.x,gz=zm.z-cam.z,gy=zm.gy+zm.H*0.5-cam.y;
+    list.push({k:"z6",o:zm,d2:gx*gx+gy*gy+gz*gz});
+  }
   LABELS.length=0;
   list.sort(function(a,b){return b.d2-a.d2;});
   for(i=0;i<list.length;i++){
     if(list[i].k==="b") drawBuilding(list[i].o,sun);
+    else if(list[i].k==="z6") drawZone6Mass(list[i].o,sun);
     else drawNeighbor(list[i].o,sun);
   }
   /* 나무 */
@@ -3139,6 +3332,7 @@ var el={
   ctlbar:document.getElementById("ctlbar"),
   fsSheetTitle:document.getElementById("fsSheetTitle"),
   z6Panel:document.getElementById("z6Panel"), z6Close:document.getElementById("z6Close"),
+  z6Sun:document.getElementById("z6Sun"), z6SunSt:document.getElementById("z6SunSt"),
   dock:document.querySelector('[data-s3="time"]')
 };
 
@@ -3740,6 +3934,21 @@ document.getElementById("dists").addEventListener("click",function(e){
 });
 if(el.dockFold) el.dockFold.addEventListener("click",function(){ setDockMin(!S.dockMin); });
 if(el.z6Close) el.z6Close.addEventListener("click",function(){ setZone6(false); });
+/* v268 — '우리 창가 일조 계산에 6구역 포함' */
+function setZ6Sun(on){
+  S.z6sun=!!on;
+  if(el.z6Sun) el.z6Sun.checked=S.z6sun;
+  if(el.z6SunSt) el.z6SunSt.textContent=S.z6sun?"켜짐":"꺼짐";
+  cacheDay={};                 /* 계절 표 다시 계산 */
+  S.dirty=true;
+  try{ updateUI(); }catch(e){}
+  try{ draw(); }catch(e){}
+}
+if(el.z6Sun){
+  el.z6Sun.checked=(S.z6sun!==false);
+  if(el.z6SunSt) el.z6SunSt.textContent=S.z6sun?"켜짐":"꺼짐";
+  el.z6Sun.addEventListener("change",function(){ setZ6Sun(el.z6Sun.checked); });
+}
 
 var playBtn=document.getElementById("playBtn"), playIcon=document.getElementById("playIcon");
 function updatePlay(){
@@ -3915,7 +4124,10 @@ function init(){
     siteBox:function(){ return SITE_BB; },
     setSheet:setSheet,
     badges:function(){ return BADGES.slice(); },
-    zone6:function(){ return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, polyArea:Z6_POLY_AREA, centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN}; },
+    zone6:function(){ return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, polyArea:Z6_POLY_AREA, buildings:Z6M.length, dongs:Z6B.length, centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN}; },
+    z6dongs:function(){ return Z6B.map(function(d){ return {n:d.n,f:d.f,w:d.w}; }); },
+    z6sun:function(){ return S.z6sun!==false; },
+    setZ6Sun:function(on){ setZ6Sun(on); },
     isZone6Open:function(){ return !!(R.host&&R.host.classList.contains("z6-open")); },
     isZone6Inline:function(){ return !!(R.host&&R.host.classList.contains("z6-inline")); },
     setZone6:setZone6,

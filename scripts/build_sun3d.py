@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""_sun3d_v3/sample-sun3d-v3.html → js/sg5-v267-sun3d.js 페이로드 생성기
+"""_sun3d_v3/sample-sun3d-v3.html → js/sg5-v268-sun3d.js 페이로드 생성기
 
 원본 샘플(단독 HTML)을 앱 카드용 페이로드로 바꾼다.
   · <style> 전체 → css  (단독 HTML 의 :root/html[...] 선택자를 Shadow DOM 의 :host 로 바꾼다)
@@ -13,7 +13,7 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html'
-OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v267-sun3d.js'
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v268-sun3d.js'
 
 s = SRC.read_text(encoding='utf-8')
 
@@ -85,7 +85,7 @@ js = js.replace(
     '  window.SUN3D.resized=function(){ try{ resize(); draw(); }catch(e){} };\n'
     '}\ninit();')
 
-header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v267)\n'
+header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v268)\n'
           '   원본: _sun3d_v3/sample-sun3d-v3.html (실제 경계·SRTM 지형·창가 시점·줌)\n'
           '   build_sun3d.py 가 생성합니다. 직접 고치지 말고 원본을 고친 뒤 다시 만드세요. */\n')
 
