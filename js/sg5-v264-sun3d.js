@@ -1746,13 +1746,13 @@ function drawBayModel(F,BW,st,sun){
     for(q=0;q<pl.poly.length;q++) pts.push(P(pl.poly[q][0],0.01,pl.poly[q][1]));
     if(clipPoly(pts)){
       var pg2=ctx.createLinearGradient(0,pts[0][1],0,pts[2][1]);
-      pg2.addColorStop(0, light?"rgba(255,252,234,0.95)":"rgba(255,230,172,0.40)");
-      pg2.addColorStop(1, light?"rgba(255,244,206,0.78)":"rgba(255,218,146,0.24)");
+      pg2.addColorStop(0, light?"rgba(255,253,238,0.99)":"rgba(255,232,178,0.46)");
+      pg2.addColorStop(1, light?"rgba(255,246,212,0.92)":"rgba(255,220,150,0.30)");
       ctx.fillStyle=pg2; ctx.fill();
     }
     if(pl.deep<ROOM_DEP-0.1){
       var b0=P(pl.raw[3][0],0.012,pl.raw[3][1]), b1=P(pl.raw[2][0],0.012,pl.raw[2][1]);
-      strokeLine3(b0,b1, light?"rgba(240,170,60,0.75)":"rgba(255,210,130,0.45)",1.3);
+      strokeLine3(b0,b1, light?"rgba(236,158,44,0.9)":"rgba(255,210,130,0.55)",1.7);
     }
   }
   /* 방 사이 벽 · 바깥 벽 · 안쪽 벽 (단면 높이) */
