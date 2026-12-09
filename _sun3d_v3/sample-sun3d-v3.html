@@ -2058,6 +2058,7 @@ function drawLabels(){
       ctx.font="800 "+tf[1].toFixed(1)+"px -apple-system,system-ui,sans-serif";
       var w2=ctx.measureText(tf[0]).width+(ti===0?15:12), h2=tf[1]+(ti===0?10:7);
       var y2=L.y+tf[2]*(h2+3);
+      if(L.x-w2/2<2||L.x+w2/2>VW-2) continue;      /* 화면 밖으로 잘리면 뺀다 */
       if(labelBoxesHit(placed,L.x,y2,w2,h2,ti===0?2.5:1.5)) continue;
       picked={x:L.x,y:y2,w:w2,h:h2,text:tf[0],fs:tf[1],sel:isSel,
               d:(d?(d.id===undefined?-1:d.id):-1),compact:ti>0};
