@@ -84,6 +84,9 @@
   animation: nmzIn .22s cubic-bezier(.22,1,.36,1);
 }
 #nmImgZoom.nmz-zoom img { animation: none; box-shadow: 0 30px 80px -26px rgba(0,0,0,.95); }
+/* v256 — 확대해 끌고 다니는 동안에는 뒤 배경 흐림(backdrop-filter)을 끈다.
+   매 프레임 다시 합성되는 비용이 커서 120Hz 에서 끊기는 원인이 된다. */
+#nmImgZoom.nmz-zoom { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8,10,14,.97); }
 #nmImgZoom.nmz-zoom .nmz-frame { cursor: grab; }
 @keyframes nmzIn { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #nmImgZoom img { animation: none; } }
