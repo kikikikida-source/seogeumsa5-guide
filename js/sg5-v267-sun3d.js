@@ -165,7 +165,8 @@ var Z6=[
 [105.3,-192.7],[-13.9,-204.8],[-125.4,-247.6],[-242.5,-268.2],[-285.7,-98.0]
 ];
 var Z6_CENTER=[147.6,-85.6];
-var Z6_AREA=136972;
+var Z6_AREA=136972;                 /* 공식 면적(㎡) */
+var Z6_POLY_AREA=Math.round(polyArea(Z6));   /* 이 폴리곤의 실제 넓이 — 공식 면적과 대조용 */
 
 /* ══════════════════════════════════════════════════════════════════
    2. 표고 — OpenTopoData SRTM 30m, 12×12 격자(3×3 스무딩)
@@ -3081,7 +3082,7 @@ function init(){
     siteBox:function(){ return SITE_BB; },
     setSheet:setSheet,
     badges:function(){ return BADGES.slice(); },
-    zone6:function(){ return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN}; },
+    zone6:function(){ return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, polyArea:Z6_POLY_AREA, centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN}; },
     isZone6Open:function(){ return !!(R.host&&R.host.classList.contains("z6-open")); },
     isZone6Inline:function(){ return !!(R.host&&R.host.classList.contains("z6-inline")); },
     setZone6:setZone6,
