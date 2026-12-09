@@ -308,15 +308,34 @@ html body .v265-press, html body .v265-press-row{
     }
   }
 
+  /* 닫힘 모션 동안에만 '보이게' 잡아 두고, 끝나면 우리가 건 세 가지만 되돌린다.
+     (style 속성 통째로 되돌리면 그 220ms 사이에 앱이 쓴 다른 인라인 값을 지울 수 있다) */
+  var HOLD_PROPS = ['display', 'visibility', 'pointer-events'];
   function saveStyle(el) {
-    el.__v265style0 = el.getAttribute('style');
+    var prev = {};
+    for (var i = 0; i < HOLD_PROPS.length; i++) {
+      var p = HOLD_PROPS[i];
+      prev[p] = { v: el.style.getPropertyValue(p), p: el.style.getPropertyPriority(p) };
+    }
+    el.__v265prev = prev;
     el.__v265held = 1;
   }
   function restoreStyle(el) {
     if (!el.__v265held) return;
-    if (el.__v265style0 === null) el.removeAttribute('style');
-    else el.setAttribute('style', el.__v265style0);
-    el.__v265style0 = undefined;
+    var prev = el.__v265prev || {};
+    for (var i = 0; i < HOLD_PROPS.length; i++) {
+      var p = HOLD_PROPS[i], s = prev[p];
+      try {
+        if (s && s.v) el.style.setProperty(p, s.v, s.p || '');
+        else el.style.removeProperty(p);
+      } catch (e) {}
+    }
+    try {
+      el.style.removeProperty('--v265-ty');
+      el.style.removeProperty('--v265-tyo');
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+    } catch (e) {}
+    el.__v265prev = undefined;
     el.__v265held = 0;
   }
 
