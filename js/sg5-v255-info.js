@@ -132,10 +132,17 @@
   }
 
   function readDday() {
-    var b = qs('#scStats .sc-stat.is-ours b') || $('dtlDday');
+    var b = qs('#scStats .sc-stat.is-ours b');
     var s = qs('#scStats .sc-stat.is-ours small');
-    var t = txt(b);
-    var m = t.match(/D\s*[-\u2010-\u2015+]?\s*(\d+)/i);
+    var t = '';
+    if (b) t = txt(b);
+    else {
+      /* #dtlDday 는 "D-22<em>12.31 검토 예정</em>" 라 textContent 가 D-2212.31 로 붙는다.
+         첫 글자 노드만 읽어 숫자가 붙지 않게 한다. */
+      var d = $('dtlDday');
+      if (d) t = (d.firstChild && d.firstChild.nodeType === 3) ? String(d.firstChild.textContent) : txt(d);
+    }
+    var m = t.match(/D\s*[-\u2010-\u2015+]?\s*(\d{1,3})/i);
     if (!m) return null;
     var n = parseInt(m[1], 10);
     var isPast = /D\s*\+/.test(t);
@@ -193,8 +200,40 @@
     return h;
   }
 
+  /* 사업 일정·핀 값은 이 모듈보다 늦게 그려질 때가 있다 — 값만 다시 읽어 갱신한다 */
+  function refreshCard() {
+    var card = $('v255Health');
+    if (!card) return false;
+    var rings = [readPinPay(), readDday(), readRight(), readMargin()];
+    var rows = qsa('.v255h-row', card);
+    for (var i = 0; i < rows.length; i++) {
+      var r = rings[i];
+      var val = qs('.val', rows[i]);
+      if (!val) continue;
+      rows[i].classList.toggle('is-empty', !r);
+      val.innerHTML = r
+        ? esc(r.main) + (r.label ? '<em>' + esc(r.label) + '</em>' : '')
+        : '미입력';
+      var arc = qsa('.arc', card)[i];
+      var trk = qsa('.trk', card)[i];
+      var pct = r && r.pct != null ? r.pct : 0;
+      if (arc) arc.style.strokeDashoffset = arc.getAttribute('data-off-by') === String(pct)
+        ? arc.style.strokeDashoffset : calcOff(arc, pct);
+      if (trk) trk.classList.toggle('is-empty', !(r && r.pct != null));
+    }
+    return true;
+  }
+
+  function calcOff(arc, pct) {
+    var r = Number(arc.getAttribute('r')) || 0;
+    var circ = 2 * Math.PI * r;
+    var off = (circ * (1 - clamp(pct, 0, 100) / 100)).toFixed(2);
+    arc.setAttribute('data-off-by', String(pct));
+    return off;
+  }
+
   function buildCard() {
-    if ($('v255Health')) return;
+    if ($('v255Health')) { refreshCard(); return; }
     var pane = $('pane-home');
     if (!pane) return;
 
