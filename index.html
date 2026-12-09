@@ -8082,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v259';
+      window.SG5_BUILD_VERSION = 'v260';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -33701,6 +33701,11 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5LeaseLog', t: '명도 협의 기록', k: '명도 협의 기록 세입자 통화 문자 대면 합의금 다음 약속 문자 예시 내용증명 문구 복사', sub: '사업·계산 · 계산기' },
         { id: 'sg5SiteConditions', t: '왜 오래 걸리나 — 5개 조건', k: '과소필지 접도율 4m 6m 노후도 호수밀도 반지하 조건 재개발닷컴 구역현황 지연 이유', sub: '사업·계산 · 그림' },
         { id: 'sg5StoreOwnerCalc', t: '상가 조합원 계산', k: '상가 근생 상가조합원 근린생활시설 상가 분양 권리가액 감정가 호실 층 전면폭 잔액 분담금 아파트 전환 임대차 승계 독립정산제 정관', sub: '사업·계산 · 상가' },
+        /* v259 · R6 2차 */
+        { id: 'sg5Succession', t: '조합원 지위 승계', k: '지위 승계 상속 증여 배우자 직계존비속 자녀 부모 전매 양도 제한 정관 구비서류 취득세 상속세 증여세 세무사', sub: '사업·계산 · 권리' },
+        { id: 'sg5TenantComp', t: '세입자 몫', k: '세입자 주거이전비 4개월 2개월 이사비 별표4 보증금 토지보상법 시행규칙 54조 55조 노임 차량운임 포장비', sub: '사업·계산 · 계산기' },
+        { id: 'sg5TempHome', t: '이주 4년 살 곳 비교', k: '순환임대 순환용 임대주택 전세 매수 4년 48개월 거주비 이사 2회 살 집 전세대출', sub: '사업·계산 · 계산기' },
+        { id: 'sg5HelpPath', t: '막혔을 때 창구 4단계', k: '이의신청 공람 의견 구청 금정구청 051-519-4611 분쟁조정 도시분쟁조정위원회 행정소송 가처분 60일 15일', sub: '자료·투표 · 도움' },
       ];
 
       var TOOLS = [
@@ -34638,7 +34643,8 @@ var MYE_LUNAR_BITS = [
         v200Lease: 'biz', v200Joint: 'biz',
         v200DDay: 'docs',
         sg5LeaseTimeline: 'biz', sg5JointOwnerCalc: 'biz', sg5DdayCalendar: 'biz',
-        sg5MoveCountdown: 'biz', sg5LeaseLog: 'biz', sg5SiteConditions: 'biz'
+        sg5MoveCountdown: 'biz', sg5LeaseLog: 'biz', sg5SiteConditions: 'biz',
+        sg5Succession: 'biz', sg5TenantComp: 'biz', sg5TempHome: 'biz', sg5HelpPath: 'docs'
       };
       var SECTION_SUB = {
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
@@ -34656,6 +34662,7 @@ var MYE_LUNAR_BITS = [
         sg5LeaseTimeline: 'biz-calc', sg5JointOwnerCalc: 'biz-calc',
         sg5MoveCountdown: 'biz-calc', sg5LeaseLog: 'biz-calc',
         sg5SiteConditions: 'biz-status',
+        sg5Succession: 'biz-calc', sg5TenantComp: 'biz-calc', sg5TempHome: 'biz-calc',
         sg5DdayCalendar: 'biz-status'
       };
 
@@ -57451,6 +57458,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v256-nav.js?v=257" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
 <script src="js/sg5-v256-info.js?v=257" defer></script>
+<script src="js/sg5-v260-r6b.js?v=260" defer></script>
+<script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
