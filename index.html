@@ -8067,7 +8067,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v255.4';
+      window.SG5_BUILD_VERSION = 'v256';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -26061,7 +26061,7 @@ window.SG5Share = (function () {
           delayEls.sub.textContent = '2024. 07. 29. ~ ' + today.y + '. ' + pad(today.m) + '. ' + pad(today.d) +
             '. · ' + months + '개월' + (restDays ? ' ' + restDays + '일' : '') + ' 경과';
         }
-        if (delayEls.chip) delayEls.chip.textContent = (months + 1) + '개월째 진행 중 · 관리처분인가 전';
+        if (delayEls.chip) delayEls.chip.textContent = months + '개월째 진행 중 · 관리처분인가 전';
       }
 
       renderCosts();
@@ -36208,9 +36208,11 @@ var MYE_LUNAR_BITS = [
         var el = $('anDelayMonths');
         if (!el) return;
         var now = new Date();
-        var months = (now.getFullYear() - 2024) * 12 + (now.getMonth() - 6);
+        /* 2024-07-29 ~ 오늘 '지난 개월' — 하루가 안 찬 달은 세지 않는다.
+           (예전에는 months+1 로 적어 2026-12-09 에 29개월로 나왔다. #delay·#progress 는 28개월) */
+        var months = (now.getFullYear() - 2024) * 12 + (now.getMonth() - 7);
         if (now.getDate() < 29) months -= 1;
-        el.textContent = String(Math.max(1, months + 1));
+        el.textContent = String(Math.max(1, months));
       }
       paintElapsed();
 
@@ -57394,10 +57396,13 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v252-feat.js?v=252.2" defer></script>
 <script src="js/sg5-v253-r5a.js?v=253" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
-<script src="js/sg5-v255-polish.js?v=255.4" defer></script>
-<script src="js/sg5-v255-motion.js?v=255.4" defer></script>
-<script src="js/sg5-v255-info.js?v=255.4" defer></script>
-<script src="js/sg5-v255-feat.js?v=255.4" defer></script>
+<script src="js/sg5-v255-polish.js?v=256" defer></script>
+<script src="js/sg5-v255-motion.js?v=256" defer></script>
+<script src="js/sg5-v255-info.js?v=256" defer></script>
+<script src="js/sg5-v255-feat.js?v=256" defer></script>
+<script src="js/sg5-v256-nav.js?v=256" defer></script>
+<script src="js/sg5-v256-num.js?v=256" defer></script>
+<script src="js/sg5-v256-info.js?v=256" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
