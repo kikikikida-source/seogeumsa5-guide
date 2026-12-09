@@ -91,6 +91,9 @@
 @keyframes nmzIn { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #nmImgZoom img { animation: none; } }
 #nmImgZoom .nmz-x {
+  /* v261 — 확대한 사진(transform)은 나중에 그려져 위로 올라온다.
+     ✕·안내줄이 사진에 가려 눌리지 않았으므로 층을 올린다. */
+  z-index: 3;
   position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px;
   width: 38px; height: 38px; border: 0; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -100,6 +103,7 @@
 #nmImgZoom .nmz-x svg { width: 16px; height: 16px; }
 #nmImgZoom .nmz-x:active { background: rgba(255,255,255,.24); }
 #nmImgZoom .nmz-cap {
+  z-index: 3;
   position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   padding: 0 18px; text-align: center;
   font-size: .68rem; font-weight: 600; line-height: 1.45; color: rgba(255,255,255,.66);
