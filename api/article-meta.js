@@ -90,6 +90,7 @@ async function fetchHtml(url) {
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
         'Accept-Encoding': 'gzip, deflate, br',
+        'Referer': refererOf(url),
         'Cache-Control': 'no-cache'
       },
       signal: controller.signal
@@ -113,6 +114,15 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function hostOf(url) {
+  try { return new URL(url).host; } catch (e) { return ''; }
+}
+
+/* 언론사가 레퍼러 없는 요청을 막는 경우가 있어 그 사이트 주소를 붙인다 */
+function refererOf(url) {
+  try { return new URL(url).origin + '/'; } catch (e) { return ''; }
+}
+
 async function fetchOneImageOnce(url) {
   const u = new URL(url);
   if (u.protocol !== 'http:' && u.protocol !== 'https:') {
@@ -134,7 +144,7 @@ async function fetchOneImage(url) {
       last = { image: '', status: 0, reason: 'exception' };
     }
     if (last.image) return last;
-    if (attempt === 0) await sleep(RETRY_DELAY_MS);
+    if (attempt === 0) await sleep(last.status === 429 ? 1400 : RETRY_DELAY_MS);
   }
   return last;
 }
@@ -167,17 +177,41 @@ export default async function handler(req, res) {
 
   const images = {};
   const failed = [];
-  for (let i = 0; i < urls.length; i += BATCH_SIZE) {
-    const slice = urls.slice(i, i + BATCH_SIZE);
-    const results = await Promise.all(slice.map(async (u) => {
+  /* 같은 언론사(호스트)는 한 건씩 띄어서, 다른 언론사끼리는 동시에 받는다.
+     한꺼번에 여러 건을 보내면 한국 언론사가 429(과다 요청)로 막는다. */
+  const byHost = new Map();
+  for (const u of urls) {
+    const h = hostOf(u);
+    if (!byHost.has(h)) byHost.set(h, []);
+    byHost.get(h).push(u);
+  }
+  let active = 0;
+  const waiters = [];
+  function acquire() {
+    return new Promise((resolve) => {
+      if (active < BATCH_SIZE) { active += 1; resolve(); } else waiters.push(resolve);
+    });
+  }
+  function release() {
+    active -= 1;
+    const next = waiters.shift();
+    if (next) { active += 1; next(); }
+  }
+  const results = new Map();
+  await Promise.all([...byHost.values()].map(async (list) => {
+    for (let i = 0; i < list.length; i++) {
+      await acquire();
       let r;
-      try { r = await fetchOneImage(u); } catch (e) { r = { image: '', status: 0, reason: 'exception' }; }
-      return [u, r];
-    }));
-    for (const [u, r] of results) {
-      if (r.image) images[u] = r.image;
-      else failed.push({ url: u, status: r.status || 0, reason: r.reason || 'no_image_meta' });
+      try { r = await fetchOneImage(list[i]); } catch (e) { r = { image: '', status: 0, reason: 'exception' }; }
+      finally { release(); }
+      results.set(list[i], r);
+      if (i < list.length - 1) await sleep(280 + Math.floor(Math.random() * 160));
     }
+  }));
+  for (const u of urls) {
+    const r = results.get(u) || { image: '', status: 0, reason: 'skipped' };
+    if (r.image) images[u] = r.image;
+    else failed.push({ url: u, status: r.status || 0, reason: r.reason || 'no_image_meta' });
   }
 
   if (failed.length) {
