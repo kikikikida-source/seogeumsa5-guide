@@ -686,6 +686,8 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 /* 세대 시트가 열리면 화면 위 동작 칩은 잠시 숨긴다 */
 .viz.usheet-open .ctlbar,.viz.usheet-open .zoomctl{opacity:0;pointer-events:none}
 .viz.usheet-open .ctlbar,.viz.usheet-open .zoomctl{transition:opacity .2s}
+/* 전체화면에서 세대 시트가 열리면 하단 시간 독은 잠시 숨긴다(시트를 가리지 않게) */
+:host(.s3-fs) .viz.usheet-open ~ .panel[data-s3="time"]{opacity:0;pointer-events:none;transition:opacity .2s}
 </style>
 </head>
 <body>
