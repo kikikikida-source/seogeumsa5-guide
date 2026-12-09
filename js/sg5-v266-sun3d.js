@@ -436,7 +436,7 @@ function dur(m){
 var DIRS=[[0,"북"],[22.5,"북북동"],[45,"북동"],[67.5,"동북동"],[90,"동"],[112.5,"동남동"],
  [135,"남동"],[157.5,"남남동"],[180,"남"],[202.5,"남남서"],[225,"남서"],[247.5,"서남서"],
  [270,"서"],[292.5,"서북서"],[315,"북서"],[337.5,"북북서"]];
-function dirName(az){ return DIRS[Math.round(((az%360)+360)%360/22.5)%16][1]; }
+function dirName(az){ if(!isFinite(az)) return "남"; var q=DIRS[Math.round(((az%360)+360)%360/22.5)%16]; return q?q[1]:"남"; }
 /* v266 — 예시 호수: 층*100 + (좌·중앙·우 → 1·2·3)   예) 20층 2호 = 2002호 */
 function unitNo(f,line){ return clamp(Math.round(f),1,99)*100+(clamp(line,0,2)+1); }
 function unitTxt(b,f,line){ return b.short+"동 "+unitNo(f,line)+"호"; }
@@ -2796,12 +2796,16 @@ function init(){
     var want=q.get("b").replace(/[^0-9]/g,"");
     for(var bi=0;bi<D.length;bi++){ if(D[bi].name===want+"동") { S.sel=bi; break; } }
   }
-  if(q.get("blk")){ var bk0=q.get("blk"); S.blk=(bk0==="all"||bk0==="-1")?-1:clamp(+bk0,0,BLOCKS.length-1); }
-  if(q.get("f")) S.floor=+q.get("f");
-  if(q.get("line")) S.line=clamp(+q.get("line"),0,2);
-  if(q.get("az")) { S.az=+q.get("az"); S.azT=S.az; }
-  if(q.get("polar")) { S.polar=+q.get("polar"); S.polarT=S.polar; }
-  if(q.get("zoom")) { S.zoom=clamp(+q.get("zoom"),ZMIN,ZMAX); S.zoomT=S.zoom; }
+  if(q.get("blk")){ var bk0=q.get("blk"), bkn=(bk0==="all"||bk0==="-1")?-1:qnum("blk");
+    S.blk=(bkn===null)?-1:clamp(bkn,0,BLOCKS.length-1); }
+  /* v266 — 주소 파라미터가 숫자가 아니면 무시한다(예전엔 NaN 이 들어와 장면이 비었다) */
+  function qnum(k){ var v=q.get(k); if(v===null||v==="") return null; var n=+v; return isFinite(n)?n:null; }
+  var qf=qnum("f"), ql=qnum("line"), qaz=qnum("az"), qpol=qnum("polar"), qzoom=qnum("zoom");
+  if(qf!==null) S.floor=qf;
+  if(ql!==null) S.line=clamp(ql,0,2);
+  if(qaz!==null){ S.az=qaz; S.azT=S.az; }
+  if(qpol!==null){ S.polar=qpol; S.polarT=S.polar; }
+  if(qzoom!==null){ S.zoom=clamp(qzoom,ZMIN,ZMAX); S.zoomT=S.zoom; }
 
   var b0=mainBox();
   S.floor=clamp(S.floor,1,b0.f);
@@ -2814,7 +2818,8 @@ function init(){
   var bl=R.querySelectorAll("#blkbar button");
   for(var b2=0;b2<bl.length;b2++) bl[b2].setAttribute("aria-pressed",+bl[b2].getAttribute("data-blk")===S.blk?"true":"false");
 
-  if(q.get("t")) S.t=clamp(+q.get("t"),420,1080);
+  var qt=qnum("t");
+  if(qt!==null) S.t=clamp(qt,420,1080);
   else { var sp=daySpan(); S.t=Math.round(sp.noon/5)*5; }
 
   focusBlock(S.blk,true); syncTarget();
