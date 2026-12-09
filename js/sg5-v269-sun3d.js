@@ -2239,6 +2239,10 @@ function drawRoomView(){
   fwd.x=Math.cos(wp)*Math.sin(wy); fwd.y=Math.sin(wp); fwd.z=-Math.cos(wp)*Math.cos(wy);
   camBasis();
   updateFocal();
+  /* v269 — 화면이 세로로 길면(전체화면) 같은 화각에서 바닥이 더 보인다. 초점을 조금 당겨
+     카드와 전체화면에서 창틀·마루 비율이 비슷하게 읽히도록 맞춘다 */
+  var ar=VH/Math.max(1,VW);
+  if(ar>1.5) focal*=clamp(ar/1.45,1.0,1.28);
 
   var sun=sunAt(S.t), sc=skyColors(sun);
   ctx.clearRect(0,0,VW,VH);
