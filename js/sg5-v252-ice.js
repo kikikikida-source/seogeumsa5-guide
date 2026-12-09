@@ -341,17 +341,21 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
     var scope = D.querySelector('.rv-pane.is-active') || D;
     var nodes = [];
     try { nodes = Array.prototype.slice.call(scope.querySelectorAll(CAND)); } catch (e) { return; }
-    /* 목록에 없는 가로 스크롤러도 한 번 훑는다(최대 30개) */
+    /* 목록에 없는 가로 스크롤러도 한 번 훑는다(최대 30개).
+       v269 — 예전에는 div 수천 개에 getComputedStyle 을 걸어 탭을 옮길 때마다 80ms 를 썼다.
+       먼저 넘치는지(기하)만 보고, 넘치는 몇 개만 스타일을 계산한다. */
     var all = scope.querySelectorAll('div,ol,ul');
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     for (var i = 0, n = 0; i < all.length && n < 30; i++) {
       var el = all[i];
       if (el.__ice) continue;
+      if (el.scrollWidth - el.clientWidth < 16) continue;
       var cs;
       try { cs = getComputedStyle(el); } catch (e2) { continue; }
       if (!/auto|scroll/.test(cs.overflowX)) continue;
-      if (el.scrollWidth - el.clientWidth < 16) continue;
       if (el.clientHeight > 900) continue;
       nodes.push(el); n++;
+      if (((window.performance && performance.now) ? performance.now() : Date.now()) - t0 > 12) break;
     }
     for (var k = 0; k < nodes.length && k < 60; k++) {
       var r = nodes[k];

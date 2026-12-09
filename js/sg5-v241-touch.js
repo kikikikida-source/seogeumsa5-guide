@@ -173,6 +173,15 @@ html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right:
     return !c || c === 'transparent' || /rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/.test(c);
   }
   function syncUnderbar() {
+    /* v269 — 전환 중이거나 방금 쟀으면 미룬다(짧은 시간에 여러 번 불리면 매번 스타일을 다시 계산했다) */
+    if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+      clearTimeout(syncUnderbar.__t); syncUnderbar.__t = setTimeout(syncUnderbar, 420); return;
+    }
+    var now = Date.now();
+    if (now - (syncUnderbar.__at || 0) < 180) {
+      clearTimeout(syncUnderbar.__t); syncUnderbar.__t = setTimeout(syncUnderbar, 200); return;
+    }
+    syncUnderbar.__at = now;
     var de = D.documentElement, body = D.body, col = '';
     try {
       col = getComputedStyle(body).backgroundColor;

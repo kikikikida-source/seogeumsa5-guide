@@ -165,7 +165,8 @@ html:root body #a246Pill {
 }
 html:root body .a246-pill * { pointer-events: none !important; }
 /* 홈에는 목차 바 자체를 만들지 않는다(v250 은 내용 4탭에만 붙임) */
-html:root body[data-rv-tab="home"] .v250-nav { display: none !important; }
+/* v269 — 탭이 아니라 팬 기준: 홈 팬에는 세그먼트 줄이 없다 (탭을 옮겨도 나가던 화면이 흐트러지지 않게) */
+html:root body #pane-home .v250-nav { display: none !important; }
 `;
 
   function inject() {

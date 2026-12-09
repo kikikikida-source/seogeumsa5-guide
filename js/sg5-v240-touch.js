@@ -116,7 +116,10 @@ body.sg5-tab-moving .section { transition: none !important; }
     var pane = $('pane-market');
     var sub = $('mkt-news');
     if (!pane || !sub) return false;
-    if (pane.classList.contains('is-active') && sub.classList.contains('is-active')) return true;
+    /* v269 — 다른 탭을 보는 중이면 신문은 화면에 있을 수 없다.
+       예전엔 여기서 지면 요소의 rect 를 재느라 탭을 옮길 때마다 문서 전체 배치(150~340ms)를 강제했다. */
+    if (!pane.classList.contains('is-active')) return false;
+    if (sub.classList.contains('is-active')) return true;
     /* 오늘의 신문 목록이 화면에 떠 있으면(해시·푸시로 바로 온 경우) 그것도 뉴스 화면 */
     var paper = $('newsPaperRoot');
     if (paper && paper.getClientRects().length) {

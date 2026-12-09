@@ -7656,7 +7656,7 @@
       transition: border-color 0.15s ease;
     }
     .sg5-rank-bar:hover { border-color: #3182f6; }
-    body:not([data-rv-tab="home"]) .sg5-rank-bar { display: none !important; }
+    /* v269 — 인기 순위 띠는 #pane-home 안으로 옮겨 탭 규칙 없이도 홈에서만 보인다 */
     .sg5-rank-ico {
       flex: 0 0 auto;
       width: 25px; height: 29px;
@@ -8082,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v268';
+      window.SG5_BUILD_VERSION = 'v269';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -15679,10 +15679,11 @@ button.bx-row-a {
 
     /* ---------- 탭별 헤더 정리 ---------- */
     :root[data-theme] .an-locrow { display: flex; align-items: center; gap: 6px; }
-    body:not([data-rv-tab="home"]) .an-quick,
+    /* v269 — 탭 상태(data-rv-tab)로 화면 안쪽을 다시 배치하지 않는다.
+       (예전엔 홈을 벗어나는 순간 나가던 화면의 자주 쓰는 메뉴가 사라지고 본문이 4px 밀렸다) */
     body:not([data-rv-tab="home"]) .an-search { display: none !important; }
     body:not([data-rv-tab="home"]) .rv-header { padding-bottom: 16px; }
-    body:not([data-rv-tab="home"]) .rv-pane { padding-top: 4px; }
+    body .rv-pane:not(#pane-home) { padding-top: 4px; }
 
     /* ---------- 피드 칩 줄 ---------- */
     :root[data-theme] .ph-chips { margin-left: 0; width: 100%; padding-top: 2px; }
@@ -17489,6 +17490,23 @@ window.SG5Share = (function () {
     </div>
 
     
+
+    <form class="ph-search rv-search an-search" id="phSearchForm" role="search" onsubmit="return phSearchSubmit(event)" style="display:none;">
+      <span class="ph-search-ico" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></span>
+      <input id="phSearch" type="search" autocomplete="off" enterkeyhint="search" maxlength="40"
+             role="combobox" aria-haspopup="listbox" aria-label="메뉴·정비구역·자료 검색 — 초성으로도 찾을 수 있습니다"
+             placeholder="분담금 · 실거래 · 사주 · 초성 검색" aria-autocomplete="list"
+             aria-controls="phSug" aria-expanded="false" aria-owns="phSug" />
+      <button type="button" class="sg5-rank-search-btn" id="sg5BackToRankBtn" aria-label="인기 순위 바로 돌아가기" title="인기 순위">✕</button>
+      <div class="ph-sug" id="phSug" role="listbox" aria-label="검색 결과"></div>
+    </form>
+
+
+    <main class="rv-panes" id="rvPanes">
+
+      <section class="rv-pane is-active" id="pane-home" data-pane="home" aria-label="홈">
+
+        <!-- v269 · 홈 전용 상단 밴드를 팬 안으로 옮겨 탭 전환 때 340px 튀지 않게 -->
     <div class="an-quick" id="anQuick" role="group" aria-label="주요 바로가기">
       <div class="an-quick-head">
         <div class="an-quick-head-l">
@@ -17587,21 +17605,6 @@ window.SG5Share = (function () {
       <span class="sg5-rank-badge" id="sg5RankBadge">금정구 · 사업시행인가</span>
       <button type="button" class="sg5-rank-search-btn" id="sg5RankSearchBtn" aria-label="메뉴·고시·실거래 검색 열기" title="검색"><svg class="ic" aria-hidden="true" focusable="false" style="width:16px;height:16px;"><use href="#i-search"></use></svg></button>
     </div>
-
-    <form class="ph-search rv-search an-search" id="phSearchForm" role="search" onsubmit="return phSearchSubmit(event)" style="display:none;">
-      <span class="ph-search-ico" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></span>
-      <input id="phSearch" type="search" autocomplete="off" enterkeyhint="search" maxlength="40"
-             role="combobox" aria-haspopup="listbox" aria-label="메뉴·정비구역·자료 검색 — 초성으로도 찾을 수 있습니다"
-             placeholder="분담금 · 실거래 · 사주 · 초성 검색" aria-autocomplete="list"
-             aria-controls="phSug" aria-expanded="false" aria-owns="phSug" />
-      <button type="button" class="sg5-rank-search-btn" id="sg5BackToRankBtn" aria-label="인기 순위 바로 돌아가기" title="인기 순위">✕</button>
-      <div class="ph-sug" id="phSug" role="listbox" aria-label="검색 결과"></div>
-    </form>
-
-
-    <main class="rv-panes" id="rvPanes">
-
-      <section class="rv-pane is-active" id="pane-home" data-pane="home" aria-label="홈">
         <h1 class="sr-only">서금사5구역 조합원 홈</h1>
 
         <!-- 내 평형·분담금 맞춤 카드 -->
@@ -53001,8 +53004,13 @@ html.sg5-december-xmas #rvHeader {
       for (var i = 0; i < list.length; i++) { if (visible(list[i])) return true; }
       return false;
     }
+    var syncT = 0;
     function sync() {
       timer = 0;
+      /* v269 — 화면 전환 중에는 시트 표시를 다시 재지 않는다(끝난 뒤 한 번) */
+      if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+        clearTimeout(syncT); syncT = setTimeout(poke, 420); return;
+      }
       var open = SHEETS.some(function (id) { return visible(document.getElementById(id)); })
               || anyVisible(SHEET_CLASSES);
       document.body.classList.toggle('ap-sheet-open', open);
@@ -53011,7 +53019,30 @@ html.sg5-december-xmas #rvHeader {
       if (timer) return;
       timer = requestAnimationFrame(sync);
     }
-    var mo = new MutationObserver(poke);
+    /* v269 — 예전에는 body 안의 '모든' 속성 변경(탭 전환·스크롤·카드 그리기)마다
+       시트 27개 + 클래스 선택자의 표시 여부를 다시 쟀다. 그 한 번이 문서 전체 배치를
+       강제해 탭 한 번에 60~90ms 를 먹었다. 이제 시트와 무관한 변경은 건너뛴다. */
+    var SHEET_IDS = {};
+    SHEETS.forEach(function (id) { SHEET_IDS[id] = 1; });
+    var SHEET_SEL = '.sg5v-modal,.sg5is-modal,.jb-sheet,.sky-sheet,.sg5-zoom-modal,' +
+      '.a246-sheet,#lightbox,#sg5DirZoomModal,#attZoom';
+    function touchesSheet(t) {
+      if (!t || t.nodeType !== 1) return false;
+      if (t === document.body) return true;          /* body 클래스는 여럿이 함께 쓴다 */
+      if (t.id && SHEET_IDS[t.id]) return true;
+      try { if (t.closest && t.closest(SHEET_SEL)) return true; } catch (e) {}
+      return false;
+    }
+    var mo = new MutationObserver(function (recs) {
+      if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+        clearTimeout(mo.__t);
+        mo.__t = setTimeout(poke, 420);
+        return;
+      }
+      for (var i = 0; i < recs.length; i++) {
+        if (touchesSheet(recs[i].target)) { poke(); return; }
+      }
+    });
     mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
     sync();
   }
@@ -55565,7 +55596,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
         more.setAttribute('aria-expanded', open ? 'true' : 'false');
         more.textContent = open ? '접기' : '자세히';
       });
-      DESC_ITEMS.push({ d: d, more: more, done: false });
+      DESC_ITEMS.push({ d: d, more: more, done: false, pane: d.closest('.rv-pane') || null });
       try {
         if (!window.__sg5DescIO && window.IntersectionObserver) {
           window.__sg5DescIO = new IntersectionObserver(function () { decideDescs(); }, { rootMargin: '240px' });
@@ -55578,19 +55609,43 @@ html:root[data-theme] .np-more { margin-top: 7px; }
 
   /* 화면에 실제로 보이고 레이아웃이 자리 잡은 뒤에만 "한 줄에 다 들어가는지"를 판단한다.
      (판단 전에는 접힌 상태 그대로 두어 깜빡임이 없다) */
+  /* v269 — '자세히' 판단을 두 단계로 나눈다.
+     예전에는 문단마다 clientHeight·scrollHeight 를 읽고 그 자리에서 클래스를 지웠다.
+     읽기와 쓰기가 번갈아 일어나면 그때마다 문서 전체(2~3만 노드)를 다시 배치했고,
+     탭을 누르면 0.8~1.4초 동안 화면이 얼어붙었다(라이브 실측).
+     지금은 ① 보이는 팬의 문단만 골라 ② 전부 읽고 ③ 전부 쓴다 — 배치는 한 번. */
   function decideDescs() {
     if (Date.now() < DESC_DECIDE_AT) return;
-    for (var i = DESC_ITEMS.length - 1; i >= 0; i--) {
-      var it = DESC_ITEMS[i], d = it.d;
+    /* 전환 모션이 도는 동안에는 재지 않는다 (끝난 뒤 한 번에) */
+    if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+      clearTimeout(decideDescs.__t);
+      decideDescs.__t = setTimeout(function () { decideDescs(); }, 420);
+      return;
+    }
+    var read = [], i, it, d;
+    var active = document.querySelector('.rv-pane.is-active');
+    for (i = DESC_ITEMS.length - 1; i >= 0; i--) {
+      it = DESC_ITEMS[i]; d = it.d;
       if (it.done || !d.isConnected) { DESC_ITEMS.splice(i, 1); continue; }
-      if (!d.clientHeight) continue;                 /* 숨은 탭 → 나중에 */
-      if (d.classList.contains('is-open')) { it.done = true; continue; }  /* 사용자가 펼쳤다 */
-      if (d.scrollHeight <= d.clientHeight + 2) {
-        d.classList.remove('ios-desc');
+      /* 숨은 팬의 문단은 읽지도 않는다 (예전엔 수백 개를 매번 훑었다) */
+      if (it.pane && !it.pane.classList.contains('is-active')) continue;
+      if (!it.pane && !d.clientHeight) continue;
+      if (d.classList.contains('is-open')) { it.done = true; DESC_ITEMS.splice(i, 1); continue; }
+      read.push(it);
+    }
+    for (i = 0; i < read.length; i++) {
+      it = read[i];
+      it.fit = it.d.scrollHeight <= it.d.clientHeight + 2;
+    }
+    for (i = 0; i < read.length; i++) {
+      it = read[i];
+      if (it.fit) {
+        it.d.classList.remove('ios-desc');
         if (it.more.parentNode) it.more.parentNode.removeChild(it.more);
       }
       it.done = true;
-      DESC_ITEMS.splice(i, 1);
+      var at = DESC_ITEMS.indexOf(it);
+      if (at >= 0) DESC_ITEMS.splice(at, 1);
     }
   }
 
@@ -57481,6 +57536,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script src="js/sg5-v265-motion.js?v=265" defer></script>
+<script src="js/sg5-v269-transition.js?v=269" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

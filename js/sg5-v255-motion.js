@@ -152,11 +152,20 @@ html body .sg5-liq-bar.is-slim{ box-shadow: none !important; }
        영영 가려지는 사고를 막기 위해서다. 매번 다시 재므로 스스로 낫는다. */
     function paint() {
       var vh = W.innerHeight || 800;
-      for (var i = 0; i < items.length; i++) {
-        var el = items[i];
-        if (!el.isConnected) continue;
-        if (el.classList.contains('is-in') || el.classList.contains('v255-rev-done')) continue;
-        var r = el.getBoundingClientRect();
+      /* v269 — 한 번에 재고 한 번에 쓴다. 예전엔 제목마다 rect 를 재고 그 자리에서
+         클래스를 바꿔, 두 번째 제목부터는 매번 문서 전체를 다시 배치했다. */
+      var pane = D.querySelector('.rv-pane.is-active');
+      var meas = [];
+      for (var m = 0; m < items.length; m++) {
+        var el0 = items[m];
+        if (!el0.isConnected) continue;
+        if (el0.classList.contains('is-in') || el0.classList.contains('v255-rev-done')) continue;
+        if (pane && !pane.contains(el0)) continue;     /* 숨은 탭은 손대지 않는다 */
+        meas.push({ el: el0, r: el0.getBoundingClientRect() });
+      }
+      for (var i = 0; i < meas.length; i++) {
+        var el = meas[i].el;
+        var r = meas[i].r;
         if (!r.height) continue;                       /* 숨은 탭 */
         if (r.bottom <= 40) {                          /* 이미 지나간 제목 — 그냥 보여 준다 */
           el.classList.add('v255-rv');
