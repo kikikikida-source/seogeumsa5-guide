@@ -73,9 +73,12 @@
 .v255h-foot{ margin: 10px 0 0; font-size: .56rem; line-height: 1.5; color: #8B95A1; word-break: keep-all; }
 .v255h-foot b{ font-weight: 600; color: #6B7684; }
 @media (max-width: 380px){
+  /* 좁은 화면(아주 크게)에서는 링 아래에 한 줄씩 — 두 칸으로 나누면 이름이 잘린다 */
   .v255h-body{ flex-direction: column; align-items: stretch; gap: 12px; }
   .v255h-rings{ align-self: center; }
-  .v255h-legend{ grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .v255h-legend{ grid-template-columns: 1fr; gap: 8px; }
+  .v255h-row .k{ font-size: .62rem; }
+  .v255h-row .val{ font-size: .76rem; }
 }
 
 /* ── 5탭 진행 도트 ────────────────────────────────────────────────────── */
