@@ -174,7 +174,7 @@ html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right:
   }
   function syncUnderbar() {
     /* v269 — 전환 중이거나 방금 쟀으면 미룬다(짧은 시간에 여러 번 불리면 매번 스타일을 다시 계산했다) */
-    if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+    if (window.__sg5v270Busy && window.__sg5v270Busy()) {
       clearTimeout(syncUnderbar.__t); syncUnderbar.__t = setTimeout(syncUnderbar, 420); return;
     }
     var now = Date.now();

@@ -8082,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v269';
+      window.SG5_BUILD_VERSION = 'v270';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -53008,7 +53008,7 @@ html.sg5-december-xmas #rvHeader {
     function sync() {
       timer = 0;
       /* v269 — 화면 전환 중에는 시트 표시를 다시 재지 않는다(끝난 뒤 한 번) */
-      if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+      if (window.__sg5v270Busy && window.__sg5v270Busy()) {
         clearTimeout(syncT); syncT = setTimeout(poke, 420); return;
       }
       var open = SHEETS.some(function (id) { return visible(document.getElementById(id)); })
@@ -53034,7 +53034,7 @@ html.sg5-december-xmas #rvHeader {
       return false;
     }
     var mo = new MutationObserver(function (recs) {
-      if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+      if (window.__sg5v270Busy && window.__sg5v270Busy()) {
         clearTimeout(mo.__t);
         mo.__t = setTimeout(poke, 420);
         return;
@@ -55617,7 +55617,7 @@ html:root[data-theme] .np-more { margin-top: 7px; }
   function decideDescs() {
     if (Date.now() < DESC_DECIDE_AT) return;
     /* 전환 모션이 도는 동안에는 재지 않는다 (끝난 뒤 한 번에) */
-    if (window.__sg5v269Busy && window.__sg5v269Busy()) {
+    if (window.__sg5v270Busy && window.__sg5v270Busy()) {
       clearTimeout(decideDescs.__t);
       decideDescs.__t = setTimeout(function () { decideDescs(); }, 420);
       return;
@@ -57514,8 +57514,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
-<script src="js/sg5-v269-sun3d.js?v=269" defer></script>
-<script src="js/sg5-v269-sun3d-mount.js?v=269" defer></script>
+<script src="js/sg5-v269-sun3d.js?v=270" defer></script>
+<script src="js/sg5-v269-sun3d-mount.js?v=270" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v251-cal.js?v=251" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
@@ -57536,7 +57536,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script src="js/sg5-v265-motion.js?v=265" defer></script>
-<script src="js/sg5-v269-transition.js?v=269" defer></script>
+<script src="js/sg5-v270-transition.js?v=270" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

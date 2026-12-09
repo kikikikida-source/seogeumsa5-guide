@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v269 · 화면 전환 — '우당탕' 없이 한 화면에서 다음 화면으로
+   v270 · 화면 전환 — '우당탕' 없이 한 화면에서 다음 화면으로
    ───────────────────────────────────────────────────────────────────────────
    [v268 라이브 실측, 390×844 · PerformanceObserver(layout-shift/longtask) + rAF]
      home→biz      CLS 0.322  긴 작업 1,603ms(최대 812ms)  프레임 최대 917ms
@@ -29,19 +29,19 @@
      · 연타(홈→사업→시세): 진행 중이던 유령은 그 자리에서 즉시 걷고 새로 시작한다.
        유령은 260ms 안에 반드시 사라지고, 탭을 벗어나거나 화면이 숨겨지면 바로 걷는다.
      · 타일(data-go)로 다른 탭 섹션에 건너뛸 때는 도착 자리로 먼저 옮긴 뒤 화면을 연다.
-     · 전환 중에는 무거운 계측(decideDescs·시트 감시)을 미룬다(__sg5v269Busy).
+     · 전환 중에는 무거운 계측(decideDescs·시트 감시)을 미룬다(__sg5v270Busy).
      · 움직임 줄이기(prefers-reduced-motion): 유령·모션 없이 즉시.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v269) return;
-  window.__sg5v269 = 1;
+  if (window.__sg5v270) return;
+  window.__sg5v270 = 1;
 
   var D = document, W = window;
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { return (r || D).querySelector(s); }
   function qsa(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function safe(n, fn) { try { return fn(); } catch (e) { if (W.console && console.warn) console.warn('[v269] ' + n, e && e.message); } }
+  function safe(n, fn) { try { return fn(); } catch (e) { if (W.console && console.warn) console.warn('[v270] ' + n, e && e.message); } }
 
   var REDUCED = false;
   try { REDUCED = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
@@ -51,29 +51,29 @@
 
   /* 전환 중 표시 — 다른 모듈의 무거운 계측을 미루는 데 쓴다 */
   var busyUntil = 0;
-  window.__sg5v269Busy = function () { return busyUntil > 0 && Date.now() < busyUntil; };
+  window.__sg5v270Busy = function () { return busyUntil > 0 && Date.now() < busyUntil; };
 
   var CSS = `
 /* ── 새 화면: 아래에서 10px 떠오르며 자리 잡는다 ───────────────────────── */
-@keyframes v269PaneIn{
+@keyframes v270PaneIn{
   from{ opacity: 0; transform: translate3d(0, 10px, 0); }
   to  { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 /* v262 의 v262PaneIn(16px·320ms)을 같은 이름 자리를 빌려 대체한다 */
 html:root[data-theme] body .rv-pane.is-active,
 html:root body .rv-pane.is-active{
-  animation: v269PaneIn 300ms cubic-bezier(.2,.9,.24,1) both !important;
+  animation: v270PaneIn 300ms cubic-bezier(.2,.9,.24,1) both !important;
 }
-body.v269-switching .rv-pane.is-active{ will-change: opacity, transform; z-index: 3; position: relative; }
+body.v270-switching .rv-pane.is-active{ will-change: opacity, transform; z-index: 3; position: relative; }
 
 /* ── 이전 화면: 보이던 그 좌표에 못 박아 두고 투명하게 걷는다 ───────────
    position:absolute(레이아웃은 그대로) + transform(합성만) — 안쪽 내용은 다시
    배치되지 않는다. fixed 로 띄우면 sticky 내비가 흐트러져 내용이 66px 밀렸다(실측). */
-@keyframes v269GhostOut{
+@keyframes v270GhostOut{
   from{ opacity: 1; }
   to  { opacity: 0; }
 }
-.rv-pane.v269-ghost{
+.rv-pane.v270-ghost{
   display: block !important;
   position: fixed !important;
   top: 0 !important;
@@ -81,11 +81,11 @@ body.v269-switching .rv-pane.is-active{ will-change: opacity, transform; z-index
   z-index: 2 !important;
   pointer-events: none !important;
   overflow: hidden !important;
-  animation: v269GhostOut 230ms linear both !important;
+  animation: v270GhostOut 230ms linear both !important;
   will-change: opacity;
   transform-origin: 50% 20%;
 }
-body.v269-switching{ overflow-x: clip; }
+body.v270-switching{ overflow-x: clip; }
 
 /* ── 홈의 '자주 쓰는 메뉴' 위 여백을 팬 안에 가둔다 ──────────────────────
    margin-top 이 팬 밖으로 빠져나가면(rvPanes 137→151) 홈으로 올 때 본문이 14px 튄다. */
@@ -102,23 +102,23 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
 @media (prefers-reduced-motion: reduce){
   html:root[data-theme] body .rv-pane.is-active,
   html:root body .rv-pane.is-active{ animation: none !important; }
-  .rv-pane.v269-ghost{ animation: none !important; }
+  .rv-pane.v270-ghost{ animation: none !important; }
   .rv-tabbar .rv-tab:active{ transform: none !important; }
 }
 `;
   function injectCss() {
-    var el = $('sg5V269Css');
-    if (!el) { el = D.createElement('style'); el.id = 'sg5V269Css'; (D.head || D.documentElement).appendChild(el); }
-    if (el.getAttribute('data-v') !== 'v269') { el.textContent = CSS; el.setAttribute('data-v', 'v269'); }
+    var el = $('sg5V270Css');
+    if (!el) { el = D.createElement('style'); el.id = 'sg5V270Css'; (D.head || D.documentElement).appendChild(el); }
+    if (el.getAttribute('data-v') !== 'v270') { el.textContent = CSS; el.setAttribute('data-v', 'v270'); }
   }
 
   /* ── 인라인 스타일 원복 ─────────────────────────────────────────────────── */
-  function keep(el) { if (el.__v269style === undefined) el.__v269style = el.getAttribute('style'); }
+  function keep(el) { if (el.__v270style === undefined) el.__v270style = el.getAttribute('style'); }
   function restore(el) {
-    if (el.__v269style === undefined) return;
-    if (el.__v269style === null) el.removeAttribute('style');
-    else el.setAttribute('style', el.__v269style);
-    el.__v269style = undefined;
+    if (el.__v270style === undefined) return;
+    if (el.__v270style === null) el.removeAttribute('style');
+    else el.setAttribute('style', el.__v270style);
+    el.__v270style = undefined;
   }
 
   var ghost = null, ghostTimer = 0, ghostT = 0, ghostScroll = 0;
@@ -127,10 +127,10 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
     clearTimeout(ghostTimer); ghostTimer = 0;
     if (ghost) {
       var el = ghost; ghost = null;
-      el.classList.remove('v269-ghost', 'v269-ghost-abs');
+      el.classList.remove('v270-ghost', 'v270-ghost-abs');
       restore(el);
     }
-    D.body.classList.remove('v269-switching');
+    D.body.classList.remove('v270-switching');
   }
 
   /* 이전 화면을 '지금 보이던 그 자리'에 고정한다.
@@ -151,8 +151,8 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
       pane.style.setProperty('top', '0px', 'important');
       pane.style.setProperty('transform', 'translate3d(0,' + Math.round(r.top) + 'px,0)', 'important');
     } catch (e) {}
-    pane.classList.add('v269-ghost');
-    D.body.classList.add('v269-switching');
+    pane.classList.add('v270-ghost');
+    D.body.classList.add('v270-switching');
     ghost = pane;
     return true;
   }
@@ -238,14 +238,14 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
 
     /* 안전장치: 유령이 어떤 이유로든 남아 화면을 덮지 않게 */
     function sweep() {
-      if (ghost && !ghost.classList.contains('v269-ghost')) { ghost = null; }
-      if (ghost && !ghost.isConnected) { ghost = null; D.body.classList.remove('v269-switching'); }
-      qsa('.rv-pane.v269-ghost').forEach(function (el) {
+      if (ghost && !ghost.classList.contains('v270-ghost')) { ghost = null; }
+      if (ghost && !ghost.isConnected) { ghost = null; D.body.classList.remove('v270-switching'); }
+      qsa('.rv-pane.v270-ghost').forEach(function (el) {
         if (el === ghost) return;
-        el.classList.remove('v269-ghost', 'v269-ghost-abs');
+        el.classList.remove('v270-ghost', 'v270-ghost-abs');
         restore(el);
       });
-      if (!ghost && D.body.classList.contains('v269-switching')) D.body.classList.remove('v269-switching');
+      if (!ghost && D.body.classList.contains('v270-switching')) D.body.classList.remove('v270-switching');
       if (busyUntil && Date.now() > busyUntil + 2000) busyUntil = 0;
     }
     setInterval(function () { safe('sweep', sweep); }, 900);
@@ -263,5 +263,5 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
     else setTimeout(start, 0);
   }
 
-  W.sg5V269 = { version: 'v269', busy: function () { return window.__sg5v269Busy(); } };
+  W.sg5V269 = { version: 'v270', busy: function () { return window.__sg5v270Busy(); } };
 })();
