@@ -607,6 +607,34 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 /* 창가 미니 평면도가 서면 확대·축소 버튼을 그 위로 올린다 */
 .viz.win .zoomctl{bottom:calc(78px + var(--planH, 0px))}
 :host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px + var(--planH, 0px))}
+
+/* ══════════════════════════════════════════════════════════════════
+   v267 · 옆 구역(서금사6구역) 요약 시트
+   · 카드에서는 카드 안에 펼치고(z6-inline), 전체화면에서는 v265 시트를 그대로 쓴다(z6-open)
+   ══════════════════════════════════════════════════════════════════ */
+.z6panel{display:none}
+:host(.z6-inline) .z6panel{display:block}
+:host(.s3-fs.z6-open) .z6panel{display:block}
+:host(.s3-fs.z6-open) .panel[data-s3="unit"],
+:host(.s3-fs.z6-open) .panel[data-s3="terrain"],
+:host(.s3-fs.z6-open) .panel[data-s3="tbl"]{display:none}
+.z6t{margin:1px 2px 0}
+.z6t b{display:block;font-size:calc(13px * var(--fsx));font-weight:800;letter-spacing:-.03em}
+.z6t em{display:block;margin-top:2px;font-style:normal;font-size:calc(9.5px * var(--fsx));
+  font-weight:700;color:var(--ink-3);letter-spacing:-.01em}
+.z6t .stats{margin-top:8px}
+.z6rows{margin-top:9px;border-top:.5px solid var(--line)}
+.z6row{display:flex;align-items:baseline;gap:10px;padding:6px 2px;border-bottom:.5px solid var(--line)}
+.z6row:last-child{border-bottom:0}
+.z6row b{flex:none;font-size:calc(9px * var(--fsx));font-weight:800;color:var(--ink-3);letter-spacing:-.01em}
+.z6row span{flex:1 1 auto;min-width:0;text-align:right;font-size:calc(11px * var(--fsx));
+  font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.z6close{display:none}
+:host(.z6-inline) .z6close{display:block;width:100%;margin:10px 0 2px;padding:10px 0;
+  border:.5px solid var(--line);background:var(--chip);color:var(--ink-2);font:inherit;
+  font-size:calc(11px * var(--fsx));font-weight:800;letter-spacing:-.02em;border-radius:12px;cursor:pointer}
+:host(.z6-inline) .z6close:active{transform:scale(.99)}
+@media (max-width:360px){ .z6row span{font-size:calc(10.5px * var(--fsx))} }
 </style>
 </head>
 <body>
@@ -628,7 +656,8 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
   <div class="notice">
     <i class="ni">i</i>
     <div><b>실제 구역 경계(브이월드) + SRTM 30m 표고</b> 위에 2026. 08 설계변경안 배치도(26개동)를 올린 <b>체감용</b> 화면입니다.<br>
-      구역 경계는 브이월드 재정비촉진지구 레이어, 지형은 30m 격자 표고의 근사입니다. 확정 일조권은 인가·관리처분 도면으로만 확인됩니다.</div>
+      구역 경계는 브이월드 재정비촉진지구 레이어, 지형은 30m 격자 표고의 근사입니다. 확정 일조권은 인가·관리처분 도면으로만 확인됩니다.<br>
+      옆 <b>서금사6구역</b> 경계는 면적·중심 기준 <b>개략 표시</b>입니다(공식 도면 아님).</div>
   </div>
 
   <section class="viz" id="viz">
@@ -705,7 +734,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
   <div class="fsscrim" id="fsScrim"></div>
 
   <div class="lower" id="lower">
-  <div class="fshead"><span class="grab"></span><b>동 · 층 · 일조 자세히</b><button type="button" class="fsx" id="fsSheetX" aria-label="자세히 닫기">✕</button></div>
+  <div class="fshead"><span class="grab"></span><b id="fsSheetTitle">동 · 층 · 일조 자세히</b><button type="button" class="fsx" id="fsSheetX" aria-label="자세히 닫기">✕</button></div>
 
   <section class="panel" data-s3="unit">
     <div class="p-lab">블록 · 동 · 층 · 호수</div>
@@ -763,6 +792,31 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
     </table>
     <p class="note">일출~일몰 사이 10분 간격으로 선택한 라인 창에 해가 닿는 시간을 합산했습니다.
       동별 표고와 앞 동 그림자, 능선 지형이 만드는 그늘을 함께 반영합니다. 발코니 상부 슬래브·차양은 반영하지 않았습니다.</p>
+  </section>
+
+  <!-- v267 · 옆 구역(서금사6구역) 요약 — 라벨·영역을 누르면 열린다 -->
+  <section class="panel z6panel" id="z6Panel" data-s3="zone6" aria-label="서금사6구역 요약">
+    <div class="z6t">
+      <b>서금사재정비촉진6구역</b>
+      <em>서동 302-1204 일원 · 재개발</em>
+    </div>
+    <div class="stats four">
+      <div class="stat"><b>136,972㎡</b><span>구역 면적</span></div>
+      <div class="stat"><b>2,543세대</b><span>계획 세대수</span></div>
+      <div class="stat"><b>20개동</b><span>지하7층 · 지상40층</span></div>
+      <div class="stat"><b>1,330명</b><span>조합원</span></div>
+    </div>
+    <div class="z6rows">
+      <div class="z6row"><b>상한용적률</b><span>285.46%</span></div>
+      <div class="z6row"><b>건폐율</b><span>15.73%</span></div>
+      <div class="z6row"><b>시공사</b><span>현대건설</span></div>
+      <div class="z6row"><b>사업시행인가</b><span>2024.12.24</span></div>
+      <div class="z6row"><b>진행 단계</b><span>관리처분 진행 중 · 착공 전</span></div>
+      <div class="z6row"><b>조합 사무실</b><span>서동로 129, 3층 · 051-529-5600</span></div>
+      <div class="z6row"><b>참고 시세</b><span>대지 평당 850만 원대</span></div>
+    </div>
+    <p class="note"><b>경계는 공식 도면이 아닌 면적·중심 기준 개략 표시</b>입니다. 참고 시세는 재개발닷컴(거리 0.3km) 기준.</p>
+    <button type="button" class="z6close" id="z6Close">6구역 요약 접기</button>
   </section>
   </div>
 
@@ -915,6 +969,25 @@ var DISTRICT=[
 [499.0,458.2],
 [429.2,414.4]
 ];
+
+/* ══════════════════════════════════════════════════════════════════
+   v267 · 옆 구역(서금사6구역) 개략 경계
+   · 공식 경계 도면 좌표는 구할 수 없어 **개략**이다. 화면·시트에 그 사실을 적는다.
+   · 공개 자료: 중심 35.217121 / 129.098671 → 로컬 (147.6, -85.6), 면적 136,972㎡
+     (브이월드 재정비촉진지구 속성 · 사업시행인가 고시)
+   · 만든 방법: 중심에서 5구역 북쪽 경계선(꼭짓점 -66.8,-64.3 → 171.5,-3.9)에 내린
+     수선 방향으로 띠를 두고, 5구역 폴리곤과 겹치는 부분을 잘라낸 뒤
+     남은 넓이가 136,972㎡, 무게중심이 중심점이 되도록 폭·깊이를 맞췄다.
+     → 면적 오차 0.00%, 5구역과 겹침 0㎡, 무게중심 = 공식 중심점
+   · 6구역 안으로 확인된 지번(서동 302-1242·377-8·376-12)이 모두 폴리곤 안에 든다.
+   ══════════════════════════════════════════════════════════════════ */
+var Z6=[
+[-174.1,-69.7],[-171.8,-73.2],[-178.1,-77.4],[-149.9,-119.7],[-66.8,-64.3],[171.5,-3.9],
+[265.9,41.8],[518.9,105.9],[563.3,-69.4],[446.2,-90.0],[333.9,-129.3],[215.1,-143.2],
+[105.3,-192.7],[-13.9,-204.8],[-125.4,-247.6],[-242.5,-268.2],[-285.7,-98.0]
+];
+var Z6_CENTER=[147.6,-85.6];
+var Z6_AREA=136972;
 
 /* ══════════════════════════════════════════════════════════════════
    2. 표고 — OpenTopoData SRTM 30m, 12×12 격자(3×3 스무딩)
@@ -1491,6 +1564,7 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   syncDockVar();
   updateFocal();
+  collectUIBOX();
 }
 /* 전체화면 하단 독 높이를 CSS 변수로 넘긴다 — 그 위로 프리셋·줌 버튼을 올린다 */
 function syncDockVar(){
@@ -1706,6 +1780,29 @@ function drawDistrict(sc){
   ctx.setLineDash([9,6]);
   ctx.lineWidth=1.6;
   ctx.strokeStyle=S.theme==="light"?"rgba(0,122,255,0.55)":"rgba(10,132,255,0.7)";
+  ctx.stroke(); ctx.setLineDash([]);
+}
+/* v267 — 옆 구역(서금사6구역) 경계면. 착공 전이라 지면에 반투명으로만 깔고, 매스에 가려도
+   읽히도록 파선을 5구역보다 조금 두껍게 긋는다 */
+function drawZone6(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  var ok=true, i;
+  for(i=0;i<Z6.length;i++){ if(!project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]])){ ok=false; break; } }
+  if(ok){
+    ctx.beginPath(); polyPathDyn(Z6,0.42);
+    ctx.fillStyle=light?"rgba(255,150,30,0.10)":"rgba(255,166,64,0.13)";
+    ctx.fill();
+  }
+  /* 경계 — 흰 밑선 위에 앰버 파선(다른 구역 파선 1.6 → 1.9) */
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.lineWidth=3.2;
+  ctx.strokeStyle=light?"rgba(255,255,255,0.72)":"rgba(0,0,0,0.36)";
+  ctx.stroke();
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.setLineDash([10,7]);
+  ctx.lineWidth=1.9;
+  ctx.strokeStyle=light?"rgba(222,124,16,0.92)":"rgba(255,178,96,0.94)";
   ctx.stroke(); ctx.setLineDash([]);
 }
 function drawPads(sc){
@@ -2124,6 +2221,129 @@ function dongOfWing(b){
   }
   b._d=null; return null;
 }
+/* ══════════════════════════════════════════════════════════════════
+   v267 · 옆 구역(서금사6구역) 라벨 + 탭 판정
+   · 우리 동 배지(어두운 회색·파란 알약)와 색을 가른 앰버 알약.
+   · 자리 우선순위는 우리 배지·`세대 진입` 말풍선이 먼저 — 6구역 라벨이 비켜 간다.
+   · 줌이 멀면 `서금사6구역`, 가까우면 `서금사6구역 · 2,543세대`.
+   ══════════════════════════════════════════════════════════════════ */
+var Z6_HIT=[], Z6_SCREEN=null;
+/* 라벨이 비켜 줄 화면 UI(헤드업·거리·뷰·줌·나침반) — resize 때 한 번만 잰다 */
+var UIBOX=[];
+function collectUIBOX(){
+  UIBOX.length=0;
+  if(!el.viz||!cv) return;
+  var rc=cv.getBoundingClientRect();
+  var qs=[".hud",".dists",".ctlbar",".zoomctl",".compass"];
+  for(var i=0;i<qs.length;i++){
+    var e=el.viz.querySelector(qs[i]);
+    if(!e) continue;
+    var r=e.getBoundingClientRect();
+    if(r.width<2||r.height<2) continue;
+    UIBOX.push({x:r.x-rc.x+r.width/2, y:r.y-rc.y+r.height/2, w:r.width, h:r.height});
+  }
+}
+function boxHits(list,x,y,w,h,pad){
+  var p=pad||0;
+  for(var i=0;i<list.length;i++){
+    var B=list[i];
+    if(Math.abs(B.x-x)<(B.w+w)/2+p && Math.abs(B.y-y)<(B.h+h)/2+p) return true;
+  }
+  return false;
+}
+/* 라벨 자리 — 6구역 안쪽 점들을 (중심에서 가까운 순으로) 훑어 처음 비는 자리에 놓는다 */
+function z6Anchors(){
+  var out=[], i, j;
+  for(i=0;i<=3;i++){
+    for(j=0;j<=4;j++){
+      var x=Z6_CENTER[0]+(i-1.5)*70, z=Z6_CENTER[1]+(j-2)*38;
+      if(!inPoly(Z6,x,z)) continue;
+      out.push([x,z]);
+    }
+  }
+  out.sort(function(a,b){
+    var da=Math.hypot(a[0]-Z6_CENTER[0],a[1]-Z6_CENTER[1]);
+    var db=Math.hypot(b[0]-Z6_CENTER[0],b[1]-Z6_CENTER[1]);
+    return da-db;
+  });
+  return out;
+}
+function drawZone6Label(){
+  Z6_HIT.length=0; Z6_SCREEN=null;
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  /* 탭 판정용 — 6구역 화면 폴리곤(모든 꼭짓점이 앞에 있을 때만) */
+  var sp=[], all=true, i;
+  for(i=0;i<Z6.length;i++){
+    var pr0=project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]]);
+    if(!pr0){ all=false; break; }
+    sp.push([pr0.x,pr0.y]);
+  }
+  if(all) Z6_SCREEN=sp;
+  var pc=project([Z6_CENTER[0],hgt(Z6_CENTER[0],Z6_CENTER[1])+1.0,Z6_CENTER[1]]);
+  if(!pc) return;
+  var near=pc.k>=0.50;
+  var label=near?"서금사6구역 · 2,543세대":"서금사6구역";
+  var fs=clamp(pc.k*26,10,13.2), fs2=Math.max(7,fs*0.62);
+  ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+  var w1=ctx.measureText(label).width;
+  ctx.font="700 "+fs2.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+  var w2=ctx.measureText("경계는 개략 표시").width;
+  var w=Math.ceil(Math.max(w1,w2))+18;
+  var h=Math.round(fs+fs2+11);
+  /* 우리 배지·말풍선과 화면 UI 자리를 먼저 비워 둔다 — 6구역 라벨이 비켜 간다.
+     자리가 없으면 라벨만 살짝 띄우고, 띄운 만큼 얇은 지시선을 내린다 */
+  var blocks=BADGES.concat(UIBOX);
+  var anchors=z6Anchors(), pick=null, lift=0;
+  var dys=[0,-34,34,-60,60,-84,84];
+  for(var di=0;di<dys.length&&!pick;di++){
+    for(i=0;i<anchors.length&&!pick;i++){
+      var ap=project([anchors[i][0],hgt(anchors[i][0],anchors[i][1])+1.0,anchors[i][1]]);
+      if(!ap) continue;
+      var cy=ap.y+dys[di];
+      if(ap.x-w/2<3||ap.x+w/2>VW-3||cy-h/2<3||cy+h/2>VH-3) continue;
+      if(boxHits(blocks,ap.x,cy,w,h,3)) continue;
+      pick={x:ap.x,y:cy,ax:ap.x,ay:ap.y}; lift=dys[di];
+    }
+  }
+  if(!pick) return;   /* 자리가 없으면 우리 배지가 먼저다 */
+  var x=pick.x, y=pick.y;
+  if(lift){
+    ctx.save();
+    ctx.strokeStyle=light?"rgba(210,120,16,.72)":"rgba(255,178,96,.66)";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(x, y+(lift<0?h/2:-h/2));
+    ctx.lineTo(pick.ax, pick.ay);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(pick.ax,pick.ay,2.2,0,Math.PI*2);
+    ctx.fillStyle=light?"rgba(222,124,16,.9)":"rgba(255,178,96,.9)";
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.shadowColor="rgba(120,60,0,.26)"; ctx.shadowBlur=7; ctx.shadowOffsetY=2;
+  roundRect(ctx,x-w/2,y-h/2,w,h,h/2);
+  ctx.fillStyle=light?"rgba(255,148,26,.96)":"rgba(255,168,66,.96)";
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=light?"rgba(255,255,255,.55)":"rgba(255,255,255,.32)";
+  ctx.lineWidth=1; ctx.stroke();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=light?"#241300":"#1B1000";
+  ctx.fillText(label,x,y-h/2+5+fs/2);
+  ctx.font="700 "+fs2.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=light?"rgba(52,28,0,.60)":"rgba(40,22,0,.62)";
+  ctx.fillText("경계는 개략 표시",x,y+h/2-5-fs2/2);
+  Z6_HIT.push({x:x,y:y,w:w,h:h});
+}
+function toggleZone6(){
+  if(!R.host) return;
+  if(R.host.classList.contains("s3-fs")) setZone6(!R.host.classList.contains("z6-open"));
+  else setZone6(!R.host.classList.contains("z6-inline"));
+}
 function drawSunPath(sun,withLabels){
   var R=S.mode==="window"?520:1500;
   var cx=S.mode==="window"?cam.x:TARGET.x, cz=S.mode==="window"?cam.z:TARGET.z;
@@ -2264,6 +2484,7 @@ function unitFloor(){
 function drawScene3D(sun,sc){
   drawTerrain(sun);
   drawDistrict(sc);
+  drawZone6();
   drawPads(sc);
   drawContours();
   drawShadows(sun);
@@ -2310,7 +2531,7 @@ function drawScene3D(sun,sc){
     }
   }
   BADGES.length=0;
-  if(S.mode!=="window") drawLabels();
+  if(S.mode!=="window"){ drawLabels(); drawZone6Label(); }
 }
 var PERF={n:0,sum:0,max:0,last:0};
 function draw(){
@@ -2447,6 +2668,8 @@ function sunPool(F,bay,st){
 }
 
 function drawWindowView(){
+  /* v267 — 창가(1인칭)·단면에서는 6구역 라벨·탭 판정을 쓰지 않는다 */
+  Z6_HIT.length=0; Z6_SCREEN=null;
   if(S.wbay<0) drawBayOverview(); else drawRoomView();
 }
 /* ── 방 하나 — 1인칭 ─────────────────────────────────── */
@@ -2907,6 +3130,8 @@ var el={
   fsScrim:document.getElementById("fsScrim"), fsSheetX:document.getElementById("fsSheetX"),
   hudUnit:document.getElementById("hudUnit"), linebar:document.getElementById("linebar"),
   ctlbar:document.getElementById("ctlbar"),
+  fsSheetTitle:document.getElementById("fsSheetTitle"),
+  z6Panel:document.getElementById("z6Panel"), z6Close:document.getElementById("z6Close"),
   dock:document.querySelector('[data-s3="time"]')
 };
 
@@ -3245,10 +3470,35 @@ function panRoom(dx,dy){
   S.dirty=true;
 }
 /* ── 전체화면 시트(동·층·지형·표) ─────────────────── */
+function setSheetTitle(){
+  if(!el.fsSheetTitle) return;
+  var z6=!!(R.host&&R.host.classList.contains("z6-open"));
+  setTxt(el.fsSheetTitle, z6?"옆 구역 · 서금사6구역":"동 · 층 · 일조 자세히");
+}
 function setSheet(on){
   if(!R.host) return;
   R.host.classList.toggle("unit-open", !!on);
+  if(!on) R.host.classList.remove("z6-open","z6-inline");
   if(on){ S.play=false; updatePlay(); }
+  setSheetTitle();
+}
+/* v267 — 6구역 요약 시트. 전체화면은 아래에서 올라오는 v265 시트를 그대로 쓰고,
+   카드는 별도 화면 전환 없이 카드 안에 펼쳐 스크롤한다 */
+function setZone6(on){
+  if(!R.host) return;
+  if(R.host.classList.contains("s3-fs")){
+    R.host.classList.toggle("z6-open", !!on);
+    R.host.classList.toggle("unit-open", !!on);
+    if(on){ S.play=false; updatePlay(); }
+    setSheetTitle();
+    S.dirty=true;
+  }else{
+    R.host.classList.toggle("z6-inline", !!on);
+    if(on&&el.z6Panel){
+      try{ el.z6Panel.scrollIntoView({behavior:"smooth",block:"center"}); }
+      catch(e){ try{ el.z6Panel.scrollIntoView(); }catch(e2){} }
+    }
+  }
 }
 /* v264 — 하단 독 접기/펼치기 */
 function setDockMin(on){
@@ -3423,6 +3673,12 @@ function pickAt(cx,cy){
     if(B0.d>=0) setBuilding(B0.d);
     return;
   }
+  /* v267 — 옆 구역(6구역) 라벨·영역을 누르면 요약 시트 */
+  for(var zi=0;zi<Z6_HIT.length;zi++){
+    var Z6b=Z6_HIT[zi];
+    if(Math.abs(x-Z6b.x)<=Z6b.w/2+8 && Math.abs(y-Z6b.y)<=Z6b.h/2+8){ toggleZone6(); return; }
+  }
+  if(Z6_SCREEN && inPoly2(Z6_SCREEN,x,y)){ toggleZone6(); return; }
   var best=-1,bestD=1e9;
   for(var i=0;i<B.length;i++){
     var b=B[i];
@@ -3476,6 +3732,7 @@ document.getElementById("dists").addEventListener("click",function(e){
   var t=e.target.closest("[data-dist]"); if(!t) return; setDist(+t.getAttribute("data-dist"));
 });
 if(el.dockFold) el.dockFold.addEventListener("click",function(){ setDockMin(!S.dockMin); });
+if(el.z6Close) el.z6Close.addEventListener("click",function(){ setZone6(false); });
 
 var playBtn=document.getElementById("playBtn"), playIcon=document.getElementById("playIcon");
 function updatePlay(){
@@ -3651,6 +3908,10 @@ function init(){
     siteBox:function(){ return SITE_BB; },
     setSheet:setSheet,
     badges:function(){ return BADGES.slice(); },
+    zone6:function(){ return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN}; },
+    isZone6Open:function(){ return !!(R.host&&R.host.classList.contains("z6-open")); },
+    isZone6Inline:function(){ return !!(R.host&&R.host.classList.contains("z6-inline")); },
+    setZone6:setZone6,
     planBox:function(){ return PLANBOX; }, planRooms:function(){ return PLANHIT.map(function(r){ return {i:r.i,x:r.poly[0][0]+0,y:r.poly[0][1]+0,poly:r.poly}; }); },
     isFullscreen:function(){ return !!(R.host&&R.host.classList.contains("s3-fs")); },
     syncDock:syncDockVar
