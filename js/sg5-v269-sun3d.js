@@ -3309,6 +3309,18 @@ function openUnits(){
     }else body.scrollTop=0;
   }
 }
+function swallowViz(ms){
+  var wrap=el.viz; if(!wrap||wrap.__sw) return;
+  wrap.__sw=1;
+  var stop=function(ev){ ev.stopPropagation(); ev.preventDefault(); };
+  wrap.addEventListener("pointerup",stop,true);
+  wrap.addEventListener("click",stop,true);
+  setTimeout(function(){
+    wrap.removeEventListener("pointerup",stop,true);
+    wrap.removeEventListener("click",stop,true);
+    wrap.__sw=0;
+  }, ms||420);
+}
 function closeUnits(){
   var sh=R.getElementById("uSheet");
   if(sh) sh.setAttribute("aria-hidden","true");
@@ -3371,6 +3383,8 @@ function pickAt(cx,cy){
     if(sh) sh.addEventListener("click",function(e){
       var chip=e.target.closest?e.target.closest("button[data-f]"):null;
       if(chip){
+        /* 시트가 내려가는 동안 같은 자리에 있던 '동·호수 고르기'가 눌리지 않게 0.42초 삼킨다 */
+        swallowViz(420);
         setFloor(+chip.getAttribute("data-f"));
         setLine(+chip.getAttribute("data-l"));
         closeUnits(); setView("window");
