@@ -145,7 +145,7 @@
     /* 범례에는 날짜만 짧게 (예: 12.31) — 앞의 연도는 떼고 월.일만 */
     var cap2 = (cap || t).replace(/^\s*\d{4}\s*\.\s*/, '');
     var dm = cap2.match(/(\d{1,2})\s*\.\s*(\d{1,2})/);
-    return { main: (isPast ? 'D+' : 'D-') + n, pct: pct, label: dm ? dm[1] + '.' + dm[2] : '' };
+    return { main: (isPast ? 'D+' : 'D-') + n, pct: pct, label: dm ? '· ' + dm[1] + '.' + dm[2] : '' };
   }
 
   function readRight() {
