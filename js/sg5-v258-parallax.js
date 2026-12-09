@@ -20,7 +20,7 @@
     + '-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 86%,rgba(0,0,0,0) 100%);'
     + 'mask-image:linear-gradient(180deg,#000 0%,#000 86%,rgba(0,0,0,0) 100%);}'
     + '#' + HOST_ID + '>i{position:absolute;left:0;right:0;top:0;height:256px;display:block;'
-    + 'pointer-events:none;will-change:transform;transform:translate3d(0,0,0);'
+    + 'pointer-events:none;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0);'
     /* 라이트 — 샘플 A의 절반 불투명도. 베이지 성분은 더 낮춰(0.35→0.05) 블루 중심으로. */
     + 'background:'
     + 'linear-gradient(180deg,rgba(198,222,240,.27) 0%,rgba(226,238,247,.15) 40%,rgba(226,214,196,.045) 62%,rgba(204,226,242,.21) 100%),'
@@ -53,15 +53,17 @@
     if (!host) return;
     var hdr = document.querySelector('.rv-header');
     if (!hdr) return;
+    var st0 = window.__sg5v258;
     var scroll = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var hb = hdr.getBoundingClientRect().bottom + scroll;   /* 헤더 아래 끝 */
-    var gap = 0, i, el, list = ['#anQuick'];
-    for (i = 0; i < list.length; i++) {
-      el = document.querySelector(list[i]);
-      if (el && el.getBoundingClientRect().height) {
-        var t = el.getBoundingClientRect().top + scroll - hb;   /* 첫 카드 위 끝 */
-        if (t > 20) { gap = t; break; }
-      }
+    /* 띠는 페이지 맨 위에 붙는 장식이라, 위치·높이는 '맨 위일 때' 한 번만 잰다.
+       헤더가 sticky 라서 스크롤한 뒤에 재면 값이 스크롤만큼 밀린다. */
+    if (scroll >= 2 && st0.top) return;
+    var hb = Math.round(hdr.getBoundingClientRect().bottom + scroll);  /* 헤더 아래 끝 */
+    if (!(hb > 0)) return;
+    var gap = 0, i, el;
+    var q = document.querySelector('#anQuick');
+    if (q && q.getBoundingClientRect().height) {
+      gap = q.getBoundingClientRect().top + scroll - hb;              /* 첫 카드 위 끝 */
     }
     if (!(gap > 20)) gap = 64;
     /* 어떤 카드도 띠 아래로 들어오지 않게 한 번 더 좁힌다 */
@@ -75,14 +77,16 @@
     }
     var h = Math.round(gap);
     if (h > 170) h = 170;
-    host.style.top = Math.round(hb) + 'px';
+    host.style.top = hb + 'px';
     host.style.height = h + 'px';
     var layer = host.firstChild;
     if (layer) {
       layer.style.height = (h * 4) + 'px';
       layer.style.top = (-h * 1.5) + 'px';
     }
-    window.__sg5v258.bandH = h;
+    st0.top = hb;
+    st0.bandH = h;
+    st0.limit = hb + h + 140;
   }
 
   function move() {
