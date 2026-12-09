@@ -8067,7 +8067,30 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v254.2';
+      window.SG5_BUILD_VERSION = 'v255';
+
+      /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
+         하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
+      window.sg5PriceToManwon = function (txt) {
+        var s = String(txt || '').replace(/[\s,]/g, '');
+        var eok = s.match(/([\d.]+)억/);
+        var man = s.match(/([\d.]+)만/);
+        var v = 0;
+        if (eok) v += parseFloat(eok[1]) * 10000;
+        if (man) v += parseFloat(man[1]);
+        if (!eok && !man) {
+          var raw = s.match(/([\d.]+)/);
+          if (raw) v = parseFloat(raw[1]) / 10000;
+        }
+        return isFinite(v) ? Math.round(v) : 0;
+      };
+      window.sg5ManwonLabel = function (man) {
+        man = Math.round(Number(man) || 0);
+        if (!man) return '';
+        var eok = Math.floor(man / 10000), rest = man % 10000;
+        if (!eok) return rest.toLocaleString('ko-KR') + '만';
+        return eok + '억' + (rest ? ' ' + rest.toLocaleString('ko-KR') + '만' : '');
+      };
     })();
   </script>
   <style id="phHubStyles">
@@ -21030,7 +21053,7 @@ window.SG5Share = (function () {
 <div class="dl-tl" id="dlTimeline"></div>
 <div id="dlMini"></div>
 <p class="dl-foot">
-  모든 항목은 <b>2026. 11. 26. 확인</b> 기준이며, 원문 링크는 카드 안에서 열립니다.
+  모든 항목은 <b id="dlFootDate">2026. 11. 26. 확인</b> 기준이며, 원문 링크는 카드 안에서 열립니다.
   확인되지 않은 이야기(단톡방 전언·미확인 기사)는 넣지 않았습니다.
 </p>
     </section>
@@ -27025,7 +27048,7 @@ window.SG5Share = (function () {
 
       var SG5_NEWS_CONFIG = {
         endpoint: 'https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=news',  // Apps Script ?type=news — 매일 아침 자동 갱신
-        timeoutMs: 10000,
+        timeoutMs: 15000,   /* v255 — 첫 로딩 폴백 완화(10초 → 15초) */
         cacheKey: 'sg5_news_cache_v1',
         readKey: 'sg5_news_read_v1'
       };
@@ -29586,7 +29609,7 @@ window.SG5Share = (function () {
       };
 
       /* ── 옆 동네 속보 (2026-11-26 확인분) ─────────────────────── */
-      var SG5_NEIGHBOR_CONFIG = { endpoint: 'https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=daily&part=neighbor', timeoutMs: 4000, cacheKey: 'sg5_neighbor_cache_v1' };
+      var SG5_NEIGHBOR_CONFIG = { endpoint: 'https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=daily&part=neighbor', timeoutMs: 8000, cacheKey: 'sg5_neighbor_cache_v1' }   /* v255 — 느린 망에서 어제 캐시가 남던 문제: 4초 → 8초 */;
 
       var SG5_NEIGHBOR_TODAY = {
         date: '2026-11-26',
@@ -31141,6 +31164,15 @@ window.SG5Share = (function () {
         setText('dlAsOf', data.checkedAt || data.date);
         setText('dlMonthCount', data.monthCount);
         setText('dlMonthAvg', data.monthAvg);
+        /* v255 — '8억 (구서동)' 하드코딩 대신 이번 목록에서 최고가·동을 직접 계산한다 */
+        try {
+          var topWon = -1, topDong = '';
+          (data.items || []).forEach(function (it) {
+            var w = sg5PriceToManwon(it && it.price);
+            if (w > topWon) { topWon = w; topDong = String((it && it.dong) || '').trim().split(/\s+/).pop() || ''; }
+          });
+          if (topWon > 0) setText('dlMonthMax', sg5ManwonLabel(topWon) + (topDong ? ' (' + topDong + ')' : ''));
+        } catch (e) {}
         window.__sg5DailyItems = data.items;
         refreshMainDailyChart();
 
@@ -31190,7 +31222,12 @@ window.SG5Share = (function () {
         var list = data.items.slice().sort(function (a, b) { return String(b.sort || '').localeCompare(String(a.sort || '')); });
         /* ⚠ 고정 문구(2026.11.26 기준) 대신 서버 daily 날짜를 그대로 씁니다. */
         var nbDate = data.date || (list[0] && list[0].sort) || '';
-        if (nbDate) setText('dlNbDate', String(nbDate).replace(/-/g, '.') + ' 기준');
+        if (nbDate) {
+          setText('dlNbDate', String(nbDate).replace(/-/g, '.') + ' 기준');
+          /* v255 — 하단 문구도 같은 확인일로 (예전에는 2026. 11. 26. 로 고정) */
+          var ftD = $('dlFootDate');
+          if (ftD) ftD.textContent = String(nbDate).replace(/-/g, '. ') .replace(/\.\s*$/, '') + ' 확인';
+        }
         var html = '';
         list.forEach(function (it, idx) {
           html += '<button class="dl-tl-item" type="button" data-nb="' + idx + '" aria-label="' + esc(it.title) + ' 핵심 요약과 출처 보기">'
@@ -31223,9 +31260,13 @@ window.SG5Share = (function () {
         var cached = readCache(SG5_NEIGHBOR_CONFIG.cacheKey);
         renderNeighbor(cached && cached.items && cached.items.length ? cached : SG5_NEIGHBOR_TODAY);
         if (!SG5_NEIGHBOR_CONFIG.endpoint) return;
-        fetchJson(SG5_NEIGHBOR_CONFIG.endpoint, SG5_NEIGHBOR_CONFIG.timeoutMs).then(function (json) {
-          if (renderNeighbor(json)) writeCache(SG5_NEIGHBOR_CONFIG.cacheKey, json);
-        }).catch(function () {});
+        fetchJson(SG5_NEIGHBOR_CONFIG.endpoint, SG5_NEIGHBOR_CONFIG.timeoutMs)
+          /* v255 — 한 번 실패하면 백오프 없이 곧바로 1회 더 시도한다.
+             (예전에는 4초에서 끊겨 어제 캐시가 그대로 남았다) */
+          .catch(function () { return fetchJson(SG5_NEIGHBOR_CONFIG.endpoint, SG5_NEIGHBOR_CONFIG.timeoutMs); })
+          .then(function (json) {
+            if (renderNeighbor(json)) writeCache(SG5_NEIGHBOR_CONFIG.cacheKey, json);
+          }).catch(function () {});
       }
 
       /* ── 속보 상세 모달 ───────────────────────────────────────── */
@@ -31597,7 +31638,7 @@ window.SG5Share = (function () {
       /* ── ④-2 오늘의 운세 · 일진 — Apps Script 매일 자동 갱신 ── */
       var SG5_FORTUNE_CONFIG = {
         endpoint: 'https://script.google.com/macros/s/AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=daily&part=fortune',   /* Apps Script — 오늘 일진·12띠, 매일 07:45 자동 갱신분 */
-        timeoutMs: 4000,
+        timeoutMs: 8000,   /* v255 — 4초에서 8초로. 실패하면 1회 재시도 */
         cacheKey: 'sg5_fortune_cache_v1'
       };
 
@@ -31634,9 +31675,12 @@ window.SG5Share = (function () {
         var cached = readCache(SG5_FORTUNE_CONFIG.cacheKey);
         if (cached) renderFortune(cached);
         if (!SG5_FORTUNE_CONFIG.endpoint) return;
-        fetchJson(SG5_FORTUNE_CONFIG.endpoint, SG5_FORTUNE_CONFIG.timeoutMs).then(function (json) {
-          if (renderFortune(json)) writeCache(SG5_FORTUNE_CONFIG.cacheKey, json);
-        }).catch(function () {});
+        fetchJson(SG5_FORTUNE_CONFIG.endpoint, SG5_FORTUNE_CONFIG.timeoutMs)
+          /* v255 — 실패하면 1회 재시도(백오프 없음) */
+          .catch(function () { return fetchJson(SG5_FORTUNE_CONFIG.endpoint, SG5_FORTUNE_CONFIG.timeoutMs); })
+          .then(function (json) {
+            if (renderFortune(json)) writeCache(SG5_FORTUNE_CONFIG.cacheKey, json);
+          }).catch(function () {});
       }
 
       /* ── 시작 ────────────────────────────────────────────────── */
@@ -57350,6 +57394,10 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v252-feat.js?v=252.2" defer></script>
 <script src="js/sg5-v253-r5a.js?v=253" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
+<script src="js/sg5-v255-polish.js?v=255" defer></script>
+<script src="js/sg5-v255-motion.js?v=255" defer></script>
+<script src="js/sg5-v255-info.js?v=255" defer></script>
+<script src="js/sg5-v255-feat.js?v=255" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
