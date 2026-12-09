@@ -138,6 +138,26 @@ html body .v265-press, html body .v265-press-row{
   .v265-fade-in, .v265-fade-out,
   .rv-pane.v262-ghost.v265-ghost{ animation: none !important; }
   html body .v265-press:active, html body .v265-press-row:active{ transform: none !important; }
+  /* 예전 세대(ap*)의 겹침 화면 모션도 꺼 준다 — 움직임을 줄이는 사용자에게는
+     우리가 맡는 화면에 모션이 하나도 남지 않아야 한다. */
+  html body #newsModal, html body #newsModal *,
+  html body #pdfModal, html body #pdfModal *,
+  html body #dlModal, html body #dlModal *,
+  html body #sg5AptModal, html body #sg5AptModal *,
+  html body #sg5AuthModal, html body #sg5AuthModal *,
+  html body #sg5MyPageModal, html body #sg5MyPageModal *,
+  html body #sg5MemberAdminModal, html body #sg5MemberAdminModal *,
+  html body #sg5NotiModal, html body #sg5NotiModal *,
+  html body #ownApplyModal, html body #ownApplyModal *,
+  html body #ownAdminModal, html body #ownAdminModal *,
+  html body #sg5RankModal, html body #sg5RankModal *,
+  html body #sg5NoticeModal, html body #sg5NoticeModal *,
+  html body #sg5AiChatModal, html body #sg5AiChatModal *,
+  html body #sg5SettingsBackdrop, html body #sg5SettingsBackdrop *,
+  html body #sg5QuickEditModal, html body #sg5QuickEditModal *,
+  html body #rvShareSheet, html body #rvShareSheet *,
+  html body #umLayerSheet, html body #umLayerSheet *,
+  html body .sg5v-modal, html body .sg5v-modal *{ animation-duration: .001s !important; }
 }
 `;
 
