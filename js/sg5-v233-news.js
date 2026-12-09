@@ -161,6 +161,9 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
 
   /* ══════════════ 2) 기사 사진 확대 ══════════════ */
   var zoomRoot = null, zoomImg = null, zoomCap = null, zOpen = false;
+  /* v261 — 확대 뷰를 닫은 직후의 클릭을 잠깐 삼킨다.
+     닫히는 순간 그 자리에 드러난 기사 모달의 ✕ 가 같은 탭을 받아 기사까지 닫혔다. */
+  var nmzShieldUntil = 0;
 
   /* ══════════════ v256 · 사진 확대 뷰 제스처 (경계 클램프 · 120Hz · 관성) ══════════════
      · 두 손가락 벌리기/오므리기 = 1.0x ~ 4.0x (브라우저 기본 확대 대신 직접 계산 →
@@ -556,6 +559,7 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     nzLastTr = ''; nzLastZoom = false;
     zoomRoot.classList.remove('open');
     document.body.classList.remove('nmz-on');
+    nmzShieldUntil = performance.now() + 380;
     setTimeout(function () { if (!zOpen && zoomImg) { zoomImg.removeAttribute('src'); } }, 220);
   }
 
@@ -611,6 +615,13 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     /* v260 — v250 이 여기서 wheel 전파를 끊고 있었는데, 그 바람에 확대 뷰 자신의
        휠 확대 핸들러까지 막혀 데스크톱에서 휠 확대가 동작하지 않았다. 걷어냈다.
        (확대 뷰는 화면을 덮고 있고, 그 핸들러가 preventDefault 로 뒤 스크롤을 막는다) */
+
+    /* 확대 뷰를 닫은 직후 380ms — 그 탭이 뒤 화면(기사 모달의 ✕ 등)에 닿지 않게 */
+    document.addEventListener('click', function (e) {
+      if (performance.now() < nmzShieldUntil) {
+        try { e.stopPropagation(); e.preventDefault(); } catch (err) {}
+      }
+    }, true);
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && zOpen) { e.stopPropagation(); closeZoom(); }
