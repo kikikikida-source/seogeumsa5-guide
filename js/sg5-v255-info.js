@@ -149,6 +149,9 @@
     /* 100일을 한 바퀴로 두는 눈금 — 값은 D-day 그대로 보여 준다 */
     var pct = clamp(isPast ? 0 : (100 - Math.min(n, 100)), 1, 100);
     var cap = txt(s).replace(/^다음 일정\s*·\s*/, '');
+    /* #scStats 의 small에는 날짜가 없어 #dtlDday 의 <em>(12.31 검토 예정)에서 보충한다 */
+    var dEm = $('dtlDday') ? $('dtlDday').querySelector('em') : null;
+    if (!/(\d{1,2})\s*\.\s*(\d{1,2})/.test(cap) && dEm) cap = txt(dEm);
     /* 범례에는 날짜만 짧게 (예: 12.31) — 앞의 연도는 떼고 월.일만 */
     var cap2 = (cap || t).replace(/^\s*\d{4}\s*\.\s*/, '');
     var dm = cap2.match(/(\d{1,2})\s*\.\s*(\d{1,2})/);
