@@ -84,9 +84,9 @@ html[data-theme="dark"] body .sg5-est{ color: #FFB48A; background: rgba(255,180,
     if (el.getAttribute('data-v') !== 'v256') { el.textContent = CSS; el.setAttribute('data-v', 'v256'); }
   }
 
+  /* v256 새 카드는 처음부터 이 규칙대로 썼으므로 대상에서 뺀다(이중 변형 방지) */
   var SCOPE = ['calc', 'fundPlan', 'sg5MoveCountdown', 'sg5Tornado', 'sg5Density',
-    'delay', 'progress', 'sg5PaymentLedger', 'moveLoanCalc', 'daily',
-    'sg5WhoOwns', 'sg5Cohort', 'sg5IncomeMatrix'];
+    'delay', 'progress', 'sg5PaymentLedger', 'moveLoanCalc', 'daily'];
 
   var SKIP_TAG = { SCRIPT: 1, STYLE: 1, SVG: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1, CODE: 1, PRE: 1, U: 1 };
 
@@ -112,7 +112,8 @@ html[data-theme="dark"] body .sg5-est{ color: #FFB48A; background: rgba(255,180,
   }
 
   /* ── ③ 끝에 붙은 단위를 숫자 오른쪽 아래로 ───────────────────────────── */
-  var UNIT_RE = /^(.*?[\d)])(\s*)(만\s*원|억\s*원|만|억|㎡|%|개월|일|세대|명|평)\s*$/;
+  /* '%' 는 숫자에 붙여 쓴다(60.5%) — 단위 아래첨자는 원·㎡·개월 같은 것만 */
+  var UNIT_RE = /^(.*?[\d)])(\s*)(만\s*원|억\s*원|만|억|㎡|개월|일|세대|명|평)\s*$/;
 
   function wrapUnit(node) {
     var v = node.nodeValue;
