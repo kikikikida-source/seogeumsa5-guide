@@ -36209,8 +36209,9 @@ var MYE_LUNAR_BITS = [
         if (!el) return;
         var now = new Date();
         /* 2024-07-29 ~ 오늘 '지난 개월' — 하루가 안 찬 달은 세지 않는다.
-           (예전에는 months+1 로 적어 2026-12-09 에 29개월로 나왔다. #delay·#progress 는 28개월) */
-        var months = (now.getFullYear() - 2024) * 12 + (now.getMonth() - 7);
+           (예전에는 months+1 로 적어 2026-12-09 에 29개월로 나왔다. #delay·#progress 는 28개월)
+           getMonth() 는 0부터라 7월 = 6. */
+        var months = (now.getFullYear() - 2024) * 12 + (now.getMonth() - 6);
         if (now.getDate() < 29) months -= 1;
         el.textContent = String(Math.max(1, months));
       }
