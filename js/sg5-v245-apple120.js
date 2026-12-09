@@ -591,18 +591,23 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     /* 안전장치 — 어떤 이유로 관찰이 안 붙어도 화면 안에 있으면 반드시 보이게 */
     window.a120RevealInView = function (force) {
       var now = Date.now();
-      for (var i = revealPending.length - 1; i >= 0; i--) {
+      /* v270 — 예전에는 카드마다 rect 를 재고 그 자리에서 클래스를 바꿔, 카드가 많을수록
+         문서 전체를 다시 배치했다(탭 전환 때 0.3~0.4초). 전부 재고 → 전부 쓴다. */
+      var hit = [], keep = [];
+      for (var i = 0; i < revealPending.length; i++) {
         var el = revealPending[i];
-        if (!document.documentElement.contains(el)) { revealPending.splice(i, 1); continue; }
+        if (!document.documentElement.contains(el)) continue;
         var r = el.getBoundingClientRect();
         var near = r.height && r.top < window.innerHeight + 60 && r.bottom > -60;
         var stale = now - (Number(el.getAttribute('data-a120-at')) || now) > 4500;
-        if (near || stale || force) {
-          el.classList.remove('a120-pre');
-          el.classList.add('a120-done');
-          el.setAttribute('data-a120', 'in');
-          revealPending.splice(i, 1);
-        }
+        if (near || stale || force) hit.push(el);
+        else keep.push(el);
+      }
+      revealPending = keep;
+      for (var j = 0; j < hit.length; j++) {
+        hit[j].classList.remove('a120-pre');
+        hit[j].classList.add('a120-done');
+        hit[j].setAttribute('data-a120', 'in');
       }
     };
     /* 어떤 이유로 관찰이 안 붙어도(글자 크기 배율 등) 스크롤할 때마다 한 번씩 확인 */
