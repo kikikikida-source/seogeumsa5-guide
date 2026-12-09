@@ -1,13 +1,20 @@
 /* ============================================================================
-   서금사5구역 안내 — v259 ① 3D 일조량 시뮬레이터 카드 (#sun3d)
+   서금사5구역 안내 — 3D 일조량 시뮬레이터 카드 (#sun3d)
    - _sun3d_v3/sample-sun3d-v3.html 을 Shadow DOM 안에 그대로 올린다.
      (샘플의 CSS·id 가 앱 화면과 섞이지 않는다)
    - 테마는 앱(html[data-theme])을 따라가고, 화면 밖에서는 rAF 를 멈춘다.
+
+   v263
+   · '크게 보기'는 카드 더미를 스크롤하는 확장이 아니라 **진짜 전체화면**이다.
+     상단 닫기 바 + 화면을 꽉 채우는 3D 뷰. 계절·시간은 하단 유리 독,
+     동·층·지형·표는 아래에서 올라오는 시트로만 둔다.
+   · 열고 닫을 때 카드 자리를 같은 높이의 빈 슬롯으로 잡아 두어
+     페이지가 접히거나 스크롤이 튀지 않는다(닫으면 정확히 원래 자리).
    ========================================================================== */
 (function () {
   'use strict';
-  if (window.__sg5v259s3) return;
-  window.__sg5v259s3 = 1;
+  if (window.__sg5v263s3) return;
+  window.__sg5v263s3 = 1;
 
   var D = document;
   var mount = D.getElementById('sun3dMount');
@@ -92,6 +99,7 @@
     /* 탭 이동으로 display 가 바뀔 때 */
     var lastW = 0;
     setInterval(function () {
+      if (isFs) return;
       var r = host.getBoundingClientRect();
       if (r.width > 0 && Math.abs(r.width - lastW) > 2) {
         lastW = r.width;
@@ -100,7 +108,7 @@
     }, 900);
   }
 
-  /* 크게 보기 */
+  /* ── 전체화면 ─────────────────────────────────────────────── */
   var ov = D.createElement('div');
   ov.className = 's3-overlay';
   ov.id = 'sun3dOverlay';
@@ -108,33 +116,103 @@
   ov.setAttribute('aria-modal', 'true');
   ov.setAttribute('aria-label', '3D 일조량 크게 보기');
   ov.innerHTML = '<div class="s3-ov-bar">'
-    + '<b>3D 일조량 체감</b>'
-    + '<span>손가락으로 돌려 보세요 · 두 손가락 없이 화면을 끌면 회전</span>'
+    + '<b id="sun3dFsTitle">3D 일조량 체감</b>'
+    + '<span class="s3-ov-hint">손가락으로 돌려 보세요</span>'
     + '<button type="button" class="s3-ov-x" data-s3-full aria-label="닫기">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
     + '</div><div class="s3-ov-body"></div>';
   D.body.appendChild(ov);
+  var ovBody = ov.querySelector('.s3-ov-body');
 
-  var isFs = false;
-  function setFs(on) {
+  /* 전체화면 동안 카드 자리를 지켜 주는 빈 슬롯 */
+  var slot = D.createElement('div');
+  slot.className = 's3-slot';
+  slot.setAttribute('aria-hidden', 'true');
+
+  var isFs = false, scroll0 = 0, bodyOverflow0 = '', gen = 0;
+
+  function reduce() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
+  function setFs(on, opts) {
     if (on === isFs) return;
+    opts = opts || {};
     isFs = on;
-    var body = ov.querySelector('.s3-ov-body');
+    var my = ++gen;
+
     if (on) {
-      body.appendChild(host);
+      closeSheet();
+      scroll0 = window.pageYOffset || D.documentElement.scrollTop || 0;
+      var r0 = host.getBoundingClientRect();
+      slot.style.height = Math.round(Math.max(120, r0.height)) + 'px';
+      if (!slot.parentNode) mount.appendChild(slot);
+
+      ovBody.appendChild(host);
       host.classList.add('s3-fs');
       ov.classList.add('is-on');
+      bodyOverflow0 = D.body.style.overflow;
       D.body.style.overflow = 'hidden';
+      D.body.classList.add('s3-fs-lock');
+
+      /* 카드 자리에서 화면으로 떠오르는 느낌 (FLIP) */
+      var r1 = host.getBoundingClientRect();
+      if (!reduce() && r1.width) {
+        var ox = ((r0.left + r0.width / 2) - r1.left) / r1.width * 100;
+        var oy = ((r0.top + r0.height / 2) - r1.top) / r1.height * 100;
+        host.style.transformOrigin = ox + '% ' + oy + '%';
+        host.style.transition = 'none';
+        host.style.transform = 'scale(.94)';
+        ov.style.transition = 'none';
+        ov.style.opacity = '0';
+        // 다음 프레임에 애니메이션
+        void host.offsetHeight;
+        requestAnimationFrame(function () {
+          host.style.transition = 'transform .34s cubic-bezier(.32,.72,0,1)';
+          host.style.transform = 'none';
+          ov.style.transition = 'opacity .22s ease';
+          ov.style.opacity = '1';
+        });
+      }
     } else {
-      host.classList.remove('s3-fs');
-      ov.classList.remove('is-on');
-      mount.appendChild(host);
-      D.body.style.overflow = '';
+      closeSheet();
+      if (!opts.instant && !reduce()) {
+        ov.style.transition = 'opacity .2s ease';
+        ov.style.opacity = '0';
+        host.style.transition = 'transform .24s cubic-bezier(.4,0,.6,1)';
+        host.style.transform = 'scale(.96)';
+      }
+      var finish = function () {
+        if (my !== gen) return;
+        host.classList.remove('s3-fs');
+        host.style.transition = '';
+        host.style.transform = '';
+        host.style.transformOrigin = '';
+        ov.classList.remove('is-on');
+        ov.style.transition = '';
+        ov.style.opacity = '';
+        mount.appendChild(host);
+        if (slot.parentNode) slot.parentNode.removeChild(slot);
+        D.body.style.overflow = bodyOverflow0;
+        D.body.classList.remove('s3-fs-lock');
+        try { window.scrollTo(0, scroll0); } catch (e) {}
+        try { window.SUN3D && window.SUN3D.resized && window.SUN3D.resized(); } catch (e) {}
+        /* 늦게 줄어든/늘어난 레이아웃(이미지·폰트)에 밀리지 않게 한 번 더 */
+        setTimeout(function () { try { window.scrollTo(0, scroll0); } catch (e) {} }, 70);
+      };
+      if (opts.instant || reduce()) finish();
+      else setTimeout(finish, 210);
     }
+
     setTimeout(function () {
       try { window.SUN3D && window.SUN3D.resized && window.SUN3D.resized(); } catch (e) {}
-      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-    }, 80);
+      try { window.SUN3D && window.SUN3D.syncDock && window.SUN3D.syncDock(); } catch (e) {}
+    }, on ? 30 : 90);
+  }
+
+  function closeSheet() {
+    try { if (window.SUN3D && window.SUN3D.setSheet) window.SUN3D.setSheet(false); } catch (e) {}
+    if (root) { try { root.host.classList.remove('unit-open'); } catch (e) {} }
   }
 
   D.addEventListener('click', function (e) {
@@ -142,14 +220,22 @@
     if (!t || !t.closest) return;
     if (t.closest('[data-s3-full]')) {
       e.preventDefault();
+      e.stopPropagation();
       setFs(!isFs);
-      return;
     }
-    if (isFs && t === ov) setFs(false);
-  });
+  }, true);
 
   D.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && isFs) setFs(false);
+  });
+
+  /* 방향 전환·창 크기 */
+  window.addEventListener('resize', function () {
+    if (!isFs) return;
+    try { window.SUN3D && window.SUN3D.resized && window.SUN3D.resized(); } catch (e) {}
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { try { window.SUN3D && window.SUN3D.resized && window.SUN3D.resized(); } catch (e) {} }, 260);
   });
 
   var CSS = `
@@ -164,25 +250,33 @@
 :root[data-theme="dark"] .s3-bar .s3-full-btn{background:#1C1C1E;color:#E6E8EC;border-color:rgba(255,255,255,.16)}
 .s3-bar .s3-full-btn svg{width:12px;height:12px}
 .s3-bar .s3-full-btn:active{transform:scale(.96)}
+.s3-slot{display:block}
+
+/* 전체화면 */
 .s3-overlay{position:fixed;inset:0;z-index:2147483200;display:none;background:#EFEFF3;
-  padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  padding:calc(4px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
 :root[data-theme="dark"] .s3-overlay{background:#000}
-.s3-overlay.is-on{display:flex;flex-direction:column;gap:8px}
-.s3-ov-bar{display:flex;align-items:center;gap:8px;padding:2px 4px}
-.s3-ov-bar b{font-size:14px;font-weight:800;letter-spacing:-.03em}
-.s3-ov-bar span{font-size:10px;font-weight:700;color:#8A909B;letter-spacing:-.01em;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap}
-.s3-ov-bar .s3-ov-x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(118,118,128,.14);
-  color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
+.s3-overlay.is-on{display:flex;flex-direction:column;gap:4px}
+.s3-ov-bar{display:flex;align-items:center;gap:8px;height:40px;flex:none;padding:0 4px 0 6px}
+.s3-ov-bar b{font-size:14px;font-weight:800;letter-spacing:-.03em;flex:none}
+.s3-ov-bar .s3-ov-hint{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:#8A909B;
+  letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s3-ov-bar .s3-ov-x{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;
+  background:rgba(118,118,128,.14);color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
 .s3-ov-bar .s3-ov-x svg{width:16px;height:16px}
-.s3-ov-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  border-radius:18px;background:#EFEFF3}
+.s3-ov-body{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;border-radius:20px;
+  background:#EFEFF3;touch-action:pan-y;overscroll-behavior:contain}
 :root[data-theme="dark"] .s3-ov-body{background:#000}
-.s3-ov-body .s3-host{margin:0}
+.s3-ov-body .s3-host{margin:0;height:100%;border-radius:20px;overflow:hidden;will-change:transform}
 .s3-fail{font-size:12px;font-weight:700;color:#8A909B;padding:14px;text-align:center}
+/* 뒤 화면이 흔들리지 않게 — touch-action 은 시트 스크롤까지 막으므로 걸지 않는다 */
+body.s3-fs-lock{overscroll-behavior:none}
 /* v259 — v250 목차 바가 '아주 크게' 360px 화면에서 4px 넘치던 것(이전부터 있던 것) */
 @media (max-width:400px){
   .rv-pane.is-active .v250-nav{margin-left:0;margin-right:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .s3-overlay,.s3-ov-body .s3-host{transition:none!important}
 }
 `;
   var s2 = D.createElement('style');
@@ -197,6 +291,7 @@
   window.sg5Sun3d = {
     open: function () { setFs(true); },
     close: function () { setFs(false); },
+    isOpen: function () { return isFs; },
     root: function () { return root; }
   };
 })();

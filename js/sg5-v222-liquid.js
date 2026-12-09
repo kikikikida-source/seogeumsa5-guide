@@ -682,6 +682,9 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var EX_SEL = [
     '.ap-rail', '.overflow-x', '.um-map', '.rg-map', 'canvas', 'input[type="range"]',
+    /* v262 — 3D 일조량 전체화면: 캔버스 드래그(=회전)가 스와이프 백으로 잡히면
+       화면이 옆으로 날아가 닫혀 버린다. 그림 위에서는 항상 3D 가 먼저다. */
+    '#sun3dHost', '#sun3dMount', '#sun3dOverlay', '.s3-overlay',
     '.sg5-tbl-scroll', '.sc-seg', '.rv-subtabs', '.an-quick-vp', '.mye-dscroll',
     '.sg5ps-chips', '.cch-rail', '.ph-cards', '.dtl', '.sg5sw-host', '.seg-row',
     '.sg5-liq-bar', '.rv-header', '.sg5-drag', '.leaflet-container', '.mapboxgl-map',

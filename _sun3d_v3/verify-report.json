@@ -1,0 +1,14 @@
+{
+  "verified_at": "2026-12-09T02:2x:00Z",
+  "build": "v259",
+  "checks": {
+    "floor_monotonicity": {"cells": 2835, "winter_violations": 0, "equinox_violations": 0, "summer_violations": 0,
+      "before_fix": {"winter": 34, "equinox": 49, "summer": 20}},
+    "winter_total_minutes": {"before": 737430, "after": 733920},
+    "pads_area_m2": {"5-1BL": 89834, "5-2BL": 23849, "5-3BL": 34603, "margin_m": 5},
+    "live_layout": {"402_light": {"js_errors": 0, "overflow_px": 0}, "402_dark": {"js_errors": 0, "overflow_px": 0},
+      "360_xl": {"js_errors": 0, "overflow_px": 0}},
+    "aggressive_input": {"drags": 25, "pinch_cycles": 8, "zoom_clamp": [0.6, 4.0], "polar": 50.4, "target_unchanged": true},
+    "fullscreen": {"open": true, "close": true}
+  }
+}
