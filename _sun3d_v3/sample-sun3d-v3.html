@@ -2051,7 +2051,8 @@ function drawLabels(){
     var short=L.b.short+"동";
     /* 제자리 → 동 번호만 → 한 칸 위 → 한 칸 아래 */
     var tries=[[full,fs0,0],[short,Math.max(8.2,fs0-0.5),0],
-               [short,Math.max(8.2,fs0-0.5),-1],[short,Math.max(8.2,fs0-0.5),1]];
+               [short,Math.max(8.2,fs0-0.5),-1],[short,Math.max(8.2,fs0-0.5),1],
+               [short,Math.max(8,fs0-0.8),-2],[short,Math.max(8,fs0-0.8),2]];
     var picked=null;
     for(var ti=0;ti<tries.length&&!picked;ti++){
       var tf=tries[ti];
@@ -2065,6 +2066,8 @@ function drawLabels(){
     }
     if(!picked) continue;
     placed.push({x:picked.x,y:picked.y,w:picked.w,h:picked.h});
+    /* 선택 동의 '세대 진입' 말풍선 자리도 미리 비워 둔다 */
+    if(picked.sel) placed.push({x:picked.x,y:picked.y+picked.h/2+12,w:68,h:20});
     out.push(picked);
   }
   /* 선택 동 배지가 맨 위에 오도록 역순으로 */
