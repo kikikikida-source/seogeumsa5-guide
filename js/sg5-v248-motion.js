@@ -506,6 +506,9 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
   }
 
   function initPullNext() {
+    /* v265 · 2026-12-09 사용자 요청 — 바닥에서 세로로 당겨 다음 탭으로 넘기는 제스처도
+       '손끝 미끄러짐으로 화면이 바뀌는' 동작이라 함께 꺼 둔다. 탭은 하단 5탭 버튼으로만 바꾼다. */
+    if (window.SG5_SLIDE_SWITCH !== true) return;
     document.addEventListener('touchstart', function (e) {
       if (PULL.busy || !e.touches || e.touches.length !== 1) { PULL.on = false; return; }
       if (pullBlocked(e.target) || !atBottom()) { PULL.on = false; return; }

@@ -708,6 +708,10 @@
   }
 
   function initSwipeBack() {
+    /* v265 · 2026-12-09 사용자 요청 — '옆으로 밀어 화면 닫기(엣지 스와이프)'도 끈다.
+       화면 전환이 손가락 미끄러짐만으로 일어나지 않게 한다. 모달은 X · 바깥 탭 ·
+       폰 뒤로가기로 닫는다. */
+    if (window.SG5_SLIDE_SWITCH !== true) return;
     var sw = null;
 
     D.addEventListener('pointerdown', function (e) {

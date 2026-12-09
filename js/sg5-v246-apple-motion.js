@@ -615,6 +615,12 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
         go(dx < 0 ? 1 : -1);
       }
     }
+    /* v265 · 2026-12-09 사용자 요청 — '옆으로 밀어 탭 바꾸기'를 끈다.
+       홈·3D 일조량 전체화면·모든 화면에서 손가락이 옆으로 미끄러져도 화면은 그대로다.
+       (오늘의 신문 기사 좌우 넘김 #newsFlipStage, 표·차트 가로 스크롤은 이 코드와 무관)
+       다시 쓰려면 이 스크립트보다 먼저 window.SG5_SLIDE_SWITCH = true 만 두면 된다. */
+    if (window.SG5_SLIDE_SWITCH !== true) { window.a246SwipeGo = go; return; }
+
     D.addEventListener('touchstart', onStart, { passive: true, capture: true });
     D.addEventListener('touchmove', onMove, { passive: true, capture: true });
     D.addEventListener('touchend', onEnd, { passive: true, capture: true });
