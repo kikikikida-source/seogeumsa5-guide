@@ -279,13 +279,13 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
     var sec = $('sg5WhoOwns');
     if (!sec) {
       sec = newSection('sg5WhoOwns', '사업 현황 · 소유',
-        '3,802세대의 주인 — 내 집 <b>2,301</b> · 파는 집 <b>1,115</b> · 빌려주는 집 <b>386</b>',
+        '3,802세대의 주인 — 조합원 <b>2,301</b> · 일반분양 <b>1,115</b> · 임대 <b>386</b>',
         '완성되는 3,802세대가 <b>누구 집</b>인지 한 장으로 봅니다. 조합원분은 공개자료, 임대는 고시, 일반분양은 둘을 뺀 <b>계산값</b>입니다.',
         'i-home');
       sec.innerHTML += '<div class="sg5c-card v256-card">'
         + '<div class="sg5c-eb">사업 · 소유 구분</div>'
         + '<h3>' + ico('i-home', 15) + '누구 집인가</h3>'
-        + '<p class="sg5c-lead">세 집 중 <b>두 집</b>은 조합원 몫입니다.</p>'
+        + '<p class="sg5c-lead">조합원 몫이 <b>60.5%</b> — 나머지 1,501세대는 일반분양·임대입니다.</p>'
         + '<div class="v256w">'
         + '  <div class="v256w-donut">' + donutSvg()
         + '    <div class="v256w-mid"><b>3,802</b><span>세대</span></div>'
@@ -402,7 +402,7 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
           return '<span><i style="background:' + STAGE_COLOR[k] + '"></i>' + esc(k) + ' <b>' + cohortCount()[k] + '</b></span>';
         }).join('')
         + '</div>'
-        + '<div class="v256c-pick" id="v256cPick" aria-live="polite">칸을 누르면 구역 이름과 날짜가 나옵니다. <b>우리 칸</b>은 파란 테두리입니다.</div>'
+        + '<div class="v256c-pick" id="v256cPick" aria-live="polite">칸을 누르면 구역 이름과 날짜가 보입니다. <b>우리 칸</b>은 파란 테두리입니다.</div>'
         + '<div class="v256c-cmp">'
         + '  <div><u>우리 구간</u><b>' + COH.oursMonths.toFixed(1) + '<small>개월</small></b></div>'
         + '  <div><u>부산 ' + COH.n + '곳 중앙값</u><b>' + COH.medMonths.toFixed(1) + '<small>개월</small></b></div>'
