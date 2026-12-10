@@ -5836,6 +5836,11 @@ function fitSiteZoom(){
   var availH=Math.max(140, VH-padT-padB-dock);
   var yMid=padT+availH/2;
   S.fitDock=dock;
+  /* v294 — 구도를 매번 0 에서 다시 잡는다. 이전에는 S.cy 가 누적되고, 루프 안에서
+     updateFocal() 이 없어 바뀐 S.cy 가 화면에 반영되지 않았다 → 보정값이 계속 쌓여
+     한계값(±1200)까지 달리고, 구도를 다시 맞출 때마다 단지가 조금씩 작아졌다. */
+  S.cy=0; S.cyT=0;
+  updateFocal();
   for(var pass=0;pass<5;pass++){
     updateCam();
     var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9, i, any=false;
@@ -5871,6 +5876,7 @@ function fitSiteZoom(){
     var dy=yc-yMid;
     S.cy=clamp((S.cy||0)+dy,-1200,1200);
     S.cyT=S.cy;
+    updateFocal();          /* v294 — 바뀐 S.cy 를 VCY 에 반영한 뒤 다음 패스를 잰다 */
     if(Math.abs(dy)<1.5&&Math.abs(sc-1)<0.015) break;
   }
   S.anim=false; S.vaz=0; S.vpolar=0;
