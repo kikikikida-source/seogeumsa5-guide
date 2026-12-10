@@ -64,7 +64,10 @@
   /* ── 0) 비상 스위치 — ?nov292=1 이면 아무것도 하지 않는다(비교 측정용) ───── */
   try { if (/[?&]nov292=1/.test(location.search)) return; } catch (e) {}
 
-  var MOTION = 420;            /* 전환 모션 + 여유 — 이 동안 3D 는 쉰다 */
+  /* 전환 모션(새 화면 300ms)이 끝난 뒤에도 200ms 여유를 더 둔다 —
+     3D 재그리기(실측 4배 감속 600ms/회)가 모션 꼬리와 겹치면 마지막 프레임들이
+     끊긴다. 모션이 완전히 끝난 다음에 그린다. */
+  var MOTION = 620;
   var motionUntil = 0;
   function inMotion() { return motionUntil > 0 && Date.now() < motionUntil; }
 
