@@ -2569,7 +2569,10 @@ function drawLabels(){
     if(!moved2) break;
   }
   for(i2=0;i2<items.length;i2++){
-    items[i2].y=clamp(items[i2].y,12,VH-12);
+    /* 앵커에서 너무 멀어지지 않게 — 카드와 동의 연결이 흐려지지 않도록 */
+    var IY=items[i2];
+    IY.y=clamp(IY.y, IY.sm.y-IY.h*2.4, IY.sm.y+IY.h*2.4);
+    IY.y=clamp(IY.y,12,VH-12);
   }
   /* 완화로도 겹치는 카드가 남으면(아주 좁은 화면) 우선순위가 낮은 쪽만 조용히 숨긴다
      — 겹친 글자를 남기는 것보다 낫고, 화면이 넓어지면 다시 나타난다. */
