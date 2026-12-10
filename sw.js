@@ -58,10 +58,11 @@ const PRECACHE = [
   '/js/sg5-v258-parallax.js',
   '/js/sg5-v261-news.js',
   '/js/sg5-v262-motion.js',
+  '/js/sg5-v276-perf.js',
+  '/js/sg5-v278-header.js',
   '/js/sg5-v265-motion.js',
   '/js/sg5-v270-transition.js',
   '/js/sg5-v274-smooth.js',
-  '/js/sg5-v278-header.js',
   /* v213 · 총회 모드 — 총회 당일 인터넷이 느려도 이 다섯 화면은 열리도록 미리 받아 둔다 */
   '/data/busan_zone_detail.json',
   '/js/redev-zones-data.js'
