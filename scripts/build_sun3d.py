@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""_sun3d_v3/sample-sun3d-v3.html → js/sg5-v268-sun3d.js 페이로드 생성기
+"""_sun3d_v3/sample-sun3d-v3.html → js/sg5-v####-sun3d.js 페이로드 생성기
 
 원본 샘플(단독 HTML)을 앱 카드용 페이로드로 바꾼다.
   · <style> 전체 → css  (단독 HTML 의 :root/html[...] 선택자를 Shadow DOM 의 :host 로 바꾼다)
@@ -13,7 +13,7 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html'
-OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v268-sun3d.js'
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v273-sun3d.js'
 
 s = SRC.read_text(encoding='utf-8')
 
@@ -64,28 +64,8 @@ js = re.sub(
     '  var th=(R.host&&R.host.getAttribute("data-theme"))||"light";\n'
     '  S.theme=th;\n', js)
 
-# --- 화면 밖이면 rAF 정지
-js = js.replace(
-    'function tick(now){\n  var dt=',
-    'function tick(now){\n  if(R.__visible===false){ S.lastT=now; requestAnimationFrame(tick); return; }\n  var dt=')
-
-# --- 앱이 부르는 훅
-anchor = '    syncDock:syncDockVar'
-if anchor not in js:
-    raise SystemExit('build_sun3d: SUN3D 훅 삽입 위치를 찾지 못했습니다')
-js = js.replace(
-    anchor + '\n  };\n}\ninit();',
-    anchor + '\n  };\n'
-    '  window.SUN3D.setTheme=function(t){\n'
-    '    S.theme=t; S.dirty=true;\n'
-    '    try{ R.host&&R.host.setAttribute("data-theme",t); }catch(e){}\n'
-    '    try{ draw(); }catch(e){}\n'
-    '  };\n'
-    '  window.SUN3D.setVisible=function(v){ R.__visible=!!v; };\n'
-    '  window.SUN3D.resized=function(){ try{ resize(); draw(); }catch(e){} };\n'
-    '}\ninit();')
-
-header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v268)\n'
+# --- 앱이 부르는 훅(SUN3D.setTheme/setVisible/resized/repaint/blank)은 원본에 있다 (v273)
+header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v273)\n'
           '   원본: _sun3d_v3/sample-sun3d-v3.html (실제 경계·SRTM 지형·창가 시점·줌)\n'
           '   build_sun3d.py 가 생성합니다. 직접 고치지 말고 원본을 고친 뒤 다시 만드세요. */\n')
 

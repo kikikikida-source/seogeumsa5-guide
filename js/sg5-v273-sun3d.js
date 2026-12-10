@@ -1,0 +1,4248 @@
+/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v273)
+   원본: _sun3d_v3/sample-sun3d-v3.html (실제 경계·SRTM 지형·창가 시점·줌)
+   build_sun3d.py 가 생성합니다. 직접 고치지 말고 원본을 고친 뒤 다시 만드세요. */
+window.__SG5_SUN3D = {
+  css: "/* ══════════════════════════════════════════════════════════════════\n   서금사5구역 · 3D 일조량 v3 (로컬 샘플)\n   실제 구역 경계(브이월드) + SRTM 표고 + 층·라인별 창가 시점 + 핀치 줌 + 궤도 카메라 고정\n   ══════════════════════════════════════════════════════════════════ */\n*,*::before,*::after{box-sizing:border-box}\n:host{\n  --font:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"SF Pro Display\",\"Apple SD Gothic Neo\",\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif;\n  --page:#EFEFF3;\n  --page-2:#E3E5EA;\n  --ink:#0E1013;\n  --ink-2:#585C65;\n  --ink-3:#888D96;\n  --line:rgba(60,60,67,.12);\n  --card:rgba(255,255,255,.92);\n  --card-solid:#fff;\n  --glass:rgba(255,255,255,.62);\n  --glass-solid:rgba(255,255,255,.88);\n  --glass-ov:rgba(255,255,255,.86);\n  --glass-edge:rgba(255,255,255,.75);\n  --hair:rgba(28,34,48,.10);\n  --chip:rgba(120,120,128,.10);\n  --chip-ink:#3C4149;\n  --chip-on:#0E1013;\n  --chip-on-bg:#fff;\n  --blue:#007AFF;\n  --blue-soft:rgba(0,122,255,.12);\n  --amber:#FF9500;\n  --amber-soft:rgba(255,149,0,.14);\n  --slate:#5B6B80;\n  --slate-soft:rgba(91,107,128,.14);\n  --shadow-s:0 1px 2px rgba(16,24,40,.08),0 4px 14px -8px rgba(16,24,40,.30);\n  --shadow-m:0 2px 5px rgba(16,24,40,.08),0 16px 36px -20px rgba(16,24,40,.45);\n  --seg-bg:rgba(120,120,128,.12);\n  --seg-knob:#fff;\n  --fsx:1;\n}\n:host([data-theme=\"dark\"]){\n  --page:#000;\n  --page-2:#0B0C0F;\n  --ink:#F3F3F6;\n  --ink-2:#A8ACB5;\n  --ink-3:#7C818B;\n  --line:rgba(255,255,255,.12);\n  --card:rgba(28,29,34,.92);\n  --card-solid:#1C1D22;\n  --glass:rgba(28,30,36,.58);\n  --glass-solid:rgba(38,41,48,.88);\n  --glass-ov:rgba(30,32,38,.86);\n  --glass-edge:rgba(255,255,255,.16);\n  --hair:rgba(255,255,255,.14);\n  --chip:rgba(255,255,255,.09);\n  --chip-ink:#C9CDD5;\n  --chip-on:#fff;\n  --chip-on-bg:rgba(255,255,255,.16);\n  --blue:#0A84FF;\n  --blue-soft:rgba(10,132,255,.20);\n  --amber:#FFB340;\n  --amber-soft:rgba(255,179,64,.18);\n  --slate:#9DB0C7;\n  --slate-soft:rgba(157,176,199,.16);\n  --shadow-s:0 1px 2px rgba(0,0,0,.5),0 6px 18px -10px rgba(0,0,0,.9);\n  --shadow-m:0 2px 6px rgba(0,0,0,.55),0 18px 40px -20px rgba(0,0,0,1);\n  --seg-bg:rgba(255,255,255,.10);\n  --seg-knob:rgba(255,255,255,.18);\n}\n:host(.fs-xl){--fsx:1.16}\n:host{margin:0;padding:0}\n:host{\n  background:\n    radial-gradient(120% 60% at 50% 0%, rgba(0,122,255,.06), transparent 70%),\n    var(--page);\n  color:var(--ink);\n  font-family:var(--font);\n  -webkit-font-smoothing:antialiased;\n  -webkit-text-size-adjust:100%;\n  overflow-x:hidden;\n  padding-bottom:calc(18px + env(safe-area-inset-bottom));\n}\n.wrap{\n  max-width:440px; margin:0 auto;\n  padding:calc(10px + env(safe-area-inset-top)) 12px 0;\n  display:flex; flex-direction:column; gap:10px;\n}\n\n/* ── 머리말 ─────────────────────────────────────────────── */\n.head{display:flex; align-items:center; gap:10px; padding:2px 4px 0; min-width:0}\n.head-l{flex:1 1 auto; min-width:0}\n.kicker{\n  display:inline-flex; align-items:center; gap:4px;\n  font-size:calc(9.5px * var(--fsx)); font-weight:800; letter-spacing:.04em;\n  color:var(--blue); text-transform:uppercase; margin-bottom:2px;\n}\n.head h1{\n  margin:0; font-size:calc(18px * var(--fsx)); font-weight:800; letter-spacing:-.035em;\n  line-height:1.18; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;\n}\n.head p{\n  margin:2px 0 0; font-size:calc(10.5px * var(--fsx)); font-weight:600;\n  color:var(--ink-3); letter-spacing:-.02em; white-space:nowrap;\n  overflow:hidden; text-overflow:ellipsis;\n}\n.theme-btn{\n  flex:none; width:58px; height:30px; border:0; padding:2px; border-radius:999px;\n  display:flex; align-items:center; position:relative; cursor:pointer;\n  background:var(--glass); -webkit-backdrop-filter:blur(16px) saturate(180%);\n  backdrop-filter:blur(16px) saturate(180%);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  font-family:inherit;\n}\n.theme-btn i{\n  position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%;\n  background:var(--glass-solid); box-shadow:0 1px 3px rgba(16,24,40,.22);\n  transition:transform .3s cubic-bezier(.32,.72,0,1);\n}\n:host([data-theme=\"dark\"]) .theme-btn i{transform:translateX(28px)}\n.theme-btn span{flex:1; display:flex; align-items:center; justify-content:center; color:var(--ink-2); z-index:1}\n.theme-btn svg{width:13px; height:13px}\n:host([data-theme=\"light\"]) .theme-btn .m-sun{color:#0E1013}\n:host([data-theme=\"dark\"]) .theme-btn .m-moon{color:#F3F3F6}\n\n/* ── 고지 배너 ──────────────────────────────────────────── */\n.notice{\n  display:flex; gap:8px; align-items:flex-start;\n  padding:9px 11px; border-radius:14px;\n  background:var(--card); border:.5px solid var(--line);\n  box-shadow:var(--shadow-s);\n  font-size:calc(10.5px * var(--fsx)); line-height:1.42; color:var(--ink-2);\n  letter-spacing:-.015em; word-break:keep-all;\n}\n.notice b{color:var(--ink); font-weight:700}\n.notice .ni{\n  flex:none; width:15px; height:15px; border-radius:50%; margin-top:1px;\n  background:var(--blue-soft); color:var(--blue);\n  display:flex; align-items:center; justify-content:center;\n  font-size:10px; font-weight:900; font-style:normal;\n}\n\n/* ── 3D 뷰 ──────────────────────────────────────────────── */\n.viz{\n  position:relative; border-radius:22px; overflow:hidden; isolation:isolate;\n  height:clamp(320px, 46vh, 410px);\n  background:#DCEBFA;\n  box-shadow:\n    inset 0 0 0 .5px rgba(255,255,255,.7),\n    0 0 0 .5px rgba(30,40,60,.14),\n    0 16px 38px -20px rgba(16,24,40,.55),\n    0 2px 6px rgba(16,24,40,.06);\n  touch-action:pan-y;\n}\n:host([data-theme=\"dark\"]) .viz{\n  background:#0A101C;\n  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.10),0 0 0 .5px rgba(0,0,0,.9),\n    0 18px 44px -20px rgba(0,0,0,.95);\n}\n#cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab;\n  /* v272 — 과하게 바랜 톤을 조금 살린다(합성 단계라 프레임 비용 없음) */\n  filter:saturate(1.26) contrast(1.03)}\n#cv:active{cursor:grabbing}\n\n/* v273 — 시간·고도·그림자 HUD 를 3D 화면 위에서 걷고 아래 칸(시간 패널) 안 한 줄로 옮겼다.\n   화면 위에는 나침반만 남겨 일조량 뷰를 가리지 않는다. */\n.s3meta{\n  display:flex; align-items:center; gap:8px; margin:8px 2px 0;\n}\n.s3meta .mi{\n  flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:6px;\n  font-size:calc(10px * var(--fsx)); font-weight:800; color:var(--ink-2);\n  letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;\n}\n.s3meta .mi b{\n  font-weight:900; color:var(--ink); font-size:calc(10.5px * var(--fsx));\n  letter-spacing:-.02em; font-variant-numeric:tabular-nums;\n}\n.s3meta .mi i{\n  font-style:normal; font-weight:700; color:var(--ink-3);\n  font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis;\n}\n.s3meta .mi em{font-style:normal; color:var(--amber); font-size:11px; font-weight:900}\n\n.compass{\n  position:absolute; right:10px; top:10px; width:42px; height:42px; border-radius:50%;\n  background:var(--glass-ov);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  pointer-events:none; display:grid; place-items:center;\n}\n.compass .dial{position:relative; width:30px; height:30px}\n.compass .n{\n  position:absolute; left:50%; top:0; transform:translateX(-50%);\n  font-size:7.5px; font-weight:900; color:var(--amber); letter-spacing:0;\n}\n.compass .s{\n  position:absolute; left:50%; bottom:0; transform:translateX(-50%);\n  font-size:7.5px; font-weight:900; color:var(--ink-3); letter-spacing:0;\n}\n.compass .nd{\n  position:absolute; left:50%; top:9px; width:1px; height:5px;\n  transform:translateX(-50%); background:var(--amber); border-radius:1px;\n}\n.compass .sundot{\n  position:absolute; left:50%; top:50%; width:5px; height:5px; border-radius:50%;\n  margin:-2.5px 0 0 -2.5px; background:#FFD60A; box-shadow:0 0 4px rgba(255,214,10,.9);\n}\n\n/* v264 — 화면 위 조작 묶음(시점 칩 · 창가 방 칩)은 한 줄씩 쌓아 올린다 */\n.ctlbar{\n  position:absolute; left:8px; right:8px; bottom:9px;\n  display:flex; flex-direction:column; align-items:center; gap:5px;\n  pointer-events:none;\n}\n.ctlbar>*{pointer-events:auto}\n.views,.bays{\n  display:flex; gap:3px; padding:3px; border-radius:12px;\n  background:var(--glass-ov);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  max-width:100%;\n}\n.views button,.bays button{\n  border:0; background:transparent; font-family:inherit; cursor:pointer;\n  padding:5px 7px; border-radius:9px;\n  font-size:calc(10.5px * var(--fsx)); font-weight:700; letter-spacing:-.02em;\n  color:var(--ink-2); white-space:nowrap; transition:background .18s,color .18s;\n}\n.bays button{padding:4px 6px; font-size:calc(10px * var(--fsx)); font-weight:800}\n.views button[aria-pressed=\"true\"],.bays button[aria-pressed=\"true\"]{background:var(--chip-on-bg); color:var(--chip-on); box-shadow:var(--shadow-s)}\n.bays button[aria-pressed=\"true\"]{background:var(--blue); color:#fff}\n:host([data-theme=\"light\"]) .views button[aria-pressed=\"true\"]{color:#0E1013}\n:host([data-theme=\"dark\"]) .views button[aria-pressed=\"true\"]{color:#fff}\n\n/* 창가 방 칩은 창가 모드에서만 */\n.wctl{display:none; flex-direction:column; align-items:center; gap:4px; max-width:100%}\n.viz.win .wctl{display:flex}\n\n/* 거리 프리셋 — v273 부터 아래 칸(시간 패널) 안 가로 칩으로 */\n.dists{\n  display:flex; flex:none; gap:2px; padding:2px; border-radius:11px; background:var(--seg-bg);\n}\n.dists button{\n  padding:4px 8px; border:0; border-radius:8px; cursor:pointer;\n  background:transparent; font-family:inherit; font-size:calc(9.5px * var(--fsx));\n  font-weight:800; letter-spacing:-.02em; color:var(--ink-2); white-space:nowrap;\n  transition:background .18s,color .18s;\n}\n.dists button[aria-pressed=\"true\"]{background:var(--blue); color:#fff; box-shadow:var(--shadow-s)}\n\n.zoomctl{\n  position:absolute; right:10px; bottom:48px; display:flex; align-items:center; gap:4px;\n  transition:opacity .25s;\n}\n.zoomctl button{\n  width:26px; height:26px; border:0; border-radius:9px; cursor:pointer;\n  font-family:inherit; font-size:15px; font-weight:700; line-height:1;\n  color:var(--ink); background:var(--glass-ov);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  display:grid; place-items:center; padding:0;\n}\n.zoomctl button:active{transform:scale(.94)}\n.viz.win .zoomctl{bottom:78px}\n.zoombadge{\n  min-width:38px; height:22px; border-radius:8px; display:grid; place-items:center;\n  font-size:calc(9.5px * var(--fsx)); font-weight:800; font-variant-numeric:tabular-nums;\n  color:var(--ink-2); background:var(--glass-ov);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  letter-spacing:-.01em;\n}\n\n.drag-hint{\n  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);\n  padding:6px 12px; border-radius:999px; pointer-events:none;\n  font-size:calc(10px * var(--fsx)); font-weight:700; color:var(--ink-2);\n  background:var(--glass-ov);\n  box-shadow:inset 0 .5px 0 var(--glass-edge),inset 0 0 0 .5px var(--hair),var(--shadow-s);\n  letter-spacing:-.01em; transition:opacity .5s; white-space:nowrap;\n}\n.drag-hint.off{opacity:0}\n.vis-badge{\n  position:absolute; left:10px; top:82px; pointer-events:none;\n  padding:3px 7px; border-radius:7px;\n  font-size:calc(8px * var(--fsx)); font-weight:800; letter-spacing:-.01em;\n  color:var(--ink-3); background:var(--glass-ov);\n  box-shadow:inset 0 0 0 .5px var(--hair); white-space:nowrap;\n}\n\n/* ── 패널 공통 ──────────────────────────────────────────── */\n.panel{\n  padding:11px 12px 12px; border-radius:18px;\n  background:var(--card); border:.5px solid var(--line);\n  box-shadow:var(--shadow-s);\n}\n.p-lab{\n  font-size:calc(9.5px * var(--fsx)); font-weight:800; color:var(--ink-3);\n  letter-spacing:.02em; text-transform:uppercase; margin:0 2px 7px;\n}\n.seasons{display:grid; grid-template-columns:repeat(4,1fr); gap:5px}\n.season{\n  border:.5px solid var(--line); background:var(--chip); cursor:pointer;\n  border-radius:12px; padding:7px 4px 6px; font-family:inherit; color:var(--ink-2);\n  display:flex; flex-direction:column; align-items:center; gap:1px;\n  transition:background .18s,color .18s,border-color .18s;\n}\n.season b{font-size:calc(12px * var(--fsx)); font-weight:800; letter-spacing:-.03em}\n.season i{\n  font-style:normal; font-size:calc(8.5px * var(--fsx)); font-weight:700;\n  opacity:.72; letter-spacing:-.01em; font-variant-numeric:tabular-nums;\n}\n.season[aria-pressed=\"true\"]{background:var(--blue); border-color:transparent; color:#fff}\n.season[aria-pressed=\"true\"] i{opacity:.85}\n.sundetail{\n  margin:8px 2px 0; font-size:calc(9.5px * var(--fsx)); font-weight:700;\n  color:var(--ink-3); letter-spacing:-.01em;\n}\n.sundetail b{color:var(--amber)}\n\n.timebar{display:flex; align-items:center; gap:9px; margin-top:9px}\n.play{\n  flex:none; display:flex; align-items:center; gap:4px; cursor:pointer;\n  border:0; border-radius:11px; padding:7px 9px; font-family:inherit;\n  background:var(--chip); color:var(--ink-2);\n  font-size:calc(9.5px * var(--fsx)); font-weight:800; letter-spacing:-.02em;\n  white-space:nowrap;\n}\n.play svg{width:11px; height:11px; fill:currentColor}\n.play em{font-style:normal}\n.play.playing{background:var(--blue); color:#fff}\n.timewrap{flex:1 1 auto; min-width:0}\n.timeline{display:flex; align-items:baseline; justify-content:space-between; gap:8px}\n.timeline b{\n  font-size:calc(15px * var(--fsx)); font-weight:800; letter-spacing:-.03em;\n  font-variant-numeric:tabular-nums;\n}\n.timeline span{\n  font-size:calc(9px * var(--fsx)); font-weight:700; color:var(--ink-3);\n  letter-spacing:-.01em; white-space:nowrap;\n}\ninput[type=range]{\n  -webkit-appearance:none; appearance:none; width:100%; height:22px;\n  background:transparent; margin:0; font-family:inherit;\n}\ninput[type=range]::-webkit-slider-runnable-track{\n  height:4px; border-radius:2px; background:var(--seg-bg);\n}\ninput[type=range]::-webkit-slider-thumb{\n  -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%;\n  background:#fff; border:.5px solid rgba(0,0,0,.06);\n  box-shadow:0 1px 4px rgba(16,24,40,.28),0 4px 10px -4px rgba(16,24,40,.4);\n  margin-top:-7px;\n}\ninput[type=range]::-moz-range-track{height:4px; border-radius:2px; background:var(--seg-bg)}\ninput[type=range]::-moz-range-thumb{\n  width:18px; height:18px; border:0; border-radius:50%; background:#fff;\n  box-shadow:0 1px 4px rgba(16,24,40,.28);\n}\n.strip{display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin-top:2px}\n.strip button{\n  height:13px; border:0; border-radius:3px; background:var(--seg-bg);\n  cursor:pointer; padding:0;\n}\n.strip button.on{background:rgba(255,180,60,.85)}\n.strip button.night{background:rgba(90,105,140,.20)}\n.strip button.now{outline:1.6px solid var(--ink); outline-offset:1px}\n.striplab{\n  display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin-top:3px;\n  font-size:calc(7.5px * var(--fsx)); font-weight:700; color:var(--ink-3);\n  font-variant-numeric:tabular-nums; text-align:center;\n}\n\n.blkbar{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:8px}\n.blkbar button{\n  border:.5px solid var(--line); background:var(--chip); cursor:pointer;\n  border-radius:9px; padding:5px 2px; font-family:inherit;\n  font-size:calc(10px * var(--fsx)); font-weight:800; color:var(--ink-2); letter-spacing:-.02em;\n}\n.blkbar button[aria-pressed=\"true\"]{background:var(--chip-on-bg); color:var(--chip-on); border-color:transparent; box-shadow:var(--shadow-s)}\n:host([data-theme=\"light\"]) .blkbar button[aria-pressed=\"true\"]{color:#0E1013}\n:host([data-theme=\"dark\"]) .blkbar button[aria-pressed=\"true\"]{color:#fff}\n\n.selectwrap{position:relative; min-width:0}\n.selectwrap select{\n  width:100%; -webkit-appearance:none; appearance:none;\n  padding:9px 30px 9px 11px; border-radius:11px; border:.5px solid var(--line);\n  background:var(--chip); color:var(--ink); font-family:inherit;\n  font-size:calc(11.5px * var(--fsx)); font-weight:800; letter-spacing:-.02em;\n  cursor:pointer;\n}\n.selectwrap::after{\n  content:\"\"; position:absolute; right:12px; top:50%; width:6px; height:6px;\n  border-right:1.7px solid var(--ink-3); border-bottom:1.7px solid var(--ink-3);\n  transform:translateY(-70%) rotate(45deg); pointer-events:none;\n}\n\n.floorsrow{display:flex; align-items:center; gap:9px; margin-top:8px}\n.floorsrow .flab{\n  flex:none; font-size:calc(9.5px * var(--fsx)); font-weight:800; color:var(--ink-3);\n  letter-spacing:.02em; width:16px;\n}\n.floorsrow .timewrap{flex:1 1 auto; min-width:0}\n.fval{\n  flex:none; display:flex; align-items:baseline; gap:1px; min-width:52px; justify-content:flex-end;\n  font-variant-numeric:tabular-nums;\n}\n.fval b{font-size:calc(15px * var(--fsx)); font-weight:800; letter-spacing:-.03em}\n.fval small{font-size:calc(9px * var(--fsx)); font-weight:700; color:var(--ink-3)}\n\n.linebar{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:9px}\n.linebar button{\n  border:.5px solid var(--line); background:var(--chip); cursor:pointer;\n  border-radius:10px; padding:6px 2px; font-family:inherit;\n  display:flex; flex-direction:column; align-items:center; gap:0;\n  color:var(--ink-2);\n}\n.linebar button b{font-size:calc(11px * var(--fsx)); font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}\n.linebar button i{font-style:normal; font-size:calc(8px * var(--fsx)); font-weight:700; opacity:.7}\n.linebar button[aria-pressed=\"true\"]{background:var(--blue); border-color:transparent; color:#fff}\n.linebar button[aria-pressed=\"true\"] i{opacity:.85}\n\n.verdict{\n  display:flex; align-items:center; gap:9px; margin-top:10px;\n  padding:9px 10px; border-radius:14px; background:var(--chip);\n  transition:background .25s;\n}\n.verdict[data-state=\"sun\"]{background:var(--amber-soft)}\n.verdict[data-state=\"night\"]{background:rgba(90,105,140,.14)}\n.verdict .vi{\n  flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center;\n  font-size:17px; background:rgba(255,255,255,.65); box-shadow:0 1px 3px rgba(16,24,40,.10);\n}\n:host([data-theme=\"dark\"]) .verdict .vi{background:rgba(255,255,255,.10)}\n.verdict .vt{min-width:0; flex:1 1 auto}\n.verdict .vt b{display:block; font-size:calc(13px * var(--fsx)); font-weight:800; letter-spacing:-.03em}\n.verdict .vt span{\n  display:block; font-size:calc(9.5px * var(--fsx)); font-weight:600; color:var(--ink-2);\n  margin-top:2px; letter-spacing:-.015em; word-break:keep-all;\n}\n\n.stats{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px}\n.stats.four{grid-template-columns:1fr 1fr}\n.stat{\n  padding:9px 10px 10px; border-radius:13px; background:var(--chip);\n  min-width:0;\n}\n.stat b{\n  display:block; font-size:calc(15px * var(--fsx)); font-weight:800; letter-spacing:-.035em;\n  font-variant-numeric:tabular-nums; line-height:1.1;\n}\n.stat span{\n  display:block; font-size:calc(9px * var(--fsx)); font-weight:700; color:var(--ink-3);\n  margin-top:3px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;\n}\n\n.tbl{width:100%; border-collapse:collapse; margin-top:8px; font-variant-numeric:tabular-nums}\n.tbl th,.tbl td{\n  padding:6px 3px; text-align:right; font-size:calc(10.5px * var(--fsx));\n  letter-spacing:-.02em;\n}\n.tbl th{\n  font-size:calc(8.5px * var(--fsx)); font-weight:800; color:var(--ink-3);\n  border-bottom:.5px solid var(--line); padding-bottom:7px;\n}\n.tbl th:first-child,.tbl td:first-child{text-align:left; font-weight:800; white-space:nowrap}\n.tbl td{border-bottom:.5px solid var(--line); font-weight:700; color:var(--ink-2)}\n.tbl tr:last-child td{border-bottom:0}\n.tbl td.hi{color:var(--ink); font-weight:800}\n.tbl .sw{display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:5px; vertical-align:1px}\n.tbl .sw.w{background:#6FA8DC}\n.tbl .sw.e{background:#9BC08A}\n.tbl .sw.s{background:#F2B45C}\n\n.note{\n  margin:9px 2px 0; font-size:calc(9px * var(--fsx)); line-height:1.5;\n  color:var(--ink-3); letter-spacing:-.01em; word-break:keep-all;\n}\n.note b{color:var(--ink-2)}\n.foot{\n  margin:2px 4px 0; font-size:calc(8.5px * var(--fsx)); line-height:1.55;\n  color:var(--ink-3); letter-spacing:-.01em; word-break:keep-all;\n}\n.foot b{color:var(--ink-2)}\n\n/* ══════════════════════════════════════════════════════════════════\n   앱 카드 보정 · 전체화면 (v262)\n   · 카드: 앱 섹션 안에 들어가는 높이·여백만 손본다\n   · .s3-fs: 마운트가 '크게 보기'에서 host 에 붙이는 전체화면 클래스\n     — 3D 뷰가 화면을 꽉 채우고, 계절·시간·동/층은 하단 유리 독/\n       시트로만 올린다(카드 더미를 스크롤하던 v259 방식을 버린다)\n   ══════════════════════════════════════════════════════════════════ */\n:host{display:block;background:none;color:var(--ink);font-family:inherit;\n  -webkit-text-size-adjust:100%;contain:content}\n:host .wrap{max-width:none;padding:0;gap:10px}\n:host .viz{height:clamp(286px,42vh,368px)}\n:host .foot{margin-bottom:0}\n:host .notice{margin-top:0}\n:host .lower{display:flex;flex-direction:column;gap:10px}\n\n/* 전체화면 시트 머리 · 하단 독의 동·층 버튼은 카드에서는 숨긴다 */\n.fshead,.fsscrim,.fsunit{display:none}\n\n:host(.s3-fs){position:relative;height:100%;background:var(--page);contain:layout paint}\n:host(.s3-fs) .wrap{position:absolute;inset:0;display:block;padding:0;gap:0}\n:host(.s3-fs) .viz{position:absolute;inset:0;height:auto;border-radius:0;box-shadow:none}\n:host(.s3-fs) .notice,:host(.s3-fs) .foot{display:none}\n:host(.s3-fs) .vis-badge{display:none}\n:host(.s3-fs) .drag-hint{display:none}\n/* 독·시트가 가리지 않게 뷰 프리셋·줌은 독 위로 */\n:host(.s3-fs) .ctlbar{bottom:calc(var(--s3-dock, 180px) + 10px)}\n:host(.s3-fs) .zoomctl{bottom:calc(var(--s3-dock, 180px) + 46px)}\n:host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px)}\n:host(.s3-fs) .s3meta{margin:6px 2px 0}\n\n/* v264 — 아래 독 접기/펼치기 */\n.dockfold{display:none}\n:host(.s3-fs) .dockfold{\n  display:flex; align-items:center; justify-content:center; gap:5px;\n  margin:-3px auto 5px; padding:0 10px; height:15px; width:auto;\n  border:0; background:none; font-family:inherit; cursor:pointer;\n  color:var(--ink-3); font-size:calc(9px * var(--fsx)); font-weight:800; letter-spacing:-.01em;\n}\n:host(.s3-fs) .dockfold i{display:block; width:34px; height:4px; border-radius:2px; background:var(--seg-bg)}\n:host(.s3-fs) .dockfold em{font-style:normal; opacity:.9}\n:host(.s3-fs) .dockfold b{font-weight:900; font-size:10px; line-height:1; margin-top:-2px; transition:transform .25s}\n:host(.s3-fs.dock-min) .dockfold b{transform:rotate(180deg)}\n/* 접힌 독 — 시간·재생 한 줄만 */\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .p-lab,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .seasons,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .sundetail,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .s3meta,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .fsunit,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .strip,\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .striplab{display:none}\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"]{padding:6px 10px 7px; border-radius:18px}\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .timebar{margin-top:0}\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .dockfold{margin:0 auto 3px; height:11px}\n:host(.s3-fs.dock-min) .panel[data-s3=\"time\"] .play{padding:5px 8px}\n\n/* 하단 유리 독 — 계절 · 시간 */\n:host(.s3-fs) .panel[data-s3=\"time\"]{\n  position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;\n  padding:9px 11px 10px;border-radius:22px;\n  background:var(--dock, rgba(252,252,250,.95));border:.5px solid var(--hair);\n  box-shadow:0 1px 2px rgba(16,24,40,.10),0 14px 34px -16px rgba(16,24,40,.55);\n}\n:host([data-theme=\"dark\"]) .panel[data-s3=\"time\"]{background:rgba(24,25,30,.95)}\n:host(.s3-fs) .panel[data-s3=\"time\"] .p-lab,\n:host(.s3-fs) .panel[data-s3=\"time\"] .strip,\n:host(.s3-fs) .panel[data-s3=\"time\"] .striplab{display:none}\n:host(.s3-fs) .panel[data-s3=\"time\"] .sundetail{margin:6px 2px 0}\n:host(.s3-fs) .panel[data-s3=\"time\"] .seasons .season{padding:5px 3px 4px;border-radius:10px}\n:host(.s3-fs) .panel[data-s3=\"time\"] .timebar{margin-top:7px}\n\n/* 동·층 고르기 (전체화면 전용) */\n:host(.s3-fs) .fsunit{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;\n  border:.5px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;\n  border-radius:13px;padding:8px 11px;cursor:pointer;text-align:left}\n:host(.s3-fs) .fsunit span{flex:1 1 auto;min-width:0;font-size:calc(11px * var(--fsx));font-weight:800;\n  letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n:host(.s3-fs) .fsunit em{flex:none;font-style:normal;font-size:calc(9.5px * var(--fsx));font-weight:800;\n  color:var(--blue);letter-spacing:-.01em}\n:host(.s3-fs) .fsunit i{flex:none;font-style:normal;color:var(--ink-3);font-size:13px;font-weight:800}\n:host(.s3-fs) .fsunit:active{transform:scale(.985)}\n\n/* 시트 — 동·층·지형·표 (아래에서 올라온다) */\n:host(.s3-fs) .lower{\n  position:absolute;left:0;right:0;bottom:0;z-index:8;height:min(76%, 580px);\n  margin:0;padding:8px 12px calc(16px + env(safe-area-inset-bottom));\n  display:flex;flex-direction:column;gap:10px;\n  background:var(--page);border-radius:24px 24px 0 0;\n  box-shadow:0 -16px 44px rgba(0,0,0,.28);\n  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;\n  transform:translateY(103%);transition:transform .38s cubic-bezier(.32,.72,0,1);\n  will-change:transform}\n:host(.s3-fs.unit-open) .lower{transform:none}\n:host(.s3-fs) .fshead{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;\n  margin:-8px -12px 0;padding:8px 12px 7px;background:var(--page)}\n:host(.s3-fs) .fshead .grab{width:34px;height:4px;border-radius:2px;background:var(--line);flex:none}\n:host(.s3-fs) .fshead b{flex:1 1 auto;min-width:0;font-size:calc(12px * var(--fsx));font-weight:800;\n  letter-spacing:-.03em;text-align:center}\n:host(.s3-fs) .fshead .fsx{flex:none;width:30px;height:30px;border-radius:50%;border:0;\n  background:rgba(118,118,128,.14);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:800}\n:host(.s3-fs) .fsscrim{display:block;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.30);\n  opacity:0;pointer-events:none;transition:opacity .3s ease}\n:host(.s3-fs.unit-open) .fsscrim{opacity:1;pointer-events:auto}\n\n:host(.s3-fs.sheet-shut) .lower{transition:none!important; transform:translateY(103%)!important; visibility:hidden}\n:host(.s3-fs.sheet-shut) .fsscrim{transition:none!important; opacity:0!important}\n\n@media (prefers-reduced-motion: reduce){\n  :host(.s3-fs) .lower{transition:none}\n}\n\n/* ══════════════════════════════════════════════════════════════════\n   v266 · 직방 3D 단지투어 스타일 — 동·호수 중심 표기\n   ══════════════════════════════════════════════════════════════════ */\n.hud-u{display:flex;align-items:center;gap:5px;margin:0 0 5px;\n  font-size:calc(9.5px * var(--fsx));font-weight:800;letter-spacing:-.021em;\n  white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}\n.hud-u i{flex:none;width:5px;height:5px;border-radius:50%;background:var(--blue)}\n.linebar button{padding:6px 1px 5px}\n.linebar button b{font-size:calc(12px * var(--fsx));letter-spacing:-.03em}\n.linebar button i{font-size:calc(7.5px * var(--fsx));letter-spacing:-.02em;opacity:.66}\n.linebar button[aria-pressed=\\\"true\\\"] i{opacity:.9}\n.hon{margin:7px 2px 0;font-size:calc(8.5px * var(--fsx));line-height:1.45;\n  color:var(--ink-3);letter-spacing:-.01em;word-break:keep-all}\n.hon b{color:var(--blue);font-weight:800}\n/* 창가 미니 평면도가 서면 확대·축소 버튼을 그 위로 올린다 */\n.viz.win .zoomctl{bottom:calc(78px + var(--planH, 0px))}\n:host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px + var(--planH, 0px))}\n\n/* ══════════════════════════════════════════════════════════════════\n   v268 · 6구역 배치도에서 딴 경계·동 매스(20개동)\n   · 경계·동 배지는 부산시 정비사업 통합홈페이지 6구역 배치도(2018-12-10 등록)를\n     축척 환산(0.13049 m/px, 정북)해 만들었다.\n   · v271 — 무게중심을 브이월드 공식 중심(147.6,-85.6)에 맞춰 62m 남쪽으로 옮겼다.\n     공식 중심 기준이라 5구역 남측과 겹친다(겹침 26,494㎡) — 고지에 적는다.\n   · 창가(1인칭)에서도 6구역 매스가 보이고, 시트 토글로 우리 창가 일조 계산에\n     포함/제외를 바꿀 수 있다(기본 포함).\n   v267 · 옆 구역(서금사6구역) 요약 시트\n   · 카드에서는 카드 안에 펼치고(z6-inline), 전체화면에서는 v265 시트를 그대로 쓴다(z6-open)\n   ══════════════════════════════════════════════════════════════════ */\n.z6panel{display:none}\n:host(.z6-inline) .z6panel{display:block}\n:host(.s3-fs.z6-open) .z6panel{display:block}\n:host(.s3-fs.z6-open) .panel[data-s3=\"unit\"],\n:host(.s3-fs.z6-open) .panel[data-s3=\"terrain\"],\n:host(.s3-fs.z6-open) .panel[data-s3=\"tbl\"]{display:none}\n.z6t{margin:1px 2px 0}\n.z6t b{display:block;font-size:calc(13px * var(--fsx));font-weight:800;letter-spacing:-.03em}\n.z6t em{display:block;margin-top:2px;font-style:normal;font-size:calc(9.5px * var(--fsx));\n  font-weight:700;color:var(--ink-3);letter-spacing:-.01em}\n.z6t .stats{margin-top:8px}\n.z6rows{margin-top:9px;border-top:.5px solid var(--line)}\n.z6row{display:flex;align-items:baseline;gap:10px;padding:6px 2px;border-bottom:.5px solid var(--line)}\n.z6row:last-child{border-bottom:0}\n.z6row b{flex:none;font-size:calc(9px * var(--fsx));font-weight:800;color:var(--ink-3);letter-spacing:-.01em}\n.z6row span{flex:1 1 auto;min-width:0;text-align:right;font-size:calc(11px * var(--fsx));\n  font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}\n.z6close{display:none}\n/* v268 — 6구역 매스를 우리 창가 일조 계산에 넣을지 */\n.z6tg{display:flex;align-items:center;gap:9px;margin:10px 2px 0;padding:10px 11px;\n  border-radius:12px;background:var(--chip, rgba(120,130,150,.10));cursor:pointer;-webkit-tap-highlight-color:transparent}\n.z6tg input{position:absolute;opacity:0;width:0;height:0}\n.z6tg i{flex:none;position:relative;width:34px;height:20px;border-radius:10px;\n  background:rgba(120,130,150,.35);transition:background .18s ease}\n.z6tg i::after{content:\"\";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;\n  background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.28);transition:transform .18s ease}\n.z6tg input:checked + i{background:#0A84FF}\n.z6tg input:checked + i::after{transform:translateX(14px)}\n.z6tg span{font-size:calc(11px * var(--fsx));font-weight:700;letter-spacing:-.02em;color:var(--ink)}\n.z6tg em{margin-left:auto;font-style:normal;font-size:calc(9.5px * var(--fsx));font-weight:800;color:var(--ink-3)}\n:host(.z6-inline) .z6close{display:block;width:100%;margin:10px 0 2px;padding:10px 0;\n  border:.5px solid var(--line);background:var(--chip);color:var(--ink-2);font:inherit;\n  font-size:calc(11px * var(--fsx));font-weight:800;letter-spacing:-.02em;border-radius:12px;cursor:pointer}\n:host(.z6-inline) .z6close:active{transform:scale(.99)}\n@media (max-width:360px){ .z6row span{font-size:calc(10.5px * var(--fsx))} }\n/* ══════════════════════════════════════════════════════════════════\n   v269 · `OOO동 세대 확인` 시트 — 동 배지를 누르면 아래에서 올라온다\n   · 층마다 예시 호수 3개(전면 좌·중·우). 호수를 누르면 그 세대 창가 뷰로 바로.\n   ══════════════════════════════════════════════════════════════════ */\n.usheet{\n  position:absolute; left:0; right:0; bottom:0; z-index:9; max-height:66%;\n  display:flex; flex-direction:column; overflow:hidden;\n  background:var(--card-solid); border-radius:22px 22px 0 0;\n  box-shadow:0 -12px 34px rgba(0,0,0,.26), inset 0 .5px 0 var(--glass-edge);\n  transform:translateY(103%); transition:transform .34s cubic-bezier(.32,.72,0,1);\n  will-change:transform;\n}\n.viz.usheet-open .usheet{transform:none}\n.usheet-h{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px 7px}\n.usheet-h b{flex:1 1 auto;min-width:0;font-size:calc(14px * var(--fsx));font-weight:800;letter-spacing:-.03em}\n.usheet-h .uh-sub{flex:none;font-size:calc(9px * var(--fsx));font-weight:700;color:var(--ink-3);letter-spacing:-.01em}\n.usheet-h button{flex:none;width:30px;height:30px;border:0;border-radius:50%;cursor:pointer;\n  background:var(--chip);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800}\n.usheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;\n  padding:0 10px calc(16px + env(safe-area-inset-bottom))}\n.urow{display:flex;align-items:center;gap:6px;padding:3px 2px}\n.urow b{width:34px;flex:none;font-size:calc(9.5px * var(--fsx));font-weight:800;color:var(--ink-3);\n  letter-spacing:-.02em;font-variant-numeric:tabular-nums}\n.urow button{\n  flex:1 1 0;border:.5px solid var(--line);background:var(--chip);border-radius:9px;\n  padding:8px 0;cursor:pointer;font-family:inherit;color:var(--ink);\n  font-size:calc(11px * var(--fsx));font-weight:800;letter-spacing:-.02em;\n  font-variant-numeric:tabular-nums;transition:background .15s,color .15s;\n}\n.urow button:active{transform:scale(.97)}\n.urow button.on{background:var(--blue);color:#fff;border-color:transparent}\n/* 세대 시트가 열리면 화면 위 동작 칩은 잠시 숨긴다 */\n.viz.usheet-open .ctlbar,.viz.usheet-open .zoomctl{opacity:0;pointer-events:none}\n.viz.usheet-open .ctlbar,.viz.usheet-open .zoomctl{transition:opacity .2s}\n/* 전체화면에서 세대 시트가 열리면 하단 시간 독은 잠시 숨긴다(시트를 가리지 않게) */\n:host(.s3-fs) .viz.usheet-open ~ .panel[data-s3=\"time\"]{opacity:0;pointer-events:none;transition:opacity .2s}\n",
+  html: "\n\n\n  <section class=\"viz\" id=\"viz\">\n    <canvas id=\"cv\" aria-label=\"3D 일조량 시뮬레이터\"></canvas>\n    <div class=\"compass\"><div class=\"dial\" id=\"dial\"><div class=\"n\">N</div><div class=\"nd\"></div><div class=\"s\">S</div><i class=\"sundot\" id=\"sundot\"></i></div></div>\n    <div class=\"ctlbar\" id=\"ctlbar\">\n      <div class=\"wctl\" id=\"wctl\">\n        <div class=\"bays\" id=\"bays\" role=\"group\" aria-label=\"창가 구조\">\n          <button type=\"button\" data-bay=\"-1\" aria-pressed=\"false\">4베이</button>\n          <button type=\"button\" data-bay=\"0\" aria-pressed=\"false\">작은방1</button>\n          <button type=\"button\" data-bay=\"1\" aria-pressed=\"true\">거실</button>\n          <button type=\"button\" data-bay=\"2\" aria-pressed=\"false\">작은방2</button>\n          <button type=\"button\" data-bay=\"3\" aria-pressed=\"false\">큰방</button>\n        </div>\n      </div>\n      <div class=\"views\" id=\"views\">\n        <button data-view=\"all\" aria-pressed=\"true\">전체</button>\n        <button data-view=\"s\" aria-pressed=\"false\">남향</button>\n        <button data-view=\"se\" aria-pressed=\"false\">남동향</button>\n        <button data-view=\"sw\" aria-pressed=\"false\">남서향</button>\n        <button data-view=\"window\" aria-pressed=\"false\">창가</button>\n      </div>\n    </div>\n    <div class=\"zoomctl\">\n      <div class=\"zoombadge\" id=\"zoomBadge\">1.0×</div>\n      <button id=\"zoomOut\" aria-label=\"축소\">−</button>\n      <button id=\"zoomIn\" aria-label=\"확대\">+</button>\n    </div>\n    <div class=\"drag-hint\" id=\"dragHint\">손가락으로 돌려 보세요 · 두 손가락 확대</div>\n    <div class=\"usheet\" id=\"uSheet\" aria-hidden=\"true\">\n      <div class=\"usheet-h\">\n        <b id=\"uSheetT\">104동 세대 확인</b>\n        <span class=\"uh-sub\" id=\"uSheetS\">예시 호수 · 실제 아님</span>\n        <button type=\"button\" id=\"uSheetX\" aria-label=\"세대 시트 닫기\">✕</button>\n      </div>\n      <div class=\"usheet-b\" id=\"uSheetB\"></div>\n    </div>\n  </section>\n\n  <section class=\"panel\" data-s3=\"time\">\n    <button type=\"button\" class=\"dockfold\" id=\"dockFold\" aria-expanded=\"true\" aria-label=\"아래 독 접기\">\n      <i></i><em id=\"dockFoldTxt\">접기</em><b>⌄</b>\n    </button>\n    <div class=\"p-lab\">계절 · 남중고도</div>\n    <div class=\"seasons\" id=\"seasons\">\n      <button class=\"season\" data-season=\"spring\" aria-pressed=\"false\"><b>봄</b><i>54.8° · 3.21</i></button>\n      <button class=\"season\" data-season=\"summer\" aria-pressed=\"false\"><b>여름</b><i>78.2° · 6.21</i></button>\n      <button class=\"season\" data-season=\"autumn\" aria-pressed=\"false\"><b>가을</b><i>54.8° · 9.23</i></button>\n      <button class=\"season\" data-season=\"winter\" aria-pressed=\"true\"><b>겨울</b><i>31.3° · 12.21</i></button>\n    </div>\n    <div class=\"sundetail\" id=\"sunDetail\">일출 07:28 · 일몰 17:14 · 낮 9시간 46분</div>\n\n    <!-- v273 · 화면 위 HUD 를 걷고 아래 칸으로 — 방위·그림자 길이 + 보는 거리 칩 -->\n    <div class=\"s3meta\">\n      <span class=\"mi\"><em id=\"metaSun\">☀</em><b id=\"metaDir\">남</b><i id=\"metaShadow\">그림자 최대 275m</i></span>\n      <div class=\"dists\" id=\"dists\" role=\"group\" aria-label=\"보는 거리\">\n        <button type=\"button\" data-dist=\"0\" aria-pressed=\"false\">가까이</button>\n        <button type=\"button\" data-dist=\"1\" aria-pressed=\"true\">중간</button>\n        <button type=\"button\" data-dist=\"2\" aria-pressed=\"false\">멀리</button>\n      </div>\n    </div>\n\n    <div class=\"timebar\">\n      <button class=\"play\" id=\"playBtn\" aria-label=\"하루 해의 이동\">\n        <svg id=\"playIcon\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5.2v13.6L19 12z\"/></svg>\n        <em id=\"playTxt\">하루 해의 이동</em>\n      </button>\n      <div class=\"timewrap\">\n        <div class=\"timeline\"><b id=\"timeLabel\">12:00</b><span id=\"sunPhase\">남중 · 고도 31.3°</span></div>\n        <input type=\"range\" id=\"timeRange\" min=\"420\" max=\"1080\" step=\"5\" value=\"720\" aria-label=\"시간대\">\n      </div>\n    </div>\n\n    <div class=\"strip\" id=\"strip\"></div>\n    <div class=\"striplab\"><span>07</span><span></span><span>09</span><span></span><span>11</span><span></span><span>13</span><span></span><span>15</span><span></span><span>17</span><span>18</span></div>\n\n    <button type=\"button\" class=\"fsunit\" id=\"fsUnit\">\n      <span id=\"fsUnitTxt\">104동 2002호 · 20층</span><em>동·호수 고르기</em><i>›</i>\n    </button>\n  </section>\n\n  <div class=\"fsscrim\" id=\"fsScrim\"></div>\n\n  <div class=\"lower\" id=\"lower\">\n  <div class=\"fshead\"><span class=\"grab\"></span><b id=\"fsSheetTitle\">동 · 층 · 일조 자세히</b><button type=\"button\" class=\"fsx\" id=\"fsSheetX\" aria-label=\"자세히 닫기\">✕</button></div>\n\n  <section class=\"panel\" data-s3=\"unit\">\n    <div class=\"p-lab\">블록 · 동 · 층 · 호수</div>\n    <div class=\"blkbar\" id=\"blkbar\">\n      <button data-blk=\"-1\" aria-pressed=\"true\">전체</button>\n      <button data-blk=\"0\" aria-pressed=\"false\">5-1BL</button>\n      <button data-blk=\"1\" aria-pressed=\"false\">5-2BL</button>\n      <button data-blk=\"2\" aria-pressed=\"false\">5-3BL</button>\n    </div>\n    <div class=\"selectwrap\"><select id=\"sb\" aria-label=\"동 선택\"></select></div>\n\n    <div class=\"floorsrow\">\n      <div class=\"flab\">층</div>\n      <div class=\"timewrap\">\n        <input type=\"range\" id=\"floorRange\" min=\"1\" max=\"37\" step=\"1\" value=\"20\" aria-label=\"층 선택\">\n      </div>\n      <div class=\"fval\"><b id=\"floorVal\">20</b><small id=\"floorMax\">/37</small></div>\n    </div>\n\n    <div class=\"linebar\" id=\"linebar\">\n      <button data-line=\"0\" aria-pressed=\"false\"><b>2001</b><i>1호 · 좌</i></button>\n      <button data-line=\"1\" aria-pressed=\"true\"><b>2002</b><i>2호 · 중앙</i></button>\n      <button data-line=\"2\" aria-pressed=\"false\"><b>2003</b><i>3호 · 우</i></button>\n    </div>\n    <p class=\"hon\">호수는 <b>전면 좌·중·우 기준 예시 호수</b>입니다 (20층 2호 → 2002호). 실제 동·호수 추첨 전이라 확정 호수가 아닙니다.</p>\n    <p class=\"note srcnote\">구역 경계·지형은 브이월드·SRTM 30m 근사, 주변 건물 <b>4,317동</b>은 건물통합정보(반경 830m) 외곽 상자, 실내 4베이·호수는 예시입니다. 확정 일조권은 인가 도면 기준.</p>\n\n    <div class=\"verdict\" id=\"verdict\" data-state=\"sun\">\n      <div class=\"vi\" id=\"verdictIcon\">☀️</div>\n      <div class=\"vt\"><b id=\"verdictTitle\">햇빛이 들어요</b><span id=\"verdictSub\">동지 12:00 · 남측 창 기준</span></div>\n    </div>\n    <div class=\"stats\">\n      <div class=\"stat\"><b id=\"statNow\">3시간 40분</b><span>지금까지 받은 햇빛</span></div>\n      <div class=\"stat\"><b id=\"statDay\">4시간 20분</b><span>동지 하루 일조 시간</span></div>\n    </div>\n    <p class=\"note\">확정 호별 평면 자료가 없어 <b>전면 파사드를 좌·중앙·우 3호</b>로 나눠 봅니다(예: 20층 → 2001·2002·2003호).\n      실제 세대 배치·발코니 깊이에 따라 달라질 수 있습니다.</p>\n  </section>\n\n  <section class=\"panel\" id=\"terrainPanel\" data-s3=\"terrain\">\n    <div class=\"p-lab\">지형 · 경사</div>\n    <div class=\"stats four\">\n      <div class=\"stat\"><b id=\"terrSlope\">12.3%</b><span>구역 평균 경사도</span></div>\n      <div class=\"stat\"><b id=\"terrRelief\">63m</b><span>구역 내 고저차</span></div>\n      <div class=\"stat\"><b id=\"terrHigh\">90m</b><span>최고 표고</span></div>\n      <div class=\"stat\"><b id=\"terrLow\">28m</b><span>최저 표고</span></div>\n    </div>\n    <p class=\"note\" id=\"terrNote\">서고동저(북동쪽으로 낮아짐) · 1m 등고선 표시 · SRTM 30m(수목·건물 포함 가능)</p>\n  </section>\n\n  <section class=\"panel\" data-s3=\"tbl\">\n    <div class=\"p-lab\" id=\"tblLab\">110동 · 층별 일조 시간</div>\n    <table class=\"tbl\" id=\"tbl\">\n      <thead><tr><th>계절</th><th>5층</th><th>15층</th><th>25층</th><th>최고층</th></tr></thead>\n      <tbody></tbody>\n    </table>\n    <p class=\"note\">일출~일몰 사이 10분 간격으로 선택한 라인 창에 해가 닿는 시간을 합산했습니다.\n      동별 표고와 앞 동 그림자, 능선 지형이 만드는 그늘을 함께 반영합니다. 발코니 상부 슬래브·차양은 반영하지 않았습니다.</p>\n  </section>\n\n  <!-- v267 · 옆 구역(서금사6구역) 요약 — 라벨·영역을 누르면 열린다 -->\n  <section class=\"panel z6panel\" id=\"z6Panel\" data-s3=\"zone6\" aria-label=\"서금사6구역 요약\">\n    <div class=\"z6t\">\n      <b>서금사재정비촉진6구역</b>\n      <em>서동 302-1204 일원 · 재개발</em>\n    </div>\n    <div class=\"stats four\">\n      <div class=\"stat\"><b>136,972㎡</b><span>구역 면적</span></div>\n      <div class=\"stat\"><b>2,543세대</b><span>계획 세대수</span></div>\n      <div class=\"stat\"><b>20개동</b><span>지하7층 · 지상40층</span></div>\n      <div class=\"stat\"><b>1,330명</b><span>조합원</span></div>\n    </div>\n    <div class=\"z6rows\">\n      <div class=\"z6row\"><b>상한용적률</b><span>285.46%</span></div>\n      <div class=\"z6row\"><b>건폐율</b><span>15.73%</span></div>\n      <div class=\"z6row\"><b>시공사</b><span>현대건설</span></div>\n      <div class=\"z6row\"><b>사업시행인가</b><span>2024.12.24</span></div>\n      <div class=\"z6row\"><b>진행 단계</b><span>관리처분 진행 중 · 착공 전</span></div>\n      <div class=\"z6row\"><b>조합 사무실</b><span>서동로 129, 3층 · 051-529-5600</span></div>\n      <div class=\"z6row\"><b>참고 시세</b><span>대지 평당 850만 원대</span></div>\n    </div>\n    <p class=\"note\"><b>공식 중심점 기준 배치 · 2018.12.10 배치도 축척 환산</b>입니다. 경계는 브이월드 공식 중심(147.6, -85.6)에 무게중심을 맞췄고, <b>사업시행인가(2024.12.24) 경계와 달라 5구역 남측 일부와 겹쳐 표시</b>됩니다. 층수는 조감도 기준 예시(최고 지상 40층). 참고 시세는 재개발닷컴(거리 0.3km) 기준.</p>\n    <label class=\"z6tg\" for=\"z6Sun\"><input type=\"checkbox\" id=\"z6Sun\" checked><i></i><span>우리 창가 일조 계산에 6구역 포함</span><em id=\"z6SunSt\">켜짐</em></label>\n    <button type=\"button\" class=\"z6close\" id=\"z6Close\">6구역 요약 접기</button>\n  </section>\n  </div>\n\n  <p class=\"foot\" id=\"footSrc\">\n    <b>2026. 08 설계변경안(28쪽) 배치도·규모 기반</b> (검토 중인 변경안 · 인가 과정에서 달라질 수 있음)<br>\n    <b>구역 경계</b> 브이월드 도시재정비/재정비촉진지구 레이어(서,금사 재정비촉진5구역, 193,895㎡)의 <b>일반화 폴리곤(수 m 오차 가능)</b> · <b>지형</b> OpenTopoData SRTM 30m 12×12 격자(지형 그늘 포함) · <b>블록 위치</b> 각 블록 대표 지번(서동 557-16·302-334·297-111) 브이월드 지오코딩 · <b>동 배치</b> 설계변경안 배치도 축척 환산 · <b>태양</b> NOAA 식(부산 35.216°N 129.097°E).\n  </p>\n",
+  run: function (R) {
+(function(){
+"use strict";
+
+/* 단독 샘플에서는 문서, 앱 카드에서는 빌드가 넘겨준 ShadowRoot(R) 를 쓴다 */
+/* R = ShadowRoot (run 인자) */
+
+/* ══════════════════════════════════════════════════════════════════
+   서금사5구역 · 3D 일조량 v3
+   · 지면: 브이월드 재정비촉진지구 실제 경계 폴리곤(60점)
+   · 지형: OpenTopoData SRTM 30m 12×12 격자 (3×3 스무딩)
+   · 동 배치: 2026.08 설계변경안 배치도(축척 환산) → 블록 대표 지번 위치에 맞춤
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 상수 ─────────────────────────────────────────────── */
+var LAT=35.2163, LNG=129.0970, TZ=9;
+var FLOOR_H=2.9;          /* 2026.08 설계변경안 기준층 층고 2.9M */
+var ROOF_H=2.0;           /* 옥탑·파라펫 */
+var O_LAT=35.216347, O_LON=129.097048;         /* 원점(구역 중심) */
+var KX=111320*Math.cos(O_LAT*Math.PI/180);     /* m/deg 경도 */
+var KZ=110574;                                  /* m/deg 위도 */
+
+var S={
+  season:"winter", t:720, play:false,
+  az:164, polar:34, zoom:1.4,               /* v269 — 첫 화면에서 단지가 화면을 채운다(자동 구도가 줌을 맞춘다) */
+  azT:164, polarT:34, zoomT:1.4,
+  vaz:0, vpolar:0,                          /* 관성 속도 (deg/ms) */
+  tx:350, ty:70, tz:276, txT:350, tzT:276,  /* 타깃(모델 중심) */
+  theme:"light", sel:3, floor:20, line:1,
+  view:"all", mode:"plan",
+  wyaw:180, wpitch:6, wyawT:180, wpitchT:6,
+  z6sun:true,                               /* v268 — 우리 창가 일조 계산에 6구역 포함 */
+  /* v264 — 창가 4베이 */
+  wbay:1, wdist:1,                          /* wbay:-1 = 4베이 전체, wdist:0/1/2 = 가까이/중간/멀리 */
+  wt:4.30, wtT:4.30, wu:0, wuT:0,           /* 방 안쪽으로 들어온 거리 · 좌우 이동(m) */
+  wzoom:0.86, wzoomT:0.86, wManual:false,
+  dockMin:false, dockH:0, cy:0, cyT:0,      /* 독 높이만큼 장면을 위로 앉힌다 */
+  dirty:true, lastT:0, blk:-1,
+  auto:true, autoPause:0                    /* v272 — 단지 뷰 저속 자동 회전 */
+};
+var AUTO_DPS=3.4;                          /* 초당 3.4° — 한 바퀴 약 106초 */
+
+/* v269 — 계절 4종. 태양 적위·남중고도는 각 계절 대표 절기(춘분·하지·추분·동지) NOAA 식 그대로.
+   라벨만 봄·여름·가을·겨울로 바꾸고, 조경·지붕 색도 계절에 따라 함께 움직인다. */
+var SEASONS={
+  spring:{label:"봄", m:3,  d:21, noonAlt:54.8, noonT:"12:28"},
+  summer:{label:"여름", m:6, d:21, noonAlt:78.2, noonT:"12:24"},
+  autumn:{label:"가을", m:9, d:23, noonAlt:54.8, noonT:"12:15"},
+  winter:{label:"겨울", m:12, d:21, noonAlt:31.3, noonT:"12:21"}
+};
+/* 계절 조경 — 잔디·수목·지면·지붕눈. 봄은 연두+벚꽃, 가을은 단풍, 겨울은 마른 가지+설경 */
+var LAND={
+  spring:{grass:[168,206,138], grass2:[142,186,116], tree:[116,176,96], tree2:[168,204,128], blossom:true,
+          terrA:[186,188,172], terrB:[218,218,198], snow:0,    firm:[244,246,234]},
+  summer:{grass:[118,174,94], grass2:[96,154,80],  tree:[64,128,78],  tree2:[104,160,96], blossom:false,
+          terrA:[178,184,162], terrB:[212,214,190], snow:0,    firm:[240,245,232]},
+  autumn:{grass:[188,186,132], grass2:[164,158,112], tree:[196,124,64], tree2:[214,164,86],  blossom:false,
+          terrA:[196,188,168], terrB:[224,214,194], snow:0,    firm:[246,244,232]},
+  winter:{grass:[126,156,116], grass2:[106,134,98], tree:[96,120,84], tree2:[128,152,108], blossom:false,
+          terrA:[158,172,150], terrB:[196,204,180], snow:0.22, firm:[238,242,232]}
+};
+
+/* ── 팔레트 ───────────────────────────────────────────── */
+var PAL={
+  light:{
+    skyTop:[118,172,234], skyMid:[158,199,241], skyWarm:[255,230,192], horizon:[203,224,244],
+    ground:[214,218,208], ground2:[201,207,197], site:[246,247,241], siteEdge:[196,206,199],
+    paving:[252,252,248], grass:[199,221,188], road:[255,255,255], roadEdge:[216,223,227],
+    water:[196,224,245], terrLo:[170,181,157], terrHi:[218,214,193],
+    win:[176,196,216], roof:[184,199,217], shade:[106,127,161], lit:[246,248,250],
+    edge:[30,44,68,0.42], shadow:[24,44,82,0.38],
+    neighbor:[168,175,186], neighborTop:[206,211,219], neighborSide:[142,152,168],
+    night:[10,16,30]
+  },
+  dark:{
+    skyTop:[6,11,22], skyMid:[12,22,42], skyWarm:[48,33,24], horizon:[22,30,44],
+    ground:[17,22,28], ground2:[13,17,22], site:[40,46,56], siteEdge:[58,66,80],
+    paving:[50,57,68], grass:[30,48,40], road:[56,63,76], roadEdge:[62,70,84],
+    water:[24,44,66], terrLo:[20,26,24], terrHi:[44,46,40],
+    win:[18,26,40], roof:[66,75,88], shade:[32,39,50], lit:[172,178,188],
+    edge:[0,0,0,0.55], shadow:[0,0,0,0.38],
+    neighbor:[34,40,50], neighborTop:[44,51,62], neighborSide:[28,34,43],
+    night:[4,7,14]
+  }
+};
+/* v272 — 주변 건물 다섯 톤(회색·베이지·청회·벽돌·올리브). 위치 해시로 고정 배정 */
+var NBT=[
+  {s:[158,163,166], f:[196,200,202], t:[204,208,209]},
+  {s:[168,161,148], f:[202,195,180], t:[210,203,188]},
+  {s:[148,157,170], f:[184,192,205], t:[192,200,212]},
+  {s:[170,151,145], f:[206,186,178], t:[214,194,186]},
+  {s:[154,163,149], f:[190,199,183], t:[198,207,190]}
+];
+function nbTone(n){
+  if(n._tn!==undefined) return n._tn;
+  var h=((n.x*73.73)|0)^((n.z*31.31)|0);
+  h=(h^(h>>9))&0x7fffffff;
+  n._tn=h%NBT.length;
+  return n._tn;
+}
+var LANDSEL=null;
+function C(key){
+  var p=PAL[S.theme], LD=LANDSEL||(LANDSEL=LAND[S.season]||LAND.spring), dk=(S.theme==="dark");
+  /* v269 — 잔디·지형·대지 색은 계절을 따라간다(봄 연두·여름 녹음·가을 단풍·겨울 설경) */
+  if(key==="grass")  return dk?mix(LD.grass,[16,26,20],0.62):LD.grass;
+  if(key==="grass2") return dk?mix(LD.grass2,[14,22,18],0.62):LD.grass2;
+  if(key==="terrLo") return dk?mix(LD.terrA,[14,18,16],0.72):LD.terrA;
+  if(key==="terrHi") return dk?mix(LD.terrB,[20,22,20],0.74):LD.terrB;
+  if(key==="site")   return dk?p.site:LD.firm;
+  return p[key];
+}
+function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+(a===undefined?1:a)+")"; }
+function mix(a,b,t){
+  return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)];
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function rad(d){ return d*Math.PI/180; }
+
+/* ══════════════════════════════════════════════════════════════════
+   1. 실제 구역 경계 — 브이월드 재정비촉진지구 레이어
+      {type:Polygon, 좌표 60점} 을 원점 기준 동·서(m)/남(m)으로 환산.
+      구역 면적 193,061㎡ (속성 193,895㎡ / 고시 정비구역 194,548.10㎡)
+   ══════════════════════════════════════════════════════════════════ */
+var DISTRICT=[
+[390.8,397.9],
+[272.5,394.0],
+[283.6,360.8],
+[294.6,351.4],
+[271.2,328.5],
+[255.8,321.5],
+[239.9,317.0],
+[206.3,317.9],
+[200.7,313.0],
+[188.3,239.7],
+[177.4,218.1],
+[157.2,199.0],
+[108.3,182.1],
+[31.8,139.7],
+[-65.7,129.8],
+[-101.7,115.6],
+[-125.3,101.3],
+[-142.8,77.3],
+[-115.8,-1.7],
+[-181.0,-45.6],
+[-173.7,-56.6],
+[-180.0,-60.7],
+[-171.8,-73.2],
+[-178.1,-77.4],
+[-149.9,-119.7],
+[-66.8,-64.3],
+[171.5,-3.9],
+[507.8,158.8],
+[537.2,166.8],
+[532.9,171.3],
+[556.4,224.4],
+[547.9,228.9],
+[580.2,291.4],
+[600.4,310.3],
+[593.2,327.3],
+[609.4,333.3],
+[606.7,341.6],
+[639.6,351.3],
+[635.4,367.8],
+[664.4,375.5],
+[666.7,367.3],
+[698.9,376.5],
+[690.6,405.7],
+[659.7,393.8],
+[648.7,436.9],
+[644.6,435.4],
+[643.1,441.1],
+[629.2,437.1],
+[617.3,467.0],
+[607.4,463.4],
+[597.3,498.3],
+[593.3,496.5],
+[588.6,511.4],
+[548.9,496.7],
+[552.6,483.5],
+[532.0,478.0],
+[534.8,467.0],
+[499.0,458.2],
+[429.2,414.4]
+];
+
+/* ══════════════════════════════════════════════════════════════════
+   v268 · 옆 구역(서금사6구역) 경계 + 동 매스 20개동
+   · 출처: 부산광역시 정비사업 통합홈페이지 6구역 '배치도 및 건축물 계획'
+     https://dynamice.busan.go.kr/data/busi_ara/BARA_201812101113477920.jpg
+     (2018-12-10 등록 · 5233×3723). 사업시행인가(2024.12.24)안과 다를 수 있다.
+   · 만든 방법(축척 환산)
+     ① 배치도 청색 '6구역 경계선'을 픽셀로 따라 24점 폴리곤으로 만들고,
+        면적이 고시 136,972㎡ 가 되도록 축척을 맞춤 → 0.13049 m/px(7.66 px/m).
+        교차검증: 20M 도로 폭 155px ≈ 20.2m, 30M 도로 231px ≈ 30.1m.
+     ② 회전은 배치도 북쪽 화살표(정북) 기준 0°.
+     ③ 이동(v271)은 브이월드/공식 중심점에 맞췄다 — 폴리곤 무게중심이
+        (147.6, -85.6)에 오도록 v268 배치(중심 147.6,-147.6)를 남쪽으로 62m 옮겼다.
+        공식 중심 기준이라 5구역 남측과 겹친다(겹침 26,494㎡ = 6구역의 19.3%,
+        5구역의 13.7%). 5-1BL 101·102·103·112·113·114동 발치가 6구역 경계 안쪽에
+        걸리지만 6구역 동 매스와는 겹치지 않는다(가장 가까운 6구역 동 111동 ↔ 112동 14.1m).
+        (2018 배치도 경계 ≠ 2024 인가 경계 — 고지에 적는다).
+     ④ 확인된 지번 3곳(서동 302-1242·377-8·376-12)이 모두 폴리곤 안에 든다.
+   · 동 매스: 배치도 흰 매스를 성분분석해 꺾인 곳에서 1~2개 회전사각형(윙)으로
+     적합. 층수는 조감도(BARA_201812101113538990.jpg) 상대 높이를 참고한 예시
+     (최고 40층, 합계 2,543세대에 맞춘 배분).
+   ══════════════════════════════════════════════════════════════════ */
+var Z6=[
+[-61.5,-239.7],
+[-4.1,-235.4],
+[61.1,-228.2],
+[159.0,-313.7],
+[426.5,-24.6],
+[413.4,6.7],
+[396.5,45.8],
+[383.4,85.0],
+[374.3,113.7],
+[365.2,133.2],
+[348.2,134.9],
+[269.9,96.8],
+[152.5,39.9],
+[54.6,12.2],
+[-43.3,-12.6],
+[-102.0,-28.0],
+[-141.1,-53.2],
+[-160.7,-113.9],
+[-141.1,-142.7],
+[-121.6,-163.0],
+[-127.4,-179.9],
+[-42.6,-179.9],
+[-42.6,-200.8],
+[-60.9,-222.3]
+];
+var Z6_CENTER=[147.6,-85.6];
+var Z6_AREA=136972;
+var Z6_POLY_AREA=Math.round(polyArea(Z6));
+/* 동별 매스 — 배치도 흰 매스에서 딴 윙 사각형 [x, z, 폭, 깊이, 회전°] */
+var Z6B=[
+  {n:"101", f:30, w:[[185.0,-233.2,26.4,14.8,126.4],[167.6,-220.2,36.1,20.3,46.4]]},
+  {n:"102", f:35, w:[[228.0,-183.8,38.9,17.1,112.2],[208.8,-181.9,40.6,17.5,59.4]]},
+  {n:"103", f:26, w:[[96.9,-170.3,39.3,16.5,139.7],[76.6,-160.7,29.0,10.9,51.4]]},
+  {n:"104", f:40, w:[[251.6,-140.4,41.1,18.2,53.9]]},
+  {n:"105", f:40, w:[[272.5,-135.4,44.3,18.0,120.2]]},
+  {n:"106", f:22, w:[[-94.4,-128.3,26.9,17.7,132.2],[-105.6,-125.0,24.2,11.0,59.2]]},
+  {n:"107", f:22, w:[[-24.4,-124.1,19.3,11.9,58.5],[-11.6,-120.4,24.4,16.7,137.4]]},
+  {n:"108", f:26, w:[[79.4,-118.3,39.2,16.7,140.4],[59.2,-109.5,28.8,10.7,52.6]]},
+  {n:"109", f:30, w:[[178.4,-107.2,42.8,14.2,143.2],[152.3,-97.3,31.3,15.8,49.5]]},
+  {n:"110", f:35, w:[[315.5,-95.7,38.8,16.8,113.9],[295.7,-94.8,39.3,17.0,59.7]]},
+  {n:"111", f:26, w:[[-100.8,-82.4,40.0,16.1,43.7],[-80.8,-72.2,30.5,10.9,128.1]]},
+  {n:"112", f:30, w:[[-17.8,-74.7,40.9,16.8,139.0],[-38.1,-65.7,30.4,10.6,51.8]]},
+  {n:"113", f:30, w:[[59.1,-63.6,44.4,15.1,140.1],[36.3,-52.0,30.3,12.0,49.1]]},
+  {n:"114", f:40, w:[[338.2,-51.3,40.5,18.2,53.9]]},
+  {n:"115", f:40, w:[[359.6,-46.8,43.1,17.7,119.1]]},
+  {n:"116", f:30, w:[[156.3,-31.9,40.1,16.5,149.3],[134.6,-26.4,30.4,10.9,62.5]]},
+  {n:"117", f:35, w:[[401.4,-9.0,38.9,16.7,113.7],[381.9,-7.5,39.9,17.1,60.2]]},
+  {n:"118", f:22, w:[[205.8,-6.1,30.2,15.7,65.6],[229.0,-7.1,35.5,13.3,154.1]]},
+  {n:"119", f:26, w:[[268.0,25.9,30.8,15.8,65.0],[291.6,24.9,35.2,14.3,155.0]]},
+  {n:"120", f:22, w:[[329.7,56.5,19.1,13.2,68.2],[336.7,66.5,20.5,14.4,149.2]]},
+];
+
+/* 매스 객체 — 그리기·가림·그림자 계산용 (groundAt 정의 뒤에 채운다) */
+var Z6M=[];
+
+/* ══════════════════════════════════════════════════════════════════
+   2. 표고 — OpenTopoData SRTM 30m, 12×12 격자(3×3 스무딩)
+      bbox 35.2105~35.2188N, 129.0940~129.1058E
+   ══════════════════════════════════════════════════════════════════ */
+var ELEV={
+  lat0:35.2105, lat1:35.2188, lon0:129.0940, lon1:129.1058, n:12,
+  g:[
+[79.9,71.1,54.8,40.9,38.2,40.1,41.0,39.3,34.3,31.3,31.9,35.2],
+[71.6,63.9,54.2,47.6,45.6,45.3,43.1,42.0,39.3,34.6,31.9,33.0],
+[62.8,59.9,57.1,55.7,55.6,52.7,47.9,46.1,43.3,36.7,30.8,30.1],
+[59.8,63.4,65.9,68.0,66.2,60.4,52.3,47.2,41.4,34.0,28.5,27.2],
+[64.3,70.3,78.9,82.2,77.4,65.8,55.1,45.1,36.4,28.8,24.9,24.2],
+[75.0,81.2,90.3,92.3,82.8,67.8,54.1,42.0,32.0,24.8,22.8,22.6],
+[87.1,90.2,92.6,88.4,78.0,63.0,49.9,38.1,29.2,24.0,23.1,23.9],
+[90.9,89.4,84.8,76.3,65.7,53.6,42.7,33.5,28.0,25.6,26.2,26.9],
+[83.8,81.0,75.0,66.0,55.9,45.9,37.8,31.5,28.5,29.1,30.5,30.9],
+[72.2,71.6,68.6,60.9,51.4,43.3,37.6,32.8,30.6,32.1,34.4,35.2],
+[62.3,65.1,65.4,59.5,51.5,45.8,41.4,36.6,33.6,35.1,37.7,39.3],
+[55.9,61.1,63.1,58.3,52.4,48.9,45.4,40.2,36.5,37.7,40.1,41.2]
+  ]
+};
+function hgt(x,z){
+  var lat=O_LAT-z/KZ, lon=O_LON+x/KX;
+  var fi=(lat-ELEV.lat0)/(ELEV.lat1-ELEV.lat0)*(ELEV.n-1);
+  var fj=(lon-ELEV.lon0)/(ELEV.lon1-ELEV.lon0)*(ELEV.n-1);
+  fi=clamp(fi,0,ELEV.n-1.001); fj=clamp(fj,0,ELEV.n-1.001);
+  var i=Math.floor(fi), j=Math.floor(fj), u=fi-i, v=fj-j, g=ELEV.g;
+  return g[i][j]*(1-u)*(1-v)+g[i+1][j]*u*(1-v)+g[i][j+1]*(1-u)*v+g[i+1][j+1]*u*v;
+}
+/* 지면 기복을 부드럽게 보이도록 2차 보간(인접 2m 격자) */
+function groundAt(x,z){
+  var h=hgt(x,z);
+  var k=6;
+  return (h*2 + hgt(x+k,z) + hgt(x-k,z) + hgt(x,z+k) + hgt(x,z-k))/6;
+}
+/* v268 — 6구역 매스 실체화: Z6B 윙 사각형 → 그리기/가림용 객체 */
+var Z6MOFF=9000;   /* 우리 동(B)과 id 가 겹치지 않게 */
+(function(){
+  var id=0;
+  for(var i=0;i<Z6B.length;i++){
+    var d=Z6B[i];
+    for(var k=0;k<d.w.length;k++){
+      var w=d.w[k];
+      Z6M.push({id:Z6MOFF+id, n:d.n, x:w[0], z:w[1], w:w[2], d:w[3], rot:w[4], f:d.f,
+                H:d.f*FLOOR_H+ROOF_H, gy:0});
+      id++;
+    }
+  }
+  for(var m=0;m<Z6M.length;m++) Z6M[m].gy=groundAt(Z6M[m].x,Z6M[m].z);
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   3. 블록 · 동 — 2026.08 설계변경안 배치도
+      블록 위치: 대표 지번 지오코딩 좌표에 맞춰 이동
+        5-1BL 서동 557-16  → (47.5, 14.5)
+        5-2BL 서동 302-334 → (388.2, 250.3)
+        5-3BL 서동 297-111 → (498.0, 377.5)
+   ══════════════════════════════════════════════════════════════════ */
+var BLOCKS=[
+  {id:0, name:"5-1BL", area:97599, xl:"서동 557-16 일원", shift:[120.0,90.0]},
+  {id:1, name:"5-2BL", area:26059, xl:"서동 302-334 일원", shift:[5.2,71.3]},
+  {id:2, name:"5-3BL", area:26025, xl:"서동 297-111 일원", shift:[-154.0,72.5]}
+];
+var BDATA=[
+  {n:"101",blk:0,x:12.9,z:-52.7,w:30.4,rot:39.9,f:29,front:220},
+  {n:"101",blk:0,x:31.9,z:-63.9,w:23.1,rot:-43.2,f:25,front:137},
+  {n:"102",blk:0,x:80.3,z:-2.4,w:26.5,rot:45.3,f:29,front:225},
+  {n:"102",blk:0,x:103.9,z:-18.7,w:38.9,rot:-44.4,f:29,front:136},
+  {n:"103",blk:0,x:161.7,z:30.6,w:39.6,rot:83,f:23,front:263},
+  {n:"103",blk:0,x:168.5,z:50.8,w:33.4,rot:38,f:27,front:218},
+  {n:"104",blk:0,x:164.5,z:105.0,w:28.4,rot:15.9,f:29,front:196},
+  {n:"105",blk:0,x:161.7,z:198.4,w:63.9,rot:-10.9,f:26,front:169},
+  {n:"106",blk:0,x:90.5,z:129.8,w:29.5,rot:60.7,f:29,front:241},
+  {n:"107",blk:0,x:62.9,z:68.3,w:30.2,rot:3.1,f:25,front:183},
+  {n:"107",blk:0,x:68.0,z:81.2,w:16,rot:20,f:25,front:200},
+  {n:"108",blk:0,x:-10.3,z:28.5,w:30.3,rot:43.6,f:28,front:224},
+  {n:"108",blk:0,x:14.8,z:10.6,w:43.2,rot:-44.6,f:28,front:135},
+  {n:"109",blk:0,x:-77.4,z:-19.4,w:31.6,rot:38.5,f:33,front:218},
+  {n:"109",blk:0,x:-58.4,z:-31.4,w:23.9,rot:-45.7,f:30,front:134},
+  {n:"110",blk:0,x:-177.5,z:-40.0,w:50.6,rot:-11.0,f:36,front:169},
+  {n:"110",blk:0,x:-133.1,z:-41.2,w:37.4,rot:-48.9,f:36,front:131},
+  {n:"111",blk:0,x:-223.3,z:-38.0,w:60.4,rot:52.3,f:29,front:232},
+  {n:"112",blk:0,x:-225.9,z:-124.2,w:33.8,rot:37.4,f:30,front:217},
+  {n:"112",blk:0,x:-195.5,z:-126.9,w:24.4,rot:-49.8,f:27,front:130},
+  {n:"113",blk:0,x:-147.0,z:-103.6,w:57.8,rot:45.1,f:33,front:225},
+  {n:"113",blk:0,x:-116.3,z:-101.0,w:24.3,rot:-44.9,f:29,front:135},
+  {n:"114",blk:0,x:-65.3,z:-76.4,w:30.2,rot:40.7,f:32,front:221},
+  {n:"114",blk:0,x:-42.5,z:-84.6,w:25.1,rot:-45.2,f:27,front:135},
+  {n:"115",blk:0,x:151.8,z:45.6,w:37.5,rot:288,f:23,front:108},
+  {n:"116",blk:0,x:84.5,z:64.6,w:43.8,rot:300,f:27,front:120},
+  {n:"116",blk:0,x:114.6,z:111.1,w:45.9,rot:278,f:21,front:98},
+  {n:"201",blk:1,x:330.1,z:113.8,w:30.8,rot:3,f:48,front:183},
+  {n:"201",blk:1,x:356.3,z:102.7,w:16,rot:80,f:35,front:260},
+  {n:"202",blk:1,x:326.9,z:175.0,w:32.6,rot:8.8,f:49,front:189},
+  {n:"202",blk:1,x:330.0,z:187.4,w:16,rot:20,f:42,front:200},
+  {n:"202",blk:1,x:341.9,z:145.8,w:44.3,rot:60.1,f:49,front:240},
+  {n:"203",blk:1,x:338.1,z:247.6,w:26.0,rot:39.8,f:40,front:220},
+  {n:"203",blk:1,x:369.7,z:238.4,w:21.3,rot:-53.5,f:49,front:127},
+  {n:"204",blk:1,x:447.3,z:220.9,w:27.2,rot:350.0,f:42,front:170},
+  {n:"204",blk:1,x:448.8,z:233.4,w:16,rot:20,f:40,front:200},
+  {n:"204",blk:1,x:453.1,z:199.6,w:32.4,rot:29.8,f:42,front:210},
+  {n:"205",blk:1,x:415.1,z:143.2,w:41.9,rot:44.4,f:49,front:224},
+  {n:"205",blk:1,x:438.7,z:140.2,w:16,rot:20,f:44,front:200},
+  {n:"301",blk:2,x:663.7,z:249.6,w:26.4,rot:57.6,f:49,front:238},
+  {n:"301",blk:2,x:693.9,z:247.6,w:23.1,rot:-34.4,f:44,front:146},
+  {n:"302",blk:2,x:738.0,z:292.0,w:24.7,rot:57.5,f:49,front:238},
+  {n:"302",blk:2,x:768.0,z:291.7,w:22.0,rot:-28.3,f:31,front:152},
+  {n:"303",blk:2,x:694.8,z:372.3,w:43.2,rot:65,f:49,front:245},
+  {n:"303",blk:2,x:720.3,z:386.7,w:21.6,rot:0,f:33,front:180},
+  {n:"304",blk:2,x:589.8,z:324.3,w:28.8,rot:63.1,f:47,front:243},
+  {n:"304",blk:2,x:630.3,z:311.0,w:46.6,rot:-31.5,f:49,front:148},
+  {n:"305",blk:2,x:490.5,z:289.2,w:32.8,rot:65.0,f:45,front:245},
+  {n:"305",blk:2,x:530.7,z:285.6,w:45.2,rot:-30.1,f:47,front:150}
+];
+
+/* ── 동별 날개(매스) ─────────────────────────────────── */
+var B=[];
+(function(){
+  for(var i=0;i<BDATA.length;i++){
+    var d=BDATA[i], sh=BLOCKS[d.blk].shift;
+    var x=d.x+sh[0], z=d.z+sh[1];
+    B.push({id:B.length, name:d.n+"동", short:d.n, blk:d.blk,
+            x:x, z:z, w:d.w, d:13.5, rot:d.rot, f:d.f,
+            H:d.f*FLOOR_H+ROOF_H, front:d.front, gy:groundAt(x,z)});
+  }
+})();
+var MAINID={}, D=[];
+(function(){
+  var map={};
+  for(var i=0;i<B.length;i++){
+    var b=B[i], k=b.blk+"|"+b.name;
+    if(!map[k]){ map[k]={name:b.name, short:b.short, blk:b.blk, wings:[], main:i, f:b.f}; D.push(map[k]); }
+    var g=map[k];
+    g.wings.push(i);
+    if(b.w>B[g.main].w) g.main=i;
+    if(b.f>g.f) g.f=b.f;
+  }
+  for(var j=0;j<D.length;j++){
+    var g2=D[j], m=B[g2.main], sx=0, sz=0, hmax=-1e9, hmin=1e9;
+    for(var q=0;q<g2.wings.length;q++){
+      var wb=B[g2.wings[q]];
+      sx+=wb.x; sz+=wb.z; hmax=Math.max(hmax,wb.gy); hmin=Math.min(hmin,wb.gy);
+    }
+    g2.x=sx/g2.wings.length; g2.z=sz/g2.wings.length;
+    g2.w=m.w; g2.d=m.d; g2.rot=m.rot; g2.front=m.front; g2.H=m.H;
+    g2.gy=groundAt(g2.x,g2.z); g2.gyMax=hmax; g2.gyMin=hmin;
+  }
+  D.sort(function(a,b){ return a.blk-b.blk || (parseInt(a.name)-parseInt(b.name)); });
+  for(var r=0;r<D.length;r++) D[r].id=r;
+  for(var s=0;s<D.length;s++) MAINID[D[s].main]=1;
+  /* 매스 밑면을 발치 지면까지 내린다 — 고지대 매스 밑으로 광선이 새는 것 방지 */
+  for(var bi0=0;bi0<B.length;bi0++){
+    var bb0=B[bi0], cs0=wingCorners(bb0,0), low0=bb0.gy;
+    for(var ci=0;ci<4;ci++){ var g0=groundAt(cs0[ci][0],cs0[ci][1]); if(g0<low0) low0=g0; }
+    bb0.gyLow=low0;
+  }
+})();
+function dongSel(){ return D[S.sel]; }
+function mainBox(){ return B[dongSel().main]; }
+
+/* ── 폴리곤 유틸 ─────────────────────────────────────── */
+function polyArea(p){ var a=0; for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1];} return Math.abs(a)/2; }
+function inPoly(p,x,z){
+  var c=false;
+  for(var i=0;i<p.length;i++){
+    var a=p[i], b=p[(i+1)%p.length];
+    if(((a[1]>z)!==(b[1]>z)) && (x < (b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])) c=!c;
+  }
+  return c;
+}
+function hull(pts){
+  var p=pts.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  function cross(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}
+  var lo=[],up=[],i;
+  for(i=0;i<p.length;i++){ while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p[i])<=0)lo.pop(); lo.push(p[i]); }
+  for(i=p.length-1;i>=0;i--){ while(up.length>=2&&cross(up[up.length-2],up[up.length-1],p[i])<=0)up.pop(); up.push(p[i]); }
+  lo.pop(); up.pop();
+  return lo.concat(up);
+}
+var SITE_AREA=Math.round(polyArea(DISTRICT));
+
+/* 구역 내 표고 통계 */
+var TERRAIN=(function(){
+  var hs=[], n=DISTRICT.length, i, mn=1e9, mx=-1e9;
+  for(i=0;i<n;i++){ var h=groundAt(DISTRICT[i][0],DISTRICT[i][1]); hs.push(h); mn=Math.min(mn,h); mx=Math.max(mx,h); }
+  /* 격자 안쪽도 함께 */
+  for(var gx=-260;gx<=780;gx+=20){
+    for(var gz=-260;gz<=620;gz+=20){
+      if(!inPoly(DISTRICT,gx,gz)) continue;
+      var h2=groundAt(gx,gz); mn=Math.min(mn,h2); mx=Math.max(mx,h2);
+    }
+  }
+  /* 평균 경사: 최소자승 평면 */
+  var mxp=0,mzp=0,mhp=0;
+  for(i=0;i<n;i++){ mxp+=DISTRICT[i][0]; mzp+=DISTRICT[i][1]; mhp+=hs[i]; }
+  mxp/=n; mzp/=n; mhp/=n;
+  var sxx=0,szz=0,sxz=0,shx=0,shz=0;
+  for(i=0;i<n;i++){
+    var dx=DISTRICT[i][0]-mxp, dz=DISTRICT[i][1]-mzp, dh=hs[i]-mhp;
+    sxx+=dx*dx; szz+=dz*dz; sxz+=dx*dz; shx+=dx*dh; shz+=dz*dh;
+  }
+  var det=sxx*szz-sxz*sxz;
+  var a=(shx*szz-shz*sxz)/det, b=(shz*sxx-shx*sxz)/det;
+  var slope=Math.hypot(a,b)*100;
+  var az=(Math.atan2(-a,b)*180/Math.PI+360)%360;
+  return {min:mn,max:mx,relief:mx-mn,slope:slope,az:az,dx:a,dz:b};
+})();
+
+/* ── 블록 대지(근사) — 소속 동 매스의 볼록껍질 + 여유폭 ────── */
+var PADS=[];
+(function(){
+  for(var k=0;k<BLOCKS.length;k++){
+    var pts=[];
+    for(var i=0;i<B.length;i++){
+      var b=B[i]; if(b.blk!==k) continue;
+      var cs=wingCorners(b,5);
+      for(var j=0;j<4;j++) pts.push(cs[j]);
+    }
+    PADS.push(hull(pts));
+  }
+})();
+/* 구역 폴리곤 밖으로 나간 꼭짓점은 중심 쪽으로 당겨 넣는다(대지 근사) */
+function clampPoly(poly){
+  var cx=0,cz=0,i;
+  for(i=0;i<poly.length;i++){ cx+=poly[i][0]; cz+=poly[i][1]; }
+  cx/=poly.length; cz/=poly.length;
+  var out=[];
+  for(i=0;i<poly.length;i++){
+    var x=poly[i][0], z=poly[i][1];
+    if(!inPoly(DISTRICT,x,z)){
+      var lo=0, hi=1;
+      for(var k=0;k<14;k++){
+        var t=(lo+hi)/2, tx=cx+(x-cx)*t, tz=cz+(z-cz)*t;
+        if(inPoly(DISTRICT,tx,tz)) hi=t; else lo=t;
+      }
+      x=cx+(x-cx)*hi; z=cz+(z-cz)*hi;
+    }
+    out.push([x,z]);
+  }
+  return out;
+}
+function wingCorners(b,pad){
+  var c=Math.cos(rad(b.rot)), s=Math.sin(rad(b.rot));
+  var hw=b.w/2+(pad||0), hd=b.d/2+(pad||0);
+  var out=[];
+  var raw=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]];
+  for(var i=0;i<4;i++) out.push([b.x+raw[i][0]*c-raw[i][1]*s, b.z+raw[i][0]*s+raw[i][1]*c]);
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   4. 태양 위치 (NOAA)
+   ══════════════════════════════════════════════════════════════════ */
+function doy(m,d){ var c=[0,31,59,90,120,151,181,212,243,273,304,334]; return c[m-1]+d; }
+function sunAt(tmin){
+  var s=SEASONS[S.season], n=doy(s.m,s.d), hh=tmin/60;
+  var g=2*Math.PI/365*(n-1+(hh-12)/24);
+  var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)
+        -0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  var dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)
+        -0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)
+        -0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  var toff=eq+4*LNG-60*TZ;
+  var tst=tmin+toff;
+  var ha=rad(tst/4-180);
+  var lr=rad(LAT);
+  var cosz=Math.sin(lr)*Math.sin(dec)+Math.cos(lr)*Math.cos(dec)*Math.cos(ha);
+  var alt=90-Math.acos(clamp(cosz,-1,1))*180/Math.PI;
+  var az=Math.atan2(Math.sin(ha), Math.cos(ha)*Math.sin(lr)-Math.tan(dec)*Math.cos(lr))*180/Math.PI+180;
+  return {alt:alt, az:(az+360)%360, dec:dec};
+}
+function eqTime(n,hh){
+  var g=2*Math.PI/365*(n-1+(hh-12)/24);
+  return 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)
+        -0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+}
+function daySpan(){
+  var s=SEASONS[S.season], n=doy(s.m,s.d);
+  var dec=sunAt(720).dec;
+  var cosH=(Math.sin(rad(-0.833))-Math.sin(rad(LAT))*Math.sin(dec))/(Math.cos(rad(LAT))*Math.cos(dec));
+  var H=Math.acos(clamp(cosH,-1,1))*180/Math.PI;
+  var noon=720-(eqTime(n,12)+4*LNG-60*TZ);
+  return {rise:noon-H*4, set:noon+H*4, noon:noon};
+}
+function hhmm(m,exact){
+  m=exact?Math.round(m):Math.round(m/5)*5;
+  var h=Math.floor(m/60), mm=m%60;
+  return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm;
+}
+function ampmm(m){
+  var h=Math.floor(m/60), mm=Math.round(m%60);
+  if(mm===60){h++;mm=0;}
+  var ap=h<12?"AM":"PM", h2=h%12; if(h2===0) h2=12;
+  return ap+" "+h2+":"+(mm<10?"0":"")+mm;
+}
+function dur(m){
+  var h=Math.floor(m/60), mm=Math.round(m%60);
+  if(mm===60){h++;mm=0;}
+  if(h<=0) return mm+"분";
+  return (mm?h+"시간 "+mm+"분":h+"시간");
+}
+var DIRS=[[0,"북"],[22.5,"북북동"],[45,"북동"],[67.5,"동북동"],[90,"동"],[112.5,"동남동"],
+ [135,"남동"],[157.5,"남남동"],[180,"남"],[202.5,"남남서"],[225,"남서"],[247.5,"서남서"],
+ [270,"서"],[292.5,"서북서"],[315,"북서"],[337.5,"북북서"]];
+function dirName(az){ if(!isFinite(az)) return "남"; var q=DIRS[Math.round(((az%360)+360)%360/22.5)%16]; return q?q[1]:"남"; }
+/* v266 — 예시 호수: 층*100 + (좌·중앙·우 → 1·2·3)   예) 20층 2호 = 2002호 */
+function unitNo(f,line){ return clamp(Math.round(f),1,99)*100+(clamp(line,0,2)+1); }
+function unitTxt(b,f,line){ return b.short+"동 "+unitNo(f,line)+"호"; }
+function sunVec(alt,az){
+  var a=rad(alt), z=rad(az);
+  return {x:Math.cos(a)*Math.sin(z), y:Math.sin(a), z:-Math.cos(a)*Math.cos(z)};
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   5. 주변 블록 · 나무 · 등고선
+   ══════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════
+   v272 · 주변 실제 건물 매스 — 국토교통부 건물통합정보
+     출처: 브이월드 LT_C_BLDGINFO (공공 건물 데이터), 2026-12-10 조회
+     범위: 구역 중심 반경 830m · 건축면적 12㎡ 이상(소형 건물 포함) → 4,317동
+     뺀 것: 우리 구역·서금사6구역(철거 예정) 안의 기존 건물
+     값: x·z(m, 중심) w·d(m, 외곽 상자) rot(주축각 0.5°) h(높이 m — height 값,
+         없으면 지상층수×3), 앞 둘은 3자리·나머지는 2자리 36진수. 도면이 아니라 근사 매스다.
+   ══════════════════════════════════════════════════════════════════ */
+var VLOT="0nr00n0a062s030pd00o060252030n900p050422030ku00r0p070s030nz00s0c0768060lm00s0a082k030l300u06051o030mk00v07060e030no00w09086e030nd00w0c086e030ks00y0c080k060k20100i0a8w060mx0120i0c0g0e0ke0120c085g060nk0130a071k030mc01409096e030nt0150b075y060l20150d0860030mi0160e0656030la0170d065o090kq0170d070k060lt01c0e0b1e0f0kd01c08055s030n401e0e089e030mi01f050354030mw01g07024y030hw01g0b065y030kn01g0e070s060nf01j0c085c030l101j0d070a070mp01k0c0c500d0jt01k0j0910030m801l0e0d1i0f0gs01o0t0r4a190kj01p07060u040lo01q0d0a6a060ht01r080562030kt01t09060i040ou01t0u0b02190mi01x0f078e070rq01x0u0c24030ku01z07041m030lz01z0b0a1e060mu02009077y060kh0200c096u060l40200a056w030la0220d0730060iz0230c040w030kp02409066w030mk0280b0880090s30280c0374030j10292a1k100i0l802c0c061q080f502d0d0b0y0e0g902d0f099q030lo02f0b0a3a030gm02f0f0c1y060fs02g0e0910060ma02j0c0b3w0a0ei02l0i0a100d0kp02l0c096m030ny02n0u0b02190kx02q0c076m030ls02q0e088c0a0gz02r0f0b1e030g302s0a090y0a0l402u0d066i080gj02u0c0b16030ey02u0g0e620d0hm02u04045y030le02v0b086q030lv02v07048g030fm02x0g0e100e0eg02y0f0810070di0300b0a14030km0320l0a1s0d0gw0320e0a10060fz0330b0b60070ew0360f050y070gg0370c0a14030dr0380b0a60090n103c0u0b00190l103e0k098s030ea03e0h0c0y0b0d203f0f0a5u060qj03f220k8i190es03f0f0910060fg03g0f0e0w0e0gu03g0e0910060fv03h0a0a100a0dd03j0c095w060jl03j04048k030ga03m0c095w060do03n0c085w0c0kz03n05037w030fd03r0e0810060gr03t0f0b0u0c0e603t0i0a100c0fs03t0b090w0a0kd03v0n0e740b0eo03w0g0d100c0g603z0d0866060mq0410b0382030f50430a085u060fd0450a075w060da04604040y030fo0470b0b5w060lq04a1s0x7s190dm04b08060u030gl04b0c070y0c0cj04d0o085y030g904h0b07620c0gj04j0c0812030gz04k0g0e5w0h0hg04l0f06160c0f304m0g0a0w060ht04p0907180c0jv04q0d056o070fi04s0f0b5y0c0ob04t09027s030fz04u0c07100d0o304w2e0s7e190gc04x0b080y090hs04z090990030cb04z0e055y030hd0510b0a3s030i70510h0e8y0f0oo05106059c030ez0510g0a100a0gs0520b0762060fv0550c090s030dj0551t1e5y0f0h00550c0862060g90570e080u060fd0570b0a0y070j20580o0e1i0c0hu0590b0a8w060l505b060256030eb05c08065w030gn05d090912060hj05d0b0a3u060h805f0d083w030if05f0h0b8m0d0d605h0c075y030fs05h0d0b0s060g705h0b080u060fa05j0c080s070i105j0b0a8u060gw05k0g088o060kp05k0r0d00190c505m0p085y030l405m080352030dp05o05040u030er05p0y0b620f0gh05r0c07600d0g305r0c050w080ih05r0b098m060fn05r09095u060f605r0d0910060iv05s0a0938090hp05t0c0940060gs05u0c0810030i405u0d088m060hd05x0d0a8w060g005z0f0b0i030io05z090738060lk0610n0k000c0fl0620c0c62060bb06305039u030gc0630d0a5y060f30640e080q030i30640a080o030h40640b0a5y030dz06405045s030hs0650b090c030d006707049y030gn0670c0b12030e006808050m030ir068090780060he0690c0a660709c0690c091i0608y0690l0c68060ej06b0e080w070f306d0d090w030fh06e0c0912030ii06e0k081s030ft06e0d095y0709p06f0b091e060g706h0c0a12030gi06j0c0b0k060ar06j0a08520609806j0a091k060b106j0a0752060ba06k0b0756030bw06k0909000c0c906l090852060ab06l0f096i0909z06l0d096k060d406o0y09040c0bl06o0g0952060gx06p08070g0c0h806p0a0a5a0609j06p0a0a1k0608806q0e071k090ds06q0c0c52090e306r0f0950090eg06r0c0b52060ap06u0d0700060bx06u0c0804060id06u1a0m0s0c0b506v0g060a060ca06v0a08020609s06w0b091w060g806y07035g030jm07006034q030880710a080i0608v0710h0c5k090990720c0a1y060kg0721f0b00190dr0730a0702060ak0740a0902060ax0740b0a00060b80740a09000607s0740i097a0e0bx0750b0902070ca0750b0802060bk0750a0804060a30770g0b520c0ec0770s0d04060d2079120a040c08407a0e070q060dq07c0a09020609k07d0f096u060b807f0a0904060bx07f0b0a04060aw07f090952060ak07g0b0a02060ca07g0b0954060bk07g0a09040608u07h0b0a0i0807w07j0g089a0909q07k0e0a5k070a207m0d0a020607c07m0l087a0e0ei07m0g06020309707n0d0b1u0808p07q0g085e060ft07s1f0b00190dx07s0l0c520608007s0l0a9a0608v07t09045c030d407t140c020c0au07u0v05020907l07v0f084a030bp07v0p0500090jy07v0m0e4w090c807v0c06040c07107w09028y0307d07z0c09460608z07z0b0a7c060cd0820k0404030720830c0c42030cx0850k0704030c2087060654030800870l067g060bv087060402030ce0890i09020908r08a0d0c9s060f608c050350030ad08c0l072i0f0hy08e1g0b001907h08f0g084k0307q08h0f084g0c07608i0d0b4g030cu08k2i0j040i15408o05041a0308z08o08047k0307i08q09077k0307408r0c03280309z08s1m0b2k0f0ct08w0c0502030bq08z060554030ei08z1a0q560306n0920z0y2a0f0t60930b049c030sz0960603900308b0960c087e0607p0971j0c7c0c0g50991r0b001909k09b1l0b2k0f15809c05032q0308209f0b087e0610509f0d090c0305r09h0e077a0310j09h0k0936030jl09h0s0e00190zv09i09075a0308i09l0g097i0610f09l0c095a030b009m100d54090zc09m08032i0310m09n080558030ym09n0a0432030zu09p0703040307u09p0d087g060z809s0i0b2g0610509t0e08080315z09u06046a030yr09u05043g030zn09u06041g0308309w06047s0310g09z08080c030750a20k082c0c0xc0a60f0426061090a8140b140607o0a90j0h4c0f06r0a90a0a260607e0aa090976030ap0ae120c240c0zx0ah0c082g060850ai06053q0305f0ak170q7c0310c0am0d0616030720an0w0c000f1040ap0b098a0615u0ap0a071g030io0aq0s0e02190890ar0e094c0c10l0as0b078q060ga0as1l0f021904l0at0a072e0609j0at2r0d2c131160at0b098e060xe0aw0i032e031090ax0b078g060zh0ay0n0a6g0d04o0ay06046e030z80b00c026a030zs0b00d0c3m060y00b30n0i2e0611g0b40e0c8e0908c0b40c0a02090750b51l0o000f10x0b60k0c3g0610g0b80b098e030yz0ba06038o030zy0bb0d098k031720bc07051g030e00bf07064o0308d0bf0e0900090z50bf0h0882060zm0bg0c078s060vi0bg0c04780311z0bi0e08320811l0bi0d098i0610l0bi0c098i030vn0bi0707280313v0bi0f054m0313m0bj0d0d9k060em0bj0w0d6s0d1030bk0c088q061130bk0d078e060d00bl0j0a1e0d0xz0bl1a0f2e0l0bu0bl06044q030ch0bn0i0d7e0e0zr0bp0a078o060z80bp0b087y0611r0bp0c088e030we0bq0c057e0309b0bq0m082e030vg0br0g097g0310q0br0c088i030900br0d0c4k0a0990bs04049e0312a0bs0e0820060f40bt0v0e6o0c1180bu0e088k0608b0bu0g0d520e10b0bv0b093k060dk0bv0i0b1o0c0ze0bw0b087y060aw0bx0k0c7k0f0990bz0a0344030u60bz050328030720bz1l0c000f12i0bz0b078g030cu0bz0h0b1k0d0fo0c00j0a6m0b1020c10d083o0610w0c10c078i0611x0c10d078k060940c108059c030tz0c104037q0308o0c10k0b4g0d0630c206027k0305a0c20s0d2a0311e0c30f088k0613j0c30j0b0o0d0c00c30d092u0i09p0c40h0726030ba0c40d0a2o060zt0c40b093m060u60c40a0a2k090tm0c407044g0312o0c50d06880610d0c60b088q060fz0c60j0a6q0b0af0c605023w030am0c80b079a0608y0c80b04540309b0c80b0358030dc0c90h0c1k0e0b30c90a082i030960c9080752030zf0c90a092q061230c90d078i061100c90e078m060ut0ca06037k030tc0ca0j0f9m080e40ca0j0e6i0909p0ca0f090o0311i0cb0e088g030jz0cc1x0l4a190gu0cc0s0e00190ck0cd08030g030eu0cd0b021i031020ce0c068o0708h0cf0g0840060cb0cf0704700310h0cf0b088m0311l0cg0h0c3g0i0430cg1k0d7c031290cg0c088c060z80cg0a0a7e0612w0ch0g090s0c0fk0ch0o0b1q080ar0ch0b0a90061350ci100d0s0c0930ci0e0802030ed0ci05036y0314e0cj0o0c1c0909n0cj0f090q031150cj0e088m060zj0ck0e087i060af0ck0d074g060a30ck0f0b9e060eq0cl0g0b6q090po0cm0c079m050bn0cm0c074o031070cm0a098o0306y0cn2b0c000f0uu0cn07057i030bf0cn0c064o030t10co0l0c7i0a0rt0co0n0i8g060yy0co0b067o0613x0cp09086e060qh0cp0f0c9g0811f0cp0b098k030b00cq0c0b9o0310m0cq0c0990030l50cq060200030ic0cr190g52090q70cr09044i030tn0cr0v0h7i090up0cs07052i030zs0ct0e097k0912f0ct09080i090z50ct0b077k060960cu0d079w060el0cu0a051o031080cv060326031250cv08059a0909m0cw0a079y061160cw0a088g090yq0cw0c067i0611v0cx08073w060ac0cx07040a031410cx0b0b28060bt0cy0g0d4k0c0a30cz0b08020612n0cz0c075k060ex0cz0o0a6q090v20cz0k0f2g060ff0cz0h096y0c0zz0d00f087m061770d00b050i030b10d00c089o030bg0d00c094m0612y0d10e075k060aq0d20f084o0611n0d209068e0a0uf0d309087o061240d308069s070df0d31i0b1e0f0yw0d30b067i0604s0d30p097c0312c0d408065g0609b0d40c0a4u0614s0d50a04300308m0d50e0d7w0814l0d60c0636030910d60b0850070ad0d60a084s060yh0d60c077m0609m0d60a079w061470d607057q0311e0d7090784061380d70l095m0c0zf0d80d0c7i060uk0d809077q0310p0d80d08940a11t0d809058g070a20d90b069y0613i0d90l095o0c0sx0d905044c031510d90c07040410g0d9060540030vc0d9050578030u80da07072i0607j0da0r0d9y090640db1w0c020f10b0dc09082g030b20dc0c099s060370dc040420030860dc0b078q0915c0dd090754070rp0dd0c0254030ym0dd0b077i0604y0de0a09040313u0de0h0c600e12j0de0b095m060y70de0b087g060bk0de0d099m080ud0df07077g030f50df0e08740c1870df090582030us0df08077m0312b0df09065m0612u0dg0a0a5o060aq0dg0a089q060zn0dg0e087i0703a0dg06036w0314m0dg0h067e030en0dg0a072u070320dg0c052i060u20dh07077k030ec0dh0b0a84030z20dh0e077g0611c0dh09063i071210di0b093g030aa0dj0b079m0610g0dj0a077k0314j0dj09057i0303g0dj08071s030td0dj0b087u060pm0dj0704020307y0dj0e053q060pr0dj040352030s60dk0u0s000j0se0dk0s0e50061500dk0c0704040ux0dl08077m060880dl0a078u060ye0dl0a077g030900dm0a0a9s070z90dm0a067k061460dm0e0a1u060ul0dm08072k0311s0dm0a0638070u70dm08077g0609z0dm0a08500715f0dm0f08040408p0dn0b0b9w0609d0dn0d0950060b30dn0a089o0609o0dn0e0b4y060o30dn050450030nz0dn05034y0310s0dn0k0b7i0f07m0dn0h08140a03a0do0a0794030rz0do0g09020f02y0do0b061q030tw0do0c082o0612l0do0e0600030zs0dp0c057m090bl0dp0d0a9m0617t0dp0i0f7q030ew0dp0c0934060ar0dq0c089q060xx0dq0b087o0603q0dq0b070q0911j0dq0b058c0708e0dr0504560314q0dr0a087i040ab0dr0b089m0606k0ds0l0702060ur0ds08072g0303z0ds09075q030zz0ds0c057i060uf0ds08072k0305m0ds0c089y090550dt0j07080a05z0dt0b0704090em0dt0b084a031340dt0j0f0e060490dt0d070a0617x0dt0l067s030pb0dt3y0h000c0gu0du190b00190ec0du0c074i0312a0du0a05040311z0du0a0604070fk0du0t0b1q030lg0du2t14500304l0du0a095a0603d0du0e088s0302w0du09071w0307y0du06050e030tp0dv0c082k060v70dv0f082g030880dw0e060k060zg0dw0c0c2a0f0u50dw0a072i061470dw0e08080912m0dw0a0700061590dw0a084e060720dw09070y061050dw0c077e070y20dw0a077i0614z0dx0c094k0611l0dx0e047w070yo0dx0d097g0a0vz0dx06022a030l00dx0i0850080bv0dx160o4m0f09z0dy0c0b4u0608n0dy0c0c5q031660dy0i0b4k0f15k0dy0b094i060uk0dy08072g030uy0dz08082k061120dz0h0c7g0h07c0dz0b0810060ry0dz0c089y030df0e01j0a1c0f0as0e00b089u060b40e00b089q081880e00n0c2y080f40e00b093o060fc0e0070336030xs0e00e062k0613q0e10g0e5m0d0330e10c05700308y0e10c0a5u060bm0e10d0b9m061850e10g0a7i030tj0e10b082k0603h0e207073s0309b0e20f0a5o0603s0e20f090k060ty0e20a072e0604t0e20b089q0718a0e20n0c2k030ac0e20b0a9q061090e30b09020302r0e30c06780302x0e3050428030zo0e30d057g0906q0e308074w0806h0e30c0a9s060q20e405049w030i50e4070750030oa0e40504000317d0e40g0b2i030v30e408077i060sa0e505037w030us0e508077k0605a0e50c0a4y060vj0e60a072i0603a0e609072k030yv0e60b087i060xg0e60f067k0605r0e60b07500612i0e60c09040611r0e60e099w060610e60908080609m0e60b0a0m0d0ue0e60a092i060400e60a095m0314r0e60b0a2a0605j0e70b0750060zu0e70d087i031490e70j0708090yg0e70b0a2g031240e70a0704080en0e70b094i0310g0e70b0b7g060td0e80c062i060as0e80a079q0607r0e80f09160304g0e9090558070b50e90b079s060480e908070e0702v0e90906780303k0e905042q031330e90a085k030ed0e90b094q0318h0e90h0b7g0604q0e909050a030tr0ea0a082g060p60ea0f08540312s0ea0c095y060fd0ea0e084q030ux0ea08067i030340eb09062k030fn0eb0a080g0315l0eb09094a060xn0eb0b087g060520eb0b0a9g060a00ec0e0c4y060860ec090962090710ec090652060rv0ec0a0954060vc0ec0a072i060790ec0a07540606i0ec0a0808061570ec0b0a9e061010ed0b067k0303d0ed0a077s0306s0ed09079y060vr0ed0a072g060uo0ee0c072c060yo0ee09087k0602x0ee07048c030y90ee0b092k030z70ee0a097i0908h0ef09081a090f20ef0a089g0311q0ef0f068w060ad0eg0f0a4u060tm0eg0b062i061470eg0g08060603w0eg0b0910031230eg0b060c0611d0eg0b092k060s90eg0m087e0910o0eh0e077i0903l0eh0i077u0312g0eh0b0706060id0eh0t0l4y0e09y0ei07030u0305t0ei0c064u030650ei0c074y030xd0ei09072e0613o0ej0i099s060360ej080730030fm0ej09070i0304p0ej0a070g0605z0ej0a054w030v50ek0b072k0617b0ek0m0h7y0e0vl0ek0a072g060fz0ek0i0d400e05k0ek0c0904030480ek0d090a0717x0ek0c087k031090ek0b077g060rv0el090702030o30el06044w030ep0el0e0946030yy0el0a087k031500el0d07060916b0el0i0b4k0f0ec0em0a099s0303r0em08052e030zg0em0b0a2g090au0em0d0b000c06j0em080756030530en0d069o030yg0en0a087k030sy0en0b0a2i0315p0en0a084e060b70en0e0c4q0612r0en0a080u0617b0en0m0h7k0606q0en0a05580310v0en0e087i0914k0en0f084w060x60en0c072o060fa0eo0i078y060y00eo0c0b7i060780eo0b0756060w10eo0a092g0617s0ep09032o030uy0ep0b092i0315e0ep0d061m0606y0ep0a080g030u70eq0m0i7g0e03m0eq07067a031440eq0f070e060cp0eq0a024q030ve0eq09082g060t60er06052i0304i0er09065a031260er0a0608060jz0er1y0k5q1911p0er0a097i0618q0es0a09620612g0es08085a0610f0es0c077g0608e0es0b080i060fl0es09080m031120et0d077e060yq0et0a077e0605k0et0i0a04030so0eu08087m0906g0eu0b0408030z80eu0a082c091860eu0f0d2y030610eu0f089s060bq0eu0f0d9s0c0t90ev06027m030t20ev04042o060c50ev0d0c4q0f0vt0ev0b072e0613u0ev0d074y0613k0ev0d0850060ur0ev09082k060wy0ew0f0c2k0c0y80ew0b097e0614x0ew0a0858090ru0ew0f09540c17m0ew0c097i031580ew0b071m060f90ex0e0794060di0ey140a1e0f12n0ey0c075w060sx0ey08077i0310l0ey0d077g0612v0ey0a075s060wb0ez0a097g0604b0ez08076s040xn0ez0c087k0c0et0ez0b08480603v0ez0c051e030v90ez0a092k070zu0f00a0a2g0b1180f00e077k0606u0f009080a0312c0f00a050i030910f006035y0314j0f109080e030yk0f10a082g0607x0f1120u5e0i1200f109090c030eg0f10d0a92060g20f20l098m0e0sk0f20a072i060yz0f20b082g061450f20d090u090750f20b080o061370f30g0956060y50f306052e030n70f31o0a62090fk0f30a0954030d20f40504240310s0f40d087g030vl0f40b082c061540f50c081i061900f60c0b7o060v10f60b082k060xy0f60a092g0618f0f60g0d2u0317v0f70k0b2w030st0f70b077m090ny0f80l0650031020f80a077e060w40f80c092i060f90f80b0998060r80f8070552030wo0f80c062i060zm0f80c092g0612a0f80a085a0311j0f80b087e0e0t70f90t077g0f05g0f90i090a080670f90g089c0315h0f90h076m0615u0f90l0i52030yc0f909097k0717t0fa0c022y030ys0fa0a082g0910y0fb0d077k060ie0fb0m0k020h0xb0fb0c087k060tj0fb0f0b7g060ev0fb0806920a0h50fb0s0e021912j0fc0a085w060vd0fc0b092k030500fc0b0564040uw0fc0b092g030el0fd0a09940612t0fe0a085q060vx0ff0b082e0611q0ff0a097i080we0ff0c0a7g0617m0ff120f2w0314z0ff0a0a4w060zf0ff0c082o060g60fg0o0a8m0e14o0fg0a094u061150fg0g067i060zu0fg0a092k0613p0fg0i0d040c1090fh0e0a7i060xo0fh08077e060yj0fh08077g0705k0fi08070g030ea0fi0b08460608u0fi05045c030up0fj0c072i0311f0fj0b072m060v60fk0b082i030tu0fk0f0b7k030t70fk0b067k0617p0fk0s0g2w0314b0fk0d069w060b20fk0k070e0i0270fl0r0d120x17g0fl0a053m030y80fl0i0a2i030dy0fl06028m0317a0fl06053y030ff0fm0h0b900c0f10fm0a0742031280fm0d07540611r0fn0b0702030bh0fn09060g031300fn0e0a600c0vp0fo0b0a2i030zn0fo09082e030xi0fo09062k060z70fo0c092g030w60fo0b092g030d90fp0c092s030te0fp09077k0610i0fp0d097g070zy0fq0a067i060dy0fq0a078o090et0fq0a0840030x50fr0m072k0d1190fr0a062e0a0uz0fs0c092k031560fs0f079y0617l0fs06032y0314q0fs0c089u060al0fs0c085g0314b0ft0e069y061880fu0e097s030ny0fu0a0750030tk0fu09077g0613y0fu0d072y060ar0fv09045e030wv0fv0b082k060vi0fv0b092k061040fv0a067k080u70fv0b087i0c11s0fv0c06040603v0fv1h0i18120g70fw0g0g8o0d0zf0fw09097i0617d0fw0f0540090yz0fw0c0a2e060eg0fx0b0894061690fx0h0b4y090f50fx0a0834060vz0fx0d092c060dj0fz0e068y080fn0fz0b092s0613n0fz0b09720610a0g00b067i060f10g00c0432030e40g10a08900313a0g10f076q060xu0g10j0f7i0i0y50g10b086m030au0g1320j0g0311k0g20c062g070zm0g20b067e060uc0g20b077k0317y0g20d097q030wu0g20m0g2k0614b0g30e079y060ta0g40b0a2i0c0yr0g40c072k060vr0g50d082e060z70g50b097m0610s0g60m0a7e0916o0g60c0b400b0uk0g609087g030eg0g60e088o030ds0g70h098m060zs0g70b077e060vc0g704037i0318x0g80f0c2q0c11t0g80c0852060u20g80e082i0602w0g80p0c180b1530g80z0c9y0917s0g809042y0313x0g80b065s060wf0g90a082i060fx0g90b086o060xc0ga0e097c070ky0ga0g099m0313g0ga0c0a38060la0gb04040c030ce0gb0c055e030zg0gb0b092c0614c0gc0f0700060e30gc0a058w0312z0gd0d09800c0yi0gd0b092k060g60gd080622030zz0gd0a077g060vk0gd0c062g091690gd0d0a00060tv0gd0e062g060yy0ge0a097g030uc0ge09067g0617j0gf04048i0312e0gf09099a060dx0gf07042i030230gg130c14090uu0gg0b092c0312p0gg0b084e0618j0gg0c087m070xp0gg07032k030w80gh0a082c0611b0gh0f0b2e0c0ed0gh0e088w030wn0gh08087g060le0gi230q9o060xk0gi0e0c7g041980gj0f087g030z90gj0a0a2i0605g0gj1g0i18140x40gj0a072i061380gk0a087q060zp0gk0a072m060fr0gk0a076o060np0gk0z0x7k030u60gk08072u060ph0gl0b07780619b0gl0g0g7i0613o0gl0c0932060y90gm0c082k070yq0gm0b0a2k030ej0gm0404280314d0gm0b0a4y0618r0gm0a087g090op0gm0a08780602u0gm0a0966061260gm0f062g0c16m0gm0a0a400f0un0gn0b092c061430go0a0a4w060wg0go09087o061120gp0f092i060v40gp0c072i060ih0gp0s0e7s190u10gp0a062o0312v0gp0a0a2k060g20gp0j0a6s091080gq09062i0710k0gq0i082i090ox0gq0j087c060wx0gq09092i030360gq0b0a12060er0gq05031g030zi0gr0b072k060z00gr0b087i0613f0gr09082q060xd0gs0b072g0611m0gs0c097g091530gs0x0f9y090og0gs09072a060gg0gt0d0866090hh0gt0s0e7s190pa0gt0a092g030fk0gu0a081k070d90gu0g0f660a0yi0gu0a082g0609c0gu1h0m5g060w40gu0i082g080y00gv0c082i060uf0gv0b092i060uw0gw0b0a2g0314o0gw0e0b5a061880gw0c057g061010gw07062i030mu0gw0e064a0319n0gx0c077g0302q0gx090860061690gx0b095i030n00gx0g0648031900gx0e0c2g090wq0gy0a082k0610h0gy0a092g0301u0gy110d12091340gy0a0a7q060za0gy0b082g060ki0gz06044k0317v0gz0k057g0b0vf0gz0b072g061480gz0g079u0610u0gz0c097i0615q0gz0b080k050x50gz09097i0e13s0h00d074c0612o0h00n0b2g090dp0h00e0766060yr0h10b097i0618d0h10b077g030340h20a08160611d0h209097i090oo0h20a0960090xt0h20b072e090p10h30c092i060oc0h30a070s0609t0h307035i0313l0h30a073q090y80h30a087e060zw0h40a092g030ft0h40e0c6s090un0h40a0a2k060x00h409042g0315a0h50d060o0317z0h50b067m061210h50f0a2i0810b0h508072i030kj0h506032i0316h0h60g0e5u0c0gi0h60c097e0618k0h70e077i060wh0h70a082q060v70h80b092i061390h80b0788060eo0h808066o031130h80b0a7k080ks0h80v0a2k060z00h90c092g0619c0h90d067i0911u0h90c052m0302n0h90a0a68060vp0ha0b072k0f0et0ha06036o030g80ha07067g0910j0ha0c097g060eg0ha06051q030xp0ha09052g030yh0hb0a097e060480hb1h0j60141840hb0e067k031480hb0b089m0601o0hb0g08100318r0hc0c077g0317f0hc0e057g030gp0hc0c0772031050hc0a092g060uf0hc0b0a7i030wt0hc0h097c0915e0hd05045i030gs0hd0e0d20090ex0hd08061w030e10he0d0d1y060xz0he0e087e0311p0he0a072g030fy0he0d0920060zm0he0a082k0302z0hf0b0b10060js0hf0j0f2g090vh0hf0c092k0612z0hf08057q061520hf080656030gc0hf080776030dk0hg0f086a080uz0hg0b092g060zj0hg0a062g0913v0hh0e0a4e0a0g20hh080674060eb0hh07061u0717k0hi0c07760c0d40hi0f075s060kv0hi06022k030y80hi0b057g0815d0hi08055s030yp0hi0b0a7g060i40hj0a092s0619p0hj0a077m030eu0hj07071w0d1780hj08053a041010hk06047k030w00hk0a082e0e10t0hk0c0a7i0a13m0hk0c084c081580hk0504560318d0hl0c0b2a090g80hl0807700614l0hl0i0b040k0ds0hl0c09640610b0hl0c097i070ej0hl08071s0a0va0hm0b092c030gg0hm0g0672060gz0hm0f06760911h0hm0b092i0311x0hn0a092g030yd0hn0b087i030xj0hn0l0j7g0j0e80hn08061y0c1910hn0e0c7i0a0f00hn07071u0717q0hn0e077g030zc0hn0b072k0705y0ho080466030ur0ho0c092g071390ho0g082c0c19v0ho09067k061480ho0c0852060zt0ho0a097k070230ho0b0a0c0614t0ho06035e0301p0hq0a0a0m060h60hq090670090ep0hq0807200901d0hq0b0958090ge0hq080770060hu0hq0b092u060gn0hq0g0674060f60hr070620070ef0hr07071w090ib0hr0b0a7o0316k0hr0c099g0f0ho0hr05042w030vr0hr0c092e060y00hs0a072m060h40hs0g06720914k0hs06050k030d10hs05030y030at0hs080402030df0hs0a086a0610i0hs0d077q060gw0ht070670090yj0ht0a057g0617y0ht0c067i060hd0hu080578030v30hu0c082a030ev0hu07071w0a17h0hu0g0728060gk0hu08066y0611p0hu0a092e030wa0hv0b092m0f1190hv0a092i0302x0hv0a051k0414h0hv09030m040el0hv08061y0603b0hw06068c031000hw0f097k060fc0hw08071w030d00hw0e0566030z40hw0b082k0618p0hw0d077c090zk0hx09097m060gr0hy07066y0a19a0hy0b077m060e40hy0i0d1u0a0f20hy08071w091210hy0c097e060hj0hy070774030vj0hz0c092k060dr0hz0b061e070ea0hz08071s090h80i0070672091830i00c077g060es0i007071u061600i00e0652060fj0i007071y0a0i10i00c0a7q0606i0i01n0j6a1413m0i00c072i0c0y90i00a082e060kd0i00m0g2i0918v0i10b077g060220i10a095e0601m0i10a080e061670i10b0752060xq0i20b082k060gx0i2080672060eh0i2070720090f80i207071w091480i30c0c0y0611i0i30a092i030db0i309086m0316l0i30c089m0601a0i30c0b5k0615o0i30c0b460e19g0i40b087k030ey0i408071y090w00i40a092k0e0fq0i408071w090yw0i50b082c0a1730i50k0b8e0f1080i50c097m061100i50d0c7i080zr0i50a072m060zc0i609087m0a0h40i6080670091310i60d0c7i061290i60c097g060ff0i607061u060en0i708071u0c1920i70c067i060hb0i70g06700915c0i80a083m060vb0i80b0a2g060f40i807071y060m10i80907580308c0i8080666030ed0i80807220c0dl0i80a091w060iw0i9180p7q0f0hl0i90807280619m0i90b067k0611c0i909052i030mc0i90c075o0311q0i90d097g060xy0ia0a087e060vr0ia0c092k030ls0ia0d0852030ia0ia0e0a7w060xk0ia0b072k0e0fl0ib08061u060fz0ib08071w060et0ib08071w0309u0ic04034i030fb0ic07061y0901n0ic0d080e0613z0ic0e092g030yp0ic0c092k061970ic0b077i060hr0ic080676030200id09090m060ej0id07071u0d0zh0id0a087g030vk0id0b060m0316n0id0c099s060d70id0a096m071530id0b0834061180id08042g0308v0id07061k030z40id09082g0a19t0id0d077i061680ie09099y030ao0ie0804040309o0ie09069g030ll0ie090708030m90ie0l095i030ld0ie0t0g8m0f0zz0ie0a082i0908j0ie0a0766030970ie09031q0318k0if0k0a2g0c0dx0if0b09200910r0if0b0b7i070g60if07071w090af0if0706020313a0if0d097e060f00if08071w0a15y0if0d0850060a70if0a059y030hg0if070620060wu0if0u0b2i030fh0ig08071w0617s0ih0i062i060ep0ih08071y0312t0ih0c092i0809t0ih0a039e030hz0ih07062c0311x0ih0c097k0315m0ih0b0758070lz0ih0b065o060fv0ih0807220615f0ih0b087m0301e0ii0b091o0311g0ii0b087i050e50ij0707200609m0ij04039e030960ij09041q030dg0ij0a081w030hm0ij080770070gc0ij08061y0c0xs0ij09072o0c0f60ij07061y0919y0ij0b067k0614v0ik0c0a320319e0ik0d0a7o0613k0ik05052k030zr0il0a072e030530il1x0j181417m0il0k062i030yx0il0a097m030ew0il08071u0608s0il0e081g030dt0il08051u030z90il0b097e030at0il0k0a080317a0il09087o0609f0im08070s030i40im07057c030yf0im0c082i090g10im070620030a60im09089y0309v0im0a079c030ae0im0807500311b0in06022m030ht0in080774060ec0in0807240601p0in0a081q030fq0in080720080gi0in06061y090fc0in07071s0c10y0in0d087g061690in0c099q030d10io0c086a031890io0p092g0c0e10ip08071w091a30ip0d087i030f20ip07071w091310iq0b0b7e031580iq0b082i030jc0iq0k096q0a0g70iq070620030dp0iq09071u0a14n0ir0c07120702h0ir1r0u6q1k0go0ir0705720a0fx0is08071y080ei0is080720061700is0a092g030hz0is0807760317i0is09082m0319p0is0b087m0311p0it0a097i080i70it0d0670060db0it0b096w0309i0it0j060i030e70it070622090180it0a0a6k030f80it07071u0a12p0it0n082g061160it0c097i0308z0iu050366030fm0iu08061y030zj0iu0b082e090an0iu0c0b580309x0iu07074q030a60iu0906000315y0iu0b0b4y0c0ge0iu0706220a0yo0iu0b087g090ae0iv070654030y50iv0b082e0f0dw0iv08061y030z10iv0a097g0810h0iv0j0c2i0e0g30iv070570030gu0iw06056w031910iw0k0b2i0c15i0iw0g087m030ep0iw08071w061800iw09092k0601m0iw0c0a1m0309a0ix070416030j20ix07041u030cx0ix0b086e0316m0iy0c067q060ee0iy07071s090ic0iy0c0674060gk0iy060670030gy0iy06056w030ft0iy07061w060do0iy0b051w030ci0iz170d640d0bf0iz06045w030jv0iz0h0a1c0c09j0iz090400030fi0iz07076s091060iz0a082o031500j00f0a2k0d0e30j008071y0919u0j00c067k030ga0j0070774090ev0j007061y0a0h30j0060572061780j00b0a2k030bm0j10a046m030x20j10e0a7k0611e0j10c087m060d40j20a056y030av0j2080706030ek0j207071s060gp0j20807200a17q0j20c092k060ac0j20c08000312j0j20j0c2k090fz0j308061y090e80j3070372030120j30a0a6k070zb0j30b072m080b90j305045u030ye0j30a082e0a1710j307042a030ig0j4090770060ae0j4070700030yt0j40a097i080am0j4090700030di0j4070520060fo0j407071y0c0gg0j4070772060f10j40706260c16q0j40b077i030be0j409065w030dy0j50c071w0610v0j50e097k030eb0j507046y091a00j50c067k0601g0j50b091m030d80j50a056y031870j50b082k030j10j60c0920060er0j6080724091250j60f092e0319c0j60d067k080hb0j607071y090g50j707061y0c15l0j70d097u030gw0j7080720060im0j70807780910e0j80a082k060zx0j80a082m0616b0j80d092k0c0fv0j808071w0c18r0j80i0b2g0c17h0j809097k060as0j8050400030cs0j80a056c030wr0j908057g0316w0j90c067k030gn0j9090622090b70ja090414030ap0ja0e0406030e60ja08071u091a50ja0d067g070fb0ja07071w0a09t0ja06030u030ex0ja07076u070hh0jb08061y0a0gc0jb0806200c15a0jb0c082q061330jb0c0a2i0g0de0jb09086s060jp0jb0h0b18090z20jb0b082i070du0jb08061u060el0jc0a061u061140jc0b087i060bf0jc05050s0306x0jc1g0i18140dh0jc0f071y060g10jc07071y0a14h0jc0k0g640b0aj0jc0a089y0312g0jc09032e030h70jd08061w061820jd0e082i0619g0jd0c067i0601b0jd09091m031730jd0d077i060ym0jd08052o0a0gt0jd060570070b40jd070410030cz0je0a0872030iv0je0e08200609j0je08062q030av0je0c095m030bl0je070414030ww0jf0b0a7g060fh0jf07071w030990jf0a070e030zq0jf0a082m0315d0jf06063m030gi0jf070722060ho0jf07071m030xv0jf0o0b2g0c12v0jf06057u030ix0jg08071y0610p0jg0f0a2i0612d0jg09062e031060jg09082i060be0jg0d040o030f70jg08076w0616m0jg0a072g031630jg0c092g0c0g80jg07071w080e10jg07071w060et0jh070770070hd0jh07071y0c1910jh0d067i0619m0ji0e077k060ei0ji07066u0810v0ji06042g030h30ji07071u060dr0ji070770090a10jj08060a030bw0jj05040e030yv0jj0b082m060b20jj08065s030fo0jj08071y090hu0jj07061u0a0xk0jj0c072g060go0jj07061y091790jj0c077m060cn0jk0906680610g0jk09082k0309r0jk08060u030db0jk0e071y090e80jk06061y0612w0jl0a092i030fd0jl07071s0c14t0jl0b086w0g1260jl0c0a2e0317t0jl0c0a2k090ge0jl08071w090ba0jm09075u030ag0jm07065q030hj0jm070770060eo0jm0907220a0zz0jm0a072g030dx0jm08071w090150jn0b0b1q060f20jn07061y090am0jn07065o031970jn0c067m060h90jn07061u0b0jg0jn0e0b1e0c19t0jn0d067i060fv0jo0707200d0i00jo07071s090cu0jo0b0964030au0jp08070o030ee0jp07051y0616t0jp0b082i060fk0jp08071u0316c0jp0d0b7k0617g0jp0c077i060gl0jp0606700618m0jp0e092i0813j0jq0h0d66060dj0jq080620030gy0jq08061y0c1510jq0b092e060xc0jq0a072m060bk0jq0d0816030b00jq07045q030hq0jq07071y060a20jq0a099y0315s0jr0c0a2i0c0d50jr0a091k031420jr0d0d0m090f80jr07066u070e40jr07076w060hf0js07066y060g10js07071u0c0i60js07071u0919d0js0c067k060dn0js08071u030ai0js09040k030bo0jt08055k030ey0jt07066s080ek0jt07061y0a0e70jt0d071w0619x0jt0c077e030fq0ju07071w060ci0ju0b061q030h40ju06061s0909u0ju0907940312k0ju0e0c2g0f1070ju0a087m060bx0ju0d060i0310n0ju0c082m0a0hw0ju07076u090z90jv0b0a7i060y70jv0f0a7k0c0zq0jv0b0a2g0305q0jv0y0j66140ff0jv09071u0a0c80jv09075q0311d0jw0c062m0a18c0jw0d097k0600z0jw0c0a1s0814g0jw0e0866060g70jw07061w0c0gu0jw08061y060du0jw07066u090dc0jw050434030xk0jw08087k060x50jw0a082g0617m0jx0d087m060b40jx06040o030hn0jx0b061w030f40jx080620090ah0jx09050g030ce0jx0706560316j0jx0b087m060cr0jy0a060u030fx0jy07076w071730jy0b092g0609p0jy0a06300319i0jy0d067m060aq0jy08065i030hb0jy08061w071a50jy0c067g060eg0jz08071w0c0eu0jz08061u061620jz0c0a7i060i10k007061u070dz0k007071w030fl0k0070670090gd0k007061u0a09z0k00b069i030b40k0070756030ay0k00705540313u0k006025i030dn0k109071s0318t0k10g087g030h00k107061w090br0k1070600030bk0k1060552030ht0k107046s090yd0k10e067m030g30k106061u0c10e0k10a087k060d80k108033m030fb0k108061u090y00k20c042i0304f0k2210j1c140in0k207051q090h40k20e071w090hi0k208061w070bz0k30806080314r0k30e0e6c0d0ak0k30d050k030xr0k309087e0619q0k30b097e060xc0k40b097i060fs0k408071u0712h0k405042c030cr0k40b059i030e60k407071s070zi0k40c097i080hy0k407071u0a0c60k508070w030zz0k509097k0a0f20k50b061y0c0d40k50b073i030j30k507061y031900k50e077g030dv0k507076u0611a0k50l092g0d0cf0k606046w030fi0k608071w0718h0k609087g060eq0k607061w090g90k607071s091820k60d0a7e061ad0k70d067i060ho0k707076w090it0k707071w0916v0k70a092i0617a0k70b097g080bd0k7060452030ij0k808066o060av0k80807060309v0k808071g030ec0k806066u0616a0k80a0a2m060cv0k809077c030b40k80b0704030hd0k808071w0c0fz0k808071w0b0ev0k90j071u0c0ak0k90a0506030yn0k90e077g0c1350k90c0b2e0e0ck0k907042a0315l0k90m092i0b0f70k907061u090a60k9090700030fo0ka07061y0a02t0ka0b070m030e00ka09076q0610y0ka0c092i0d0cz0ka0h08240319u0ka0c067g060gt0kb0807200a0hu0kb07076s060bk0kb0a0454030fc0kb0b061y091950kb0b067g060bq0kc090754030xj0kc0b087i060zq0kc0b097k060iy0kc04036w060y10kc0a092g030di0kc0k0b26060hk0kd08051q070ce0kd09051m030bz0kd0a085e030g50kd07076u061890ke0b097m060ie0ke0605200313f0ke0k085c060e70ke0a086o090fv0ke08061y090yv0kf0b0a7g060b20kf090408030bc0kf080702030gz0kf08061y060en0kg0e071y061710kg0b0a7i031a20kg0c067m060aj0kg090802030cq0kh08072e030gp0kh07061u030fk0kh07071w0618u0kh0e082e060in0kh0d086w0c0at0kh0808580316k0kh0b092k090hq0kh07061u061380kh06035a031170ki0a087i0617r0ki0c097i070iv0ki08071s0915c0ki0o082g0c0g10ki08061w090yc0ki0b0a7e061330kj0a095g0319e0kj0e0e2i050er0kj07061w060bp0kj06065i0318h0kj0f077k060fb0kj0j061w090eg0kj07066w090h60kk07071w0c0b20kk0904000311v0kk0i0c7i0g0ca0kk09081e030fr0kl07071s0c0gw0kl08071y030bx0kl0a070i030ia0kl08071w0c10u0km0l092i0b0ex0km08071q060zx0km0a092i0d0cy0km0c092g030dz0km0a0626060j20km08061s060xt0km09087g0a0dd0kn0g072c031a80kn0c067k070fg0kn07061u090gl0kn08071u060z90ko0b052c060em0ko08071y060hc0ko08076s090ag0ko05045e0312q0ko09052g030ir0ko07061s0a0yp0ko0c072g0716u0kp0b092g060ch0kp08056o030fx0kp070722090h20kp07061y030ao0kp0b060a0310k0kp0b092k060ih0kq06061u060cs0kq0d052q0317w0kq0d087m030dv0kr09052c030fm0kr07061u030bh0kr090608030f40kr07071u090y20kr0e097g060b90kr060650030gr0kr07061u0a0c60kr070518030i60kr08076q0c12v0ks0a026u030b00ks090502030hj0ks07071s060ix0ks070770090et0ks08071u071960kt0c072e0c1af0kt0e0b7o030ea0kt0c076w0919q0kt0d067i090gh0kt07061w060in0kt07061s030z20kt0d082e060bu0ku0b060w0317g0ku0b092k0a12j0ku0b0a7i030h80ku07061y0c06e0ku1p0l0o140dp0ku080728030d40ku09076c030ej0ku07061y090yj0ku0e082i060ft0kv07061s0c0cb0kv08047g030fa0kv08076y0613y0kv0g0b0w0f0de0kw0c042c031830kw0c067k030cn0kw0a072u030gm0kw07036y0a0ic0kw07071u0a0gz0kw0b061y060f00kw07071w0a1350kw0f0d1w060e40kx08053m0311j0kx0c0b2g0c0b00ky0706060310r0ky09097i060hf0ky07076s090it0ky07061s090zj0ky0d072u0610a0ky0b082i090b90ky070756030ao0kz0e0a9y030bf0kz060558030eq0kz09061w090gd0kz07066y0a0aj0kz090850030fg0kz07071w090yw0l00a082i0319v0l00d077m060ij0l007071q090ef0l007061w0b0da0l008052g0314z0l00q0h7e0j0gs0l00b071y0614c0l00a065q070dx0l00a088m030bt0l107050g030f60l107061w0918q0l10l0e2i0c0cf0l10a052i0317p0l10a097k060c40l209071k031770l20c0b7m060cz0l206036g030ya0l30a097k0c0d50l305041u030hz0l307061s0c0zc0l30a082i060h80l30c061w0c0fn0l408076w0b0gj0l408071u0c0el0l407066u0b0ip0l408061u090ay0l409069y030ex0l408061y0912a0l50e0b2g0619l0l50c062i090fc0l507061u060ha0l607061w0c0ds0l60d072s030g80l608071w0a0yq0l60a062c0310j0l609087m0612t0l60e0b9y060dj0l7060438031a20l70d097i060dw0l709022o030d30l7070422031180l70d0b2k0i0ec0l709061s060cv0l70h0b3o0313m0l809086i060er0l808061w0915w0l8130u7e0h0al0l80c059u030gp0l807061w0915a0l80a037g030h30l80f071w0c0cb0l808087i030ds0l906062y030hv0l907061u030fi0l908061y0617x0l90a092g0613x0l90a096k0617e0l90d087i0619f0l90g072m030fw0l907076w0612h0la07027k030dc0la090588030gf0la07071u0618g0la0p0b2g090f60la0b061s060z70la0c072e060i30la0e086w090c10la07051u031480la0a081k060bm0lb09080u031210lb0a0a2i060b00lc0d069w030ei0lc06061u0a0bc0lc050450030ib0lc060520060f80lc07061y060ey0lc07051w090bt0ld080464030cw0ld07058i030yk0ld0c082o060gw0ld07071y060dl0le08048o030gk0le07066y070g30le08071s090zx0le0d082k090al0le0c059k030i20le07061w060eo0lf0606700c19v0lf0c072c030fs0lf07071y060dz0lg0b093o040hq0lg08061w0a0fe0lg08061y0b19b0lg0c072g0312l0lg080426030cl0lg0d064s0316u0lg0c0a2i0d0i80lh06051y060ef0lh0i061w0a1840lh0b097e0610w0lh0d0c2k0c0f40lh08061y0c0dm0lh0c0642030h20lh07071y0813h0lh0a071k060z10lh0b062g061290li0a067i060d60li0b082i030g90li07066q060es0li05056w0c0gr0li08061s0a0ig0li0d076y060c10li080518030b90li0c069s030320lj270m5m0c0b10lj0p079m030dg0lj0b084w0313r0lj0a0a1m061460lk0d081g060fz0lk07071u060bn0lk0b050o030hw0lk06041w060cy0ll08041w0312f0ll09077m030al0ll08074g030hn0ll08061u090fn0lm070570030fb0lm07061w0a19q0lm0f082a030ey0lm06051y090ie0lm07061w090gf0ln06061u0911r0ln0c0b7g060zq0ln0d092g030gy0ln070772090f00ln0b051w0a0ep0ln06056u060i30lo08061y090g50lo07061w061950lo0a072a080yu0lo0c082i0a16m0lo0c072e090fs0lo07056y090d40lp050426030e20lp0a098w090ht0lp07061u0a0b80lq09059s030by0lq090512030c80lq0a0640031750lq0c082m0d0440lr0d041q0318d0lr08052e0c0gm0lr08071u090cp0lr09072o031050lr0g0b7k060aw0lr09069m030eb0lr0e0d6m0317w0lr0c0a7i060fw0ls07046y0a1a70ls0c0b2g030fk0ls07076w060dp0ls0a0742030ia0ls08071u060bk0ls060604030ew0ls0c061w090gb0lt07061u060hi0lt08061w091430lt0d081i060bu0lt050410030df0lt0704360319f0lu0c077c060hl0lu0f071u0912o0lu08077a061290lu0a077c060hz0lu07061y060zj0lu0c082i0311x0lu0d087i060b60lv08049q0314q0lv0a082g0616f0lv0c062e090f60lv0c066q060gt0lw07066u060cv0lw0c057o030eo0lw0c061u090g20lw0a071u0a0d90lw06052o0316x0lw0c092k0318v0lw0c0a7a030fr0lx07071w090gi0lx07061u060ig0lx07071w0614g0lx0c0a6i060aw0lx0a049i030zy0ly0c032k031380ly0n0d6w0a0dj0ly0a0640030f40ly06066w0604y0ly08026m030bs0lz06060u030fg0lz07061u0911e0lz0e0b7k090bh0lz050504030eh0lz06056q0315m0lz0a092m0613p0lz08076y0619l0lz0e077a0310k0lz0e092g061840lz0c0c76060g80m007046w090hv0m007071u0a0i90m00f061w090cz0m00c057q0319x0m10a0a7c061ad0m10a077m060gp0m107071s090za0m10e072i0c0b70m109069c030ds0m108074e030dd0m107063i030ey0m20c061w030hl0m207061y080fw0m207041y030e40m20a08900313l0m20j076w061690m20c092i070ay0m30806920318q0m30a0326030ic0m307061w0912i0m309087e060fm0m308061u0c16q0m30c082k030gd0m407061w090ep0m40c061u0917c0m40b032m030zu0m40d082e0317g0m40b082i0h0d60m408062w030i10m407066w061930m40e087a060ha0m508061w090bk0m5040304030fc0m507066w090g40m508071u0314y0m50b092i060er0m606061u090ey0m60505720710c0m60e082g061470m609086u0813v0m70i076y090hr0m708061u090gi0m707046q0915u0m70g077i0811n0m70f087g060ef0m70c071w0c0ft0m807061q090e60m805044a030b70m80a069a031al0m80a097g030d20m8090432031280m80h0a2e060dt0m80805860315d0m90c0a7m060hh0m9070672060dg0m907043y030fi0m9070620090ex0m906066u030ga0m9070620070z20m90f0d2c0619p0ma0b087k060bq0ma0a065q031780ma0d092i0616k0ma0c082e060bh0ma080600030ia0ma0d071w0304c0ma05031i030hy0mb08061s090zl0mb0f0a28030gp0mb0b071s090dm0mb0f0746030h40mb09086s0810x0mc0b077i090f80mc07071w0919a0mc0d087e060fz0mc07061s0a18j0mc0f0c7g0914f0mc09086q081040mc0j090c0317r0mc0d0a2q0c12x0md0d091u090fo0md07061w090b70md0a062a030db0md06054i030ho0md0a071w030gg0md07061q091aa0me0h092a060el0me0a05720311t0me0d087i060ie0me08061w0302c0me0q0f2c0j0i40mf07061u0c04x0mf140e7e2i1410mf09091u080hc0mg09076s090g50mg07061u0c0fd0mg07071w090dx0mg0b097g0319x0mg0a097i0316e0mh0c072g060er0mh090674030ik0mh0a061u030bj0mh060310031700mh0e092i061130mh09067e0d0fv0mi070620061250mi0c062a060gm0mi07071o091610mi0e0d2o080hu0mi07046y0a0h00mi09051m0614o0mi09081w081390mi0d076w060bz0mj06061m030f30mj0a076u060hi0mj07071s090da0mj08059g030di0mk09054m030fk0mk07061y090dw0mk0806760319f0mk0a087i0610p0mk09087q060gc0mk08071u0a14a0ml09096w0812r0ml0e071s090hz0mm07061y0b0ie0mm0f071u070e10mm080678030g10mm08061y061190mm09077i0318v0mm0f0d7g0e0f90mn0a076u030bi0mn080710030gw0mn08072a030hp0mn06051u060fp0mn06026u0306a0mn0q0f2e1u0cr0mo0f054w030h70mo060616030iu0mo0806220c0zp0mo09076e060300mp0b040k030cy0mp0a094u031050mp09070m0c0ce0mp0c064a031a50mp0b087k060ig0mp07071q060ck0mp0a074w030fs0mp06046y090dr0mp07062c030el0mp0706760316t0mp0c092e060dc0mq07068u030zi0mq0e066g090e70mq0a086y0317f0mq0j0c7i041200mq0b081u060i60mq07061u0a0bu0mq0a076s030zx0mq0c066a0312k0mq09086w031860mr0c082i0d0c60mr080542030g80mr08071u0914i0mr09086u080ff0mr0a086u030hw0mr08051y030h30ms09061a0319n0ms0a087g0610u0ms0a0672060gl0ms07057c0315m0ms0i0d160b0j10mt07061u061680mt0b097k060fx0mt07061u060eu0mt0909240310g0mt0c0432041980mt0c0b7e041340mu0b081y070dw0mu070572030dl0mu09053w030ir0mu0707200c0ic0mu07061u0a0dg0mv07053m0313i0mv0i0a6i0a0fm0mv09066u030ec0mw07051o031am0mw05032i030gr0mw08076k030zm0mw08066g060bz0mw0a098s030i20mx070670030el0mx08046u030ha0my080562030cz0my070696030j60my0a076q090hn0my0f0b60030g30my09071w0914x0my0d0a6o0c19v0my0b097k0613t0my0g096a0c0f20my09096y030h00mz09061c031800mz0e072i060e20mz0a0728030cq0mz060598030ix0mz09081u090gi0mz080666031460mz0b096c070hf0mz080456030zs0mz09066i0311e0n00n096y070fs0n009076y030d80n009053q030ep0n108066o030hz0n10703200610d0n10c081e0a0dq0n105042a030g10n10h086w090ci0n108079o0316h0n10a092e060cb0n204044e031730n20c092m0b0fd0n209071u030i70n20b086u070dt0n20d07280304w0n20c066u0318e0n20f087c060zy0n30o076i090jd0n30a086q0d15z0n30d077o060d20n309053s030eu0n307046q030zi0n307066e0310g0n307066g060c40n406059e030de0n40d047g0317u0n50d072i0611p0n50f0f7e060ik0n50f09700c1580n50i0a6g0c0gn0n608086g031ag0n60f092i0c0dx0n605046u030zp0n606066c060gf0n606060y030jk0n609076q030hv0n708076y030ej0n706046u030ey0n707071u030zw0n70h066g090c10n709043s030cu0n7090744030eb0n709062s030h60n80c0668031070n807066g060di0n80a086s030fi0n80b07720310a0n80d061a0918o0n90b077c030740n9100v9y2612u0n9170j2m1919i0n90d0d7i0e0hn0na06035q030zf0na07066e081680na0b0a2g060hc0na0c055u030ck0na0a0848030hj0na0b065q0317n0nb0d072c0603e0nb0a097i030gv0nb0j0b6g0316u0nb0c082g0c0ca0nb090594030i10nb0a067e030fr0nb0b071s030js0nb08076q060eq0nb0c061q030dq0nc0a091c031a50nc0b087g060e60nc0e072q0314d0nd0i0b1a0c0gn0nd06041u030zl0nd08066g030d90ne08032u031840ne0a092k060fa0nf0f0622030gd0nf0d0638071060nf0d071e060ij0nf050570030d30nf06067q031120ng110820060fx0ng06056q0303w0ng100v9y2f1250nh0a081w0c17g0nh0c052g060zr0nh06061g060jz0nh09071y0311h0nh0f0c2k060ht0nh0c081c061090nh08066g060ey0nh07066q030ir0ni0b096w030e00ni0c072s0318w0ni0b097k061440ni06052e030g40ni08071g0318g0ni0a087g030cd0ni0a08420315x0nj0f0810030h00nj0a0468030di0nj0b061c030fl0nj0b086y031ad0nj0c087o060cu0nk0b063s0317x0nk0a062i030ev0nk0g0a6k030hi0nk05049m0316l0nk0d082g0a0i50nk0h0972030h40nk0c0b18030d70nk06067y030by0nk0g082w030zi0nk08066i0313t0nl0k0a2g0c1000nl07056i060e30nl0b0926031030nl0c061g060eh0nl0c0b6k0312d0nm05052c030k60nm08076o070f40nm08076y030gl0nn0a096i030if0nn09077i030zo0nn08066k090f60nn0b08240319u0nn0d087i0600x0no05031i030fs0no0b076y030jk0no0g0a1g030hq0no0b071a0313k0np0c052g070d50np0804200318o0np08087k061ak0nq0b087o061950nq0a087e090dz0nq0b061i030hj0nr080450030i20nr08041a0316c0nr0g092m030gr0ns0c066k0317s0ns0a072k070fe0ns070574030ez0ns07046m030hb0ns09055s030ct0ns0d052w031210nt0i0b2i090zz0nt0c081e0915s0nt0d0916030g20nt0e0c1c030i90nt08087c060iq0nt0e071w030gf0nt0504680319w0nt07047k030d20nt0b0420030eq0nu0b051s030dc0nu07051o030zk0nu06066i030c60nu07067s030gw0nu0c066q030do0nv0c0434030f30nv05036y030eb0nv09061u030h30nv0g075s030zd0nv0f066i060680nv07026y031020nw08066g0613s0nw06052k030ho0nw090712030gk0nw06061m0313a0nw0a097m0610p0nw0x0t6e0f0co0nx09072w030hy0nx0b076m031720nx0d092i090fi0nx0b046w0318w0nx0a092g060f90nx06052i030ii0nx09057i0318e0ny0q092g0c12h0ny0i097g0918g0ny0w0b2e0c17l0nz0b092i060j90nz0807760611u0nz0e062m060gc0nz06046g0315i0nz1m1b7i090ca0nz08072m030e70o00a051s030zt0o007056g091670o009082i030130o01b1294260zb0o008066g060zw0o00d081c090d10o10a041s030eh0o10b066m030i40o10b046u030h90o208055q030zh0o208066e091a80o20l0a2g0f13i0o20e097m060gh0o207076o030fm0o20h056s030ft0o209076o0306e0o30q0f7e2i0ip0o30a088g030f40o30a097g070ct0o3090578030gq0o40a076u030hj0o40c0810030i90o40c077c030jj0o5090922031170o50t086i0611l0o508076u030c50o508072i030hu0o507061s0316r0o60c0a7i061480o60e082k0f0hx0o60d071y030z70o608066i0912p0o60i097i090gz0o7080710030g60o70e0b0m0317c0o70b0a2i060zp0o708066g090zw0o707051e050ch0o807067w0311j0o805031g030ih0o8060630030cz0o90a0a74030zd0oa08066g0919f0oa0k0c7k0g1220oa09082c060zn0oa0f066e0c12z0oa09077c060fo0oa0a066q030h70oa07070q030hr0ob070574030iq0ob0b078s030ic0ob06047e030180ob09071k030fc0ob0b082k0315u0ob0e0a2g090gu0oc05056a030ew0oc07061w030hg0od0b0a0w060gl0od07033i031al0od0b097i060ju0od0e0b1m0314f0od08057i031020od08066g030d80od08057a030cn0od07067g030340od0q0f7e231750oe0d072g0611i0oe0c0a1g0313w0oe0f0a7i0619u0oe0b097k0c0zs0of0b066g060gy0of08055y030f20of07061y0317z0og110u78091000og0g066e0312a0og0a0a2g060i00oh0b0b7c030z20oh07071g0611h0oh0a051i030ig0oh09077q030h40oh07040q031340oh0c0a7g0816j0oi0g092i090gb0oi0a088i030500oi09087g0311s0oj0f092e0614k0oj0b092k031060oj0g066i0604j0oj08047q0310e0oj07056i0c0f90ok06062y031920ok0f082i060660ok0503260317k0ok0e0a2g090g30ok0503900311b0ok04046i0316z0ok0b072e060i90ol08072w030500om1b100w2i0gr0om0c074i0319l0om0c092i0615m0om0e097i0610d0om0g066g061430om0f087m060z00om06051e060cw0om0a076s030co0on0b066w090ja0on130o28030he0on0a080q0612u0on0f082g060gk0on0a0746031040on07066g090zg0oo09066g0310r0oo07066g0612i0oo08082g060f20oo0b0734030fy0oo07058i0311i0oo0a071g030h50oo090544030hr0oo0d081w0310j0op0g066i061a50op0c092i0c0dr0op09091a030d30op07046i030590oq0a072q030z50oq09066k0a17c0oq0a092g060em0oq08053m0316b0oq0f082g030gd0oq06064c0310x0or06056e070zm0or08066g060g40or0c069i030fr0os060316030ff0os0e062o0317k0os04042c030ev0os0l063c031210os0c097g070i10ot0e067m0316u0ot0c082e060dy0ot08076e0318t0ot0b0a2e0610g0ot07056g060ei0ou07043e031a20ou0i0a7g0f0yw0ou0b056g0814b0ou0e0b7k0713j0ou0d092i0c17v0ou0g092g0915d0ou0a072e060hm0ou07061m030f60ou07048i0319c0ov0c0a2i0611d0ov0f091i060hc0ov07030a030zd0ov07066g070cx0ow0c051c0316b0ow08052g0312p0ow0a092i060d90ow0b09140310n0ox08066i0c10q0ox0b081e0b0zr0ox0f056i070z10ox07076m060gf0ox06064u0319x0ox0a072i060eq0oy08063k030zj0oy07066c060fp0oy0a0766030g90oz07054i031620oz0f072e0a04l0oz07047c030hu0oz06041u0314n0oz0n0c7e0f0fa0oz090882030dk0oz0a076g030go0p00d0b4s030hk0p005051e030zx0p00f076g0a1050p008056i060g00p00d089q030hb0p005040e0316j0p10a097k031910p10c097g030ds0p207066c0311b0p20i07160312c0p20l092k060za0p207071g060ej0p20a098m0318i0p20b0a7m090zq0p207066g060yr0p207056g0613a0p30c082e0619t0p30b042m0310c0p309066k090et0p406058q030fx0p407059e031750p40g0b2k0613t0p50d097g090f20p507053e030zf0p508066e0611s0p50g095i0615s0p50d097e060yx0p508056k0b1ab0p60m097g0d0h80p607038i031210p609087k061530p60e097i0r0ff0p709052c030hp0p70c08640317p0p70e097m0a1020p707066e0619o0p70b082k0310i0p708066g090hg0p707051g030h00p807049w030zm0p807066e091990p90d097i060gd0p90a094e030ev0p907068q030e20p906041s0316d0p90b082g060z60pa08066c0613x0pa0d047g030yo0pa07066g0a11a0pa0j06160304u0pa0a047g030em0pa08078i030f80pa0a062i030g40pb09064c0310k0pb0g0d6g0904l0pb05052g031080pb07056g031870pb0e087g090zs0pb07071e0a0280pb120x9w2318s0pb0c087g060zc0pc07066e0613k0pc0b082g060fn0pc09061g030yu0pd08066i060fx0pd0a0798031280pe0b092k060f30pe09032g030a00pe07051w0300z0pe09039u0304i0pe06032o0314s0pe0b082k0c1450pe0b072s061600pe0d067e060zz0pf08066i0a1370pf0o082g0616n0pf0e077k0619z0pf0e092g060zj0pf08056e0811s0pf09082g030go0pg0i0h240310i0pg0c071g090ff0pg08061o0317g0pg08072g0619h0pg0c0a7i060z30pg07066g090yl0ph08066c070f10ph0e0522030hl0ph0a076o030ee0ph0f0912031040pi07066g0713p0pi09037k030zo0pi08076e0818z0pj0b097i060es0pj070376030z80pj06066g0618f0pj0d0b7i0615l0pj0i0b2g0c0fl0pj050412030yq0pj08066i061780pk0c052k030h20pk0905040316s0pl0c057i061690pl0c0a7m060g80pl0b095c030fy0pl0a0904030zv0pl06066e0617a0pm05032i0610e0pm0c071c0f0ew0pm080574031300pn0o082e0604h0pn0q0f7e231200pn0a072k060zf0pn08066c0613y0pn0b092i091170po0l09160f0he0po0b08200313i0po0a037i0311q0po0g084o060fs0po080706031aj0pp0b0a7i0g0ff0pp0a0418031010pp08066i0604d0pp0604300319r0pp0c0a2g0318p0pp0a082i031800pp0a057k030yz0pp08066g0917t0pq0g097k060zl0pq07066e0a0f00pq0a05760314g0pq0e0a2k0d0h20pr0a0602031570pr0b0a7m090a30pr08046i0312m0pr0e0c7i0616i0ps0b092i030z10ps0d0c6i090f50ps08056w031710pt0d0a7k0d15p0pt05042w0310b0pt0c061e070zs0pt08056i030yi0pt0h0c6e0c06c0pu1b100w2f0is0pv0v0n3u030ze0pv0b071g061870pv0b072i0313q0pv0c082i0915y0pv0c097i060fd0pw08071o0310d0pw07066e060gp0pw0a090a030yw0pw06056e0613a0pw0c037i030e20pw0h0c2w030zx0pw06051i0a18k0px0a062g0310y0px0h09480611s0px0g077i0618y0px0b072g030yd0px07066g0c15g0px0e087g070g50px0b0808031480py0e082g0619c0py0i0a2i0i1a80pz0c0b7o060zo0q008066a071040q007066g061070q10c071g0c17k0q10b092i060z80q108066g0912c0q20d082g060f90q20a041u0301v0q206036y031800q20b082m030yv0q30c0b1e0a0zu0q308066e0318f0q30b072e0312x0q30c0c2i061660q30c0a7k0616r0q30b0b2i0c0fi0q408076i030750q50a041g031980q60f072e030gp0q6080858031400q60d062e0c1ag0q70b087g030zl0q706066e0a11e0q70g0d4c0f1010q707066e0c0zc0q80g066g061040q80c081g0c19z0q80c0a7i060z50q809066i0c10l0q90d076o061240q90b072g0615n0q90d0a2g0613p0q90n0c2g0818x0q90q072c060zr0q907066g0317b0q90a082g0c17s0qa0a082k061880qb0a082i0318o0qc0a092a0416h0qc0c0a2g0612m0qc0c092i060zx0qd07056g061130qd0b0a400911y0qd09082i0314p0qd0u0h7g090g90qd09037q031370qe0c0c2g060ff0qe0a081c0310j0qf08061g060gd0qf0a057u0310p0qg0d0a40091030qg08076e090zk0qg0c081i0c1740qg0a092g0c1a70qh0c097i061650qh0n022g030ja0qh06027u030b50qh390k1g0l17k0qh0a072m061800qi0a082i0618h0qj0b082e0612g0qk0c072e060gg0qk0a0582031190ql0g0792060zt0ql080668091250ql09097o0318x0ql0b082i060fv0ql07069g0310i0ql0c081g0903m0ql120x9w261610ql0n0a2i0307n0ql09043e0312y0qn0c082e070ja0qn05046e0315e0qn0c082k0611p0qn0d0a3w0a14w0qo0p0a7g091000qo09076e0c17d0qo0a082k0613i0qp0e0a2i0619r0qp0k0a2i160fv0qp0603980316v0qp0a097e0c17t0qq0b082i030gk0qq0605820306s0qq09052w0309a0qq09046o031890qr0a092m060g50qr0704920314t0qs0i0a7i090b10qs0c051i0318q0qs0a082g030f70qs0b082q0312c0qt09097m0810g0qt0a091a0911c0qu0c088y0619e0qu0e0b7k0i0gd0qu0a06820310r0qu0k0d6g0612q0qu0f092m0614c0qv09047g030fx0qv0806960317k0qv09082i060f80qw0a050u030hq0qw05051o0305t0qw0q0f7e231730qx09087i061820qy0a072g0607e0qy0q0f2e0r0120qy0c0b260d18i0qz0b082i061380qz0d0b2i0911z0qz0c0986070g60r00807340311f0r10a078w0613y0r10p0c7i0615q0r20g0a2i0a03j0r20504380312i0r20d082w0619n0r20e097e0g17r0r209077k061120r30e0d6i060hn0r304046m0317b0r30b077g061a70r30m092k0g11x0r407054e0316n0r40i0d2i060f20r409071u031260r60a072q031590r70v0j2g1918a0r70c092g060dc0r70b09180311l0r70h0690071300r80c092g061910r80e0a7i0f0hi0r906056o0317x0r909087m0601c0r90b087a0c0kx0r90906140319t0ra0e097k0612o0ra08047m030la0rb0d060y030fa0rb07066i030j80rb36170w0h1480rb11097e030dz0rc07031e0313n0rd0d082g030ce0rd09041e0311m0rf0c098y091840rg09087g061980rg0e0a7c0j12t0rg0b092i060f80rg07041g030fr0rg0c098u041a20rh0e097k0617o0rh0a077i0611u0rh0c0a6a0901i0ri0i0a780f1280rj07035m0302p0rk0704660313f0rk0a092k061670rk0j0f2e030110rk0g09780b0f80rk0a031g031230rl0c08680303q0rm07048a0307o0rm09052e031550rn0e092g0d12i0ro0i0e0k0913l0rp09047q0317w0rp0a087i0604p0rp15100e2i1270rp06035m031620rp0i082i0315y0rq0a032i0314q0rr0w0b2g1519l0rt0k0d2g0318r0ru0r0p2e0c13b0rv0o0a0k0b16g0rv0j077k0617g0rv0l0d2k0907q0rx06046a0315q0rx0e0c7m0c13s0rx0b0a5i0907c0ry140e7e2014e0rz0u0f0k0b01z0rz0o0c320i16p0s00e087i0619x0s20e097i030200s30p0c340c01j0s40g0b320c02s0s50703840316x0s60b0a7i060ou0s6100o360o06f0s809072a0315f0s80f0d0i081830s90o0c7g0615v0sb0f0b0k0f01x0sb060536031760sc0a082g030120se0a097g0d12p0se09046u0716a0sf0c090m0g1360sf0d050k0312v0sf0a095a060gj0sg0r0m160i0620sg07032u0316p0sh0g090k0906a0sh040482031330si0a060q031860sj0g057i0b1790sk0p0b0k090gj0sk0l0g680i1310sl06025i0312q0sl0a078w0c0c00sl0h09240301c0sm0d097g0a02a0sm0d0b680613z0sn0d0d0m090c30sn090622031990sp0y0h7g0c13j0sp0l0e5m0m18h0sq0q0e0g0g0bs0sr0505740301j0st0c087g0614f0st0i0b5k0d02l0st0a09180712w0sw0e0c3w0914x0sw0i095m0614o0sx0m075m0n0210sy0g071a0605y0t01j14122916c0t20c095g0904f0t30704460301e0t40a082g060ir0t50g05180g02d0t60c0a1w0616l0t60f085k090id0t6370i180j0210t60l062g060q10t61i0c1g1416u0t70f075k0h0ap0t809021a030ab0t90b0b1a030by0ta0b070a0304r0ta08034c030bo0ta0804040317i0ta0e085i0301p0tb0e097m0d14n0tb07028i0302n0tb0b075s0806f0td0a056i030bh0td060658030840td0m095y0317u0td0f065g030rq0te0v0a240c02w0te0c065q0613d0tf0o0l8o0b0bu0tg0j0706060i90tg0b0318031750th0r0e5i0w08k0th0p0f5y1x16d0ti0j0a0i0713x0ti0b05920306t0ti08036a0301w0tj0d087g0715d0tk1e0z5m0o17g0tk07050i030bh0tl09075a0317m0tl0r0h5k0x0a50tl0a081a0318r0tm0j0e5m0f1870tn0s0m5k0y0510to05041a0313y0tp0a05940608v0tr0a06240317r0ts0a065g030bx0tx0c09040302c0tx06046y0313u0tx0h055o0602k0ty170v7y0f13f0ty0l080i060s30tz06038w0318m0u00a090o0d1770u10d080g030ra0u2190d2s1403a0u30e03860302l0u406045k030k60u40k0i1i0c0ae0u40p0f5y1f17k0u50d085k0717x0u50g080g081650u60s0a5g0902f0u60f065o030280u70b075o0307e0u80604080318e0u80g0a160i16n0u90l0l0k0w1960u90e0a1y0b03h0ua0e067g030fe0ua04048s0303n0ua0g081y081740ub0a070k080s80ub08053o030ag0ub040358030fo0ub0703400305g0uc0c0214030h20ud1a0s6a0615e0ue0b050i030fh0ue0c078u0717w0ug0b070k0603i0ug04046a0303z0uh0c0a1a030fr0uh06043c0318b0ui0g08180e19i0ui0d09220613p0uj0j0d3e0b0880uk120x8g231900ul0f0a1w0e17g0um0f095k0c13z0um0f0a5e031730un0b080k0a1490un0e085i0805k0up060566030f80up06064k030fj0up0n0c8w0914g0uq0h065k0717t0uq0b0a5k0c0gt0us120r68060f00ut07066q031860ut0g0b140d19e0uw0a091y060f60ux08071o031600ux0c0a5g0c16f0v00b0a5g0607p0v007066q0316q0v10a085i0c0sj0v105043o031960v10y0o200f06d0v209086i031400v20f0e8c060eu0v30h0c7q060a20v4100v8i2315d0v50s0b5k0l0fa0v605042u0317o0v70b0a18061740v70f0d0m0915z0v90c0a0i0614k0v907070g0314s0v91b0n5k091800va0c0b180616b0vb0a085i0616o0vd09090g060ej0vd0b0a2m081700vg0z0f5k0b1470vh0e0c8i030600vh0d081e0c0s20vh1p0c3q1417k0vh0b081e0309w0vh0g094i0309n0vi0d0a84030cm0vj04040c0315y0vj0b070g060bl0vk050330030es0vk05047k0317x0vk0b081a0618o0vl0i0e1a0605v0vl0c042a0316b0vm0a090i060bc0vm0s0o0y1x14h0vn0g095o0616l0vp0c0a5k0606c0vp0b082a0d0b10vr070600030eh0vs0b0818030gc0vs070202030db0vt0i0a0u041550vt0b075i0b0jp0vt06036c0315e0vu09075i0c15v0vv0b090k060ck0vw06035c030dl0vw08035q0317n0vx0g0b1e0e0680vx0i072c061660vx0b090i061940vx0b0972080jz0vy08060w030f90vy0l0i0e0908k0w00a060c0316i0w00b070k0608t0w106045a030e00w10j09100508z0w107060e0318f0w20u0f6c040ep0w205055a030a80w30704080318w0w50d0922060ct0w6170f4u031760w80v0m1o0a0ar0w8060364030aa0w909032e0306d0w906043s030el0wa0808540307c0wb0e066a030e00wc0c08640314f0wd0b0912060970wd070502030jh0wd040496030gd0wd180e281309i0we0d069i030ai0we05057k0314x0we0e0d0u060900wf06069q0309j0wg0c079a0315s0wh0c0a5s0g08s0wh0a069i0307z0wh140o060918j0wj0j0a7e0h15a0wk0d090u030el0wk0c09560d1650wm0d0c0u0614b0wm0b0710060jz0wm0p086q0308j0wn0d0a3y030960wo08050g0308z0wp05039y031780wr0d0a2q0609d0wr08065s0307l0wr0603220314t0wr0c08140618q0wt0c091u0715r0wt0b090y0617g0wt0i076a061580wu0d080u0607c0wv06041i031840wv0i061i0d08c0wv07048g0307w0wv08057s030ep0ww07069w030e90ww080508031620ww0b090w030ej0wx08068w030660wy090718030gf0wy08074a0316r0wz0p0l0y090ej0x10a099a0314r0x10c070y060840x205044e030e30x209080i0318j0x30c0a1y060650x30705100317y0x40g081g081530x40d090w0615n0x50b090q060en0x50b073s030810x50a073s0307q0x60a037q030hu0x606064m031600x70c090q030qz0x80z0u040c07p0xa0f0584030dq0xb0b0728030620xb0c0760030ht0xb180e281l07v0xc05047y0318d0xc0d0a1y0307e0xc050368030eg0xd05044o030sb0xd04034a030e50xe0a054w0315l0xe0b080s060sg0xe0a054m030eo0xg09065e030cn0xg0c087c0317v0xh0d096u0615w0xh0a080q030ec0xi080500030hm0xj160728030sc0xk080544030s10xm08074o031860xn0c0a200616o0xn0y0d0u090uo0xn0503520415i0xp0b090u060sh0xq0d074u030s90xq0b074m030rx0xr0a0852030ek0xs0e0c560h15u0xt0c090u0617k0xu0e0a64060ga0xw0m0e781o0sa0xx06039k030ey0y00a0a4i030jg0y0180e281u17u0y10b085u090d60y20s0j2a0k0sh0y30e0756030s40y407035a030lz0y407061s030s90y50907540317g0y60a080y060th0y7060354040tn0y7271e4y1i0em0y80h0c2a090ll0yc07047q0317q0ye0b075q030ex0yf09042a0317e0yg0c080e060dx0yh06027a030lo0yh07077u030e30yl0c082e030vr0yo0i0704030lt0yo08067o030w40yp0b0966030gc0yq180e281o1610yr0b085u060y70yr0b0a18060xd0ys0c081c0317r0ys0a025c030we0ys0c0816060yj0yu0b071c031670yv05035m0316e0yv0c095s060su0yw0c0936060uo0yw060402090p60yx05047u030vk0yy0d091e080wr0yy0a09140616o0yz0c085s090xn0yz0b091e030y30z00c091c060sl0z10b083a060pv0z10a077y030vt0z20a056a070yy0z20b0a160617a0z20g0b1y060yf0z20b071a060kp0z2180e28261600z20b080w060oz0z30a067i030x50z30b0b18060vz0z508056a0a0fo0z504049a030px0z5080388030sd0z70b0936060t40z70e0834060z80z70c0a6c070q90z708067u030dz0z80j0b2q0c0oo0z805056w030fv0z80c067e030w80z80a091c080pz0z808048i030xz0z80c091a0316a0z909095w060ou0za080876030ok0za0a0324030xg0zb0d0b1a040zm0zb0c071e030pb0zc0i0c7k030yb0zc0b0818060vg0zc0d074y0c0rl0zc0n0a88060kz0zc0904360316l0zc0a095q0815x0zd0b0812060wi0zd0b0a6c030sw0ze0b093a060ys0ze0b0814040j90zg0m0e78260oh0zg08066w030ha0zg0b043c040pl0zh07047o030op0zh05036o030xv0zh0b081i030qi0zh0b088a030wt0zi0b0966060q60zi070688030sl0zj0b0a34060td0zj0d082y060z10zk0b0a6a070zx0zk0a081e060pz0zk060384031670zl0a0960060ps0zl0a052c030y60zl0c0818030m50zm0a047w030x20zm0b086c030pg0zm07047u0315u0zn0c0a0y060em0zo0t080c0a0oc0zo09066k030pn0zo050524030kp0zo0b072q030ym0zp0c091c030t30zp0c0a380616i0zp0b085s060qa0zp0a0882030zh0zp0b096e070xd0zr09081c0a0qz0zr0n0986060oi0zr07056g030tw0zs0g0906060q30zs0d043a030rv0zs0n0984060zt0zt0c0918030pb0zt0b046g0310c0zt0c091o061760zt0m0k1y090pj0zt08056s030om0zt060566030xn0zv0c0b6a030yx0zv0b0966060st0zv0b0a34060ia0zw1f0p28230uh0zw0l0a080e15r0zx0c081g030q00zx07048c031630zx0b085y061590zy0e0b0s060oj0zz04039i030oe10006044s030xz1000a09680a10o1000b081k060pe10005025q030ps10009072u030zc1000a0918030li10008042m030u21010b0a86061071020d081k0316g1020b085o060td1020b0a38060lt1040c067u060zm1040b091i030q21040b057q030k41050n0b78030mm10609057w0315o1060c081a060of107070796030r91070n0a860610z1070c061o060ye1070d0a1g0d0s61070n0984060t21080a0a36060lm108050330030tu1090e0a36060pi10906046m030vm1090b091y0610i10a0a091k070f910a0804040316010a0b0960060f210a07064c0310310a0b071k030q610b06057q030pr10b09036c030lj10c08042o030yq10d0d0a68060oi10d08058o030jq10d0j0726030kv10e09082q0314y10e0e085w0811a10e0a091g0610x10e0b061m0716c10f0a075u060he10f0o032a030tl10f0d0934070q910g08079m030ki10h06037s030z210h0d07640615710i0c095y0811l10i0a095i030f010i0d075m0310c10j0b0a6k070oq10j0a043u030ke10k05037q0311v10k0b085u060ok10k09063s030lh10k2i0k7q0l0za10k0b0766060pk10l04030m0315k10m0d085w030ta10m0d0a340a0rj10m0n0a860610s10m0a071i070sg10n0n0986060zh10n0c076a0312710n0a090s070uc10o0p0c880e11810o0b071e0615s10p0d075y030xa10p2b0n1c0i0q810q08065q030kh10q0s097q0b14u10q09066a030zs10r0c0a1e030hu10r060428030ov10s08043s030el10s0a056a0315110u0a0866030e610u0a066s0311j10u0b095k0616810v0d095u070of10v04038w0311t10w0a095o030oq10w0f063s030yt10x0a0868060kq10x0e042o0314l10x0f0916030ts10x0c09880910210y0d0a560910j10y0c0a080915j10y0c08100312410y0a080u0610u10z0c0954030kg1100e057s030wp1100o061c030711101g16000m1161100b0856030z21110a0866060rt1120n0a86060sq1130n09860615s1130b085w030v41130f06020912h1130b085q0614y1130b0810060zb1140d096e0312511505030o0314o115040416030th1150b09880912s1160b085y060ys1170g071c030er118070530030ov1180a0740030zk1180c0966061631180c0b5s070jv11909033i0311f1190a085q030nf11a1i0t2q090tu11a0p0a7s0c10111a0d080e0614h11b0e08120315e11b0b0a14060pc11b08048m0310i11b0b0a0c0910t11c09085i0711p11c09090y0611411c0a0906070eo11c07067q030e511c0i067c0305g11d1d0q0e090vp11d0e0a500911z11f09085u0315p11f0a0a64030ea11f0g0572030pe11g08048s030v611h0a069y0314v11h0e0e68060p411h07053q030s411h0n0a84060ej11i08067o030z411i0b0a1c060j011i1o0g24230ox11j0805420311d11k09075o0612c11k0b085u030do11l08074q030kx11m09057s0311n11m09085u030zg11n0c081a060yk11n0a071y0312m11n0b085q030uf11n0l095s030zz11o0d0a0c0611w11o0a085y0612y11o0b090u060pa11p08053s0315a11q0b0a10090p511q09053q0310g11q0a095g0914911r0c0a12030p011r06043o030vo11r0a0956080w011r0b09000910q11s0a095e0613d11s0a080q060uu11s0f0a500615k11t0c09600311011t0b085i030z111u0a095a030u511u090478030v511u0d0b52090pj11u07043i0314k11u0a09120613s11v0b070u0312c11v0a090w030za11v0a095c0311b11w0a085o060se11x0o0a88060pf11x07053o030ta11y0s0o840611k11y08075u060zj11z0907580712k12009045w0314z120080816061461200a07140612v1200b0910060zy1200d080c0613b1200a080w0311u12108080u060p312208078m0310f1220b095a030pp1230c04300313p1230c0810060vq1230c0a000610o1230b085a0310z1240a090m0314h1240b060w061591240a0810061291240b080u060ty1250e090k0c0ub1250c095q070w51260b0b520c11912609095k030ph1260b043i031431280b0718060ur1280d0a040712i12808075o0314v1290b0714060p812908073m031381290b070q0312t1290b080u0311i12a0a085w060v612a0c08500b0in12a09063e0311r12b0b0a0u0313m12c0c08100614d12c0a06120615612d0b070y060zj12e0a090a090sn12f0u0p880312512g0b0a5q0714012h0b081a060y012h0f061y0714s12h0b0810060u712h0d080i0613612h0b080u030yp12h0b073i070tp12h0i09020a0zy12i0c0a5a0a12f12i0b085s030ka12i0t0p260j10e12i0b080a030if12i0j0g3k030iq12j09073m030pg12j0g043a030xn12k0b09820613j12k0c080u0612p12k0b090y030w412k0d0b040c14b12k0a070w060vp12k0b0a000e10t12l0b08080711a12l0b09100715312l0a0716060z612l0c0858030ya12m0d067u060uq12m0b0a000611n12n0b0a0w030v412o0d09000c0wk12o070650030hz12p0504880313x12p0b08140313412p0b070m0314q12q0b0712060j612q060522030zi12q090858070yg12s0f077s070u612s09095q0910c12s0b09080312212s0c095w030xq12s0d077y090tv12t0b0b5o0913h12t0b080u0614812t0a070w0610s12u0c080k030xa12u0e067o090hj12u05047w030yw12u0e063g070zw12w0a070e0912c12w0c085w060vp12w0c0a020711512x0a080y070hg12x05042k030z712y0a0452030yl12y0d077q0613212y0b080q030xw12y0e077y0614m12y0b08120613u12y0b0712060w312z0e0a000912m12z0c085q030tj1300a0804060zi13109085a0311g1310a0810070hc13108057q030pm13104047u0313e13109070u030wm1310g0b4u090xe1310a077q031461310a070u060yr1320a077s030un1320d0a000f10p13409090e030y01340e077y0711q134090812040he135050534030tz1350g090c070zv1360b0a06071301360b080o0313s1360b07140314j1370a0810060v21380n0f500f0hi13807078203120138080760060hb1390g062u030w213a0b09000913b13a08070y060xh13a0b067o0814113a080860030vp13a0c0900080rh13b1e0p7o0h0tm13b080656030t113b0n0a6y0c12b13b09085s030yu13c0f087s0710g13c070554030ul13c0g0802060tg13d040356030y813d0d0880070zh13d0a0950070v213d0f0a020310813e0b0906060h613e0d072u0313p13e0a070w060wm13f090700060kv13f09077m0412l13g09080w060zt13g0c080a030xl13g0c0882030tx13h0f090c0610p13h0q077o0911s13i1b08160914013j0a0814030s713j0l0c6g0b0yd13j0e067w070z213k0f09960612w13k0a090y060ti13l0c0804060gy13m0f083a030wy13m0e0a360d0zk13n0906080613913n0a085w060ue13n090706090wm13o0a0700060t313o0a0a9w0611613o0d0b7g060v513o090700060sr13o0d0906070vo13o0c0a00060uo13p090852090zx13p0b0804060ux13p0a0754060xr13q0b06820613h13q080760060gp13q0a098i030w313r0e0b000a0o213r1o0d7k090yi13r0c0780060kb13t060582030q013t09052s030tw13t0d0a0a060p413t06022o0313q13u0907600310913u0b0a2m060z713u0a078k060ti13u0c070a080xz13u0a077q030gg13v09088c0311j13v0d0c7k060wx13w0c0502030yp13y0a077u060x813y0d0830040t213y0b0800070kg13z0b08380a0sn13z0f089y060y514009077y030v8140040350030zn1400d09000612j1410r097m060ry1420f0e6e0c0gb14209043i030q81430a082o040wl1430f0950060w31430d0b02060ti1430c0802060lo1430m0h7g0e1001440b0826030v21440c0850080ur1440b0b520c0vp1440d0c02080g714409033m030m41440b0974060tv1450a0a0c080wv1450d09520a1301460p087o0610j1460y087i091181460c0826060ue1460b0802030xe146070658030x1147080252030g01470b063k030yd1480i0b7q0611t1480q087m090t01490f089y070sl1490e089w060mf14b0c0972060fv14b07062q030ti14c0c07040610y14d0b0828060ly14e0b09280613g14e0d0a30030fs14h0a052e030z114h0r0e1o0f0sz14i0d0700060sj14i0e089w060mm14j0d0874060tt14k0h0660070up14l0d09040a0l214l0n0c3a030th14l0e070a070fi14l0703720311f14l0c092k060vp14m0e0a02090w314m0d0a04090m814m0b086y060wn14m0d0b00080xn14n0g0a9s090u314n0c0b080f0v214n0b0a520d10n14o0d0928060fm14o08087g030x214p0e0d52090m014r0g042y070rm14r0v0o6c0e11t14r12097k060mw14r0c0970090fx14s0b077o030me14u0b08700612814u14087m060tf14u0f0800070t114v0a0800060sp14v0a0800060sc14v0d099y060oo14v1j0d2s0f11414w0d0a2i090y114w0e0c6s0f0f814x0a076q030zt14y0r0e1s0f12p14z0a0a2u060xm14z0b0904050u41500c0b06060uo1510e0b04060vp1510d0c00060wm1510d0a02080w31510c0a04080tq1510f0e0a060x21510e0902060mo1520a0a22060ng1520b0a72030le1530j0d380e0v21540d0b00090fp1540b0a7s0312g1550a082g060f615509042q030mx1560d096y060t71570j0a9w090xp157060354030r11570j0d2k0c0xx1580c080a060np1580c096s060fh159060472030px1590f098q030yu15c160a1q0b12615c0d097y090nx15c0d076g060na15c0b0924060fm15d0a072o030qm15d0j0b360d0ev15e08062s030w315e0d09020610m15f0r0e1o0f0vo15f0c0b04090mg15f0d066w080u315g0c0b08070wm15g0c0b00060sn15g0b079u070x115g0f0c00060tn15h0g0c02090f415h09077a030sb15h0o0c4u0d0q015i0f078g030xm15i0e0b02060v215i0c0c500a0xz15j0a0952060re15j0m0a7i0c0mo15j0g067u060t615j0e0a9w090ni15k0b096y030o815k090860060fc15l0e0a7e030of15l0g0826090my15m0i0a7o0611r15n0f0b3w090ex15n08072m030q915o0c088m0811e15p0e0b3w0c0so15p0c099y070pp15q06048m030np15r0c086u080vo15s0d0908060ym15s0z0b1m0d0nb15s0b072s060f315t06067g030px15t0c088q030wm15u0d0b02060w215u0d0b06090x215u0e0a00060ov15u0c0a56030xk15u0a0800060ex15v08031y030xv15v0b090g0611415w0c073y090v215w0c0b02060qy15w0k0a340d0oh15w080856030fc15x04043q030rx15x0l0c3w0b0n315y0a092q090o815y0d094k030mn15z0a082o060nv15z0e0a4i060qi15z0b083o060f515z0b058q030t71610c084w080tt1620f0a4y090th1620d0a52060u51620c09520c0m01621a0e3m0310v1620a098q090p81620e0d54090zl1630t0k6w0f0nk1630b072y060sx1630b084w080ev16408050q030q91640d093i030sj1640c09000a0vo1650d0902070ov1660b0904030oh166080852060ms1660a088y0910216605038o030xj166080800060w11670b0800060xs167090900060wm1670e0900060x11670f0900060pz1680b083o090nd1680c082w060mu16909087o060uo1690e0904060ri16a0k0b900b0v216a0c0a00060yg16b0x0d1o0d0qq16c0d083k070nt16e0c072s090t316e0h089w030te16e090702060sj16e0e079y030n116f09097q060p716f0d0902060po16g0c0758090oi16g090950060qi16g0e073i060ov16g0a0904060o616h0k0d4u030s116h0d0890060u516h0b0b50060ea16i07042k030ts16i0e0b56060nn16i0c082q060q816j0b0a8m060vn16j0c0802090xj16j080800060xs16j090850060w116k0d0a08080z916k08048u030x116k0f0b02080wl16k0c0b02090rp16l0c0790060un16m0d0604060n716n0b087s060td16o0a089y060o216o0c072s0310i16o060544030sm16p0a089u080t216p0b089u060v216p0c0b04080my16p0e0734070rd16p0b098y060oj16q0a0902030p716q0d0904060ou16q090954060y716r0l0e1s0d0pp16s0b0906090nv16t0b082s060nc16u0c077s030un16u0d0602060s316v0e0990060q116v0b0b06060te16x0a0802060wl16x0d0704060w116y0d0b00060vn16y0d0a02060qc16y0a0858090x116y0f0b00060uo16y070302030sn16z0b089u030z416z2f0d8m0i0tq16z090952060rp1700d0990060t31700b099q060o61700g087u030op1700f0804030xi171090802060xt17109099y060qn1710c0c0a060p61710c0708060qq1720b0548030po1730b0804060s61740f098y090rd1750a0a8y090u31750e0c540e0nn1770m0b260c0ob1770c087w030q01770b0a08060wl1770d0802060mk1780a098c080tq1790b0800060te179090900030so1790b089w060rs17a0d0990060qa17a0a0860060oq17a0c0804060t517b0b099s060xj17b090802060w317b0b0902060vq17c0c0902060xt17c090854060by17c0c0904040ql17d0b090w060rh17e0b0990060x117e0f0d02060p617e0d0a06090og17g09087w070wm17h0d0800060pn17i0d0852060ul17i0g0b1i0d0r117j0c0b0u090ts17j0j0902060sn17j0f079u080pw17j0d085s060s317k0e088s090t517l09079y030mr17l0b0b3c080uy17m0d0866090q417m0b086i060tg17n0b062k060xo17n0h0a02060qi17p0c080y060rp17p0d098u060v817q0d0868090wp17q0a0754030p617q0d0606060op17s0d032y060gi17s08082k030x017t0g0a04060ue17t0g0b1g060qz17t0d080s060vg17u0c0768060sr17v0b084q030si17v0b084w080po17v0b0906080s617v0c0a8w060t617w0b0900030vq17w0c0968060tj17x0b090k030q017x0b095s060rc17x0e0b5w060p617y0d0602060ur17z0a0a1a060ru17z0b088w060xo17z0h09060a0v21830a0a6a060qw1830e090s060ns1840u0p7y190w81850h0g12060po1850b08040c0wo1860a0812070nk186110k9s180vb1870b0768060p71870f092w090qd1880h0b5s0g0rw1890c098w060vj18a0b0768060t918a0c0a06060py18a0a095q060x018a0a0910060sx18a0b0a9o080rb18b0c0a0u090sl18b0b0a9q030ua18c0i0b1m090tl18d0a0a68060s918d06042o030pm18e080606030wk18e0b0712070qu18f0c090q060xe18h0f0b0y0d0ur18h0d081c090vx18h0a0914060ww18j0b0610060tv18j0c0924060sv18k0h080c080te18l0d090e060ug18l09066m030pu18m0a095s060s718m0g0b2u0e0r518m0c0b5o060wh18n0b0714070vd18n0i061g090w518n0d0760060q818p0e0a0s060u618p0b091g060tr18r0d0a0i060qr18r0g090u060wt18r0c0712060rp18s06042e030ue18s06046o030v418t0a086i070sv18u0g0808060tc18u0d080a080wc18v080716070p418w1207340d0vc18x08076k060vq18x0b0918060rg18y0i0f1k0d0ni18z04037u030sh1900a092s0a0ps1900b0b5w0d0u51900f081g060q61910c080s060qo1920e090s060to1930b0a5c070vx19307056a030uz1940b076o080tc1940c0902060su1940f0b0c030rv1950j0f2u0c0ui19709041m030v619809076k060u319a0e091g030us19b0d061k030qj19c0c070w090q419c0c0a18080r119d0g0c1o0d0uf19g0a0a6u060rl19g0f072u060to19i0c0b1s0c0sk19j05032k030rf19m0e072s060om19m1g1034140u219o0c0b2k070tg19p0d071s030qf19p0c0b640f0sb19q0c092w0c0r819u0c0a2u060pr19v0e082q0f0s119x0c0a2o090sk19z09097s070qt1a00l0e2q0h0sb1a509097s070rs1a50d092s090q01a60f0a7q060rg1ac0b0a7q090pr1ae06059g030qa1af0a092u060p71ai060680030pl1al0h076i0b";
+var VPL=(function(){
+  var out=[], s=VLOT;
+  function g(i,n){ return parseInt(s.substr(i,n),36); }
+  for(var i=0;i+13<s.length;i+=14){
+    out.push({x:g(i,3)-850, z:g(i+3,3)-850, w:g(i+6,2), d:g(i+8,2), rot:g(i+10,2)/2, h:g(i+12,2)});
+  }
+  return out;
+})();
+var NB=(function(){
+  if(VPL.length) return VPL;
+  var seed=20261209, out=[];
+  function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+  for(var i=0;i<360;i++){
+    var bx=-420+rnd()*1260, bz=-400+rnd()*1160;
+    if(inPoly(DISTRICT,bx,bz)) continue;
+    if(nearDistrict(bx,bz,34)) continue;
+    out.push({x:bx,z:bz,w:15+rnd()*28,d:12+rnd()*20,h:8+rnd()*20,rot:(rnd()*24-12)});
+  }
+  for(var i2=0;i2<420;i2++){
+    var ang=rnd()*Math.PI*2, rr=520+rnd()*760;
+    var x=Math.cos(ang)*rr+260, z=Math.sin(ang)*rr*0.75+230;
+    if(nearDistrict(x,z,60)) continue;
+    out.push({x:x,z:z,w:13+rnd()*24,d:11+rnd()*18,h:7+rnd()*20,rot:(rnd()*24-12)});
+  }
+  return out;
+})();
+/* ══════════════════════════════════════════════════════════════════
+   v273 · 주변 실사 시설 — 학교(운동장 포함) · 병원 · 대단지 아파트
+     출처: OpenStreetMap (Overpass, 2026-12-10 조회). 구역 중심 반경 900m.
+     · 학교: OSM amenity=school 폴리곤(대지) + 같은 학교 안 leisure=pitch(운동장).
+       교사동은 국토부 건물통합정보(VLOT) 매스 중 학교 대지 안에 든 건물을 그대로 쓴다.
+     · 아파트: OSM landuse=residential 이름 + building=apartments 동(층수 building:levels).
+     · 병원: OSM amenity=hospital 노드 위치(이름). 건물 매스는 VLOT 것을 쓴다.
+     좌표는 이 파일과 같은 원점·축: x=동(m), z=남(m).
+   ══════════════════════════════════════════════════════════════════ */
+var LMS=[
+  {n:"동현초등학교", a:14692, c:[[-437,-676]], poly:[[-479,-738],[-507,-635],[-494,-631],[-343,-622],[-322,-690],[-479,-738]], pitch:[[-474,-731],[-398,-707],[-418,-635],[-457,-632],[-489,-635],[-502,-638],[-474,-731]]},
+  {n:"서동초등학교", a:15947, c:[[74,-324]], poly:[[8,-363],[-6,-356],[-30,-273],[103,-254],[152,-302],[148,-309],[148,-332],[138,-364],[8,-363]], pitch:[[22,-327],[111,-327],[102,-271],[21,-275],[22,-327]]},
+  {n:"금정여자고등학교", a:16821, c:[[336,-431]], poly:[[247,-389],[273,-425],[301,-452],[335,-485],[348,-488],[393,-478],[399,-475],[403,-434],[422,-414],[324,-314],[247,-389]], pitch:[[348,-437],[382,-402],[317,-338],[284,-367],[348,-437]]},
+  {n:"서곡초등학교", a:12966, c:[[705,-430]], poly:[[669,-500],[733,-468],[779,-445],[779,-437],[775,-425],[766,-402],[759,-394],[734,-384],[689,-367],[665,-385],[642,-401],[630,-416],[625,-443],[653,-486],[669,-500]], pitch:[[654,-464],[744,-418],[726,-400],[712,-391],[697,-391],[675,-401],[643,-416],[642,-432],[644,-454],[654,-464]]},
+  {n:"명장초등학교", a:10539, c:[[-7,926]], poly:[[-10,854],[7,867],[9,885],[31,887],[41,954],[31,964],[14,966],[-1,967],[-40,986],[-55,987],[-93,939],[-10,854]], pitch:[[4,894],[18,896],[28,934],[-46,978],[-60,959],[4,894]]},
+  {n:"부곡여자중학교", a:11175, c:[[-170,-752]], poly:[[-122,-784],[-117,-773],[-131,-706],[-140,-673],[-231,-711],[-223,-750],[-230,-775],[-215,-815],[-122,-784]], pitch:[[-193,-748],[-169,-740],[-161,-730],[-152,-723],[-163,-694],[-181,-701],[-213,-710],[-219,-716],[-219,-724],[-215,-740],[-211,-746],[-207,-749],[-203,-749],[-193,-748]]},
+  {n:"동현중학교", a:10419, c:[[-449,-251]], poly:[[-516,-291],[-405,-274],[-398,-264],[-394,-250],[-389,-244],[-385,-222],[-388,-207],[-408,-203],[-533,-213],[-529,-257],[-525,-292],[-516,-291]], pitch:[[-493,-255],[-401,-242],[-392,-238],[-389,-233],[-388,-219],[-390,-210],[-402,-209],[-496,-215],[-493,-255]]},
+  {n:"내성고등학교", a:13277, c:[[-383,-502]], poly:[[-315,-458],[-309,-554],[-454,-560],[-454,-550],[-443,-523],[-445,-459],[-332,-457],[-315,-458]], pitch:[[-431,-521],[-346,-516],[-346,-500],[-324,-499],[-326,-463],[-421,-466],[-422,-462],[-440,-463],[-436,-521],[-431,-521]]},
+  {n:"서명초등학교", a:7874, c:[[-164,135]], poly:[[-88,143],[-112,175],[-122,189],[-222,145],[-247,134],[-232,117],[-211,89],[-163,108],[-160,104],[-88,143]], pitch:[[-192,122],[-111,166],[-113,170],[-124,186],[-208,147],[-192,122]]},
+  {n:"용인고등학교", a:16142, c:[[-202,234]], poly:[[-265,260],[-150,311],[-139,311],[-134,303],[-128,292],[-105,251],[-94,238],[-98,223],[-182,188],[-258,157],[-267,157],[-278,172],[-275,180],[-264,195],[-258,223],[-265,252],[-265,260]], pitch:[[-203,226],[-133,256],[-152,298],[-221,269],[-203,226]]},
+  {n:"교동초등학교", a:19353, c:[[-494,101]], poly:[[-384,108],[-384,121],[-441,198],[-488,181],[-523,162],[-547,122],[-569,89],[-575,45],[-571,31],[-546,10],[-516,35],[-384,108]], pitch:[[-425,148],[-442,181],[-508,148],[-491,115],[-425,148]]},
+  {n:"대명여자고등학교", a:17311, c:[[-31,504]], poly:[[-40,419],[-16,436],[-3,460],[14,504],[22,530],[25,539],[50,558],[46,564],[-8,600],[-48,574],[-72,545],[-105,516],[-126,500],[-137,479],[-51,419],[-40,419]], pitch:[[-41,488],[-4,529],[-31,552],[-67,511],[-41,488]]},
+  {n:"명서초등학교", a:7654, c:[[345,498]], poly:[[320,432],[418,478],[390,528],[378,525],[362,522],[354,526],[345,538],[338,541],[334,535],[323,518],[295,467],[308,430],[320,432]], pitch:[[323,473],[394,509],[386,523],[370,520],[361,520],[353,523],[342,534],[338,534],[326,514],[312,479],[323,473]]},
+  {n:"부산정보관광고등학교", a:10702, c:[[-438,-804]], poly:[[-469,-854],[-364,-824],[-395,-728],[-496,-760],[-469,-854]], pitch:[[-448,-811],[-383,-791],[-396,-749],[-461,-769],[-448,-811]]},
+  {n:"동해중학교", a:8585, c:[[-767,-79]], poly:[[-717,-113],[-735,-27],[-749,-12],[-784,-44],[-819,-75],[-817,-100],[-795,-150],[-717,-113]], pitch:[[-754,-128],[-755,-114],[-766,-64],[-774,-58],[-785,-63],[-812,-79],[-814,-103],[-794,-147],[-754,-128]]},
+];
+var LMA=[
+  {n:"명륜2차아이파크 1단지아파트", cnt:18, lv:30, b:[[-867,-30,26],[-817,16,26],[-720,108,26],[-769,62,24],[-679,148,30],[-628,196,27],[-706,-4,29],[-662,39,30],[-612,84,29],[-591,-10,26],[-620,-32,22],[-734,32,25],[-687,78,25],[-637,124,25],[-584,160,24],[-580,124,9],[-618,21,30],[-671,-38,30]]},
+  {n:"명륜2차아이파크 2단지아파트", cnt:5, lv:25, b:[[-558,249,25],[-542,214,25],[-475,237,17],[-483,273,25],[-442,291,23]]},
+  {n:"명장협진태양맨션", cnt:3, lv:0, b:[[536,713,0],[532,692,0],[508,674,0]]},
+  {n:"명장동양맨션", cnt:1, lv:0, b:[[401,800,0]]},
+  {n:"부곡동대동다숲아파트", cnt:9, lv:15, b:[[-606,-152,15],[-660,-255,15],[-718,-278,14],[-614,-195,15],[-698,-224,15],[-673,-180,15],[-640,-130,15],[-620,-98,15],[-695,-126,15]]},
+  {n:"무지개타운", cnt:5, lv:0, b:[[-635,-369,0],[-608,-393,0],[-601,-418,0],[-591,-447,0],[-594,-467,0]]},
+  {n:"동래동일스위트아파트", cnt:9, lv:26, b:[[-218,348,26],[-114,413,26],[-161,375,26],[-260,314,26],[-253,408,26],[-159,422,26],[-266,365,26],[-198,440,26],[-167,498,26]]},
+  {n:"온천장역동원로얄듀크아파트", cnt:3, lv:23, b:[[-707,-402,23],[-665,-423,17],[-648,-472,21]]},
+];
+var LMH=[
+  {n:"세웅종합병원", x:657, z:241},
+  {n:"부곡요양병원", x:-680, z:-517},
+  {n:"큰으뜸내과", x:712, z:238},
+  {n:"이만희이비인후과", x:614, z:182},
+  {n:"이동규정형외과", x:582, z:213},
+  {n:"새샘내과의원", x:570, z:151},
+  {n:"서동한의원", x:310, z:62},
+  {n:"제일병원", x:750, z:244},
+  {n:"김형동한의원", x:380, z:126},
+  {n:"제일한방병원", x:750, z:244},
+];
+
+/* ── v273 · 실사 시설 매칭 ─────────────────────────────────────
+   ① 학교: OSM 학교 대지 안에 든 VLOT 매스(국토부 건물통합정보)를 그 학교의 교사동으로 본다.
+   ② 아파트: OSM 아파트 동 좌표와 가장 가까운(12m 이내) VLOT 매스를 그 동으로 보고 층수를 붙인다.
+   ③ 병원: OSM 병원 노드에서 가장 가까운(45m 이내) 매스를 그 병원 건물로 본다.
+   매스 자체(위치·평면)는 실제 건물 데이터 그대로이고, 여기서는 이름·용도·층수만 얹는다. */
+(function(){
+  var i,j;
+  for(i=0;i<LMA.length;i++){
+    LMA[i].n=LMA[i].n.replace(/\s*아파트$/,"");
+    LMA[i].x=0; LMA[i].z=0; LMA[i].h=0; LMA[i].tag=0;
+  }
+  /* ① 학교 */
+  for(i=0;i<LMS.length;i++){
+    var sc=LMS[i], best=null, bestA=0, list=[];
+    for(j=0;j<NB.length;j++){
+      var n=NB[j];
+      if(!inPoly(sc.poly,n.x,n.z)) continue;
+      list.push(n);
+      n.lmS=i;
+      var ar=n.w*n.d;
+      if(ar>bestA){ bestA=ar; best=n; }
+    }
+    sc.nb=list.length;
+    if(best){ sc.x=best.x; sc.z=best.z; sc.h=best.h; }
+    else { sc.x=sc.c[0][0]; sc.z=sc.c[0][1]; sc.h=9; }
+  }
+  /* ② 아파트 — OSM 동 좌표 ↔ 가장 가까운 매스 */
+  for(i=0;i<LMA.length;i++){
+    var ap=LMA[i];
+    for(j=0;j<ap.b.length;j++){
+      var bx=ap.b[j][0], bz=ap.b[j][1], lv=ap.b[j][2];
+      var nn=null, nd=12;
+      for(var k=0;k<NB.length;k++){
+        var m=NB[k];
+        var dd=Math.hypot(m.x-bx,m.z-bz);
+        if(dd<nd){ nd=dd; nn=m; }
+      }
+      if(!nn) continue;
+      nn.lmA=i;
+      if(lv>0){ nn.lv=lv; nn.h=Math.max(nn.h,lv*2.85); }
+      if(lv>ap.h) ap.h=lv;
+      ap.tag++;
+      if(!ap.x){ ap.x=nn.x; ap.z=nn.z; }
+    }
+    if(!ap.x){ ap.x=ap.b[0][0]; ap.z=ap.b[0][1]; ap.h=ap.h||15; }
+  }
+  /* ③ 병원 */
+  for(i=0;i<LMH.length;i++){
+    var hp=LMH[i];
+    hp.big=/병원$/.test(hp.n);
+    var bn=null, bd=45;
+    for(j=0;j<NB.length;j++){
+      var q=NB[j], d2=Math.hypot(q.x-hp.x,q.z-hp.z);
+      if(d2<bd){ bd=d2; bn=q; }
+    }
+    if(bn){ hp.bx=bn.x; hp.bz=bn.z; hp.bh=bn.h; if(!bn.lmH) bn.lmH=i; }
+    else { hp.bx=hp.x; hp.bz=hp.z; hp.bh=9; }
+    hp.d=Math.hypot(hp.x,hp.z);
+  }
+})();
+/* 지면 폴리곤 채우기 — 카메라 앞면으로 자른 경로 (clipPoly 재사용) */
+function fillGroundPoly(pts,col,alpha,lift){
+  if(!pts||pts.length<3) return false;
+  var wz=[],i;
+  for(i=0;i<pts.length;i++){
+    var x=pts[i][0], z=pts[i][1];
+    wz.push([x,hgt(x,z)+(lift||0.12),z]);
+  }
+  if(!clipPoly(wz)) return false;
+  ctx.fillStyle=rgba(col,alpha===undefined?1:alpha);
+  ctx.fill();
+  return true;
+}
+function strokeGroundPoly(pts,col,w,lift){
+  if(!pts||pts.length<3) return;
+  var wz=[],i;
+  for(i=0;i<pts.length;i++){
+    var x=pts[i][0], z=pts[i][1];
+    wz.push([x,hgt(x,z)+(lift||0.14),z]);
+  }
+  if(!clipPoly(wz)) return;
+  ctx.strokeStyle=col; ctx.lineWidth=w||1; ctx.stroke();
+}
+function shrinkPoly(pts,f){
+  var cx=0,cz=0,i;
+  for(i=0;i<pts.length;i++){ cx+=pts[i][0]; cz+=pts[i][1]; }
+  cx/=pts.length; cz/=pts.length;
+  var out=[];
+  for(i=0;i<pts.length;i++) out.push([cx+(pts[i][0]-cx)*f, cz+(pts[i][1]-cz)*f]);
+  return out;
+}
+/* 학교 대지·운동장 — 건물·그림자보다 먼저 깔린다 */
+function drawSchoolGrounds(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  var LD=LAND[S.season]||LAND.spring;
+  for(var s=0;s<LMS.length;s++){
+    var sc=LMS[s];
+    var d=Math.hypot(sc.c[0][0]-cam.x, sc.c[0][1]-cam.z);
+    if(d>1500) continue;
+    fillGroundPoly(sc.poly, light?[205,203,196]:[40,44,50], 0.5, 0.10);
+    strokeGroundPoly(sc.poly, light?"rgba(120,124,118,.45)":"rgba(150,160,175,.22)", 0.8);
+    if(!sc.pitch) continue;
+    /* 운동장 — 바깥은 흙 트랙, 안쪽은 잔디 */
+    fillGroundPoly(sc.pitch, light?[196,146,120]:[72,58,52], 0.95, 0.16);
+    strokeGroundPoly(sc.pitch, light?"rgba(160,104,86,.7)":"rgba(140,110,96,.5)", 1.1, 0.17);
+    var inner=shrinkPoly(sc.pitch, 0.74);
+    fillGroundPoly(inner, light?mix(LD.grass2,[126,158,108],0.45):mix(LD.grass2,[26,42,34],0.55), 0.95, 0.18);
+  }
+}
+
+function nearDistrict(x,z,pad){
+  if(inPoly(DISTRICT,x,z)) return true;
+  for(var i=0;i<DISTRICT.length;i++){
+    var a=DISTRICT[i], b=DISTRICT[(i+1)%DISTRICT.length];
+    if(distSeg(x,z,a[0],a[1],b[0],b[1])<pad) return true;
+  }
+  return false;
+}
+function distSeg(px,pz,x1,z1,x2,z2){
+  var dx=x2-x1, dz=z2-z1, L=dx*dx+dz*dz;
+  var t=L>0?clamp(((px-x1)*dx+(pz-z1)*dz)/L,0,1):0;
+  return Math.hypot(px-(x1+dx*t), pz-(z1+dz*t));
+}
+var TREES=(function(){
+  var out=[];
+  for(var i=0;i<DISTRICT.length;i++){
+    var a=DISTRICT[i], b=DISTRICT[(i+1)%DISTRICT.length];
+    var len=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(len/26));
+    for(var j=0;j<n;j++){
+      var t=(j+0.5)/n, px=a[0]+(b[0]-a[0])*t, pz=a[1]+(b[1]-a[1])*t;
+      /* 안쪽으로 8m */
+      var nx=-(b[1]-a[1])/len, nz=(b[0]-a[0])/len;
+      var ix=px+nx*9, iz=pz+nz*9;
+      if(!inPoly(DISTRICT,ix,iz)){ ix=px-nx*9; iz=pz-nz*9; }
+      if(!inPoly(DISTRICT,ix,iz)) continue;
+      out.push({x:ix,z:iz,r:3.2+((i*7+j*5)%5)*0.45});
+    }
+  }
+  return out;
+})();
+
+/* 등고선 1m — 격자에서 미리 계산 */
+var CONTOURS=(function(){
+  var n=ELEV.n, g=ELEV.g, out=[], level;
+  function X(j){ return (ELEV.lon0+(ELEV.lon1-ELEV.lon0)*j/(n-1)-O_LON)*KX; }
+  function Z(i){ return (O_LAT-(ELEV.lat0+(ELEV.lat1-ELEV.lat0)*i/(n-1)))*KZ; }
+  var mn=1e9,mx=-1e9,i,j;
+  for(i=0;i<n;i++) for(j=0;j<n;j++){ mn=Math.min(mn,g[i][j]); mx=Math.max(mx,g[i][j]); }
+  for(level=Math.ceil(mn);level<=Math.floor(mx);level++){
+    var segs=[];
+    for(i=0;i<n-1;i++){
+      for(j=0;j<n-1;j++){
+        var h00=g[i][j],h10=g[i][j+1],h11=g[i+1][j+1],h01=g[i+1][j];
+        var x0=X(j),x1=X(j+1),z0=Z(i),z1=Z(i+1);
+        var pts=[];
+        function edge(ha,hb,ax,az,bx,bz){
+          if((ha<level)===(hb<level)) return;
+          var t=(level-ha)/(hb-ha);
+          pts.push([ax+(bx-ax)*t, az+(bz-az)*t]);
+        }
+        edge(h00,h10,x0,z0,x1,z0);
+        edge(h10,h11,x1,z0,x1,z1);
+        edge(h11,h01,x1,z1,x0,z1);
+        edge(h01,h00,x0,z1,x0,z0);
+        if(pts.length===2) segs.push([pts[0][0],pts[0][1],pts[1][0],pts[1][1]]);
+        else if(pts.length===4){
+          segs.push([pts[0][0],pts[0][1],pts[1][0],pts[1][1]]);
+          segs.push([pts[2][0],pts[2][1],pts[3][0],pts[3][1]]);
+        }
+      }
+    }
+    if(segs.length) out.push({h:level,segs:segs});
+  }
+  return out;
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   6. 카메라 · 투영
+      궤도 카메라: 타깃 고정 + 구면좌표(az/polar) + 반경(zoom)
+      clamp: polar 12°~82°, 반경 = 기준거리/줌 (줌 0.6~4.0)
+   ══════════════════════════════════════════════════════════════════ */
+var cv=R.getElementById("cv"), ctx=cv.getContext("2d");
+var VW=0, VH=0, DPR=1, focal=500, VCY=0;
+var cam={x:0,y:0,z:0}, fwd={x:0,y:0,z:1}, rgt={x:1,y:0,z:0}, upv={x:0,y:1,z:0};
+var TARGET={x:350,y:70,z:276};
+var PMIN=12, PMAX=82, ZMIN=0.58, ZMAX=4.0, NEAR=0.22;
+var HIDE_DONG=null;   /* 4베이 단면에서 빼고 그릴 동 매스 */
+
+function fitR(){ return S.blk<0 ? 1120 : Math.round(Math.max(blockSpan(S.blk),220)*1.55+240); }
+function radiusNow(){
+  var r=fitR()/S.zoom;
+  /* v262 — 최대로 멀리 빼도 구역이 화면 안에 남도록 제한 (v264 '멀리' 프리셋 0.62배까지) */
+  return clamp(r, 70, fitR()*1.72);
+}
+function blockSpan(k){
+  var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(var i=0;i<B.length;i++){
+    if(B[i].blk!==k) continue;
+    x0=Math.min(x0,B[i].x-B[i].w/2); x1=Math.max(x1,B[i].x+B[i].w/2);
+    z0=Math.min(z0,B[i].z-B[i].d/2); z1=Math.max(z1,B[i].z+B[i].d/2);
+  }
+  return Math.max(x1-x0, z1-z0);
+}
+function blkCenter(k){
+  if(k<0){
+    var x=0,z=0;
+    for(var i=0;i<DISTRICT.length;i++){ x+=DISTRICT[i][0]; z+=DISTRICT[i][1]; }
+    return {x:x/DISTRICT.length, z:z/DISTRICT.length};
+  }
+  var x=0,z=0,n=0;
+  for(var j=0;j<B.length;j++){ if(B[j].blk!==k) continue; x+=B[j].x; z+=B[j].z; n++; }
+  return {x:x/n, z:z/n};
+}
+/* v262 — 구역 경계 바운딩 박스: 타깃이 밖으로 나가지 않게 잡아 두는 울타리 */
+var SITE_BB=(function(){
+  var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(var i=0;i<DISTRICT.length;i++){
+    var p=DISTRICT[i];
+    if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0];
+    if(p[1]<z0)z0=p[1]; if(p[1]>z1)z1=p[1];
+  }
+  return {x0:x0,x1:x1,z0:z0,z1:z1};
+})();
+function syncTarget(){
+  /* 타깃은 구역(또는 고른 블록) 안으로만 — 드래그·줌으로 시점이 밖으로 나가지 않는다 */
+  var pad=26;
+  S.tx=clamp(S.tx, SITE_BB.x0+pad, SITE_BB.x1-pad);
+  S.tz=clamp(S.tz, SITE_BB.z0+pad, SITE_BB.z1-pad);
+  TARGET.x=S.tx; TARGET.z=S.tz; TARGET.y=groundAt(S.tx,S.tz)+16;
+}
+function updateCam(){
+  var r=radiusNow(), p=rad(S.polar), y=rad(S.az);
+  cam.x=TARGET.x+r*Math.cos(p)*Math.sin(y);
+  cam.y=TARGET.y+r*Math.sin(p);
+  cam.z=TARGET.z-r*Math.cos(p)*Math.cos(y);
+  /* v262 — 어떤 각도·배율에서도 지면(지형) 아래로 내려가지 않는다 */
+  var gy=groundAt(cam.x,cam.z)+8;
+  if(cam.y<gy) cam.y=gy;
+  var dx=TARGET.x-cam.x, dy=TARGET.y-cam.y, dz=TARGET.z-cam.z;
+  var L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;
+  fwd.x=dx/L; fwd.y=dy/L; fwd.z=dz/L;
+  rgt.x=-fwd.z; rgt.y=0; rgt.z=fwd.x;
+  var rl=Math.sqrt(rgt.x*rgt.x+rgt.z*rgt.z)||1;
+  rgt.x/=rl; rgt.z/=rl;
+  upv.x=rgt.y*fwd.z-rgt.z*fwd.y;
+  upv.y=rgt.z*fwd.x-rgt.x*fwd.z;
+  upv.z=rgt.x*fwd.y-rgt.y*fwd.x;
+}
+function project(p){
+  var dx=p[0]-cam.x, dy=p[1]-cam.y, dz=p[2]-cam.z;
+  var zv=dx*fwd.x+dy*fwd.y+dz*fwd.z;
+  if(zv<6) return null;
+  var k=focal/zv;
+  return {x:VW/2+(dx*rgt.x+dy*rgt.y+dz*rgt.z)*k,
+          y:VCY-(dx*upv.x+dy*upv.y+dz*upv.z)*k, z:zv, k:k};
+}
+/* v272 — 실내 1~5m 에서도 쓰는 투영. project() 는 6m 밖만 그린다(실외 뷰 기준) */
+function projectNear(p,minz){
+  var dx=p[0]-cam.x, dy=p[1]-cam.y, dz=p[2]-cam.z;
+  var zv=dx*fwd.x+dy*fwd.y+dz*fwd.z, mn=minz||0.22;
+  if(zv<mn) return null;
+  var k=focal/zv;
+  return {x:VW/2+(dx*rgt.x+dy*rgt.y+dz*rgt.z)*k,
+          y:VCY-(dx*upv.x+dy*upv.y+dz*upv.z)*k, z:zv, k:k};
+}
+function toCam(p){
+  var dx=p[0]-cam.x, dy=p[1]-cam.y, dz=p[2]-cam.z;
+  return {x:dx*rgt.x+dy*rgt.y+dz*rgt.z, y:dx*upv.x+dy*upv.y+dz*upv.z, z:dx*fwd.x+dy*fwd.y+dz*fwd.z};
+}
+function scr(c){ return {x:VW/2+c.x*focal/c.z, y:VCY-c.y*focal/c.z}; }
+/* 근평면 클리핑 후 채우기 */
+function fill3(pts, style, stroke){
+  var cp=[], i;
+  for(i=0;i<pts.length;i++) cp.push(toCam(pts[i]));
+  var out=[];
+  for(i=0;i<cp.length;i++){
+    var a=cp[i], b=cp[(i+1)%cp.length];
+    var ain=a.z>=NEAR, bin=b.z>=NEAR;
+    if(ain) out.push(scr(a));
+    if(ain!==bin){
+      var t=(NEAR-a.z)/(b.z-a.z);
+      out.push(scr({x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:NEAR}));
+    }
+  }
+  if(out.length<3) return;
+  ctx.beginPath();
+  ctx.moveTo(out[0].x,out[0].y);
+  for(i=1;i<out.length;i++) ctx.lineTo(out[i].x,out[i].y);
+  ctx.closePath();
+  if(style){ ctx.fillStyle=style; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   7. 햇빛 판정 (동·층·라인)
+   ══════════════════════════════════════════════════════════════════ */
+function hitBox(px,py,pz,dx,dy,dz,b){
+  var c=Math.cos(rad(b.rot)), s=Math.sin(rad(b.rot));
+  var rx=px-b.x, rz=pz-b.z;
+  var lx=rx*c+rz*s, lz=-rx*s+rz*c;
+  var vx=dx*c+dz*s, vz=-dx*s+dz*c;
+  var hw=b.w/2+0.4, hd=b.d/2+0.4;
+  var y0=(b.gyLow===undefined?b.gy:b.gyLow)-0.4, y1=b.gy+b.H+0.4;
+  var t0=-1e9, t1=1e9, a,bb,tmp;
+  if(Math.abs(vx)<1e-7){ if(Math.abs(lx)>hw) return null; }
+  else { a=(-hw-lx)/vx; bb=(hw-lx)/vx; if(a>bb){tmp=a;a=bb;bb=tmp;} t0=Math.max(t0,a); t1=Math.min(t1,bb); }
+  if(Math.abs(vz)<1e-7){ if(Math.abs(lz)>hd) return null; }
+  else { a=(-hd-lz)/vz; bb=(hd-lz)/vz; if(a>bb){tmp=a;a=bb;bb=tmp;} t0=Math.max(t0,a); t1=Math.min(t1,bb); }
+  if(Math.abs(dy)<1e-7){ if(py<y0||py>y1) return null; }
+  else { a=(y0-py)/dy; bb=(y1-py)/dy; if(a>bb){tmp=a;a=bb;bb=tmp;} t0=Math.max(t0,a); t1=Math.min(t1,bb); }
+  if(t1<t0||t1<0.6) return null;
+  return Math.max(t0,0.6);
+}
+/* 선택 라인의 창 위치 — 전면 파사드를 좌·중·우 3개로 나눔 */
+function unitPoint(b,f,line){
+  var c=Math.cos(rad(b.rot)), s=Math.sin(rad(b.rot));
+  var nx=-s, nz=c;                       /* 전면(남측) 법선 */
+  var tx=c, tz=s;                        /* 파사드 방향 */
+  var off=((line===undefined?1:line)-1)*b.w*0.30;
+  var y=b.gy+(f-1)*FLOOR_H+1.35;
+  return {x:b.x+nx*(b.d/2+0.7)+tx*off, y:y, z:b.z+nz*(b.d/2+0.7)+tz*off, nx:nx, nz:nz, tx:tx, tz:tz};
+}
+/* 지형(능선)이 태양 광선을 가리는지 — 8m 간격으로 지면 높이와 비교 */
+function terrainShade(p,d){
+  if(p.y>TERRAIN.max+1) return false;
+  for(var s=6;s<=560;s+=8){
+    var y=p.y+d.y*s;
+    if(y<groundAt(p.x+d.x*s,p.z+d.z*s)-0.15) return true;
+    if(y>TERRAIN.max+1.5) return false;
+  }
+  return false;
+}
+function shadeAt(b,f,tmin,line){
+  var sun=sunAt(tmin);
+  if(sun.alt<=0.6) return {state:"night", sun:sun, occ:null};
+  var p=unitPoint(b,f,line);
+  var d=sunVec(sun.alt,sun.az);
+  if(p.nx*d.x+p.nz*d.z<=0.02) return {state:"back", sun:sun, occ:null};
+  if(terrainShade(p,d)) return {state:"shade", sun:sun, occ:null, terr:true};
+  var best=null,bestT=1e9;
+  for(var i=0;i<B.length;i++){
+    if(B[i].id===b.id) continue;
+    var tt=hitBox(p.x,p.y,p.z,d.x,d.y,d.z,B[i]);
+    if(tt!==null&&tt<bestT){ bestT=tt; best=B[i]; }
+  }
+  /* v268 — 옆 6구역 매스도 우리 창가 일조를 가릴 수 있다(시트 토글, 기본 켜짐) */
+  if(S.z6sun!==false){
+    for(var iz=0;iz<Z6M.length;iz++){
+      var tz6=hitBox(p.x,p.y,p.z,d.x,d.y,d.z,Z6M[iz]);
+      if(tz6!==null&&tz6<bestT){ bestT=tz6; best=Z6M[iz]; }
+    }
+  }
+  return {state:best?"shade":"sun", sun:sun, occ:best, t:tmin};
+}
+function dayMinutes(b,f,line){
+  var sp=daySpan(), lit=0, step=10;
+  var start=Math.floor((sp.rise-10)/step)*step, end=Math.ceil((sp.set+10)/step)*step;
+  for(var t=start;t<=end;t+=step){ if(shadeAt(b,f,t,line).state==="sun") lit+=step; }
+  return lit;
+}
+function litUntil(b,f,tmin,line){
+  var sp=daySpan(), lit=0, step=10;
+  var start=Math.floor((sp.rise-10)/step)*step;
+  for(var t=start;t<tmin;t+=step){ if(shadeAt(b,f,t,line).state==="sun") lit+=step; }
+  return lit;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   8. 렌더 — 하늘 · 지형 · 구역 · 그림자 · 건물
+   ══════════════════════════════════════════════════════════════════ */
+var LABELS=[];
+var BADGES=[];      /* v266 — 화면에 그린 동 배지(탭 판정용) */
+var PLANHIT=[];    /* v266 — 미니 평면도의 방 영역(탭 판정용) */
+function syncHudVar(){ /* v273 — HUD 를 걷었으므로 화면 위에 겹치는 것이 없다(호환용 빈 함수) */ }
+function syncHudSoon(){}
+function resize(){
+  var r=cv.getBoundingClientRect();
+  /* v273 — 전환 중 0 크기가 들어오면 이전 크기를 그대로 쓴다(캔버스 버퍼가 1~2px 로 줄어
+     화면이 비는 원인). 다음 프레임에 다시 잰다. */
+  if(r.width<8||r.height<8){
+    if(!resize._q){ resize._q=1; requestAnimationFrame(function(){ resize._q=0; resize(); draw(); }); }
+    return;
+  }
+  VW=r.width; VH=r.height;
+  /* DPR 2 상한 — 3x 폰에서도 같이 1.44배 적게 그림(선명도는 충분, 120Hz 여유) */
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  var wpx=Math.round(VW*DPR), hpx=Math.round(VH*DPR);
+  if(cv.width!==wpx||cv.height!==hpx){ cv.width=wpx; cv.height=hpx; }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  syncDockVar();
+  updateFocal();
+  collectUIBOX();
+}
+/* 전체화면 하단 독 높이를 CSS 변수로 넘긴다 — 그 위로 프리셋·줌 버튼을 올린다 */
+function syncDockVar(){
+  var fs=!!(R.host&&R.host.classList.contains('s3-fs'));
+  var d=el.dock;
+  var h=0;
+  if(fs&&d) h=d.offsetHeight||0;
+  S.dockH=h;
+  if(R.host&&fs&&h) R.host.style.setProperty('--s3-dock', h+'px');
+  /* v264 — 독이 덮는 만큼 장면의 중심을 위로 올려, 가리는 영역 없이 구성한다 */
+  S.cyT=fs?clamp(h*0.5,0,150):0;
+  if(!fs) S.cy=0;
+}
+function updateFocal(){
+  var fs=!!(R.host&&R.host.classList&&R.host.classList.contains("s3-fs"));
+  var hf=S.mode==="window"?52:44;
+  if(fs) hf=S.mode==="window"?50:38;
+  focal=(VW*0.5)/Math.tan(rad(hf/2));
+  if(S.mode==="window") focal*=S.wzoom;
+  VCY=VH*0.5-(S.cy||0);
+}
+function fog(col,dist){
+  var t=clamp((dist-900)/3400,0,0.30);
+  return mix(col,C("horizon"),t);
+}
+function skyColors(sun){
+  var p=PAL[S.theme], alt=sun.alt;
+  var dayT=clamp((alt+7)/24,0,1);
+  var warmT=clamp(1-Math.abs(alt-4)/15,0,1)*dayT;
+  var top=mix(p.night,p.skyTop,clamp((alt+12)/14,0,1));
+  var mid=mix(p.night,mix(p.skyMid,p.skyWarm,warmT*0.55),clamp((alt+9)/12,0,1));
+  var hor=mix(mix(p.night,p.horizon,dayT),p.skyWarm,warmT*0.75);
+  return {top:top,mid:mid,hor:hor,dayT:dayT,warm:warmT};
+}
+function drawSkyLine(sc){
+  var far=project([cam.x+fwd.x*60000,0,cam.z+fwd.z*60000]);
+  var hY=far?far.y:VH*0.55;
+  hY=clamp(hY,-VH*3,VH*1.6);
+  if(hY>-1){
+    var span=S.mode==="window"?180:300;
+    var g=ctx.createLinearGradient(0,Math.max(0,hY-span),0,Math.max(1,hY));
+    g.addColorStop(0,rgba(sc.top));
+    g.addColorStop(S.mode==="window"?0.42:0.62,rgba(sc.mid));
+    g.addColorStop(1,rgba(sc.hor));
+    ctx.fillStyle=g; ctx.fillRect(0,0,VW,Math.min(VH,hY+1));
+    drawHills(hY,sc);
+  }
+  return hY;
+}
+function drawHills(hY,sc){
+  var sh=S.theme==="light";
+  var far=mix(C("ground2"),C("neighbor"),0.4);
+  for(var l=0;l<2;l++){
+    var amp=hY*0.055+6-l*2, off=l*53+11;
+    ctx.beginPath();
+    ctx.moveTo(-20,hY+1.5);
+    for(var x=-20;x<=VW+20;x+=14){
+      var y=hY-(Math.abs(Math.sin((x+off)*0.0068))*amp*0.9+Math.sin((x+off)*0.0029)*amp*0.45+amp*0.35);
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(VW+20,hY+2);
+    ctx.closePath();
+    ctx.fillStyle=rgba(far,sh?(l===0?0.26:0.46):(l===0?0.33:0.55));
+    ctx.fill();
+  }
+}
+function drawGroundBase(hY){
+  var top=Math.max(hY===undefined?0:hY,-4);
+  var g=ctx.createLinearGradient(0,top,0,VH);
+  g.addColorStop(0,rgba(mix(C("ground2"),C("horizon"),0.55)));
+  g.addColorStop(0.22,rgba(C("ground2")));
+  g.addColorStop(1,rgba(C("ground")));
+  ctx.fillStyle=g;
+  ctx.fillRect(0,top,VW,VH-top);
+}
+/* 지형 메시 — 격자 + 바깥 한 겹(평평) */
+function drawTerrain(sun){
+  var n=ELEV.n, g=ELEV.g, i, j;
+  function X(jj){ return (ELEV.lon0+(ELEV.lon1-ELEV.lon0)*jj/(n-1)-O_LON)*KX; }
+  function Z(ii){ return (O_LAT-(ELEV.lat0+(ELEV.lat1-ELEV.lat0)*ii/(n-1)))*KZ; }
+  function H(ii,jj){ return g[clamp(ii,0,n-1)][clamp(jj,0,n-1)]; }
+  var sd=sunVec(Math.max(sun.alt,0),sun.az);
+  var lo=C("terrLo"), hi=C("terrHi");
+  var minH=TERRAIN.min, maxH=TERRAIN.max;
+  var cells=[];
+  for(i=-1;i<n-1;i++){
+    for(j=-1;j<n-1;j++){
+      var x0=X(j),x1=X(j+1),z0=Z(i),z1=Z(i+1);
+      var h00=H(i,j),h10=H(i,j+1),h11=H(i+1,j+1),h01=H(i+1,j);
+      var cx=(x0+x1)/2, cz=(z0+z1)/2;
+      var d2=(cx-cam.x)*(cx-cam.x)+(cz-cam.z)*(cz-cam.z);
+      var ring=Math.min(Math.min(i+1,j+1),Math.min(n-2-i,n-2-j));
+      cells.push({d2:d2,ring:ring,x0:x0,x1:x1,z0:z0,z1:z1,h00:h00,h10:h10,h11:h11,h01:h01});
+    }
+  }
+  cells.sort(function(a,b){ return b.d2-a.d2; });
+  for(var k=0;k<cells.length;k++){
+    var c=cells[k];
+    if(!inView(c.x0,c.z0,c.x1,c.z1)) continue;
+    if(c.ring<0) continue;
+    var pts=[[c.x0,c.h00,c.z0],[c.x1,c.h10,c.z0],[c.x1,c.h11,c.z1],[c.x0,c.h01,c.z1]];
+    var pr0=project(pts[0]);
+    if(!pr0) continue;
+    var hm=(c.h00+c.h10+c.h11+c.h01)/4;
+    var t=clamp((hm-minH)/Math.max(1,maxH-minH),0,1);
+    var col=mix(lo,hi,t);
+    var dzdx=(c.h10+c.h11-c.h00-c.h01)/2/(c.x1-c.x0);
+    var dzdz=(c.h01+c.h11-c.h00-c.h10)/2/(c.z1-c.z0);
+    var nx=-dzdx, ny=1, nz=-dzdz, nl=Math.sqrt(nx*nx+1+nz*nz);
+    var nd=Math.max(0,(nx*sd.x+ny*sd.y+nz*sd.z)/nl);
+    var lit=0.90+0.16*nd*(sun.alt>2?1:0.2);
+    col=[Math.min(255,col[0]*lit),Math.min(255,col[1]*lit),Math.min(255,col[2]*lit)];
+    col=fog(col,Math.hypot(c.x0-cam.x,c.z0-cam.z));
+    var a=c.ring<=0?0.10:(c.ring===1?0.62:1);
+    ctx.beginPath();
+    var ok=true;
+    for(var q=0;q<4;q++){
+      var p2=project(pts[q]);
+      if(!p2){ ok=false; break; }
+      if(q===0) ctx.moveTo(p2.x,p2.y); else ctx.lineTo(p2.x,p2.y);
+    }
+    if(!ok) continue;
+    ctx.closePath();
+    ctx.fillStyle=rgba(col,a);
+    ctx.fill();
+    ctx.strokeStyle=rgba(col,a*0.85); ctx.lineWidth=0.6; ctx.stroke();
+  }
+}
+function inView(x0,z0,x1,z1){
+  /* 거친 컬링: 카메라 앞 + 화면 근처 */
+  var cx=(x0+x1)/2, cz=(z0+z1)/2;
+  var dx=cx-cam.x, dz=cz-cam.z;
+  return (dx*fwd.x+dz*fwd.z) > -120;
+}
+/* 1m 등고선 */
+function drawContours(){
+  var i,k;
+  ctx.save();
+  ctx.lineCap="round";
+  for(k=0;k<CONTOURS.length;k++){
+    var lv=CONTOURS[k], segs=lv.segs;
+    var major=(lv.h%10===0), mid=(lv.h%5===0);
+    var col=S.theme==="light"?"70,86,70":"150,170,150";
+    ctx.strokeStyle="rgba("+col+","+(major?0.34:(mid?0.22:0.13))+")";
+    ctx.lineWidth=major?1.1:(mid?0.8:0.55);
+    ctx.beginPath();
+    for(i=0;i<segs.length;i++){
+      var s=segs[i];
+      var a=project([s[0],hgt(s[0],s[1])+0.25,s[1]]);
+      var b=project([s[2],hgt(s[2],s[3])+0.25,s[3]]);
+      if(!a||!b) continue;
+      ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+    }
+    ctx.stroke();
+    /* 5m·10m 라벨 */
+    if(major && segs.length>3){
+      var pick=segs[Math.floor(segs.length*0.5)];
+      var lp=project([pick[0],hgt(pick[0],pick[1])+0.3,pick[1]]);
+      if(lp && lp.k>0.42){
+        ctx.font="700 8px -apple-system,system-ui,sans-serif";
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillStyle=S.theme==="light"?"rgba(58,76,58,0.62)":"rgba(178,196,178,0.55)";
+        ctx.fillText(lv.h+"m",lp.x,lp.y);
+      }
+    }
+  }
+  ctx.restore();
+}
+function polyPathDyn(poly,dy){
+  if(!poly) return false;
+  var first=true, ok=false;
+  for(var i=0;i<poly.length;i++){
+    var y=(dy===undefined?0.3:dy)+hgt(poly[i][0],poly[i][1]);
+    var pr=project([poly[i][0],y,poly[i][1]]);
+    if(!pr){ first=true; continue; }
+    if(first){ ctx.moveTo(pr.x,pr.y); first=false; ok=true; } else ctx.lineTo(pr.x,pr.y);
+  }
+  ctx.closePath();
+  return ok;
+}
+function drawDistrict(sc){
+  /* 둘레 도로 */
+  var p0=project([DISTRICT[0][0],hgt(DISTRICT[0][0],DISTRICT[0][1])+0.2,DISTRICT[0][1]]);
+  if(p0){
+    ctx.beginPath(); polyPathDyn(DISTRICT,0.2);
+    ctx.lineWidth=Math.max(7,p0.k*17);
+    ctx.strokeStyle=rgba(C("road"),S.theme==="light"?0.85:0.5);
+    ctx.lineJoin="round"; ctx.stroke();
+    ctx.lineWidth=Math.max(1,p0.k*1.2);
+    ctx.strokeStyle=S.theme==="light"?"rgba(198,205,211,0.5)":"rgba(0,0,0,0.3)";
+    ctx.stroke();
+    /* v266 — 도로 중심점선을 한 줄 넣어 보도와 차도를 나눠 읽히게 */
+    ctx.beginPath(); polyPathDyn(DISTRICT,0.21);
+    ctx.setLineDash([6,9]);
+    ctx.lineWidth=Math.max(0.8,p0.k*0.9);
+    ctx.strokeStyle=S.theme==="light"?"rgba(152,164,178,0.62)":"rgba(186,202,224,0.30)";
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 대지 면 */
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.45);
+  var g=ctx.createLinearGradient(0,VH*0.2,0,VH);
+  g.addColorStop(0,rgba(C("site")));
+  g.addColorStop(1,rgba(mix(C("site"),C("paving"),0.5)));
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.85)":"rgba(255,255,255,0.10)";
+  ctx.lineWidth=1; ctx.stroke();
+  /* 실제 경계 — 흰 테두리 위에 파란 파선 */
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.7);
+  ctx.lineWidth=3.4;
+  ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.82)":"rgba(0,0,0,0.42)";
+  ctx.stroke();
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.7);
+  ctx.setLineDash([9,6]);
+  ctx.lineWidth=1.6;
+  ctx.strokeStyle=S.theme==="light"?"rgba(0,122,255,0.55)":"rgba(10,132,255,0.7)";
+  ctx.stroke(); ctx.setLineDash([]);
+}
+/* v267 — 옆 구역(서금사6구역) 경계면. 착공 전이라 지면에 반투명으로만 깔고, 매스에 가려도
+   읽히도록 파선을 5구역보다 조금 두껍게 긋는다 */
+var Z6_FILL=false;   /* v271 — 이번 프레임에 6구역 경계면(채움)을 그렸는지 */
+function drawZone6(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  var ok=true, i;
+  for(i=0;i<Z6.length;i++){ if(!project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]])){ ok=false; break; } }
+  Z6_FILL=ok;
+  if(ok){
+    ctx.beginPath(); polyPathDyn(Z6,0.42);
+    ctx.fillStyle=light?"rgba(255,150,30,0.10)":"rgba(255,166,64,0.12)";
+    ctx.fill();
+  }
+  /* 경계 — 흰 밑선 위에 앰버 파선(다른 구역 파선 1.6 → 1.9) */
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.lineWidth=3.2;
+  ctx.strokeStyle=light?"rgba(255,255,255,0.72)":"rgba(0,0,0,0.36)";
+  ctx.stroke();
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.setLineDash([10,7]);
+  ctx.lineWidth=1.9;
+  ctx.strokeStyle=light?"rgba(222,124,16,0.92)":"rgba(255,178,96,0.94)";
+  ctx.stroke(); ctx.setLineDash([]);
+}
+/* v271 — 공식 중심으로 내려온 6구역은 우리 단지 안쪽까지 걸쳐서, 바닥에만 그린 경계선은
+   우리 동·6구역 매스에 거의 가린다(공식 중심 배치가 화면에서 읽히지 않는다).
+   그래서 경계는 건물을 다 그린 뒤 얇은 파선으로 한 번 더 긋는다 — 채움·매스가 아니라
+   선이라 동을 가리지 않고, 겹친 자리가 화면에서 읽힌다. */
+function drawZone6Edge(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  var ok=true, i;
+  for(i=0;i<Z6.length;i++){ if(!project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]])){ ok=false; break; } }
+  if(!ok) return;
+  ctx.save();
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.setLineDash([9,8]);
+  ctx.lineWidth=1.6;
+  ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(0,0,0,0.34)";
+  ctx.stroke();
+  ctx.beginPath(); polyPathDyn(Z6,0.5);
+  ctx.setLineDash([9,8]);
+  ctx.lineWidth=1.3;
+  ctx.strokeStyle=light?"rgba(216,118,12,0.62)":"rgba(255,176,92,0.60)";
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+/* v269 — 단지 안 조경: 블록마다 잔디·광장, 동으로 이어지는 보행로.
+   건물보다 먼저 그리므로 매스 밑에 깔리고, 계절 색(LAND)을 그대로 따라간다. */
+function drawLandscaping(){
+  var LD=LAND[S.season]||LAND.spring, light=S.theme==="light";
+  var grass=light?LD.grass:mix(LD.grass,[14,24,18],0.62);
+  var grass2=light?LD.grass2:mix(LD.grass2,[12,22,16],0.62);
+  var path=light?"rgba(250,250,246,0.86)":"rgba(74,84,98,0.72)";
+  var plaza=light?"rgba(236,236,230,0.9)":"rgba(58,66,80,0.8)";
+  ctx.save();
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.55); ctx.clip();
+  for(var k=0;k<PADS.length;k++){
+    var pad=PADS[k], i, cx=0, cz=0;
+    for(i=0;i<pad.length;i++){ cx+=pad[i][0]; cz+=pad[i][1]; }
+    cx/=pad.length; cz/=pad.length;
+    /* 블록 잔디 — 대지 안쪽 66%를 잔디로(건물이 그 위에 서서 일부만 보인다) */
+    var lawn=[];
+    for(i=0;i<pad.length;i++) lawn.push([cx+(pad[i][0]-cx)*0.80, cz+(pad[i][1]-cz)*0.80]);
+    ctx.beginPath();
+    if(polyPathDyn(lawn,0.62)){
+      ctx.fillStyle=rgba(k===1?grass:grass2,light?0.96:0.86); ctx.fill();
+    }
+    /* 광장 */
+    var cp=project([cx,hgt(cx,cz)+0.66,cz]);
+    if(cp){
+      ctx.beginPath(); ctx.ellipse(cp.x,cp.y,Math.max(4,cp.k*13),Math.max(2,cp.k*9),0,0,Math.PI*2);
+      ctx.fillStyle=plaza; ctx.fill();
+    }
+    /* v272 — 잔디 결: 잔디 위 옅은 줄무늬로 넓이감을 준다 */
+    ctx.save();
+    ctx.beginPath(); polyPathDyn(lawn,0.625);
+    ctx.clip();
+    var lc=project([cx,hgt(cx,cz)+0.63,cz]);
+    if(lc){
+      ctx.fillStyle=rgba(mix(k===1?grass:grass2,[255,255,255],light?0.10:0.05),0.55);
+      for(var lb=0;lb<5;lb++){
+        var ly=lc.y+ (lb-2.4)*Math.max(2,lc.k*7);
+        ctx.fillRect(lc.x-lc.k*40, ly, lc.k*80, Math.max(1.2,lc.k*4.2));
+      }
+    }
+    ctx.restore();
+    /* 보행로 — 블록 중심에서 각 동으로 */
+    for(i=0;i<D.length;i++){
+      if(D[i].blk!==k) continue;
+      var a=project([cx,hgt(cx,cz)+0.68,cz]), b2=project([D[i].x,hgt(D[i].x,D[i].z)+0.68,D[i].z]);
+      if(!a||!b2) continue;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b2.x,b2.y);
+      ctx.strokeStyle=path; ctx.lineWidth=Math.max(1,Math.min(9,cp?cp.k*3.2:2)); ctx.lineCap="round"; ctx.stroke();
+    }
+  }
+  /* 어린이놀이터 — 직방 화면의 색 놀이터 자리(체감용 표시, 실제 위치 아님) */
+  var pg=project([120,hgt(120,150)+0.7,150]);
+  if(pg){
+    var w=Math.max(4,pg.k*22), h2=Math.max(3,pg.k*13);
+    ctx.fillStyle=light?"rgba(226,196,96,0.75)":"rgba(180,160,80,0.5)";
+    ctx.fillRect(pg.x-w/2,pg.y-h2/2,w,h2);
+    ctx.fillStyle=light?"rgba(206,120,110,0.6)":"rgba(160,100,96,0.45)";
+    ctx.fillRect(pg.x-w/2,pg.y-h2/2,w*0.45,h2*0.5);
+    ctx.fillStyle=light?"rgba(120,160,200,0.55)":"rgba(90,130,170,0.4)";
+    ctx.fillRect(pg.x,pg.y,w*0.5,h2*0.5);
+  }
+  ctx.restore();
+}
+function drawPads(sc){
+  /* 구역 경계 밖으로 나가는 부분은 그리지 않는다(꼭짓점을 당겨 변형하던 것 대신) */
+  ctx.save();
+  ctx.beginPath(); polyPathDyn(DISTRICT,0.6); ctx.clip();
+  for(var k=0;k<PADS.length;k++){
+    var pad=PADS[k];
+    ctx.beginPath(); polyPathDyn(pad,0.6);
+    ctx.fillStyle=rgba(mix(C("site"),C("paving"),0.55),S.theme==="light"?1:0.9);
+    ctx.fill();
+    ctx.strokeStyle=S.theme==="light"?"rgba(150,164,150,0.55)":"rgba(120,140,150,0.45)";
+    ctx.lineWidth=1; ctx.stroke();
+    /* 블록 이름 */
+    var cx=0,cz=0;
+    for(var i=0;i<pad.length;i++){ cx+=pad[i][0]; cz+=pad[i][1]; }
+    cx/=pad.length; cz/=pad.length;
+    var pr=project([cx,hgt(cx,cz)+1.2,cz]);
+    if(pr){
+      var fs=clamp(pr.k*40,8,18);
+      ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillStyle=S.theme==="light"?"rgba(38,66,104,0.5)":"rgba(196,214,238,0.42)";
+      ctx.fillText(BLOCKS[k].name,pr.x,pr.y);
+    }
+  }
+  ctx.restore();
+}
+/* ══════════════════════════════════════════════════════════════════
+   v262 · 프레임 캐시 — 120Hz(8.3ms) 안에 들어가게
+   회전·이동 중에는 태양이 그대로라, 태양 벡터·가림·그림자·건물 모서리는
+   한 번만 계산하고 프레임에서는 다시 쓰기만 한다.
+   ══════════════════════════════════════════════════════════════════ */
+var CACHE={ key:'', sd:null, occ:{}, roof:{}, shadow:null, shadowKey:'' };
+function sunKey(sun){
+  return S.season+'|'+(sun.alt>0?Math.round(sun.alt*3):-1)+'|'+Math.round(((sun.az%360)+360)%360*0.5);
+}
+function sunVecNow(sun){
+  var k=sunKey(sun);
+  if(CACHE.key!==k){
+    CACHE.key=k; CACHE.sd=sunVec(Math.max(sun.alt,0),sun.az);
+    CACHE.occ={}; CACHE.roof={}; CACHE.shadowKey=''; CACHE.shadow=null;
+  }
+  return CACHE.sd;
+}
+/* 건물 모서리·발치 지면 높이는 변하지 않는다 */
+function cornersOf(b){
+  if(!b._cs) b._cs=wingCorners(b,0);
+  return b._cs;
+}
+function shadowPolys(sun){
+  if(CACHE.shadowKey===CACHE.key && CACHE.shadow) return CACHE.shadow;
+  var out=[];
+  if(sun.alt<=1.4){ CACHE.shadowKey=CACHE.key; CACHE.shadow=out; return out; }
+  var v=sunVecNow(sun);
+  for(var i=0;i<B.length;i++){
+    var b=B[i], cs=cornersOf(b), pts=[], j;
+    for(j=0;j<4;j++) pts.push([cs[j][0],cs[j][1]]);
+    var tTop=b.H/v.y;
+    if(tTop>1600) tTop=1600;
+    for(j=0;j<4;j++) pts.push([cs[j][0]-v.x*tTop, cs[j][1]-v.z*tTop]);
+    out.push(hull(pts));
+  }
+  /* v268 — 6구역 매스도 지면 그림자에 넣는다 */
+  for(var z6=0;z6<Z6M.length;z6++){
+    var zm=Z6M[z6], cs2=wingCorners(zm,0), pts2=[], j2;
+    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0],cs2[j2][1]]);
+    var t2=zm.H/v.y;
+    if(t2>1600) t2=1600;
+    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0]-v.x*t2, cs2[j2][1]-v.z*t2]);
+    out.push(hull(pts2));
+  }
+  CACHE.shadowKey=CACHE.key; CACHE.shadow=out;
+  return out;
+}
+function drawShadows(sun){
+  var polys=shadowPolys(sun);
+  if(!polys.length) return;
+  ctx.save();
+  ctx.fillStyle=rgba(C("shadow"),S.theme==="light"?0.30:0.46);
+  for(var i=0;i<polys.length;i++){
+    var poly=polys[i];
+    if(!poly||poly.length<3) continue;
+    ctx.beginPath();
+    var first=true, ok=false;
+    for(var j=0;j<poly.length;j++){
+      var y=hgt(poly[j][0],poly[j][1])+0.75;
+      var pr=project([poly[j][0],y,poly[j][1]]);
+      if(!pr){ first=true; continue; }
+      if(first){ ctx.moveTo(pr.x,pr.y); first=false; ok=true; } else ctx.lineTo(pr.x,pr.y);
+    }
+    if(!ok) continue;
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function faceTone(sun,nx,ny,nz,occluded){
+  var d=sunVecNow(sun);
+  var nd=Math.max(0,nx*d.x+ny*d.y+nz*d.z);
+  var litT=sun.alt<=1?0:Math.pow(nd,0.75);
+  var base=mix(C("shade"),C("lit"),litT);
+  if(S.theme==="light") base=mix(base,[255,252,243],litT*0.45);
+  if(occluded) base=mix(base,C("shade"),0.55);
+  return base;
+}
+function drawBuilding(b,sun){
+  var cs=cornersOf(b), H=b.H, gy=b.gy;
+  var dim=(S.blk>=0 && b.blk!==S.blk && b.id!==mainBox().id);
+  ctx.save();
+  if(dim) ctx.globalAlpha=0.34;
+  var sd=sunVecNow(sun);
+  var occluded=false;
+  if(sun.alt>1){
+    var ok=CACHE.occ[b.id];
+    if(ok===undefined){
+      ok=false;
+      for(var i=0;i<B.length;i++){
+        if(B[i].id===b.id) continue;
+        if(hitBox(b.x,gy+H*0.55,b.z,sd.x,sd.y,sd.z,B[i])!==null){ok=true;break;}
+      }
+      CACHE.occ[b.id]=ok;
+    }
+    occluded=ok;
+  }
+  /* 접지 그림자 — 멀리 작게 보이는 동은 블러 없이(블러가 제일 비싸다) */
+  ctx.save();
+  ctx.beginPath();
+  var bp=true, pwx=0, pcx=null;
+  for(var ci=0;ci<4;ci++){
+    var cpr=project([cs[ci][0],gy+0.2,cs[ci][1]]);
+    if(!cpr){bp=false;break;}
+    if(ci===0){ ctx.moveTo(cpr.x,cpr.y); pcx=cpr.x; }
+    else { ctx.lineTo(cpr.x,cpr.y); if(Math.abs(cpr.x-pcx)>pwx) pwx=Math.abs(cpr.x-pcx); }
+  }
+  if(bp){
+    ctx.closePath();
+    ctx.fillStyle=S.theme==="light"?"rgba(40,60,95,0.13)":"rgba(0,0,0,0.42)";
+    if(pwx>34){
+      ctx.shadowColor=S.theme==="light"?"rgba(40,60,95,0.18)":"rgba(0,0,0,0.5)";
+      ctx.shadowBlur=7;
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+  var faces=[],f;
+  for(f=0;f<4;f++){
+    var p0=cs[f], p1=cs[(f+1)%4];
+    var mx=(p0[0]+p1[0])/2, mz=(p0[1]+p1[1])/2;
+    var nx=mx-b.x, nz=mz-b.z, nl=Math.sqrt(nx*nx+nz*nz)||1; nx/=nl; nz/=nl;
+    if((cam.x-mx)*nx+(cam.z-mz)*nz<=0) continue;
+    var q=[project([p0[0],gy,p0[1]]),project([p1[0],gy,p1[1]]),
+           project([p1[0],gy+H,p1[1]]),project([p0[0],gy+H,p0[1]])];
+    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+    faces.push({q:q,n:[nx,0,nz],p0:p0,p1:p1});
+  }
+  var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
+          project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
+  var roofOk=rq[0]&&rq[1]&&rq[2]&&rq[3];
+
+  for(var k=0;k<faces.length;k++){
+    var F=faces[k];
+    var col=faceTone(sun,F.n[0],0,F.n[2],occluded);
+    col=fog(col,Math.hypot(b.x-cam.x,b.z-cam.z));
+    var y0=Math.min(F.q[0].y,F.q[3].y), y1=Math.max(F.q[0].y,F.q[3].y);
+    ctx.beginPath();
+    ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+    ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y);
+    ctx.closePath();
+    ctx.fillStyle=rgba(col); ctx.fill();
+    if(y1-y0>18){
+      var lg=ctx.createLinearGradient(0,y0,0,y1);
+      lg.addColorStop(0,rgba(mix(col,[255,255,255],0.10),0.85));
+      lg.addColorStop(0.55,rgba(col,0));
+      lg.addColorStop(1,rgba(mix(col,[20,32,50],0.12),0.85));
+      ctx.fillStyle=lg; ctx.fill();
+    }
+    var hgtPx=y1-y0, wid=Math.abs(F.q[1].x-F.q[0].x);
+    /* v269 — 직방 3D처럼 층마다 창 띠 + 세로 창틀. 멀리서는 층선만, 가까이서는 격자까지. */
+    if(hgtPx>26&&wid>11){
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+      ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y);
+      ctx.closePath(); ctx.clip();
+      var flhPx=hgtPx/Math.max(1,b.f);
+      var light=S.theme==="light";
+      if(flhPx>4.2){
+        /* 창 띠 — 층마다 어두운 유리 띠(아래 25~75%) */
+        ctx.fillStyle=light?"rgba(78,106,140,0.26)":"rgba(150,182,220,0.13)";
+        var stepF=Math.max(1,Math.round(2.6/flhPx*2));   /* 픽셀이 모자라면 한 층 건너 */
+        if(stepF>1) stepF=Math.max(1,Math.floor(b.f/Math.min(b.f,26)));
+        for(var fl=0;fl<b.f;fl+=1){
+          if(flhPx<3.2 && (fl%2)) continue;
+          var yb=gy+fl*FLOOR_H+0.95, yt=yb+1.45;
+          var a1=project([F.p0[0],yb,F.p0[1]]), a2=project([F.p1[0],yb,F.p1[1]]);
+          var a3=project([F.p1[0],yt,F.p1[1]]), a4=project([F.p0[0],yt,F.p0[1]]);
+          if(!a1||!a2||!a3||!a4) continue;
+          ctx.beginPath();
+          ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y); ctx.lineTo(a3.x,a3.y); ctx.lineTo(a4.x,a4.y);
+          ctx.closePath(); ctx.fill();
+          /* v272 — 층 슬래브(발코니) 그림자 한 줄 — 입면에 리듬이 생긴다 */
+          ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y);
+          ctx.strokeStyle=light?"rgba(46,60,80,0.20)":"rgba(0,0,0,0.30)";
+          ctx.lineWidth=Math.max(0.6,Math.min(1.6,flhPx*0.12)); ctx.stroke();
+        }
+        /* v272 — 상가·저층부(1~2층)는 톤을 달리해 입면을 나눈다 */
+        if(b.f>=5){
+          var pb=project([F.p0[0],gy+0.05,F.p0[1]]), pb2=project([F.p1[0],gy+0.05,F.p1[1]]);
+          var pt=project([F.p1[0],gy+5.75,F.p1[1]]), pt2=project([F.p0[0],gy+5.75,F.p0[1]]);
+          if(pb&&pb2&&pt&&pt2){
+            ctx.beginPath(); ctx.moveTo(pb.x,pb.y); ctx.lineTo(pb2.x,pb2.y);
+            ctx.lineTo(pt.x,pt.y); ctx.lineTo(pt2.x,pt2.y); ctx.closePath();
+            ctx.fillStyle=light?"rgba(120,130,146,0.22)":"rgba(8,12,20,0.30)";
+            ctx.fill();
+            ctx.beginPath(); ctx.moveTo(pt2.x,pt2.y); ctx.lineTo(pt.x,pt.y);
+            ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.14)";
+            ctx.lineWidth=1; ctx.stroke();
+          }
+        }
+        /* 세로 창틀 — 면 폭에 맞춰 3~6칸 */
+        var fw=Math.hypot(F.p1[0]-F.p0[0],F.p1[1]-F.p0[1]);
+        var nv=clamp(Math.round(fw/3.1),2,6);
+        ctx.strokeStyle=light?"rgba(250,250,248,0.55)":"rgba(255,255,255,0.10)";
+        ctx.lineWidth=Math.max(0.5,Math.min(1.5,flhPx*0.16));
+        for(var vi=1;vi<nv;vi++){
+          var t3=vi/nv;
+          var ux=F.p0[0]+(F.p1[0]-F.p0[0])*t3, uz=F.p0[1]+(F.p1[1]-F.p0[1])*t3;
+          var g1=project([ux,gy+0.15,uz]), g2=project([ux,gy+H-0.2,uz]);
+          if(!g1||!g2) continue;
+          ctx.beginPath(); ctx.moveTo(g1.x,g1.y); ctx.lineTo(g2.x,g2.y); ctx.stroke();
+        }
+      }else{
+        var step=Math.max(2,Math.round(b.f/Math.max(5,hgtPx/8)));
+        ctx.strokeStyle=S.theme==="light"?"rgba(104,130,164,0.28)":"rgba(150,175,205,0.15)";
+        ctx.lineWidth=0.7;
+        for(var fl2=step;fl2<b.f;fl2+=step){
+          var yy=gy+fl2*FLOOR_H;
+          var b1=project([F.p0[0],yy,F.p0[1]]), b2=project([F.p1[0],yy,F.p1[1]]);
+          if(!b1||!b2) continue;
+          ctx.beginPath(); ctx.moveTo(b1.x,b1.y); ctx.lineTo(b2.x,b2.y); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle="rgba("+C("edge")[0]+","+C("edge")[1]+","+C("edge")[2]+","+C("edge")[3]+")";
+    ctx.lineWidth=0.8; ctx.stroke();
+    var nd=F.n[0]*sd.x+F.n[2]*sd.z;
+    if(sun.alt>1&&nd>0.2&&!occluded){
+      ctx.beginPath();
+      ctx.moveTo(F.q[3].x,F.q[3].y); ctx.lineTo(F.q[2].x,F.q[2].y);
+      ctx.strokeStyle="rgba(255,255,255,"+(0.55*nd)+")"; ctx.lineWidth=1.2; ctx.stroke();
+    }
+  }
+  if(roofOk){
+    var roofOcc=occluded;
+    if(sun.alt>1){
+      var rok=CACHE.roof[b.id];
+      if(rok===undefined){
+        rok=false;
+        for(var rj=0;rj<B.length;rj++){
+          if(B[rj].id===b.id) continue;
+          if(hitBox(b.x,gy+H+0.3,b.z,sd.x,sd.y,sd.z,B[rj])!==null){rok=true;break;}
+        }
+        CACHE.roof[b.id]=rok;
+      }
+      roofOcc=roofOcc||rok;
+    }
+    var rc=fog(mix(C("roof"),[255,255,255],clamp(sd.y*0.45,0,0.2)),Math.hypot(b.x-cam.x,b.z-cam.z));
+    var LDS=LAND[S.season]||LAND.spring;
+    if(LDS.snow>0 && S.theme==="light") rc=mix(rc,[248,250,252],LDS.snow*0.85);
+    if(roofOcc) rc=mix(rc,C("shade"),0.62);
+    ctx.beginPath();
+    ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
+    ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(rc); ctx.fill();
+    ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.8)":"rgba(255,255,255,0.10)";
+    ctx.lineWidth=0.8; ctx.stroke();
+    var cxp=(rq[0].x+rq[2].x)/2, cyp=(rq[0].y+rq[2].y)/2;
+    var rw=Math.abs(rq[1].x-rq[0].x);
+    var isSel=(b.id===mainBox().id)&&S.mode!=="window";
+    if(MAINID[b.id]) LABELS.push({x:cxp,y:cyp,rw:rw,b:b,sel:isSel});
+    var cw=0.34, ch=0.30;
+    var core=[project([b.x-b.w*cw/2,gy+H+0.4,b.z-b.d*ch/2]),project([b.x+b.w*cw/2,gy+H+0.4,b.z-b.d*ch/2]),
+              project([b.x+b.w*cw/2,gy+H+0.4,b.z+b.d*ch/2]),project([b.x-b.w*cw/2,gy+H+0.4,b.z+b.d*ch/2])];
+    if(core[0]&&core[1]&&core[2]&&core[3]&&rw>16){
+      ctx.beginPath();
+      ctx.moveTo(core[0].x,core[0].y); ctx.lineTo(core[1].x,core[1].y);
+      ctx.lineTo(core[2].x,core[2].y); ctx.lineTo(core[3].x,core[3].y); ctx.closePath();
+      ctx.fillStyle=S.theme==="light"?"rgba(168,182,199,0.55)":"rgba(24,30,40,0.6)";
+      ctx.fill();
+    }
+  }
+  if(b.id===mainBox().id&&S.mode!=="window"){
+    ctx.beginPath();
+    var outlined=false;
+    for(var kk=0;kk<faces.length;kk++){
+      var FF=faces[kk];
+      ctx.moveTo(FF.q[0].x,FF.q[0].y); ctx.lineTo(FF.q[1].x,FF.q[1].y);
+      ctx.lineTo(FF.q[2].x,FF.q[2].y); ctx.lineTo(FF.q[3].x,FF.q[3].y); ctx.closePath();
+      outlined=true;
+    }
+    if(roofOk){
+      ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
+      ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
+      outlined=true;
+    }
+    if(outlined){
+      ctx.strokeStyle="rgba(0,122,255,0.85)"; ctx.lineWidth=1.6; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function nfog(col,dist){
+  /* v269 — 안개를 늦게 걸어 200~600m 저층 주택이 사라지지 않게 */
+  var t=clamp((dist-300)/2600,0,0.26);
+  return mix(col,C("horizon"),t);
+}
+function drawNeighbor(n,sun){
+  var gy=n._gy!==undefined?n._gy:(n._gy=groundAt(n.x,n.z));
+  var b={x:n.x,z:n.z,w:n.w,d:n.d,H:n.h,rot:n.rot,gy:gy};
+  /* v262 — 화면 밖·아주 작은 원경 동은 건너뛴다(보이지 않는 비용) */
+  var mid=project([n.x,gy+n.h*0.5,n.z]);
+  if(!mid) return;
+  var pixH=mid.k*n.h;
+  if(pixH<2.4) return;
+  if(pixH<22 && (mid.x<-90||mid.x>VW+90||mid.y<-90||mid.y>VH+90)) return;
+  /* v272 — 화면 밖으로 확실히 벗어난 동은 크기와 무관하게 건너뛴다(주변 4,300동 비용) */
+  if(pixH<64 && (mid.x<-140||mid.x>VW+140||mid.y<-140||mid.y>VH+140)) return;
+  /* v266 — 주변 건물 접지 그림자: 회색 매스가 지면에 붙어 보이게 */
+  if(pixH>=26){
+    var pb0=project([n.x,gy+0.2,n.z]);
+    if(pb0){
+      ctx.beginPath();
+      ctx.ellipse(pb0.x,pb0.y,Math.max(2,mid.k*n.w*0.62),Math.max(1.3,mid.k*n.w*0.23),0,0,Math.PI*2);
+      ctx.fillStyle=S.theme==="light"?"rgba(40,55,80,0.10)":"rgba(0,0,0,0.32)";
+      ctx.fill();
+    }
+  }
+  var cs=n._cs||(n._cs=wingCorners(b,0)), H=b.H, dist=Math.hypot(n.x-cam.x,n.z-cam.z);
+  /* v262 — 아주 작게 보이는 집(9px 미만)은 한 면으로 대신한다.
+     700여 동 x 3~4면 채우기가 120Hz 에서 가장 무거운 부분이었다. */
+  if(pixH<11){
+    var pr2=project([n.x,gy,n.z]);
+    if(!pr2) return;
+    var wpx=Math.max(1,mid.k*n.w), hpx=Math.max(1,pixH);
+    var tn=NBT[nbTone(n)], tk=(S.theme==="dark")?mix(tn.f,[18,22,28],0.62):tn.f;
+    var cd=nfog(tk,dist);
+    ctx.fillStyle=rgba(cd,0.95);
+    ctx.fillRect(pr2.x-wpx/2, pr2.y-hpx, wpx, hpx);
+    return;
+  }
+  var faces=[], stroke=(pixH>16);
+  for(var f=0;f<4;f++){
+    var p0=cs[f], p1=cs[(f+1)%4];
+    var mx=(p0[0]+p1[0])/2, mz=(p0[1]+p1[1])/2;
+    var nx=mx-n.x, nz=mz-n.z, nl=Math.sqrt(nx*nx+nz*nz)||1; nx/=nl; nz/=nl;
+    if((cam.x-mx)*nx+(cam.z-mz)*nz<=0) continue;
+    var q=[project([p0[0],b.gy,p0[1]]),project([p1[0],b.gy,p1[1]]),
+           project([p1[0],b.gy+H,p1[1]]),project([p0[0],b.gy+H,p0[1]])];
+    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+    faces.push({q:q,n:[nx,0,nz]});
+  }
+  var sd=sunVecNow(sun);
+  var T2=NBT[nbTone(n)];
+  var nLight=S.theme==="light";
+  /* v273 — 이름 붙은 실사 시설(학교·병원·아파트)은 매스는 그대로 두고 입면만 조금 더 살린다 */
+  var lmS=(n.lmS!==undefined), lmA=(n.lmA!==undefined), lmH=(n.lmH!==undefined);
+  var sideT=(S.theme==="dark")?mix(T2.s,[16,20,26],0.62):T2.s;
+  var faceT=(S.theme==="dark")?mix(T2.f,[20,25,32],0.60):T2.f;
+  for(var k=0;k<faces.length;k++){
+    var F=faces[k];
+    var nd=Math.max(0,F.n[0]*sd.x+F.n[2]*sd.z);
+    var col=mix(sideT,faceT,nd*0.75);
+    if(lmS) col=mix(col, nLight?[250,248,238]:[60,64,58], 0.24);
+    else if(lmH) col=mix(col, nLight?[252,252,252]:[74,78,84], 0.30);
+    else if(lmA) col=mix(col, nLight?[208,220,234]:[34,42,54], 0.18);
+    col=nfog(col,dist);
+    ctx.beginPath();
+    ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+    ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(col,0.95); ctx.fill();
+    if(stroke){
+      ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.22)":"rgba(0,0,0,0.25)";
+      ctx.lineWidth=0.5; ctx.stroke();
+    }
+    /* v272 — 가까운 건물은 층 띠와 지붕 밑 그늘로 입면을 살린다 */
+    if(pixH>=30){
+      var fw2=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      if(fw2>9){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
+        var step=Math.max(3,n.h/3.0);
+        ctx.strokeStyle=nLight?"rgba(56,72,92,0.26)":"rgba(0,0,0,0.34)";
+        ctx.lineWidth=Math.max(0.6,Math.min(1.6,pixH/70));
+        for(var fy=step;fy<n.h-1;fy+=step){
+          var yPix=pixH*(1-fy/n.h);
+          var yy=F.q[0].y-yPix;
+          ctx.beginPath(); ctx.moveTo(F.q[0].x,yy); ctx.lineTo(F.q[1].x,yy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.moveTo(F.q[3].x,F.q[3].y); ctx.lineTo(F.q[2].x,F.q[2].y);
+      ctx.strokeStyle=nLight?"rgba(30,44,64,0.30)":"rgba(0,0,0,0.45)";
+      ctx.lineWidth=Math.max(1,pixH/40); ctx.stroke();
+    }
+    /* v273 · 대단지 아파트 — 발코니 세로 띠(3.4m 간격)로 세대 폭을 읽게 한다 */
+    if(lmA && pixH>=34){
+      var fw3=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      var stepA=mid.k*3.4;
+      if(fw3>16 && stepA>2.4){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
+        var segw=Math.abs(F.q[1].x-F.q[0].x);
+        var nseg=Math.max(1,Math.round(segw/stepA));
+        for(var bi=0;bi<nseg;bi++){
+          if(bi%2===0) continue;
+          var bx0=F.q[0].x+(F.q[1].x-F.q[0].x)*(bi/nseg);
+          var bx1=F.q[0].x+(F.q[1].x-F.q[0].x)*((bi+1)/nseg);
+          ctx.beginPath();
+          ctx.moveTo(bx0,F.q[0].y); ctx.lineTo(bx1,F.q[1].y);
+          ctx.lineTo(bx1,F.q[2].y); ctx.lineTo(bx0,F.q[3].y); ctx.closePath();
+          ctx.fillStyle=nLight?"rgba(44,62,86,0.13)":"rgba(0,0,0,0.22)";
+          ctx.fill();
+        }
+        /* 창호 유리 띠 — 발코니 창이 유리로 읽히게 */
+        var gg=ctx.createLinearGradient(0,F.q[3].y,0,F.q[0].y);
+        gg.addColorStop(0,nLight?"rgba(150,196,226,0.30)":"rgba(120,170,210,0.16)");
+        gg.addColorStop(0.55,nLight?"rgba(120,170,210,0.10)":"rgba(80,130,175,0.06)");
+        gg.addColorStop(1,nLight?"rgba(255,255,255,0.02)":"rgba(0,0,0,0)");
+        ctx.fillStyle=gg;
+        ctx.fillRect(F.q[0].x,Math.min(F.q[3].y,F.q[0].y),Math.abs(F.q[1].x-F.q[0].x),Math.abs(F.q[0].y-F.q[3].y));
+        ctx.restore();
+      }
+    }
+    /* v273 · 학교 교사동 — 저층의 긴 창 띠와 밝은 벽면이 읽히게 창호를 한 줄 더 */
+    if(lmS && pixH>=26){
+      var fw4=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      if(fw4>12){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
+        var stpS=n.h/Math.max(2,Math.round(n.h/3.4));
+        ctx.strokeStyle=nLight?"rgba(70,110,160,0.30)":"rgba(150,190,230,0.20)";
+        ctx.lineWidth=Math.max(1.2,Math.min(3.4,pixH/26));
+        for(var fy2=stpS*0.55;fy2<n.h-0.6;fy2+=stpS){
+          var yPix2=pixH*(1-fy2/n.h);
+          var yy2=F.q[0].y-yPix2;
+          ctx.beginPath(); ctx.moveTo(F.q[0].x,yy2); ctx.lineTo(F.q[1].x,yy2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+  var rq=[project([cs[0][0],b.gy+H,cs[0][1]]),project([cs[1][0],b.gy+H,cs[1][1]]),
+          project([cs[2][0],b.gy+H,cs[2][1]]),project([cs[3][0],b.gy+H,cs[3][1]])];
+  if(rq[0]&&rq[1]&&rq[2]&&rq[3]){
+    ctx.beginPath();
+    ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
+    ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
+    var LDN=LAND[S.season]||LAND.spring;
+    var ntop=nfog((S.theme==="dark")?mix(T2.t,[22,27,34],0.60):T2.t,dist);
+    if(LDN.snow>0 && S.theme==="light") ntop=mix(ntop,[246,249,252],LDN.snow*0.8);
+    ctx.fillStyle=rgba(ntop); ctx.fill();
+    /* v273 · 아파트 옥탑 코어(엘리베이터·계단실) — 직방 3D 같은 옥상 실루엣 */
+    if(lmA && pixH>=40){
+      var cw2=0.34, cd2=0.30, CH=Math.max(3.0,Math.min(4.2,n.h*0.035));
+      var cc=[[n.x-n.w*cw2/2,n.z-n.d*cd2/2],[n.x+n.w*cw2/2,n.z-n.d*cd2/2],
+              [n.x+n.w*cw2/2,n.z+n.d*cd2/2],[n.x-n.w*cw2/2,n.z+n.d*cd2/2]];
+      var ctop=[], cbot=[], okC=true;
+      for(var ci=0;ci<4;ci++){
+        var pb2=project([cc[ci][0],gy+H,cc[ci][1]]), pt2=project([cc[ci][0],gy+H+CH,cc[ci][1]]);
+        if(!pb2||!pt2){ okC=false; break; }
+        cbot.push(pb2); ctop.push(pt2);
+      }
+      if(okC){
+        ctx.beginPath();
+        ctx.moveTo(cbot[0].x,cbot[0].y); ctx.lineTo(cbot[1].x,cbot[1].y);
+        ctx.lineTo(ctop[1].x,ctop[1].y); ctx.lineTo(ctop[0].x,ctop[0].y); ctx.closePath();
+        ctx.fillStyle=rgba(Math.round(ntop[0]*0.92),Math.round(ntop[1]*0.92),Math.round(ntop[2]*0.94),0.98);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(ctop[0].x,ctop[0].y); ctx.lineTo(ctop[1].x,ctop[1].y);
+        ctx.lineTo(ctop[2].x,ctop[2].y); ctx.lineTo(ctop[3].x,ctop[3].y); ctx.closePath();
+        ctx.fillStyle=rgba(mix(ntop,[255,255,255],S.theme==="light"?0.22:0.08));
+        ctx.fill();
+        ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.10)";
+        ctx.lineWidth=0.7; ctx.stroke();
+      }
+    }
+  }
+}
+function drawLabels(){
+  /* ══════════════════════════════════════════════════════════════
+     v269 · 직방 3D 단지투어식 동 배지
+     · 어두운 반투명 카드에 두 줄 — `104동` / `29F`
+     · 고른 동은 같은 카드가 주황 그라데이션으로 바뀐다(직방의 선택 동과 같은 신호)
+     · 자리가 모자라면 동 번호만, 그것도 겹치면 한 칸씩 비켜서고, 끝내 자리가 없으면 뺀다
+     ══════════════════════════════════════════════════════════════ */
+  BADGES.length=0;
+  if(!LABELS.length) return;
+  var items=LABELS.slice(), selId=mainBox().id, i;
+  items.sort(function(a,b){
+    var as=(a.b.id===selId)?1:0, bs=(b.b.id===selId)?1:0;
+    if(as!==bs) return bs-as;
+    return b.rw-a.rw;
+  });
+  var placed=[], out=[];
+  for(i=0;i<items.length;i++){
+    var L=items[i], isSel=(L.b.id===selId), d=dongOfWing(L.b);
+    if(L.x<3||L.x>VW-3||L.y<-40||L.y>VH+40) continue;
+    var fs0=clamp(L.rw*0.26,9.2,13.0);
+    var l1=L.b.short+"동";
+    var l2=(isSel?unitFloor():(d?d.f:L.b.f))+"F";
+    var tries=[[l1,l2,fs0,0],[l1,null,fs0*0.98,0],
+               [l1,null,Math.max(8.6,fs0-0.6),-1],[l1,null,Math.max(8.6,fs0-0.6),1],
+               [l1,null,Math.max(8.2,fs0-1.0),-2],[l1,null,Math.max(8.2,fs0-1.0),2]];
+    var picked=null;
+    for(var ti=0;ti<tries.length&&!picked;ti++){
+      var tf=tries[ti], two=!!tf[1];
+      ctx.font="800 "+tf[2].toFixed(1)+"px -apple-system,system-ui,sans-serif";
+      var w1=ctx.measureText(tf[0]).width;
+      var w2=0;
+      if(two){ ctx.font="700 "+(tf[2]*0.86).toFixed(1)+"px -apple-system,system-ui,sans-serif"; w2=ctx.measureText(tf[1]).width; }
+      var ww=Math.max(w1,w2)+15, hh=two?(tf[2]*2.05+6):(tf[2]+8.5);
+      var y2=L.y+tf[3]*(hh+3);
+      if(L.x-ww/2<2||L.x+ww/2>VW-2) continue;
+      if(labelBoxesHit(placed,L.x,y2,ww,hh,ti===0?2.5:1.5)) continue;
+      picked={x:L.x,y:y2,w:ww,h:hh,l1:tf[0],l2:tf[1],fs:tf[2],sel:isSel,
+              d:(d?(d.id===undefined?-1:d.id):-1),compact:ti>0};
+    }
+    if(!picked) continue;
+    placed.push({x:picked.x,y:picked.y,w:picked.w,h:picked.h});
+    if(picked.sel) placed.push({x:picked.x,y:picked.y+picked.h/2+12,w:68,h:20});
+    out.push(picked);
+  }
+  for(i=out.length-1;i>=0;i--){
+    var O=out[i];
+    drawBadge(O);
+    BADGES.push({x:O.x,y:O.y,w:O.w,h:O.h,d:O.d,kind:"badge"});
+    if(O.sel){
+      var ex=O.x, ey=O.y+O.h/2+12, ew=68, eh=19;
+      var bubble=S.theme==="dark"?"rgba(246,248,251,.97)":"rgba(255,255,255,.97)";
+      ctx.save();
+      ctx.shadowColor="rgba(10,24,48,.22)"; ctx.shadowBlur=8; ctx.shadowOffsetY=2;
+      roundRect(ctx,ex-ew/2,ey-eh/2,ew,eh,eh/2); ctx.fillStyle=bubble; ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(ex-4.5,ey-eh/2+0.6); ctx.lineTo(ex+4.5,ey-eh/2+0.6); ctx.lineTo(ex,ey-eh/2-4.8);
+      ctx.closePath(); ctx.fillStyle=bubble; ctx.fill();
+      ctx.font="800 9px -apple-system,system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillStyle=S.theme==="dark"?"#0A84FF":"#0B72F0";
+      ctx.fillText("세대 진입 ›",ex,ey+0.5);
+      BADGES.push({x:ex,y:ey,w:ew,h:eh,d:O.d,kind:"enter"});
+    }
+  }
+}
+function labelBoxesHit(list,x,y,w,h,pad){
+  var p=pad||0;
+  for(var i=0;i<list.length;i++){
+    var P=list[i];
+    if(Math.abs(P.x-x)<(P.w+w)/2+p && Math.abs(P.y-y)<(P.h+h)/2+p) return true;
+  }
+  return false;
+}
+function drawBadge(O){
+  var x=O.x, y=O.y, w=O.w, h=O.h, sel=O.sel;
+  var r=Math.min(9,h/2);
+  ctx.save();
+  ctx.shadowColor=sel?"rgba(255,132,0,.38)":"rgba(0,0,0,.44)";
+  ctx.shadowBlur=sel?11:7; ctx.shadowOffsetY=2;
+  roundRect(ctx,x-w/2,y-h/2,w,h,r);
+  if(sel){
+    var g=ctx.createLinearGradient(0,y-h/2,0,y+h/2);
+    g.addColorStop(0,"#FFC24A"); g.addColorStop(1,"#FF8A1E");
+    ctx.fillStyle=g;
+  }else{
+    ctx.fillStyle=S.theme==="dark"?"rgba(40,44,54,.90)":"rgba(14,17,24,.76)";
+  }
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=sel?"rgba(255,255,255,.78)":"rgba(255,255,255,.46)";
+  ctx.lineWidth=1; ctx.stroke();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(O.l2){
+    ctx.font="800 "+O.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.fillStyle="#fff";
+    ctx.fillText(O.l1,x,y-O.fs*0.46);
+    ctx.font="700 "+(O.fs*0.86).toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.fillStyle=sel?"rgba(255,255,255,.96)":"rgba(226,235,246,.86)";
+    ctx.fillText(O.l2,x,y+O.fs*0.52);
+  }else{
+    ctx.font="800 "+O.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.fillStyle="#fff";
+    ctx.fillText(O.l1,x,y+0.5);
+  }
+}
+function dongOfWing(b){
+  if(b._d!==undefined&&b._d!==null) return b._d;
+  for(var i=0;i<D.length;i++){
+    if(D[i].blk===b.blk&&D[i].name===b.name){ b._d=D[i]; b._di=i; return D[i]; }
+  }
+  b._d=null; return null;
+}
+/* ══════════════════════════════════════════════════════════════════
+   v267 · 옆 구역(서금사6구역) 라벨 + 탭 판정
+   · 우리 동 배지(어두운 회색·파란 알약)와 색을 가른 앰버 알약.
+   · 자리 우선순위는 우리 배지·`세대 진입` 말풍선이 먼저 — 6구역 라벨이 비켜 간다.
+   · 줌이 멀면 `서금사6구역`, 가까우면 `서금사6구역 · 2,543세대`.
+   ══════════════════════════════════════════════════════════════════ */
+var Z6_HIT=[], Z6_SCREEN=null;
+/* 라벨이 비켜 줄 화면 UI(헤드업·거리·뷰·줌·나침반) — resize 때 한 번만 잰다 */
+var UIBOX=[];
+function collectUIBOX(){
+  UIBOX.length=0;
+  if(!el.viz||!cv) return;
+  var rc=cv.getBoundingClientRect();
+  var qs=[".ctlbar",".zoomctl",".compass"];
+  for(var i=0;i<qs.length;i++){
+    var e=el.viz.querySelector(qs[i]);
+    if(!e) continue;
+    var r=e.getBoundingClientRect();
+    if(r.width<2||r.height<2) continue;
+    UIBOX.push({x:r.x-rc.x+r.width/2, y:r.y-rc.y+r.height/2, w:r.width, h:r.height});
+  }
+}
+function boxHits(list,x,y,w,h,pad){
+  var p=pad||0;
+  for(var i=0;i<list.length;i++){
+    var B=list[i];
+    if(Math.abs(B.x-x)<(B.w+w)/2+p && Math.abs(B.y-y)<(B.h+h)/2+p) return true;
+  }
+  return false;
+}
+/* 라벨 자리 — 6구역 안쪽 점들을 훑어 (화면에서 중심에 가깝고 덜 띄운) 자리를 고른다 */
+/* ══════════════════════════════════════════════════════════════════
+   v273 · 주변 실사 시설 미니 라벨 — 학교 · 병원 · 대단지 아파트
+     · 작고 반투명한 한 줄 칩. 동 배지·화면 UI·다른 라벨과 겹치면 비켜 서고, 자리가 없으면 뺀다.
+     · 가까운 것부터, 화면에 담기는 개수만(최대 11개). 창가(실내) 뷰에서는 그리지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+function drawLandmarkLabels(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light";
+  var cands=[], i;
+  for(i=0;i<LMS.length;i++){
+    var sc=LMS[i];
+    var d=Math.hypot(sc.x-cam.x, sc.z-cam.z);
+    if(d>980) continue;
+    var pr=project([sc.x, groundAt(sc.x,sc.z)+sc.h+5, sc.z]);
+    if(!pr) continue;
+    if(pr.x<-40||pr.x>VW+40||pr.y<-40||pr.y>VH+40) continue;
+    cands.push({x:pr.x, y:pr.y, t:sc.n, k:"s", d:d, fs:clamp(pr.k*7.5,8.2,10.4)});
+  }
+  for(i=0;i<LMA.length;i++){
+    var ap=LMA[i];
+    if(!ap.tag||!ap.x) continue;
+    var da=Math.hypot(ap.x-cam.x, ap.z-cam.z);
+    if(da>900) continue;
+    var pa=project([ap.x, groundAt(ap.x,ap.z)+(ap.h||15)*2.85+6, ap.z]);
+    if(!pa) continue;
+    if(pa.x<-40||pa.x>VW+40||pa.y<-40||pa.y>VH+40) continue;
+    cands.push({x:pa.x, y:pa.y, t:ap.n, sub:(ap.h?ap.h+"층 · ":"")+ap.tag+"개동", k:"a", d:da+40,
+                fs:clamp(pa.k*7.2,8.2,10.0)});
+  }
+  for(i=0;i<LMH.length;i++){
+    var hp=LMH[i];
+    if(!hp.big) continue;                   /* 의원·한의원은 이름표를 띄우지 않는다(너무 많다) */
+    var dh=Math.hypot(hp.bx-cam.x, hp.bz-cam.z);
+    if(dh>900) continue;
+    var ph=project([hp.bx, groundAt(hp.bx,hp.bz)+hp.bh+5, hp.bz]);
+    if(!ph) continue;
+    if(ph.x<-40||ph.x>VW+40||ph.y<-40||ph.y>VH+40) continue;
+    cands.push({x:ph.x, y:ph.y, t:hp.n, k:"h", d:dh+20, fs:clamp(ph.k*7.2,8.2,10.0)});
+  }
+  if(!cands.length) return;
+  cands.sort(function(a,b){ return a.d-b.d; });
+  var blocks=BADGES.concat(UIBOX), placed=[], shown=0;
+  for(i=0;i<cands.length && shown<11;i++){
+    var c=cands[i];
+    ctx.font="800 "+c.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    var wt=ctx.measureText(c.t).width;
+    var w2=0;
+    if(c.sub){
+      ctx.font="700 "+(c.fs*0.84).toFixed(1)+"px -apple-system,system-ui,sans-serif";
+      w2=ctx.measureText(c.sub).width+4;
+    }
+    var icon=(c.k==="h")?11:(c.k==="s"?5:0);
+    var w=Math.ceil(Math.max(wt,w2)+icon+13), h=Math.round(c.fs+8);
+    if(c.x-w/2<4||c.x+w/2>VW-4||c.y-h/2<4||c.y+h/2>VH-4) continue;
+    if(boxHits(blocks,c.x,c.y,w,h,3)) continue;
+    placed.push({x:c.x,y:c.y,w:w,h:h});
+    /* 칩 */
+    ctx.save();
+    ctx.shadowColor=light?"rgba(20,30,45,.18)":"rgba(0,0,0,.5)";
+    ctx.shadowBlur=5; ctx.shadowOffsetY=1.5;
+    roundRect(ctx,c.x-w/2,c.y-h/2,w,h,h/2);
+    if(c.k==="h") ctx.fillStyle=light?"rgba(255,255,255,.90)":"rgba(28,32,40,.86)";
+    else if(c.k==="s") ctx.fillStyle=light?"rgba(247,251,246,.90)":"rgba(26,34,30,.84)";
+    else ctx.fillStyle=light?"rgba(255,255,255,.88)":"rgba(26,30,38,.84)";
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle=light?"rgba(120,130,145,.35)":"rgba(255,255,255,.20)";
+    ctx.lineWidth=0.8; ctx.stroke();
+    var x0=c.x-w/2+6;
+    if(c.k==="h"){
+      ctx.fillStyle="#E8453C";
+      ctx.fillRect(x0-0.5,c.y-3.2,6.4,2.1);
+      ctx.fillRect(x0+1.65,c.y-4.9,2.1,6.4);
+      x0+=11;
+    }else if(c.k==="s"){
+      ctx.beginPath(); ctx.arc(x0+2.2,c.y,2.2,0,Math.PI*2);
+      ctx.fillStyle=light?"#3E8E4E":"#7BD08A"; ctx.fill();
+      x0+=5+5;
+    }
+    ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.font="800 "+c.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.fillStyle=c.k==="h"?(light?"#9C2620":"#FF9A93"):(light?"#232A33":"#E9EEF6");
+    ctx.fillText(c.t,x0,c.y+(c.sub?-c.fs*0.22:0.4));
+    if(c.sub){
+      ctx.font="700 "+(c.fs*0.84).toFixed(1)+"px -apple-system,system-ui,sans-serif";
+      ctx.fillStyle=light?"rgba(90,100,112,.95)":"rgba(196,206,220,.85)";
+      ctx.fillText(c.sub,x0,c.y+c.fs*0.72);
+    }
+    shown++;
+  }
+}
+
+function z6Anchors(){
+  var out=[], i, j;
+  for(i=0;i<=6;i++){
+    for(j=0;j<=3;j++){
+      var x=Z6_CENTER[0]+(i-3)*60, z=Z6_CENTER[1]+(j-1.5)*40;
+      if(!inPoly(Z6,x,z)) continue;
+      out.push([x,z]);
+    }
+  }
+  return out;
+}
+/* v268 — 6구역 동 매스. 우리 동(회색·파랑)과 구분되게 옅은 슬레이트/베이지, 낮은 채도,
+   지붕은 옅은 사선 해치('계획' 느낌). 동 이름 배지는 달지 않는다. */
+function z6tone(key,nd,occluded){
+  var light=S.theme==="light";
+  var base={
+    side: light?[184,180,168]:[52,54,58],
+    lit:  light?[203,199,187]:[64,67,72],
+    roof: light?[172,168,157]:[60,63,68],
+    edge: light?[126,123,113]:[36,38,42]
+  }[key];
+  var c=mix(base,[255,252,244], clamp(nd,0,1)*(key==="roof"?0.16:0.24));
+  if(occluded) c=mix(c,[142,142,142],0.28);
+  return c;
+}
+function drawZone6Mass(m,sun){
+  var gy=m.gy, H=m.H;
+  var mid=project([m.x,gy+H*0.5,m.z]);
+  if(!mid) return;
+  var pixH=mid.k*H;
+  if(pixH<2.2) return;
+  if(pixH<20 && (mid.x<-90||mid.x>VW+90||mid.y<-90||mid.y>VH+90)) return;
+  var cs=wingCorners(m,0);
+  var light=S.theme==="light";
+  var sd=sunVecNow(sun);
+  /* 접지 그림자 */
+  if(pixH>=22){
+    var pb=project([m.x,gy+0.2,m.z]);
+    if(pb){
+      ctx.beginPath();
+      ctx.ellipse(pb.x,pb.y,Math.max(2,mid.k*m.w*0.60),Math.max(1.2,mid.k*m.w*0.22),0,0,Math.PI*2);
+      ctx.fillStyle=light?"rgba(40,55,80,0.09)":"rgba(0,0,0,0.30)";
+      ctx.fill();
+    }
+  }
+  var occ=false;
+  if(sun.alt>1){
+    var ok=CACHE.occ[m.id];
+    if(ok===undefined){
+      ok=false;
+      for(var i=0;i<B.length;i++){ if(hitBox(m.x,gy+H*0.55,m.z,sd.x,sd.y,sd.z,B[i])!==null){ok=true;break;} }
+      CACHE.occ[m.id]=ok;
+    }
+    occ=ok;
+  }
+  var faces=[];
+  for(var f=0;f<4;f++){
+    var p0=cs[f], p1=cs[(f+1)%4];
+    var mx=(p0[0]+p1[0])/2, mz=(p0[1]+p1[1])/2;
+    var nx=mx-m.x, nz=mz-m.z, nl=Math.sqrt(nx*nx+nz*nz)||1; nx/=nl; nz/=nl;
+    if((cam.x-mx)*nx+(cam.z-mz)*nz<=0) continue;
+    var q=[project([p0[0],gy,p0[1]]),project([p1[0],gy,p1[1]]),
+           project([p1[0],gy+H,p1[1]]),project([p0[0],gy+H,p0[1]])];
+    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+    faces.push({q:q,n:[nx,0,nz],p0:p0,p1:p1});
+  }
+  var dist=Math.hypot(m.x-cam.x,m.z-cam.z);
+  for(var k=0;k<faces.length;k++){
+    var F=faces[k];
+    var nd=Math.max(0,F.n[0]*sd.x+F.n[2]*sd.z);
+    var col=z6tone(nd>0.15?"lit":"side", Math.pow(nd,0.75), occ);
+    col=nfog(col,dist*0.48);
+    ctx.beginPath();
+    ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
+    ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(col,0.96); ctx.fill();
+    if(pixH>24){
+      /* 옅은 층선 — 우리 동보다 흐리게 */
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle=light?"rgba(150,152,150,0.22)":"rgba(150,160,175,0.12)";
+      ctx.lineWidth=0.6;
+      var step=Math.max(3,Math.round(m.f/Math.max(4,pixH/14)));
+      for(var fl=step;fl<m.f;fl+=step){
+        var yy=gy+fl*FLOOR_H;
+        var a1=project([F.p0[0],yy,F.p0[1]]), a2=project([F.p1[0],yy,F.p1[1]]);
+        if(!a1||!a2) continue;
+        ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle=light?"rgba(118,115,105,0.70)":"rgba(0,0,0,0.42)";
+    ctx.lineWidth=0.8; ctx.stroke();
+  }
+  /* 지붕 + 옅은 사선 해치 */
+  var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
+          project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
+  if(rq[0]&&rq[1]&&rq[2]&&rq[3]){
+    var rc=nfog(z6tone("roof",clamp(sd.y*0.5,0,1),occ),dist*0.48);
+    ctx.beginPath();
+    ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
+    ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
+    ctx.fillStyle=rgba(rc); ctx.fill();
+    var rw=Math.abs(rq[1].x-rq[0].x);
+    if(rw>26){
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle=light?"rgba(150,148,140,0.20)":"rgba(150,160,175,0.12)";
+      ctx.lineWidth=0.7;
+      for(var d0=-VH;d0<VW+VH;d0+=9){
+        ctx.beginPath(); ctx.moveTo(rq[0].x+d0,rq[0].y-40); ctx.lineTo(rq[0].x+d0+ (rq[2].y-rq[0].y+80),rq[2].y+40); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.08)";
+    ctx.lineWidth=0.7; ctx.stroke();
+  }
+}
+function updateZone6Hit(){
+  /* v273 — 사용자 요청: 화면 위 큰 주황 `서금사6구역` 배지 글씨를 완전히 뺀다.
+     6구역 경계·동 매스(주변 맥락)는 그대로 두고, 탭 영역만 남겨 6구역 요약 시트를
+     계속 열 수 있게 한다(글씨 없는 영역 판정). */
+  Z6_HIT.length=0; Z6_SCREEN=null;
+  if(S.mode==="window") return;
+  var sp=[], all=true, i;
+  for(i=0;i<Z6.length;i++){
+    var pr0=project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]]);
+    if(!pr0){ all=false; break; }
+    sp.push([pr0.x,pr0.y]);
+  }
+  if(all) Z6_SCREEN=sp;
+}
+function toggleZone6(){
+  if(!R.host) return;
+  if(R.host.classList.contains("s3-fs")) setZone6(!R.host.classList.contains("z6-open"));
+  else setZone6(!R.host.classList.contains("z6-inline"));
+}
+function drawSunPath(sun,withLabels){
+  var R=S.mode==="window"?520:1500;
+  var cx=S.mode==="window"?cam.x:TARGET.x, cz=S.mode==="window"?cam.z:TARGET.z;
+  var cy=S.mode==="window"?cam.y:TARGET.y;
+  var pts=[],i;
+  for(var t=240;t<=1230;t+=5){
+    var q=sunAt(t);
+    if(q.alt<-1) continue;
+    var v=sunVec(q.alt,q.az);
+    var pr=project([cx+v.x*R,cy+v.y*R,cz+v.z*R]);
+    if(pr) pts.push({p:pr,t:t});
+  }
+  if(pts.length<2) return;
+  ctx.save();
+  ctx.setLineDash([4,6]); ctx.lineWidth=S.mode==="window"?1.6:1.1;
+  ctx.strokeStyle=S.theme==="light"?"rgba(255,168,58,0.55)":"rgba(255,190,110,0.5)";
+  ctx.beginPath();
+  for(i=0;i<pts.length;i++){ if(i===0) ctx.moveTo(pts[i].p.x,pts[i].p.y); else ctx.lineTo(pts[i].p.x,pts[i].p.y); }
+  ctx.stroke();
+  ctx.restore();
+  /* v269 — 일출·일몰 자리에 작은 표시와 글자 */
+  var sp=daySpan();
+  for(var se=0;se<2;se++){
+    var tm=se?sp.set:sp.rise, q3=sunAt(tm);
+    if(q3.alt<-2) continue;
+    var v3=sunVec(Math.max(q3.alt,0.4),q3.az);
+    var p3=project([cx+v3.x*R,cy+v3.y*R,cz+v3.z*R]);
+    if(!p3) continue;
+    ctx.beginPath(); ctx.arc(p3.x,p3.y,2.6,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,168,58,0.85)"; ctx.fill();
+    ctx.font="700 8px -apple-system,system-ui,sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="bottom";
+    ctx.lineWidth=2.4;
+    ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.9)":"rgba(0,0,0,0.6)";
+    var lab2=se?"일몰":"일출";
+    ctx.strokeText(lab2,p3.x,p3.y-4);
+    ctx.fillStyle=S.theme==="light"?"rgba(180,96,20,0.9)":"rgba(255,196,120,0.9)";
+    ctx.fillText(lab2,p3.x,p3.y-4);
+  }
+  for(var h=5;h<=20;h++){
+    var q2=sunAt(h*60);
+    if(q2.alt<1) continue;
+    var v2=sunVec(q2.alt,q2.az);
+    var p2=project([cx+v2.x*R,cy+v2.y*R,cz+v2.z*R]);
+    if(!p2) continue;
+    if(!withLabels){
+      ctx.beginPath(); ctx.arc(p2.x,p2.y,1.5,0,Math.PI*2);
+      ctx.fillStyle=S.theme==="light"?"rgba(240,150,40,0.55)":"rgba(255,190,110,0.5)";
+      ctx.fill();
+      continue;
+    }
+    var isNow=Math.abs(S.t-h*60)<30;
+    ctx.beginPath(); ctx.arc(p2.x,p2.y,isNow?5.2:3.4,0,Math.PI*2);
+    ctx.fillStyle="#FFD60A"; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,0.9)"; ctx.lineWidth=1; ctx.stroke();
+    var lab=ampmm(h*60);
+    ctx.font="800 9px -apple-system,system-ui,sans-serif";
+    ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.lineWidth=2.6; ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.92)":"rgba(0,0,0,0.65)";
+    ctx.strokeText(lab,p2.x+7,p2.y);
+    ctx.fillStyle=S.theme==="light"?"#2A3038":"#E8EDF4";
+    ctx.fillText(lab,p2.x+7,p2.y);
+  }
+}
+/* v269 — 해: 반투명 원반 + 은은한 고리 + 글로우. 하늘에서 해가 어디 있는지 한눈에 */
+function drawSun(sun){
+  if(sun.alt<-3) return;
+  var v=sunVec(Math.max(sun.alt,-3),sun.az), R=1500;
+  var cx=S.mode==="window"?cam.x:TARGET.x, cz=S.mode==="window"?cam.z:TARGET.z;
+  var cy=S.mode==="window"?cam.y:TARGET.y;
+  var pr=project([cx+v.x*R,cy+v.y*R,cz+v.z*R]);
+  if(!pr) return;
+  var a=clamp((sun.alt+3)/10,0,1);
+  var rr=clamp(pr.k*150,40,320);
+  var gl=ctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,rr);
+  gl.addColorStop(0,"rgba(255,242,206,"+(0.55*a)+")");
+  gl.addColorStop(0.28,"rgba(255,218,152,"+(0.22*a)+")");
+  gl.addColorStop(1,"rgba(255,214,150,0)");
+  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(pr.x,pr.y,rr,0,Math.PI*2); ctx.fill();
+  var rd=Math.max(7,pr.k*15);
+  /* 원반 — 반투명 노랑 + 흰 테두리 */
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rd,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,232,150,"+(0.88*a)+")"; ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,"+(0.75*a)+")"; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rd*0.45,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,250,232,"+a+")"; ctx.fill();
+  /* 고리 — 해의 크기(위치)를 은은하게 */
+  ctx.beginPath(); ctx.arc(pr.x,pr.y,rd*1.85,0,Math.PI*2);
+  ctx.strokeStyle="rgba(255,222,160,"+(0.28*a)+")"; ctx.lineWidth=1; ctx.stroke();
+}
+function drawCardinals(){
+  /* v266 — 단지 경계 바깥에 또렷한 방위 표시(흰 테두리). 창가에선 미니 평면도가 대신한다 */
+  if(S.mode==="window") return;
+  var cx=(SITE_BB.x0+SITE_BB.x1)/2, cz=(SITE_BB.z0+SITE_BB.z1)/2;
+  var rx=(SITE_BB.x1-SITE_BB.x0)/2+22, rz=(SITE_BB.z1-SITE_BB.z0)/2+18;
+  var pts=[["북",0,-1],["동",1,0],["남",0,1],["서",-1,0]];
+  var light=S.theme==="light";
+  ctx.save();
+  ctx.font="800 10px -apple-system,system-ui,sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(var i=0;i<pts.length;i++){
+    var px=cx+pts[i][1]*rx, pz=cz+pts[i][2]*rz;
+    var pr=project([px,hgt(px,pz)+1,pz]);
+    if(!pr||pr.z<40) continue;
+    if(pr.y>VH-28||pr.y<12||pr.x<10||pr.x>VW-10) continue;
+    var south=pts[i][0]==="남";
+    ctx.lineWidth=2.8;
+    ctx.strokeStyle=light?"rgba(255,255,255,0.92)":"rgba(0,0,0,0.62)";
+    ctx.strokeText(pts[i][0],pr.x,pr.y);
+    ctx.fillStyle=south?(light?"rgba(226,114,18,0.95)":"rgba(255,182,92,0.95)")
+      :(light?"rgba(56,76,104,0.66)":"rgba(186,206,230,0.60)");
+    ctx.fillText(pts[i][0],pr.x,pr.y);
+  }
+  ctx.restore();
+}
+function drawSelection(sun){
+  var b=mainBox(), f=unitFloor(), line=S.line;
+  var p=unitPoint(b,f,line);
+  var base=project([p.x,b.gy+0.6,p.z]);
+  var top=project([p.x,p.y,p.z]);
+  if(!base||!top) return;
+  var col=S.theme==="dark"?"#FF6961":"#FF3B30";
+  ctx.save();
+  ctx.setLineDash([3,4]); ctx.lineWidth=1.2;
+  ctx.strokeStyle="rgba(255,59,48,0.5)";
+  ctx.beginPath(); ctx.moveTo(base.x,base.y); ctx.lineTo(top.x,top.y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(base.x,base.y,3,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  ctx.beginPath(); ctx.arc(top.x,top.y,4.2,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  ctx.beginPath(); ctx.arc(top.x,top.y,8.5,0,Math.PI*2);
+  ctx.strokeStyle="rgba(255,59,48,0.32)"; ctx.lineWidth=1.4; ctx.stroke();
+  if(sun.alt>2){
+    var v=sunVec(sun.alt,sun.az);
+    var t=(p.y-b.gy)/v.y;
+    var sp=project([p.x-v.x*t,b.gy+0.5,p.z-v.z*t]);
+    if(sp&&t<2000){
+      ctx.setLineDash([2,5]); ctx.lineWidth=1;
+      ctx.strokeStyle="rgba(255,59,48,0.3)";
+      ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(sp.x,sp.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(sp.x,sp.y,2.6,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,59,48,0.72)"; ctx.fill();
+    }
+  }
+  /* v266 — 동·호수는 배지와 HUD 가 보여 준다(핀은 위치만) */
+  ctx.restore();
+}
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y);
+  c.closePath();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   9. 창가(1인칭) 시점
+   ══════════════════════════════════════════════════════════════════ */
+function unitFloor(){
+  var d=dongSel();
+  return clamp(Math.round(S.floor),1,Math.max(1,d.f));
+}
+function drawScene3D(sun,sc){
+  drawTerrain(sun);
+  drawDistrict(sc);
+  drawPads(sc);
+  drawLandscaping();
+  /* v271 — 6구역 경계·채움은 우리 단지 대지·조경 위에 올린다(아래에 두면 대지 면에 통째로 가려
+     공식 중심으로 내려온 겹친 자리가 보이지 않는다). 건물·그림자는 그 뒤에 그려지므로
+     5구역 동·배지는 늘 6구역 채움 위에 있다. */
+  drawZone6();
+  drawContours();
+  /* v273 — 주변 학교 대지·운동장은 지면 위에 깔고, 그림자·건물은 그 위에 그린다 */
+  drawSchoolGrounds();
+  drawShadows(sun);
+  var list=[],i;
+  for(i=0;i<B.length;i++){
+    var b=B[i];
+    if(HIDE_DONG && HIDE_DONG.indexOf(b.id)>=0) continue;
+    var dx=b.x-cam.x,dz=b.z-cam.z,dy=b.gy+b.H*0.5-cam.y;
+    list.push({k:"b",o:b,d2:dx*dx+dy*dy+dz*dz});
+  }
+  /* v269 — 창가(실내)에서는 500m 밖 주변 동·나무를 그리지 않는다(창틀에 가려 안 보이는 비용) */
+  var winCut=S.mode==="window"?500*500:1e9;
+  for(i=0;i<NB.length;i++){
+    var n=NB[i];
+    var ex=n.x-cam.x,ez=n.z-cam.z,ey=n.h*0.5-cam.y;
+    var d2n=ex*ex+ey*ey+ez*ez;
+    if(d2n>winCut) continue;
+    list.push({k:"n",o:n,d2:d2n});
+  }
+  /* v268 — 6구역 매스: 창가(1인칭)에서도 그린다(창밖 이웃 단지) */
+  for(i=0;i<Z6M.length;i++){
+    var zm=Z6M[i];
+    var gx=zm.x-cam.x,gz=zm.z-cam.z,gy=zm.gy+zm.H*0.5-cam.y;
+    list.push({k:"z6",o:zm,d2:gx*gx+gy*gy+gz*gz});
+  }
+  LABELS.length=0;
+  list.sort(function(a,b){return b.d2-a.d2;});
+  for(i=0;i<list.length;i++){
+    if(list[i].k==="b") drawBuilding(list[i].o,sun);
+    else if(list[i].k==="z6") drawZone6Mass(list[i].o,sun);
+    else drawNeighbor(list[i].o,sun);
+  }
+  /* 나무 */
+  var treeLight=S.theme==="light";
+  for(i=0;i<TREES.length;i++){
+    var tr=TREES[i];
+    if(S.mode==="window"){ var tdx=tr.x-cam.x, tdz=tr.z-cam.z; if(tdx*tdx+tdz*tdz>250000) continue; }
+    var pr=project([tr.x,groundAt(tr.x,tr.z)+2.4,tr.z]);
+    if(!pr) continue;
+    var rr=pr.k*tr.r;
+    if(rr<0.5) continue;
+    if(rr>2.2){
+      var tb=project([tr.x,groundAt(tr.x,tr.z)+0.12,tr.z]);
+      if(tb){
+        ctx.beginPath(); ctx.ellipse(tb.x,tb.y,rr*0.92,rr*0.34,0,0,Math.PI*2);
+        ctx.fillStyle=treeLight?"rgba(72,104,70,0.16)":"rgba(0,0,0,0.34)"; ctx.fill();
+      }
+    }
+    var LD=LAND[S.season]||LAND.spring;
+    var tc=treeLight?LD.tree:mix(LD.tree,[16,30,24],0.45);
+    var tc2=treeLight?LD.tree2:mix(LD.tree2,[20,36,28],0.42);
+    /* 봄 — 가로수 일부는 벚꽃(연분홍)으로 */
+    if(LD.blossom && ((i*7)%5===0)){
+      tc=treeLight?[236,186,198]:[120,74,86];
+      tc2=treeLight?[246,214,220]:[140,92,104];
+    }
+    ctx.beginPath(); ctx.arc(pr.x,pr.y-rr*0.75,rr,0,Math.PI*2);
+    ctx.fillStyle=rgba(tc,0.94); ctx.fill();
+    if(rr>2.6){
+      ctx.beginPath(); ctx.arc(pr.x-rr*0.22,pr.y-rr*0.95,rr*0.6,0,Math.PI*2);
+      ctx.fillStyle=rgba(tc2,0.85); ctx.fill();
+    }
+  }
+  /* v271 — 6구역 경계는 건물 위에 얇은 파선으로 한 번 더(겹친 자리 읽기) */
+  if(S.mode!=="window") drawZone6Edge();
+  BADGES.length=0;
+  if(S.mode!=="window"){ drawLabels(); drawLandmarkLabels(); updateZone6Hit(); }
+}
+var PERF={n:0,sum:0,max:0,last:0};
+function draw(){
+  var _t0=performance.now();
+  drawInner();
+  var d=performance.now()-_t0;
+  PERF.n++; PERF.sum+=d; PERF.last=d; if(d>PERF.max) PERF.max=d;
+}
+function drawInner(){
+  if(S.mode==="window"){ drawWindowView(); return; }
+  updateCam();
+  var sun=sunAt(S.t), sc=skyColors(sun);
+  ctx.clearRect(0,0,VW,VH);
+  var hY=drawSkyLine(sc);
+  drawGroundBase(hY);
+  drawSunPath(sun,false);
+  drawSun(sun);
+  drawScene3D(sun,sc);
+  drawSelection(sun);
+  drawCardinals();
+}
+/* ══════════════════════════════════════════════════════════════════
+   9. 창가 — 예시 4베이(판상형) 구조 (v264)
+      · 작은방1 · 거실 · 작은방2 · 큰방이 남향 창을 나란히 바라보는 예시 평면
+      · 방 하나는 1인칭(창가), `4베이`는 단면으로 네 방을 한눈에
+   ══════════════════════════════════════════════════════════════════ */
+var EYE_H=1.55;            /* 눈높이 */
+var ROOM_H=2.62;           /* 실내 천장 */
+var ROOM_DEP=5.2;          /* 창호 면 → 안쪽 벽 */
+var WIN_SILL=0.28, WIN_HEAD=2.30;
+var ZMIN_W=0.55, ZMAX_W=2.6;
+
+/* 예시 평면 — 폭(m)·창 폭(m)·창 분할 수. 실제 평면이 정해지면 이 표만 고치면 된다 */
+var BAY_SPEC=[
+  {name:"작은방1", w:3.30, win:2.05, mul:1},
+  {name:"거실",    w:5.20, win:4.10, mul:3},
+  {name:"작은방2", w:3.30, win:2.05, mul:1},
+  {name:"큰방",    w:3.60, win:2.45, mul:1}
+];
+var BAY_TOTAL=(function(){ var s=0; for(var i=0;i<BAY_SPEC.length;i++) s+=BAY_SPEC[i].w; return s; })();
+var BAY_CACHE={};
+function baysOf(b){
+  var c=BAY_CACHE[b.id]; if(c) return c;
+  var sc=Math.min(1,(b.w-1.9)/BAY_TOTAL);        /* 동 폭보다 넓으면 비율로 줄인다 */
+  var u=-BAY_TOTAL*sc/2, list=[];
+  for(var i=0;i<BAY_SPEC.length;i++){
+    var sp=BAY_SPEC[i], w=sp.w*sc, wn=sp.win*sc;
+    var u0=u, u1=u+w, uc=(u0+u1)/2;
+    list.push({i:i, name:sp.name, u0:u0, u1:u1, uc:uc, w:w, wa0:uc-wn/2, wa1:uc+wn/2, mul:sp.mul});
+    u=u1;
+  }
+  c={list:list, total:BAY_TOTAL*sc, scale:sc, u0:list[0].u0, u1:list[list.length-1].u1};
+  BAY_CACHE[b.id]=c;
+  return c;
+}
+/* 거리 프리셋 — 방(1인칭)은 창호 면에서 들어온 거리·화각·시선, 4베이는 궤도 거리·고도 */
+var WDIST=[
+  {t:3.15, z:0.80, p:-14},   /* 창문 가까이 — 창 아래 바닥 햇빛이 크게 */
+  {t:4.75, z:0.86, p:-12},   /* 방 가운데 — 창틀·마루·나침반을 함께(직방 캡처 구도) */
+  {t:4.85, z:0.56, p:-4}     /* 방 안쪽 — 방 전체와 웅덩이 전부 */
+];
+var ODIST=[
+  {d:8.6,  e:32, z:0.70},    /* 가까이 — 방 두세 칸이 화면에 */
+  {d:12.5, e:30, z:0.76},    /* 중간 — 4베이 전체 */
+  {d:19.0, e:26, z:0.80}     /* 멀리 — 4베이를 조금 멀리서 */
+];
+
+function roomFrame(){
+  var b=mainBox(), f=unitFloor();
+  var cr=Math.cos(rad(b.rot)), sr=Math.sin(rad(b.rot));
+  return {b:b, f:f, tx:cr, tz:sr, nx:-sr, nz:cr, D0:b.d/2,
+          baseY:b.gy+(f-1)*FLOOR_H, bays:baysOf(b)};
+}
+function camBasis(){
+  var L=Math.sqrt(fwd.x*fwd.x+fwd.y*fwd.y+fwd.z*fwd.z)||1;
+  fwd.x/=L; fwd.y/=L; fwd.z/=L;
+  rgt.x=-fwd.z; rgt.y=0; rgt.z=fwd.x;
+  var rl=Math.sqrt(rgt.x*rgt.x+rgt.z*rgt.z)||1;
+  rgt.x/=rl; rgt.z/=rl; rgt.y=0;
+  upv.x=rgt.y*fwd.z-rgt.z*fwd.y;
+  upv.y=rgt.z*fwd.x-rgt.x*fwd.z;
+  upv.z=rgt.x*fwd.y-rgt.y*fwd.x;
+}
+/* 화면 좌표로 자른 폴리곤을 현재 경로로 만든다(그라데이션 채우기용) */
+function clipPoly(pts){
+  var cp=[], i;
+  for(i=0;i<pts.length;i++) cp.push(toCam(pts[i]));
+  var out=[];
+  for(i=0;i<cp.length;i++){
+    var a=cp[i], b2=cp[(i+1)%cp.length];
+    var ain=a.z>=NEAR, bin=b2.z>=NEAR;
+    if(ain) out.push(scr(a));
+    if(ain!==bin){
+      var tt=(NEAR-a.z)/(b2.z-a.z);
+      out.push(scr({x:a.x+(b2.x-a.x)*tt, y:a.y+(b2.y-a.y)*tt, z:NEAR}));
+    }
+  }
+  if(out.length<3) return false;
+  ctx.beginPath(); ctx.moveTo(out[0].x,out[0].y);
+  for(i=1;i<out.length;i++) ctx.lineTo(out[i].x,out[i].y);
+  ctx.closePath();
+  return true;
+}
+function strokeLine3(a,b,style,w){
+  var cp=[toCam(a),toCam(b)];
+  if(cp[0].z<NEAR&&cp[1].z<NEAR) return;
+  var p0=cp[0].z>=NEAR?scr(cp[0]):null, p1=cp[1].z>=NEAR?scr(cp[1]):null;
+  if(!p0||!p1){
+    var t=(NEAR-cp[0].z)/(cp[1].z-cp[0].z);
+    var mid=scr({x:cp[0].x+(cp[1].x-cp[0].x)*t, y:cp[0].y+(cp[1].y-cp[0].y)*t, z:NEAR});
+    if(!p0) p0=mid; else p1=mid;
+  }
+  ctx.strokeStyle=style; ctx.lineWidth=w;
+  ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke();
+}
+/* v272 — 창틀(멀리언·기둥·레일)이 바닥에 드리우는 그림자 띠.
+   창호면 위 사각형의 네 모서리를 태양 방향으로 바닥까지 내려 사각형으로 만든다. */
+function castBand(F,u0,u1,v0,v1,sv,D0){
+  var b=F.b, raw=[], C=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+  for(var i=0;i<4;i++){
+    var u=C[i][0], v=C[i][1], t=v/Math.max(sv.y,0.05);
+    var px=b.x+F.tx*u+F.nx*D0-sv.x*t;
+    var pz=b.z+F.tz*u+F.nz*D0-sv.z*t;
+    raw.push([(px-b.x)*F.tx+(pz-b.z)*F.tz,(px-b.x)*F.nx+(pz-b.z)*F.nz]);
+  }
+  return raw;
+}
+/* v272 — 바닥 방위 나침반(직방 창가 캡처): 흰 원 + 화살표 살 + 동·서·남·북.
+   남쪽은 주황으로 강조하고, 세계 좌표에 그리므로 카메라를 돌리면 함께 돈다. */
+function drawFloorCompass(F,bay,D0,light){
+  /* 창가에서 1.5m 안쪽 — 창 아래 마루에 앉아 화면 가운데 위쪽에 또렷이 보인다 */
+  var cu=(bay.wa0+bay.wa1)/2, cd=1.5;
+  var dep=D0-cd, R=0.40, i, a;
+  var ring=[];
+  for(i=0;i<28;i++){ a=i/28*Math.PI*2; ring.push([cu+Math.cos(a)*R*1.06,dep+Math.sin(a)*R*1.06]); }
+  var pts=[]; for(i=0;i<ring.length;i++) pts.push([ring[i][0],0.014,ring[i][1]]);
+  var world=[];
+  for(i=0;i<pts.length;i++) world.push([F.b.x+F.tx*pts[i][0]+F.nx*pts[i][2], F.baseY+pts[i][1], F.b.z+F.tz*pts[i][0]+F.nz*pts[i][2]]);
+  if(clipPoly(world)){
+    ctx.fillStyle=light?"rgba(255,255,255,0.42)":"rgba(190,208,232,0.14)";
+    ctx.fill();
+    ctx.strokeStyle=light?"rgba(255,255,255,0.92)":"rgba(210,226,246,0.42)";
+    ctx.lineWidth=1.6; ctx.stroke();
+  }
+  /* 8방위 화살표 — 남(화면 안쪽)만 주황 */
+  var DIRS8=[[0,-1,"북",0],[1,0,"동",0],[0,1,"남",1],[-1,0,"서",0],
+             [0.7071,-0.7071,"",0],[0.7071,0.7071,"",0],[-0.7071,0.7071,"",0],[-0.7071,-0.7071,"",0]];
+  for(i=0;i<8;i++){
+    var du=DIRS8[i][0], dd=DIRS8[i][1], hot=DIRS8[i][3];
+    var inner=(i<4?0.34:0.66)*R, outer=(i<4?0.94:0.80)*R, hw=(i<4?0.055:0.032)*R;
+    var poly=[[cu+du*inner-hw*dd, dep+dd*inner+hw*du],
+              [cu+du*(outer-hw*2)-hw*dd, dep+dd*(outer-hw*2)+hw*du],
+              [cu+du*outer, dep+dd*outer],
+              [cu+du*(outer-hw*2)+hw*dd, dep+dd*(outer-hw*2)-hw*du],
+              [cu+du*inner+hw*dd, dep+dd*inner-hw*du]];
+    var w3=[]; for(var p=0;p<poly.length;p++) w3.push([F.b.x+F.tx*poly[p][0]+F.nx*poly[p][1], F.baseY+0.016, F.b.z+F.tz*poly[p][0]+F.nz*poly[p][1]]);
+    if(clipPoly(w3)){
+      ctx.fillStyle=hot?(light?"rgba(226,84,42,0.90)":"rgba(255,132,88,0.80)")
+                       :(light?"rgba(84,96,118,0.55)":"rgba(210,226,246,0.42)");
+      ctx.fill();
+    }
+  }
+  /* 글자 — 흰 테두리를 깔아 마루·햇살 위에서도 또렷하게 */
+  for(i=0;i<4;i++){
+    var du2=DIRS8[i][0], dd2=DIRS8[i][1], nm=DIRS8[i][2], hot2=DIRS8[i][3];
+    var lp=projectNear([F.b.x+F.tx*(cu+du2*R*0.56)+F.nx*(dep+dd2*R*0.56), F.baseY+0.02,
+                        F.b.z+F.tz*(cu+du2*R*0.56)+F.nz*(dep+dd2*R*0.56)]);
+    if(!lp) continue;
+    var fs=clamp(lp.k*0.095,10,16);
+    ctx.save();
+    ctx.font="800 "+fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.lineWidth=Math.max(2,fs*0.22);
+    ctx.strokeStyle=light?"rgba(255,255,255,0.92)":"rgba(10,16,26,0.72)";
+    ctx.strokeText(nm,lp.x,lp.y);
+    ctx.fillStyle=hot2?(light?"#E2552A":"#FF8B5E"):(light?"#4A4335":"#DCE7F6");
+    ctx.fillText(nm,lp.x,lp.y);
+    ctx.restore();
+  }
+}
+/* 창호를 지나 바닥에 생기는 햇빛 웅덩이 — 방 좌표(u, 창호면에서 들어온 깊이) */
+function sunPool(F,bay,st){
+  if(!st || st.state!=="sun") return null;
+  var sun=sunAt(S.t), sv=sunVec(Math.max(sun.alt,0.02),sun.az);
+  if(sv.y<=0.02) return null;
+  var b=F.b, D0=F.D0, DEP=D0-ROOM_DEP;
+  var A=[[bay.wa0,WIN_SILL],[bay.wa1,WIN_SILL],[bay.wa1,WIN_HEAD],[bay.wa0,WIN_HEAD]];
+  var raw=[], deep=0, i;
+  for(i=0;i<4;i++){
+    var u=A[i][0], v=A[i][1], tt=v/sv.y;
+    if(tt>deep) deep=tt;
+    var px=b.x+F.tx*u+F.nx*D0-sv.x*tt;
+    var pz=b.z+F.tz*u+F.nz*D0-sv.z*tt;
+    raw.push([(px-b.x)*F.tx+(pz-b.z)*F.tz, (px-b.x)*F.nx+(pz-b.z)*F.nz]);
+  }
+  var poly=clipRect2(raw,bay.u0+0.05,bay.u1-0.05,DEP+0.05,D0-0.02);
+  if(poly.length<3) return null;
+  return {poly:poly, raw:raw, deep:deep};
+}
+
+function drawWindowView(){
+  /* v267 — 창가(1인칭)·단면에서는 6구역 라벨·탭 판정을 쓰지 않는다 */
+  Z6_HIT.length=0; Z6_SCREEN=null;
+  if(S.wbay<0) drawBayOverview(); else drawRoomView();
+}
+/* ── 방 하나 — 1인칭 ─────────────────────────────────── */
+function drawRoomView(){
+  var F=roomFrame(), bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
+  var t=clamp(S.wt,1.0,ROOM_DEP-0.18);
+  var u=bay.uc+clamp(S.wu,-(bay.w/2-0.45),(bay.w/2-0.45));
+  cam.x=F.b.x+F.tx*u+F.nx*(F.D0-t);
+  cam.y=F.baseY+EYE_H;
+  cam.z=F.b.z+F.tz*u+F.nz*(F.D0-t);
+  var wy=rad(S.wyaw), wp=rad(S.wpitch);
+  fwd.x=Math.cos(wp)*Math.sin(wy); fwd.y=Math.sin(wp); fwd.z=-Math.cos(wp)*Math.cos(wy);
+  camBasis();
+  updateFocal();
+  /* v269 — 화면이 세로로 길면(전체화면) 같은 화각에서 바닥이 더 보인다. 초점을 조금 당겨
+     카드와 전체화면에서 창틀·마루 비율이 비슷하게 읽히도록 맞춘다 */
+  var ar=VH/Math.max(1,VW);
+  if(ar>1.5) focal*=clamp(ar/1.45,1.0,1.28);
+
+  var sun=sunAt(S.t), sc=skyColors(sun);
+  ctx.clearRect(0,0,VW,VH);
+  var hY=drawSkyLine(sc);
+  drawGroundBase(hY);
+  drawSun(sun);
+  drawScene3D(sun,sc);
+  drawSunPath(sun,true);
+  var st=shadeAt(F.b,F.f,S.t,S.line);
+  drawRoomBox(F,bay,sun,st);
+  drawWinChip(F,bay,st);
+  drawMiniPlan(F,bay);
+}
+function drawRoomBox(F,bay,sun,st){
+  var b=F.b, by=F.baseY, D0=F.D0, DEP=D0-ROOM_DEP;
+  var U0=bay.u0, U1=bay.u1, A0=bay.wa0, A1=bay.wa1;
+  function P(u,v,dep){ return [b.x+F.tx*u+F.nx*dep, by+v, b.z+F.tz*u+F.nz*dep]; }
+  var light=S.theme==="light";
+  var cFloor=light?"#B08A5E":"#1D2026";
+  var cWall =light?"#D9D4CA":"#2C3038";
+  var cWallL=light?"#CBC6BB":"#252930";
+  var cCeil =light?"#DEDBD4":"#23262D";
+  var cBack =light?"#D3CEC3":"#282C33";
+
+  /* 안쪽 벽 · 옆벽 */
+  fill3([P(U0,0,DEP),P(U1,0,DEP),P(U1,ROOM_H,DEP),P(U0,ROOM_H,DEP)], cBack);
+  fill3([P(U0,0,DEP),P(U0,ROOM_H,DEP),P(U0,ROOM_H,D0),P(U0,0,D0)], cWallL);
+  fill3([P(U1,0,DEP),P(U1,ROOM_H,DEP),P(U1,ROOM_H,D0),P(U1,0,D0)], cWall);
+
+  /* 바닥 + 원근 음영 */
+  var fl=[P(U0,0,D0),P(U1,0,D0),P(U1,0,DEP),P(U0,0,DEP)];
+  fill3(fl, cFloor);
+  if(clipPoly(fl)){
+    var fg=ctx.createLinearGradient(0,VCY-VH*0.05,0,VH);
+    fg.addColorStop(0,light?"rgba(120,105,80,0.02)":"rgba(0,0,0,0.05)");
+    fg.addColorStop(1,light?"rgba(120,105,80,0.20)":"rgba(0,0,0,0.46)");
+    ctx.fillStyle=fg; ctx.fill();
+  }
+  /* v269 — 원목 마루: 널을 깊이 방향으로 깔고 널마다 톤을 살짝 달리한다 */
+  var nPl=Math.max(8,Math.round((U1-U0)/0.20));
+  var wPl=(U1-U0)/nPl;
+  for(var pz=0;pz<nPl;pz++){
+    var pu0=U0+wPl*pz, pu1=pu0+wPl;
+    var shade=[(pz*37)%11];
+    var t0=light?(0.030+((pz*53)%7)*0.006):(0.0+((pz*53)%7)*0.010);
+    var pc=light?mix([176,141,101],[208,176,132],((pz*29)%9)/9):mix([30,34,42],[38,43,52],((pz*29)%9)/9);
+    fill3([P(pu0,0.002,D0),P(pu1,0.002,D0),P(pu1,0.002,DEP),P(pu0,0.002,DEP)],rgba(pc,light?0.85:0.9));
+    /* 널 경계 */
+    strokeLine3(P(pu0,0.004,D0),P(pu0,0.004,DEP),light?"rgba(120,92,58,0.28)":"rgba(0,0,0,0.42)",0.8);
+    /* 나뭇결 — 널 안쪽 얇은 선 두 줄 */
+    if((pz%2)===0){
+      strokeLine3(P(pu0+wPl*0.33,0.004,D0-0.1),P(pu0+wPl*0.33,0.004,DEP+0.2),light?"rgba(126,98,62,0.14)":"rgba(255,255,255,0.05)",0.7);
+      strokeLine3(P(pu0+wPl*0.72,0.004,D0-0.3),P(pu0+wPl*0.72,0.004,DEP+0.1),light?"rgba(126,98,62,0.12)":"rgba(255,255,255,0.04)",0.7);
+    }
+  }
+  /* 천장 + 원근 음영 */
+  var ce=[P(U0,ROOM_H,D0),P(U1,ROOM_H,D0),P(U1,ROOM_H,DEP),P(U0,ROOM_H,DEP)];
+  fill3(ce, cCeil);
+  if(clipPoly(ce)){
+    var cg=ctx.createLinearGradient(0,0,0,VCY+VH*0.18);
+    cg.addColorStop(0,light?"rgba(92,82,64,0.20)":"rgba(0,0,0,0.55)");
+    cg.addColorStop(1,light?"rgba(255,255,255,0.03)":"rgba(0,0,0,0)");
+    ctx.fillStyle=cg; ctx.fill();
+  }
+
+  /* 창호 개구부 안쪽 면(리빌) */
+  var rev=0.24, cRev=light?"#C7C1B6":"#0E1013";
+  fill3([P(A0,WIN_SILL,D0),P(A1,WIN_SILL,D0),P(A1,WIN_SILL,D0-rev),P(A0,WIN_SILL,D0-rev)], cRev);
+  fill3([P(A0,WIN_HEAD,D0),P(A1,WIN_HEAD,D0),P(A1,WIN_HEAD,D0-rev),P(A0,WIN_HEAD,D0-rev)], cRev);
+  fill3([P(A0,WIN_SILL,D0),P(A0,WIN_HEAD,D0),P(A0,WIN_HEAD,D0-rev),P(A0,WIN_SILL,D0-rev)], cRev);
+  fill3([P(A1,WIN_SILL,D0),P(A1,WIN_HEAD,D0),P(A1,WIN_HEAD,D0-rev),P(A1,WIN_SILL,D0-rev)], cRev);
+
+  /* 개구부 둘레 벽 */
+  fill3([P(U0,0,D0),P(A0,0,D0),P(A0,ROOM_H,D0),P(U0,ROOM_H,D0)], cWallL);
+  fill3([P(A1,0,D0),P(U1,0,D0),P(U1,ROOM_H,D0),P(A1,ROOM_H,D0)], cWall);
+  fill3([P(A0,0,D0),P(A1,0,D0),P(A1,WIN_SILL,D0),P(A0,WIN_SILL,D0)], cWall);
+  fill3([P(A0,WIN_HEAD,D0),P(A1,WIN_HEAD,D0),P(A1,ROOM_H,D0),P(A0,ROOM_H,D0)], cWallL);
+
+  /* 창틀 격자 · 창대 */
+  var frame=light?"rgba(246,244,239,0.98)":"rgba(74,78,86,0.98)";
+  var mw=0.045, i;
+  for(i=1;i<=bay.mul;i++){
+    var mu=A0+(A1-A0)*i/(bay.mul+1);
+    fill3([P(mu-0.05,WIN_SILL,D0-0.03),P(mu+0.05,WIN_SILL,D0-0.03),
+           P(mu+0.05,WIN_HEAD,D0-0.03),P(mu-0.05,WIN_HEAD,D0-0.03)],frame);
+  }
+  fill3([P(A0,1.62,D0-0.03),P(A1,1.62,D0-0.03),
+         P(A1,1.62+0.09,D0-0.03),P(A0,1.62+0.09,D0-0.03)],frame);
+  /* 창틀 바깥 테두리도 흰색으로 한 겹 — 직방 캡처의 두꺼운 흰 프레임 */
+  fill3([P(A0,WIN_SILL,D0-0.02),P(A0+0.055,WIN_SILL,D0-0.02),
+         P(A0+0.055,WIN_HEAD,D0-0.02),P(A0,WIN_HEAD,D0-0.02)],frame);
+  fill3([P(A1-0.055,WIN_SILL,D0-0.02),P(A1,WIN_SILL,D0-0.02),
+         P(A1,WIN_HEAD,D0-0.02),P(A1-0.055,WIN_HEAD,D0-0.02)],frame);
+  fill3([P(A0-0.07,WIN_SILL-0.04,D0-0.02),P(A1+0.07,WIN_SILL-0.04,D0-0.02),
+         P(A1+0.07,WIN_SILL-0.04,D0-0.18),P(A0-0.07,WIN_SILL-0.04,D0-0.18)],
+        light?"#F6F4EF":"#2A2E35");
+  /* 개구부 테두리 */
+  ctx.save();
+  ctx.strokeStyle=light?"rgba(96,100,108,0.38)":"rgba(0,0,0,0.55)";
+  ctx.lineWidth=1.6;
+  if(clipPoly([P(A0,WIN_SILL,D0),P(A1,WIN_SILL,D0),P(A1,WIN_HEAD,D0),P(A0,WIN_HEAD,D0)])) ctx.stroke();
+  ctx.restore();
+
+  /* v272 — 방 안(그늘)은 살짝 가라앉히고, 해가 드는 자리만 밝게. 대비가 있어야 햇살로 읽힌다 */
+  if(clipPoly(fl)){
+    ctx.save();
+    ctx.globalCompositeOperation="multiply";
+    ctx.fillStyle=light?"rgba(208,198,184,0.55)":"rgba(120,126,136,0.30)";
+    ctx.fill();
+    ctx.restore();
+  }
+  /* ── v272 햇빛 — 마루 결이 비치는 부드러운 햇살 + 창틀 그림자 ─────── */
+  var sv=sunVec(Math.max(sun.alt,0.02),sun.az);
+  var pl=sunPool(F,bay,st);
+  if(pl){
+    var pts=[], q;
+    for(q=0;q<pl.poly.length;q++) pts.push(P(pl.poly[q][0],0.006,pl.poly[q][1]));
+    var midU=(bay.wa0+bay.wa1)/2;
+    var nP=projectNear(P(midU,0.006,D0-0.04)), fP=projectNear(P(midU,0.006,DEP+0.03));
+    if(clipPoly(pts)){
+      ctx.save();
+      ctx.globalCompositeOperation="screen";
+      if(nP&&fP){
+        var pg=ctx.createLinearGradient(nP.x,nP.y,fP.x,fP.y);
+        pg.addColorStop(0, light?"rgba(255,247,220,0.62)":"rgba(255,226,170,0.30)");
+        pg.addColorStop(0.42, light?"rgba(255,240,198,0.46)":"rgba(255,216,158,0.20)");
+        pg.addColorStop(1, light?"rgba(252,230,180,0.22)":"rgba(246,206,150,0.10)");
+        ctx.fillStyle=pg;
+      }else ctx.fillStyle=light?"rgba(255,242,205,0.42)":"rgba(255,222,166,0.2)";
+      ctx.fill();
+      /* 창가 바로 앞은 해가 세게 들어와 한 번 더 밝다(방사형 감쇠) */
+      if(nP){
+        var rr=Math.max(60, Math.hypot((fP?fP.x:nP.x)-nP.x,(fP?fP.y:nP.y)-nP.y)*1.15);
+        var rg=ctx.createRadialGradient(nP.x,nP.y,4,nP.x,nP.y,rr);
+        rg.addColorStop(0, light?"rgba(255,250,228,0.34)":"rgba(255,232,182,0.16)");
+        rg.addColorStop(0.55, light?"rgba(255,246,214,0.12)":"rgba(255,228,176,0.06)");
+        rg.addColorStop(1, "rgba(255,244,208,0)");
+        ctx.fillStyle=rg;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    /* 창틀 그림자 — 멀리언·양쪽 기둥·가로 레일이 바닥에 길게 떨어지는 띠 */
+    var bands=[], bi;
+    if(sv.y>0.08){
+      for(bi=1;bi<=bay.mul;bi++){
+        var mu=bay.wa0+(bay.wa1-bay.wa0)*bi/(bay.mul+1);
+        bands.push([mu-0.042,mu+0.042,WIN_SILL,WIN_HEAD,1]);
+      }
+      bands.push([bay.wa0,bay.wa0+0.075,WIN_SILL,WIN_HEAD,1]);
+      bands.push([bay.wa1-0.075,bay.wa1,WIN_SILL,WIN_HEAD,1]);
+      bands.push([bay.wa0,bay.wa1,1.60,1.72,0]);   /* 가로 레일 */
+      bands.push([bay.wa0,bay.wa1,WIN_SILL,WIN_SILL+0.10,0]);
+    }
+    for(bi=0;bi<bands.length;bi++){
+      var bd=bands[bi], raw=castBand(F,bd[0],bd[1],bd[2],bd[3],sv,D0);
+      var soft=clipRect2(raw,U0+0.02,U1-0.02,DEP+0.02,D0-0.01);
+      if(soft.length<3) continue;
+      var w3=[], q2;
+      for(q2=0;q2<soft.length;q2++) w3.push(P(soft[q2][0],0.009,soft[q2][1]));
+      if(!clipPoly(w3)) continue;
+      ctx.save();
+      if(light){ ctx.globalCompositeOperation="multiply"; }
+      ctx.fillStyle=light?(bd[4]?"rgba(104,74,40,0.34)":"rgba(112,84,50,0.16)")
+                          :(bd[4]?"rgba(0,0,0,0.26)":"rgba(0,0,0,0.14)");
+      ctx.fill();
+      ctx.restore();
+    }
+    /* 빛의 먼 경계(창 머리에서 떨어지는 선)를 밝게 — 웅덩이의 움직임이 읽힌다 */
+    if(pl.deep<ROOM_DEP-0.12){
+      strokeLine3(P(pl.raw[3][0],0.012,pl.raw[3][1]),P(pl.raw[2][0],0.012,pl.raw[2][1]),
+        light?"rgba(255,232,172,0.55)":"rgba(255,220,150,0.4)",1.3);
+    }
+  }
+  /* 마루 널 — 원근이 읽히도록 창호와 나란한 얇은 선 */
+  var plank=light?"rgba(120,96,64,0.10)":"rgba(255,255,255,0.05)";
+  for(var pk=1;pk<7;pk++){
+    var pd=pk*(ROOM_DEP-0.2)/7;
+    strokeLine3(P(U0,0.004,D0-pd),P(U1,0.004,D0-pd),plank,1);
+  }
+  /* v272 — 바닥 방위 나침반: 동·서·남·북을 또렷하게, 남은 주황 */
+  drawFloorCompass(F,bay,D0,light);
+  /* 벽·바닥 경계선 — 방의 깊이와 각도가 읽히게 */
+  var seam=light?"rgba(120,110,95,0.30)":"rgba(255,255,255,0.10)";
+  strokeLine3(P(U0,0.02,DEP),P(U1,0.02,DEP),seam,1);
+  strokeLine3(P(U0,0.02,DEP),P(U0,0.02,D0),seam,1);
+  strokeLine3(P(U1,0.02,DEP),P(U1,0.02,D0),seam,1);
+  strokeLine3(P(U0,ROOM_H-0.02,DEP),P(U1,ROOM_H-0.02,DEP),seam,1);
+  strokeLine3(P(U0,ROOM_H-0.02,D0),P(U1,ROOM_H-0.02,D0),seam,1);
+  strokeLine3(P(U0,ROOM_H-0.02,D0),P(U0,ROOM_H-0.02,DEP),seam,1);
+  strokeLine3(P(U1,ROOM_H-0.02,D0),P(U1,ROOM_H-0.02,DEP),seam,1);
+}
+/* ── 4베이 전체 — 단면(컷어웨이) ─────────────────────── */
+function drawBayOverview(){
+  var F=roomFrame(), BW=F.bays, M=ODIST[clamp(S.wdist,0,2)];
+  var aimx=F.b.x+F.nx*(F.D0-2.15), aimz=F.b.z+F.nz*(F.D0-2.15), aimy=F.baseY+0.95;
+  var R0=clamp(M.d/S.wzoom,3.6,120);
+  var pol=rad(clamp(S.wpitch,8,74)), az=rad(S.wyaw);
+  cam.x=aimx+R0*Math.cos(pol)*Math.sin(az);
+  cam.y=aimy+R0*Math.sin(pol);
+  cam.z=aimz-R0*Math.cos(pol)*Math.cos(az);
+  fwd.x=aimx-cam.x; fwd.y=aimy-cam.y; fwd.z=aimz-cam.z;
+  camBasis();
+  updateFocal();
+
+  var sun=sunAt(S.t), sc=skyColors(sun);
+  ctx.clearRect(0,0,VW,VH);
+  var hY=drawSkyLine(sc);
+  drawGroundBase(hY);
+  drawSun(sun);
+  /* 단면 뷰는 건물을 그리지 않는다 — 옆 동이 방을 가리는 일이 없고 모형처럼 읽힌다 */
+  drawTerrain(sun);
+  drawDistrict(sc);
+  drawPads(sc);
+  drawContours();
+  var st=shadeAt(F.b,F.f,S.t,S.line);
+  drawBayModel(F,BW,st,sun);
+  drawWinChip(F,null,st);
+  drawMiniPlan(F,null);
+}
+function drawBayModel(F,BW,st,sun){
+  var b=F.b, by=F.baseY, D0=F.D0, DEP=D0-ROOM_DEP;
+  var WH=0.98;
+  function P(u,v,dep){ return [b.x+F.tx*u+F.nx*dep, by+v, b.z+F.tz*u+F.nz*dep]; }
+  var light=S.theme==="light", L=BW.list, i, q;
+  var cFloor=light?"#BBA284":"#14171B";
+  var cPart =light?"#EAE5DA":"#272B33";
+  var cPara =light?"#DDD7CA":"#1F232A";
+
+  /* 바닥 */
+  fill3([P(BW.u0,0,D0),P(BW.u1,0,D0),P(BW.u1,0,DEP),P(BW.u0,0,DEP)], cFloor);
+  /* 방마다 빛 웅덩이 */
+  for(i=0;i<L.length;i++){
+    var pl=sunPool(F,L[i],st);
+    if(!pl) continue;
+    var pts=[];
+    for(q=0;q<pl.poly.length;q++) pts.push(P(pl.poly[q][0],0.01,pl.poly[q][1]));
+    if(clipPoly(pts)){
+      var pg2=ctx.createLinearGradient(0,pts[0][1],0,pts[2][1]);
+      pg2.addColorStop(0, light?"rgba(255,253,238,0.99)":"rgba(255,232,178,0.46)");
+      pg2.addColorStop(1, light?"rgba(255,246,212,0.92)":"rgba(255,220,150,0.30)");
+      ctx.fillStyle=pg2; ctx.fill();
+    }
+    if(pl.deep<ROOM_DEP-0.1){
+      var b0=P(pl.raw[3][0],0.012,pl.raw[3][1]), b1=P(pl.raw[2][0],0.012,pl.raw[2][1]);
+      strokeLine3(b0,b1, light?"rgba(236,158,44,0.9)":"rgba(255,210,130,0.55)",1.7);
+    }
+  }
+  /* 방 사이 벽 · 바깥 벽 · 안쪽 벽 (단면 높이) */
+  for(i=0;i<=L.length;i++){
+    var uu=(i===0)?BW.u0:(i===L.length?BW.u1:L[i].u0);
+    fill3([P(uu,0,DEP),P(uu,WH,DEP),P(uu,WH,D0),P(uu,0,D0)], cPart);
+    ctx.save();
+    ctx.strokeStyle=light?"rgba(255,255,255,0.75)":"rgba(255,255,255,0.16)";
+    ctx.lineWidth=1;
+    if(clipPoly([P(uu,0,DEP),P(uu,WH,DEP),P(uu,WH,D0),P(uu,0,D0)])) ctx.stroke();
+    ctx.restore();
+  }
+  fill3([P(BW.u0,0,DEP),P(BW.u1,0,DEP),P(BW.u1,WH,DEP),P(BW.u0,WH,DEP)], cPart);
+  /* 창호 면 — 창이 아닌 곳은 WH, 창 자리는 창대 높이까지만 */
+  for(i=0;i<L.length;i++){
+    var r=L[i];
+    fill3([P(r.u0,0,D0),P(r.wa0,0,D0),P(r.wa0,WH,D0),P(r.u0,WH,D0)], cPara);
+    fill3([P(r.wa1,0,D0),P(r.u1,0,D0),P(r.u1,WH,D0),P(r.wa1,WH,D0)], cPara);
+    fill3([P(r.wa0,0,D0),P(r.wa1,0,D0),P(r.wa1,WIN_SILL,D0),P(r.wa0,WIN_SILL,D0)], cPara);
+    /* 창 자리 — 창대 위 밝은 선 + 창틀 눈금 */
+    ctx.save();
+    ctx.strokeStyle=light?"rgba(255,255,255,0.95)":"rgba(180,205,235,0.4)";
+    ctx.lineWidth=1.4;
+    if(clipPoly([P(r.wa0,WIN_SILL,D0-0.005),P(r.wa1,WIN_SILL,D0-0.005),
+                 P(r.wa1,WIN_SILL+0.035,D0-0.005),P(r.wa0,WIN_SILL+0.035,D0-0.005)])) ctx.stroke();
+    ctx.strokeStyle=light?"rgba(255,255,255,0.85)":"rgba(180,205,235,0.3)";
+    ctx.lineWidth=1.1;
+    for(var mi=1;mi<=r.mul;mi++){
+      var mu2=r.wa0+(r.wa1-r.wa0)*mi/(r.mul+1);
+      strokeLine3(P(mu2,WIN_SILL,D0-0.005),P(mu2,WH-0.12,D0-0.005),
+        light?"rgba(255,255,255,0.7)":"rgba(180,205,235,0.22)",1);
+    }
+    ctx.restore();
+  }
+  /* 마루 널 */
+  var pl2=light?"rgba(120,96,64,0.14)":"rgba(255,255,255,0.05)";
+  for(i=0;i<L.length;i++){
+    for(var pk2=1;pk2<5;pk2++){
+      var pd2=pk2*(ROOM_DEP-0.2)/5;
+      strokeLine3(P(L[i].u0+0.05,0.004,D0-pd2),P(L[i].u1-0.05,0.004,D0-pd2),pl2,0.8);
+    }
+  }
+  /* 방 이름 */
+  for(i=0;i<L.length;i++) drawBayLabel(F,L[i]);
+}
+function drawBayLabel(F,r){
+  var b=F.b, by=F.baseY, D0=F.D0, dep=D0-ROOM_DEP+0.75;
+  var pr=project([b.x+F.tx*r.uc+F.nx*dep, by+0.02, b.z+F.tz*r.uc+F.nz*dep]);
+  if(!pr) return;
+  var sel=(S.wbay===r.i), light=S.theme==="light";
+  ctx.font="800 9.5px -apple-system,system-ui,sans-serif";
+  var tw=ctx.measureText(r.name).width, w=tw+13, h=15;
+  ctx.fillStyle=sel?"rgba(0,122,255,0.94)":(light?"rgba(255,255,255,0.86)":"rgba(28,30,36,0.82)");
+  roundRect(ctx,pr.x-w/2,pr.y-h/2,w,h,6); ctx.fill();
+  ctx.fillStyle=sel?"#fff":(light?"#3A4250":"#DDE2EA");
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(r.name,pr.x,pr.y+0.5);
+}
+/* 정보 칩 — 오른쪽 위 */
+function drawWinChip(F,bay,st){
+  var b=F.b, f=F.f;
+  var room=(S.wbay<0)?"4베이 전체":(bay?bay.name:"거실");
+  var t1=b.short+"동 "+unitNo(f,S.line)+"호 · "+room;
+  var dayM=dayMinutes(b,f,S.line), nowM=litUntil(b,f,S.t,S.line);
+  var t2="일조 "+dur(dayM)+" · 지금 "+dur(nowM)+(st.state==="sun"?" · 햇빛":" · 그늘");
+  var t3="예시 4베이 평면 · 예시 호수";
+  ctx.font="800 9.5px -apple-system,system-ui,sans-serif";
+  var w1=ctx.measureText(t1).width;
+  ctx.font="700 9px -apple-system,system-ui,sans-serif";
+  var w2=ctx.measureText(t2).width;
+  ctx.font="700 8px -apple-system,system-ui,sans-serif";
+  var w3=ctx.measureText(t3).width;
+  var bw=Math.min(VW-24,Math.max(w1,Math.max(w2,w3))+18), bh=44;
+  var bx=VW-bw-10, by2=56;
+  ctx.fillStyle=S.theme==="light"?"rgba(255,255,255,0.82)":"rgba(24,26,32,0.76)";
+  roundRect(ctx,bx,by2,bw,bh,10); ctx.fill();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="800 9.5px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=S.theme==="light"?"#2A3038":"#EDF1F7";
+  ctx.fillText(t1,bx+bw/2,by2+11);
+  ctx.font="700 9px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=st.state==="sun"?"#D97800":(S.theme==="light"?"#70757D":"#A8AEB8");
+  ctx.fillText(t2,bx+bw/2,by2+24);
+  ctx.font="700 8px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=S.theme==="light"?"rgba(112,117,125,0.9)":"rgba(150,157,168,0.9)";
+  ctx.fillText(t3,bx+bw/2,by2+35.5);
+}
+/* ══════════════════════════════════════════════════════════════════
+   v266 · 창가 미니 평면도 — 직방처럼 지금 방·바라보는 방향·방위
+     · 북쪽이 위인 예시 4베이 평면. 방을 누르면 그 방으로 시점이 간다.
+     · 평면 좌표: u(정면 파사드, 밖에서 볼 때 좌→우) · dep(창에서 안쪽)
+   ══════════════════════════════════════════════════════════════════ */
+function planGeom(){
+  var ctl=el.ctlbar?el.ctlbar.getBoundingClientRect():null;
+  var cvr=cv.getBoundingClientRect();
+  var bottom=ctl?Math.max(54,(cvr.bottom-ctl.top)+10):66;
+  var fsNow=!!(R.host&&R.host.classList&&R.host.classList.contains("s3-fs"));
+  /* v266 — 카드는 좁아서 조금 작게, 전체화면은 크게 */
+  var pw=fsNow?clamp(VW*0.30,86,116):clamp(VW*0.26,72,88), ph=pw*0.78+13;
+  return {x:VW-pw-16, y:VH-ph-bottom-2, w:pw, h:ph};
+}
+function drawMiniPlan(F,bay){
+  PLANHIT.length=0;
+  var G=planGeom(), BW=F.bays, b=F.b, light=S.theme==="light";
+  var Fd=rad(b.front), cf=Math.cos(Fd), sf=Math.sin(Fd);
+  function PP(u,dep){ return [u*(-cf)+dep*(-sf), u*(-sf)+dep*cf]; }
+  var corners=[], i, j, R, pp;
+  for(i=0;i<BW.list.length;i++){
+    R=BW.list[i];
+    var q=[[R.u0,0],[R.u1,0],[R.u1,ROOM_DEP],[R.u0,ROOM_DEP]];
+    for(j=0;j<4;j++){ pp=PP(q[j][0],q[j][1]); corners.push(pp); }
+  }
+  var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  for(i=0;i<corners.length;i++){
+    mnx=Math.min(mnx,corners[i][0]); mxx=Math.max(mxx,corners[i][0]);
+    mny=Math.min(mny,corners[i][1]); mxy=Math.max(mxy,corners[i][1]);
+  }
+  var padX=9, padT=7, padB=15;
+  var sc=Math.min((G.w-2*padX)/Math.max(0.6,mxx-mnx),(G.h-padT-padB)/Math.max(0.6,mxy-mny));
+  var ox=G.x+G.w/2-(mnx+mxx)/2*sc, oy=G.y+padT+(G.h-padT-padB)/2-(mny+mxy)/2*sc;
+  function SX(a){ return ox+a*sc; }
+  function SY(a){ return oy+a*sc; }
+
+  /* 카드 */
+  ctx.save();
+  ctx.shadowColor=light?"rgba(16,24,40,.16)":"rgba(0,0,0,.55)";
+  ctx.shadowBlur=12; ctx.shadowOffsetY=3;
+  roundRect(ctx,G.x,G.y,G.w,G.h,12);
+  ctx.fillStyle=light?"rgba(255,255,255,.90)":"rgba(26,28,34,.88)";
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=light?"rgba(60,60,67,.10)":"rgba(255,255,255,.14)";
+  ctx.lineWidth=1; ctx.stroke();
+
+  /* 방 — 창가 면을 밝은 선으로, 고른 방은 파란 테두리 */
+  for(i=0;i<BW.list.length;i++){
+    R=BW.list[i];
+    var on=(S.wbay===R.i);
+    var poly2=[PP(R.u0,0),PP(R.u1,0),PP(R.u1,ROOM_DEP),PP(R.u0,ROOM_DEP)];
+    var sp=[];
+    for(j=0;j<4;j++) sp.push([SX(poly2[j][0]),SY(poly2[j][1])]);
+    ctx.beginPath(); ctx.moveTo(sp[0][0],sp[0][1]);
+    for(j=1;j<4;j++) ctx.lineTo(sp[j][0],sp[j][1]);
+    ctx.closePath();
+    ctx.fillStyle=on?(light?"rgba(10,132,255,.15)":"rgba(10,132,255,.26)")
+      :(light?"rgba(238,240,244,.96)":"rgba(50,54,64,.92)");
+    ctx.fill();
+    ctx.strokeStyle=on?"rgba(10,132,255,.9)":(light?"rgba(126,134,146,.46)":"rgba(152,162,178,.38)");
+    ctx.lineWidth=on?1.4:0.9; ctx.stroke();
+    var w0=PP(R.wa0,0), w1=PP(R.wa1,0);
+    ctx.beginPath();
+    ctx.moveTo(SX(w0[0]),SY(w0[1])); ctx.lineTo(SX(w1[0]),SY(w1[1]));
+    ctx.strokeStyle=on?"#0A84FF":(light?"rgba(92,152,222,.9)":"rgba(120,180,255,.82)");
+    ctx.lineWidth=on?2.6:1.9; ctx.stroke();
+    PLANHIT.push({i:R.i,poly:sp});
+  }
+
+  /* 지금 보는 방·시선 부채꼴 */
+  if(bay){
+    var ucur=bay.uc+clamp(S.wu,-(bay.w/2-0.45),(bay.w/2-0.45));
+    var dp=PP(ucur,clamp(S.wt,0.8,ROOM_DEP-0.1));
+    var dx=SX(dp[0]), dy=SY(dp[1]);
+    var hf=Math.atan((VW*0.5)/focal)*180/Math.PI;   /* 화각 반각 */
+    var rr=Math.max(15,Math.min(G.w,G.h)*0.46);
+    ctx.save();
+    roundRect(ctx,G.x+1,G.y+1,G.w-2,G.h-2,11); ctx.clip();
+    var wg=ctx.createRadialGradient(dx,dy,0,dx,dy,rr);
+    wg.addColorStop(0,light?"rgba(255,160,48,.55)":"rgba(255,186,104,.52)");
+    wg.addColorStop(1,light?"rgba(255,160,48,0)":"rgba(255,186,104,0)");
+    ctx.beginPath(); ctx.moveTo(dx,dy);
+    for(var a=S.wyaw-hf;a<=S.wyaw+hf+0.01;a+=2){
+      ctx.lineTo(dx+Math.sin(rad(a))*rr, dy-Math.cos(rad(a))*rr);
+    }
+    ctx.closePath(); ctx.fillStyle=wg; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dx,dy);
+    ctx.lineTo(dx+Math.sin(rad(S.wyaw))*rr*0.92, dy-Math.cos(rad(S.wyaw))*rr*0.92);
+    ctx.strokeStyle=light?"rgba(226,113,18,.85)":"rgba(255,190,110,.9)";
+    ctx.lineWidth=1.4; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(dx,dy,3.4,0,Math.PI*2);
+    ctx.fillStyle="#FF9F0A"; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=1.4; ctx.stroke();
+  }
+
+  /* 방위 — 북쪽이 위 */
+  ctx.font="800 7.5px -apple-system,system-ui,sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="#FF453A"; ctx.fillText("북",G.x+G.w/2,G.y-6);
+  ctx.fillStyle=light?"rgba(92,100,112,.85)":"rgba(188,198,214,.82)";
+  ctx.fillText("남",G.x+G.w/2,G.y+G.h+6);
+  ctx.fillText("서",G.x-6,G.y+G.h/2);
+  ctx.fillText("동",G.x+G.w+6,G.y+G.h/2);
+
+  /* 작은 표기 — 예시 평면 */
+  ctx.font="700 6.8px -apple-system,system-ui,sans-serif";
+  ctx.fillStyle=light?"rgba(122,128,138,.95)":"rgba(158,166,180,.9)";
+  ctx.fillText("예시 4베이 평면",G.x+G.w/2,G.y+G.h-6.5);
+
+  if(el.viz) el.viz.style.setProperty("--planH",Math.max(0,Math.round(VH-G.y)-70)+"px");
+  PLANBOX=G;
+}
+var PLANBOX=null;
+function inPoly2(poly,x,y){
+  var c=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var a=poly[i], b=poly[j];
+    if(((a[1]>y)!==(b[1]>y)) && (x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) c=!c;
+  }
+  return c;
+}
+function clipNear(cp){
+  var out=[], i;
+  for(i=0;i<cp.length;i++){
+    var a=cp[i], b=cp[(i+1)%cp.length];
+    var ain=a.z>=NEAR, bin=b.z>=NEAR;
+    if(ain) out.push(scr(a));
+    if(ain!==bin){
+      var t=(NEAR-a.z)/(b.z-a.z);
+      out.push(scr({x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:NEAR}));
+    }
+  }
+  return out;
+}
+function clipRect2(poly,u0,u1,d0,d1){
+  function clip(pts,inside,inter){
+    var out=[];
+    for(var i=0;i<pts.length;i++){
+      var a=pts[i], b=pts[(i+1)%pts.length];
+      var ai=inside(a), bi=inside(b);
+      if(ai) out.push(a);
+      if(ai!==bi) out.push(inter(a,b));
+    }
+    return out;
+  }
+  var p=poly;
+  p=clip(p,function(q){return q[0]>=u0;},function(a,b){var t=(u0-a[0])/(b[0]-a[0]);return [u0,a[1]+(b[1]-a[1])*t];});
+  p=clip(p,function(q){return q[0]<=u1;},function(a,b){var t=(u1-a[0])/(b[0]-a[0]);return [u1,a[1]+(b[1]-a[1])*t];});
+  p=clip(p,function(q){return q[1]>=d0;},function(a,b){var t=(d0-a[1])/(b[1]-a[1]);return [a[0]+(b[0]-a[0])*t,d0];});
+  p=clip(p,function(q){return q[1]<=d1;},function(a,b){var t=(d1-a[1])/(b[1]-a[1]);return [a[0]+(b[0]-a[0])*t,d1];});
+  return p;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   10. UI
+   ══════════════════════════════════════════════════════════════════ */
+var el={
+  metaSun:R.getElementById("metaSun"), metaDir:R.getElementById("metaDir"),
+  metaShadow:R.getElementById("metaShadow"),
+  timeLabel:R.getElementById("timeLabel"), sunPhase:R.getElementById("sunPhase"),
+  verdict:R.getElementById("verdict"), verdictIcon:R.getElementById("verdictIcon"),
+  verdictTitle:R.getElementById("verdictTitle"), verdictSub:R.getElementById("verdictSub"),
+  statNow:R.getElementById("statNow"), statDay:R.getElementById("statDay"),
+  tblLab:R.getElementById("tblLab"), tbl:R.querySelector("#tbl tbody"),
+  dial:R.getElementById("dial"), strip:R.getElementById("strip"),
+  sb:R.getElementById("sb"), timeRange:R.getElementById("timeRange"),
+  sunDetail:R.getElementById("sunDetail"), dragHint:R.getElementById("dragHint"),
+  sundot:R.getElementById("sundot"), viz:R.getElementById("viz"),
+  floorRange:R.getElementById("floorRange"), floorVal:R.getElementById("floorVal"),
+  floorMax:R.getElementById("floorMax"), zoomBadge:R.getElementById("zoomBadge"),
+  terrSlope:R.getElementById("terrSlope"), terrRelief:R.getElementById("terrRelief"),
+  terrHigh:R.getElementById("terrHigh"), terrLow:R.getElementById("terrLow"),
+  terrNote:R.getElementById("terrNote"), visBadge:R.getElementById("visBadge"),
+  fsUnitTxt:R.getElementById("fsUnitTxt"), fsUnit:R.getElementById("fsUnit"),
+  fsScrim:R.getElementById("fsScrim"), fsSheetX:R.getElementById("fsSheetX"),
+  linebar:R.getElementById("linebar"),
+  dockFold:R.getElementById("dockFold"), dockFoldTxt:R.getElementById("dockFoldTxt"),
+  bays:R.getElementById("bays"), dists:R.getElementById("dists"),
+  ctlbar:R.getElementById("ctlbar"),
+  fsSheetTitle:R.getElementById("fsSheetTitle"),
+  z6Panel:R.getElementById("z6Panel"), z6Close:R.getElementById("z6Close"),
+  z6Sun:R.getElementById("z6Sun"), z6SunSt:R.getElementById("z6SunSt"),
+  dock:R.querySelector('[data-s3="time"]')
+};
+
+function syncDockCss(){
+  if(R.host) R.host.classList.toggle("dock-min",!!S.dockMin);
+  if(el.dockFold){
+    el.dockFold.setAttribute("aria-expanded",S.dockMin?"false":"true");
+    el.dockFold.setAttribute("aria-label",S.dockMin?"아래 독 펼치기":"아래 독 접기");
+  }
+  if(el.dockFoldTxt) el.dockFoldTxt.textContent=S.dockMin?"펼치기":"접기";
+}
+function buildSelect(){
+  var html="";
+  for(var i=0;i<D.length;i++){
+    if(S.blk>=0 && D[i].blk!==S.blk) continue;
+    html+='<option value="'+i+'">'+D[i].name+' · '+BLOCKS[D[i].blk].name+' · 최고 '+D[i].f+'층</option>';
+  }
+  el.sb.innerHTML=html;
+  el.sb.value=String(S.sel);
+}
+function buildStrip(){
+  var h="";
+  for(var i=0;i<12;i++) h+='<button data-h="'+(7+i)+'" aria-label="'+(7+i)+'시"></button>';
+  el.strip.innerHTML=h;
+}
+var cacheDay={};
+function dayCached(b,f,line,sn){
+  var k=b.id+"|"+f+"|"+line+"|"+sn;
+  if(cacheDay[k]!==undefined) return cacheDay[k];
+  var keep=S.season; S.season=sn;
+  var v=dayMinutes(b,f,line);
+  S.season=keep;
+  cacheDay[k]=v;
+  return v;
+}
+function floorsOf(b){
+  var max=b.f, fs=[5,15,25,max];
+  var out=[];
+  for(var i=0;i<fs.length;i++){
+    var f=Math.min(fs[i],max);
+    if(f<1) continue;
+    if(out.indexOf(f)<0) out.push(f);
+  }
+  return out;
+}
+function setTxt(e,t){ if(e&&e.textContent!==t) e.textContent=t; }
+function updateUI(){
+  updateTimeUI(0, true);
+  updateDetailUI();
+}
+/* 시간에 따라 매 프레임 바뀌는 것 — 값이 같으면 DOM 을 건드리지 않는다 */
+function updateTimeUI(now, full){
+  var b=mainBox(), f=unitFloor(), line=S.line;
+  var sun=sunAt(S.t), sp=daySpan();
+  var maxH=0;
+  for(var i=0;i<B.length;i++) maxH=Math.max(maxH,B[i].gy+B[i].H);
+  var shl=sun.alt>1? Math.round((maxH-TERRAIN.min)/Math.tan(rad(sun.alt))) : 0;
+  setTxt(el.metaSun,sun.alt>0.6?"☀":"☾");
+  setTxt(el.metaDir,dirName(sun.az)+(sun.alt>0?"":" (지평선 아래)"));
+  setTxt(el.metaShadow, sun.alt>6 ? ("그림자 최대 "+shl.toLocaleString()+"m")
+    : (sun.alt>1 ? "해가 낮아 그림자가 매우 길어요" : "해가 진 시간"));
+  var sd='<b>☀</b> 일출 '+hhmm(sp.rise,1)+' · 일몰 '+hhmm(sp.set,1)+' · 낮 '+dur(sp.set-sp.rise);
+  if(el.sunDetail.innerHTML!==sd) el.sunDetail.innerHTML=sd;
+  setTxt(el.timeLabel,hhmm(S.t));
+  setTxt(el.sunPhase,(Math.abs(S.t-sp.noon)<8?"남중":(S.t<sp.noon?"오전":"오후"))+" · 고도 "+sun.alt.toFixed(1)+"°");
+  el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";
+  if(el.sundot){
+    var sa=rad(sun.az), rr=12.5;
+    el.sundot.style.transform="translate("+(rr*Math.sin(sa)).toFixed(1)+"px,"+(-rr*Math.cos(sa)).toFixed(1)+"px)";
+    el.sundot.style.opacity=sun.alt>0?"1":"0.25";
+  }
+  if(!el.timeRange.matches(":active")){
+    var tv=String(Math.round(S.t/5)*5);
+    if(el.timeRange.value!==tv) el.timeRange.value=tv;
+  }
+  /* 무거운 부분은 재생 중 100~180ms 간격으로만 */
+  if(full || now-UI_T.v>100){ updateVerdict(b,f,line,sun); UI_T.v=now; }
+  if(full || now-UI_T.s>180){ updateStrip(b,f,line); UI_T.s=now; }
+}
+var UI_T={v:0,s:0};
+function updateVerdict(b,f,line,sun){
+  var v=shadeAt(b,f,S.t,line);
+  var icons={sun:"☀️",shade:"🌥",back:"🌥",night:"🌙"};
+  var title={sun:"햇빛이 들어와요",shade:"다른 동에 가려져 있어요",back:"해가 반대편이에요",night:"아직 해가 떠 있지 않아요"};
+  var st=v.state==="sun"?"sun":(v.state==="night"?"night":"shade");
+  if(el.verdict.getAttribute("data-state")!==st) el.verdict.setAttribute("data-state",st);
+  setTxt(el.verdictIcon,icons[v.state]);
+  setTxt(el.verdictTitle,title[v.state]);
+  var sub=SEASONS[S.season].label+" "+hhmm(S.t)+" · "+BLOCKS[b.blk].name+" "+b.name+" "+unitNo(f,line)+"호 "+f+"층 "+dirName(b.front)+" 창";
+  sub+=" · 표고 "+Math.round(b.gy+(f-1)*FLOOR_H)+"m";
+  if(v.state==="shade") sub+= v.occ ? (" · "+(v.occ.name===b.name?"같은 동 다른 코어":v.occ.name)+" 그림자") : " · 지형(능선)에 가림";
+  setTxt(el.verdictSub,sub);
+  setTxt(el.statNow,dur(litUntil(b,f,S.t,line)));
+}
+function updateStrip(b,f,line){
+  var btns=el.strip.children;
+  for(var s2=0;s2<btns.length;s2++){
+    var h=7+s2, t=h*60+30;
+    var st2=shadeAt(b,f,t,line);
+    var cls=(st2.state==="sun"?"on":(st2.state==="night"?"night":""));
+    if(Math.floor(S.t/60)===h) cls+=" now";
+    if(btns[s2].className!==cls) btns[s2].className=cls;
+  }
+}
+/* 동·층·계절이 바뀔 때만 — 표 다시 그리기 포함 */
+function updateDetailUI(){
+  var b=mainBox(), f=unitFloor(), line=S.line;
+  setTxt(el.statDay,dur(dayCached(b,f,line,S.season)));
+  setTxt(el.statDay.nextElementSibling,SEASONS[S.season].label+" 하루 일조 시간");
+  /* 표 */
+  setTxt(el.tblLab,BLOCKS[b.blk].name+" "+b.name+" · "+(101+line)+" 라인 층별 일조");
+  var fs=floorsOf(b), head="";
+  for(var hi=0;hi<fs.length;hi++) head+="<th>"+(hi===fs.length-1&&b.f>25?"최고 "+fs[hi]+"층":fs[hi]+"층")+"</th>";
+  R.querySelector("#tbl thead tr").innerHTML="<th>계절</th>"+head;
+  var rows=[["spring","봄","e"],["summer","여름","s"],["autumn","가을","w"],["winter","겨울","w"]];
+  var th="";
+  for(var r=0;r<rows.length;r++){
+    th+="<tr><td><span class='sw "+rows[r][2]+"'></span>"+rows[r][1]+"</td>";
+    for(var fi=0;fi<fs.length;fi++){
+      var val=dayCached(b,fs[fi],line,rows[r][0]);
+      th+="<td class='"+(fs[fi]===f?"hi":"")+"'>"+dur(val)+"</td>";
+    }
+    th+="</tr>";
+  }
+  el.tbl.innerHTML=th;
+  setTxt(el.floorVal,String(f));
+  setTxt(el.floorMax,"/"+b.f);
+  buildLinebar(f);
+  var zt=(S.mode==="window"?S.wzoom:S.zoom).toFixed(1)+"×";
+  if(el.zoomBadge.textContent!==zt) el.zoomBadge.textContent=zt;
+  setTxt(el.fsUnitTxt,b.name+" "+unitNo(f,line)+"호 · "+f+"층"
+    +(S.mode==="window"?" · "+(S.wbay<0?"4베이":BAY_SPEC[clamp(S.wbay,0,BAY_SPEC.length-1)].name):""));
+}
+/* v266 — 101·102·103 라인 대신 "2002호" 처럼 호수로 고른다 */
+function buildLinebar(f){
+  if(!el.linebar) return;
+  var fv=f||unitFloor(), sub=["1호 · 좌","2호 · 중앙","3호 · 우"], h="";
+  for(var i=0;i<3;i++){
+    h+='<button data-line="'+i+'" aria-pressed="'+(S.line===i?"true":"false")+'"><b>'+unitNo(fv,i)+'</b><i>'+sub[i]+'</i></button>';
+  }
+  if(el.linebar.getAttribute("data-f")!==String(fv)){
+    el.linebar.setAttribute("data-f",String(fv)); el.linebar.innerHTML=h;
+  } else {
+    /* 값만 바뀌었으면 aria 만 맞춘다 */
+    var bs=el.linebar.children;
+    for(var j=0;j<bs.length;j++) bs[j].setAttribute("aria-pressed",j===S.line?"true":"false");
+  }
+}
+function viewAz(){ return S.mode==="window"? S.wyaw : S.az; }
+
+/* ── 상태 변경 ───────────────────────────────────────── */
+function setSeason(sn){
+  S.season=sn; cacheDay={};
+  var bs=R.querySelectorAll("#seasons .season");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-season")===sn?"true":"false");
+  var sp=daySpan();
+  S.t=Math.round(sp.noon/5)*5;
+  S.dirty=true; updateUI(); draw();
+}
+function setTime(t){
+  S.t=clamp(Math.round(t/5)*5,420,1080);
+  S.dirty=true; updateUI(); draw();
+}
+function syncBayChips(){
+  var bs=R.querySelectorAll("#bays button");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-bay")===S.wbay?"true":"false");
+}
+function syncDistChips(){
+  var bs=R.querySelectorAll("#dists button");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-dist")===S.wdist?"true":"false");
+}
+function setView(v){
+  S.view=v;
+  var bs=R.querySelectorAll("#views button");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-view")===v?"true":"false");
+  if(v==="window"){ setMode("window"); S.dirty=true; draw(); return; }
+  setMode("plan");
+  var map={all:[164,34],s:[186,32],se:[150,34],sw:[222,34]};
+  var m=map[v]||map.all;
+  S.azT=m[0]; S.polarT=m[1]; S.zoomT=(v==="all"?1.4:1.2); S.anim=true;
+  S.vaz=0; S.vpolar=0;
+  S.wdist=1; syncDistChips();
+  focusBlock(S.blk,true);
+  S.autoPause=0;
+  S.dirty=true;
+}
+function focusBlock(k,instant){
+  var c=blkCenter(k);
+  S.txT=c.x; S.tzT=c.z;
+  if(instant){ S.tx=c.x; S.tz=c.z; }
+  S.dirty=true;
+}
+/* 창가 모드 기본 시점 — 방이면 프리셋 거리·화각, 4베이면 궤도 거리·고도 */
+function windowBase(){
+  var F=roomFrame();
+  S.wManual=false; S.wu=0; S.wuT=0;
+  if(S.wbay<0){
+    var od=ODIST[clamp(S.wdist,0,2)];
+    var az=Math.atan2(F.nx,-F.nz)*180/Math.PI;
+    if(az<0) az+=360;
+    S.wyaw=az; S.wyawT=az;
+    S.wpitch=od.e; S.wpitchT=od.e;
+    S.wzoomT=clamp(od.z,ZMIN_W,ZMAX_W);
+  }else{
+    var wd=WDIST[clamp(S.wdist,0,2)];
+    var wy=winBaseYaw();
+    S.wyaw=wy; S.wyawT=wy;
+    S.wt=wd.t; S.wtT=wd.t;
+    S.wpitch=wd.p; S.wpitchT=wd.p;
+    S.wzoomT=clamp(wd.z,ZMIN_W,ZMAX_W);
+  }
+  if(Math.abs(S.wzoomT-S.wzoom)<0.001) S.wzoom=S.wzoomT;
+  return {F:F};
+}
+function setWinHint(){
+  if(!el.dragHint) return;
+  el.dragHint.textContent=(S.wbay<0)
+    ? "끌어서 돌려 보기 · 두 손가락으로 확대·이동"
+    : "끌어서 둘러보기 · 두 손가락으로 확대·이동";
+}
+function setMode(m){
+  if(S.mode===m) return;
+  if(m==="window"){ closeUnits(); shutSheetNow(); }
+  S.mode=m;
+  if(m==="window"){ windowBase(); setWinHint(); updateFocal(); }
+  else if(el.dragHint){ el.dragHint.textContent="손가락으로 돌려 보세요 · 두 손가락 확대·이동"; }
+  el.viz.classList.toggle("win",m==="window");
+  if(m!=="window"&&el.viz) el.viz.style.setProperty("--planH","0px");
+  updateFocal(); S.dirty=true; updateUI(); draw();
+}
+function setBay(i){
+  S.wbay=clamp(i,-1,BAY_SPEC.length-1);
+  syncBayChips();
+  if(S.mode==="window"){ windowBase(); setWinHint(); }
+  S.dirty=true; updateUI(); draw();
+}
+function setDist(i){
+  S.wdist=clamp(i,0,2);
+  syncDistChips();
+  if(S.mode==="window"){
+    if(S.wbay<0){
+      var od=ODIST[S.wdist];
+      S.wzoomT=clamp(od.z,ZMIN_W,ZMAX_W);
+      S.wpitchT=od.e; S.wManual=false;
+    }else{
+      var wd=WDIST[S.wdist];
+      S.wtT=wd.t; S.wpitchT=wd.p; S.wManual=false;
+      S.wzoomT=clamp(wd.z,ZMIN_W,ZMAX_W);
+    }
+  }else{
+    var z=[1.95,1.34,0.9][S.wdist];
+    S.zoomT=clamp(z,ZMIN,ZMAX); S.anim=true; S.vaz=0; S.vpolar=0;
+    if(S.wdist===0) focusBlock(S.blk);
+  }
+  S.dirty=true; updateUI(); draw();
+}
+function setBuilding(i){
+  S.sel=clamp(i,0,D.length-1);
+  el.sb.value=String(S.sel);
+  var b=mainBox();
+  if(S.floor>b.f) S.floor=b.f;
+  el.floorRange.max=String(b.f);
+  el.floorRange.value=String(S.floor);
+  if(S.blk>=0 && D[S.sel].blk!==S.blk){
+    S.blk=D[S.sel].blk;
+    var bb=R.querySelectorAll("#blkbar button");
+    for(var q=0;q<bb.length;q++) bb[q].setAttribute("aria-pressed", +bb[q].getAttribute("data-blk")===S.blk?"true":"false");
+    buildSelect(); el.sb.value=String(S.sel);
+  }
+  if(S.mode!=="window") focusBlock(S.blk);
+  if(S.mode==="window") windowBase();
+  S.dirty=true; updateUI(); draw();
+}
+function setFloor(f){
+  var b=mainBox();
+  S.floor=clamp(Math.round(f),1,b.f);
+  if(S.mode==="window") windowBase();
+  S.dirty=true; updateUI(); draw();
+}
+function setLine(l){
+  S.line=clamp(l,0,2);
+  var bs=R.querySelectorAll("#linebar button");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-line")===S.line?"true":"false");
+  if(S.mode==="window") windowBase();
+  S.dirty=true; updateUI(); draw();
+}
+function setBlk(k){
+  S.blk=k;
+  var bs=R.querySelectorAll("#blkbar button");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-blk")===k?"true":"false");
+  var cur=dongSel(), target=S.sel;
+  if(k>=0 && cur.blk!==k){
+    for(var j=0;j<D.length;j++){ if(D[j].blk===k){ target=j; break; } }
+  }
+  S.sel=target;
+  buildSelect();
+  var b=mainBox();
+  if(S.floor>b.f) S.floor=b.f;
+  el.floorRange.max=String(b.f);
+  el.floorRange.value=String(S.floor);
+  focusBlock(k);
+  S.zoomT=S.mode==="window"?S.zoomT:1;
+  if(S.mode==="window") windowBase();
+  S.dirty=true; updateUI(); draw();
+}
+function setZoom(z){
+  S.zoomT=clamp(z,ZMIN,ZMAX);
+  S.zoom=clamp(S.zoomT,ZMIN,ZMAX);
+  S.anim=false;
+  var t=S.zoom.toFixed(1)+"×";
+  if(el.zoomBadge.textContent!==t) el.zoomBadge.textContent=t;
+  S.dirty=true;
+}
+/* 창가 화각 — 각 방·4베이 모두 0.55× 광각 ~ 2.6× 클로즈업 */
+function setWZoom(z){
+  S.wzoomT=clamp(z,ZMIN_W,ZMAX_W);
+  S.wzoom=S.wzoomT;
+  updateFocal();
+  var t=S.wzoom.toFixed(1)+"×";
+  if(el.zoomBadge.textContent!==t) el.zoomBadge.textContent=t;
+  S.dirty=true;
+}
+/* 두 손가락 이동 — 바깥 뷰는 구역 안에서 타깃 이동, 창가 방은 실내 시점 이동 */
+function panPlan(dx,dy){
+  var k=radiusNow()/Math.max(60,focal);
+  var fx=fwd.x, fz=fwd.z, fl=Math.sqrt(fx*fx+fz*fz)||1; fx/=fl; fz/=fl;
+  S.txT=clamp(S.txT+(fx*dy-rgt.x*dx)*k, SITE_BB.x0+26, SITE_BB.x1-26);
+  S.tzT=clamp(S.tzT+(fz*dy-rgt.z*dx)*k, SITE_BB.z0+26, SITE_BB.z1-26);
+  S.dirty=true;
+}
+function panRoom(dx,dy){
+  var F=roomFrame(), bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
+  var k=(S.wt||3)/Math.max(80,focal);
+  S.wuT=clamp(S.wuT-dx*k*2.2, -(bay.w/2-0.5), bay.w/2-0.5);
+  S.wtT=clamp(S.wtT-dy*k*2.2, 1.0, ROOM_DEP-0.18);
+  S.dirty=true;
+}
+/* ── 전체화면 시트(동·층·지형·표) ─────────────────── */
+function setSheetTitle(){
+  if(!el.fsSheetTitle) return;
+  var z6=!!(R.host&&R.host.classList.contains("z6-open"));
+  setTxt(el.fsSheetTitle, z6?"옆 구역 · 서금사6구역":"동 · 층 · 일조 자세히");
+}
+/* v272 — 창가로 들어갈 때는 시트를 애니메이션 없이 즉시 감춘다(내려가는 시트가 비치지 않게) */
+function shutSheetNow(){
+  if(!R.host) return;
+  if(!R.host.classList.contains("unit-open")&&!R.host.classList.contains("z6-open")) return;
+  R.host.classList.add("sheet-shut");
+  R.host.classList.remove("unit-open","z6-open");
+  setSheetTitle();
+  setTimeout(function(){ if(R.host) R.host.classList.remove("sheet-shut"); }, 80);
+}
+function setSheet(on){
+  if(!R.host) return;
+  R.host.classList.toggle("unit-open", !!on);
+  if(!on) R.host.classList.remove("z6-open","z6-inline");
+  if(on){ S.play=false; updatePlay(); }
+  setSheetTitle();
+}
+/* v267 — 6구역 요약 시트. 전체화면은 아래에서 올라오는 v265 시트를 그대로 쓰고,
+   카드는 별도 화면 전환 없이 카드 안에 펼쳐 스크롤한다 */
+function setZone6(on){
+  if(!R.host) return;
+  if(R.host.classList.contains("s3-fs")){
+    R.host.classList.toggle("z6-open", !!on);
+    R.host.classList.toggle("unit-open", !!on);
+    if(on){ S.play=false; updatePlay(); }
+    setSheetTitle();
+    S.dirty=true;
+  }else{
+    R.host.classList.toggle("z6-inline", !!on);
+    if(on&&el.z6Panel){
+      try{ el.z6Panel.scrollIntoView({behavior:"smooth",block:"center"}); }
+      catch(e){ try{ el.z6Panel.scrollIntoView(); }catch(e2){} }
+    }
+  }
+}
+/* v264 — 하단 독 접기/펼치기 */
+function setDockMin(on){
+  if(!R.host) return;
+  S.dockMin=!!on;
+  R.host.classList.toggle("dock-min",S.dockMin);
+  if(el.dockFold){
+    el.dockFold.setAttribute("aria-expanded",S.dockMin?"false":"true");
+    el.dockFold.setAttribute("aria-label",S.dockMin?"아래 독 펼치기":"아래 독 접기");
+  }
+  if(el.dockFoldTxt) el.dockFoldTxt.textContent=S.dockMin?"펼치기":"접기";
+  syncDockVar(); updateFocal();
+  S.dirty=true; draw();
+}
+
+/* ── 입력 ─────────────────────────────────────────────── */
+var GAIN_AZ=0.26, GAIN_POL=0.20;
+var drag=null, pinch=null, ptrs={}, lastTap=0, lastTapX=0, lastTapY=0;
+
+cv.addEventListener("pointerdown",function(e){
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs);
+  if(ids.length===2){
+    var a=ptrs[ids[0]], b=ptrs[ids[1]];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y), z:(S.mode==="window"?S.wzoom:S.zoom),
+           mx:(a.x+b.x)/2, my:(a.y+b.y)/2};
+    drag=null;
+    return;
+  }
+  if(ids.length===1){
+    drag={x:e.clientX,y:e.clientY, az:S.az, polar:S.polar, wyaw:S.wyaw, wpitch:S.wpitch,
+          moved:0, t:performance.now(), lx:e.clientX, ly:e.clientY, lt:performance.now()};
+    S.vaz=0; S.vpolar=0; S.anim=false;
+    /* v272 — 화면을 끌어도 해의 이동(재생)은 계속 흐른다. 카메라만 움직인다.
+       자동 회전만 손가락을 따라가는 동안·잠시 멈춘다 */
+    S.autoPause=performance.now()+6000;
+  }
+});
+cv.addEventListener("pointermove",function(e){
+  if(ptrs[e.pointerId]) ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs);
+  if(pinch && ids.length>=2){
+    var a=ptrs[ids[0]], b=ptrs[ids[1]];
+    var d2=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch.d>12){
+      if(S.mode==="window") setWZoom(pinch.z*(d2/pinch.d));
+      else setZoom(pinch.z*(d2/pinch.d));
+    }
+    /* v264 — 두 손가락 이동 = 시점 이동(위아래·좌우) */
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    var pdx=mx-pinch.mx, pdy=my-pinch.my;
+    if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2){
+      if(S.mode==="window"&&S.wbay>=0) panRoom(pdx,pdy);
+      else if(S.mode!=="window") panPlan(pdx,pdy);
+    }
+    pinch.mx=mx; pinch.my=my;
+    el.dragHint.classList.add("off");
+    return;
+  }
+  if(!drag) return;
+  var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  drag.moved=Math.max(drag.moved, Math.hypot(dx,dy));
+  if(S.mode==="window"){
+    if(S.wbay<0){
+      /* 4베이 — 모델을 끌어 돌린다 */
+      S.wyaw=drag.wyaw-dx*0.24;
+      S.wpitch=clamp(drag.wpitch+dy*0.20, 8, 74);
+    }else{
+      var wb=winBaseYaw(), yy=drag.wyaw-dx*0.20;
+      while(yy-wb>180) yy-=360; while(wb-yy>180) yy+=360;
+      S.wyaw=clamp(yy, wb-92, wb+92);
+      S.wpitch=clamp(drag.wpitch+dy*0.16, -68, 42);
+    }
+    S.wManual=true;
+    S.wyawT=S.wyaw; S.wpitchT=S.wpitch;
+  }else{
+    var az=drag.az-dx*GAIN_AZ, pol=drag.polar+dy*GAIN_POL;
+    if(pol<PMIN) pol=PMIN-(PMIN-pol)*0.35;
+    if(pol>PMAX) pol=PMAX+(pol-PMAX)*0.35;
+    S.az=az; S.polar=pol;
+    var now=performance.now(), dtl=now-drag.lt;
+    if(dtl>0){
+      S.vaz=-(e.clientX-drag.lx)*GAIN_AZ/dtl;
+      S.vpolar=(e.clientY-drag.ly)*GAIN_POL/dtl;
+    }
+    drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=now;
+  }
+  if(drag.moved>8){
+    el.dragHint.classList.add("off");
+    if(S.mode!=="window"){
+      var bs=R.querySelectorAll("#views button");
+      for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed","false");
+    }
+  }
+  S.dirty=true;
+});
+cv.addEventListener("pointerup",function(e){
+  var wasDrag=drag;
+  delete ptrs[e.pointerId];
+  var ids=Object.keys(ptrs);
+  if(ids.length<2) pinch=null;
+  if(drag && ids.length===0){
+    drag=null;
+    var wasTap=wasDrag.moved<8 && (performance.now()-wasDrag.t)<420;
+    if(wasTap){
+      var now=performance.now();
+      if(now-lastTap<330 && Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<28){
+        resetView(); lastTap=0;
+      }else{
+        lastTap=now; lastTapX=e.clientX; lastTapY=e.clientY;
+        pickAt(e.clientX,e.clientY);
+      }
+    }
+    /* 관성 유지, 경계 밖이면 스프링 복귀 */
+  }
+});
+cv.addEventListener("pointercancel",function(e){
+  delete ptrs[e.pointerId];
+  if(Object.keys(ptrs).length<2) pinch=null;
+  drag=null;
+});
+cv.addEventListener("wheel",function(e){
+  e.preventDefault();
+  /* v262 — 이벤트마다 그리지 않고 다음 프레임에 한 번만 */
+  if(S.mode==="window") setWZoom(S.wzoom*Math.exp(-e.deltaY*0.0016));
+  else setZoom(S.zoom*Math.exp(-e.deltaY*0.0016));
+},{passive:false});
+
+function winBaseYaw(){
+  var b=mainBox();
+  var cr=Math.cos(rad(b.rot)), sr=Math.sin(rad(b.rot));
+  return (Math.atan2(-sr,-cr)*180/Math.PI+360)%360;
+}
+/* v269 — 첫 화면 구도: 단지(26개동)가 화면을 채우되 잘리지 않게 줌을 맞춘다.
+   v273 — ① 화면 위 HUD 를 걷었으니 왼쪽 여백을 없애고
+          ② 전체화면에서는 하단 유리 독이 덮는 높이까지 빼고, 남은 영역의 *가운데*에
+             단지가 오도록 시야 중심(S.cy)을 같이 맞춘다.
+             (독 높이를 빼지 않으면 단지가 화면 위로 밀려나 '빈 화면'처럼 보였다) */
+function fitSiteZoom(){
+  if(S.mode==="window") return;
+  if(!(VW>60)||!(VH>60)) return;
+  var fs=!!(R.host&&R.host.classList&&R.host.classList.contains("s3-fs"));
+  var dock=(fs&&el.dock)?(el.dock.offsetHeight||0):0;
+  var padT=Math.max(26, VH*0.05), padB=Math.max(38, VH*0.055), padS=8;
+  var availW=Math.max(120, VW-padS*2);
+  var availH=Math.max(140, VH-padT-padB-dock);
+  var yMid=padT+availH/2;
+  S.fitDock=dock;
+  for(var pass=0;pass<5;pass++){
+    updateCam();
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9, i, any=false;
+    for(i=0;i<B.length;i++){
+      var b=B[i], cs=cornersOf(b), q;
+      for(q=0;q<4;q++){
+        var base=project([cs[q][0],b.gy,cs[q][1]]), top=project([cs[q][0],b.gy+b.H,cs[q][1]]);
+        if(base){ x0=Math.min(x0,base.x); x1=Math.max(x1,base.x); y0=Math.min(y0,base.y); y1=Math.max(y1,base.y); any=true; }
+        if(top){ x0=Math.min(x0,top.x); x1=Math.max(x1,top.x); y0=Math.min(y0,top.y); y1=Math.max(y1,top.y); any=true; }
+      }
+    }
+    if(!any) return;
+    var w=Math.max(1,x1-x0), h=Math.max(1,y1-y0);
+    var sc=Math.min(availW/w, availH/h);
+    if(!isFinite(sc)||sc<=0) return;
+    /* 한 번에 1.18배 넘게 움직이지 않는다(과보정 방지) */
+    sc=clamp(sc,0.85,1.18);
+    S.zoom=clamp(S.zoom*sc, 0.85, 2.4); S.zoomT=S.zoom;
+    /* 세로 중심 보정 — 단지 상자가 남은 영역 가운데에 오도록 시야를 올린다/내린다 */
+    updateCam();
+    var yc=0, ycAny=false;
+    var cx0=1e9,cx1=-1e9,cy0=1e9,cy1=-1e9;
+    for(i=0;i<B.length;i++){
+      var b2=B[i], cs2=cornersOf(b2), q2;
+      for(q2=0;q2<4;q2++){
+        var pb=project([cs2[q2][0],b2.gy,cs2[q2][1]]), pt=project([cs2[q2][0],b2.gy+b2.H,cs2[q2][1]]);
+        if(pb){ cx0=Math.min(cx0,pb.x); cx1=Math.max(cx1,pb.x); cy0=Math.min(cy0,pb.y); cy1=Math.max(cy1,pb.y); ycAny=true; }
+        if(pt){ cx0=Math.min(cx0,pt.x); cx1=Math.max(cx1,pt.x); cy0=Math.min(cy0,pt.y); cy1=Math.max(cy1,pt.y); ycAny=true; }
+      }
+    }
+    if(!ycAny) return;
+    yc=(cy0+cy1)/2;
+    var dy=yc-yMid;
+    S.cy=clamp((S.cy||0)+dy,-1200,1200);
+    S.cyT=S.cy;
+    if(Math.abs(dy)<1.5&&Math.abs(sc-1)<0.015) break;
+  }
+  S.anim=false; S.vaz=0; S.vpolar=0;
+}
+function resetView(){
+  if(S.mode==="window"){
+    windowBase();
+    S.dirty=true; updateUI(); draw();
+    return;
+  }
+  var map={all:[164,34],s:[186,32],se:[150,34],sw:[222,34]};
+  var m=map[S.view]||map.all;
+  S.azT=m[0]; S.polarT=m[1]; S.zoomT=(S.view==="all"?1.4:1.2); S.anim=true;
+  S.vaz=0; S.vpolar=0;
+  S.dirty=true;
+}
+/* v269 — 동 배지를 누르면 올라오는 `세대 확인` 시트 */
+function buildUnits(){
+  var d=dongSel(), H=d.f, l, f, h="";
+  for(f=H;f>=1;f--){
+    h+='<div class="urow"><b>'+f+'F</b>';
+    for(l=0;l<3;l++){
+      var on=(f===unitFloor()&&l===S.line);
+      h+='<button type="button" data-f="'+f+'" data-l="'+l+'"'+(on?' class="on"':'')+'>'+unitNo(f,l)+'호</button>';
+    }
+    h+='</div>';
+  }
+  var body=R.getElementById("uSheetB"); if(body) body.innerHTML=h;
+  var tt=R.getElementById("uSheetT"); if(tt) tt.textContent=d.short+"동 세대 확인";
+}
+function openUnits(){
+  if(S.mode==="window") return;
+  buildUnits();
+  var sh=R.getElementById("uSheet");
+  if(!sh) return;
+  sh.setAttribute("aria-hidden","false");
+  el.viz.classList.add("usheet-open");
+  var body=R.getElementById("uSheetB");
+  if(body){
+    var cur=body.querySelector("button.on");
+    if(cur){
+      var r=cur.getBoundingClientRect(), p=body.getBoundingClientRect();
+      body.scrollTop+=Math.round(r.top-p.top)-Math.round(p.height*0.4);
+    }else body.scrollTop=0;
+  }
+}
+function swallowViz(ms){
+  var wrap=el.viz; if(!wrap||wrap.__sw) return;
+  wrap.__sw=1;
+  var stop=function(ev){ ev.stopPropagation(); ev.preventDefault(); };
+  wrap.addEventListener("pointerup",stop,true);
+  wrap.addEventListener("click",stop,true);
+  setTimeout(function(){
+    wrap.removeEventListener("pointerup",stop,true);
+    wrap.removeEventListener("click",stop,true);
+    wrap.__sw=0;
+  }, ms||420);
+}
+function closeUnits(){
+  var sh=R.getElementById("uSheet");
+  if(sh) sh.setAttribute("aria-hidden","true");
+  if(el.viz) el.viz.classList.remove("usheet-open");
+}
+function pickAt(cx,cy){
+  var r=cv.getBoundingClientRect(), x=cx-r.left, y=cy-r.top;
+  if(S.mode==="window"){
+    /* v266 — 미니 평면도의 방을 누르면 그 방으로 (지금 방이면 시점 초기화) */
+    for(var pi=0;pi<PLANHIT.length;pi++){
+      if(!inPoly2(PLANHIT[pi].poly,x,y)) continue;
+      if(PLANHIT[pi].i===S.wbay){ windowBase(); S.dirty=true; }
+      else setBay(PLANHIT[pi].i);
+      return;
+    }
+    if(S.wbay>=0) return;
+    var F=roomFrame(), L=F.bays.list, bi=-1, bd=1e9, dep=F.D0-2.0;
+    for(var k=0;k<L.length;k++){
+      var pr=project([F.b.x+F.tx*L[k].uc+F.nx*dep, F.baseY+0.02, F.b.z+F.tz*L[k].uc+F.nz*dep]);
+      if(!pr) continue;
+      var dk=Math.hypot(pr.x-x,pr.y-y);
+      if(dk<bd){ bd=dk; bi=k; }
+    }
+    if(bi>=0 && bd<52) setBay(bi);
+    return;
+  }
+  /* v266 — 동 배지가 건물보다 먼저다. 선택된 동 배지를 다시 누르면 세대 진입 */
+  for(var bi0=BADGES.length-1;bi0>=0;bi0--){
+    var B0=BADGES[bi0];
+    if(Math.abs(x-B0.x)>B0.w/2+4||Math.abs(y-B0.y)>B0.h/2+4) continue;
+    if(B0.kind==="enter"){ closeUnits(); setView("window"); return; }
+    if(B0.d===S.sel){ openUnits(); return; }
+    if(B0.d>=0){ setBuilding(B0.d); openUnits(); }
+    return;
+  }
+  /* v267 — 옆 구역(6구역) 라벨·영역을 누르면 요약 시트 */
+  for(var zi=0;zi<Z6_HIT.length;zi++){
+    var Z6b=Z6_HIT[zi];
+    if(Math.abs(x-Z6b.x)<=Z6b.w/2+8 && Math.abs(y-Z6b.y)<=Z6b.h/2+8){ toggleZone6(); return; }
+  }
+  /* v271 — 5구역 동이 6구역 경계 안으로 들어온 자리에서는 동이 먼저다.
+     (v268까지는 6구역 화면 폴리곤이 먼저라 101·102·103·112·113·114동이 눌리지 않았다) */
+  var best=-1,bestD=1e9;
+  for(var i=0;i<B.length;i++){
+    var b=B[i];
+    var pr=project([b.x,b.gy+b.H*0.6,b.z]);
+    if(!pr) continue;
+    var sz=Math.max(12,pr.k*Math.max(b.w,b.d)*0.55);
+    var d=Math.hypot(pr.x-x,pr.y-y);
+    if(d<sz&&d<bestD){bestD=d;best=i;}
+  }
+  if(best>=0){
+    var nm=B[best].name, bk=B[best].blk;
+    for(var d2=0;d2<D.length;d2++){ if(D[d2].name===nm&&D[d2].blk===bk){ setBuilding(d2); openUnits(); return; } }
+    return;
+  }
+  /* 동이 없는 자리에서만 6구역 영역 탭 → 6구역 요약 */
+  if(Z6_SCREEN && inPoly2(Z6_SCREEN,x,y)){ toggleZone6(); return; }
+}
+
+/* ── 버튼 ─────────────────────────────────────────────── */
+  (function(){
+    var sh=R.getElementById("uSheet");
+    if(sh) sh.addEventListener("click",function(e){
+      var chip=e.target.closest?e.target.closest("button[data-f]"):null;
+      if(chip){
+        /* 시트가 내려가는 동안 같은 자리에 있던 '동·호수 고르기'가 눌리지 않게 0.42초 삼킨다 */
+        swallowViz(420);
+        setFloor(+chip.getAttribute("data-f"));
+        setLine(+chip.getAttribute("data-l"));
+        closeUnits(); setView("window");
+        return;
+      }
+      if(e.target.id==="uSheetX") closeUnits();
+    });
+  })();
+  if(el.fsUnit) el.fsUnit.addEventListener("click",function(){ setSheet(!R.host.classList.contains("unit-open")); });
+  if(el.fsSheetX) el.fsSheetX.addEventListener("click",function(){ setSheet(false); });
+  if(el.fsScrim) el.fsScrim.addEventListener("click",function(){ setSheet(false); });
+R.getElementById("blkbar").addEventListener("click",function(e){
+  var t=e.target.closest("[data-blk]"); if(!t) return; setBlk(+t.getAttribute("data-blk"));
+});
+R.getElementById("seasons").addEventListener("click",function(e){
+  var t=e.target.closest("[data-season]"); if(!t) return; setSeason(t.getAttribute("data-season"));
+});
+R.getElementById("views").addEventListener("click",function(e){
+  var t=e.target.closest("[data-view]"); if(!t) return; setView(t.getAttribute("data-view"));
+});
+R.getElementById("linebar").addEventListener("click",function(e){
+  var t=e.target.closest("[data-line]"); if(!t) return; setLine(+t.getAttribute("data-line"));
+});
+el.sb.addEventListener("change",function(){ setBuilding(+el.sb.value); });
+el.timeRange.addEventListener("input",function(){ S.play=false; updatePlay(); setTime(+el.timeRange.value); });
+el.floorRange.addEventListener("input",function(){ setFloor(+el.floorRange.value); });
+el.strip.addEventListener("click",function(e){
+  var t=e.target.closest("[data-h]"); if(!t) return;
+  S.play=false; updatePlay(); setTime(+t.getAttribute("data-h")*60+30);
+});
+R.getElementById("zoomIn").addEventListener("click",function(){
+  if(S.mode==="window") setWZoom(S.wzoom*1.25); else setZoom(S.zoom*1.25);
+  draw();
+});
+R.getElementById("zoomOut").addEventListener("click",function(){
+  if(S.mode==="window") setWZoom(S.wzoom/1.25); else setZoom(S.zoom/1.25);
+  draw();
+});
+R.getElementById("bays").addEventListener("click",function(e){
+  var t=e.target.closest("[data-bay]"); if(!t) return; setBay(+t.getAttribute("data-bay"));
+});
+R.getElementById("dists").addEventListener("click",function(e){
+  var t=e.target.closest("[data-dist]"); if(!t) return; setDist(+t.getAttribute("data-dist"));
+});
+if(el.dockFold) el.dockFold.addEventListener("click",function(){ setDockMin(!S.dockMin); });
+if(el.z6Close) el.z6Close.addEventListener("click",function(){ setZone6(false); });
+/* v268 — '우리 창가 일조 계산에 6구역 포함' */
+function setZ6Sun(on){
+  S.z6sun=!!on;
+  if(el.z6Sun) el.z6Sun.checked=S.z6sun;
+  if(el.z6SunSt) el.z6SunSt.textContent=S.z6sun?"켜짐":"꺼짐";
+  cacheDay={};                 /* 계절 표 다시 계산 */
+  S.dirty=true;
+  try{ updateUI(); }catch(e){}
+  try{ draw(); }catch(e){}
+}
+if(el.z6Sun){
+  el.z6Sun.checked=(S.z6sun!==false);
+  if(el.z6SunSt) el.z6SunSt.textContent=S.z6sun?"켜짐":"꺼짐";
+  el.z6Sun.addEventListener("change",function(){ setZ6Sun(el.z6Sun.checked); });
+}
+
+var playBtn=R.getElementById("playBtn"), playIcon=R.getElementById("playIcon");
+function updatePlay(){
+  playBtn.classList.toggle("playing",S.play);
+  playIcon.innerHTML=S.play?'<rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/>'
+    :'<path d="M8 5.2v13.6L19 12z"/>';
+}
+playBtn.addEventListener("click",function(){ S.play=!S.play; updatePlay(); if(S.play) S.lastT=performance.now(); });
+
+/* 테마는 앱(html[data-theme])을 따라간다 — 버튼 없음 */
+
+/* ── 애니메이션 ──────────────────────────────────────── */
+/* v273 — draw() 가 한 번 예외를 내면 requestAnimationFrame 줄이 끊겨 캔버스가 빈 채로
+   멈추던 것을 막는다. 본문을 try 로 감싸고, 끝에 반드시 다음 프레임을 건다.
+   살아 있음을 알리는 S.heart 는 마운트의 재그리기 판단에 쓴다. */
+function tick(now){
+  /* 앱이 화면 밖(카드가 안 보임)이라고 하면 그리지 않고 시간만 맞춘다 */
+  if(R.__visible===false){ S.lastT=now; requestAnimationFrame(tick); return; }
+  var dt=Math.min(64, now-(S.lastT||now)); S.lastT=now;
+  S.heart=now; S.frames=(S.frames||0)+1;
+  try{ tickBody(now,dt); }
+  catch(e){ S.tickErr=(S.tickErr||0)+1; }
+  requestAnimationFrame(tick);
+}
+function tickBody(now,dt){
+  var moving=false;
+  if(!drag && !pinch){
+    if(Math.abs(S.vaz)>1e-5){ S.az+=S.vaz*dt; S.vaz*=Math.pow(0.92,dt/16.67); moving=true; }
+    else S.vaz=0;
+    if(Math.abs(S.vpolar)>1e-5){ S.polar+=S.vpolar*dt; S.vpolar*=Math.pow(0.92,dt/16.67); moving=true; }
+    else S.vpolar=0;
+  }
+  /* v272 — 단지 뷰 자동 회전: 손가락을 대지 않았고 프리셋 이동 중이 아닐 때만 */
+  if(S.mode!=="window" && S.auto && !drag && !pinch && !S.anim && now>(S.autoPause||0)){
+    S.az+=AUTO_DPS*dt/1000;
+    S.azT=S.az; S.vaz=0;
+    moving=true;
+  }
+  /* 경계 스프링 복귀 */
+  if(S.az>359.9||S.az<0){ S.az=((S.az%360)+360)%360; S.azT=((S.azT%360)+360)%360; moving=true; }
+  if(S.polar<PMIN){ S.polar+=(PMIN-S.polar)*Math.min(1,dt*0.010); S.vpolar=0; moving=true; }
+  if(S.polar>PMAX){ S.polar+=(PMAX-S.polar)*Math.min(1,dt*0.010); S.vpolar=0; moving=true; }
+  /* 프리셋 이동 */
+  if(S.anim){
+    S.az+=(S.azT-S.az)*Math.min(1,dt*0.012);
+    S.polar+=(S.polarT-S.polar)*Math.min(1,dt*0.012);
+    S.zoom+=(S.zoomT-S.zoom)*Math.min(1,dt*0.014);
+    moving=true;
+    if(Math.abs(S.azT-S.az)<0.06&&Math.abs(S.polarT-S.polar)<0.06&&Math.abs(S.zoomT-S.zoom)<0.004) S.anim=false;
+  }
+  if(Math.abs(S.zoomT-S.zoom)>0.003){
+    S.zoom+=(S.zoomT-S.zoom)*Math.min(1,dt*0.02); moving=true;
+    if(S.mode!=="window"&&el.zoomBadge){
+      var zb=S.zoom.toFixed(1)+"×";
+      if(el.zoomBadge.textContent!==zb) el.zoomBadge.textContent=zb;
+    }
+  }
+  if(Math.abs(S.txT-S.tx)>0.4){ S.tx+=(S.txT-S.tx)*Math.min(1,dt*0.008); moving=true; }
+  else if(S.tx!==S.txT){ S.tx=S.txT; moving=true; }
+  if(Math.abs(S.tzT-S.tz)>0.4){ S.tz+=(S.tzT-S.tz)*Math.min(1,dt*0.008); moving=true; }
+  else if(S.tz!==S.tzT){ S.tz=S.tzT; moving=true; }
+  if(Math.abs(S.wyawT-S.wyaw)>0.06){ S.wyaw+=(S.wyawT-S.wyaw)*Math.min(1,dt*0.016); moving=true; }
+  if(Math.abs(S.wpitchT-S.wpitch)>0.06){ S.wpitch+=(S.wpitchT-S.wpitch)*Math.min(1,dt*0.016); moving=true; }
+  /* v264 — 창가 거리/좌우 이동·화각·독 높이 보정도 같은 rAF 에서 보간 */
+  if(Math.abs(S.wtT-S.wt)>0.01){ S.wt+=(S.wtT-S.wt)*Math.min(1,dt*0.011); moving=true; }
+  if(Math.abs(S.wuT-S.wu)>0.01){ S.wu+=(S.wuT-S.wu)*Math.min(1,dt*0.013); moving=true; }
+  if(Math.abs(S.wzoomT-S.wzoom)>0.002){
+    S.wzoom+=(S.wzoomT-S.wzoom)*Math.min(1,dt*0.014);
+    updateFocal();
+    var zw=S.wzoom.toFixed(1)+"×";
+    if(el.zoomBadge&&el.zoomBadge.textContent!==zw) el.zoomBadge.textContent=zw;
+    moving=true;
+  }
+  if(Math.abs((S.cyT||0)-S.cy)>0.4){ S.cy+=(S.cyT-S.cy)*Math.min(1,dt*0.020); updateFocal(); moving=true; }
+
+  if(S.play){
+    S.t+=dt*0.0508;
+    if(S.t>1080) S.t=420;
+    /* v262 — 재생 중에는 시간 쪽 DOM 만(무거운 표·스트립은 100~180ms 간격) */
+    updateTimeUI(now,false); draw(); moving=false;
+  }else if(moving||S.dirty||drag||pinch){
+    draw();
+    if(moving){ el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)"; }
+  }
+  S.dirty=false;
+}
+
+/* ── v273 · 다시 그리기 보장 ───────────────────────────────────
+   `크게 보기` 전환 도중 캔버스 버퍼가 0/1px 로 잡히거나(그리기 무효), draw 예외로
+   rAF 줄이 끊기면 화면이 빈 채로 남는다. 아래 세 함수로 크기·구도·한 프레임을 다시 보장한다. */
+function loopAlive(){ return !!S.heart && (performance.now()-S.heart)<520; }
+function repaintAll(){
+  var ok=false;
+  try{
+    resize();
+    if(cv.width>4&&cv.height>4){
+      if(S.mode!=="window") fitSiteZoom();
+      draw();
+      ok=true;
+    }
+  }catch(e){ S.repaintErr=(S.repaintErr||0)+1; }
+  if(!loopAlive()){
+    S.lastT=performance.now(); S.heart=S.lastT;
+    requestAnimationFrame(tick);
+  }
+  return ok;
+}
+/* 캔버스가 한 색으로만 차 있으면 '안 그려진 화면'으로 본다(마운트가 재그리기 판단에 쓴다) */
+function isBlankCanvas(){
+  try{
+    var w=cv.width, h=cv.height;
+    if(!(w>4&&h>4)) return true;
+    var d=ctx.getImageData(0,0,w,h).data, seen={}, n=0;
+    for(var i=0;i<d.length;i+=4*1009){
+      var k=d[i]+","+d[i+1]+","+d[i+2];
+      if(!seen[k]){ seen[k]=1; n++; if(n>2) return false; }
+    }
+    return n<=1;
+  }catch(e){ return false; }
+}
+
+/* ── 초기화 ─────────────────────────────────────────── */
+function init(){
+  var q=new URLSearchParams(location.search);
+  var th=(R.host&&R.host.getAttribute("data-theme"))||"light";
+  S.theme=th;
+
+  /* 지형 카드 */
+  el.terrSlope.textContent=TERRAIN.slope.toFixed(1)+"%";
+  el.terrRelief.textContent=Math.round(TERRAIN.relief)+"m";
+  el.terrHigh.textContent=Math.round(TERRAIN.max)+"m";
+  el.terrLow.textContent=Math.round(TERRAIN.min)+"m";
+  var downAz=(Math.atan2(-TERRAIN.dx,TERRAIN.dz)*180/Math.PI+360)%360;
+  el.terrNote.innerHTML="<b>"+dirName(downAz)+"쪽으로 낮아지는 지형</b> · 기준 표고 "+Math.round(TERRAIN.max)+"~"+Math.round(TERRAIN.min)+"m · 1m 등고선 · SRTM 30m 격자(수목·건물 포함 가능, 근사)";
+
+  buildSelect(); buildStrip();
+  resize();
+  if(q.get("season")&&SEASONS[q.get("season")]) S.season=q.get("season");
+  if(q.get("b")){
+    var want=q.get("b").replace(/[^0-9]/g,"");
+    for(var bi=0;bi<D.length;bi++){ if(D[bi].name===want+"동") { S.sel=bi; break; } }
+  }
+  if(q.get("blk")){ var bk0=q.get("blk"), bkn=(bk0==="all"||bk0==="-1")?-1:qnum("blk");
+    S.blk=(bkn===null)?-1:clamp(bkn,0,BLOCKS.length-1); }
+  /* v266 — 주소 파라미터가 숫자가 아니면 무시한다(예전엔 NaN 이 들어와 장면이 비었다) */
+  function qnum(k){ var v=q.get(k); if(v===null||v==="") return null; var n=+v; return isFinite(n)?n:null; }
+  var qf=qnum("f"), ql=qnum("line"), qaz=qnum("az"), qpol=qnum("polar"), qzoom=qnum("zoom");
+  if(qf!==null) S.floor=qf;
+  if(ql!==null) S.line=clamp(ql,0,2);
+  if(qaz!==null){ S.az=qaz; S.azT=S.az; }
+  if(qpol!==null){ S.polar=qpol; S.polarT=S.polar; }
+  if(qzoom!==null){ S.zoom=clamp(qzoom,ZMIN,ZMAX); S.zoomT=S.zoom; }
+
+  var b0=mainBox();
+  S.floor=clamp(S.floor,1,b0.f);
+  el.floorRange.min="1"; el.floorRange.max=String(b0.f); el.floorRange.value=String(S.floor);
+  el.sb.value=String(S.sel);
+  var bs=R.querySelectorAll("#seasons .season");
+  for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-season")===S.season?"true":"false");
+  var ls=R.querySelectorAll("#linebar button");
+  for(var l2=0;l2<ls.length;l2++) ls[l2].setAttribute("aria-pressed",+ls[l2].getAttribute("data-line")===S.line?"true":"false");
+  var bl=R.querySelectorAll("#blkbar button");
+  for(var b2=0;b2<bl.length;b2++) bl[b2].setAttribute("aria-pressed",+bl[b2].getAttribute("data-blk")===S.blk?"true":"false");
+
+  var qt=qnum("t");
+  if(qt!==null) S.t=clamp(qt,420,1080);
+  else { var sp=daySpan(); S.t=Math.round(sp.noon/5)*5; }
+
+  focusBlock(S.blk,true); syncTarget();
+  resize(); fitSiteZoom();
+  syncBayChips(); syncDistChips(); syncDockCss();
+  if(q.get("bay")!==null && q.get("bay")!=="") S.wbay=clamp(+q.get("bay"),-1,BAY_SPEC.length-1);
+  if(q.get("dist")!==null && q.get("dist")!=="") S.wdist=clamp(+q.get("dist"),0,2);
+  if(q.get("mode")==="window"){ S.mode="window"; windowBase(); S.wzoom=S.wzoomT;
+    el.viz.classList.add("win"); setWinHint(); }
+
+  updatePlay(); updateUI(); draw();
+  requestAnimationFrame(tick);
+  window.addEventListener("resize",function(){ resize(); fitSiteZoom(); draw(); });
+  /* 카드↔전체화면 전환·회전·시트 열림 모두 크기 변화로 들어온다 */
+  if(window.ResizeObserver && el.viz){
+    var ro=new ResizeObserver(function(){ resize(); fitSiteZoom(); draw(); });
+    ro.observe(el.viz);
+  }
+  setTimeout(function(){ el.dragHint.classList.add("off"); },9000);
+
+  window.SUN3D={
+    state:S, buildings:B, blocks:BLOCKS, district:DISTRICT, pads:PADS, elevation:ELEV, neighbors:NB,
+    terrain:TERRAIN, area:SITE_AREA, contours:CONTOURS.length,
+    setBlk:setBlk, setSeason:setSeason, setTime:setTime, setBuilding:setBuilding,
+    setFloor:setFloor, setLine:setLine, setView:setView, setMode:setMode, setZoom:setZoom, resetView:resetView,
+    setBay:setBay, setDist:setDist, setWZoom:setWZoom, setDockMin:setDockMin,
+    bays:function(){ var F=roomFrame(); return F.bays; },
+    winCam:function(){ return {cam:{x:cam.x,y:cam.y,z:cam.z}, fov:2*Math.atan((VW*0.5)/focal)*180/Math.PI,
+      zoom:S.wzoom, bay:S.wbay, dist:S.wdist, t:S.wt, u:S.wu, yaw:S.wyaw, pitch:S.wpitch,
+      cy:S.cy, cyT:S.cyT, dockH:S.dockH, dockMin:S.dockMin}; },
+    sunAt:sunAt, shadeAt:shadeAt, dayMinutes:dayMinutes, litUntil:litUntil, daySpan:daySpan,
+    stats:function(b,f,l){ return {day:dayCached(b,f,l,S.season)}; },
+    getBuilding:function(){ return mainBox(); },
+    dongs:D,
+    getDong:function(){ return dongSel(); },
+    getFloor:function(){ return unitFloor(); },
+    getLine:function(){ return S.line; },
+    verdict:function(){ return shadeAt(mainBox(),unitFloor(),S.t,S.line); },
+    perf:function(){ return {n:PERF.n, avg:PERF.sum/Math.max(1,PERF.n), max:PERF.max, last:PERF.last}; },
+    camera:function(){
+      return {az:S.az, polar:S.polar, zoom:S.zoom, radius:radiusNow(),
+              radiusFactor:radiusNow()/fitR(), fitR:fitR(),
+              target:{x:S.tx,y:TARGET.y,z:S.tz},
+              cam:{x:cam.x,y:cam.y,z:cam.z}};
+    },
+    hgt:hgt, groundAt:groundAt, winBaseYaw:winBaseYaw,
+    siteBox:function(){ return SITE_BB; },
+    setSheet:setSheet,
+    badges:function(){ return BADGES.slice(); },
+    zone6:function(){
+      var px=[]; for(var i=0;i<Z6.length;i++){ var q=project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]]); px.push(q?[Math.round(q.x),Math.round(q.y)]:null); }
+      return {poly:Z6, center:Z6_CENTER, area:Z6_AREA, polyArea:Z6_POLY_AREA, buildings:Z6M.length, dongs:Z6B.length,
+              centroidPx:Z6_HIT.slice(), screenPoly:Z6_SCREEN, fill:Z6_FILL, px:px};
+    },
+    z6dongs:function(){ return Z6B.map(function(d){ return {n:d.n,f:d.f,w:d.w}; }); },
+    z6sun:function(){ return S.z6sun!==false; },
+    setZ6Sun:function(on){ setZ6Sun(on); },
+    isZone6Open:function(){ return !!(R.host&&R.host.classList.contains("z6-open")); },
+    isZone6Inline:function(){ return !!(R.host&&R.host.classList.contains("z6-inline")); },
+    setZone6:setZone6,
+    planBox:function(){ return PLANBOX; }, planRooms:function(){ return PLANHIT.map(function(r){ return {i:r.i,x:r.poly[0][0]+0,y:r.poly[0][1]+0,poly:r.poly}; }); },
+    isFullscreen:function(){ return !!(R.host&&R.host.classList.contains("s3-fs")); },
+    syncDock:syncDockVar,
+    landmarks:function(){
+      return {
+        schools:LMS.map(function(o){ return {n:o.n,x:Math.round(o.x),z:Math.round(o.z),nb:o.nb,pitch:!!o.pitch}; }),
+        apts:LMA.map(function(o){ return {n:o.n,x:Math.round(o.x),z:Math.round(o.z),lv:o.h,tag:o.tag}; }),
+        hosps:LMH.map(function(o){ return {n:o.n,x:Math.round(o.bx),z:Math.round(o.bz),big:!!o.big}; })
+      };
+    },
+    errors:function(){ return {tick:S.tickErr||0, repaint:S.repaintErr||0}; }
+  };
+  /* v273 — 앱(카드)이 부르는 훅: 테마·보임·강제 다시 그리기.
+     `크게 보기`에서 캔버스가 비거나 루프가 멈춘 경우를 마운트가 이 훅으로 되살린다. */
+  window.SUN3D.setTheme=function(t){
+    S.theme=t; S.dirty=true;
+    try{ R.host&&R.host.setAttribute("data-theme",t); }catch(e){}
+    try{ draw(); }catch(e){}
+  };
+  window.SUN3D.setVisible=function(v){ R.__visible=!!v; };
+  window.SUN3D.resized=function(){ return repaintAll(); };
+  window.SUN3D.repaint=function(){ return repaintAll(); };
+  window.SUN3D.blank=isBlankCanvas;
+  window.SUN3D.alive=loopAlive;
+  /* 검증용 — 카메라·시점을 한 번에 지정(자동 회전은 끈다) */
+  window.SUN3D.setCam=function(o){
+    o=o||{};
+    if(o.az!==undefined){ S.az=S.azT=o.az; }
+    if(o.polar!==undefined){ S.polar=S.polarT=o.polar; }
+    if(o.zoom!==undefined){ S.zoom=S.zoomT=o.zoom; }
+    if(o.tx!==undefined){ S.tx=S.txT=o.tx; }
+    if(o.tz!==undefined){ S.tz=S.tzT=o.tz; }
+    if(o.cy!==undefined){ S.cy=S.cyT=o.cy; }
+    if(o.auto!==undefined) S.auto=!!o.auto;
+    if(o.tx!==undefined||o.tz!==undefined) syncTarget();
+    S.dirty=true; draw();
+  };
+}
+init();
+})();
+
+  }
+};
