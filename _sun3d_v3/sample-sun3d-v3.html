@@ -3482,7 +3482,9 @@ function drawLabels(){
     }
     if(!bad) keep.push({x:IK.x,y:IK.y,w:IK.w,h:IK.h});
     IK.show=bad?0:1;
-    IK.sm.py=IK.y;
+    /* 배치가 바뀌는 순간에도 카드가 튀지 않게 한 번 더 감쇠해 옮긴다 */
+    IK.sm.py+=(IK.y-IK.sm.py)*0.38;
+    IK.y=IK.sm.py;
     IK.sm.a+=((IK.show?1:0)-IK.sm.a)*(1-Math.exp(-dt/110));
   }
   for(i=0;i<items.length;i++){
