@@ -69,18 +69,17 @@
   }
 
   /* ── 1) 스타일 — 유리 3곳만 남긴다 · 터치 · 눌림 ───────────────────────── */
-  var KEEP = '#rvHeader,.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
+  /* 상단바는 v278(2026-12-10 사용자: '상단 색상은 변하지 않았으면 해')이 인라인
+     !important 로 단색 파랑을 못박았으므로 여기서 관여하지 않는다. 유리는 하단
+     탭바와 시트를 덮는 막에만 남긴다. */
+  var KEEP = '.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
              '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop';
   var CSS = [
     /* 1-a. 전부 끄고, 유리 3곳만 되살린다(백드롭 필터는 GPU 합성 레이어를 하나씩 만든다) */
     'html body *:not(' + KEEP.split(',').join('):not(') + '){' +
       '-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
 
-    /* 상단바 — 정지해 있을 때 반투명 너머로 내용이 비치는 느낌은 그대로 */
-    'html body #rvHeader{-webkit-backdrop-filter:saturate(180%) blur(20px)!important;' +
-      'backdrop-filter:saturate(180%) blur(20px)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important}',
-    'html body[data-theme="dark"] #rvHeader,html[data-theme="dark"] body #rvHeader{-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important;background-image:linear-gradient(180deg,rgba(12,21,34,.66),rgba(12,21,34,.36))!important}',
-    /* 하단 탭바 */
+    /* 하단 탭바 — 정지해 있을 때 반투명 너머로 내용이 비치는 느낌은 그대로 */
     'html body .rv-tabbar,html body .rv-tabbar-in{-webkit-backdrop-filter:saturate(180%) blur(18px)!important;backdrop-filter:saturate(180%) blur(18px)!important}',
     /* 시트를 덮는 막 — 한 번에 하나만 뜬다 */
     'html body .rv-sheet-bg,html body .news-modal-backdrop,html body .att-mbg,html body .cmt-photo-modal,' +
@@ -112,7 +111,7 @@
     'html body .v255-rv.is-in,html body .v255-rev-done,html body .v255-rv.v255-done{will-change:auto!important}',
 
     /* 1-f. 스크롤 중에는 유리도 쉰다(정지하면 다시 유리) */
-    'html body.sg5-scrolling #rvHeader,html body.sg5-scrolling .rv-tabbar,' +
+    'html body.sg5-scrolling .rv-tabbar,' +
       'html body.sg5-scrolling .rv-tabbar-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
 
     /* 1-g. 뉴스 모달이 열리면 뒤 앱은 한 겹의 판이 된다(앱 전체 filter:blur 는 화면을 매 프레임 다시 래스터한다) */
@@ -132,7 +131,7 @@
       el.id = 'sg5V276Css';
       (D.head || D.documentElement).appendChild(el);
     }
-    if (el.getAttribute('data-v') !== 'v277') { el.textContent = CSS; el.setAttribute('data-v', 'v277'); }
+    if (el.getAttribute('data-v') !== 'v279') { el.textContent = CSS; el.setAttribute('data-v', 'v279'); }
   }
 
   /* ── 2) 화면 밖 섹션 격리 ────────────────────────────────────────────────
