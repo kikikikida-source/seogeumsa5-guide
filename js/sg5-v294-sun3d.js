@@ -2370,18 +2370,20 @@ function roadDirAt(P,x,z){
 }
 /* 횡단보도 한 벌 — 도로 폭 방향으로 흰 줄무늬, 바깥에 정지선 */
 function zebraBand(cx,cz,ux,uz,roadW,col,withStop){
+  /* 횡단보도 — 흰 줄은 차도 폭을 가로질러 놓이고, 진행 방향으로 1.12m 간격으로 쌓인다
+     (보행자가 줄을 밟고 건너는 실제 모양). 바깥쪽에 정지선. */
   var hw=Math.min(roadW*0.5-1.0, 6.6);
   if(hw<2.2) return;
   var nx=-uz, nz=ux;
-  var lift=0.42, bandL=3.6;
+  var lift=0.42, half=1.9;                 /* 진행 방향 3.8m 폭 */
   var p1,p2,p3,p4, ok=true;
   ctx.beginPath();
-  for(var s=-hw+0.55; s<hw-0.25; s+=1.18){
-    var s0=s-0.29, s1=s+0.29;
-    var A=[cx-ux*bandL*0.5+nx*s0, cz-uz*bandL*0.5+nz*s0];
-    var B=[cx+ux*bandL*0.5+nx*s0, cz+uz*bandL*0.5+nz*s0];
-    var C=[cx+ux*bandL*0.5+nx*s1, cz+uz*bandL*0.5+nz*s1];
-    var D=[cx-ux*bandL*0.5+nx*s1, cz-uz*bandL*0.5+nz*s1];
+  for(var t=-half+0.28; t<half-0.10; t+=1.12){
+    var t0=t-0.28, t1=t+0.28;
+    var A=[cx+ux*t0-nx*hw, cz+uz*t0-nz*hw];
+    var B=[cx+ux*t0+nx*hw, cz+uz*t0+nz*hw];
+    var C=[cx+ux*t1+nx*hw, cz+uz*t1+nz*hw];
+    var D=[cx+ux*t1-nx*hw, cz+uz*t1-nz*hw];
     p1=project([A[0],hgt(A[0],A[1])+lift,A[1]]);
     p2=project([B[0],hgt(B[0],B[1])+lift,B[1]]);
     p3=project([C[0],hgt(C[0],C[1])+lift,C[1]]);
@@ -2391,12 +2393,11 @@ function zebraBand(cx,cz,ux,uz,roadW,col,withStop){
   }
   if(ok){ ctx.fillStyle=col; ctx.fill(); }
   if(withStop){
-    /* 정지선 — 횡단보도 바깥쪽 흰 막대 */
-    var sB=hw*2+0.9, half=0.30;
-    var A2=[cx+ux*(bandL*0.5+0.9)-nx*hw, cz+uz*(bandL*0.5+0.9)-nz*hw];
-    var B2=[cx+ux*(bandL*0.5+0.9)+nx*hw, cz+uz*(bandL*0.5+0.9)+nz*hw];
-    var C2=[B2[0]+ux*half*2, B2[1]+uz*half*2];
-    var D2=[A2[0]+ux*half*2, A2[1]+uz*half*2];
+    var t2=half+1.15, th=0.30;
+    var A2=[cx+ux*t2-nx*hw, cz+uz*t2-nz*hw];
+    var B2=[cx+ux*t2+nx*hw, cz+uz*t2+nz*hw];
+    var C2=[B2[0]+ux*th*2, B2[1]+uz*th*2];
+    var D2=[A2[0]+ux*th*2, A2[1]+uz*th*2];
     var q1=project([A2[0],hgt(A2[0],A2[1])+lift,A2[1]]);
     var q2=project([B2[0],hgt(B2[0],B2[1])+lift,B2[1]]);
     var q3=project([C2[0],hgt(C2[0],C2[1])+lift,C2[1]]);
