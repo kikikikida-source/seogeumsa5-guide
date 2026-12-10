@@ -131,7 +131,7 @@
       el.id = 'sg5V276Css';
       (D.head || D.documentElement).appendChild(el);
     }
-    if (el.getAttribute('data-v') !== 'v279') { el.textContent = CSS; el.setAttribute('data-v', 'v279'); }
+    if (el.getAttribute('data-v') !== 'v280') { el.textContent = CSS; el.setAttribute('data-v', 'v280'); }
   }
 
   /* ── 2) 화면 밖 섹션 격리 ────────────────────────────────────────────────
