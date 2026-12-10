@@ -1548,12 +1548,17 @@
   }
 
   function capThreshold() {
-    /* 히어로(MY BOX)가 화면 위로 거의 올라가면 나타난다 — 핵심 수치를 지나칠 때쯤 */
+    /* 히어로(MY BOX)가 화면 위로 거의 올라가면 나타난다 — 핵심 수치를 지나칠 때쯤
+       v276 — 스크롤 프레임마다 hero rect 를 재지 않는다(500ms 캐시). */
+    var tNow = Date.now();
+    if (capThreshold.__at && tNow - capThreshold.__at < 1200) return capThreshold.__v;
+    capThreshold.__at = tNow;
     var hero = $('rvMy');
-    if (!hero || !hero.getClientRects().length) return 420;
+    if (!hero || !hero.getClientRects().length) { capThreshold.__v = 420; return 420; }
     var r = hero.getBoundingClientRect();
-    var y = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.bottom;
-    return Math.max(280, y - 60);
+    var yv = (window.SG5Perf && SG5Perf.y ? SG5Perf.y() : (window.pageYOffset || 0)) + r.bottom;
+    capThreshold.__v = Math.max(280, yv - 60);
+    return capThreshold.__v;
   }
 
   function capPlace() {

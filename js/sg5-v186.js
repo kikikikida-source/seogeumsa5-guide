@@ -90,12 +90,31 @@
     function measure() {
       /* v273 — 전환·모달 모션 중에는 scrollHeight 를 읽지 않는다(문서 전체 재배치) */
       if (window.SG5Smooth && SG5Smooth.pause(measure)) return;
+      /* v276 — 스크롤 중에는 재지 않는다. content-visibility 로 섹션이 그려지며
+         문서 높이가 바뀌면 ResizeObserver 가 스크롤 중에 울려, 프레임 한가운데서
+         scrollHeight(문서 전체 배치)를 읽었다. 손을 뗀 뒤 한 번이면 충분하다. */
+      if (window.__sg5Scrolling && window.__sg5Scrolling()) {
+        if (!measure.__armed) {
+          measure.__armed = 1;
+          window.addEventListener('sg5:scroll-end', function () {
+            measure.__armed = 0; measure.__at = 0; measure(); onScroll();
+          }, { once: true });
+        }
+        return;
+      }
+      var t = Date.now();
+      /* v276 — ResizeObserver 가 스크롤 중에도 울려서, 매번 scrollHeight 를 읽었다.
+         300ms 에 한 번만 (그 사이 값이면 캐시). 끝에서 몇 px 어긋나는 것은
+         진행바에서 보이지 않는다. */
+      if (measure.__at && t - measure.__at < 1000) return;
+      measure.__at = t;
       var doc = document.documentElement;
       max = Math.max(0, doc.scrollHeight - window.innerHeight);
     }
     function paint() {
       pending = 0;
-      var p = max > 0 ? Math.min(1, Math.max(0, (window.pageYOffset || 0) / max)) : 0;
+      var yNow = (window.SG5Perf && SG5Perf.y) ? SG5Perf.y() : (window.pageYOffset || 0);
+      var p = max > 0 ? Math.min(1, Math.max(0, yNow / max)) : 0;
       if (Math.abs(p - last) < 0.0012) return;
       last = p;
       bar.style.setProperty('--sp', p.toFixed(4));

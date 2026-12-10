@@ -183,12 +183,22 @@ html:root[data-theme] #pane-lounge > .rv-subtabs { margin-left: 0; margin-right:
     }
     syncUnderbar.__at = now;
     var de = D.documentElement, body = D.body, col = '';
-    try {
-      col = getComputedStyle(body).backgroundColor;
-      if (transparent(col)) col = getComputedStyle(de).backgroundColor;
-    } catch (e) {}
-    if (transparent(col)) {
-      col = (de.getAttribute('data-theme') === 'dark') ? '#101418' : '#F4F6F9';
+    /* v276 — 배경색은 테마가 바뀔 때만 달라진다. 매번 getComputedStyle(body) 을 읽으면
+       그 한 줄이 문서 전체 스타일을 다시 계산한다(실측: 스크롤 2.5초에 358ms).
+       테마 속성 + 캐시로 답하고, 값이 실제로 바뀔 때만 다시 잰다. */
+    var themeKey = (de.getAttribute('data-theme') || 'light');
+    if (syncUnderbar.__theme === themeKey && syncUnderbar.__col) {
+      col = syncUnderbar.__col;
+    } else {
+      try {
+        col = getComputedStyle(body).backgroundColor;
+        if (transparent(col)) col = getComputedStyle(de).backgroundColor;
+      } catch (e) {}
+      if (transparent(col)) {
+        col = (themeKey === 'dark') ? '#101418' : '#F4F6F9';
+      }
+      syncUnderbar.__theme = themeKey;
+      syncUnderbar.__col = col;
     }
     if (de.style.getPropertyValue('--sg5-underbar') !== col) de.style.setProperty('--sg5-underbar', col);
   }

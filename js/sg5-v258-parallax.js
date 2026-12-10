@@ -92,7 +92,9 @@
   function move() {
     var st = window.__sg5v258;
     if (!st.layer) return;
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    /* v276 — 프레임당 한 번 읽어 둔 위치를 함께 쓴다(pageYOffset 직접 읽기는 문서 전체 재배치) */
+    var y = (window.SG5Perf && window.SG5Perf.y) ? window.SG5Perf.y()
+      : (window.pageYOffset || document.documentElement.scrollTop || 0);
     st.layer.style.transform = 'translate3d(0,' + (y * RATE).toFixed(2) + 'px,0)';
   }
 

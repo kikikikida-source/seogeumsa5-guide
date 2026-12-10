@@ -474,6 +474,12 @@ html body .v265-press, html body .v265-press-row{
     for (var i = 0; i < watched.length; i++) {
       var el = watched[i];
       if (!el.isConnected) { el.__v265w2 = 0; el.__v265open = false; el.__v265out = 0; continue; }
+      /* v276 — class·style 서명이 그대로면 열림/닫힘 상태도 그대로다.
+         30여 개 겹침의 computed style 을 2.5초마다 다시 읽지 않는다. */
+      var sig = (typeof el.className === 'string' ? el.className : '') + '|' +
+        ((el.style && el.style.display) || '') + '|' + (el.hidden ? 1 : 0);
+      if (el.__v276sig === sig && !el.__v265out) continue;
+      el.__v276sig = sig;
       if (el.__v265out && !isShown(el)) finishOut(el);
       else if (el.__v265out) {
         /* 타이머가 유실돼도 700ms 를 넘기지 않는다 */

@@ -509,9 +509,16 @@
       var upd = function () {
         raf = 0;
         var onBiz = (D.body.getAttribute('data-rv-tab') === 'biz');
-        var doc = D.documentElement;
-        var max = (doc.scrollHeight - window.innerHeight);
-        var y = window.pageYOffset || doc.scrollTop || 0;
+        /* v276 — scrollHeight 읽기(문서 전체 재배치)는 1초에 한 번만. 스크롤 중에는
+           캐시값을 쓰고, 위치는 프레임당 한 번 읽은 SG5Perf.y() 를 함께 쓴다. */
+        var t = Date.now();
+        if (!upd.__max || !upd.__at || t - upd.__at > 1000) {
+          var doc0 = D.documentElement;
+          upd.__max = (doc0.scrollHeight - window.innerHeight);
+          upd.__at = t;
+        }
+        var max = upd.__max;
+        var y = (window.SG5Perf && SG5Perf.y) ? SG5Perf.y() : (window.pageYOffset || D.documentElement.scrollTop || 0);
         var p = max > 40 ? Math.max(0, Math.min(1, y / max)) : 0;
         bar.style.width = (p * 100).toFixed(2) + '%';
         bar.classList.toggle('on', onBiz && p > 0.01 && p < 0.995);

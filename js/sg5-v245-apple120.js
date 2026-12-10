@@ -823,8 +823,16 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     var secCache = [], cacheAt = 0, raf = 0, heroOn = false, lastY = 0, upAt = 0;
 
     function headerH() {
-      var h = document.querySelector('.rv-header');
-      return h ? h.offsetHeight : 52;
+      /* v276 — 헤더는 스크롤에 따라 높이가 바뀌지만(라지타이틀 접힘) 매 프레임 재도
+         의미가 없다. 200ms 에 한 번만 재고 그 사이는 캐시.
+         querySelector('.rv-header') 도 매번 3만 노드를 훑으므로 참조를 기억한다. */
+      var h = headerH.__el;
+      if (!h || !h.isConnected) h = headerH.__el = document.querySelector('.rv-header');
+      var t = Date.now();
+      if (headerH.__at && t - headerH.__at < 200 && headerH.__h) return headerH.__h;
+      headerH.__at = t;
+      headerH.__h = h ? h.offsetHeight : 52;
+      return headerH.__h;
     }
     function activePane() {
       return document.querySelector('.rv-pane.is-active');
@@ -871,7 +879,12 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
       if (!pane) return;
       var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
       var hh = headerH();
-      document.documentElement.style.setProperty('--a120-hdr', hh + 'px');
+      if (update.__hdr !== hh) {
+        /* v276 — 같은 값이면 쓰지 않는다. documentElement 의 사용자 속성은 모든 요소에
+           상속되어, 한 번 바꿀 때마다 문서 전체 스타일이 다시 계산된다. */
+        update.__hdr = hh;
+        document.documentElement.style.setProperty('--a120-hdr', hh + 'px');
+      }
 
       var tabKey = pane.getAttribute('data-pane') || 'home';
       if (tabEl && tabEl.textContent !== (TABCAP[tabKey] || '홈')) tabEl.textContent = TABCAP[tabKey] || '홈';
@@ -893,7 +906,17 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
         document.body.classList.contains('a120-modal-open');
       /* 검색 창을 열었거나 입력 중이면 히어로 칩은 비켜 준다 */
       var form = $('phSearchForm');
-      var searchOpen = !!(form && getComputedStyle(form).display !== 'none');
+      /* v276 — getComputedStyle 은 문서 전체 재계산을 부릅니다. 표시 상태를 바꿀 수
+         있는 것은 인라인 style·class·hidden 뿐이라, 그 '서명'이 바뀔 때만 다시 잽니다. */
+      var searchOpen = false;
+      if (form) {
+        var fsig = (form.getAttribute('style') || '') + '|' + form.className + '|' + (form.hidden ? 1 : 0);
+        if (update.__sSig !== fsig) {
+          update.__sSig = fsig;
+          try { update.__sOpen = getComputedStyle(form).display !== 'none'; } catch (e) { update.__sOpen = false; }
+        }
+        searchOpen = !!update.__sOpen;
+      }
       var ae = document.activeElement;
       var typing = !!(ae && /INPUT|TEXTAREA/.test(ae.tagName));
       /* iOS 처럼 위로 올릴 때만 작은 제목을 내려 준다(내릴 때는 본문에 집중).
@@ -905,8 +928,17 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
       var cap = $('sg5StickyKpiCapsule');
       var capOn = false;
       if (cap) {
-        var ccs = getComputedStyle(cap);
-        capOn = ccs.display !== 'none' && ccs.visibility !== 'hidden' && parseFloat(ccs.opacity) > 0.05;
+        /* v276 — 캡슐 표시 상태도 '서명(style·class·hidden)'이 바뀔 때만 잽니다. */
+        var csig = (cap.getAttribute('style') || '') + '|' + cap.className + '|' + (cap.hidden ? 1 : 0) +
+          '|' + (cap.getAttribute('aria-hidden') || '') + '|' + (document.body.getAttribute('data-rv-tab') || '');
+        if (update.__cSig !== csig) {
+          update.__cSig = csig;
+          try {
+            var ccs = getComputedStyle(cap);
+            update.__cOn = ccs.display !== 'none' && ccs.visibility !== 'hidden' && parseFloat(ccs.opacity) > 0.05;
+          } catch (e) { update.__cOn = false; }
+        }
+        capOn = !!update.__cOn;
       }
       var should = st > 260 && recentUp && !sheet && !searchOpen && !typing && !capOn;
       if (should !== heroOn) {

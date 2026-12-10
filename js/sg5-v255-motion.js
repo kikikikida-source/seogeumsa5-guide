@@ -157,14 +157,18 @@ html body .sg5-liq-bar.is-slim{ box-shadow: none !important; }
       /* v269 — 한 번에 재고 한 번에 쓴다. 예전엔 제목마다 rect 를 재고 그 자리에서
          클래스를 바꿔, 두 번째 제목부터는 매번 문서 전체를 다시 배치했다. */
       var pane = D.querySelector('.rv-pane.is-active');
-      var meas = [];
+      var meas = [], ready = 0;
       for (var m = 0; m < items.length; m++) {
         var el0 = items[m];
         if (!el0.isConnected) continue;
+        ready++;
         if (el0.classList.contains('is-in') || el0.classList.contains('v255-rev-done')) continue;
         if (pane && !pane.contains(el0)) continue;     /* 숨은 탭은 손대지 않는다 */
         meas.push({ el: el0, r: el0.getBoundingClientRect() });
       }
+      /* v276 — 열 것이 남지 않았으면 여기서 끝(스크롤마다 문서를 훑지 않는다) */
+      if (!meas.length && ready) { paint.__idle = (paint.__idle || 0) + 1; return; }
+      paint.__idle = 0;
       for (var i = 0; i < meas.length; i++) {
         var el = meas[i].el;
         var r = meas[i].r;

@@ -580,6 +580,11 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
   function isOverlayOpen() {
     /* v273 — 우리가 아는 겹침 화면이 열려 있으면 class 만 보고 바로 답한다(rect 읽기 생략) */
     if (window.SG5Smooth && SG5Smooth.overlayOpen()) return true;
+    /* v276 — 문서 전체 `.open` 훑기는 요소마다 computed style 을 읽는다.
+       200ms 안에 다시 물으면 직전 답을 그대로 준다(그 사이 화면은 바뀌지 않는다). */
+    var tNow = Date.now();
+    if (isOverlayOpen.__at && tNow - isOverlayOpen.__at < 200) return isOverlayOpen.__v;
+    isOverlayOpen.__at = tNow;
     var els = D.querySelectorAll(EXACT);
     var i, e, cs, r;
     for (i = 0; i < els.length; i++) {
@@ -588,6 +593,7 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
       if (!e.getClientRects().length) continue;
       cs = getComputedStyle(e);
       if (cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
+      isOverlayOpen.__v = true;
       return true;
     }
     /* 그 밖에 스스로 .open/.is-open 을 다는 전체 화면 오버레이도 잡는다 */
@@ -598,8 +604,9 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
       if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
       if (cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
       r = e.getBoundingClientRect();
-      if (r.width >= innerWidth * 0.8 && r.height >= innerHeight * 0.45) return true;
+      if (r.width >= innerWidth * 0.8 && r.height >= innerHeight * 0.45) { isOverlayOpen.__v = true; return true; }
     }
+    isOverlayOpen.__v = false;
     return false;
   }
 

@@ -121,6 +121,7 @@
       var io = new IntersectionObserver(function (ents) {
         for (var i = 0; i < ents.length; i++) {
           var on = ents[i].isIntersecting && ents[i].intersectionRatio > 0;
+          host.__s3OnScreen = on;
           try { window.SUN3D && window.SUN3D.setVisible && window.SUN3D.setVisible(on); } catch (e) {}
           if (on && !seen) { seen = true; setTimeout(poke, 60); }
         }
@@ -129,11 +130,18 @@
     } else {
       setTimeout(poke, 300);
     }
-    /* 탭 이동으로 display 가 바뀔 때 */
-    var lastW = 0;
+    /* 탭 이동으로 display 가 바뀔 때
+       v276 — 이 900ms 감시가 매번 host rect 를 읽어(문서 전체 재배치) idle CPU 를
+       먹었다. 화면 안에 있고(IntersectionObserver 가 알려 준) 탭이 3D 일조량 쪽일
+       때만, 그것도 600ms 에 한 번만 잰다. */
+    var lastW = 0, lastAt = 0;
     setInterval(function () {
       if (isFs) return;
+      if (host.__s3OnScreen === false) return;
+      var t = Date.now();
+      if (t - lastAt < 600) return;
       var r = host.getBoundingClientRect();
+      lastAt = t;
       if (r.width > 0 && Math.abs(r.width - lastW) > 2) {
         lastW = r.width;
         if (seen) poke();

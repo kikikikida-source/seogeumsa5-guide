@@ -403,10 +403,20 @@
     var pane = qs('.rv-pane.is-active');
     var bar = qs('.v255dots-bar i');
     if (!pane || !bar) return;
-    var r = pane.getBoundingClientRect();
-    var top = r.top + (W.pageYOffset || 0);
-    var total = pane.scrollHeight - W.innerHeight + 120;
-    var done = (W.pageYOffset || 0) - top + W.innerHeight * 0.35;
+    /* v276 — 팬 rect·scrollHeight·pageYOffset 을 프레임마다 세 번 읽던 것.
+       팬이 그대로면 600ms 캐시, 위치는 프레임당 한 번 읽은 값을 쓴다. */
+    var nowT = Date.now();
+    var tabNow = W.document.body.getAttribute('data-rv-tab') || 'home';
+    if (paneProgress.__pane !== pane || paneProgress.__tab !== tabNow || !paneProgress.__at || nowT - paneProgress.__at > 600) {
+      paneProgress.__pane = pane; paneProgress.__tab = tabNow; paneProgress.__at = nowT;
+      var rr = pane.getBoundingClientRect();
+      paneProgress.__top = rr.top + (SG5Perf.y());
+      paneProgress.__total = pane.scrollHeight - W.innerHeight + 120;
+    }
+    var yNow = (window.SG5Perf && SG5Perf.y) ? SG5Perf.y() : (W.pageYOffset || 0);
+    var top = paneProgress.__top || 0;
+    var total = paneProgress.__total || 0;
+    var done = yNow - top + W.innerHeight * 0.35;
     var pct = total > 200 ? clamp(done / total * 100, 0, 100) : 0;
     bar.style.width = pct.toFixed(1) + '%';
   }

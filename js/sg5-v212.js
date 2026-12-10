@@ -505,6 +505,15 @@
   function buildClamp() {
     /* v273 — 전환 중에는 문단 50여 개의 버튼 상태를 쓰지 않는다(끝나면 한 번에) */
     if (window.SG5Smooth && SG5Smooth.pause(buildClamp)) return;
+    /* v276 — body 의 모든 변화(스크롤 중 카드 그리기 포함)마다 50여 문단을 다시 훑던 것.
+       1.2초에 한 번만, 그 사이 요청은 모아서 한 번. */
+    var tNow = Date.now();
+    if (buildClamp.__at && tNow - buildClamp.__at < 1200) {
+      clearTimeout(buildClamp.__t);
+      buildClamp.__t = setTimeout(function () { try { buildClamp(); } catch (e) {} }, 1220);
+      return;
+    }
+    buildClamp.__at = tNow;
     /* 1) 기존 '자세히' 버튼 문구·기억 정리 */
     syncLegacyDesc();
 

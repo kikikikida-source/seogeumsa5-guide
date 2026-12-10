@@ -647,6 +647,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
   /* ── 메인 콜아웃이 유리 컨트롤에 가리거나 가장자리에서 잘리지 않게 ──── */
   function fitCallout() {
     if (mapPaused(fitCallout)) return;
+    if (mapOffscreen()) return;
     var m = mapObj(), bar = document.querySelector('.um-bar');
     if (!m || !window.SG5_RG || !window.SG5_RG.siteMarker) return;
     if (document.querySelector('.um-card.is-busan')) return;
@@ -682,6 +683,12 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
 
   /* 탭 전환·우리 구역 이동 뒤에도 콜아웃 자리를 다시 맞춘다 */
   var apiWrapped = false;
+  function bindMapVisible() {
+    var el = document.getElementById('rgMap') || document.querySelector('.um-stage');
+    if (!el || el.__sg5v276vis) return;
+    el.__sg5v276vis = 1;
+    el.addEventListener('sg5:visible', onMapVisible, false);
+  }
   function wrapApi() {
     var u = window.sg5Unified;
     if (!u || apiWrapped) return;
@@ -716,6 +723,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
   }
   function declutter() {
     if (mapPaused(declutter)) return;
+    if (mapOffscreen()) return;
     var m = mapObj();
     if (!m) return;
     var base = m.getContainer().getBoundingClientRect();
@@ -798,6 +806,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
 
   function patchAll() {
     if (mapPaused(patchAll)) return;
+    if (mapOffscreen() && patchAll.__done) return;   /* v276 — 지도가 화면 밖이면 맞출 것도 없다 */
     var m = mapObj();
     if (m) {
       moveAttribution(); patchZone(); liftCallout();
@@ -818,10 +827,29 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     return true;
   }
 
+  /* v276 — 지도 섹션이 화면에 없으면 핀 rect·콜아웃을 재지 않는다.
+     (idle 3초에 핀 정리만 460번 getBoundingClientRect → 문서 전체 재배치)
+     지도가 다시 보이면 sg5:visible 로 한 번씩 돌린다. */
+  function mapOffscreen() {
+    var el = document.getElementById('rgMap') || document.querySelector('.um-stage');
+    if (!el) return false;
+    if (el.__sg5OnScreen === false) return true;
+    return false;
+  }
+  function onMapVisible() {
+    patchAll.__done = 0;
+    setTimeout(function () { try { patchAll(); } catch (e) {} }, 40);
+    setTimeout(function () { try { declutter(); } catch (e) {} }, 60);
+    setTimeout(function () { try { fitCallout(); } catch (e) {} }, 220);
+  }
+
   /* 지도·시트·세그먼트는 늦게 만들어지므로 몇 번 더 맞춘다 */
   var tries = 0;
   function boot() {
+    /* v276 — 지도 표시/복귀에 맞춰 한 번씩만 다시 맞춘다 */
+    try { bindMapVisible(); } catch (e) {}
     patchAll();
+    if (!patchAll.__done) patchAll.__done = 1;
     if (tries++ < 40) setTimeout(boot, 250);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });

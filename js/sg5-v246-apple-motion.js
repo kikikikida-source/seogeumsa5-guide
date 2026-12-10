@@ -367,8 +367,14 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     var cur = null, curP = -1, raf = 0, lastTab = '';
 
     function pick() {
+      /* v276 — 스크롤 프레임마다 섹션을 훑어 rect·computed style 을 읽던 것.
+         탭이 그대로면 1초에 한 번만 다시 고른다. */
+      var tNow = Date.now();
+      var tabNow = document.body.getAttribute('data-rv-tab') || 'home';
+      if (pick.__at && pick.__tab === tabNow && tNow - pick.__at < 1000) return pick.__el;
+      pick.__at = tNow; pick.__tab = tabNow;
       var pane = document.querySelector('.rv-pane.is-active');
-      if (!pane) return null;
+      if (!pane) { pick.__el = null; return null; }
       var secs = pane.querySelectorAll('section.section, section.rv-free');
       for (var i = 0; i < secs.length; i++) {
         var s = secs[i];
@@ -380,8 +386,10 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
         try { cs = getComputedStyle(s); } catch (e) { continue; }
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         if (s.querySelector('[id*="Modal"],[class*="modal"],[class*="-fixed"],[class*="sticky"],[class*="sheet"]')) continue;
+        pick.__el = s;
         return s;
       }
+      pick.__el = null;
       return null;
     }
     function reset(el) {
@@ -412,8 +420,14 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
         }
       }
       if (!cur) return;
-      var st = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var h = cur.offsetHeight || 420;
+      /* v276 — 위치는 프레임당 한 번 읽은 값을, 카드 높이는 500ms 캐시를 쓴다
+         (offsetHeight 는 읽을 때마다 문서를 다시 배치한다) */
+      var st = (window.SG5Perf && SG5Perf.y) ? SG5Perf.y() : (window.pageYOffset || 0);
+      var tNow = Date.now();
+      if (paint.__hero !== cur || !paint.__at || tNow - paint.__at > 500) {
+        paint.__hero = cur; paint.__at = tNow; paint.__h = cur.offsetHeight || 420;
+      }
+      var h = paint.__h || 420;
       var p = clamp(st / Math.max(220, h * 0.82), 0, 1);
       if (Math.abs(p - curP) < 0.004) return;
       curP = p;
@@ -753,12 +767,28 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     var tab = curTab();
     if (tab !== CHAPTER.pane || !CHAPTER.list.length || Date.now() - CHAPTER.cacheAt > 1200) chapterMeasure();
     var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
-    var hh = (function () { var h = document.querySelector('.rv-header'); return h ? h.offsetHeight : 52; })();
+    /* v276 — 헤더 높이·탭바 위치는 매 프레임 재지 않는다(120ms 캐시). */
+    var nowT = Date.now();
+    if (!chapterPaint.__hAt || nowT - chapterPaint.__hAt > 120) {
+      chapterPaint.__hAt = nowT;
+      var hEl = document.querySelector('.rv-header');
+      chapterPaint.__hh = hEl ? hEl.offsetHeight : 52;
+    }
+    var hh = chapterPaint.__hh || 52;
     var cur = -1;
     for (var i = 0; i < CHAPTER.list.length; i++) {
       if (CHAPTER.list[i].top <= st + hh + 60) cur = i; else break;
     }
-    var searchOpen = (function () { var f = $('phSearchForm'); return !!(f && getComputedStyle(f).display !== 'none'); })();
+    var searchOpen = (function () {
+      var f = $('phSearchForm');
+      if (!f) return false;
+      var sig = (f.getAttribute('style') || '') + '|' + f.className + '|' + (f.hidden ? 1 : 0);
+      if (chapterPaint.__sSig !== sig) {
+        chapterPaint.__sSig = sig;
+        chapterPaint.__sOpen = getComputedStyle(f).display !== 'none';
+      }
+      return !!chapterPaint.__sOpen;
+    })();
     var ae = document.activeElement;
     var typing = !!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName));
     var overlap = document.body.classList.contains('ap-sheet-open') || document.body.classList.contains('news-modal-open') ||
@@ -787,8 +817,14 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     var sys = $('v200Sys');
     var sysH = 0;
     if (sys) {
-      var scs = getComputedStyle(sys);
-      if (scs.display !== 'none' && parseFloat(scs.opacity || '1') > 0.05) sysH = sys.offsetHeight + 6;
+      /* v276 — 매 프레임 computed style 을 읽지 않고 서명이 바뀔 때만 */
+      var ssig = (sys.getAttribute('style') || '') + '|' + sys.className + '|' + (sys.hidden ? 1 : 0);
+      if (chapterPaint.__ySig !== ssig) {
+        chapterPaint.__ySig = ssig;
+        var scs = getComputedStyle(sys);
+        chapterPaint.__sysH = (scs.display !== 'none' && parseFloat(scs.opacity || '1') > 0.05) ? sys.offsetHeight + 6 : 0;
+      }
+      sysH = chapterPaint.__sysH || 0;
     }
     var bottom = Math.round(bh + 10 + sysH);
     if (el.getAttribute('data-b') !== String(bottom)) {

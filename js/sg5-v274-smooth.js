@@ -51,6 +51,13 @@
   /* 지금 스크롤 위치 — 조용한 창에서는 '마지막으로 알던 값'을 그대로 답한다.
      (layout 이 더러운 순간 pageYOffset 을 읽으면 30,000 노드를 다시 배치한다) */
   function readY() {
+    /* v276 — 스크롤 중에는 프레임당 한 번만 읽는다.
+       pageYOffset 을 읽으면 그 순간 문서 전체를 다시 배치한다(실측: 스크롤 2.5초에
+       629ms 를 이 한 줄이 먹었다). v276 모듈이 프레임마다 한 번 읽어 둔 값을 쓴다. */
+    if (W.SG5Perf && W.SG5Perf.y) {
+      var py = W.SG5Perf.y();
+      if (typeof py === 'number' && isFinite(py)) return py > 0 ? Math.round(py) : 0;
+    }
     var y = W.pageYOffset;
     if (typeof y !== 'number' || !isFinite(y)) {
       y = (D.documentElement && D.documentElement.scrollTop) || (D.body && D.body.scrollTop) || 0;

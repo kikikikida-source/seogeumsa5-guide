@@ -855,9 +855,15 @@
       pending = false;
       /* v273 — 전환 중에는 헤더 rect 를 재지 않는다 */
       if (window.SG5Smooth && SG5Smooth.pause(update)) return;
-      var r = hd.getBoundingClientRect();
-      var h = Math.max(0, r.bottom);
-      if (h < 8 || W.pageYOffset < 2) { edge.style.opacity = '0'; return; }
+      /* v276 — 헤더 rect 는 100ms 에 한 번만 잰다(스크롤 프레임마다 재면 문서 전체 재배치) */
+      var tNow = Date.now();
+      if (!update.__at || tNow - update.__at > 100) {
+        update.__at = tNow;
+        update.__h = hd.getBoundingClientRect().bottom;
+      }
+      var h = Math.max(0, update.__h || 0);
+      var yNow = (window.SG5Perf && SG5Perf.y) ? SG5Perf.y() : (W.pageYOffset || 0);
+      if (h < 8 || yNow < 2) { edge.style.opacity = '0'; return; }
       edge.style.transform = 'translate3d(0,' + h + 'px,0)';
       edge.style.opacity = '1';
     }
