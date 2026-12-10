@@ -1996,6 +1996,19 @@ function project(p){
           y:VCY-(dx*upv.x+dy*upv.y+dz*upv.z)*k, z:zv, k:k};
 }
 /* v272 — 실내 1~5m 에서도 쓰는 투영. project() 는 6m 밖만 그린다(실외 뷰 기준) */
+/* v291 — 배지 앵커용 투영. 동이 카메라 뒤나 근평면 안쪽이어도 화면 밖 방향으로 점을
+   내놓는다(카드가 화면 가장자리에라도 서서 '26개 동 모두'를 지킨다). */
+function anchorPx(x,y,z){
+  var p=project([x,y,z]);
+  if(p) return p;
+  var c=toCam([x,y,z]);
+  if(!fin(c.x)||!fin(c.y)||!fin(c.z)) return null;
+  var zz=Math.max(0.8,Math.abs(c.z));
+  var px=VW/2+c.x*focal/zz, py=VCY-c.y*focal/zz;
+  if(c.z<0){ px=VW/2-(px-VW/2); py=VCY-(py-VCY); }
+  if(!fin(px)||!fin(py)) return null;
+  return {x:clamp(px,-VW*1.5,VW*2.5), y:clamp(py,-VH*1.5,VH*2.5), z:c.z, k:focal/zz};
+}
 function projectNear(p,minz){
   var dx=p[0]-cam.x, dy=p[1]-cam.y, dz=p[2]-cam.z;
   var zv=dx*fwd.x+dy*fwd.y+dz*fwd.z, mn=minz||0.22;
@@ -3204,10 +3217,6 @@ function drawBuilding(b,sun){
     var isSel=(b.id===mainBox().id)&&S.mode!=="window";
     /* v281 — 배지 앵커는 옥상면 중심이 아니라 탑 꼭대기 중심(x,z).
        회전·이동에서 화면 위치가 튀지 않아 배지가 묶인 듯 따라온다. */
-    if(MAINID[b.id]){
-      var anc=project([b.x,gy+H+0.9,b.z]);
-      if(anc) LABELS.push({x:anc.x,y:anc.y,rw:rw,b:b,sel:isSel});
-    }
     var cw=0.34, ch=0.30;
     var core=[project([b.x-b.w*cw/2,gy+H+0.4,b.z-b.d*ch/2]),project([b.x+b.w*cw/2,gy+H+0.4,b.z-b.d*ch/2]),
               project([b.x+b.w*cw/2,gy+H+0.4,b.z+b.d*ch/2]),project([b.x-b.w*cw/2,gy+H+0.4,b.z+b.d*ch/2])];
@@ -3218,6 +3227,12 @@ function drawBuilding(b,sun){
       ctx.fillStyle=S.theme==="light"?"rgba(168,182,199,0.55)":"rgba(24,30,40,0.6)";
       ctx.fill();
     }
+  }
+  /* v291 — 라벨(배지)은 지붕이 화면 밖으로 잘려도, 동이 카메라 뒤여도 넣는다.
+     자리 배치는 drawLabels 가 화면 가장자리로 당겨 그린다(26개 동 모두 표시). */
+  if(MAINID[b.id]){
+    var anc=anchorPx(b.x,gy+H+0.9,b.z);
+    if(anc) LABELS.push({x:anc.x,y:anc.y,rw:roofOk?rw:24,b:b,sel:(b.id===mainBox().id)&&S.mode!=="window"});
   }
   if(b.id===mainBox().id&&S.mode!=="window"){
     ctx.beginPath();
