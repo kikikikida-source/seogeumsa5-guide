@@ -92,7 +92,23 @@
     var saved = saveScroll(pane);
     var n = pane.childNodes.length;
     if (!n) { stat.why = 'empty'; return false; }
-    while (pane.firstChild) frag.appendChild(pane.firstChild);
+    /* v290 — 탭 안에 든 <style>·<link rel=stylesheet> 는 절대 떼지 않는다.
+       떼면 그 스타일이 문서에서 사라져, 같은 탭 안의 <style> 이 책임지던
+       body 레벨 요소(자료 제보·관리자 확인 모달 등)가 스타일 없이 드러난다.
+       (v289 사고: 탭을 떠나면 .arc-modal-backdrop{display:none} 이 사라져
+        모달 두 개가 맨 아래에 날것으로 붙고, 그걸 시트로 오인한 감시 코드가
+        body.ap-sheet-open 을 켜 하단 탭바까지 숨겼다) */
+    var kids = Array.prototype.slice.call(pane.childNodes);
+    for (var ci = 0; ci < kids.length; ci++) {
+      var k = kids[ci];
+      if (k.nodeType === 1) {
+        var tag = k.tagName;
+        if (tag === 'STYLE' || tag === 'SCRIPT') continue;
+        if (tag === 'LINK' && /(^|\s)stylesheet(\s|$)/i.test(k.getAttribute('rel') || '')) continue;
+      }
+      frag.appendChild(k);
+    }
+    if (!frag.childNodes.length) { stat.why = 'onlystyles'; return false; }
     st[id] = { frag: frag, saved: saved };
     register(id, frag);
     stat.detaches++;
@@ -348,7 +364,7 @@
   });
 
   W.SG5Lazy = {
-    version: 'v289',
+    version: 'v290',
     mount: mount,
     detach: detach,
     mountAll: function () { Object.keys(st).forEach(function (id) { if (st[id]) mount(id, 'all'); }); },

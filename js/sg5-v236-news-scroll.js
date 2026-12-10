@@ -40,10 +40,10 @@
 
   var CSS = `
 /* ── 1) 기사 모달 — 뒤 배경 이중 블러 제거 (스크림 blur 만 남긴다) ──────── */
-@supports selector(body:has(.x)) {
-  body:has(#newsModal.open) .rv-app {
-    filter: none !important;
-  }
+/* v290 — :has() 는 body 전체 스타일 재계산을 매번 다시 걷게 해서 뺐다.
+   뉴스 모달이 직접 켜는 body.news-modal-open 으로 같은 일을 한다. */
+body.news-modal-open .rv-app {
+  filter: none !important;
 }
 
 /* ── 2) 오늘의 신문 목록 — 세로 읽기 영역임을 미리 알린다 ─────────────── */

@@ -456,21 +456,14 @@ html[data-theme="dark"] .ig3-flame { color: #ffcf7a; background: rgba(255,159,10
 #pdfModal, #dlModal, #sg5AptModal, #cmtPhotoModal { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 #pdfModal, #dlModal, #sg5AptModal { background: rgba(8,14,26,.42) !important; }
 #cmtPhotoModal { background: rgba(4,7,15,.88) !important; }
-body:has(#pdfModal.open) .rv-app,
-body:has(#dlModal.open) .rv-app,
-body:has(#sg5AptModal.open) .rv-app,
-body:has(#cmtPhotoModal.open) .rv-app {
+/* v290 — :has() 대신 앱 공통 시트 클래스(body.ap-sheet-open)로 같은 물러남을 낸다.
+   pdf·dl·apt·cmt 시트는 모두 ap-sheet-open 감시 목록에 있다. */
+body.ap-sheet-open .rv-app {
   transform: scale(.97); transition: transform 360ms cubic-bezier(.22,1,.36,1);
   transform-origin: 50% 42%;
 }
-body:has(#pdfModal.open) .rv-tabbar,
-body:has(#pdfModal.open) .to-top,
-body:has(#dlModal.open) .rv-tabbar,
-body:has(#dlModal.open) .to-top,
-body:has(#sg5AptModal.open) .rv-tabbar,
-body:has(#sg5AptModal.open) .to-top,
-body:has(#cmtPhotoModal.open) .rv-tabbar,
-body:has(#cmtPhotoModal.open) .to-top { opacity: 0 !important; pointer-events: none !important; }
+body.ap-sheet-open .rv-tabbar,
+body.ap-sheet-open .to-top { opacity: 0 !important; pointer-events: none !important; }
 #pdfModal .pdf-modal, #dlModal .news-modal, #sg5AptModal .news-modal, #cmtPhotoModal img {
   will-change: transform; touch-action: pan-y;
 }
@@ -515,8 +508,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   .ig3-card *, .ig3-card *::before, .ig3-card *::after { animation: none !important; transition: none !important; }
   .ig3-step.cur .ig3-ring-fg { animation: none !important; }
   body.ig3-tab-fx .rv-header { transition: none !important; }
-  body:has(#pdfModal.open) .rv-app, body:has(#dlModal.open) .rv-app,
-  body:has(#sg5AptModal.open) .rv-app, body:has(#cmtPhotoModal.open) .rv-app { transition: none !important; }
+  body.ap-sheet-open .rv-app { transition: none !important; }
 }
 `;
 
