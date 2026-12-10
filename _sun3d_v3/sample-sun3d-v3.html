@@ -3460,17 +3460,21 @@ function drawLabels(){
     for(i2=0;i2<items.length;i2++) items[i2].y=clamp(items[i2].y,12,VH-12);
     if(!moved2) break;
   }
+  /* 감쇠를 여기서 끝내고 y 를 확정한다 — 말풍선 자리도 이 확정 위치에서 잡는다
+     (감쇠 전 위치로 잡으면 말풍선이 카드에서 떨어져 보인다) */
   for(i2=0;i2<items.length;i2++){
-    items[i2].y=clamp(items[i2].y,12,VH-12);
+    var ID=items[i2];
+    ID.y=clamp(ID.y,12,VH-12);
+    ID.sm.py+=(ID.y-ID.sm.py)*0.38;
+    ID.y=ID.sm.py;
   }
   /* 완화로도 겹치는 카드가 남으면(아주 좁은 화면) 우선순위가 낮은 쪽만 조용히 숨긴다
      — 겹친 글자를 남기는 것보다 낫고, 화면이 넓어지면 다시 나타난다. */
-  /* 최종 위치가 정해진 뒤의 말풍선 자리로 다시 계산 — 감쇠로 카드가 내려앉아도
-     말풍선이 다른 카드에 깔리지 않는다 */
+  selBubble=null; bubbleBox=null;
   for(i2=0;i2<items.length;i2++){
     if(items[i2].sel){
-      bubbleBox={x:items[i2].x,y:items[i2].y+items[i2].h/2+11,w:66,h:19};
-      selBubble=bubbleBox;
+      selBubble={x:items[i2].x,y:items[i2].y+items[i2].h/2+11,w:66,h:19};
+      bubbleBox=selBubble;
     }
   }
   var keep=[];
@@ -3491,14 +3495,11 @@ function drawLabels(){
     }
     if(!bad) keep.push({x:IK.x,y:IK.y,w:IK.w,h:IK.h});
     IK.show=bad?0:1;
-    /* 배치가 바뀌는 순간에도 카드가 튀지 않게 한 번 더 감쇠해 옮긴다 */
-    IK.sm.py+=(IK.y-IK.sm.py)*0.38;
-    IK.y=IK.sm.py;
-    IK.sm.a+=((IK.show?1:0)-IK.sm.a)*(1-Math.exp(-dt/110));
+    IK.sm.a+=((IK.show?1:0)-IK.sm.a)*(1-Math.exp(-dt/95));
   }
   for(i=0;i<items.length;i++){
     var O=items[i];
-    if(O.sm.a<0.06) continue;
+    if(O.sm.a<0.22) continue;
     O.sm.dy=clamp(O.y-O.sm.y,-58,58);
     drawBadge({x:O.x,y:O.y,w:O.w,h:O.h,sel:O.sel,l1:O.l1,l2:O.l2,fs:fs,alpha:O.sm.a});
     BADGES.push({x:O.x,y:O.y,w:O.w,h:O.h,d:O.d,kind:"badge"});
@@ -3953,6 +3954,13 @@ function drawCardinals(){
     var pr=project([px,hgt(px,pz)+1,pz]);
     if(!pr||pr.z<40) continue;
     if(pr.y>VH-28||pr.y<12||pr.x<10||pr.x>VW-10) continue;
+    /* v284 — 동 배지가 있는 자리에는 방위 글자를 겹쳐 쓰지 않는다 */
+    var bhit=false;
+    for(var bi=0;bi<BADGES.length;bi++){
+      var BB2=BADGES[bi];
+      if(Math.abs(BB2.x-pr.x)<(BB2.w/2+8) && Math.abs(BB2.y-pr.y)<(BB2.h/2+8)){ bhit=true; break; }
+    }
+    if(bhit) continue;
     var south=pts[i][0]==="남";
     ctx.lineWidth=2.8;
     ctx.strokeStyle=light?"rgba(255,255,255,0.92)":"rgba(0,0,0,0.62)";
@@ -3975,10 +3983,22 @@ function drawSelection(sun){
   ctx.strokeStyle="rgba(255,59,48,0.5)";
   ctx.beginPath(); ctx.moveTo(base.x,base.y); ctx.lineTo(top.x,top.y); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.beginPath(); ctx.arc(base.x,base.y,3,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
-  ctx.beginPath(); ctx.arc(top.x,top.y,4.2,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
-  ctx.beginPath(); ctx.arc(top.x,top.y,8.5,0,Math.PI*2);
-  ctx.strokeStyle="rgba(255,59,48,0.32)"; ctx.lineWidth=1.4; ctx.stroke();
+  /* v285 — 동 배지가 깔린 자리에는 핀 점을 찍지 않는다(배지 글자를 가리지 않게) */
+  function pinFree(x,y,r){
+    for(var i=0;i<BADGES.length;i++){
+      var B=BADGES[i];
+      if(Math.abs(B.x-x)<B.w/2+r && Math.abs(B.y-y)<B.h/2+r) return false;
+    }
+    return true;
+  }
+  if(pinFree(base.x,base.y,3)){
+    ctx.beginPath(); ctx.arc(base.x,base.y,3,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  }
+  if(pinFree(top.x,top.y,9)){
+    ctx.beginPath(); ctx.arc(top.x,top.y,4.2,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+    ctx.beginPath(); ctx.arc(top.x,top.y,8.5,0,Math.PI*2);
+    ctx.strokeStyle="rgba(255,59,48,0.32)"; ctx.lineWidth=1.4; ctx.stroke();
+  }
   if(sun.alt>2){
     var v=sunVec(sun.alt,sun.az);
     var t=(p.y-b.gy)/v.y;
@@ -3988,8 +4008,10 @@ function drawSelection(sun){
       ctx.strokeStyle="rgba(255,59,48,0.3)";
       ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(sp.x,sp.y); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(sp.x,sp.y,2.6,0,Math.PI*2);
-      ctx.fillStyle="rgba(255,59,48,0.72)"; ctx.fill();
+      if(pinFree(sp.x,sp.y,3)){
+        ctx.beginPath(); ctx.arc(sp.x,sp.y,2.6,0,Math.PI*2);
+        ctx.fillStyle="rgba(255,59,48,0.72)"; ctx.fill();
+      }
     }
   }
   /* v266 — 동·호수는 배지와 HUD 가 보여 준다(핀은 위치만) */
