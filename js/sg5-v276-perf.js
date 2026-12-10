@@ -107,6 +107,10 @@
       'html body .rv-pane>.section.sg5-cv.sg5-cv-tall{contain-intrinsic-size:auto 1200px}' +
     '}',
 
+    /* 1-e2. 한 번 열리고 마는 제목 연출(clip-path)에 will-change 를 계속 두지 않는다
+       (107개 레이어가 GPU 메모리를 잡고 있었다). 연출이 끝난 제목은 auto. */
+    'html body .v255-rv.is-in,html body .v255-rev-done,html body .v255-rv.v255-done{will-change:auto!important}',
+
     /* 1-f. 스크롤 중에는 유리도 쉰다(정지하면 다시 유리) */
     'html body.sg5-scrolling #rvHeader,html body.sg5-scrolling .rv-tabbar,' +
       'html body.sg5-scrolling .rv-tabbar-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
