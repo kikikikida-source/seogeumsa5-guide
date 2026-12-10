@@ -151,6 +151,7 @@
   ov.innerHTML = '<div class="s3-ov-bar">'
     + '<b id="sun3dFsTitle">3D 일조량 체감</b>'
     + '<span class="s3-ov-hint">동 배지를 눌러 세대까지</span>'
+    + '<button type="button" class="s3-ov-more" data-s3-sheet aria-label="동·층·일조 자세히 열기">동·층</button>'
     + '<button type="button" class="s3-ov-help" data-s3-guide aria-label="사용법 보기">?</button>'
     + '<button type="button" class="s3-ov-x" data-s3-full aria-label="닫기">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
@@ -355,6 +356,12 @@
       if (guideOn) hideGuide(true); else showGuide(true);
       return;
     }
+    if (t.closest('[data-s3-sheet]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      try { window.SUN3D && window.SUN3D.setSheet && window.SUN3D.setSheet(true); } catch (err) {}
+      return;
+    }
     if (t.closest('[data-s3-full]')) {
       e.preventDefault();
       e.stopPropagation();
@@ -411,6 +418,11 @@
   background:rgba(118,118,128,.14);color:inherit;font:800 13px/1 -apple-system,system-ui,sans-serif;
   display:grid;place-items:center;cursor:pointer;flex:none}
 .s3-ov-bar .s3-ov-help:active{transform:scale(.94)}
+.s3-ov-bar .s3-ov-more{flex:none;height:26px;padding:0 9px;border:.5px solid rgba(60,60,67,.16);
+  border-radius:999px;background:rgba(118,118,128,.12);color:inherit;font:800 10.5px/1 -apple-system,system-ui,sans-serif;
+  letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+:root[data-theme="dark"] .s3-ov-bar .s3-ov-more{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.12)}
+.s3-ov-bar .s3-ov-more:active{transform:scale(.95)}
 .s3-ov-bar .s3-ov-x{margin-left:6px}
 
 /* v266 — 전체화면 첫 진입 제스처 가이드 */

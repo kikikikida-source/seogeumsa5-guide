@@ -299,20 +299,16 @@ html[data-theme="dark"] .views button[aria-pressed="true"]{color:#fff}
   font-size:calc(9.5px * var(--fsx)); font-weight:800; color:var(--ink-3);
   letter-spacing:.02em; text-transform:uppercase; margin:0 2px 7px;
 }
+/* v275 — 계절 칩은 글자 한 줄(봄·여름·가을·겨울)만. 밑의 남중고도·절기 숫자는 걷었다 */
 .seasons{display:grid; grid-template-columns:repeat(4,1fr); gap:5px}
 .season{
   border:.5px solid var(--line); background:var(--chip); cursor:pointer;
-  border-radius:12px; padding:7px 4px 6px; font-family:inherit; color:var(--ink-2);
-  display:flex; flex-direction:column; align-items:center; gap:1px;
+  border-radius:10px; padding:5px 3px; font-family:inherit; color:var(--ink-2);
+  display:flex; align-items:center; justify-content:center;
   transition:background .18s,color .18s,border-color .18s;
 }
-.season b{font-size:calc(12px * var(--fsx)); font-weight:800; letter-spacing:-.03em}
-.season i{
-  font-style:normal; font-size:calc(8.5px * var(--fsx)); font-weight:700;
-  opacity:.72; letter-spacing:-.01em; font-variant-numeric:tabular-nums;
-}
+.season b{font-size:calc(11.5px * var(--fsx)); font-weight:800; letter-spacing:-.03em; line-height:1.12}
 .season[aria-pressed="true"]{background:var(--blue); border-color:transparent; color:#fff}
-.season[aria-pressed="true"] i{opacity:.85}
 .sundetail{
   margin:8px 2px 0; font-size:calc(9.5px * var(--fsx)); font-weight:700;
   color:var(--ink-3); letter-spacing:-.01em;
@@ -340,6 +336,8 @@ html[data-theme="dark"] .views button[aria-pressed="true"]{color:#fff}
   font-size:calc(9px * var(--fsx)); font-weight:700; color:var(--ink-3);
   letter-spacing:-.01em; white-space:nowrap;
 }
+/* v275 — 그림자 길이는 전체화면 시간 줄에서만(카드에는 이미 방위·그림자 줄이 있다) */
+.timeline .sh{display:none}
 input[type=range]{
   -webkit-appearance:none; appearance:none; width:100%; height:22px;
   background:transparent; margin:0; font-family:inherit;
@@ -499,8 +497,8 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 :host .notice{margin-top:0}
 :host .lower{display:flex;flex-direction:column;gap:10px}
 
-/* 전체화면 시트 머리 · 하단 독의 동·층 버튼은 카드에서는 숨긴다 */
-.fshead,.fsscrim,.fsunit{display:none}
+/* 전체화면 시트 머리 · 스크림은 카드에서는 숨긴다 */
+.fshead,.fsscrim{display:none}
 
 :host(.s3-fs){position:relative;height:100%;background:var(--page);contain:layout paint}
 :host(.s3-fs) .wrap{position:absolute;inset:0;display:block;padding:0;gap:0}
@@ -509,16 +507,15 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 :host(.s3-fs) .vis-badge{display:none}
 :host(.s3-fs) .drag-hint{display:none}
 /* 독·시트가 가리지 않게 뷰 프리셋·줌은 독 위로 */
-:host(.s3-fs) .ctlbar{bottom:calc(var(--s3-dock, 180px) + 10px)}
-:host(.s3-fs) .zoomctl{bottom:calc(var(--s3-dock, 180px) + 46px)}
-:host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 180px) + 84px)}
-:host(.s3-fs) .s3meta{margin:6px 2px 0}
+:host(.s3-fs) .ctlbar{bottom:calc(var(--s3-dock, 140px) + 10px)}
+:host(.s3-fs) .zoomctl{bottom:calc(var(--s3-dock, 140px) + 46px)}
+:host(.s3-fs) .viz.win .zoomctl{bottom:calc(var(--s3-dock, 140px) + 84px)}
 
-/* v264 — 아래 독 접기/펼치기 */
+/* v264 — 아래 독 접기/펼치기 (v275 — 손잡이 줄을 더 얇게) */
 .dockfold{display:none}
 :host(.s3-fs) .dockfold{
   display:flex; align-items:center; justify-content:center; gap:5px;
-  margin:-3px auto 5px; padding:0 10px; height:15px; width:auto;
+  margin:-2px auto 3px; padding:0 10px; height:12px; width:auto;
   border:0; background:none; font-family:inherit; cursor:pointer;
   color:var(--ink-3); font-size:calc(9px * var(--fsx)); font-weight:800; letter-spacing:-.01em;
 }
@@ -531,39 +528,49 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .seasons,
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .sundetail,
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .s3meta,
-:host(.s3-fs.dock-min) .panel[data-s3="time"] .fsunit,
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .strip,
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .striplab{display:none}
-:host(.s3-fs.dock-min) .panel[data-s3="time"]{padding:6px 10px 7px; border-radius:18px}
+:host(.s3-fs.dock-min) .panel[data-s3="time"]{padding:5px 10px 6px; border-radius:18px}
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .timebar{margin-top:0}
-:host(.s3-fs.dock-min) .panel[data-s3="time"] .dockfold{margin:0 auto 3px; height:11px}
+:host(.s3-fs.dock-min) .panel[data-s3="time"] .dockfold{margin:0 auto 2px; height:10px}
 :host(.s3-fs.dock-min) .panel[data-s3="time"] .play{padding:5px 8px}
 
-/* 하단 유리 독 — 계절 · 시간 */
+/* 하단 유리 독 — 계절 · 시간 (v275 · 반투명 유리 + 컴팩트 4줄)
+   뒤의 3D 화면이 은은하게 비치도록 락색 배경 + backdrop-filter 를 쓴다.
+   봄·여름·가을·겨울 / 일출·일몰 · 보는 거리 / 시간·방위·고도·그림자 / 슬라이더 */
 :host(.s3-fs) .panel[data-s3="time"]{
   position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;
-  padding:9px 11px 10px;border-radius:22px;
-  background:var(--dock, rgba(252,252,250,.95));border:.5px solid var(--hair);
-  box-shadow:0 1px 2px rgba(16,24,40,.10),0 14px 34px -16px rgba(16,24,40,.55);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  column-gap:8px;row-gap:0;
+  padding:6px 10px 7px;border-radius:20px;
+  background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:.5px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.65),
+    0 1px 2px rgba(16,24,40,.10),0 16px 38px -18px rgba(16,24,40,.45);
 }
-:host([data-theme="dark"]) .panel[data-s3="time"]{background:rgba(24,25,30,.95)}
+:host(.s3-fs[data-theme="dark"]) .panel[data-s3="time"]{
+  background:rgba(24,28,36,.62);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.10),
+    0 1px 2px rgba(0,0,0,.45),0 16px 40px -18px rgba(0,0,0,.85);
+}
 :host(.s3-fs) .panel[data-s3="time"] .p-lab,
 :host(.s3-fs) .panel[data-s3="time"] .strip,
 :host(.s3-fs) .panel[data-s3="time"] .striplab{display:none}
-:host(.s3-fs) .panel[data-s3="time"] .sundetail{margin:6px 2px 0}
-:host(.s3-fs) .panel[data-s3="time"] .seasons .season{padding:5px 3px 4px;border-radius:10px}
-:host(.s3-fs) .panel[data-s3="time"] .timebar{margin-top:7px}
-
-/* 동·층 고르기 (전체화면 전용) */
-:host(.s3-fs) .fsunit{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;
-  border:.5px solid var(--line);background:var(--chip);color:var(--ink);font-family:inherit;
-  border-radius:13px;padding:8px 11px;cursor:pointer;text-align:left}
-:host(.s3-fs) .fsunit span{flex:1 1 auto;min-width:0;font-size:calc(11px * var(--fsx));font-weight:800;
-  letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:host(.s3-fs) .fsunit em{flex:none;font-style:normal;font-size:calc(9.5px * var(--fsx));font-weight:800;
-  color:var(--blue);letter-spacing:-.01em}
-:host(.s3-fs) .fsunit i{flex:none;font-style:normal;color:var(--ink-3);font-size:13px;font-weight:800}
-:host(.s3-fs) .fsunit:active{transform:scale(.985)}
+/* 줄 배치 — 접기 / 계절 / 일출·일몰 + 거리 칩 / 시간·슬라이더 */
+:host(.s3-fs) .panel[data-s3="time"] .dockfold{grid-column:1/-1;grid-row:1}
+:host(.s3-fs) .panel[data-s3="time"] .seasons{grid-column:1/-1;grid-row:2}
+:host(.s3-fs) .panel[data-s3="time"] .sundetail{grid-column:1;grid-row:3;margin:5px 0 0;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:host(.s3-fs) .panel[data-s3="time"] .s3meta{grid-column:2;grid-row:3;margin:5px 0 0}
+:host(.s3-fs) .panel[data-s3="time"] .s3meta .mi{display:none}
+:host(.s3-fs) .panel[data-s3="time"] .timebar{grid-column:1/-1;grid-row:4;margin-top:5px}
+:host(.s3-fs) .panel[data-s3="time"] .timeline .sh{display:inline}
+:host(.s3-fs) .panel[data-s3="time"] .timebar .play{padding:5px 8px}
+:host(.s3-fs) .panel[data-s3="time"] .timeline b{font-size:calc(14px * var(--fsx))}
+:host(.s3-fs) .panel[data-s3="time"] input[type=range]{height:20px}
 
 /* 시트 — 동·층·지형·표 (아래에서 올라온다) */
 :host(.s3-fs) .lower{
@@ -755,10 +762,10 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
     </button>
     <div class="p-lab">계절 · 남중고도</div>
     <div class="seasons" id="seasons">
-      <button class="season" data-season="spring" aria-pressed="false"><b>봄</b><i>54.8° · 3.21</i></button>
-      <button class="season" data-season="summer" aria-pressed="false"><b>여름</b><i>78.2° · 6.21</i></button>
-      <button class="season" data-season="autumn" aria-pressed="false"><b>가을</b><i>54.8° · 9.23</i></button>
-      <button class="season" data-season="winter" aria-pressed="true"><b>겨울</b><i>31.3° · 12.21</i></button>
+      <button class="season" data-season="spring" aria-pressed="false"><b>봄</b></button>
+      <button class="season" data-season="summer" aria-pressed="false"><b>여름</b></button>
+      <button class="season" data-season="autumn" aria-pressed="false"><b>가을</b></button>
+      <button class="season" data-season="winter" aria-pressed="true"><b>겨울</b></button>
     </div>
     <div class="sundetail" id="sunDetail">일출 07:28 · 일몰 17:14 · 낮 9시간 46분</div>
 
@@ -778,17 +785,13 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
         <em id="playTxt">하루 해의 이동</em>
       </button>
       <div class="timewrap">
-        <div class="timeline"><b id="timeLabel">12:00</b><span id="sunPhase">남중 · 고도 31.3°</span></div>
+        <div class="timeline"><b id="timeLabel">12:00</b><span id="sunPhase">남중 · 고도 31.3°</span><span class="sh" id="sunShadow">그림자 275m</span></div>
         <input type="range" id="timeRange" min="420" max="1080" step="5" value="720" aria-label="시간대">
       </div>
     </div>
 
     <div class="strip" id="strip"></div>
     <div class="striplab"><span>07</span><span></span><span>09</span><span></span><span>11</span><span></span><span>13</span><span></span><span>15</span><span></span><span>17</span><span>18</span></div>
-
-    <button type="button" class="fsunit" id="fsUnit">
-      <span id="fsUnitTxt">104동 2002호 · 20층</span><em>동·호수 고르기</em><i>›</i>
-    </button>
   </section>
 
   <div class="fsscrim" id="fsScrim"></div>
@@ -2303,7 +2306,7 @@ function drawPads(sc){
    회전·이동 중에는 태양이 그대로라, 태양 벡터·가림·그림자·건물 모서리는
    한 번만 계산하고 프레임에서는 다시 쓰기만 한다.
    ══════════════════════════════════════════════════════════════════ */
-var CACHE={ key:'', sd:null, occ:{}, roof:{}, shadow:null, shadowKey:'' };
+var CACHE={ key:'', sd:null, occ:{}, roof:{}, shadow:null, shadowKey:'', fsh:{} };
 function sunKey(sun){
   return S.season+'|'+(sun.alt>0?Math.round(sun.alt*3):-1)+'|'+Math.round(((sun.az%360)+360)%360*0.5);
 }
@@ -2311,7 +2314,7 @@ function sunVecNow(sun){
   var k=sunKey(sun);
   if(CACHE.key!==k){
     CACHE.key=k; CACHE.sd=sunVec(Math.max(sun.alt,0),sun.az);
-    CACHE.occ={}; CACHE.roof={}; CACHE.shadowKey=''; CACHE.shadow=null;
+    CACHE.occ={}; CACHE.roof={}; CACHE.shadowKey=''; CACHE.shadow=null; CACHE.fsh={};
   }
   return CACHE.sd;
 }
@@ -2372,8 +2375,176 @@ function faceTone(sun,nx,ny,nz,occluded){
   var litT=sun.alt<=1?0:Math.pow(nd,0.75);
   var base=mix(C("shade"),C("lit"),litT);
   if(S.theme==="light") base=mix(base,[255,252,243],litT*0.45);
-  if(occluded) base=mix(base,C("shade"),0.55);
+  /* v275 — 가린 동이 있으면 기본 토만 살짝 죽이고, 실제 그림자는 외벽 그림자 폴리곤이 그린다 */
+  if(occluded) base=mix(base,C("shade"),0.30);
   return base;
+}
+
+/* ════════════════════════════════════════════════
+   v275 · 앞 동이 드리우는 그림자를 뒷 동 외벽에
+   ─────────────────────────────────────────────
+   외벽면을 폭 방향 N+1 지점으로 나누고, 각 지점에서 태양 쪽 앞 동의
+   지붕 모서리 4개를 벽면에 투영해 교차 높이를 구한다. 그림자는
+   바닥(0m)부터 그 높이까지 올라오고, 앞 동이 벽에 비스듬히 걸리면
+   표본 사이를 잇는 사선으로 벽을 타고 올라간다.
+   같은 해 위치(sunKey)에서는 면마다 한 번만 계산해 캐시한다.
+   ════════════════════════════════════════════════ */
+var FSH_N=5;              /* 외벽 폭 방향 표본 수(6점) */
+var FSH_CASTERS=null;
+var FSH_T={n:0,sum:0,max:0};   /* 검증용 — 계산에 쓴 시간 */
+function castersOf(){
+  if(FSH_CASTERS) return FSH_CASTERS;
+  var out=[], i;
+  for(i=0;i<B.length;i++) out.push(B[i]);
+  for(i=0;i<Z6M.length;i++) out.push(Z6M[i]);
+  for(i=0;i<NB.length;i++){
+    var n=NB[i];
+    /* 주변은 높은 건물만(아파트 단지 · 40m 이상) — 4천여 동을 다 더하면 값이 비싸진다 */
+    if(!(n.lmA!==undefined || n.h>=40)) continue;
+    out.push({id:"nb"+i, nb:n, x:n.x, z:n.z, w:n.w, d:n.d, rot:n.rot,
+              f:Math.round(n.h/FLOOR_H), H:n.h,
+              gy:(n._gy!==undefined?n._gy:(n._gy=groundAt(n.x,n.z))), _cs:null});
+  }
+  FSH_CASTERS=out;
+  return out;
+}
+/* 건물별 차폐 후보 — 한 번만 고리고 가까운 순서로 최대 22개만 남긴다 */
+var FSH_CAP_N=22;
+function candOf(b){
+  if(b._cand) return b._cand;
+  var all=castersOf(), out=[], i;
+  for(i=0;i<all.length;i++){
+    var o=all[i];
+    if(o===b) continue;
+    var dx=o.x-b.x, dz=o.z-b.z, d2=dx*dx+dz*dz;
+    var reach=(b.H+(o.H||0))*1.9+(b.w+o.w)*0.5+40;
+    if(d2>reach*reach) continue;
+    out.push({o:o, d2:d2});
+  }
+  out.sort(function(a,b2){ return a.d2-b2.d2; });
+  var res=[];
+  for(i=0;i<out.length&&i<FSH_CAP_N;i++) res.push(out[i].o);
+  b._cand=res;
+  return res;
+}
+function faceShadow(b,fi,gy,H,p0,p1,nx,nz,sd){
+  if(!CACHE.fsh) CACHE.fsh={};
+  var k=b.id+"|"+fi;
+  var memo=CACHE.fsh[k];
+  if(memo!==undefined) return memo;
+  var t0=performance.now();
+  var res=calcFaceShadow(b,gy,H,p0,p1,nx,nz,sd);
+  var dt=performance.now()-t0;
+  FSH_T.n++; FSH_T.sum+=dt; if(dt>FSH_T.max) FSH_T.max=dt;
+  CACHE.fsh[k]=res;
+  return res;
+}
+/* 계산용 스크래치 — 프레임마다 새 배열을 만들지 않는다 */
+var FSH_QE=new Int8Array(FSH_CAP_N);            /* 후보 유효 */
+var FSH_QS=new Float64Array(FSH_CAP_N);          /* 벽 폭 방향 최소 */
+var FSH_QX=new Float64Array(FSH_CAP_N);          /* 벽 폭 방향 최대 */
+var FSH_QQ=new Float64Array(FSH_CAP_N*8);        /* 모서리 4개의 (s,y) */
+function calcFaceShadow(b,gy,H,p0,p1,nx,nz,sd){
+  var dx=sd.x, dy=sd.y, dz=sd.z;
+  if(dy<0.03) return null;                     /* 해가 거의 진 때 */
+  var dn=dx*nx+dz*nz;
+  if(dn<0.06) return null;                     /* 해가 벽을 스치는 각도 */
+  var ex=p1[0]-p0[0], ez=p1[1]-p0[1];
+  var L=Math.sqrt(ex*ex+ez*ez);
+  if(L<1.2) return null;
+  var ax=ex/L, az=ez/L;
+  var cand=candOf(b), nc=cand.length, i, k;
+  if(!nc) return null;
+  var nq=0, q;
+  for(i=0;i<nc;i++){
+    var o=cand[i], oh=o.H||0;
+    if(oh<2) continue;
+    var topY=o.gy+oh;
+    var side=(o.x-p0[0])*nx+(o.z-p0[1])*nz;    /* >0 = 벽 앞(태양 쪽) */
+    if(side<=0.6) continue;
+    /* 지붕이 벽에 도달하는 높이 y = topY - dy*side/dn — 0m 아래면 그림자 없음 */
+    if(topY-dy*side/dn < 0.8) continue;
+    var cs=o._cs||cornersOf(o);
+    var ok=true, smin=1e9, smax=-1e9, base=nq*8;
+    for(k=0;k<4;k++){
+      var t=((p0[0]-cs[k][0])*nx+(p0[1]-cs[k][1])*nz)/dn;
+      if(t>-0.5){ ok=false; break; }           /* 모서리가 벽면 뒤에 있으면 이 동은 뺀다 */
+      var qx=cs[k][0]+dx*t, qz=cs[k][1]+dz*t, qy=topY+dy*t;
+      var s=((qx-p0[0])*ax+(qz-p0[1])*az)/L;
+      var yy=qy-gy; if(yy<0) yy=0;
+      FSH_QQ[base+k*2]=s; FSH_QQ[base+k*2+1]=yy;
+      if(s<smin) smin=s;
+      if(s>smax) smax=s;
+    }
+    if(!ok) continue;
+    if(smax<-0.05||smin>1.05) continue;        /* 벽 폭 밖으로 떨어진 그림자 */
+    FSH_QE[nq]=1; FSH_QS[nq]=smin<0?0:smin; FSH_QX[nq]=smax>1?1:smax;
+    nq++;
+  }
+  if(!nq) return null;
+  var pts=new Float64Array((FSH_N+1)*2), any=false;
+  for(i=0;i<=FSH_N;i++){
+    var sc=i/FSH_N, top=0;
+    for(var qi=0;qi<nq;qi++){
+      if(sc<FSH_QS[qi]-1e-3||sc>FSH_QX[qi]+1e-3) continue;
+      var qb=qi*8;
+      for(var e=0;e<4;e++){
+        var a0=FSH_QQ[qb+e*2], a1=FSH_QQ[qb+e*2+1];
+        var b0=FSH_QQ[qb+(e+1)%4*2], b1=FSH_QQ[qb+((e+1)%4)*2+1];
+        if((a0<=sc&&b0>=sc)||(b0<=sc&&a0>=sc)){
+          var d0=b0-a0;
+          var yv=(d0>-1e-6&&d0<1e-6)?(a1>b1?a1:b1):a1+(b1-a1)*(sc-a0)/d0;
+          if(yv>top) top=yv;
+        }
+      }
+    }
+    if(top>H) top=H;
+    if(top>0.6) any=true;
+    pts[i*2]=sc; pts[i*2+1]=top>0?top:0;
+  }
+  if(!any) return null;
+  return {pts:pts,p0:p0,p1:p1,gy:gy,H:H};
+}
+var FSH_PX=new Float64Array((FSH_N+2)*2);
+/* 외벽 그림자용 빠른 투영 — 배열을 새로 만들지 않는다(한 프레임에 수백 번 호출) */
+var FSH_PR={x:0,y:0,ok:false};
+function projectS(x,y,z){
+  var dx=x-cam.x, dy=y-cam.y, dz=z-cam.z;
+  var cz2=dx*fwd.x+dy*fwd.y+dz*fwd.z;
+  if(cz2<NEAR){ FSH_PR.ok=false; return FSH_PR; }
+  FSH_PR.x=VW/2+(dx*rgt.x+dy*rgt.y+dz*rgt.z)*focal/cz2;
+  FSH_PR.y=VCY-(dx*upv.x+dy*upv.y+dz*upv.z)*focal/cz2;
+  FSH_PR.ok=true;
+  return FSH_PR;
+}
+/* 여러 면의 그림자를 한 경로로 모아 한 번에 칠한다(면끼리 겹쳐도 두 번 짙어지지 않는다) */
+function addFaceShadowPath(sh){
+  var pts=sh.pts, p0=sh.p0, p1=sh.p1, gy=sh.gy, i, n=FSH_N+1;
+  var ex=p1[0]-p0[0], ez=p1[1]-p0[1];
+  var pr, first=true;
+  pr=projectS(p0[0]+ex*pts[0], gy, p0[1]+ez*pts[0]);
+  if(!pr.ok) return false;
+  ctx.moveTo(pr.x,pr.y);
+  for(i=0;i<n;i++){
+    var s=pts[i*2], y=pts[i*2+1];
+    pr=projectS(p0[0]+ex*s, gy+y, p0[1]+ez*s);
+    if(!pr.ok) return false;
+    ctx.lineTo(pr.x,pr.y);
+  }
+  var sl=pts[(n-1)*2];
+  pr=projectS(p0[0]+ex*sl, gy, p0[1]+ez*sl);
+  if(!pr.ok) return false;
+  ctx.lineTo(pr.x,pr.y);
+  ctx.closePath();
+  return true;
+}
+function fillFaceShadows(list,col,alpha){
+  if(!list.length) return;
+  ctx.beginPath();
+  for(var i=0;i<list.length;i++) addFaceShadowPath(list[i]);
+  if(window.__FSH_DBG) ctx.fillStyle="rgba(220,30,60,0.55)";
+  else ctx.fillStyle=rgba(col,alpha);
+  ctx.fill();
 }
 function drawBuilding(b,sun){
   var cs=cornersOf(b), H=b.H, gy=b.gy;
@@ -2429,6 +2600,7 @@ function drawBuilding(b,sun){
           project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
   var roofOk=rq[0]&&rq[1]&&rq[2]&&rq[3];
 
+  var shList=[];
   for(var k=0;k<faces.length;k++){
     var F=faces[k];
     var col=faceTone(sun,F.n[0],0,F.n[2],occluded);
@@ -2514,6 +2686,12 @@ function drawBuilding(b,sun){
       }
       ctx.restore();
     }
+    /* v275 — 앞 동이 드리우는 그림자를 이 외벽에 (바닥 0m → 교차 높이) */
+    var ndS=F.n[0]*sd.x+F.n[2]*sd.z;
+    if(sun.alt>1.5&&ndS>0.06&&y1-y0>12&&!window.__FSH_OFF){
+      var shp=faceShadow(b,k,gy,H,F.p0,F.p1,F.n[0],F.n[2],sd);
+      if(shp) shList.push(shp);
+    }
     ctx.strokeStyle="rgba("+C("edge")[0]+","+C("edge")[1]+","+C("edge")[2]+","+C("edge")[3]+")";
     ctx.lineWidth=0.8; ctx.stroke();
     var nd=F.n[0]*sd.x+F.n[2]*sd.z;
@@ -2523,6 +2701,7 @@ function drawBuilding(b,sun){
       ctx.strokeStyle="rgba(255,255,255,"+(0.55*nd)+")"; ctx.lineWidth=1.2; ctx.stroke();
     }
   }
+  if(shList.length) fillFaceShadows(shList,C("shade"),S.theme==="light"?0.30:0.42);
   if(roofOk){
     var roofOcc=occluded;
     if(sun.alt>1){
@@ -3069,6 +3248,7 @@ function drawZone6Mass(m,sun){
     faces.push({q:q,n:[nx,0,nz],p0:p0,p1:p1});
   }
   var dist=Math.hypot(m.x-cam.x,m.z-cam.z);
+  var shListZ=[];
   for(var k=0;k<faces.length;k++){
     var F=faces[k];
     var nd=Math.max(0,F.n[0]*sd.x+F.n[2]*sd.z);
@@ -3094,7 +3274,14 @@ function drawZone6Mass(m,sun){
     }
     ctx.strokeStyle=light?"rgba(118,115,105,0.70)":"rgba(0,0,0,0.42)";
     ctx.lineWidth=0.8; ctx.stroke();
+    /* v275 — 6구역 매스 벽에도 우리 동(과 높은 주변 건물)의 그림자를 드리운다 */
+    var ndZ=F.n[0]*sd.x+F.n[2]*sd.z;
+    if(sun.alt>1.5&&ndZ>0.06&&pixH>12){
+      var shz=faceShadow(m,k,gy,H,F.p0,F.p1,F.n[0],F.n[2],sd);
+      if(shz) shListZ.push(shz);
+    }
   }
+  if(shListZ.length) fillFaceShadows(shListZ,[150,148,140],S.theme==="light"?0.22:0.34);
   /* 지붕 + 옅은 사선 해치 */
   var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
           project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
@@ -4106,7 +4293,8 @@ var el={
   terrSlope:document.getElementById("terrSlope"), terrRelief:document.getElementById("terrRelief"),
   terrHigh:document.getElementById("terrHigh"), terrLow:document.getElementById("terrLow"),
   terrNote:document.getElementById("terrNote"), visBadge:document.getElementById("visBadge"),
-  fsUnitTxt:document.getElementById("fsUnitTxt"), fsUnit:document.getElementById("fsUnit"),
+  fsUnitTxt:null, fsUnit:null,
+  sunShadow:document.getElementById("sunShadow"),
   fsScrim:document.getElementById("fsScrim"), fsSheetX:document.getElementById("fsSheetX"),
   linebar:document.getElementById("linebar"),
   dockFold:document.getElementById("dockFold"), dockFoldTxt:document.getElementById("dockFoldTxt"),
@@ -4180,6 +4368,7 @@ function updateTimeUI(now, full){
   if(el.sunDetail.innerHTML!==sd) el.sunDetail.innerHTML=sd;
   setTxt(el.timeLabel,hhmm(S.t));
   setTxt(el.sunPhase,(Math.abs(S.t-sp.noon)<8?"남중":(S.t<sp.noon?"오전":"오후"))+" · 고도 "+sun.alt.toFixed(1)+"°");
+  if(el.sunShadow) setTxt(el.sunShadow, sun.alt>6 ? ("그림자 "+shl.toLocaleString()+"m") : "");
   el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";
   if(el.sundot){
     var sa=rad(sun.az), rr=12.5;
@@ -4245,8 +4434,6 @@ function updateDetailUI(){
   buildLinebar(f);
   var zt=(S.mode==="window"?S.wzoom:S.zoom).toFixed(1)+"×";
   if(el.zoomBadge.textContent!==zt) el.zoomBadge.textContent=zt;
-  setTxt(el.fsUnitTxt,b.name+" "+unitNo(f,line)+"호 · "+f+"층"
-    +(S.mode==="window"?" · "+(S.wbay<0?"4베이":BAY_SPEC[clamp(S.wbay,0,BAY_SPEC.length-1)].name):""));
 }
 /* v266 — 101·102·103 라인 대신 "2002호" 처럼 호수로 고른다 */
 function buildLinebar(f){
@@ -4634,7 +4821,9 @@ function fitSiteZoom(){
   if(S.mode==="window") return;
   if(!(VW>60)||!(VH>60)) return;
   var fs=!!(R.host&&R.host.classList&&R.host.classList.contains("s3-fs"));
-  var dock=(fs&&el.dock)?(el.dock.offsetHeight||0):0;
+  /* v275 — 하단 독이 반투명 유리라 그 뒤로도 조금 비친다. 독 높이 전부를 빼면 위가 휑하므로
+     88%만 빼고, 남은 여백은 단지를 조금 더 크게 잡는 데 쓴다. */
+  var dock=(fs&&el.dock)?(el.dock.offsetHeight||0)*0.88:0;
   var padT=Math.max(26, VH*0.05), padB=Math.max(38, VH*0.055), padS=8;
   var availW=Math.max(120, VW-padS*2);
   var availH=Math.max(140, VH-padT-padB-dock);
@@ -4809,7 +4998,6 @@ function pickAt(cx,cy){
       if(e.target.id==="uSheetX") closeUnits();
     });
   })();
-  if(el.fsUnit) el.fsUnit.addEventListener("click",function(){ setSheet(!R.host.classList.contains("unit-open")); });
   if(el.fsSheetX) el.fsSheetX.addEventListener("click",function(){ setSheet(false); });
   if(el.fsScrim) el.fsScrim.addEventListener("click",function(){ setSheet(false); });
 document.getElementById("blkbar").addEventListener("click",function(e){
@@ -5078,6 +5266,7 @@ function init(){
     getLine:function(){ return S.line; },
     verdict:function(){ return shadeAt(mainBox(),unitFloor(),S.t,S.line); },
     perf:function(){ return {n:PERF.n, avg:PERF.sum/Math.max(1,PERF.n), max:PERF.max, last:PERF.last}; },
+    perfReset:function(){ PERF.n=0; PERF.sum=0; PERF.max=0; PERF.last=0; FSH_T.n=0; FSH_T.sum=0; FSH_T.max=0; return true; },
     camera:function(){
       return {az:S.az, polar:S.polar, zoom:S.zoom, radius:radiusNow(),
               radiusFactor:radiusNow()/fitR(), fitR:fitR(),
@@ -5109,7 +5298,23 @@ function init(){
         hosps:LMH.map(function(o){ return {n:o.n,x:Math.round(o.bx),z:Math.round(o.bz),big:!!o.big}; })
       };
     },
-    errors:function(){ return {tick:S.tickErr||0, repaint:S.repaintErr||0}; }
+    errors:function(){ return {tick:S.tickErr||0, repaint:S.repaintErr||0}; },
+    /* v275 검증용 — 외벽 그림자 캐시 상태 */
+    shadowDebug:function(){
+      var faces=0, n=0, maxH=0, per={}, list=[];
+      for(var k in CACHE.fsh){
+        faces++;
+        var v=CACHE.fsh[k]; if(!v) continue;
+        n++; var mh=0;
+        for(var i=0;i<=FSH_N;i++) if(v.pts[i*2+1]>mh) mh=v.pts[i*2+1];
+        if(mh>maxH) maxH=mh;
+        per[k]=+mh.toFixed(1);
+        list.push({k:k, top:+mh.toFixed(1), H:+v.H.toFixed(1), frac:+(mh/v.H).toFixed(2),
+          mx:+((v.p0[0]+v.p1[0])/2).toFixed(0), mz:+((v.p0[1]+v.p1[1])/2).toFixed(0)});
+      }
+      return {faces:faces, withShadow:n, maxH:+maxH.toFixed(1), per:per, list:list.slice(0,80),
+        calc:{n:FSH_T.n, avg:+(FSH_T.sum/Math.max(1,FSH_T.n)).toFixed(3), max:+FSH_T.max.toFixed(2)}};
+    }
   };
   /* v273 — 앱(카드)이 부르는 훅: 테마·보임·강제 다시 그리기.
      `크게 보기`에서 캔버스가 비거나 루프가 멈춘 경우를 마운트가 이 훅으로 되살린다. */
