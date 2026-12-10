@@ -8082,7 +8082,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v272';
+      window.SG5_BUILD_VERSION = 'v274';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -28734,9 +28734,16 @@ window.SG5Share = (function () {
         nmUpdateBar();
         nmPrimeImages(index);
 
-        var row = document.querySelector('#newsPaperRoot .np-item[data-news-idx="' + index + '"]');
-        if (row) markItemRead(row, newsItemId(item));
-        nmEnsureImage(item, slides[index] || null);
+        /* v274 — 지면 목록에 '읽음'을 표시하는 일은 눈에 보이는 결과가 아니라
+           문서를 뒤지는 querySelector + class 쓰기다. 모달이 열리는 동안 하지 않고
+           모션이 끝난 뒤 한 번만 한다(열리는 프레임이 깨끗해진다). */
+        var mark = function () {
+          var row = document.querySelector('#newsPaperRoot .np-item[data-news-idx="' + index + '"]');
+          if (row) markItemRead(row, newsItemId(item));
+          nmEnsureImage(item, slides[index] || null);
+        };
+        if (window.SG5Smooth && SG5Smooth.hold()) SG5Smooth.later(mark);
+        else mark();
       }
 
       /* ── 위치 이동 ──────────────────────────────────────────────────── */
@@ -28761,6 +28768,8 @@ window.SG5Share = (function () {
         if (!nm.open) return;
         var target = nm.idx + (dir > 0 ? 1 : -1);
         if (target < 0 || target > NEWS_ITEMS.length - 1) { nmEdge(dir); return; }
+        /* v274 — 넘기는 동안에는 다른 모듈이 문서를 다시 재지 않는다 */
+        if (window.SG5Smooth) SG5Smooth.quiet(420);
         nmScrollTo(target, true);
         nmSetIndex(target);          /* 버튼은 즉시 반응하고, 스크롤이 끝나면 실제 위치로 다시 맞춘다 */
       }
@@ -28845,6 +28854,8 @@ window.SG5Share = (function () {
         var modal = nmId('newsModal');
         if (!modal || !NEWS_ITEMS.length) return;
         var target = nmClamp(idx);
+        /* v274 — 열리는 0.5초 동안 다른 모듈이 문서를 다시 재지 않게 조용한 창을 연다 */
+        if (window.SG5Smooth) SG5Smooth.quiet(560);
         clearTimeout(nm.timer);
         clearTimeout(nm.settleTimer);
         nm.settleTimer = null;
@@ -28857,15 +28868,23 @@ window.SG5Share = (function () {
         document.body.classList.add('news-modal-open');
         nmScrollTo(target, false);
         nmSetIndex(target, true);
+        /* v274 — 포커스는 화면을 한 번 그린 뒤에 준다.
+           (열리는 프레임에 focus 를 주면 30,000 노드 스타일을 그 자리에서 다시 계산했다) */
         var card = nmId('newsModalCard');
         if (card && card.focus) {
-          try { card.focus({ preventScroll: true }); } catch (e) {}
+          var focusNow = function () {
+            try { card.focus({ preventScroll: true }); } catch (e) {}
+          };
+          if (window.SG5Smooth) SG5Smooth.later(focusNow);
+          else setTimeout(focusNow, 340);
         }
       }
 
       function closeNewsModal() {
         var modal = nmId('newsModal');
         if (!modal || !modal.classList.contains('open')) return;
+        /* v274 — 닫히는 동안에도 문서를 다시 재지 않는다 */
+        if (window.SG5Smooth) SG5Smooth.quiet(460);
         clearTimeout(nm.timer);
         clearTimeout(nm.settleTimer);
         nm.settleTimer = null;
@@ -51183,8 +51202,11 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 
   /* 지금 보고 있는 기록의 스크롤 위치를 계속 맞춰 둔다 (뒤로가기 때 그 자리로) */
   window.addEventListener('scroll', function () {
+    /* v274 — 전환 모션 중에는 pageYOffset 을 읽지 않는다(문서 전체 재배치).
+       SG5Smooth 가 마지막으로 알던 위치를 대신 답한다. */
+    var y = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || window.scrollY || 0);
     var id = stateId();
-    if (id >= 0 && HIST[id]) HIST[id].y = Math.max(0, Math.round(window.pageYOffset || window.scrollY || 0));
+    if (id >= 0 && HIST[id]) HIST[id].y = Math.max(0, Math.round(y));
   }, { passive: true });
 
   /* ── 4. 뒤로가기로 화면 맞추기 ───────────────────────────────── */
@@ -51261,7 +51283,8 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     /* v240 — 탭 전환 모션(약 280ms) 중에도 미룬다. 전환 직후 관측기가
        getBoundingClientRect 를 읽으면 새 화면 첫 프레임이 끊긴다. */
     if ((body.classList.contains('nm-dragging') || window.__sg5NMGliding
-         || body.classList.contains('sg5-tab-moving')) && scanDefer < 12) {
+         || body.classList.contains('sg5-tab-moving')
+         || (window.SG5Smooth && SG5Smooth.hold())) && scanDefer < 12) {
       scanDefer++;
       scanTimer = setTimeout(function () { scanTimer = null; scheduleScan(); }, 180);
       return;
@@ -57537,6 +57560,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script src="js/sg5-v265-motion.js?v=265" defer></script>
 <script src="js/sg5-v270-transition.js?v=270.1" defer></script>
+<script src="js/sg5-v274-smooth.js?v=274" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

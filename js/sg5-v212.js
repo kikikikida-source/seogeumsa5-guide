@@ -418,6 +418,8 @@
   }
 
   function syncTabTitle(force) {
+    /* v273 — 전환 중 측정·문자열 교체는 미룬다(끝나면 한 번) */
+    if (!force && window.SG5Smooth && SG5Smooth.pause(syncTabTitle)) return;
     var tab = activeTab();
     var name = TABS[tab] || TABS.home;
     if (ltT && (force || ltCur !== tab)) {
@@ -439,7 +441,9 @@
   function updateLargeTitle() {
     ltTick = 0;
     if (!ltEl) return;
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    /* v273 — 전환 모션 중에는 재지 않는다. 끝나면 한 번 다시 돈다 */
+    if (window.SG5Smooth && SG5Smooth.pause(updateLargeTitle)) return;
+    var y = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
     var p = clamp((y - 6) / 46, 0, 1);          /* 6~52px 사이에 접힌다 */
     if (!reduced()) {
       ltEl.style.opacity = String(1 - p * 1.08 > 0 ? 1 - p * 1.08 : 0);
@@ -499,6 +503,8 @@
   }
 
   function buildClamp() {
+    /* v273 — 전환 중에는 문단 50여 개의 버튼 상태를 쓰지 않는다(끝나면 한 번에) */
+    if (window.SG5Smooth && SG5Smooth.pause(buildClamp)) return;
     /* 1) 기존 '자세히' 버튼 문구·기억 정리 */
     syncLegacyDesc();
 

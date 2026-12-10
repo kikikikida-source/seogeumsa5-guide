@@ -347,6 +347,8 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
   }
 
   function dressAll() {
+    /* v273 — 전환 중에는 세그먼트 줄을 다시 만들지 않는다(끝나면 한 번) */
+    if (window.SG5Smooth && SG5Smooth.pause(dressAll)) return;
     ['biz', 'market', 'docs', 'lounge'].forEach(function (t) { safe('pane:' + t, function () { dressPane(t); }); });
     measure();
   }

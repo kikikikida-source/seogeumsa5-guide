@@ -1605,8 +1605,10 @@
     /* rAF 는 백그라운드·저전력에서 늦게 오므로 시간 기준으로만 솎아 낸다. */
     var now = Date.now();
     if (now - CAP.last < 50) return;
+    /* v273 — 전환 모션 중에는 캡슐을 다시 배치하지 않는다(끝나면 한 번) */
+    if (window.SG5Smooth && SG5Smooth.pause(capScroll)) return;
     CAP.last = now;
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var y = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
     var dy = y - CAP.y;
     if (Math.abs(dy) > 2) {
       CAP.dir = dy > 0 ? 'down' : 'up';

@@ -505,6 +505,8 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
   /* 내비 실제 높이를 CSS 변수로 — 점프 착지 여백·캡슐 자리 계산에 쓴다 */
   var navH = 0;
   function measureNav() {
+    /* v273 — 전환 중에는 내비 높이를 다시 재지 않는다(PDF 여백 계산은 끝나고 한 번) */
+    if (window.SG5Smooth && SG5Smooth.pause(measureNav)) return;
     var active = D.querySelector('.rv-pane.is-active .v250-nav');
     var h = active ? Math.round(active.getBoundingClientRect().height) : 0;
     if (h > 0 && h !== navH) {
@@ -530,6 +532,8 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
     });
   }
   function spyPaint() {
+    /* v273 — 전환 중에는 칩 위치를 재지 않는다 */
+    if (window.SG5Smooth && SG5Smooth.pause(spyPaint)) return;
     var pane = D.querySelector('.rv-pane.is-active');
     if (!pane || !pane.id || pane.id === 'pane-home') return;
     var nav = pane.querySelector('.v250-nav');
@@ -574,6 +578,8 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
   var EXACT = '#newsModal, #pdfModal, #lightbox, #cmtPhotoModal, #nmImgZoom, #dlModal, #sg5AptModal, #sg5DirZoomModal, #sg5AiChatModal, #sg5MyPageModal, #sg5MemberAdminModal, #sg5AuthModal, #sg5NoticeModal, #sg5QuickEditModal, #sg5ApkSheet, #rvShareSheet, #arcUploadModal, #arcAdminModal, #ownApplyModal, #ownAdminModal, #attModal, #a246Sheet, #v200BriefModal';
 
   function isOverlayOpen() {
+    /* v273 — 우리가 아는 겹침 화면이 열려 있으면 class 만 보고 바로 답한다(rect 읽기 생략) */
+    if (window.SG5Smooth && SG5Smooth.overlayOpen()) return true;
     var els = D.querySelectorAll(EXACT);
     var i, e, cs, r;
     for (i = 0; i < els.length; i++) {
@@ -599,6 +605,8 @@ html[data-theme="dark"] #newsModalCard .nm-flip-hint { color: rgba(235, 240, 248
 
   var ovTimer = 0;
   function syncOverlay() {
+    /* v273 — 전환 모션 중에는 문서 전체 .open 을 훑지 않는다 */
+    if (window.SG5Smooth && SG5Smooth.pause(syncOverlay)) return;
     var on = isOverlayOpen();
     if (on !== D.body.classList.contains('sg5-v250-overlay')) {
       D.body.classList.toggle('sg5-v250-overlay', on);

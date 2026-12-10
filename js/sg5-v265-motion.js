@@ -468,6 +468,9 @@ html body .v265-press, html body .v265-press-row{
 
   /* ── 안전장치: 어떤 이유로든 '떠 있는 유령'이 남지 않게 ───────────────── */
   function sweep() {
+    /* v273 — 전환·모달 모션 중에는 30여 개 겹침의 computed style 을 읽지 않는다.
+       (2.5초 뒤 다음 차례가 어차피 청소한다) */
+    if (window.SG5Smooth && SG5Smooth.hold()) return;
     for (var i = 0; i < watched.length; i++) {
       var el = watched[i];
       if (!el.isConnected) { el.__v265w2 = 0; el.__v265open = false; el.__v265out = 0; continue; }

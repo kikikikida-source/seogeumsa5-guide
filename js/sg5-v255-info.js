@@ -398,6 +398,8 @@
   }
 
   function paneProgress() {
+    /* v273 — 전환 중에는 팬 전체 rect·scrollHeight 를 읽지 않는다 */
+    if (window.SG5Smooth && SG5Smooth.pause(paneProgress)) return;
     var pane = qs('.rv-pane.is-active');
     var bar = qs('.v255dots-bar i');
     if (!pane || !bar) return;

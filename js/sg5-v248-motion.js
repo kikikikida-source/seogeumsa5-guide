@@ -125,12 +125,13 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
 
   function isOpenOverlay(el) {
     if (isNewsOverlay(el)) return false;
-    var cs = visible(el);
-    if (!cs) return false;
+    /* v273 — class 부터 본다. 겹침 30여 개의 rect·computed style 를 먼저 읽으면
+       열리지도 않은 화면들을 매번 재게 되어 30ms 폴링이 1.4초 동안 문서를 훑었다. */
     var c = cls(el);
     var open = /(^|\s)(open|is-open|is-visible)(\s|$)/.test(c);
-    if (!open && /rv-sheet|sky-sheet/.test(c) && !el.hasAttribute('hidden')) open = true;
-    if (!open) return false;
+    if (!open && !(/rv-sheet|sky-sheet/.test(c) && !el.hasAttribute('hidden'))) return false;
+    var cs = visible(el);
+    if (!cs) return false;
     var r = el.getBoundingClientRect();
     if (r.width < window.innerWidth * 0.6 || r.height < window.innerHeight * 0.4) return false;
     return true;
@@ -276,6 +277,10 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     Z.poll = setTimeout(function step() {
       Z.poll = 0;
       if (!Z.pending || Z.active) return;
+      /* v273 — 오늘의 신문은 이 모프에서 제외되는 화면이다. 그것이 열렸으면
+         30ms 폴링으로 1.4초 동안 문서를 훑을 이유가 없다. */
+      var nm = document.getElementById('newsModal');
+      if (nm && nm.classList.contains('open')) { Z.pending = null; return; }
       var ov = findOpenOverlay();
       if (ov) { var s = surfaceOf(ov); if (s) { morphIn(s, ov); return; } }
       if (Date.now() > until) { Z.pending = null; return; }
@@ -289,6 +294,8 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     var stopAt = Date.now() + (ms || 1400);
     var mo = new MutationObserver(function () {
       if (!Z.pending || Z.active) { mo.disconnect(); return; }
+      var nmEl = document.getElementById('newsModal');
+      if (nmEl && nmEl.classList.contains('open')) { Z.pending = null; mo.disconnect(); return; }
       var ov = findOpenOverlay();
       if (ov) {
         var s2 = surfaceOf(ov);

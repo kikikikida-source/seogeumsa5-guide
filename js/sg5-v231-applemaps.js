@@ -646,6 +646,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
 
   /* ── 메인 콜아웃이 유리 컨트롤에 가리거나 가장자리에서 잘리지 않게 ──── */
   function fitCallout() {
+    if (mapPaused(fitCallout)) return;
     var m = mapObj(), bar = document.querySelector('.um-bar');
     if (!m || !window.SG5_RG || !window.SG5_RG.siteMarker) return;
     if (document.querySelector('.um-card.is-busan')) return;
@@ -714,6 +715,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     return 6;
   }
   function declutter() {
+    if (mapPaused(declutter)) return;
     var m = mapObj();
     if (!m) return;
     var base = m.getContainer().getBoundingClientRect();
@@ -795,6 +797,7 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
   }
 
   function patchAll() {
+    if (mapPaused(patchAll)) return;
     var m = mapObj();
     if (m) {
       moveAttribution(); patchZone(); liftCallout();
@@ -804,6 +807,15 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     bindTabs();
     bindThumb();
     svgFs();
+  }
+
+  /* v273 — 다른 화면이 덮고 있거나 전환 모션 중이면 지도 콜아웃·핀 배치는 쉰다.
+     (지도는 보이지 않는데 250ms 마다 핀 전부의 rect 를 재고 있었다) */
+  function mapPaused(fn) {
+    if (!window.SG5Smooth) return false;
+    if (!SG5Smooth.hold() && !SG5Smooth.overlayOpen()) return false;
+    SG5Smooth.later(fn);
+    return true;
   }
 
   /* 지도·시트·세그먼트는 늦게 만들어지므로 몇 번 더 맞춘다 */

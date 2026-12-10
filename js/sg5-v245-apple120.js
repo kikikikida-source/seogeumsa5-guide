@@ -842,7 +842,8 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
       return out.replace(/\.$/, '');
     }
     function measureSections(pane) {
-      var st = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (window.SG5Smooth && SG5Smooth.pause(function () { measureSections(pane); })) return;
+      var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
       var list = [];
       var secs = pane.querySelectorAll('section.section');
       for (var i = 0; i < secs.length; i++) {
@@ -864,9 +865,11 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     }
     function update() {
       if (window.__a120NoHero) return;
+      /* v273 — 전환·모달 모션 중에는 섹션을 다시 재지 않는다(끝나면 한 번) */
+      if (window.SG5Smooth && SG5Smooth.pause(update)) return;
       var pane = activePane();
       if (!pane) return;
-      var st = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
       var hh = headerH();
       document.documentElement.style.setProperty('--a120-hdr', hh + 'px');
 
@@ -1264,6 +1267,7 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     clearTimeout(railTimer);
     railTimer = setTimeout(function () {
       railQueued = false;
+      if (window.SG5Smooth && SG5Smooth.hold()) { SG5Smooth.later(function () { queueRails(120); }); return; }
       safe(function () { scanRails(); }, 'rails');
     }, delay || 260);
   }

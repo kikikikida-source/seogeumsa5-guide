@@ -123,6 +123,8 @@
     var lastW = 0;
     setInterval(function () {
       if (isFs) return;
+      /* v273 — 다른 화면이 덮고 있거나 전환 중이면 3D 캔버스 크기를 재지 않는다 */
+      if (window.SG5Smooth && (SG5Smooth.hold() || SG5Smooth.overlayOpen())) return;
       var r = host.getBoundingClientRect();
       if (r.width > 0 && Math.abs(r.width - lastW) > 2) {
         lastW = r.width;

@@ -151,6 +151,8 @@ html body .sg5-liq-bar.is-slim{ box-shadow: none !important; }
        IO 대신 직접 재는 이유: 숨은 탭에서 돌아왔을 때 IO 가 안 울려 제목이
        영영 가려지는 사고를 막기 위해서다. 매번 다시 재므로 스스로 낫는다. */
     function paint() {
+      /* v273 — 전환 중에는 제목 위치를 재지 않는다(끝나면 한 번) */
+      if (window.SG5Smooth && SG5Smooth.pause(paint)) return;
       var vh = W.innerHeight || 800;
       /* v269 — 한 번에 재고 한 번에 쓴다. 예전엔 제목마다 rect 를 재고 그 자리에서
          클래스를 바꿔, 두 번째 제목부터는 매번 문서 전체를 다시 배치했다. */
@@ -283,7 +285,9 @@ html body .sg5-liq-bar.is-slim{ box-shadow: none !important; }
     var raf = 0, last = -1;
     function tick() {
       raf = 0;
-      var y = W.pageYOffset || 0;
+      /* v273 — 전환 중에는 내비 class 를 건드리지 않는다 */
+      if (window.SG5Smooth && SG5Smooth.pause(tick)) return;
+      var y = window.SG5Smooth ? SG5Smooth.y() : (W.pageYOffset || 0);
       if (y === last) return;
       last = y;
       var nav = qs('.rv-pane.is-active .v250-nav');

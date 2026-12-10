@@ -430,10 +430,12 @@
 
     function onScroll() {
       if (rafPending) return;
+      /* v273 — 전환 중에는 탭바 축소 상태를 바꾸지 않는다 */
+      if (window.SG5Smooth && SG5Smooth.hold()) { SG5Smooth.later(onScroll); return; }
       rafPending = true;
       raf(function () {
         rafPending = false;
-        var y = W.pageYOffset || 0;
+        var y = window.SG5Smooth ? SG5Smooth.y() : (W.pageYOffset || 0);
         var dy = y - lastY;
         lastY = y;
         if (y < 24) { setSlim(false); return; }
@@ -592,6 +594,8 @@
       var p = ZOOM.pending;
       if (!p) return;
       if (Date.now() - p.at > 900) { ZOOM.pending = null; return; }
+      /* v273 — 모달이 열리는 모션 중에는 전면 겹침의 rect 를 재지 않는다 */
+      if (window.SG5Smooth && SG5Smooth.pause(checkOpen)) return;
       var now = visibleRoots();
       var fresh = now.filter(function (el) { return p.before.indexOf(el) === -1; });
       if (!fresh.length) return;
@@ -849,6 +853,8 @@
     var pending = false;
     function update() {
       pending = false;
+      /* v273 — 전환 중에는 헤더 rect 를 재지 않는다 */
+      if (window.SG5Smooth && SG5Smooth.pause(update)) return;
       var r = hd.getBoundingClientRect();
       var h = Math.max(0, r.bottom);
       if (h < 8 || W.pageYOffset < 2) { edge.style.opacity = '0'; return; }
@@ -1255,6 +1261,8 @@
     var pending = false;
     function update() {
       pending = false;
+      /* v273 — 전환 중에는 헤더 표제·배경을 다시 계산하지 않는다 */
+      if (window.SG5Smooth && SG5Smooth.pause(update)) return;
       var y = W.pageYOffset || 0;
       var tab = D.body.getAttribute('data-rv-tab') || 'home';
       var hb = hd.getBoundingClientRect().bottom;

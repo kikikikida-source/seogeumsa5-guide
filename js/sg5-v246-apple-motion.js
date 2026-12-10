@@ -748,9 +748,11 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     CHAPTER.raf = 0;
     var el = CHAPTER.el;
     if (!el) return;
+    /* v273 — 전환 중에는 섹션 100여 개를 다시 재지 않는다 */
+    if (window.SG5Smooth && SG5Smooth.pause(chapterPaint)) return;
     var tab = curTab();
     if (tab !== CHAPTER.pane || !CHAPTER.list.length || Date.now() - CHAPTER.cacheAt > 1200) chapterMeasure();
-    var st = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
     var hh = (function () { var h = document.querySelector('.rv-header'); return h ? h.offsetHeight : 52; })();
     var cur = -1;
     for (var i = 0; i < CHAPTER.list.length; i++) {

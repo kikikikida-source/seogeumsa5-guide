@@ -88,6 +88,8 @@
     if (!bar) return;
     var max = 0, last = -1, pending = 0;
     function measure() {
+      /* v273 — 전환·모달 모션 중에는 scrollHeight 를 읽지 않는다(문서 전체 재배치) */
+      if (window.SG5Smooth && SG5Smooth.pause(measure)) return;
       var doc = document.documentElement;
       max = Math.max(0, doc.scrollHeight - window.innerHeight);
     }
