@@ -230,7 +230,22 @@ html:root body #nmImgZoom.nmz-zoom img {
       return;
     }
 
-    if (saw) { API.mode = 'native-done'; return; }   /* 브라우저가 넘겼다 */
+    /* v274 — 브라우저가 제스처를 '일부만' 처리하고 제자리로 되돌린 경우(실측 10회 중 1~2회).
+       손가락이 한 장의 18% 넘게 움직였는데 0.4초 뒤에도 같은 장에 머물러 있으면
+       그 한 장만 정확히 넘긴다. 이미 넘어갔거나 스냅 중이면 손대지 않는다. */
+    function rescue() {
+      if (Math.abs(dx) < w * 0.18 || Math.abs(dx) < Math.abs(dy)) return;
+      setTimeout(function () {
+        if (!st.isConnected || !modalOpen() || zoomOpen() || G.on) return;
+        var pageNow = Math.round(st.scrollLeft / w);
+        if (pageNow !== page0) return;                      /* 넘어갔다 */
+        if (Math.abs(st.scrollLeft - page0 * w) > 4) return; /* 아직 스냅 중 */
+        goPage(st, page0 + (dx < 0 ? 1 : -1));
+        API.steps++;
+        API.mode = 'native-rescue';
+      }, 400);
+    }
+    if (saw) { API.mode = 'native-done'; rescue(); return; }   /* 브라우저가 넘겼다 */
 
     /* 브라우저가 아무것도 하지 않은 제스처 — 한 장만 정확히 넘긴다.
        (판정은 한 박자 뒤에: 컴포지터 스크롤이 touchend 뒤에 시작되는 기기) */
