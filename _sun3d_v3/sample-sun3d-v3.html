@@ -3426,6 +3426,7 @@ function drawLabels(){
   var selItem=null;
   for(i2=0;i2<items.length;i2++) if(items[i2].sel) selItem=items[i2];
   var bubbleBox=selItem?{x:selItem.x,y:selItem.y+selItem.h/2+11,w:66,h:19,fixed:1}:null;
+  var selBubble=null;
   /* 선택 동 표식(빨간 핀) 자리도 비워 둔다 — 다른 동 카드가 덮으면 선택이 헷갈린다 */
   var pinBox=null;
   if(selItem){
@@ -3464,6 +3465,14 @@ function drawLabels(){
   }
   /* 완화로도 겹치는 카드가 남으면(아주 좁은 화면) 우선순위가 낮은 쪽만 조용히 숨긴다
      — 겹친 글자를 남기는 것보다 낫고, 화면이 넓어지면 다시 나타난다. */
+  /* 최종 위치가 정해진 뒤의 말풍선 자리로 다시 계산 — 감쇠로 카드가 내려앉아도
+     말풍선이 다른 카드에 깔리지 않는다 */
+  for(i2=0;i2<items.length;i2++){
+    if(items[i2].sel){
+      bubbleBox={x:items[i2].x,y:items[i2].y+items[i2].h/2+11,w:66,h:19};
+      selBubble=bubbleBox;
+    }
+  }
   var keep=[];
   if(bubbleBox) keep.push({x:bubbleBox.x,y:bubbleBox.y,w:bubbleBox.w,h:bubbleBox.h,own:1});
   if(pinBox) keep.push({x:pinBox.x,y:pinBox.y,w:pinBox.w,h:pinBox.h,own:1});
@@ -3494,7 +3503,7 @@ function drawLabels(){
     drawBadge({x:O.x,y:O.y,w:O.w,h:O.h,sel:O.sel,l1:O.l1,l2:O.l2,fs:fs,alpha:O.sm.a});
     BADGES.push({x:O.x,y:O.y,w:O.w,h:O.h,d:O.d,kind:"badge"});
     if(O.sel){
-      var ex=O.x, ey=O.y+O.h/2+11, ew=64, eh=17;
+      var ex=(selBubble?selBubble.x:O.x), ey=(selBubble?selBubble.y:O.y+O.h/2+11), ew=64, eh=17;
       var bubble=S.theme==="dark"?"rgba(246,248,251,.97)":"rgba(255,255,255,.97)";
       ctx.save(); ctx.globalAlpha=O.sm.a;
       ctx.shadowColor="rgba(10,24,48,.22)"; ctx.shadowBlur=8; ctx.shadowOffsetY=2;
