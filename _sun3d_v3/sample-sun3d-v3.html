@@ -2444,6 +2444,8 @@ function drawNeighbor(n,sun){
   var pixH=mid.k*n.h;
   if(pixH<2.4) return;
   if(pixH<22 && (mid.x<-90||mid.x>VW+90||mid.y<-90||mid.y>VH+90)) return;
+  /* v272 — 화면 밖으로 확실히 벗어난 동은 크기와 무관하게 건너뛴다(주변 4,300동 비용) */
+  if(pixH<64 && (mid.x<-140||mid.x>VW+140||mid.y<-140||mid.y>VH+140)) return;
   /* v266 — 주변 건물 접지 그림자: 회색 매스가 지면에 붙어 보이게 */
   if(pixH>=26){
     var pb0=project([n.x,gy+0.2,n.z]);
@@ -2457,7 +2459,7 @@ function drawNeighbor(n,sun){
   var cs=n._cs||(n._cs=wingCorners(b,0)), H=b.H, dist=Math.hypot(n.x-cam.x,n.z-cam.z);
   /* v262 — 아주 작게 보이는 집(9px 미만)은 한 면으로 대신한다.
      700여 동 x 3~4면 채우기가 120Hz 에서 가장 무거운 부분이었다. */
-  if(pixH<9){
+  if(pixH<11){
     var pr2=project([n.x,gy,n.z]);
     if(!pr2) return;
     var wpx=Math.max(1,mid.k*n.w), hpx=Math.max(1,pixH);
