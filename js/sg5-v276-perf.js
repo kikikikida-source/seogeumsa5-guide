@@ -68,11 +68,10 @@
     return W.pageYOffset || (D.documentElement && D.documentElement.scrollTop) || 0;
   }
 
-  /* ── 1) 스타일 — 유리 3곳만 남긴다 · 터치 · 눌림 ───────────────────────── */
-  /* 상단바는 v278(2026-12-10 사용자: '상단 색상은 변하지 않았으면 해')이 인라인
-     !important 로 단색 파랑을 못박았으므로 여기서 관여하지 않는다. 유리는 하단
-     탭바와 시트를 덮는 막에만 남긴다. */
-  var KEEP = '.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
+  /* ── 1) 스타일 — 유리 3곳만 남긴다 · 터치 · 눌림 ───────────────────────── */  /* v281(2026-12-10 사용자: "기존 유리질감이 좋은데") — 상단바 #rvHeader 도 유지 목록에
+     되돌린다. v278 이 인라인으로 유리를 끄고 v279 가 이 목록에서 빼 두었던 것을 복원하고,
+     헤더는 js/sg5-v281-header.js 가 스크롤 전/후 같은 유리판으로 고정한다. */
+  var KEEP = '#rvHeader,.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
              '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop';
   var CSS = [
     /* 1-a. 전부 끄고, 유리 3곳만 되살린다(백드롭 필터는 GPU 합성 레이어를 하나씩 만든다) */
@@ -131,7 +130,7 @@
       el.id = 'sg5V276Css';
       (D.head || D.documentElement).appendChild(el);
     }
-    if (el.getAttribute('data-v') !== 'v280') { el.textContent = CSS; el.setAttribute('data-v', 'v280'); }
+    if (el.getAttribute('data-v') !== 'v281') { el.textContent = CSS; el.setAttribute('data-v', 'v281'); }
   }
 
   /* ── 2) 화면 밖 섹션 격리 ────────────────────────────────────────────────
