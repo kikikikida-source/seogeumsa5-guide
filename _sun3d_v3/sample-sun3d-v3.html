@@ -543,17 +543,21 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   column-gap:8px;row-gap:0;
   padding:6px 10px 7px;border-radius:20px;
-  background:rgba(255,255,255,.62);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  backdrop-filter:blur(16px) saturate(160%);
-  border:.5px solid rgba(255,255,255,.55);
-  box-shadow:inset 0 .5px 0 rgba(255,255,255,.65),
+  /* v276 — 뒤의 3D 건물·지형·마루가 훨씬 투명하게 비치도록 유리 알파를 낮춘다(0.62 → 0.38).
+     내부 글자·버튼 가독성은 아래 칸 자체 배경(--seg-bg)과 글자색이 맡는다. */
+  background:rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  border:.5px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.72),
     0 1px 2px rgba(16,24,40,.10),0 16px 38px -18px rgba(16,24,40,.45);
 }
 :host(.s3-fs[data-theme="dark"]) .panel[data-s3="time"]{
-  background:rgba(24,28,36,.62);
-  border-color:rgba(255,255,255,.12);
-  box-shadow:inset 0 .5px 0 rgba(255,255,255,.10),
+  background:rgba(20,24,32,.42);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.12),
     0 1px 2px rgba(0,0,0,.45),0 16px 40px -18px rgba(0,0,0,.85);
 }
 :host(.s3-fs) .panel[data-s3="time"] .p-lab,
@@ -2153,7 +2157,9 @@ function drawDistrict(sc){
   ctx.fillStyle=g; ctx.fill();
   ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.85)":"rgba(255,255,255,0.10)";
   ctx.lineWidth=1; ctx.stroke();
-  /* 실제 경계 — 흰 테두리 위에 파란 파선 */
+}
+/* v276 — 5구역 경계(흰 테두리 + 파란 파선). 지면·그림자 위에 올려야 그림자에 묻히지 않는다. */
+function drawDistrictEdge(){
   ctx.beginPath(); polyPathDyn(DISTRICT,0.7);
   ctx.lineWidth=3.4;
   ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.82)":"rgba(0,0,0,0.42)";
@@ -2165,7 +2171,8 @@ function drawDistrict(sc){
   ctx.stroke(); ctx.setLineDash([]);
 }
 /* v267 — 옆 구역(서금사6구역) 경계면. 착공 전이라 지면에 반투명으로만 깔고, 매스에 가려도
-   읽히도록 파선을 5구역보다 조금 두껍게 긋는다 */
+   읽히도록 표시한다. v276 — 5구역 경계를 침범하던 주황 점선은 걷고(6구역은 옅은 매스로만 남긴다),
+   옅은 앰버 채움은 5구역 대지가 덮어 겹치는 자리에 남지 않는다(그리는 순서: 6구역 → 5구역 대지). */
 var Z6_FILL=false;   /* v271 — 이번 프레임에 6구역 경계면(채움)을 그렸는지 */
 function drawZone6(){
   if(S.mode==="window") return;
@@ -2178,41 +2185,12 @@ function drawZone6(){
     ctx.fillStyle=light?"rgba(255,150,30,0.10)":"rgba(255,166,64,0.12)";
     ctx.fill();
   }
-  /* 경계 — 흰 밑선 위에 앰버 파선(다른 구역 파선 1.6 → 1.9) */
-  ctx.beginPath(); polyPathDyn(Z6,0.5);
-  ctx.lineWidth=3.2;
-  ctx.strokeStyle=light?"rgba(255,255,255,0.72)":"rgba(0,0,0,0.36)";
-  ctx.stroke();
-  ctx.beginPath(); polyPathDyn(Z6,0.5);
-  ctx.setLineDash([10,7]);
-  ctx.lineWidth=1.9;
-  ctx.strokeStyle=light?"rgba(222,124,16,0.92)":"rgba(255,178,96,0.94)";
-  ctx.stroke(); ctx.setLineDash([]);
 }
 /* v271 — 공식 중심으로 내려온 6구역은 우리 단지 안쪽까지 걸쳐서, 바닥에만 그린 경계선은
    우리 동·6구역 매스에 거의 가린다(공식 중심 배치가 화면에서 읽히지 않는다).
-   그래서 경계는 건물을 다 그린 뒤 얇은 파선으로 한 번 더 긋는다 — 채움·매스가 아니라
-   선이라 동을 가리지 않고, 겹친 자리가 화면에서 읽힌다. */
-function drawZone6Edge(){
-  if(S.mode==="window") return;
-  var light=S.theme==="light";
-  var ok=true, i;
-  for(i=0;i<Z6.length;i++){ if(!project([Z6[i][0],hgt(Z6[i][0],Z6[i][1])+0.3,Z6[i][1]])){ ok=false; break; } }
-  if(!ok) return;
-  ctx.save();
-  ctx.beginPath(); polyPathDyn(Z6,0.5);
-  ctx.setLineDash([9,8]);
-  ctx.lineWidth=1.6;
-  ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(0,0,0,0.34)";
-  ctx.stroke();
-  ctx.beginPath(); polyPathDyn(Z6,0.5);
-  ctx.setLineDash([9,8]);
-  ctx.lineWidth=1.3;
-  ctx.strokeStyle=light?"rgba(216,118,12,0.62)":"rgba(255,176,92,0.60)";
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.restore();
-}
+   v276 — 그 겹친 자리를 알려 주던 주황 파선이 5구역 경계를 넘어와 어지러워 걷어 냈다.
+   6구역은 옅은 베이지 매스(계획 건물)만으로 남긴다. */
+function drawZone6Edge(){}  /* v276 — 호환용 빈 함수 */
 /* v269 — 단지 안 조경: 블록마다 잔디·광장, 동으로 이어지는 보행로.
    건물보다 먼저 그리므로 매스 밑에 깔리고, 계절 색(LAND)을 그대로 따라간다. */
 function drawLandscaping(){
@@ -2323,51 +2301,102 @@ function cornersOf(b){
   if(!b._cs) b._cs=wingCorners(b,0);
   return b._cs;
 }
+/* ══════════════════════════════════════════════════════════════════
+   v276 · 지면 그림자 — 최대 투영 거리 제한 + 끝단 페이드 + 단일 알파 합성
+   · 해가 낮을 때 그림자가 1,000m 넘게 뻗어 화면을 가로지르는 줄무늬가 되던 것을
+     지면 투영 거리 200m 상한으로 막고, 끝으로 갈수록 투명해지게 한다.
+   · 건물마다 따로 칠하면 겹치는 자리가 두 번 짙어진다 → 오프스크린 레이어에 한 번 모아 그리고
+     마지막에 알파 한 번으로 합성한다(우리 동이 다른 동 발치를 지나도 이중으로 뭉치지 않는다).
+   ══════════════════════════════════════════════════════════════════ */
+var SHADOW_LIMIT=200;          /* 지면 그림자 최대 투영 거리(m) */
+var SHL={cv:null,cx:null,sc:0.4,lx:0,ly:0,lw:9999,lh:9999}; /* 그림자 합성용 오프스크린 캔버스(0.4배 해상도 — 그림자는 결이 부드러워 티가 안 나고 6배 싸다) */
+function shadowLayerCtx(){
+  if(!SHL.cv){
+    SHL.cv=document.createElement('canvas');
+    SHL.cx=SHL.cv.getContext('2d');
+  }
+  var k=SHL.sc*DPR;
+  var wpx=Math.max(2,Math.round(VW*k)), hpx=Math.max(2,Math.round(VH*k));
+  if(SHL.cv.width!==wpx||SHL.cv.height!==hpx){ SHL.cv.width=wpx; SHL.cv.height=hpx; }
+  SHL.cx.setTransform(k,0,0,k,0,0);
+  return SHL.cx;
+}
 function shadowPolys(sun){
   if(CACHE.shadowKey===CACHE.key && CACHE.shadow) return CACHE.shadow;
   var out=[];
   if(sun.alt<=1.4){ CACHE.shadowKey=CACHE.key; CACHE.shadow=out; return out; }
   var v=sunVecNow(sun);
-  for(var i=0;i<B.length;i++){
-    var b=B[i], cs=cornersOf(b), pts=[], j;
+  var hl=Math.sqrt(v.x*v.x+v.z*v.z)||1e-6;
+  var ux=v.x/hl, uz=v.z/hl;              /* 수평 그림자 방향(단위) */
+  function push(b,cs){
+    var pts=[], j, lenFull, len, t;
     for(j=0;j<4;j++) pts.push([cs[j][0],cs[j][1]]);
-    var tTop=b.H/v.y;
-    if(tTop>1600) tTop=1600;
-    for(j=0;j<4;j++) pts.push([cs[j][0]-v.x*tTop, cs[j][1]-v.z*tTop]);
-    out.push(hull(pts));
+    lenFull=(b.H/v.y)*hl;                 /* 지면 그림자 길이(m) — tan(고도) */
+    if(!isFinite(lenFull)||lenFull<0) lenFull=SHADOW_LIMIT;
+    len=Math.min(lenFull,SHADOW_LIMIT);
+    t=len/hl;
+    for(j=0;j<4;j++) pts.push([cs[j][0]-v.x*t, cs[j][1]-v.z*t]);
+    out.push({p:hull(pts), ax:b.x, az:b.z, bx:b.x-ux*len, bz:b.z-uz*len});
   }
+  for(var i=0;i<B.length;i++)
+    push(B[i],cornersOf(B[i]));
   /* v268 — 6구역 매스도 지면 그림자에 넣는다 */
-  for(var z6=0;z6<Z6M.length;z6++){
-    var zm=Z6M[z6], cs2=wingCorners(zm,0), pts2=[], j2;
-    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0],cs2[j2][1]]);
-    var t2=zm.H/v.y;
-    if(t2>1600) t2=1600;
-    for(j2=0;j2<4;j2++) pts2.push([cs2[j2][0]-v.x*t2, cs2[j2][1]-v.z*t2]);
-    out.push(hull(pts2));
-  }
+  for(var z6=0;z6<Z6M.length;z6++)
+    push(Z6M[z6],wingCorners(Z6M[z6],0));
   CACHE.shadowKey=CACHE.key; CACHE.shadow=out;
   return out;
 }
 function drawShadows(sun){
+  var _t0=window.__T3?performance.now():0;
   var polys=shadowPolys(sun);
   if(!polys.length) return;
-  ctx.save();
-  ctx.fillStyle=rgba(C("shadow"),S.theme==="light"?0.30:0.46);
+  var light=S.theme==="light";
+  /* 고도 9° 아래에서는 그림자 자체를 옅게 — 비스듬한 긴 그림자가 화면을 덮지 않게 */
+  var altF=clamp((sun.alt-0.8)/6,0.55,1);
+  var alpha=(light?0.30:0.42)*altF;
+  var col=C("shadow"), lx=shadowLayerCtx();
+  if(!lx) return;
+  lx.clearRect(SHL.lx,SHL.ly,SHL.lw,SHL.lh);
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   for(var i=0;i<polys.length;i++){
-    var poly=polys[i];
+    var s=polys[i], poly=s.p;
     if(!poly||poly.length<3) continue;
-    ctx.beginPath();
-    var first=true, ok=false;
-    for(var j=0;j<poly.length;j++){
+    var first=true, ok=false, j;
+    lx.beginPath();
+    for(j=0;j<poly.length;j++){
       var y=hgt(poly[j][0],poly[j][1])+0.75;
       var pr=project([poly[j][0],y,poly[j][1]]);
       if(!pr){ first=true; continue; }
-      if(first){ ctx.moveTo(pr.x,pr.y); first=false; ok=true; } else ctx.lineTo(pr.x,pr.y);
+      if(first){ lx.moveTo(pr.x,pr.y); first=false; ok=true; } else lx.lineTo(pr.x,pr.y);
+      if(pr.x<minX) minX=pr.x; if(pr.x>maxX) maxX=pr.x;
+      if(pr.y<minY) minY=pr.y; if(pr.y>maxY) maxY=pr.y;
     }
     if(!ok) continue;
-    ctx.closePath(); ctx.fill();
+    lx.closePath();
+    /* 끝단 페이드 — 발치(건물 중심)에서 그림자 끝까지 알파를 줄인다 */
+    var a=project([s.ax,hgt(s.ax,s.az)+0.75,s.az]);
+    var b2=project([s.bx,hgt(s.bx,s.bz)+0.75,s.bz]);
+    var fill;
+    if(a&&b2&&(Math.abs(a.x-b2.x)+Math.abs(a.y-b2.y))>2){
+      fill=lx.createLinearGradient(a.x,a.y,b2.x,b2.y);
+      fill.addColorStop(0,rgba(col,1));
+      fill.addColorStop(0.55,rgba(col,1));
+      fill.addColorStop(0.82,rgba(col,0.62));
+      fill.addColorStop(1,rgba(col,0));
+    } else fill=rgba(col,0.9);
+    lx.fillStyle=fill; lx.fill();
   }
+  if(maxX<minX) return;
+  var x0=clamp(Math.floor(minX)-2,0,VW), y0=clamp(Math.floor(minY)-2,0,VH);
+  var x1=clamp(Math.ceil(maxX)+2,0,VW), y1=clamp(Math.ceil(maxY)+2,0,VH);
+  if(x1<=x0||y1<=y0) return;
+  SHL.lx=x0; SHL.ly=y0; SHL.lw=x1-x0; SHL.lh=y1-y0;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  var _k=SHL.sc*DPR;
+  ctx.drawImage(SHL.cv, x0*_k, y0*_k, (x1-x0)*_k, (y1-y0)*_k, x0, y0, x1-x0, y1-y0);
   ctx.restore();
+  if(window.__T3) T3.sh+=performance.now()-_t0;
 }
 function faceTone(sun,nx,ny,nz,occluded){
   var d=sunVecNow(sun);
@@ -3487,25 +3516,86 @@ function unitFloor(){
   var d=dongSel();
   return clamp(Math.round(S.floor),1,Math.max(1,d.f));
 }
+/* v276 — 이 나무를 등 뒤에서 가리는 동(건물)을 찾는다. 카메라→나무 중심 광선이
+   우리 동·6구역 매스 상자를 지나면 그 동이 가리는 것이다(그 동보다 먼저 그린다).
+   먼저 건물 중심∼광선 거리로 걸러(바운딩 원) 상자 검사를 몇 개만 한다. */
+function treeOccluder(x,y,z){
+  var dx=x-cam.x, dy=y-cam.y, dz=z-cam.z;
+  var L2=dx*dx+dy*dy+dz*dz;
+  if(L2<1.5) return null;
+  var L=Math.sqrt(L2), ux=dx/L, uy=dy/L, uz=dz/L;
+  var best=null, bt=1e9, t, i;
+  function tryBox(o){
+    var bcx=o.x-cam.x, bcy=(o.gy+o.H*0.5)-cam.y, bcz=o.z-cam.z;
+    var dot=bcx*ux+bcy*uy+bcz*uz;
+    if(dot<=0.5||dot>=L+o._rb) return;
+    var perp2=(bcx*bcx+bcy*bcy+bcz*bcz)-dot*dot;
+    if(perp2>o._rb*o._rb) return;
+    t=hitBox(cam.x,cam.y,cam.z,ux,uy,uz,o);
+    if(t!==null && t<L-1.0 && t<bt){ bt=t; best=o; }
+  }
+  for(i=0;i<B.length;i++){
+    var b=B[i];
+    if(b._rb===undefined) b._rb=Math.sqrt(b.w*b.w+b.d*b.d)*0.5+1.2;
+    tryBox(b);
+  }
+  for(i=0;i<Z6M.length;i++){
+    var m=Z6M[i];
+    if(m._rb===undefined) m._rb=Math.sqrt(m.w*m.w+m.d*m.d)*0.5+1.2;
+    tryBox(m);
+  }
+  return best;
+}
+/* v276 — 조경 나무 한 그루(그림자 타원 + 잎 두 겹). 깊이 큐 안에서 불린다. */
+function drawTree(tr,i,treeLight){
+  var gy=groundAt(tr.x,tr.z);
+  var pr=project([tr.x,gy+2.4,tr.z]);
+  if(!pr) return;
+  var rr=pr.k*tr.r;
+  if(rr<0.5) return;
+  if(rr>2.2){
+    var tb=project([tr.x,gy+0.12,tr.z]);
+    if(tb){
+      ctx.beginPath(); ctx.ellipse(tb.x,tb.y,rr*0.92,rr*0.34,0,0,Math.PI*2);
+      ctx.fillStyle=treeLight?"rgba(72,104,70,0.16)":"rgba(0,0,0,0.34)"; ctx.fill();
+    }
+  }
+  var LD=LAND[S.season]||LAND.spring;
+  var tc=treeLight?LD.tree:mix(LD.tree,[16,30,24],0.45);
+  var tc2=treeLight?LD.tree2:mix(LD.tree2,[20,36,28],0.42);
+  /* 봄 — 가로수 일부는 벚꽃(연분홍)으로 */
+  if(LD.blossom && ((i*7)%5===0)){
+    tc=treeLight?[236,186,198]:[120,74,86];
+    tc2=treeLight?[246,214,220]:[140,92,104];
+  }
+  ctx.beginPath(); ctx.arc(pr.x,pr.y-rr*0.75,rr,0,Math.PI*2);
+  ctx.fillStyle=rgba(tc,0.94); ctx.fill();
+  if(rr>2.6){
+    ctx.beginPath(); ctx.arc(pr.x-rr*0.22,pr.y-rr*0.95,rr*0.6,0,Math.PI*2);
+    ctx.fillStyle=rgba(tc2,0.85); ctx.fill();
+  }
+}
 function drawScene3D(sun,sc){
   drawTerrain(sun);
+  /* v276 — 그리는 순서: 지면 → 6구역 채움(옅은 맥락) → 5구역 대지·조경 → 지면 그림자 →
+     5구역 경계(파란 점선) → (건물·주변 동·6구역 매스·조경 나무 깊이 정렬) → 배지/라벨 */
+  drawZone6();
   drawDistrict(sc);
   drawPads(sc);
   drawLandscaping();
-  /* v271 — 6구역 경계·채움은 우리 단지 대지·조경 위에 올린다(아래에 두면 대지 면에 통째로 가려
-     공식 중심으로 내려온 겹친 자리가 보이지 않는다). 건물·그림자는 그 뒤에 그려지므로
-     5구역 동·배지는 늘 6구역 채움 위에 있다. */
-  drawZone6();
   drawContours();
   /* v273 — 주변 학교 대지·운동장은 지면 위에 깔고, 그림자·건물은 그 위에 그린다 */
   drawSchoolGrounds();
   drawShadows(sun);
+  /* v276 — 경계 파선은 그림자 위에 그린다(그림자에 묻히지 않게) */
+  drawDistrictEdge();
   var list=[],i;
   for(i=0;i<B.length;i++){
     var b=B[i];
     if(HIDE_DONG && HIDE_DONG.indexOf(b.id)>=0) continue;
     var dx=b.x-cam.x,dz=b.z-cam.z,dy=b.gy+b.H*0.5-cam.y;
-    list.push({k:"b",o:b,d2:dx*dx+dy*dy+dz*dz});
+    b._d2=dx*dx+dy*dy+dz*dz;
+    list.push({k:"b",o:b,d2:b._d2});
   }
   /* v269 — 창가(실내)에서는 500m 밖 주변 동·나무를 그리지 않는다(창틀에 가려 안 보이는 비용) */
   var winCut=S.mode==="window"?500*500:1e9;
@@ -3513,6 +3603,7 @@ function drawScene3D(sun,sc){
     var n=NB[i];
     var ex=n.x-cam.x,ez=n.z-cam.z,ey=n.h*0.5-cam.y;
     var d2n=ex*ex+ey*ey+ez*ez;
+    n._d2=d2n;
     if(d2n>winCut) continue;
     list.push({k:"n",o:n,d2:d2n});
   }
@@ -3520,52 +3611,41 @@ function drawScene3D(sun,sc){
   for(i=0;i<Z6M.length;i++){
     var zm=Z6M[i];
     var gx=zm.x-cam.x,gz=zm.z-cam.z,gy=zm.gy+zm.H*0.5-cam.y;
-    list.push({k:"z6",o:zm,d2:gx*gx+gy*gy+gz*gz});
+    zm._d2=gx*gx+gy*gy+gz*gz;
+    list.push({k:"z6",o:zm,d2:zm._d2});
   }
+  /* v276 — 조경 나무(가로수)도 같은 깊이 큐에 넣어 원근 순서대로 그린다.
+     전에는 나무를 무조건 마지막에 그려서, 건물 뒤쪽 나무가 동 몸통 위에 둥둥 떴다.
+     등 뒤 건물에 가리는 나무는 그 동보다 먼저(뒤) 그리도록 키를 그 동 앞으로 당긴다. */
+  var _t3a=window.__T3?performance.now():0;
+  for(i=0;i<TREES.length;i++){
+    var tr=TREES[i];
+    var tdx=tr.x-cam.x, tdz=tr.z-cam.z;
+    if(tdx*tdx+tdz*tdz>winCut) continue;
+    var tgy=groundAt(tr.x,tr.z);
+    var tey=tgy+2.4-cam.y;
+    var td2=tdx*tdx+tey*tey+tdz*tdz;
+    var occ=treeOccluder(tr.x,tgy+2.6,tr.z);
+    if(occ && occ._d2!==undefined && occ._d2+1<td2) td2=occ._d2+1;
+    list.push({k:"t",o:tr,i:i,d2:td2});
+  }
+  if(window.__T3) T3.tree+=performance.now()-_t3a;
   LABELS.length=0;
   list.sort(function(a,b){return b.d2-a.d2;});
+  var treeLight=S.theme==="light";
   for(i=0;i<list.length;i++){
     if(list[i].k==="b") drawBuilding(list[i].o,sun);
     else if(list[i].k==="z6") drawZone6Mass(list[i].o,sun);
+    else if(list[i].k==="t") drawTree(list[i].o,list[i].i,treeLight);
     else drawNeighbor(list[i].o,sun);
   }
-  /* 나무 */
-  var treeLight=S.theme==="light";
-  for(i=0;i<TREES.length;i++){
-    var tr=TREES[i];
-    if(S.mode==="window"){ var tdx=tr.x-cam.x, tdz=tr.z-cam.z; if(tdx*tdx+tdz*tdz>250000) continue; }
-    var pr=project([tr.x,groundAt(tr.x,tr.z)+2.4,tr.z]);
-    if(!pr) continue;
-    var rr=pr.k*tr.r;
-    if(rr<0.5) continue;
-    if(rr>2.2){
-      var tb=project([tr.x,groundAt(tr.x,tr.z)+0.12,tr.z]);
-      if(tb){
-        ctx.beginPath(); ctx.ellipse(tb.x,tb.y,rr*0.92,rr*0.34,0,0,Math.PI*2);
-        ctx.fillStyle=treeLight?"rgba(72,104,70,0.16)":"rgba(0,0,0,0.34)"; ctx.fill();
-      }
-    }
-    var LD=LAND[S.season]||LAND.spring;
-    var tc=treeLight?LD.tree:mix(LD.tree,[16,30,24],0.45);
-    var tc2=treeLight?LD.tree2:mix(LD.tree2,[20,36,28],0.42);
-    /* 봄 — 가로수 일부는 벚꽃(연분홍)으로 */
-    if(LD.blossom && ((i*7)%5===0)){
-      tc=treeLight?[236,186,198]:[120,74,86];
-      tc2=treeLight?[246,214,220]:[140,92,104];
-    }
-    ctx.beginPath(); ctx.arc(pr.x,pr.y-rr*0.75,rr,0,Math.PI*2);
-    ctx.fillStyle=rgba(tc,0.94); ctx.fill();
-    if(rr>2.6){
-      ctx.beginPath(); ctx.arc(pr.x-rr*0.22,pr.y-rr*0.95,rr*0.6,0,Math.PI*2);
-      ctx.fillStyle=rgba(tc2,0.85); ctx.fill();
-    }
-  }
-  /* v271 — 6구역 경계는 건물 위에 얇은 파선으로 한 번 더(겹친 자리 읽기) */
+  /* v271 — 6구역 경계 파선은 v276 에서 걷었다(5구역 경계 침범) */
   if(S.mode!=="window") drawZone6Edge();
   BADGES.length=0;
   if(S.mode!=="window"){ drawLabels(); drawLandmarkLabels(); updateZone6Hit(); }
 }
 var PERF={n:0,sum:0,max:0,last:0};
+var T3={sh:0,tree:0};
 function draw(){
   var _t0=performance.now();
   drawInner();
@@ -5265,8 +5345,8 @@ function init(){
     getFloor:function(){ return unitFloor(); },
     getLine:function(){ return S.line; },
     verdict:function(){ return shadeAt(mainBox(),unitFloor(),S.t,S.line); },
-    perf:function(){ return {n:PERF.n, avg:PERF.sum/Math.max(1,PERF.n), max:PERF.max, last:PERF.last}; },
-    perfReset:function(){ PERF.n=0; PERF.sum=0; PERF.max=0; PERF.last=0; FSH_T.n=0; FSH_T.sum=0; FSH_T.max=0; return true; },
+    perf:function(){ return {n:PERF.n, avg:PERF.sum/Math.max(1,PERF.n), max:PERF.max, last:PERF.last, sh:+((PERF.n?T3.sh/PERF.n:0).toFixed(2)), tree:+((PERF.n?T3.tree/PERF.n:0).toFixed(2))}; },
+    perfReset:function(){ PERF.n=0; PERF.sum=0; PERF.max=0; PERF.last=0; T3.sh=0; T3.tree=0; FSH_T.n=0; FSH_T.sum=0; FSH_T.max=0; return true; },
     camera:function(){
       return {az:S.az, polar:S.polar, zoom:S.zoom, radius:radiusNow(),
               radiusFactor:radiusNow()/fitR(), fitR:fitR(),
