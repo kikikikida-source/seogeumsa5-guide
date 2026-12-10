@@ -330,6 +330,13 @@
 
   /* 크기·구도·한 프레임을 다시 보장한다. 실패하거나 캔버스가 비어 있으면 한 번 더. */
   function repaintSafe(tries) {
+    /* v292 — 전환 모션 중에는 다시 그리지 않고, 모션이 끝난 뒤 한 번만 부른다.
+       repaint 는 장면 전체를 다시 그리고 캔버스 전체 getImageData 로 빈 화면까지
+       검사한다 — 전환 첫 프레임과 겹치면 그 프레임이 통째로 사라진다. */
+    if (window.SG5V292 && SG5V292.hold && SG5V292.hold()) {
+      if (SG5V292.defer) SG5V292.defer(function () { repaintSafe(tries); });
+      return;
+    }
     tries = tries || 0;
     var ok = false;
     try { ok = !!(window.SUN3D && window.SUN3D.repaint && window.SUN3D.repaint()); } catch (e) {}

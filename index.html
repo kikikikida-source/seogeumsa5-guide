@@ -7886,7 +7886,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v291';
+      window.SG5_BUILD_VERSION = 'v292';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -50666,8 +50666,14 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
   document.addEventListener('click', function (e) {
     lastTap.t = Date.now();
     lastTap.el = e.target;
-    /* 누른 직후(이벤트가 끝난 다음 틱) 바로 훑어, 뒤로가기를 곧바로 눌러도 기록이 이미 쌓여 있게 한다 */
-    if (booted) setTimeout(function () { try { scan(); flush(); } catch (err) {} }, 0);
+    /* 누른 직후(이벤트가 끝난 다음 틱) 바로 훑어, 뒤로가기를 곧바로 눌러도 기록이 이미 쌓여 있게 한다.
+       v292 — 화면 전환 중이면 그 훑기(문서 3만 노드 rect·getComputedStyle, 실측 54ms+)를
+       모션이 끝난 뒤로 미룬다. 모션 첫 프레임과 겹치면 그 한 프레임이 통째로 사라진다. */
+    if (booted) {
+      var navRun = function () { try { scan(); flush(); } catch (err) {} };
+      if (window.SG5Smooth && SG5Smooth.hold()) setTimeout(function () { window.SG5Smooth.later(navRun); }, 0);
+      else setTimeout(navRun, 0);
+    }
   }, true);
 
   function $(id) { return document.getElementById(id); }
@@ -57169,6 +57175,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v276-perf.js?v=281" defer></script>
 <script src="js/sg5-v281-header.js?v=281" defer></script>
 <script src="js/sg5-v289-lazy.js?v=290" defer></script>
+<!-- v292 · 네이버 카페 앱 수준 무중단 화면 전환 (가장 바깥에서 전환을 지휘한다) -->
+<script src="js/sg5-v292-smooth.js?v=292" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

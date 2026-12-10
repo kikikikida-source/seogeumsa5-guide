@@ -142,8 +142,12 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
     if (!r || !r.height || !r.width) return false;
     keep(pane);
     /* 화면에 보이는 만큼만 그린다 — 9,000px 짜리 층은 래스터화 비용이 크고,
-       승격된 층이 칠해지지 않아 유령이 안 보이는 일이 있었다(실측). */
-    var vh = Math.max(320, (W.innerHeight || 800) - Math.max(0, Math.round(r.top)));
+       승격된 층이 칠해지지 않아 유령이 안 보이는 일이 있었다(실측).
+       v292 — 스크롤한 화면에서 r.top 이 음수일 때(예: -1,474px) 높이를 innerHeight 로
+       잡으면 층이 화면 위(-1,474~-630)에 통째로 서서 **이전 화면이 아예 보이지 않았다**.
+       그 상태로 새 화면이 나타나니 사용자에게는 '갑자기 확 바뀌는' 전환이었다(실측).
+       높이는 'r.top 에서 화면 아래 끝까지' — min(층 높이, innerHeight - r.top). */
+    var vh = Math.max(320, (W.innerHeight || 800) - Math.round(r.top));
     try {
       pane.style.setProperty('width', Math.round(r.width) + 'px', 'important');
       pane.style.setProperty('height', Math.min(Math.round(r.height), vh) + 'px', 'important');
@@ -159,7 +163,11 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
 
   function armGhost() {
     clearTimeout(ghostTimer);
-    ghostTimer = setTimeout(function () { safe('ghostEnd', clearGhost); }, OUT + 30);
+    /* v292 — 유령은 투명해질 뿐 화면을 막지 않는다(pointer-events:none).
+       그런데 260ms 뒤에 곧바로 지우면, 새 화면의 첫 배치가 길게 걸린 프레임
+       (실측 500ms)에서는 유령이 한 번도 그려지지 못하고 사라졌다. 여유를 두고
+       걷는다 — 걷히는 것은 230ms 애니메이션이 이미 맡는다. */
+    ghostTimer = setTimeout(function () { safe('ghostEnd', clearGhost); }, OUT + 760);
   }
 
   /* ── 홈 전용 상단 밴드(자주 쓰는 메뉴·인기 순위)를 팬의 맨 앞으로 ──────────

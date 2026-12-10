@@ -3560,6 +3560,15 @@ function drawScene3D(sun,sc){
 var PERF={n:0,sum:0,max:0,last:0};
 var T3={sh:0,tree:0};
 function draw(){
+  /* v292 — 화면 전환 모션 중에는 그리지 않는다.
+     새 화면이 붙는 그 순간 IO·ResizeObserver·resize·마운트가 각각 draw() 를 불러,
+     전환 1회에 장면 전체(주변 1,281동·태양 경로·지형)를 4~5번 다시 그렸다
+     (실측 self time ≈ 800ms · 4배 감속). 모션이 끝나면 그때 한 번 그린다. */
+  if(window.SG5V292 && SG5V292.hold && SG5V292.hold()){
+    S.dirty=true;
+    if(SG5V292.defer) SG5V292.defer(function(){ try{ draw(); }catch(e){} });
+    return;
+  }
   var _t0=performance.now();
   drawInner();
   var d=performance.now()-_t0;
@@ -5145,6 +5154,16 @@ function tickBody(now,dt){
     /* v262 — 재생 중에는 시간 쪽 DOM 만(무거운 표·스트립은 100~180ms 간격) */
     updateTimeUI(now,false); draw(); moving=false;
   }else if(moving||S.dirty||drag||pinch){
+    /* v292 — 자동 회전만으로 움직일 때는 30fps 로 제한한다.
+       회전은 초당 3.4°(한 바퀴 106초)라 30fps 면 눈에 띄지 않고, 60fps 로 매 프레임
+       다시 그리면 1만 4천 노드 문서가 초당 60번 주 스레드를 빼앗긴다.
+       (실측 390×844·4배 감속: 3D 켬 4~37fps / 끔 50fps · 전환 1회에 그리기 800ms)
+       손가락(drag·pinch)·프리셋 이동(S.anim)·재생(S.play)·관성(vaz·vpolar)·화면 갱신
+       (S.dirty) 중에는 제한하지 않는다 — 손끝을 따라가는 반응은 그대로. */
+    if(!drag && !pinch && !S.anim && !S.play && !S.dirty &&
+       Math.abs(S.vaz||0)<=1e-5 && Math.abs(S.vpolar||0)<=1e-5 &&
+       now-((S._lastDraw)||0)<31){ S.dirty=false; return; }
+    S._lastDraw=now;
     draw();
     if(moving){
       el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";

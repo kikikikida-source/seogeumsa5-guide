@@ -1250,15 +1250,23 @@
       var pane = $('.rv-pane.is-active');
       if (!pane) return null;
       if (pane === bigPane) return big;
-      var cands = $$('h2,h1', pane).filter(function (el) {
-        if (el.closest('.rv-header') || el.classList.contains('sr-only')) return false;
+      /* v292 — 첫 후보에서 멈춘다. 예전에는 화면의 h1/h2 를 전부
+         getComputedStyle + getBoundingClientRect + shown() 로 훑어,
+         22,000 노드짜리 화면으로 들어갈 때 446ms 를 썼다(4배 감속 실측).
+         어차피 쓰는 값은 cands[0] 이므로 처음 맞는 하나에서 끝낸다. */
+      var cands = $$('h2,h1', pane), pick = null;
+      for (var ci = 0; ci < cands.length && ci < 60; ci++) {
+        var cd = cands[ci];
+        if (cd.closest('.rv-header') || cd.classList.contains('sr-only')) continue;
         var cs;
-        try { cs = W.getComputedStyle(el); } catch (e) { return false; }
+        try { cs = W.getComputedStyle(cd); } catch (e) { continue; }
         var fs = parseFloat(cs.fontSize) || 0;
-        var r = el.getBoundingClientRect();
-        return fs >= 19 && r.width > 40 && shown(el);
-      });
-      big = cands[0] || null;
+        if (!(fs >= 19)) continue;
+        var r = cd.getBoundingClientRect();
+        if (!(r.width > 40) || !shown(cd)) continue;
+        pick = cd; break;
+      }
+      big = pick;
       bigPane = pane;
       if (big) big.classList.add('sg5-liq-big');
       return big;
