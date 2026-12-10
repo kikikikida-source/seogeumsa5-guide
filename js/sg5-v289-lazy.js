@@ -315,6 +315,10 @@
     detachIdle(null);
   }
   function boot() {
+    /* 비상 스위치 — ?nolazy=1 또는 localStorage sg5_no_lazy='1' 이면 아무것도 하지 않는다 */
+    try {
+      if (/[?&]nolazy=1/.test(location.search) || localStorage.getItem('sg5_no_lazy') === '1') return;
+    } catch (e) {}
     safe(start);
     /* 탭을 떠나 남은 탭도 조용할 때 한 번 더 덜어낸다 */
     setTimeout(function () { safe(function () { detachIdle(null); }); }, 9000);
