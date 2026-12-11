@@ -1,0 +1,30 @@
+[
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "len": "119520"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "len": "107136"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "len": "85248"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "len": "121680"
+ }
+]

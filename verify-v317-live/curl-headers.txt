@@ -1,0 +1,16 @@
+HTTP/2 200 
+access-control-allow-headers: Content-Type
+access-control-allow-methods: POST, OPTIONS
+access-control-allow-origin: *
+access-control-expose-headers: x-tts-engine, x-tts-voice
+cache-control: public, max-age=86400
+content-type: audio/mpeg
+date: Fri, 11 Dec 2026 22:56:21 GMT
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-tts-engine: edge-neural
+x-tts-voice: ko-KR-SunHiNeural
+x-vercel-cache: MISS
+x-vercel-id: pdx1::icn1::vj9kc-1797029780002-723528d054d2
+content-length: 29088
+
