@@ -720,6 +720,71 @@ window.__SG5_GPU_ENGINE = function (M) {
     if (m) { m.name='walk'; m.castShadow = false; m.receiveShadow = true; gStatic.add(m); }
   }
 
+  /* ══ v315 · 학교 운동장(잔디구장·트랙) ══════════════════════════
+     v311 리팩터링에서 o.pitch 를 황토색 단색으로만 덮어 명서초·서명초·용인고·
+     대명여고 같은 학교 운동장의 녹색 잔디와 트랙이 사라졌다(사용자 제보).
+     · 바깥 = 트랙(적갈색 우레탄/클레이) · 안쪽 = 잔디(인조잔디 톤, 겨울에도 초록)
+     · 터치라인·레인선 = 흰 띠 · 가운데 = 하프라인과 센터서클
+     · 모두 patchInto/bandInto 라 지형 경사를 따라가고, 라이트·다크 톤을 따로 둔다. */
+  function polyCentroid(poly) {
+    var x = 0, z = 0, i;
+    for (i = 0; i < poly.length; i++) { x += poly[i][0]; z += poly[i][1]; }
+    return [x / poly.length, z / poly.length];
+  }
+  function polyScale(poly, k) {
+    var c = polyCentroid(poly), out = [], i;
+    for (i = 0; i < poly.length; i++) out.push([c[0] + (poly[i][0] - c[0]) * k, c[1] + (poly[i][1] - c[1]) * k]);
+    return out;
+  }
+  /* 같은 정점 수의 두 폴리곤 사이를 잇는 띠(선) — 지면 높이를 따라간다 */
+  function bandInto(gb, polyA, polyB, col, lift) {
+    var n = Math.min(polyA.length, polyB.length), i;
+    for (i = 0; i < n; i++) {
+      var j = (i + 1) % n, a = polyA[i], b = polyA[j], c = polyB[j], d = polyB[i];
+      gb.quad([a[0], M.hgt(a[0], a[1]) + lift, a[1]], [b[0], M.hgt(b[0], b[1]) + lift, b[1]],
+              [c[0], M.hgt(c[0], c[1]) + lift, c[1]], [d[0], M.hgt(d[0], d[1]) + lift, d[1]], col);
+    }
+  }
+  function schoolPitch(gb, poly) {
+    var track = P.dk ? [62, 34, 30] : [176, 88, 66];       /* 트랙 — 적갈색 */
+    var turf  = P.dk ? [26, 52, 34] : [88, 152, 84];       /* 잔디 — 인조잔디 톤 */
+    var turf2 = P.dk ? [30, 58, 37] : [96, 162, 90];
+    var line  = P.dk ? [168, 176, 168] : [246, 248, 242];
+    patchInto(gb, poly, track, 0.19, 7);
+    var inner = polyScale(poly, 0.80);
+    patchInto(gb, inner, turf, 0.215, 6);
+    /* 잔디 안쪽을 한 단 밝게 — 큰 면이 밋밋하지 않게 */
+    patchInto(gb, polyScale(poly, 0.58), turf2, 0.222, 6);
+    /* 터치라인(잔디 경계) · 트랙 레인선 */
+    bandInto(gb, inner, polyScale(poly, 0.815), line, 0.238);
+    bandInto(gb, polyScale(poly, 0.905), polyScale(poly, 0.918), line, 0.232);
+    /* 하프라인 + 센터서클 — 긴 축을 찾아 그 수직으로 긋는다 */
+    var n = poly.length, best = 0, pj = 0, pk = 1, i, j;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+      var dd = Math.hypot(poly[i][0] - poly[j][0], poly[i][1] - poly[j][1]);
+      if (dd > best) { best = dd; pj = i; pk = j; }
+    }
+    if (best > 8) {
+      var c = polyCentroid(poly);
+      var ax = (poly[pk][0] - poly[pj][0]) / best, az2 = (poly[pk][1] - poly[pj][1]) / best;
+      var px = -az2, pz = ax, half = best * 0.26, tw = 0.22;
+      var q1 = [c[0] + px * half, c[1] + pz * half], q2 = [c[0] - px * half, c[1] - pz * half];
+      gb.quad([q1[0] - ax * tw, M.hgt(q1[0] - ax * tw, q1[1] - az2 * tw) + 0.242, q1[1] - az2 * tw],
+              [q1[0] + ax * tw, M.hgt(q1[0] + ax * tw, q1[1] + az2 * tw) + 0.242, q1[1] + az2 * tw],
+              [q2[0] + ax * tw, M.hgt(q2[0] + ax * tw, q2[1] + az2 * tw) + 0.242, q2[1] + az2 * tw],
+              [q2[0] - ax * tw, M.hgt(q2[0] - ax * tw, q2[1] - az2 * tw) + 0.242, q2[1] - az2 * tw], line);
+      var cr = best * 0.11, off = 0.20, seg = 18, k2;
+      for (k2 = 0; k2 < seg; k2++) {
+        var th0 = k2 / seg * Math.PI * 2, th1 = (k2 + 1) / seg * Math.PI * 2;
+        var a0 = [c[0] + Math.cos(th0) * cr, c[1] + Math.sin(th0) * cr];
+        var a1 = [c[0] + Math.cos(th1) * cr, c[1] + Math.sin(th1) * cr];
+        var b0 = [c[0] + Math.cos(th0) * (cr + off), c[1] + Math.sin(th0) * (cr + off)];
+        var b1 = [c[0] + Math.cos(th1) * (cr + off), c[1] + Math.sin(th1) * (cr + off)];
+        gb.quad([a0[0], M.hgt(a0[0], a0[1]) + 0.242, a0[1]], [b0[0], M.hgt(b0[0], b0[1]) + 0.242, b0[1]],
+                [b1[0], M.hgt(b1[0], b1[1]) + 0.242, b1[1]], [a1[0], M.hgt(a1[0], a1[1]) + 0.242, a1[1]], line);
+      }
+    }
+  }
   function buildGroundFeatures() {
     var i;
     /* 학교 대지·운동장 · 블록 대지 — 지형을 따라가는 면으로 깐다 */
@@ -727,7 +792,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     for (i = 0; i < LMS.length; i++) {
       var o = LMS[i];
       if (o.poly) patchInto(GPATCH, o.poly, P.dk ? [40, 44, 50] : [188, 188, 176], 0.17, 12);
-      if (o.pitch) patchInto(GPATCH, o.pitch, P.dk ? [74, 58, 50] : [192, 140, 112], 0.19, 8);
+      if (o.pitch) schoolPitch(GPATCH, o.pitch);
     }
     var PADS = D.PADS || [];
     for (i = 0; i < PADS.length; i++) {
@@ -1141,11 +1206,31 @@ window.__SG5_GPU_ENGINE = function (M) {
      · 지붕 네 모서리를 해 방향으로 (높이/tan고도) 만큼 밀어 내린 점 + 발치 네 모서리의
        볼록껍질 → 실제 그림자와 같은 실루엣. 반투명 한 장이라 도로·잔디 위에 자연스럽게 얹힌다.
      · 우리 26개동 49윙 + 6구역 36윙 = 85장(삼각형 510개). 해가 바뀔 때만 다시 만든다. */
-  var SHADOWQ = null, SHADOWKEY = '';
+  var SHADOWQ = null, SHADOWKEY = '', DBGF = null;
+  /* v315 — 그림자 끝단 페이드. 한 장의 반투명 면을 900m 까지 같은 진하기로 그리면
+     단지 밖 주변을 일자로 뚫고 나가는 띠처럼 보인다(사용자 제보).
+     버텍스마다 '발치에서 해 방향으로 간 거리'를 aFade 로 실어 보내고, 프래그먼트에서
+     알파를 곱한다 — 발치 0.34 로 또렷하고, 170m 부터 그림자 끝(900m)까지 부드럽게 0.
+     (MeshBasicMaterial 은 그대로 두고 onBeforeCompile 로 두 줄만 끼워 넣는다) */
   var matShadow = new THREE.MeshBasicMaterial({
-    color: 0x1b2430, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide,
+    color: 0x1b2430, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12
   });
+  matShadow.onBeforeCompile = function (sh) {
+    matShadow.userData.fadePatch = true;
+    sh.vertexShader = 'attribute float aFade;\nvarying float vFade;\n' + sh.vertexShader
+      .replace('void main() {', 'void main() {\n\tvFade = aFade;');
+    sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+               'vec4 diffuseColor = vec4( diffuse, opacity * vFade );');
+  };
+  matShadow.needsUpdate = true;
+  function shadowFade(t, f0, f1) {          /* 0..1 — t 가 f0 이하면 1, f1 이면 0 */
+    if (t <= f0) return 1;
+    if (t >= f1) return 0;
+    var u = (t - f0) / (f1 - f0);
+    return 1 - u * u * (3 - 2 * u);
+  }
   function hull2(pts) {          /* 앤드루 모노톤 체인(볼록껍질) */
     if (pts.length < 3) return pts;
     var P = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
@@ -1170,12 +1255,15 @@ window.__SG5_GPU_ENGINE = function (M) {
     if (alt < 2.5) return;                       /* 해가 지면 지면 그림자 없음 */
     var dir = M.sunVec(alt, az);
     if (dir.y < 0.03) return;
-    var P = [], I = [], v = 0;
+    var P = [], I = [], A = [], v = 0;
+    /* 해의 수평 방향 단위벡터 — 그림자는 해의 반대쪽으로 뻗는다 */
+    var hl = Math.hypot(dir.x, dir.z) || 1;
+    var hx = -dir.x / hl, hz = -dir.z / hl;
     function wing(b, H) {
       var rot = (b.rot || 0) * Math.PI / 180, c = Math.cos(rot), s2 = Math.sin(rot);
       var hw = b.w / 2, hd = b.d / 2;
       var cs = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
-      var base = [], roof = [], i, x, z, k;
+      var base = [], roof = [], i, x, z, k, kmax = 0;
       var gy = (b.gyLow !== undefined ? b.gyLow : b.gy);
       var top = b.gy + H;
       for (i = 0; i < 4; i++) {
@@ -1184,6 +1272,7 @@ window.__SG5_GPU_ENGINE = function (M) {
         base.push([x, z]);
         k = Math.max(0, top - (surfY(x, z) + 1.0)) / dir.y;   /* 그 자리 지면에서의 높이 */
         if (k > 900) k = 900;
+        if (k > kmax) kmax = k;
         roof.push([x - dir.x * k, z - dir.z * k]);
       }
       var hull = hull2(base.concat(roof));
@@ -1191,9 +1280,16 @@ window.__SG5_GPU_ENGINE = function (M) {
       var y0 = 0, cnt = 0;
       for (i = 0; i < hull.length; i++) { y0 += surfY(hull[i][0], hull[i][1]); cnt++; }
       y0 = y0 / cnt + 0.75;                       /* 발치 평균 높이 + 0.75m (지면 기복 위) */
+      /* 페이드 구간 — 발치 170m 까지는 그대로, 그림자 끝까지 옅어진다 */
+      var f0 = 170, f1 = Math.max(f0 + 60, Math.min(900, kmax));
+      DBGF = { f0: f0, f1: f1, kmax: +kmax.toFixed(1) };
+      var bx = 0, bz = 0;
+      for (i = 0; i < 4; i++) { bx += base[i][0] / 4; bz += base[i][1] / 4; }
       var base_i = v;
       for (i = 0; i < hull.length; i++) {
         P.push(hull[i][0], y0, hull[i][1]);
+        var tt = (hull[i][0] - bx) * hx + (hull[i][1] - bz) * hz;
+        A.push(shadowFade(tt < 0 ? 0 : tt, f0, f1));
         v++;
       }
       for (i = 1; i < hull.length - 1; i++) I.push(base_i, base_i + i, base_i + i + 1);
@@ -1204,6 +1300,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     if (!I.length) return;
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('aFade', new THREE.Float32BufferAttribute(A, 1));
     g.setIndex(I);
     SHADOWQ = new THREE.Mesh(g, matShadow);
     SHADOWQ.name = 'gshadow';
@@ -1287,10 +1384,87 @@ window.__SG5_GPU_ENGINE = function (M) {
   }
   function sstep(a, b, x) { if (b <= a) return x >= b ? 1 : 0; var t = (x - a) / (b - a); t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
 
+  /* ══ v315 · 창가 방의 햇살 웅덩이(+창틀 그림자) ═════════════════
+     사용자 제보: 204동 2002호에서 배지·수치와 미니 평면도·마루가 서로 다른 말을 한다.
+     실측해 보면 이 장면의 그림자 맵은 깊이를 적지 못해(캐스터가 안 그려짐) 햇빛이
+     창으로 들어와도 마루에 아무 표시가 없다 — 그래서 '햇빛'인데도 마루가 그늘과 똑같았다.
+     지면 그림자와 같은 방식으로, 창 개구부를 해 방향으로 바닥에 투영한 웅덩이를
+     직접 깐다. 창짝(멀리언) 사이를 따로 그려 그 틈이 창틀 그림자로 남는다. */
+  var SUNPOOL = null, POOLKEY = '';
+  var matPool = new THREE.MeshBasicMaterial({
+    color: 0xffedc4, transparent: true, opacity: 0.46, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16
+  });
+  function clipPolyRect(poly, u0, u1, d0, d1) {
+    function clip(pts, inside, inter) {
+      var out = [], i;
+      for (i = 0; i < pts.length; i++) {
+        var a = pts[i], b = pts[(i + 1) % pts.length];
+        var ai = inside(a), bi = inside(b);
+        if (ai) out.push(a);
+        if (ai !== bi) out.push(inter(a, b));
+      }
+      return out;
+    }
+    var p = poly;
+    p = clip(p, function (q) { return q[0] >= u0; }, function (a, b) { var t = (u0 - a[0]) / (b[0] - a[0]); return [u0, a[1] + (b[1] - a[1]) * t]; });
+    p = clip(p, function (q) { return q[0] <= u1; }, function (a, b) { var t = (u1 - a[0]) / (b[0] - a[0]); return [u1, a[1] + (b[1] - a[1]) * t]; });
+    p = clip(p, function (q) { return q[1] >= d0; }, function (a, b) { var t = (d0 - a[1]) / (b[1] - a[1]); return [a[0] + (b[0] - a[0]) * t, d0]; });
+    p = clip(p, function (q) { return q[1] <= d1; }, function (a, b) { var t = (d1 - a[1]) / (b[1] - a[1]); return [a[0] + (b[0] - a[0]) * t, d1]; });
+    return p;
+  }
+  function updateSunPool(room, alt, az, sunlit) {
+    var key = room.key + '|' + alt.toFixed(1) + '|' + az.toFixed(1) + '|' + (sunlit ? 1 : 0) + '|' + P.dk;
+    if (key === POOLKEY) return;
+    POOLKEY = key;
+    if (SUNPOOL) { gRoom.remove(SUNPOOL); SUNPOOL.geometry.dispose(); SUNPOOL = null; }
+    if (!sunlit || alt <= 1.2) return;
+    var b = room.b, F = room.F, bay = room.bay;
+    var D0 = F.D0, DEP = D0 - 5.2, SILL = 0.28, HEAD = 2.30;
+    var sv = M.sunVec(alt, az);
+    if (sv.y <= 0.04) return;
+    /* 해가 창을 등지면 마루에 들어올 수 없다 */
+    if (sv.x * F.nx + sv.z * F.nz <= 0.07) return;
+    var nm = Math.max(1, bay.mul | 0), A0 = bay.wa0, A1 = bay.wa1;
+    var gap = Math.min(0.075, (A1 - A0) / nm * 0.22);   /* 창짝 틈 — 이 틈이 창틀 그림자 */
+    var pos = [], k;
+    for (k = 0; k < nm; k++) {
+      var ua = A0 + (A1 - A0) * k / nm + (k === 0 ? 0 : gap);
+      var ub = A0 + (A1 - A0) * (k + 1) / nm - (k === nm - 1 ? 0 : gap);
+      if (ub - ua < 0.05) continue;
+      var poly = [], cs = [[ua, SILL], [ub, SILL], [ub, HEAD], [ua, HEAD]], i;
+      for (i = 0; i < 4; i++) {
+        var u = cs[i][0], v = cs[i][1], tt = v / sv.y;
+        var px = b.x + F.tx * u + F.nx * D0 - sv.x * tt;
+        var pz = b.z + F.tz * u + F.nz * D0 - sv.z * tt;
+        poly.push([(px - b.x) * F.tx + (pz - b.z) * F.tz, (px - b.x) * F.nx + (pz - b.z) * F.nz]);
+      }
+      poly = clipPolyRect(poly, bay.u0 + 0.04, bay.u1 - 0.04, DEP + 0.06, D0 - 0.03);
+      if (poly.length < 3) continue;
+      for (i = 1; i < poly.length - 1; i++) {
+        var pts = [poly[0], poly[i], poly[i + 1]];
+        for (var j = 0; j < 3; j++) {
+          var q = pts[j];
+          pos.push(b.x + F.tx * q[0] + F.nx * q[1], F.baseY + 0.012, b.z + F.tz * q[0] + F.nz * q[1]);
+        }
+      }
+    }
+    if (!pos.length) return;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    SUNPOOL = new THREE.Mesh(g, matPool);
+    SUNPOOL.name = 'sunpool';
+    SUNPOOL.renderOrder = 3;
+    SUNPOOL.frustumCulled = false;
+    gRoom.add(SUNPOOL);
+  }
+
   /* ══ 창가 방 ════════════════════════════════════════════════ */
   var ROOMKEY = '';
   function buildRoom(room) {
     wipe(gRoom);
+    SUNPOOL = null; POOLKEY = '';
     var gb = new GB();
     var b = room.b, F = room.F, bay = room.bay;
     var y0 = F.baseY, D0 = F.D0, DEP = D0 - 5.2;
@@ -1447,6 +1621,7 @@ window.__SG5_GPU_ENGINE = function (M) {
       gBuild.visible = true;
       if (DONGMESH[o.selDong]) DONGMESH[o.selDong].visible = false;
       if (o.room && o.room.key !== ROOMKEY) buildRoom(o.room);
+      if (o.room) { try { updateSunPool(o.room, o.sun.alt, o.sun.az, o.room.sunlit !== false); } catch (e) {} }
       gRoom.visible = true;
       gLive.visible = false;
       sunDisc.visible = o.sun.alt > -4;
@@ -1603,6 +1778,17 @@ window.__SG5_GPU_ENGINE = function (M) {
           if (v < mn) mn = v; if (v > mx) mx = v; if (v !== 255) nz++;
         }
         return { w: sm.width, h: sm.height, min: mn, max: mx, nonWhite: nz, total: w * h, cast: sun.castShadow };
+      }
+      /* v315 검증용 — 지면 그림자 페이드(aFade) 분포와 셰이더 패치 적용 여부 */
+      if (name === 'gshadefade') {
+        if (!SHADOWQ) return { none: true };
+        var at = SHADOWQ.geometry.attributes.aFade;
+        if (!at) return { attr: false };
+        var a = at.array, mn2 = 9, mx2 = -9, s2 = 0;
+        for (var k = 0; k < a.length; k++) { if (a[k] < mn2) mn2 = a[k]; if (a[k] > mx2) mx2 = a[k]; s2 += a[k]; }
+        return { attr: true, n: a.length, min: +mn2.toFixed(3), max: +mx2.toFixed(3),
+          avg: +(s2 / a.length).toFixed(3), patched: !!(matShadow.userData && matShadow.userData.fadePatch),
+          opacity: matShadow.opacity, dbg: DBGF, key: SHADOWKEY };
       }
       /* v313 검증용 — 그림자 패스 앞면 컬링 on/off */
       if (name === 'shside') {

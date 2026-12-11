@@ -2488,12 +2488,20 @@ function terrainShade(p,d){
   }
   return false;
 }
+/* 창면과 해 방향의 코사인 문턱 (v315)
+   · 0.02 이하 — 해가 창 뒤(back)
+   · 0.08 이하 — 해가 창면을 스치는 각도(graze). 예전에는 문턱이 0.02 라 89° 스침까지
+     '햇빛'으로 보아, 배지는 햇빛인데 마루·미니 평면도에는 아무 표시가 없는 어긋남을 만들었다.
+   지금은 배지·마루·평면도가 같은 기준을 쓴다. */
+var SUN_FACE_MIN=0.02, SUN_GRAZE_MIN=0.08;
 function shadeAt(b,f,tmin,line){
   var sun=sunAt(tmin);
   if(sun.alt<=0.6) return {state:"night", sun:sun, occ:null};
   var p=unitPoint(b,f,line);
   var d=sunVec(sun.alt,sun.az);
-  if(p.nx*d.x+p.nz*d.z<=0.02) return {state:"back", sun:sun, occ:null};
+  var face=p.nx*d.x+p.nz*d.z;
+  if(face<=SUN_FACE_MIN) return {state:"back", sun:sun, occ:null};
+  if(face<=SUN_GRAZE_MIN) return {state:"graze", sun:sun, occ:null};
   if(terrainShade(p,d)) return {state:"shade", sun:sun, occ:null, terr:true};
   var best=null,bestT=1e9;
   for(var i=0;i<B.length;i++){
@@ -7250,7 +7258,9 @@ function gpuBuildLabels(){
     갤럭시에서 DPR 3.5 캔버스(1,170×2,532)를 초당 120번 청소했다 — 버벅임의 절반이었다.) */
 var OV={key:'',mode:'',w:0,h:0,n:0,skip:0};
 function overlayKeyNow(){
-  return sceneKey()+'|'+(S.sel===undefined?'':S.sel)+'|'+S.wbay+'|'+
+  /* v315 — 층·호수를 바꿔도 칩(호수·일조 분)·미니 평면도가 예전 값으로 남아 있었다
+     (장면 키에 층·호수가 없어 오버레이를 다시 그리지 않았다). 둘을 키에 넣는다. */
+  return sceneKey()+'|'+(S.sel===undefined?'':S.sel)+'|'+S.wbay+'|'+S.floor+'|'+S.line+'|'+
     Math.round((S.wt||0)*100)+'|'+Math.round((S.wu||0)*100)+'|'+
     Math.round((S.wyaw||0)*100)+'|'+Math.round((S.wpitch||0)*100);
 }
@@ -7271,9 +7281,10 @@ function gpuDrawInner(){
     camBasis(); updateFocal();
     var ar=VH/Math.max(1,VW);
     if(ar>1.5) focal*=clamp(ar/1.45,1.0,1.28);
-    room={b:F.b, F:F, bay:bay, x:cam.x, y:F.baseY, z:cam.z,
-          key:F.b.id+"|"+F.f+"|"+S.wbay+"|"+S.theme};
     st=shadeAt(F.b,F.f,S.t,S.line);
+    room={b:F.b, F:F, bay:bay, x:cam.x, y:F.baseY, z:cam.z,
+          key:F.b.id+"|"+F.f+"|"+S.wbay+"|"+S.theme,
+          sunlit: !!(st && st.state==="sun")};
   } else {
     updateCam();
   }
@@ -7990,7 +8001,57 @@ function drawMiniPlan(F,bay){
     PLANHIT.push({i:R.i,poly:sp});
   }
 
-  /* 지금 보는 방·시선 부채꼴 */
+  /* v315 — 해 방향 광선. 여태 이 자리의 주황 부채꼴은 '지금 보는 방향(시야)'이었는데
+     태양 광선으로 읽혔다(사용자 제보: '그늘이라면서 해가 창을 뚫고 들어온다').
+     시야는 슬레이트색으로 바꾸고, 해는 실제 방위각으로 따로 그린다. 배지·마루와
+     같은 shadeAt 결과를 쓰므로 셋이 어긋나지 않는다. */
+  var stPlan=shadeAt(F.b,F.f,S.t,S.line), sunPlan=sunAt(S.t);
+  var svFace=sunVec(Math.max(sunPlan.alt,0.1),sunPlan.az);
+  if(bay && sunPlan.alt>0.5 && (svFace.x*F.nx+svFace.z*F.nz)>SUN_FACE_MIN){
+    var rotP=rad(F.b.rot);
+    var svP=sunVec(sunPlan.alt,sunPlan.az);
+    var ucP=svP.x*Math.cos(rotP)+svP.z*Math.sin(rotP);         /* 해의 평면 u 성분 */
+    var dcP=svP.x*Math.sin(rotP)-svP.z*Math.cos(rotP);         /* +면 안쪽, -면 바깥 */
+    var wuP=(bay.wa0+bay.wa1)/2;
+    var wcP=PP(wuP,0), dP=PP(ucP,dcP);
+    var dL=Math.hypot(dP[0],dP[1])||1, uxP=dP[0]/dL, uyP=dP[1]/dL;
+    var px0=SX(wcP[0]), py0=SY(wcP[1]);
+    var lit=(stPlan.state==="sun");
+    var outPx=clamp(7*sc,9,26);
+    ctx.save();
+    roundRect(ctx,G.x+1,G.y+1,G.w-2,G.h-2,11); ctx.clip();
+    /* 바깥 광선 — 해가 어느 쪽에서 드는지 */
+    ctx.beginPath();
+    ctx.moveTo(px0+uxP*outPx,py0+uyP*outPx);
+    ctx.lineTo(px0+uxP*3,py0+uyP*3);
+    ctx.strokeStyle=lit?"#FF9F0A":(light?"rgba(226,140,40,.5)":"rgba(255,190,110,.45)");
+    ctx.lineWidth=lit?1.8:1.3; ctx.lineCap="round";
+    if(!lit) ctx.setLineDash([2.2,2.2]);
+    ctx.stroke(); ctx.setLineDash([]);
+    /* 햇살이 들어오는 방향이면, 바닥 안쪽으로 번지는 따뜻한 쐐기 */
+    if(lit){
+      var angP=Math.atan2(uyP,uxP)+Math.PI;
+      var inM=clamp((2.30-0.5)/Math.tan(rad(Math.max(sunPlan.alt,4))),1.4,ROOM_DEP*0.9);
+      var ex=px0+Math.cos(angP)*inM*sc, ey=py0+Math.sin(angP)*inM*sc;
+      var hwP=Math.max(2.4,(bay.wa1-bay.wa0)*0.32*sc);
+      var nxP=-Math.sin(angP)*hwP, nyP=Math.cos(angP)*hwP;
+      ctx.beginPath(); ctx.moveTo(px0,py0);
+      ctx.lineTo(ex+nxP,ey+nyP); ctx.lineTo(ex-nxP,ey-nyP); ctx.closePath();
+      ctx.fillStyle=light?"rgba(255,170,52,.5)":"rgba(255,198,116,.45)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(px0+uxP*outPx,py0+uyP*outPx,1.9,0,Math.PI*2);
+      ctx.fillStyle="#FFC24D"; ctx.fill();
+    } else if(stPlan.state==="shade"){
+      /* 그늘 — 다른 동에 가렸다. 광선이 창 밖에서 끊긴다(가림 막대) */
+      var bx0=px0+uxP*outPx*0.62, by0=py0+uyP*outPx*0.62;
+      var px2=-uyP*3.0, py2=uxP*3.0;
+      ctx.beginPath(); ctx.moveTo(bx0-px2,by0-py2); ctx.lineTo(bx0+px2,by0+py2);
+      ctx.strokeStyle=light?"rgba(120,96,72,.85)":"rgba(220,200,170,.75)";
+      ctx.lineWidth=2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 지금 보는 방·시선 부채꼴 — 해가 아니다(슬레이트색) */
   if(bay){
     var ucur=bay.uc+clamp(S.wu,-(bay.w/2-0.45),(bay.w/2-0.45));
     var dp=PP(ucur,clamp(S.wt,0.8,ROOM_DEP-0.1));
@@ -8000,8 +8061,8 @@ function drawMiniPlan(F,bay){
     ctx.save();
     roundRect(ctx,G.x+1,G.y+1,G.w-2,G.h-2,11); ctx.clip();
     var wg=ctx.createRadialGradient(dx,dy,0,dx,dy,rr);
-    wg.addColorStop(0,light?"rgba(255,160,48,.55)":"rgba(255,186,104,.52)");
-    wg.addColorStop(1,light?"rgba(255,160,48,0)":"rgba(255,186,104,0)");
+    wg.addColorStop(0,light?"rgba(72,120,186,.34)":"rgba(120,168,230,.34)");
+    wg.addColorStop(1,light?"rgba(72,120,186,0)":"rgba(120,168,230,0)");
     ctx.beginPath(); ctx.moveTo(dx,dy);
     for(var a=S.wyaw-hf;a<=S.wyaw+hf+0.01;a+=2){
       ctx.lineTo(dx+Math.sin(rad(a))*rr, dy-Math.cos(rad(a))*rr);
@@ -8009,22 +8070,32 @@ function drawMiniPlan(F,bay){
     ctx.closePath(); ctx.fillStyle=wg; ctx.fill();
     ctx.beginPath(); ctx.moveTo(dx,dy);
     ctx.lineTo(dx+Math.sin(rad(S.wyaw))*rr*0.92, dy-Math.cos(rad(S.wyaw))*rr*0.92);
-    ctx.strokeStyle=light?"rgba(226,113,18,.85)":"rgba(255,190,110,.9)";
-    ctx.lineWidth=1.4; ctx.stroke();
+    ctx.strokeStyle=light?"rgba(52,110,180,.75)":"rgba(150,196,255,.8)";
+    ctx.lineWidth=1.2; ctx.stroke();
     ctx.restore();
-    ctx.beginPath(); ctx.arc(dx,dy,3.4,0,Math.PI*2);
-    ctx.fillStyle="#FF9F0A"; ctx.fill();
-    ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(dx,dy,3.2,0,Math.PI*2);
+    ctx.fillStyle=light?"#3E7CC4":"#8CC0FF"; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=1.3; ctx.stroke();
   }
 
-  /* 방위 — 북쪽이 위 */
-  ctx.font="800 7.5px -apple-system,system-ui,sans-serif";
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillStyle="#FF453A"; ctx.fillText("북",G.x+G.w/2,G.y-6);
-  ctx.fillStyle=light?"rgba(92,100,112,.85)":"rgba(188,198,214,.82)";
-  ctx.fillText("남",G.x+G.w/2,G.y+G.h+6);
-  ctx.fillText("서",G.x-6,G.y+G.h/2);
-  ctx.fillText("동",G.x+G.w+6,G.y+G.h/2);
+  /* 방위 — 북쪽이 위. v315: 글자가 마루(나무 바탕) 위에 그대로 얹혀 거의 안 보였다.
+     각 글자에 카드색 알약 배경을 깔아 대비를 올린다. */
+  (function () {
+    function tag(txt, cx, cy, fg) {
+      ctx.font = "800 7.5px -apple-system,system-ui,sans-serif";
+      var tw = ctx.measureText(txt).width, w = tw + 9, h = 12;
+      ctx.fillStyle = light ? "rgba(255,255,255,.94)" : "rgba(26,28,34,.94)";
+      roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 5.5); ctx.fill();
+      ctx.strokeStyle = light ? "rgba(60,60,67,.14)" : "rgba(255,255,255,.22)";
+      ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(txt, cx, cy + 0.4);
+    }
+    tag("북", G.x + G.w / 2, G.y - 7, light ? "#E03A2C" : "#FF6E60");
+    tag("남", G.x + G.w / 2, G.y + G.h + 7, light ? "#3A4250" : "#DDE2EC");
+    tag("서", G.x - 7, G.y + G.h / 2, light ? "#3A4250" : "#DDE2EC");
+    tag("동", G.x + G.w + 7, G.y + G.h / 2, light ? "#3A4250" : "#DDE2EC");
+  })();
 
   /* 작은 표기 — 예시 평면 */
   ctx.font="700 6.8px -apple-system,system-ui,sans-serif";
@@ -8160,22 +8231,25 @@ function updateUI(){
 function updateTimeUI(now, full){
   var b=mainBox(), f=unitFloor(), line=S.line;
   var sun=sunAt(S.t), sp=daySpan();
-  var maxH=0;
-  for(var i=0;i<B.length;i++) maxH=Math.max(maxH,B[i].gy+B[i].H);
-  var shl=sun.alt>1? Math.round((maxH-TERRAIN.min)/Math.tan(rad(sun.alt))) : 0;
-  /* v293 — 화면에 그리는 그림자는 고도에 따라 120~215m 로 자른다. 실제 길이를 그대로 적으면
-     '974m' 처럼 보이지도 않는 수가 나와, 그린 길이를 적고 잘린 경우에만 한 줄 덧붙인다. */
-  var shCut=Math.round(120+95*sstep(1.5,26,sun.alt));
-  var shDraw=Math.min(shl,shCut);
+  /* v315 — 그림자 길이 숫자 수정. v293 은 화면에 그리는 길이(120~215m)를 '그림자 최대'로
+     적고 고도가 높을수록 길게 만들었던 탓에, 13:55(27.2°) 215m > 16:30(7.3°) 134m 로
+     태양이 낮을수록 짧아지는 거꾸로 된 수가 나왔다(사용자 제보).
+     이제 단지에서 가장 높은 동(높이 H)이 자기 발치에 드리우는 물리 길이 H/tan(고도) 를
+     그대로 적는다 — 낮을수록 길어진다. 화면 그림자는 900m 까지만 그으므로, 그보다 길면
+     '끝은 옅게'로 밝힌다. */
+  var tallH=0;
+  for(var i=0;i<B.length;i++) tallH=Math.max(tallH,B[i].H);
+  var shl=sun.alt>1? Math.round(tallH/Math.tan(rad(sun.alt))) : 0;
+  var shTxt=shl>=200? String(Math.round(shl/10)*10) : String(shl);
   setTxt(el.metaSun,sun.alt>0.6?"☀":"☾");
   setTxt(el.metaDir,dirName(sun.az)+(sun.alt>0?"":" (지평선 아래)"));
-  setTxt(el.metaShadow, sun.alt>6 ? ("그림자 최대 "+shDraw.toLocaleString()+"m"+(shDraw<shl?" · 끝은 옅게":""))
+  setTxt(el.metaShadow, sun.alt>6 ? ("그림자 최대 "+Number(shTxt).toLocaleString()+"m"+(shl>880?" · 끝은 옅게":""))
     : (sun.alt>1 ? "해가 낮아 그림자가 매우 길어요" : "해가 진 시간"));
   var sd='<b>☀</b> 일출 '+hhmm(sp.rise,1)+' · 일몰 '+hhmm(sp.set,1)+' · 낮 '+dur(sp.set-sp.rise);
   if(el.sunDetail.innerHTML!==sd) el.sunDetail.innerHTML=sd;
   setTxt(el.timeLabel,hhmm(S.t));
   setTxt(el.sunPhase,(Math.abs(S.t-sp.noon)<8?"남중":(S.t<sp.noon?"오전":"오후"))+" · 고도 "+sun.alt.toFixed(1)+"°");
-  if(el.sunShadow) setTxt(el.sunShadow, sun.alt>6 ? ("그림자 "+shDraw.toLocaleString()+"m") : "");
+  if(el.sunShadow) setTxt(el.sunShadow, sun.alt>6 ? ("그림자 "+Number(shTxt).toLocaleString()+"m"+(shl>880?" · 끝은 옅게":"")) : "");
   el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";
   /* v291 — N·S 글자가 같이 돌아가면 납작하게 짜그러진 것처럼 보인다. 링만 돌리고
      글자는 제자리에 세워 둔다(아이폰 나침반과 같은 방식). */
@@ -8200,8 +8274,8 @@ function updateTimeUI(now, full){
 var UI_T={v:0,s:0};
 function updateVerdict(b,f,line,sun){
   var v=shadeAt(b,f,S.t,line);
-  var icons={sun:"☀️",shade:"🌥",back:"🌥",night:"🌙"};
-  var title={sun:"햇빛이 들어와요",shade:"다른 동에 가려져 있어요",back:"해가 반대편이에요",night:"아직 해가 떠 있지 않아요"};
+  var icons={sun:"☀️",shade:"🌥",back:"🌥",night:"🌙",graze:"🌤"};
+  var title={sun:"햇빛이 들어와요",shade:"다른 동에 가려져 있어요",back:"해가 반대편이에요",night:"아직 해가 떠 있지 않아요",graze:"해가 창면을 스쳐 지나가요"};
   var st=v.state==="sun"?"sun":(v.state==="night"?"night":"shade");
   if(el.verdict.getAttribute("data-state")!==st) el.verdict.setAttribute("data-state",st);
   setTxt(el.verdictIcon,icons[v.state]);
