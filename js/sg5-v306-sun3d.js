@@ -9878,7 +9878,11 @@ function tickBody(now,dt){
     if(S.t>1080) S.t=420;
     /* v262 — 재생 중에는 시간 쪽 DOM 만(무거운 표·스트립은 100~180ms 간격) */
     updateTimeUI(now,false); draw(); moving=false;
-  }else if(moving||S.dirty||drag||pinch||CARLIVE>0){
+  }else if(moving||S.dirty||drag||pinch||CARLIVE>0||(S3&&S3.ok)){
+    /* v306 — WebGL 은 매 합성마다 새 버퍼가 필요하다(정지 화면에서도 다시 그린다).
+       GPU 비용은 draw call 30~80 · JS 0.3~1ms 라 120Hz 에서도 부담이 없다.
+       (2D 시절처럼 '안 움직이면 안 그린다'를 쓰면 브라우저가 버퍼를 비운 뒤
+        흰 캔버스가 한 프레임 보일 수 있다) */
     draw();
     if(moving){
       el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";

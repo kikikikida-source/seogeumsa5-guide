@@ -45,6 +45,11 @@ def blank(pg):
 
 
 def shot(pg, name, clip=None):
+    try:
+        pg.evaluate("()=>{ try{ window.SUN3D.repaint(); }catch(e){} }")
+    except Exception:
+        pass
+    pg.wait_for_timeout(700)
     p = SHOTS / name
     kw = {"path": str(p), "timeout": 120000, "animations": "disabled"}
     if clip:
@@ -112,7 +117,9 @@ with sync_playwright() as pw:
 
     # ── 4) 창가(1인칭) — 105동 15층 거실
     page.evaluate("""()=>{ SUN3D.setBuilding(4); SUN3D.setFloor(15); SUN3D.setBay(1); SUN3D.setMode('window'); }""")
-    page.wait_for_timeout(1800)
+    page.wait_for_timeout(2200)
+    page.evaluate("()=>{ try{ SUN3D.repaint(); }catch(e){} }")
+    page.wait_for_timeout(900)
     shot(page, "live-window.png")
     page.evaluate("()=>SUN3D.setMode('plan')")
     page.wait_for_timeout(900)

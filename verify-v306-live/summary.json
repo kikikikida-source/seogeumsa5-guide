@@ -11,20 +11,21 @@
   ],
   "gpu_initial": {
     "calls": 78,
-    "triangles": 195378,
-    "ms": 0.6,
-    "frames": 382,
+    "triangles": 195342,
+    "ms": 0.8,
+    "frames": 202,
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
     "map": 2048,
     "dpr": 2,
     "on": true,
-    "reason": null
+    "reason": null,
+    "dprCap": 2.5
   },
   "drag": {
-    "az0": 170.37,
-    "az1": 192.48,
+    "az0": 170.88,
+    "az1": 192.64,
     "polar0": 34,
-    "polar1": 27.69,
+    "polar1": 26.99,
     "gain": {
       "az": 0.26,
       "pol": 0.2,
@@ -33,8 +34,8 @@
   },
   "frame_ms": {
     "median": 16.7,
-    "p95": 6699.7,
-    "max": 7066.4
+    "p95": 6899.7,
+    "max": 7049.8
   },
   "open_close": [
     {
@@ -80,16 +81,17 @@
     "calls": 75,
     "triangles": 194908,
     "ms": 0,
-    "frames": 31626,
+    "frames": 38446,
     "renderer": "webgl",
     "map": 2048,
     "dpr": 2,
     "on": true,
-    "reason": null
+    "reason": null,
+    "dprCap": 2.5
   },
   "fps_stats": {
-    "n": 31650,
-    "avg": 0.41,
-    "max": 173.2
+    "n": 38446,
+    "avg": 0.42,
+    "max": 197.1
   }
 }
