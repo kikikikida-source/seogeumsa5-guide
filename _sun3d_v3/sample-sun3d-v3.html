@@ -7594,6 +7594,9 @@ function guardFrame(now){
 }
 function draw(){
   var _t0=performance.now();
+  /* v307 — 화면 크기가 0(숨은 팬·전환 중)이면 그리지 않는다. 크기가 잡히면 ResizeObserver /
+     revive 가 다시 그린다(예전에는 0×0 캔버스에 30장/초를 그렸다). */
+  if(!(VW>8&&VH>8)){ S.drawT=_t0; return; }
   try{
     if(S.needReset) ctxReset();
     drawInner();
