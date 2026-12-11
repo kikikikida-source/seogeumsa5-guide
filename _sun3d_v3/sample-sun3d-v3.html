@@ -1159,12 +1159,16 @@ function arcOk(c,x,y,r,a0,a1){ if(!fin(x)||!fin(y)||!fin(r)||r<0) return false;
 var STAGEERR={};
 /* v298 — 단계별 소요 시간 계측. 검증할 때만 켠다(SUN3D.profOn()). 꺼져 있으면
    단계마다 전역 변수 하나를 읽는 비용뿐이다. */
-var STAGET={}, PROF=false;
+var STAGET={}, STAGECT={}, PROF=false;
 function stage(name,fn){
   var t0=PROF?performance.now():0;
+  var c0=PROF?(window.__CN||0):0;
   try{ fn(); }
   catch(e){ STAGEERR[name]=(STAGEERR[name]||0)+1; if(!STAGEERR._msg) STAGEERR._msg=name+": "+(e&&e.message||e); }
-  if(t0) STAGET[name]=(STAGET[name]||0)+(performance.now()-t0);
+  if(t0){
+    STAGET[name]=(STAGET[name]||0)+(performance.now()-t0);
+    STAGECT[name]=(STAGECT[name]||0)+((window.__CN||0)-c0);
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -2500,25 +2504,28 @@ function syncHudSoon(){}
    기기·화면·장면(FPS)에 맞는 값을 스스로 찾는다.
    ※ 캔버스 버퍼는 정수 픽셀이라, 변환은 DPR 이 아니라 실제 비율(wpx/VW)로 잡는다.
      DPR 2.75 같은 값에서도 1:1 픽셀 대응이 되어 흐려지지 않는다. */
-var DPR_MAX=3.5, QSTEP=[1,0.945,0.905,0.78];   /* 기기 DPR 까지(갤럭시 3.5x) — 무거우면 3.5 → 3.31 → 3.17, 정말 무거울 때만 2.73 */
-/* v303 · 동작 중 화질(적응 해상도)
+var DPR_MAX=3.5, DPR_LOCK=3.0;
+/* ══ v305 · 화질은 한 번 정하고 쓰는 동안 바꾸지 않는다 (버퍼 재할당 제거)
    ────────────────────────────────────────────────────────────────
-   [증상] 2026-12-11 18:55 사용자 "다 좋은데 화면이 너무 끊기네..."
-   [원인] 갤럭시 DPR 3.5 에서 캔버스 버퍼가 1300×1200px(1.6M 픽셀)이다. 장면은
-     지형·등고선·주변 4,200동·도로·나무·차가 겹쳐 그려져 한 프레임의 채우기(래스터)가
-     8~10배 오버드로다. 120Hz(8.3ms) 예산에는 3.5배 해상도가 애초에 들어가지 않는다.
-   [해법] 손가락이 닿아 화면이 움직이는 동안은 DPR 2.15 로 그려 프레임을 지키고,
-     멈춘 뒤 240ms 가 지나면 3.0 으로 다시 그린다(iOS 지도도 같은 방식이다 —
-     움직일 때는 성기게, 멈추면 선명하게). 정지 화면의 선명도는 v301 대비 86%로
-     거의 같고, 동작 중 픽셀은 2.6배 줄어든다. */
-var DPR_LIVE=2.15, DPR_IDLE=3.0;
+   [증상] 2026-12-11 20:00 사용자 "3d 지도가 버벅대는 원인을 파악하고 해법을 적용해줘"
+     갤럭시 실기기에서 v303.1(동작 중 DPR 2.15 · 정지 후 3.0)으로도 여전히 끊긴다.
+   [원인 — 계측] 손가락이 닿는 순간과 떼고 240ms 뒤에 `cv.width` 를 다시 잡았다.
+     캔버스는 폭·높이를 넣는 순간 버퍼(텍스처)를 새로 만들고 전부 지운다 — 실측에서
+     한 번 재할당에 25~35ms(같은 조건 그리기의 30% 추가)가 붙었고, 그 한 프레임이
+     드래그 시작과 끝에서 눈에 보이는 '툭' 이었다. 해상도를 낮춰 아낀 래스터 시간보다
+     재할당 비용이 더 컸다(DPR 3.0→1.0 으로 낮춰도 그리기 시간은 16% 만 줄었다 —
+     이 장면은 채우기보다 경로·상태 호출(JS)이 병목이다).
+   [해법] DPR 을 기기값(최대 3.0)으로 한 번 정하고 그대로 쓴다. 동작 중에는 해상도
+     대신 '그리는 양'(주변동 묶음·입면 예산·나무)을 줄인다 — 재할당 0회, 선명도
+     변화 0회, 드래그 시작·끝의 스파이크 0회. 아주 느린 기기만 20초에 한 번씩
+     (손가락이 없고 화면이 멈춘 뒤에) 한 단계 낮춘다. */
+var DPR_LIVE=DPR_LOCK, DPR_IDLE=DPR_LOCK;   /* 호환용 — v305 부터 둘은 같다 */
 var QI=0, QLOCK=false, DPROVR=0;
-var QSTAT={t:0,dt:16.7,draw:4,cool:0,dn:0,up:0};
+var QSTAT={t:0,dt:16.7,draw:4,cool:0,dn:0,up:0,slow:0};
 function dprCap(){ return Math.min(window.devicePixelRatio||1, DPR_MAX); }
 function dprNow(){
   if(DPROVR) return DPROVR;
-  var cap=Math.min(dprCap(), S.inter?DPR_LIVE:DPR_IDLE);
-  return Math.max(1, cap*(QSTEP[QI]||1));
+  return Math.max(1, Math.min(dprCap(), DPR_LOCK));
 }
 /* 화면 선 굵기 — 기기 픽셀 1개보다 얇게 그리면 안티앨리어싱에 먹혀 흐려진다.
    v300 — 굵기를 '기기 픽셀 정수 배'로 맞춘다(1.0·2.0·3.0 픽셀). 반 픽셀에 걸친
@@ -2529,48 +2536,32 @@ function lw(v){
 }
 /* 기기 픽셀 격자에 맞추기 — 글씨·테두리가 반픽셀에 걸려 번지는 것을 막는다 */
 function snapPx(v){ return Math.round(v*DPR)/DPR; }
-/* 그리는 시간을 보고 화질 단계를 한 칸 올리거나 내린다(2회 연속 같은 판단일 때만) */
+/* v305 — 화질 자동 단계(해상도) 폐지. 대신 '아주 느린 기기' 안전판만 남긴다:
+   손가락이 없고 화면이 멈춰 있을 때만(눈에 띄지 않는 순간) 그리고 20초에 한 번만
+   한 단계(3.0 → 2.7 → 2.45) 낮춘다. 드래그 중·정지 직후에는 절대 바꾸지 않는다. */
 function qualityTick(now,dt){
   if(QLOCK||DPROVR) return;
   if(now-(QSTAT.t||0)<900) return;
   QSTAT.t=now;
-  /* v302 — 동작 중(저해상도)에는 화질 단계를 판단하지 않는다. 이때의 draw 시간은
-     이미 낮춘 해상도의 값이라, 그걸로 단계를 올리면 멈춘 뒤 화질이 튄다. */
-  if(S.inter) return;
   QSTAT.dt+=(Math.min(64,dt)-QSTAT.dt)*0.30;
   QSTAT.draw+=((PERF.last||4)-QSTAT.draw)*0.30;
+  if(S.inter||drag||pinch||S.anim||S.play||TWEEN) { QSTAT.slow=0; return; }
   if(now<(QSTAT.cool||0)) return;
-  /* v298 — 한 칸 내리는 문턱을 올리고(내려간 칸도 0.92 로 얉게), 돌아오는 문턱은
-     낮췄다. 전에는 3.5 → 2.1 까지 네 칸을 내려가 화질이 반토막 났고, 60Hz 기기
-     (dt 16.7ms)에서는 '가볍다'(dt<15.8) 판정이 영영 나지 않아 한 번 내려간 단계에
-     갈혔다. 120Hz 기기도 주사율이 60Hz 로 떨어지면 같은 일이 생긴다. */
-  /* v300 — 문턱을 '정말 무거울 때'로 올리고 판단 표본을 늘렸다.
-     기기 DPR 3.5 를 쓰는 폰에서 한 칸(3.27)만 내려도 여전히 선명하고, 두 칸(3.10)이
-     사실상 바닥이다. 2.66 은 프레임이 무너질 때(초당 30장 아래)만 나온다.
-     한 번 내려간 뒤 곧바로 다시 재지 않도록 유예(콜)도 길게 잡는다. */
-  /* 단계가 낮을수록(이미 선명도가 낮을수록) 더 확실한 증거를 요구한다 —
-     3.17 아래로는 프레임이 무너질 때만 내려간다. */
-  var deep=(QI>=2);
-  var heavy=deep ? ((QSTAT.draw>19.5)||(QSTAT.dt>40.0&&QSTAT.draw>12.0))
-                 : ((QSTAT.draw>15.5)||(QSTAT.dt>26.0&&QSTAT.draw>9.0));
-  var need=deep?5:4;
-  var light=(QSTAT.dt<20.5&&QSTAT.draw<6.0);
-  if(heavy&&QI<QSTEP.length-1){
-    if(++QSTAT.dn>=need){ QI++; QSTAT.dn=0; QSTAT.up=0; QSTAT.cool=now+4200; QSTAT.draw=5; resize(); S.dirty=true; }
-  }else if(light&&QI>0){
-    if(++QSTAT.up>=2){ QI--; QSTAT.up=0; QSTAT.dn=0; QSTAT.cool=now+3000; QSTAT.draw=5; resize(); S.dirty=true; }
-  }else{ QSTAT.dn=0; QSTAT.up=0; }
+  /* 정말 무너졌을 때만(그리기 26ms 초과가 30초 넘게 이어짐) 한 칸 */
+  if(QSTAT.draw>26){
+    if(++QSTAT.slow>=34 && DPR_LOCK>2.45){
+      DPR_LOCK=Math.max(2.45, DPR_LOCK-0.28); QSTAT.slow=0; QSTAT.cool=now+20000;
+      resize(); S.dirty=true;
+    }
+  }else QSTAT.slow=0;
 }
-/* v302 — 동작 중 모드 전환. 해상도(캔버스 버퍼)를 바꾸므로 다음 그리기는 반드시 다시 한다. */
+/* v305 — 동작 중 모드는 더 이상 해상도를 바꾸지 않는다(재할당 = 끊김).
+   동작 중에는 '그리는 양'만 줄인다(FASTQ). */
 function setInter(on){
   on=!!on;
   if(S.inter===on) return;
   S.inter=on;
-  var want=dprNow();
-  if(Math.abs(want-DPR)>0.04){
-    resize();
-    S.dirty=true;
-  }
+  S.dirty=true;
 }
 function resize(){
   var r=cv.getBoundingClientRect();
@@ -5731,11 +5722,13 @@ function drawBuilding(b,sun){
   ctx.save();
   ctx.beginPath();
   var bp=true, pwx=0, pcx=null;
+  var bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
   for(var ci=0;ci<4;ci++){
     var cpr=project([cs[ci][0],gy+0.2,cs[ci][1]]);
     if(!cpr){bp=false;break;}
     if(ci===0){ ctx.moveTo(cpr.x,cpr.y); pcx=cpr.x; }
     else { ctx.lineTo(cpr.x,cpr.y); if(Math.abs(cpr.x-pcx)>pwx) pwx=Math.abs(cpr.x-pcx); }
+    if(cpr.x<bx0)bx0=cpr.x; if(cpr.x>bx1)bx1=cpr.x; if(cpr.y<by0)by0=cpr.y; if(cpr.y>by1)by1=cpr.y;
   }
   if(bp){
     ctx.closePath();
@@ -5761,6 +5754,12 @@ function drawBuilding(b,sun){
   var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
           project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
   var roofOk=rq[0]&&rq[1]&&rq[2]&&rq[3];
+  /* v305 — 차 가림 판정용 화면 사각형(지붕 코너까지) */
+  if(SCSTAT){
+    for(var ri2=0;ri2<4;ri2++){ var rp2=rq[ri2]; if(!rp2) continue;
+      if(rp2.x<bx0)bx0=rp2.x; if(rp2.x>bx1)bx1=rp2.x; if(rp2.y<by0)by0=rp2.y; if(rp2.y>by1)by1=rp2.y; }
+    if(bx1>bx0&&bp) occAdd(bx0,by0,bx1,by1,b._d2);
+  }
 
   var shList=[];
   for(var k=0;k<faces.length;k++){
@@ -6041,7 +6040,11 @@ function drawNeighbor(n,sun){
      (v295 초안은 건물 발자국 8점을 투영해 스윕 사각형을 그렸는데, 4,300동 중
       300여 동에서 투영 8회 + 채우기가 프레임 예산을 1ms 넘게 먹었다. 그림자는
       화면에서 몇 픽셀이라 투영 없이 화면 공간에서 늘이는 것으로 같은 느낌을 낸다.) */
-  if(pixH>=10 && dist<520 && sun.alt>4){
+  /* v305 — 동작 중에는 '묶어 그리는' 크기를 11px → 20px 로 키운다. 화면이 움직이는
+     동안 손끝 아래에서 20px 미만 건물의 면 명암은 눈에 담기지 않는다(멈추면 바로
+     원래대로 그린다). 20px 미만은 아래 묶음 경로로 가므로 그림자·접지 타원도 건넌다. */
+  var bpx=S.inter?20:11;
+  if(pixH>=Math.max(10,bpx) && dist<520 && sun.alt>4){
     var pbS=projS(n.x,gy+0.2,n.z,PJB)?PJB:null;
     if(pbS){
       var shx2=(-LGT.hx*rgt.x-LGT.hz*rgt.z), shy2=0.42;
@@ -6053,7 +6056,7 @@ function drawNeighbor(n,sun){
       ctx.fill();
     }
   }
-  if(pixH>=13){
+  if(pixH>=Math.max(13,bpx)){
     var pb0=projS(n.x,gy+0.2,n.z,PJB)?PJB:null;
     if(pb0){
       ctx.beginPath();
@@ -6064,7 +6067,7 @@ function drawNeighbor(n,sun){
   }
   /* v262 — 아주 작게 보이는 집(9px 미만)은 한 면으로 대신한다.
      700여 동 x 3~4면 채우기가 120Hz 에서 가장 무거운 부분이었다. */
-  if(pixH<11){
+  if(pixH<bpx){
     /* v300 — 아주 작은 집은 '모아서 한 번에' 그린다.
        화면에서 11px 미만인 집이 프레임에 2,000채 넘는다(전체의 90%). 채마다
        fillRect + 지붕 사각형을 따로 채우면 상태 바꿈과 채우기 4,000번이 프레임을
@@ -6088,6 +6091,7 @@ function drawNeighbor(n,sun){
       b.r.push(x0,y0,x0+wpx,y0,x0+wpx,y0+Math.max(0.8,hpx*0.22),x0,y0+Math.max(0.8,hpx*0.22));
     }
     b.w.push(x0,y0,wpx,hpx);
+    if(SCSTAT) occAdd(x0,y0,x0+wpx,y0+hpx,n._d2);   /* v305 — 차 가림 판정용 */
     return;
   }
   /* 작은 집 묶음을 그리고 나서 이 건물(큰 것)을 그린다 — 깊이 순서 유지 */
@@ -6101,6 +6105,16 @@ function drawNeighbor(n,sun){
   for(var ci=0;ci<4;ci++){
     NB_CB[ci].ok=projS(cs[ci][0],gy,cs[ci][1],NB_CB[ci]);
     NB_CT[ci].ok=projS(cs[ci][0],gy+H,cs[ci][1],NB_CT[ci]);
+  }
+  /* v305 — 차·신호등 가림 판정용 화면 사각형(코너 8점에서 바로) */
+  if(SCSTAT){
+    var ox0=1e9,oy0=1e9,ox1=-1e9,oy1=-1e9,cb,ct;
+    for(var ci2=0;ci2<4;ci2++){
+      cb=NB_CB[ci2]; ct=NB_CT[ci2];
+      if(cb.ok){ if(cb.x<ox0)ox0=cb.x; if(cb.x>ox1)ox1=cb.x; if(cb.y<oy0)oy0=cb.y; if(cb.y>oy1)oy1=cb.y; }
+      if(ct.ok){ if(ct.x<ox0)ox0=ct.x; if(ct.x>ox1)ox1=ct.x; if(ct.y<oy0)oy0=ct.y; if(ct.y>oy1)oy1=ct.y; }
+    }
+    if(ox1>ox0) occAdd(ox0,oy0,ox1,oy1,n._d2);
   }
   var stroke=(pixH>16);
   var sd=sunVecNow(sun);
@@ -6170,16 +6184,21 @@ function drawNeighbor(n,sun){
         var nF=Math.max(2,Math.round(n.h/3.0)), fpx=pixH/nF;
         var E=EBX;
         if(fpx>=3.4){
+          /* v305 — 층 띠를 한 경로에 모아 한 번에 채운다. 15층 건물이면 채우기 15번 +
+             beginPath 15번이던 것이 1번이 된다. 띠는 서로 겹치지 않고 색도 같아
+             픽셀 결과는 예전과 완전히 같다(알파 합성이 겹치던 자리가 없다). */
           ctx.fillStyle=nLight?"rgba(92,120,150,0.20)":"rgba(148,184,220,0.14)";
+          ctx.beginPath();
+          var anyBand=false;
           for(var fl=0;fl<nF;fl++){
             if(fpx<5.2 && (fl%2)) continue;
             var yb2=n.h*(fl+0.28)/nF, yt2=n.h*(fl+0.76)/nF;
             if(!vEdge(Q0,yb2,E[0])||!vEdge(Q1,yb2,E[1])||!vEdge(Q1,yt2,E[2])||!vEdge(Q0,yt2,E[3])) continue;
-            ctx.beginPath();
             ctx.moveTo(E[0].x,E[0].y); ctx.lineTo(E[1].x,E[1].y);
             ctx.lineTo(E[2].x,E[2].y); ctx.lineTo(E[3].x,E[3].y); ctx.closePath();
-            ctx.fill();
+            anyBand=true;
           }
+          if(anyBand) ctx.fill();
           /* 층 슬래브 한 줄 — 위에서 내려오는 빛을 받는 모서리 */
           ctx.strokeStyle=nLight?"rgba(255,255,255,0.30)":"rgba(255,255,255,0.07)";
           ctx.lineWidth=lw(0.62);
@@ -7179,12 +7198,14 @@ function drawTree(tr,i,treeLight){
   /* v295 — 화면 밖으로 나간 나무는 그리지 않는다(가장자리에서 큰 채우기를 낭비하지 않게) */
   if(pr.x<-24||pr.x>VW+24||pr.y<-24||pr.y>VH+24) return;
   if(tr.kind===2 && rr<0.9) return;   /* v291 — 아주 작은 관목은 점 하나도 안 보인다 */
+  if(SCSTAT&&rr>1.2) occAdd(pr.x-rr*1.15,pr.y-rr*2.0,pr.x+rr*1.15,pr.y+rr*0.55,tr._d2);   /* v305 */
   var LD=LAND[S.season]||LAND.spring;
   var conifer=tr.kind===1;
   var bush=tr.kind===2;
   /* v295 — 3px 미만으로 보이는 나무는 점 하나. 멀리 깔린 수백 그루가 화면에서는
      구분되지 않는데 그림자·수관 3단을 다 그리면 예산만 쓴다. */
-  if(rr<1.5){
+  /* v305 — 동작 중에는 4px 미만 수목을 점 하나로(수관 2~3단·그림자를 건넌다). */
+  if(rr<(S.inter?2.2:1.5)){
     ctx.beginPath(); arcOk(ctx,pr.x,pr.y-rr*0.45,Math.max(0.7,rr),0,Math.PI*2);
     ctx.fillStyle=rgba(treeLight?LD.tree:mix(LD.tree,[16,30,24],0.45),0.95); ctx.fill();
     return;
@@ -7221,7 +7242,7 @@ function drawTree(tr,i,treeLight){
     return;
   }
   /* 바닥 그림자 — 해 반대쪽으로 살짝 밀린 타원(v295 — 아주 작은 나무는 생략) */
-  if(rr>2.2){
+  if(rr>(S.inter?7.0:2.2)){
     var tb=project([tr.x,gy+0.10,tr.z]);
     if(tb){
       ctx.beginPath();
@@ -7256,7 +7277,7 @@ function drawTree(tr,i,treeLight){
     if(rr>1.6){
       ctx.beginPath(); ctx.arc(pr.x-rr*0.24,pr.y-rr*0.92,rr*0.66,0,Math.PI*2);
       ctx.fillStyle=rgba(tc2,0.92); ctx.fill();
-      if(rr>3.2){
+      if(rr>(S.inter?9.0:3.2)){
         ctx.beginPath(); ctx.arc(pr.x+rr*0.22,pr.y-rr*0.86,rr*0.42,0,Math.PI*2);
         ctx.fillStyle=rgba(tc3,0.62); ctx.fill();
       }
@@ -7307,8 +7328,9 @@ function drawScene3D(sun,sc){
   if(FASTQ) FACE_SHADOW_OFF=1; else FACE_SHADOW_OFF=0;
   /* v276 — 경계 파선은 그림자 위에 그린다(그림자에 묻히지 않게) */
   stage("edge",drawDistrictEdge);
-  /* v300 — 자동차 위치 갱신·화면 컬링(그리기 전에 한 번) */
-  stage("carstep",carStep);
+  /* v300 — 자동차 위치 갱신·화면 컬링(그리기 전에 한 번)
+     v305 — 정적 레이어(캐시)에는 차를 넣지 않는다. 캐시를 복사한 뒤에 얹는다. */
+  if(!SCSTAT) stage("carstep",carStep);
   /* v298 — 매 프레임 4,300여 개의 {k,o,d2} 상자를 새로 만들지 않는다.
      대상 객체에 _kind/_d2 를 붙여 그대로 정렬한다(프레임마다 쌓이던 GC 멈칩 제거). */
   var list=[],i;
@@ -7344,17 +7366,20 @@ function drawScene3D(sun,sc){
     zm._d2=gx*gx+gy*gy+gz*gz; zm._kind="z6";
     list.push(zm);
   }
-  /* v301 — 신호등도 같은 깊이 큐에 — 건물·나무에 가리는 순서가 맞는다 */
-  var SIGS=signalData();
-  for(i=0;i<SIGS.length;i++){
-    var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
-    if(sgd>520*520) continue;
-    if(sgx*fwd.x+sgz*fwd.z<-12) continue;
-    sgo._d2=sgd; sgo._kind="sig";
-    list.push(sgo);
+  /* v301 — 신호등도 같은 깊이 큐에 — 건물·나무에 가리는 순서가 맞는다
+     v305 — 정적 레이어에는 넣지 않는다(캐시 위에 얹는다) */
+  if(!SCSTAT){
+    var SIGS=signalData();
+    for(i=0;i<SIGS.length;i++){
+      var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
+      if(sgd>520*520) continue;
+      if(sgx*fwd.x+sgz*fwd.z<-12) continue;
+      sgo._d2=sgd; sgo._kind="sig";
+      list.push(sgo);
+    }
+    /* v300 — 도로 위 자동차도 같은 깊이 큐에 넣어 건물·나무와 가림이 맞게 */
+    for(i=0;i<CARS.length;i++){ if(CARS[i].vis) list.push(CARS[i]); }
   }
-  /* v300 — 도로 위 자동차도 같은 깊이 큐에 넣어 건물·나무와 가림이 맞게 */
-  for(i=0;i<CARS.length;i++){ if(CARS[i].vis) list.push(CARS[i]); }
   /* v276 — 조경 나무(가로수)도 같은 깊이 큐에 넣어 원근 순서대로 그린다.
      전에는 나무를 무조건 마지막에 그려서, 건물 뒤쪽 나무가 동 몸통 위에 둥둥 떴다.
      등 뒤 건물에 가리는 나무는 그 동보다 먼저(뒤) 그리도록 키를 그 동 앞으로 당긴다. */
@@ -7406,17 +7431,18 @@ function drawScene3D(sun,sc){
       return;
     }
     for(i=0;i<list.length;i++){
-      var _ma=performance.now();
+      var _ma=performance.now(), _ca=window.__CN||0;
       massItem(list[i],sun,treeLight);
       var _mk="m."+list[i]._kind;
       STAGET[_mk]=(STAGET[_mk]||0)+(performance.now()-_ma);
+      STAGECT[_mk]=(STAGECT[_mk]||0)+((window.__CN||0)-_ca);
     }
   });
   if(TINYN) tinyFlush();   /* v300 — 남은 작은 집 묶음 */
   /* v271 — 6구역 경계 파선은 v276 에서 걷었다(5구역 경계 침범) */
   if(S.mode!=="window") stage("z6edge",drawZone6Edge);
   BADGES.length=0;
-  if(S.mode!=="window"){
+  if(S.mode!=="window"&&!SCSTAT){
     stage("labels",drawLabels);
     /* v302 — 동작 중에는 지형지물 이름표·먼 이름표를 건너뛴다(멈추면 바로 다시 그린다) */
     if(!FASTQ) stage("landmarks",drawLandmarkLabels);
@@ -7528,10 +7554,166 @@ function draw(){
   var d=performance.now()-_t0;
   PERF.n++; PERF.sum+=d; PERF.last=d; if(d>PERF.max) PERF.max=d;
 }
+/* ══════════════════════════════════════════════════════════════════
+   v305 · 정지 화면 한 겹 캐시 + 움직이는 것만 얹기
+   ────────────────────────────────────────────────────────────────
+   [증상] 2026-12-11 20:00 사용자 "3d 지도가 버벅대는 원인을 파악하고 해법을 적용해줘"
+   [원인 — 단계별 실측] 한 프레임 draw 22.7ms(390×844 · DPR3 · 헤드리스 1x) 중
+     주변 4,200동 6.7ms(호출 1,610) · 나무 2.3ms · 6구역 매스 2.3ms · 우리 동 1.6ms
+     · 그림자 1.8ms · 도로·지형·라벨 3ms · 깊이 큐 만들기·정렬 3ms.
+     카메라가 멈춰 있어도 차가 움직이므로 이 전부를 매 프레임 다시 그렸다.
+     게다가 단지 뷰 자동 회전이 기본으로 켜져 있어 '멈추는 순간'이 없었다.
+   [해법] 카메라·태양·테마·크기가 그대로면 지형·도로·건물·나무·그림자를 오프스크린
+     한 장에 그려 두고, 다음 프레임부터는 그 한 장을 1:1 로 복사한 위에
+     '움직이는 것'(차·신호등·동 배지)만 얹는다. 복사라서 픽셀은 단일 패스와 같다.
+     차·신호등이 건물에 가리는지는 정적 레이어를 그릴 때 화면 격자(20px)에
+     건물·나무의 화면 사각형과 깊이를 적어 두고(OCC) 얹을 때 그 격자를 본다 —
+     건물 뒤 차가 벽 위로 비쳐 보이지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+var SC={cv:null,ctx:null,key:"",n:0};   /* 정적 레이어(오프스크린 한 장) */
+var SCSTAT=false;                        /* 지금 정적 레이어를 그리는 중 */
+var OCC={cell:20,cols:0,rows:0,g:null,items:[],n:0};
+function occReset(){
+  OCC.cols=Math.ceil(VW/OCC.cell)+1; OCC.rows=Math.ceil(VH/OCC.cell)+1;
+  var n=OCC.cols*OCC.rows;
+  if(!OCC.g||OCC.g.length!==n) OCC.g=new Array(n);
+  for(var i=0;i<n;i++) OCC.g[i]=null;
+  OCC.items.length=0; OCC.n=0;
+}
+/* 건물·나무 하나의 화면 사각형 + 깊이(제곱거리)를 격자에 적는다 */
+function occAdd(x0,y0,x1,y1,d2){
+  if(!OCC.g||!(d2>=0)) return;
+  var c=OCC.cell, g=OCC.g;
+  var i0=Math.max(0,Math.floor(x0/c)), i1=Math.min(OCC.cols-1,Math.floor(x1/c));
+  var j0=Math.max(0,Math.floor(y0/c)), j1=Math.min(OCC.rows-1,Math.floor(y1/c));
+  if(i1<i0||j1<j0) return;
+  var idx=OCC.items.length;
+  OCC.items.push({x0:x0,y0:y0,x1:x1,y1:y1,d2:d2});
+  for(var j=j0;j<=j1;j++) for(var i=i0;i<=i1;i++){
+    var k=j*OCC.cols+i, arr=g[k]||(g[k]=[]);
+    if(arr.length<16) arr.push(idx);
+  }
+}
+function occHit(x,y,d2){
+  if(!OCC.g) return false;
+  var c=OCC.cell, i=Math.floor(x/c), j=Math.floor(y/c);
+  if(i<0||j<0||i>=OCC.cols||j>=OCC.rows) return false;
+  var arr=OCC.g[j*OCC.cols+i]; if(!arr) return false;
+  for(var k=0;k<arr.length;k++){
+    var o=OCC.items[arr[k]];
+    if(o.d2<d2-2&&x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1) return true;
+  }
+  return false;
+}
+function scEnsure(){
+  if(!SC.cv){ SC.cv=document.createElement("canvas"); SC.ctx=SC.cv.getContext("2d"); }
+  if(SC.cv.width!==cv.width||SC.cv.height!==cv.height){
+    SC.cv.width=cv.width; SC.cv.height=cv.height; SC.key="";
+  }
+}
+/* 이 그림을 만드는 데 들어가는 모든 상태 — 하나라도 바뀌면 다시 그린다 */
+function sceneKey(){
+  return S.az.toFixed(4)+"|"+S.polar.toFixed(4)+"|"+S.zoom.toFixed(4)+"|"+
+         S.tx.toFixed(2)+"|"+S.tz.toFixed(2)+"|"+S.t.toFixed(3)+"|"+
+         S.theme+"|"+S.season+"|"+S.blk+"|"+S.mode+"|"+(S.cy||0).toFixed(1)+"|"+
+         VW.toFixed(1)+"|"+VH.toFixed(1)+"|"+DPR.toFixed(3)+"|"+
+         (HIDE_DONG?HIDE_DONG.length:-1)+"|"+(S.z6sun===false?0:1);
+}
+/* 정적 레이어 만들기 — 지금까지의 단일 패스와 같은 함수를 같은 순서로 부른다 */
+function buildStatic(sun,sc){
+  scEnsure();
+  var mctx=ctx;
+  ctx=SC.ctx;
+  SCSTAT=true;
+  try{
+    ctx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);
+    ctx.imageSmoothingEnabled=true;
+    ctx.clearRect(0,0,VW,VH);
+    occReset();
+    var hY=VH*0.55;
+    stage("sky",function(){
+      hY=drawSkyLine(sc);
+      drawGroundBase(hY);
+      drawSunPath(sun,false);
+      drawSun(sun);
+    });
+    stage("scene",function(){ drawScene3D(sun,sc); });
+    stage("cardinals",drawCardinals);
+  }catch(e){ S.drawErr=(S.drawErr||0)+1; if(!STAGEERR._msg) STAGEERR._msg="static: "+(e&&e.message||e); }
+  SCSTAT=false;
+  ctx=mctx;
+  SC.key=sceneKey(); SC.n=(SC.n||0)+1;
+}
+/* 움직이는 것만 — 차·신호등(깊이 순) → 배지·이름표 → 선택 */
+function drawDynamicLayer(sun,sc){
+  stage("carlive",function(){
+    carStep();
+    var light=S.theme==="light", list=[], i;
+    for(i=0;i<CARS.length;i++){ var c=CARS[i]; if(c.vis) list.push(c); }
+    var SIGS=signalData();
+    for(i=0;i<SIGS.length;i++){
+      var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
+      if(sgd>520*520) continue;
+      if(sgx*fwd.x+sgz*fwd.z<-12) continue;
+      sgo._d2=sgd; sgo._kind="sig";
+      list.push(sgo);
+    }
+    list.sort(function(a,b){ return (b._d2||0)-(a._d2||0); });
+    for(i=0;i<list.length;i++){
+      var o=list[i], isCar=(o._kind==="car");
+      var pr=isCar?project([o.x,o.gy+0.7,o.z]):project([o.x,hgt(o.x,o.z)+0.05,o.z]);
+      if(!pr) continue;
+      if(occHit(pr.x,pr.y,o._d2)) continue;      /* 건물·나무 뒤에 있으면 벽 위로 비치지 않게 */
+      if(isCar) drawCar(o); else drawSignal(o,light);
+    }
+  });
+  if(S.mode!=="window"){
+    stage("labels",drawLabels);
+    stage("landmarks",drawLandmarkLabels);
+    stage("transitlbl",drawTransitLabels);
+    stage("z6hit",updateZone6Hit);
+  }
+  stage("selection",function(){ drawSelection(sun); });
+}
 function drawInner(){
   if(S.mode==="window"){ drawWindowView(); return; }
   updateCam();
   var sun=sunAt(S.t), sc=skyColors(sun);
+  /* 움직이는 중(손가락·관성·프리셋·재생)에는 캐시를 쓰지 않는다 — 매 프레임 전체를
+     한 번에 그리는 지금까지의 그림 그대로다. */
+  var canCache=!S.inter&&!drag&&!pinch&&!S.play&&!TWEEN&&!S.drift;
+  if(canCache){
+    scEnsure();
+    var key=sceneKey();
+    /* v305 — 시간 슬라이더를 끄는 동안처럼 '한 프레임마다 장면이 바뀌는' 경우에는
+       캐시를 만들었다 복사하는 것이 오히려 손해다(복사 한 번이 더 붙는다).
+       연속 두 프레임 키가 바뀌면 곧바로 단일 패스로 그린다. */
+    if(key!==SC.key){
+      if(key===SC.prevKey) SC.hot=0; else SC.hot=(SC.hot||0)+1;
+    }else SC.hot=0;
+    SC.prevKey=key;
+    var hotOK=(SC.hot||0)<2;
+    if(key!==SC.key && hotOK) buildStatic(sun,sc);
+    if(!hotOK){
+      /* 단일 패스 */
+      SC.key="";
+      ctx.clearRect(0,0,VW,VH);
+      var h0=VH*0.55;
+      stage("sky",function(){ h0=drawSkyLine(sc); drawGroundBase(h0); drawSunPath(sun,false); drawSun(sun); });
+      stage("scene",function(){ drawScene3D(sun,sc); });
+      stage("selection",function(){ drawSelection(sun); });
+      stage("cardinals",drawCardinals);
+      return;
+    }
+    ctx.save();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over";
+    ctx.drawImage(SC.cv,0,0);
+    ctx.restore();
+    drawDynamicLayer(sun,sc);
+    return;
+  }
+  SC.key="";
   ctx.clearRect(0,0,VW,VH);
   var hY=VH*0.55;
   stage("sky",function(){
@@ -9224,6 +9406,7 @@ function tick(now){
 }
 function tickBody(now,dt){
   var moving=false;
+  S.drift=false;
   /* v302 — '지금 화면이 움직이는 중인가'를 한 곳에서 정한다(해상도·디테일 예산이 따라온다).
      손가락·관성·프리셋 이동·재생이 모두 끝나고 240ms 가 지나야 정지 상태로 본다. */
   var busy=!!(drag||pinch||TWEEN||S.anim||S.play)||Math.abs(S.vaz)>2.4e-4||Math.abs(S.vpolar)>2.4e-4;
@@ -9240,11 +9423,20 @@ function tickBody(now,dt){
     if(Math.abs(S.vpolar)>2.4e-4){ S.polar+=S.vpolar*idt; S.vpolar*=Math.exp(-idt/300); if(Math.abs(S.vpolar)<=2.4e-4) S.vpolar=0; moving=true; }
     else if(S.vpolar) S.vpolar=0;
   }
-  /* v272 — 단지 뷰 자동 회전: 손가락을 대지 않았고 프리셋 이동 중이 아닐 때만 */
+  /* v272 — 단지 뷰 자동 회전: 손가락을 대지 않았고 프리셋 이동 중이 아닐 때만
+     v305 — 120Hz 화면에서 한 장을 두 번 그리지 않는다(최소 13ms 간격 = 60fps 상한).
+     초당 3.4° 라 60fps 면 프레임당 0.4px — 눈으로는 120fps 와 구분되지 않는데
+     그리는 일은 절반이 된다. 회전을 멈춘 동안(손댄 뒤 6초)은 캐시로 넘어간다. */
   if(S.mode!=="window" && S.auto && !drag && !pinch && !S.anim && now>(S.autoPause||0)){
-    S.az+=AUTO_DPS*dt/1000;
-    S.azT=S.az; S.vaz=0;
-    moving=true;
+    S.autoAcc=(S.autoAcc||0)+dt;
+    /* 그리는 데 14ms 가 넘는 기기(실기기에서 흔하다)는 13ms 대신 32ms 간격으로 —
+       한 장이 예산을 넘겨 '들쭉날쭉' 떨어지는 대신 30fps 로 고르게 돈다. */
+    var autoCap=(QSTAT.draw>14)?32:13;
+    if(now-(S.autoDraw||0)>=autoCap){
+      S.az+=AUTO_DPS*Math.min(90,S.autoAcc)/1000; S.autoAcc=0; S.autoDraw=now;
+      S.azT=S.az; S.vaz=0;
+      S.drift=true; moving=true;
+    }
   }
   /* 경계 스프링 복귀 */
   if(S.az>359.9||S.az<0){ S.az=((S.az%360)+360)%360; S.azT=((S.azT%360)+360)%360; moving=true; }
@@ -9495,6 +9687,9 @@ function init(){
     quality:function(){ return {dpr:+DPR.toFixed(2), qi:QI, cap:+dprCap().toFixed(2), lock:QLOCK, ovr:DPROVR,
       draw:+(QSTAT.draw.toFixed(2)), dt:+(QSTAT.dt.toFixed(1)), px:[cv.width,cv.height], css:[Math.round(VW),Math.round(VH)]}; },
     setDPR:function(v){ DPROVR=+v||0; QI=0; resize(); S.dirty=true; draw(); return DPR; },
+    /* v305 검증용 — 정지 화면 캐시 상태(키 유효·재사용 횟수·가림 격자) */
+    cache:function(){ return {valid:!!SC.key, builds:SC.n||0, size:SC.cv?[SC.cv.width,SC.cv.height]:null,
+      occ:OCC.items.length, cells:OCC.cols*OCC.rows, drift:!!S.drift}; },
     /* v300 검증용 — 도로 위 자동차 상태 */
     cars:function(){ return {n:CARS.length, live:CARLIVE, lanes:CARLANES.length,
       list:CARS.map(function(c){ return {t:c.type,x:Math.round(c.x),z:Math.round(c.z),v:+c.v.toFixed(1),
@@ -9536,11 +9731,13 @@ function init(){
       pinch:pinch?{z:+pinch.z.toFixed(2),az:+pinch.az.toFixed(1)}:null,
       vaz:+S.vaz.toFixed(4), vpolar:+S.vpolar.toFixed(4), anim:!!S.anim}; },
     /* v298 검증용 — 단계별 그리기 시간(ms 누적). profOn(true) 뒤 잰다. */
-    profOn:function(on){ PROF=!!on; for(var pk in STAGET) delete STAGET[pk]; return PROF; },
+    profOn:function(on){ PROF=!!on; for(var pk in STAGET) delete STAGET[pk]; for(var pk6 in STAGECT) delete STAGECT[pk6]; return PROF; },
     prof:function(reset){
-      var o={}; for(var pk2 in STAGET) o[pk2]=+STAGET[pk2].toFixed(1);
-      var out={frames:PERF.n, avg:+(PERF.sum/Math.max(1,PERF.n)).toFixed(2), stages:o};
-      if(reset){ for(var pk3 in STAGET) delete STAGET[pk3]; PERF.n=0; PERF.sum=0; PERF.max=0; }
+      var o={}, c={}; for(var pk2 in STAGET) o[pk2]=+STAGET[pk2].toFixed(1);
+      for(var pk4 in STAGECT) c[pk4]=Math.round(STAGECT[pk4]/Math.max(1,PERF.n));
+      var out={frames:PERF.n, avg:+(PERF.sum/Math.max(1,PERF.n)).toFixed(2), stages:o, calls:c};
+      if(reset){ for(var pk3 in STAGET) delete STAGET[pk3]; for(var pk5 in STAGECT) delete STAGECT[pk5];
+                 PERF.n=0; PERF.sum=0; PERF.max=0; }
       return out;
     },
     /* v275 검증용 — 외벽 그림자 캐시 상태 */

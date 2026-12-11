@@ -1,0 +1,272 @@
+{
+ "build": "v304",
+ "card": {
+  "canvas": true,
+  "px": {
+   "avg": 185,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    300,
+    150
+   ],
+   "drawOk": 431,
+   "drawErr": 0,
+   "realloc": 0,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 1,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 1.51,
+   "dt": 29.4,
+   "px": [
+    300,
+    150
+   ],
+   "css": [
+    0,
+    0
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 141,
+   "size": [
+    300,
+    150
+   ],
+   "occ": 13,
+   "cells": 1,
+   "drift": false
+  },
+  "fs": false
+ },
+ "still": {
+  "frames": 210,
+  "drawAvg": 0.39,
+  "drawMax": 0.8,
+  "cache": {
+   "valid": true,
+   "builds": 159,
+   "size": [
+    300,
+    150
+   ],
+   "occ": 10,
+   "cells": 1,
+   "drift": false
+  }
+ },
+ "still2": {
+  "drawAvg": 0.4,
+  "cache": {
+   "valid": true,
+   "builds": 159,
+   "size": [
+    300,
+    150
+   ],
+   "occ": 10,
+   "cells": 1,
+   "drift": false
+  }
+ },
+ "fullscreen_trips": [
+  {
+   "open_px": {
+    "avg": 180,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  },
+  {
+   "open_px": {
+    "avg": 181,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  },
+  {
+   "open_px": {
+    "avg": 181,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  }
+ ],
+ "drag": {
+  "draw": 10.12,
+  "max": 37.5,
+  "dpr": 3,
+  "px": [
+   1122,
+   2370
+  ],
+  "dAz": 10.4,
+  "dPolar": -3.2,
+  "realloc_before": 17,
+  "realloc_after": 17,
+  "gains": {
+   "az": 0.26,
+   "pol": 0.2,
+   "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
+  }
+ },
+ "settle": {
+  "drawAvg": 0.81,
+  "cache": {
+   "valid": true,
+   "builds": 231,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1622,
+   "cells": 820,
+   "drift": false
+  }
+ },
+ "timeSweep": {
+  "drawAvg": 20.27,
+  "frames": 420,
+  "builds": 60
+ },
+ "traffic": {
+  "n": 142,
+  "live": 44,
+  "stopped": 23,
+  "braking": 24
+ },
+ "window": {
+  "canvas": true,
+  "px": {
+   "avg": 191,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    1122,
+    2370
+   ],
+   "drawOk": 4540,
+   "drawErr": 0,
+   "realloc": 17,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 3,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 13.66,
+   "dt": 33,
+   "px": [
+    1122,
+    2370
+   ],
+   "css": [
+    374,
+    790
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 293,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1588,
+   "cells": 820,
+   "drift": false
+  },
+  "fs": true
+ },
+ "dark": {
+  "canvas": true,
+  "px": {
+   "avg": 25,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    1122,
+    2370
+   ],
+   "drawOk": 5301,
+   "drawErr": 0,
+   "realloc": 17,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 3,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 5.04,
+   "dt": 29,
+   "px": [
+    1122,
+    2370
+   ],
+   "css": [
+    374,
+    790
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 295,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1588,
+   "cells": 820,
+   "drift": false
+  },
+  "fs": true
+ },
+ "overflow": {
+  "doc": 0,
+  "body": 0
+ },
+ "errors": [
+  "c:Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+  "c:Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+ ]
+}
