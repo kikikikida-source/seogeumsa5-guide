@@ -396,28 +396,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, ...out });
     }
 
-    /* ── 임시 자기검사(배포 직후 확인용 · 확인 뒤 제거) ── */
-    if (action === 'community-selftest') {
-      if (clean(body.key, 40) !== 'v314-selftest-7c1f') return res.status(404).json({ ok: false, error: 'not_found' });
-      const t = '셀프테스트 ' + Date.now();
-      const ins = await fetch(`${supabaseUrl}/rest/v1/${TABLE}`, {
-        method: 'POST',
-        headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json', Prefer: 'return=representation' },
-        body: JSON.stringify({ nickname: CPOST_NICK, question: t, answer: JSON.stringify({ body: '셀프테스트 본문', nick: '익명 test', anonId: 'test', cat: '자유', likes: 0, reports: 0 }) }),
-      });
-      const insJson = await ins.json();
-      const row = Array.isArray(insJson) ? insJson[0] : null;
-      let readOk = false, delOk = false;
-      if (row) {
-        const rd = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?select=id,question,answer&id=eq.${encodeURIComponent(row.id)}`, { headers: sbHeaders(supabaseSecret) });
-        const rdJson = await rd.json();
-        readOk = Array.isArray(rdJson) && rdJson.length === 1 && String(rdJson[0].question) === t;
-        const del = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(row.id)}`, { method: 'DELETE', headers: sbHeaders(supabaseSecret) });
-        delOk = del.ok;
-      }
-      return res.status(200).json({ ok: !!(row && readOk && delOk), inserted: !!row, read: readOk, deleted: delOk, error: ins.ok ? undefined : insJson });
-    }
-
     /* ── 3) 이하 관리는 관리자(Supabase role=admin)만 ── */
     const adminId = await verifyAdmin(req, supabaseUrl, supabaseSecret);
     if (!adminId) return res.status(401).json({ ok: false, error: 'admin_required' });
