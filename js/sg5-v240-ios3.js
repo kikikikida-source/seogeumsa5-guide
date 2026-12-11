@@ -7,7 +7,7 @@
     2) 핵심 팩트·조합원 권리 Bento 타일 #facts · #rights  글래스 타일 + 탭 시 상세 펼침
     3) 사업 개요·공정 스펙 링           #rgSummary · #progress  고시 건축계획 스펙 + 8단계 진행 링
     4) 조합원가 vs 일반분양가 갭 차트   #compare  양방향 갭 차트 + 절감액 하이라이트
-    5) 부산 정비사업 378곳 단계 분포 바  #busanRdev · #neighbor  세그먼트 클릭 → 기존 단계 필터
+    5) 부산 정비사업 단계 분포 바 (전체 구역 수는 칩 합계에서 계산)  #busanRdev · #neighbor  세그먼트 클릭 → 기존 단계 필터
     6) 오늘의 신문 카테고리 비율 바      #news  Apple News 스타일 미니 바 + 스프링 필터
     7) 오늘의 시황 미니 스파크라인       #daily  매매·전세·전세가율 + 전월 대비 배지
     8) 고시·공문 iOS 파일 앱 스타일      #archive · #vault  파일 타입 배지·쪽수·용량·날짜 + PDF 줌 모프
@@ -862,7 +862,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-     ⑤ 부산 정비사업 378곳 단계 분포 바 — #busanRdev · #neighbor
+     ⑤ 부산 정비사업 단계 분포 바 (제목 숫자는 칩 합계) — #busanRdev · #neighbor
      ═══════════════════════════════════════════════════════════════════ */
   var STAGE_COL = {
     '착공': '#34c759', '관리처분': '#30b0c7', '사업시행': '#0a84ff',
@@ -885,14 +885,20 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (!chips || !chart) return true;
     var rows = stageRows(chips);
     if (!rows.length) return true;
+    /* v296 — 제목 숫자를 고정값으로 두지 않고 지금 칩 합계(전체 구역 수)에서 만든다.
+       (구역이 늘어 385곳이 됐는데 제목만 378곳으로 남아 있던 결함 수정) */
+    var total = rows.reduce(function (a, r) { return a + r.n; }, 0) || 1;
+    var distTitle = n0(total) + '곳은 지금 어느 단계에 있나';
     var c = sec.querySelector('.ig3-dist-card');
     if (!c) {
-      c = cardShell('ig3-dist-card', 'i-chart', '단계 분포', '378곳은 지금 어느 단계에 있나',
+      c = cardShell('ig3-dist-card', 'i-chart', '단계 분포', distTitle,
         '저장공간 바처럼 단계별 비중을 봅니다. 막대를 누르면 아래 목록이 그 단계만 남습니다.');
       chart.parentNode.insertBefore(c, chart);
+    } else {
+      var tt = c.querySelector('.ig3-title');
+      if (tt && tt.textContent !== distTitle) tt.textContent = distTitle;
     }
     var b = body(c);
-    var total = rows.reduce(function (a, r) { return a + r.n; }, 0) || 1;
     var h = '<div class="ig3-dist">';
     rows.forEach(function (r, i) {
       h += '<button type="button" data-si="' + i + '"' + (r.label === '사업시행' ? ' class="mine"' : '')

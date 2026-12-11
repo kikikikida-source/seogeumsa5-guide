@@ -6387,6 +6387,19 @@
       .dl-arch-item.is-open .dl-arch-body { display:block; }
       .dl-foot { margin-top: 12px; font-size: 0.7rem; line-height: 1.6; color: var(--muted); opacity: 0.92; word-break: keep-all; overflow-wrap: anywhere; }
     .dl-foot b { color: var(--text); }
+    /* v296 — 12월 요약 문장(daily.ref) 복원 */
+    .dl-ref {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: var(--gold-soft);
+    }
+    .dl-ref[hidden] { display: none; }
+    .dl-ref b { display: block; font-size: 0.77rem; font-weight: 800; color: var(--gold-deep); margin-bottom: 4px; letter-spacing: -0.01em; word-break: keep-all; }
+    .dl-ref p { font-size: 0.74rem; line-height: 1.66; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+    :root[data-theme="light"] .dl-ref p { color: #3F4C5F; }
+    :root[data-theme="dark"] .dl-ref b { color: var(--gold); }
 
     .dl-tl { position: relative; margin: 2px 0 0; padding-left: 22px; border-left: 1px dashed var(--border); }
     .dl-tl-item {
@@ -6570,6 +6583,32 @@
       background: rgba(255, 255, 255, 0.035);
     }
     .ft-box h3 { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-bottom: 10px; letter-spacing: -0.01em; }
+    /* v296 — 오늘의 일진 카드 (마크업이 빠져 있던 것을 디자인에 맞춰 복원) */
+    .ft-today {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 0 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
+    .ft-today-date { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ft-today-date b { font-size: 1.02rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .ft-today-date span { font-size: 0.73rem; color: var(--muted); word-break: keep-all; }
+    .ft-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+    /* v296 — 총운 한 줄은 라벨 폭에 갇히지 않고 카드 폭 전체로 읽히게 */
+    #ftVibeBox .ft-line:first-of-type { flex-direction: column; gap: 2px; }
+    #ftVibeBox .ft-line:first-of-type .ft-line-k { width: auto; }
+    #ftVibeBox .ft-line:first-of-type .ft-line-v { line-height: 1.7; }
+    .ft-note { margin-top: 10px; font-size: 0.68rem; line-height: 1.55; color: var(--muted); opacity: 0.9; word-break: keep-all; }
+    :root[data-theme="light"] .ft-today {
+      background: linear-gradient(135deg, #EAF6FD 0%, #FFFFFF 100%);
+      border-color: #D8EAF5;
+    }
+    :root.fs-xlarge .ft-today-date b { font-size: 0.92rem; }
     
     
     
@@ -7886,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v295';
+      window.SG5_BUILD_VERSION = 'v296';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -19126,6 +19165,714 @@ window.SG5Share = (function () {
     <section class="section sg5v-card" id="taxDiagnosis" data-group="status" aria-label="입주권·세금 자가진단" style="scroll-margin-top:80px;">
     </section>
 
+    <!-- ══════════════════════════════════════════════════════════════
+         🧮 v296 · 입주권 취득세·양도세 계산기 (멸실 전·후 · 인가 전·후 안분)
+         ══════════════════════════════════════════════════════════════ -->
+    <style id="taxCalcCss">
+/* ══ v296 · 입주권 취득세·양도세 계산기 (#taxCalc) ══════════════════════════ */
+#taxCalc { scroll-margin-top: 86px; }
+
+#taxCalc .txc-seg {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  margin: 2px 0 11px;
+  border-radius: 14px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card-3);
+  box-shadow: inset 0 1px 1px rgba(17, 24, 39, 0.035);
+}
+#taxCalc .txc-seg button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 5px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--sky-ink-3);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 220ms ease, color 180ms linear, box-shadow 220ms ease;
+}
+#taxCalc .txc-seg button.is-on {
+  background: var(--sky-card);
+  color: var(--sky-ink);
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.1);
+}
+
+#taxCalc .txc-pane[hidden] { display: none; }
+
+#taxCalc .txc-card {
+  background: var(--sky-card-2);
+  border: 1px solid var(--sky-line);
+  border-radius: 18px;
+  padding: 15px 14px 14px;
+  margin-bottom: 10px;
+}
+#taxCalc .txc-card:last-of-type { margin-bottom: 0; }
+
+#taxCalc .txc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+#taxCalc .txc-head > span {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sky-ink);
+}
+#taxCalc .txc-head > em {
+  flex: 0 1 auto;
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  text-align: right;
+  word-break: keep-all;
+}
+
+#taxCalc .txc-lblrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+#taxCalc .txc-lblrow > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--sky-ink-2);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+#taxCalc .txc-lblrow > b {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--sky-cyan-ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#taxCalc .txc-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+#taxCalc .txc-input-row:focus-within {
+  border-color: var(--sky-cyan);
+  box-shadow: 0 0 0 3px var(--sky-cyan-soft);
+}
+#taxCalc .txc-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: right;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+#taxCalc .txc-input-row input:focus { outline: none; }
+#taxCalc .txc-input-row .txc-unit {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  white-space: nowrap;
+}
+
+#taxCalc .txc-lab {
+  margin: 15px 0 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--sky-ink-2);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+#taxCalc .txc-lab em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.62rem;
+  color: var(--sky-ink-3);
+}
+
+#taxCalc .txc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#taxCalc .txc-lab + .txc-chips { margin-top: 0; }
+#taxCalc .txc-chips button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+  color: var(--sky-ink-2);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: normal;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 200ms ease, color 180ms linear, border-color 180ms linear;
+}
+#taxCalc .txc-chips button.on {
+  background: var(--sky-pill-bg);
+  border-color: var(--sky-pill-bg);
+  color: var(--sky-pill-fg);
+}
+
+#taxCalc .txc-grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+#taxCalc .txc-cmp {
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+}
+#taxCalc .txc-cmp.is-win {
+  border-color: var(--sky-cyan);
+  background: var(--sky-cyan-soft);
+}
+#taxCalc .txc-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sky-card-3);
+  color: var(--sky-ink-3);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+#taxCalc .txc-cmp.is-win .txc-tag {
+  background: var(--sky-pill-bg);
+  color: var(--sky-pill-fg);
+}
+#taxCalc .txc-amt {
+  display: block;
+  margin: 7px 0 2px;
+  font-size: 1.14rem;
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: -0.045em;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+#taxCalc .txc-rate {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#taxCalc .txc-diff {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+#taxCalc .txc-diff.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+#taxCalc .txc-rows {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--sky-line);
+}
+#taxCalc .txc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+}
+#taxCalc .txc-row > span {
+  flex: 0 0 auto;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--sky-ink-3);
+  white-space: nowrap;
+}
+#taxCalc .txc-row > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--sky-ink);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+#taxCalc .txc-callout {
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  background: var(--warn-soft);
+  font-size: 0.66rem;
+  line-height: 1.62;
+  color: var(--sky-ink-2);
+  word-break: keep-all;
+}
+#taxCalc .txc-callout > b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--warn);
+}
+#taxCalc .txc-callout b { font-weight: 800; color: var(--sky-ink); }
+
+#taxCalc .txc-checks { display: flex; flex-direction: column; gap: 7px; }
+#taxCalc .txc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--sky-ink-2);
+  word-break: keep-all;
+  cursor: pointer;
+}
+#taxCalc .txc-check input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--sky-cyan);
+}
+#taxCalc .txc-check.is-on {
+  border-color: var(--sky-cyan);
+  background: var(--sky-cyan-soft);
+  color: var(--sky-ink);
+}
+
+#taxCalc .txc-out {
+  background: var(--sky-card);
+  border-color: var(--sky-cyan-soft);
+  box-shadow: var(--sky-shadow-sm);
+}
+:root[data-theme="dark"] #taxCalc .txc-out {
+  border-color: rgba(56, 189, 248, 0.22);
+  background: #101E2C;
+}
+#taxCalc .txc-mode {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sky-pill-bg);
+  color: var(--sky-pill-fg);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+#taxCalc .txc-big {
+  display: block;
+  margin: 8px 0 3px;
+  font-size: 1.62rem;
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -0.05em;
+  color: var(--sky-ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+#taxCalc .txc-big .u {
+  margin-left: 2px;
+  font-size: 0.55em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sky-ink-2);
+}
+#taxCalc .txc-note {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--sky-ink-3);
+  word-break: keep-all;
+}
+
+#taxCalc .txc-share { margin-top: 12px; }
+#taxCalc .txc-kakao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #FEE500;
+  color: #191600;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(254, 229, 0, 0.28);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms ease;
+}
+#taxCalc .txc-kakao:active { transform: scale(0.985); }
+#taxCalc .txc-kakao .ic { width: 17px; height: 17px; }
+#taxCalc .txc-disc {
+  margin: 9px 0 0;
+  font-size: 0.61rem;
+  line-height: 1.62;
+  color: var(--sky-ink-3);
+  text-align: center;
+  word-break: keep-all;
+}
+#taxCalc .txc-disc b { color: var(--sky-ink-2); }
+
+/* 공유 미리보기 모달 (body에 붙는다) */
+.txc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(9, 18, 34, 0.52);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.txc-modal.is-open { opacity: 1; pointer-events: auto; }
+.txc-modal-card {
+  width: 100%;
+  max-width: 380px;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 16px 15px 15px;
+  border-radius: 20px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card);
+  box-shadow: 0 22px 50px rgba(8, 17, 32, 0.32);
+  transform: translateY(8px) scale(0.99);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.txc-modal.is-open .txc-modal-card { transform: none; }
+.txc-modal-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.txc-modal-h > b {
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--sky-ink);
+}
+.txc-x {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sky-card-3);
+  color: var(--sky-ink-2);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.txc-prev {
+  margin: 0;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card-2);
+  color: var(--sky-ink-2);
+  font-family: inherit;
+  font-size: 0.72rem;
+  line-height: 1.62;
+  font-variant-numeric: normal;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.txc-modal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+.txc-mbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid var(--sky-line);
+  background: var(--sky-card-2);
+  color: var(--sky-ink);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.txc-mbtn .ic { width: 15px; height: 15px; }
+.txc-mbtn.primary {
+  background: #FEE500;
+  border-color: #FEE500;
+  color: #191600;
+}
+.txc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--rv-tabbar-h, 64px) + 22px);
+  transform: translate(-50%, 8px);
+  max-width: min(86vw, 360px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.92);
+  color: #fff;
+  font-family: var(--sans, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 260;
+}
+:root[data-theme="dark"] .txc-toast { background: rgba(232, 242, 251, 0.94); color: #0B1B33; }
+.txc-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 360px) {
+  #taxCalc .txc-amt { font-size: 1.02rem; }
+  #taxCalc .txc-big { font-size: 1.36rem; }
+}
+
+/* 아주 크게 — 두 칸을 한 칸으로, 숫자는 한 단계 줄여 잘리지 않게 */
+:root.fs-xlarge #taxCalc .txc-grid2 { grid-template-columns: 1fr; }
+:root.fs-xlarge #taxCalc .txc-amt { font-size: 1.02rem; }
+:root.fs-xlarge #taxCalc .txc-big { font-size: 1.3rem; }
+:root.fs-xlarge #taxCalc .txc-chips button { padding: 0 9px; font-size: 0.68rem; }
+:root.fs-xlarge #taxCalc .txc-seg button { font-size: 0.7rem; padding: 8px 3px; }
+:root.fs-xlarge #taxCalc .txc-row { flex-wrap: wrap; gap: 2px 8px; }
+:root.fs-xlarge #taxCalc .txc-row > b { flex: 1 1 100%; text-align: left; }
+:root.fs-xlarge #taxCalc .txc-mbtn { flex: 1 1 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  #taxCalc .txc-seg button,
+  #taxCalc .txc-chips button,
+  #taxCalc .txc-kakao,
+  .txc-modal,
+  .txc-modal-card,
+  .txc-toast { transition: none !important; }
+}
+    </style>
+    <section class="section" id="taxCalc" data-group="status" aria-labelledby="taxCalcTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calc"></use></svg>입주권 취득세 · 양도세 계산기</span>
+      <h2 id="taxCalcTitle">입주권 살 때·팔 때, 세금이 얼마일까요?</h2>
+      <p class="section-desc">
+        매매가와 주택 수만 고르면 <b>멸실 전·후 취득세</b>를 나란히 비교하고, 인가 전·후 차익을 나눠 <b>양도세</b>를 추정합니다.
+        위 <b>세금 1분 진단</b>이 방향을 알려 준다면, 여기서는 숫자로 확인합니다. (2026년 세법 기준 참고용)
+      </p>
+
+      <div class="txc-seg" id="txcSeg" role="tablist" aria-label="계산 종류">
+        <button type="button" class="is-on" data-tabc="acq" role="tab" aria-selected="true">취득세 (멸실 전·후)</button>
+        <button type="button" data-tabc="cgt" role="tab" aria-selected="false">양도세 (인가 전·후)</button>
+      </div>
+
+      <!-- ── 1) 취득세 ─────────────────────────────────────────── -->
+      <div class="txc-pane" id="txcPaneAcq" role="tabpanel" aria-label="취득세 멸실 전·후 비교">
+        <div class="txc-card">
+          <div class="txc-head"><span>매수 조건</span><em>서금사5구역 · 비조정(금정구) 기본</em></div>
+
+          <label class="txc-lblrow" for="txcPrice"><span>입주권 매매가 (권리가액+프리미엄)</span><b id="txcPriceLabel">5억 원</b></label>
+          <div class="txc-input-row">
+            <input id="txcPrice" type="text" inputmode="numeric" value="50,000" autocomplete="off" aria-label="입주권 매매가 (만 원)" />
+            <span class="txc-unit">만 원</span>
+          </div>
+          <div class="txc-chips" id="txcPriceChips" role="group" aria-label="빠른 금액 선택">
+            <button type="button" data-val="35000">3.5억</button>
+            <button type="button" class="on" data-val="50000">5억</button>
+            <button type="button" data-val="70000">7억</button>
+            <button type="button" data-val="100000">10억</button>
+          </div>
+
+          <div class="txc-lab">취득 후 세대 주택 수 <em>(입주권 포함)</em></div>
+          <div class="txc-chips" id="txcHouseChips" role="group" aria-label="취득 후 주택 수">
+            <button type="button" class="on" data-cnt="1">1주택·일시적2</button>
+            <button type="button" data-cnt="2">2주택</button>
+            <button type="button" data-cnt="3">3주택</button>
+            <button type="button" data-cnt="4">4주택+</button>
+          </div>
+
+          <div class="txc-lab">기존 주택 전용면적 · 규제지역</div>
+          <div class="txc-chips" id="txcAreaChips" role="group" aria-label="기존 주택 전용면적">
+            <button type="button" class="on" data-area="under">85㎡ 이하</button>
+            <button type="button" data-area="over">85㎡ 초과</button>
+          </div>
+          <div class="txc-chips" id="txcRegChips" role="group" aria-label="규제지역">
+            <button type="button" class="on" data-reg="non">비조정(금정구)</button>
+            <button type="button" data-reg="adj">조정지역</button>
+          </div>
+        </div>
+
+        <div class="txc-card">
+          <div class="txc-head"><span>멸실 전 vs 멸실 후 세액</span><em>잔금일 기준</em></div>
+          <div class="txc-grid2">
+            <div class="txc-cmp" id="txcBeforeBox">
+              <span class="txc-tag">멸실 전 (주택)</span>
+              <b class="txc-amt" id="txcBeforeTotal">—</b>
+              <span class="txc-rate" id="txcBeforeRate">—</span>
+            </div>
+            <div class="txc-cmp" id="txcAfterBox">
+              <span class="txc-tag">멸실 후 (토지)</span>
+              <b class="txc-amt" id="txcAfterTotal">—</b>
+              <span class="txc-rate">단일세율 4.60%</span>
+            </div>
+          </div>
+          <div class="txc-diff" id="txcDiffBanner"><span id="txcDiffText">—</span></div>
+          <div class="txc-rows">
+            <div class="txc-row"><span>멸실 전 내역</span><b id="txcBeforeDetail">—</b></div>
+            <div class="txc-row"><span>멸실 후 내역</span><b>취득 4.0% + 교육 0.4% + 농특 0.2%</b></div>
+          </div>
+          <div class="txc-callout">
+            <b>준공(입주) 때 추가 세금 안내</b>
+            2023년 이후 관리처분인가 구역은 입주 시 새 건물분에 대한 원시취득세 <b>2.96%(85㎡ 이하) ~ 3.16%(초과)</b>가 별도로 부과됩니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 2) 양도세 ─────────────────────────────────────────── -->
+      <div class="txc-pane" id="txcPaneCgt" role="tabpanel" aria-label="양도세 인가 전·후 안분" hidden>
+        <div class="txc-card">
+          <div class="txc-head"><span>양도가액 · 권리가액</span><em>인가 전/후 차익 안분</em></div>
+
+          <label class="txc-lblrow" for="txcBuy"><span>종전 주택 취득가</span><b id="txcBuyLabel">2억 원</b></label>
+          <div class="txc-input-row">
+            <input id="txcBuy" type="text" inputmode="numeric" value="20,000" autocomplete="off" aria-label="종전 주택 취득가 (만 원)" />
+            <span class="txc-unit">만 원</span>
+          </div>
+
+          <label class="txc-lblrow" for="txcRight" style="margin-top:13px;"><span>권리가액 (종전자산평가×비례율)</span><b id="txcRightLabel">3억 5,000만 원</b></label>
+          <div class="txc-input-row">
+            <input id="txcRight" type="text" inputmode="numeric" value="35,000" autocomplete="off" aria-label="권리가액 (만 원)" />
+            <span class="txc-unit">만 원</span>
+          </div>
+
+          <label class="txc-lblrow" for="txcSell" style="margin-top:13px;"><span>입주권 매도가액 (권리가액+프리미엄)</span><b id="txcSellLabel">5억 5,000만 원</b></label>
+          <div class="txc-input-row">
+            <input id="txcSell" type="text" inputmode="numeric" value="55,000" autocomplete="off" aria-label="입주권 매도가액 (만 원)" />
+            <span class="txc-unit">만 원</span>
+          </div>
+
+          <div class="txc-lab">종전 주택 보유·거주 <em>(장기보유특별공제)</em></div>
+          <div class="txc-chips" id="txcHoldChips" role="group" aria-label="보유·거주 기간">
+            <button type="button" data-hold="2">2년 (공제없음)</button>
+            <button type="button" class="on" data-hold="5">5년 (10%)</button>
+            <button type="button" data-hold="10">10년 (20%)</button>
+            <button type="button" data-hold="15">15년+ (30%)</button>
+          </div>
+        </div>
+
+        <div class="txc-card">
+          <div class="txc-head"><span>1세대 1주택 비과세 자가진단</span><em id="txcExBadge">—</em></div>
+          <div class="txc-checks" id="txcExList">
+            <label class="txc-check is-on"><input type="checkbox" checked data-ex="1" /><span>관리처분인가일 현재 1세대 1주택 비과세 요건(보유 2년 등) 충족</span></label>
+            <label class="txc-check is-on"><input type="checkbox" checked data-ex="2" /><span>양도일 현재 다른 주택·분양권·입주권 없음 (또는 일시적 2주택 기한 내)</span></label>
+            <label class="txc-check"><input type="checkbox" data-ex="3" /><span>실지거래가액 12억 원 초과 고가 입주권에 해당하지 않음</span></label>
+          </div>
+        </div>
+
+        <div class="txc-card txc-out">
+          <div class="txc-head"><span>안분 양도세 추정 결과</span><em>지방소득세 10% 포함</em></div>
+          <span class="txc-mode" id="txcModeTag">—</span>
+          <b class="txc-big" id="txcTaxTotal">—</b>
+          <p class="txc-note" id="txcTaxNote">—</p>
+          <div class="txc-rows">
+            <div class="txc-row"><span>총 양도차익</span><b id="txcTotalGain">—</b></div>
+            <div class="txc-row"><span>① 인가 전 차익 (장특공제 대상)</span><b id="txcPreGain">—</b></div>
+            <div class="txc-row"><span>② 인가 후 차익 (프리미엄분)</span><b id="txcPostGain">—</b></div>
+            <div class="txc-row"><span>과세표준 (추정)</span><b id="txcTaxBase">—</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="txc-share">
+        <button type="button" class="txc-kakao" id="txcShareBtn">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>계산 결과 카톡으로 공유
+        </button>
+        <p class="txc-disc">
+          2026년 지방세법·소득세법 기준 <b>참고용 추정치</b>입니다. 실제 신고·납부 전 세무사 또는 관할 구청·세무서 확인을 받으세요.<br />
+          입력한 값은 서버로 보내지 않고 이 기기에만 저장합니다.
+        </p>
+      </div>
+    </section>
+
+
     <section class="section sm-section" id="safetyMargin" data-group="status" aria-labelledby="smTitle">
       <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>인근 대장 단지 비교 · 예상 안전마진</span>
       <h2 id="smTitle">같은 평형끼리, 인근 대장 단지와 얼마나 차이 날까요?</h2>
@@ -20905,6 +21652,8 @@ window.SG5Share = (function () {
   <p class="dl-chart-cap">그래프 점을 누르면 날짜별 가격·갭을 볼 수 있어요 · 국토부 실거래·한국부동산원 기준</p>
 </div>
 <div class="dl-feed" id="dlFeed" aria-live="polite"></div>
+<!-- v296 · 12월 요약 문장 — renderDaily() 가 채운다 -->
+<div class="dl-ref" id="dlRef" hidden></div>
 <p class="dl-foot" id="dlLiveNote">
   <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>국토교통부 실거래가 공개시스템 기준 · 단지를 누르면 상세 정보가 열립니다.
 </p>
@@ -23261,6 +24010,20 @@ window.SG5Share = (function () {
 <div class="mye-out" id="myeOut" hidden></div>
 
 <!-- 12띠 간편 보기 -->
+<!-- v296 · 오늘의 일진·음력·총운 — renderFortune() 이 매일 채운다 -->
+<div class="ft-today" id="ftTodayCard">
+  <div class="ft-today-date">
+    <b id="ftTodayDate">오늘의 일진</b>
+    <span id="ftTodayLunar">음력 확인 중…</span>
+  </div>
+  <div class="ft-gz" id="ftGz" aria-label="오늘의 간지"></div>
+</div>
+<div class="ft-grid">
+  <div class="ft-box" id="ftVibeBox">
+    <h3>오늘의 기운</h3>
+    <div class="ft-line"><span class="ft-line-k">한 줄 총운</span><span class="ft-line-v">오늘의 기운을 불러오는 중입니다.</span></div>
+  </div>
+</div>
 <details class="mye-zdetails">
   <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-zodiac"></use></svg>12띠 간편 보기 — 생년월일 없이 오늘 띠별 운세</summary>
   <div class="ft-zodiac" id="ftZodiac" role="group" aria-label="12띠 선택"></div>
@@ -30942,6 +31705,26 @@ window.SG5Share = (function () {
         refreshMainDailyChart();
 
         var html = '';
+        window.__sg5DailyItems = data.items;
+        refreshMainDailyChart();
+
+        /* v296 — 저장된 12월 요약 문장(daily.ref)을 화면에 낸다 */
+        try {
+          var refBox = $('dlRef');
+          if (refBox) {
+            var rf = data.ref && (data.ref.title || data.ref.text) ? data.ref : null;
+            if (rf) {
+              refBox.innerHTML = (rf.title ? '<b>' + esc(rf.title) + '</b>' : '')
+                + (rf.text ? '<p>' + esc(rf.text) + '</p>' : '');
+              refBox.hidden = false;
+            } else {
+              refBox.innerHTML = '';
+              refBox.hidden = true;
+            }
+          }
+        } catch (e) {}
+
+        var html = '';
         data.items.forEach(function (it, idx) {
           var tags = '';
           if (it.tag) tags += '<span class="dl-tag ' + esc(it.tagClass || '') + '">' + esc(it.tag) + '</span>';
@@ -31427,6 +32210,7 @@ window.SG5Share = (function () {
               + (l.v || '') + '</span></div>';
           });
           box.innerHTML = h;
+          box.setAttribute('data-filled', '1');
         }
         if (Array.isArray(data.zodiac) && data.zodiac.length === 12) {
           FT_ZODIAC = data.zodiac;
@@ -31445,7 +32229,16 @@ window.SG5Share = (function () {
           .catch(function () { return fetchJson(SG5_FORTUNE_CONFIG.endpoint, SG5_FORTUNE_CONFIG.timeoutMs); })
           .then(function (json) {
             if (renderFortune(json)) writeCache(SG5_FORTUNE_CONFIG.cacheKey, json);
-          }).catch(function () {});
+          }).catch(function () {
+            /* v296 — 받아오지 못해도 카드가 비어 보이지 않게 */
+            var box = $('ftVibeBox');
+            if (box && box.getAttribute('data-filled') !== '1') {
+              box.innerHTML = '<h3>오늘의 기운</h3><div class="ft-line"><span class="ft-line-k">안내</span>'
+                + '<span class="ft-line-v">오늘의 일진을 받아오지 못했습니다. 잠시 뒤 다시 열어 주시면 새로 받아옵니다.</span></div>';
+            }
+            var gz = $('ftGz');
+            if (gz && !gz.children.length) gz.innerHTML = '<span>일진 <b>—</b></span>';
+          });
       }
 
       /* ── 시작 ────────────────────────────────────────────────── */
@@ -33367,6 +34160,7 @@ var MYE_LUNAR_BITS = [
         /* v157 · 새로 만든 기능 — 검색에서 바로 이동 */
         { id: 'rightValueCalc', t: '감정가·대지지분 역산', k: '감정가 감정평가액 역산 공시가격 공시지가 대지지분 빌라 단독 상가 권리가액', sub: '사업·계산 · 계산기' },
         { id: 'taxDiagnosis', t: '세금 1분 진단', k: '세금 진단 취득세 양도세 입주권 세금 계산', sub: '사업·계산 · 계산기' },
+        { id: 'taxCalc', t: '입주권 세금 계산기', k: '취득세 양도세 멸실 전 후 인가 전 후 안분 중과 원시취득세 계산기', sub: '사업·계산 · 계산기' },
         { id: 'moveLoanCalc', t: '이주비 한도·이자', k: '이주비 한도 월이자 이주기간 ltv 대출 계산', sub: '사업·계산 · 계산기' },
         { id: 'loanDsrCalc', t: '잔금대출·DSR 계산기', k: '잔금대출 DSR dsr계산 월상환액 원리금균등 원금균등 상환액 이자 대출한도 40% 스트레스dsr 소득 대출', sub: '사업·계산 · 계산기' },
         { id: 'busanPreSaleCal', t: '부산 전체 분양 캘린더', k: '분양 캘린더 부산 전체 청약 일정 분양예정 분양완료 접수 중 발표 대기 선착순 무순위 분양가 기장 해운대 수영 남구 동구 부산진 서구 사상 사하 북구 강서 연제 동래 금정', sub: '시세·뉴스 · 분양' },
@@ -33569,6 +34363,7 @@ var MYE_LUNAR_BITS = [
         calc: 46, daily: 42, news: 40, location: 38, archive: 36, faq: 34, progress: 32,
         fortune: 30, attendance: 28, busanRdev: 26, busanEdu: 24, market: 22, fundPlan: 20,
         zoneCompare: 19, docTimeline: 17, rightValueCalc: 18, taxDiagnosis: 18,
+        taxCalc: 18,
         facts: 16, design: 14, share: 12, loungeHealthQuiz: 12, lesson: 10
       };
       var TYPE_WEIGHT = { tool: 95, menu: 85, zone: 55, notice: 52, faq: 48, gloss: -560, archive: 42, edu: 36, news: 32, apt: 30 };
@@ -34349,6 +35144,7 @@ var MYE_LUNAR_BITS = [
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
         asilNationalBox: 'market', busanPreSaleCal: 'market',
         rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz', loanDsrCalc: 'biz',
+        taxCalc: 'biz',
         liquidationVsSale: 'biz', typeAssetCompare: 'biz', sg5PrintForms: 'docs',
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
@@ -34373,6 +35169,7 @@ var MYE_LUNAR_BITS = [
         remainFlow: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
         rightValueCalc: 'biz-calc', taxDiagnosis: 'biz-calc', moveLoanCalc: 'biz-calc', loanDsrCalc: 'biz-calc',
+        taxCalc: 'biz-calc',
         liquidationVsSale: 'biz-calc', typeAssetCompare: 'biz-calc',
         compare: 'biz-issue', facts: 'biz-issue', rights: 'biz-issue', action: 'biz-issue',
         sg5QaBox: 'lng-qa', comments: 'lng-qa', lounge: 'lng-qa',
@@ -39096,6 +39893,7 @@ var MYE_LUNAR_BITS = [
       /* v157 · 새로 만든 기능 8종 */
       { id: 'rightValueCalc', label: '권리가액 가늠', color: 'q-b', icon: 'i-ruler', go: 'rightValueCalc' },
       { id: 'taxDiagnosis', label: '세금 1분 진단', color: 'q-o', icon: 'i-doc', go: 'taxDiagnosis' },
+      { id: 'taxCalc', label: '취득·양도세 계산', color: 'q-s', icon: 'i-calc', go: 'taxCalc' },
       { id: 'moveLoanCalc', label: '이주비 한도', color: 'q-g', icon: 'i-tag', go: 'moveLoanCalc' },
       { id: 'busanPreSaleCal', label: '분양 캘린더', color: 'q-p', icon: 'i-calendar', go: 'busanPreSaleCal' },
       { id: 'sg5QaBox', label: 'Q&A 답변함', color: 'q-v', icon: 'i-help', go: 'sg5QaBox' },
@@ -39121,7 +39919,7 @@ var MYE_LUNAR_BITS = [
       /* 1p 매일 핵심 */
       'notice','daily','news','progress','locationSite','busanRank','busanEdu','share',
       /* 2p 내 돈·사업 분석 */
-      'calc','rightValueCalc','taxDiagnosis','moveLoanCalc','fundPlan','safetyMargin','delay','design',
+      'calc','rightValueCalc','taxDiagnosis','taxCalc','moveLoanCalc','fundPlan','safetyMargin','delay','design',
       /* 3p 시세·자료·총회 */
       'asilNationalBox','busanPreSaleCal','market','busanRdev','bigdata','archive','v4poll','v4pollBoard',
       /* 4p 소통·쉼터·공유 */
@@ -46823,6 +47621,28 @@ var MYE_LUNAR_BITS = [
   color: var(--muted);
   word-break: keep-all;
 }
+    #taxDiagnosis .txd-gocalc {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 11px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--sky-cyan-soft, var(--border));
+      background: var(--sky-cyan-soft, var(--gold-soft));
+      color: var(--sky-cyan-ink, var(--gold));
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      text-align: left;
+      word-break: keep-all;
+    }
+    #taxDiagnosis .txd-gocalc:active { opacity: 0.72; }
 
 /* ── 3) 조합원 Q&A 답변함 ───────────────────────────── */
 #sg5QaBox { margin-bottom: 20px; padding: 16px 15px 14px; }
@@ -48311,7 +49131,8 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       + '<div class="txd-step"><p class="txd-label">실거주·보유 기간 <em>지금 살고 있는 집 기준</em></p><div class="txd-seg txd-two">' + segHtml('live', LIVE) + '</div></div>'
       + '<div class="txd-step"><p class="txd-label">조정대상지역 취득 여부</p><div class="txd-seg txd-two">' + segHtml('region', REGION) + '</div></div>'
       + '<div class="txd-out" id="txdOut" aria-live="polite"></div>'
-      + '<p class="txd-foot">※ 2026년 기준 일반적인 규정을 정리한 <b>참고 안내</b>입니다. 실제 세율·비과세 여부는 취득 시기·주택 수·조합 정관·관리처분계획에 따라 달라지므로 <b>세무사 최종 확인</b>이 필요합니다.</p>';
+      + '<p class="txd-foot">※ 2026년 기준 일반적인 규정을 정리한 <b>참고 안내</b>입니다. 실제 세율·비과세 여부는 취득 시기·주택 수·조합 정관·관리처분계획에 따라 달라지므로 <b>세무사 최종 확인</b>이 필요합니다.</p>'
+      + '<button type="button" class="txd-gocalc" data-taxcalcgo="1">취득세·양도세, 숫자로 직접 계산하기<span aria-hidden="true"> ›</span></button>';
 
     function tone(txt, cls) { return '<b class="' + cls + '">' + esc(txt) + '</b>'; }
 
@@ -48425,6 +49246,15 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       paint();
     }
     box.addEventListener('click', function (e) {
+      var gc = e.target.closest('[data-taxcalcgo]');
+      if (gc) {
+        if (typeof window.sg5JumpTo === 'function') window.sg5JumpTo('taxCalc');
+        else {
+          var tc = $('taxCalc');
+          if (tc) tc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       var fq = e.target.closest('[data-faqgo]');
       if (fq) {
         var n = parseInt(fq.getAttribute('data-faqgo'), 10) || 0;
@@ -53435,6 +54265,7 @@ body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; use
     ['rightValueCalc', '권리가액 역산기', '공시가격만으로 감정가 범위를'],
     ['calc', '분담금 계산기', ''],
     ['taxDiagnosis', '입주권·세금 진단', '취득세·양도세·지위승계를 한 번에'],
+    ['taxCalc', '입주권 세금 계산기', '멸실 전·후 취득세, 인가 전·후 양도세를 숫자로'],
     ['safetyMargin', '안전마진', '인근 대장 단지와 같은 평형끼리'],
     ['fundPlan', '이주비·자금 계획', '얼마까지 빌리고, 언제 얼마를 내나'],
     ['moveLoanCalc', '이주비 대출', '한도와 월 이자까지'],
@@ -57136,6 +57967,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v239-ios2.js?v=239" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
 <script src="js/sg5-v240-ios3.js?v=290" defer></script>
+<script src="js/sg5-v296-taxcalc.js?v=296" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
