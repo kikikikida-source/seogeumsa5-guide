@@ -1702,7 +1702,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     POOLKEY = key;
     if (SUNPOOL) { gRoom.remove(SUNPOOL); SUNPOOL.geometry.dispose(); SUNPOOL = null; }
     if (!sunlit || alt <= 1.2) return;
-    matPool.uniforms.uAmt.value = P.dk ? 0.34 : 0.62;
+    matPool.uniforms.uAmt.value = P.dk ? 0.52 : 0.66;
     matPool.uniforms.uCol.value.setHex(P.dk ? 0xffd79a : 0xffe7bb).convertSRGBToLinear();
     var b = room.b, F = room.F, bay = room.bay;
     var D0 = F.D0, DEP = D0 - 5.2, SILL = 0.28, HEAD = 2.30;
@@ -7869,14 +7869,6 @@ function drawSunArcHud(sun){
     var f=(t-sp.rise)/Math.max(1,(sp.set-sp.rise));
     var th=Math.PI+f*Math.PI;
     var px=cx+rx*Math.cos(th), py=cy+ry*Math.sin(th);
-    var isNow=Math.abs(S.t-t)<26;
-    ctx.beginPath(); arcOk(ctx,px,py,isNow?4.4:2.9,0,Math.PI*2);
-    ctx.fillStyle=isNow?"#FFD60A":"rgba(255,214,90,0.92)"; ctx.fill();
-    ctx.lineWidth=1.1; ctx.strokeStyle="rgba(255,255,255,0.95)"; ctx.stroke();
-    if(isNow){
-      ctx.beginPath(); arcOk(ctx,px,py,8.4,0,Math.PI*2);
-      ctx.strokeStyle="rgba(255,214,10,0.45)"; ctx.lineWidth=2; ctx.stroke();
-    }
     var lab=hhmm(t,true);
     ctx.font="800 8px -apple-system,system-ui,sans-serif";
     var tw=ctx.measureText(lab).width;
@@ -7886,6 +7878,14 @@ function drawSunArcHud(sun){
     for(var j=0;j<placed.length;j++){ if(Math.abs(placed[j]-lx)<tw+12){ near=true; break; } }
     if(near) continue;
     placed.push(lx);
+    var isNow=Math.abs(S.t-t)<26;
+    ctx.beginPath(); arcOk(ctx,px,py,isNow?4.4:2.9,0,Math.PI*2);
+    ctx.fillStyle=isNow?"#FFD60A":"rgba(255,214,90,0.92)"; ctx.fill();
+    ctx.lineWidth=1.1; ctx.strokeStyle="rgba(255,255,255,0.95)"; ctx.stroke();
+    if(isNow){
+      ctx.beginPath(); arcOk(ctx,px,py,8.4,0,Math.PI*2);
+      ctx.strokeStyle="rgba(255,214,10,0.45)"; ctx.lineWidth=2; ctx.stroke();
+    }
     ctx.textAlign="left"; ctx.textBaseline="alphabetic";
     ctx.lineWidth=2.4;
     ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.92)":"rgba(0,0,0,0.7)";

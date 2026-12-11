@@ -1694,7 +1694,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     POOLKEY = key;
     if (SUNPOOL) { gRoom.remove(SUNPOOL); SUNPOOL.geometry.dispose(); SUNPOOL = null; }
     if (!sunlit || alt <= 1.2) return;
-    matPool.uniforms.uAmt.value = P.dk ? 0.34 : 0.62;
+    matPool.uniforms.uAmt.value = P.dk ? 0.52 : 0.66;
     matPool.uniforms.uCol.value.setHex(P.dk ? 0xffd79a : 0xffe7bb).convertSRGBToLinear();
     var b = room.b, F = room.F, bay = room.bay;
     var D0 = F.D0, DEP = D0 - 5.2, SILL = 0.28, HEAD = 2.30;
