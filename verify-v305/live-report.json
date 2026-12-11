@@ -1,0 +1,247 @@
+{
+ "build": "v305",
+ "sw": "controlled",
+ "card": {
+  "canvas": true,
+  "px": {
+   "avg": 185,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    300,
+    150
+   ],
+   "drawOk": 617,
+   "drawErr": 0,
+   "realloc": 0,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 1,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 0.74,
+   "dt": 30.3,
+   "px": [
+    300,
+    150
+   ],
+   "css": [
+    0,
+    0
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 203,
+   "size": [
+    300,
+    150
+   ],
+   "occ": 13,
+   "cells": 1,
+   "drift": false
+  },
+  "fs": false
+ },
+ "still": {
+  "drawAvg": 0.37,
+  "drawMax": 0.9,
+  "cache": {
+   "valid": true,
+   "builds": 220,
+   "size": [
+    300,
+    150
+   ],
+   "occ": 10,
+   "cells": 1,
+   "drift": false
+  }
+ },
+ "fullscreen_trips": [
+  {
+   "open_px": {
+    "avg": 181,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  },
+  {
+   "open_px": {
+    "avg": 181,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  },
+  {
+   "open_px": {
+    "avg": 181,
+    "nonBlank": 4900
+   },
+   "open_need": false,
+   "close_px": {
+    "avg": 177,
+    "nonBlank": 4900
+   },
+   "close_need": false
+  }
+ ],
+ "drag": {
+  "draw": 10.37,
+  "max": 36.2,
+  "dpr": 3,
+  "px": [
+   1122,
+   2370
+  ],
+  "dAz": 11.7,
+  "dPolar": -3.6,
+  "realloc": [
+   19,
+   19
+  ]
+ },
+ "settle": {
+  "drawAvg": 0.84,
+  "cache": {
+   "valid": true,
+   "builds": 298,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1620,
+   "cells": 820,
+   "drift": false
+  }
+ },
+ "traffic": {
+  "n": 142,
+  "live": 44,
+  "stopped": 18,
+  "braking": 18
+ },
+ "dark": {
+  "canvas": true,
+  "px": {
+   "avg": 16,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    1122,
+    2370
+   ],
+   "drawOk": 4076,
+   "drawErr": 0,
+   "realloc": 19,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 3,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 0.45,
+   "dt": 49.5,
+   "px": [
+    1122,
+    2370
+   ],
+   "css": [
+    374,
+    790
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 314,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1100,
+   "cells": 820,
+   "drift": false
+  },
+  "fs": true
+ },
+ "window": {
+  "canvas": true,
+  "px": {
+   "avg": 191,
+   "nonBlank": 4900
+  },
+  "diag": {
+   "visible": true,
+   "alive": true,
+   "painted": true,
+   "need": false,
+   "buf": [
+    1122,
+    2370
+   ],
+   "drawOk": 4327,
+   "drawErr": 0,
+   "realloc": 19,
+   "stageErr": null
+  },
+  "q": {
+   "dpr": 3,
+   "qi": 0,
+   "cap": 3.5,
+   "lock": false,
+   "ovr": 0,
+   "draw": 12.44,
+   "dt": 47.1,
+   "px": [
+    1122,
+    2370
+   ],
+   "css": [
+    374,
+    790
+   ]
+  },
+  "cache": {
+   "valid": true,
+   "builds": 315,
+   "size": [
+    1122,
+    2370
+   ],
+   "occ": 1100,
+   "cells": 820,
+   "drift": false
+  },
+  "fs": true
+ },
+ "overflow": {
+  "doc": 0,
+  "body": 0
+ },
+ "errors": []
+}
