@@ -1,0 +1,52 @@
+[
+ {
+  "label": "1.25×",
+  "stateRate": 1.25,
+  "audioRate": 1.25,
+  "pitch": true,
+  "ls": "1.25",
+  "newTts": 1,
+  "ct": 1.87,
+  "paused": false
+ },
+ {
+  "label": "1.5×",
+  "stateRate": 1.5,
+  "audioRate": 1.5,
+  "pitch": true,
+  "ls": "1.5",
+  "newTts": 0,
+  "ct": 2.69,
+  "paused": false
+ },
+ {
+  "label": "1.75×",
+  "stateRate": 1.75,
+  "audioRate": 1.75,
+  "pitch": true,
+  "ls": "1.75",
+  "newTts": 0,
+  "ct": 4.5,
+  "paused": false
+ },
+ {
+  "label": "2.0×",
+  "stateRate": 2,
+  "audioRate": 2,
+  "pitch": true,
+  "ls": "2",
+  "newTts": 0,
+  "ct": 5.61,
+  "paused": false
+ },
+ {
+  "label": "1.0×",
+  "stateRate": 1,
+  "audioRate": 1,
+  "pitch": true,
+  "ls": "1",
+  "newTts": 0,
+  "ct": 7.24,
+  "paused": false
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "voice": "ko-KR-SunHiNeural",
+  "len": "154512"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "voice": "ko-KR-SunHiNeural",
+  "len": "106440"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "voice": "ko-KR-SunHiNeural",
+  "len": "120984"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "voice": "ko-KR-SunHiNeural",
+  "len": "101232"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "audio/mpeg",
+  "eng": "edge-neural",
+  "voice": "ko-KR-SunHiNeural",
+  "len": "79776"
+ },
+ {
+  "url": "https://seogeumsa5-guide.vercel.app/api/tts",
+  "status": 200,
+  "ct": "application/json; charset=utf-8",
+  "eng": "google-translate",
+  "voice": null,
+  "len": null
+ }
+]
