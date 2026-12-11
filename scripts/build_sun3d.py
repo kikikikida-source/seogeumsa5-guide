@@ -12,9 +12,9 @@
 import json, os, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html'
-GPU = pathlib.Path(os.environ.get('SG5_GPU', str(ROOT / '_sun3d_v3' / 'gpu-v313.js')))
-OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v313-sun3d.js'
+SRC = pathlib.Path(os.environ.get('SG5_SRC', str(ROOT / '_sun3d_v3' / 'sample-sun3d-v317.html')))
+GPU = pathlib.Path(os.environ.get('SG5_GPU', str(ROOT / '_sun3d_v3' / 'gpu-v317.js')))
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v320-sun3d.js'
 
 s = SRC.read_text(encoding='utf-8')
 

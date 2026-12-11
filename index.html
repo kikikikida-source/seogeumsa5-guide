@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v319';
+      window.SG5_BUILD_VERSION = 'v320';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -18534,7 +18534,13 @@ window.SG5Share = (function () {
 
     <!-- v251 · 2026.08 설계변경안 기반 3D 일조량 체감 (샘플 _sun3d → Shadow DOM 카드) -->
     <section class="section" id="sun3d" data-group="status" aria-labelledby="sun3dTitle">
+<!-- v317 · 사용자 요청 — 노란 카톡 공유를 카드에서 이 줄 오른쪽 위로 옮기고 아이콘만 남겼다 -->
+<div class="s3-head-row">
 <span class="section-kicker">일조 · 3D 체감</span>
+<button type="button" class="s3-head-share" data-s3-share aria-label="카카오톡 공유" title="카카오톡 공유">
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.1c-4.6 0-8.3 2.9-8.3 6.5 0 2.3 1.5 4.3 3.9 5.7l-.9 3.2c-.1.4.3.7.7.5l3.7-2.4c.3 0 .6.1.9.1 4.6 0 8.3-2.9 8.3-6.5S16.6 3.1 12 3.1z"/></svg>
+</button>
+</div>
 <h2 id="sun3dTitle">우리 동·층에 겨울 햇빛이 몇 시간 들어올까</h2>
 <div class="s3-bar">
   <span class="s3-badge">2026. 08 설계변경안 배치도 · 규모 기반</span>
@@ -58418,8 +58424,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
-<script src="js/sg5-v315-sun3d.js?v=315" defer></script>
-<script src="js/sg5-v313-sun3d-mount.js?v=315" defer></script>
+<script src="js/sg5-v320-sun3d.js?v=320" defer></script>
+<script src="js/sg5-v320-sun3d-mount.js?v=320" defer></script>
 <script src="js/sg5-v302-ios.js?v=3032" defer></script>
 <script src="js/sg5-v304-ios2.js?v=3044" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
