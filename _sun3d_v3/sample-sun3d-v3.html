@@ -9586,6 +9586,8 @@ function init(){
   /* v313 — 지면 함수(검증용): 지형·스커트·건물이 같은 값을 쓰는지 확인한다 */
   window.SUN3D.ground=function(x,z){ try{ return S3&&S3.ok?S3.ground(x,z):null; }catch(e){ return null; } };
   window.SUN3D.gpuVis=function(n,on){ try{ return S3&&S3.ok?S3.vis(n,on):null; }catch(e){ return null; } };
+  /* v313 — 엔진 layer() 의 반환값까지 그대로 받는 통로(검증용) */
+  window.SUN3D.gpuCall=function(n,on){ try{ return S3&&S3.ok?S3.layer(n,on):null; }catch(e){ return ''+e; } };
   window.SUN3D.gpuLayer=function(n,on){ try{ if(S3&&S3.ok){ S3.layer(n,on); S.dirty=true; draw(); return true; } }catch(e){} return false; };
   /* ══ v311 · 정리(dispose) ══════════════════════════════════════════════
      닫을 때 rAF 사슬·리스너·GPU 자원을 모두 놓는다. 앱(마운트)은 이 뒤에

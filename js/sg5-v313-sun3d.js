@@ -366,7 +366,7 @@ window.__SG5_GPU_ENGINE = function (M) {
       var c = g.children.pop();
       if (c.geometry) c.geometry.dispose();
       if (c.material && c.material !== matWall && c.material !== matFlat && c.material !== matFlat2 &&
-          c.material !== matRoad && c.material !== matLine && c.material !== matInst) {
+          c.material !== matRoad && c.material !== matLine && c.material !== matInst && c.material !== matShadow) {
         if (c.material.dispose) c.material.dispose();
       }
       g.remove(c);
@@ -1142,6 +1142,84 @@ window.__SG5_GPU_ENGINE = function (M) {
     gLive.add(SIGPOLE); gLive.add(SIGLAMP);
   }
 
+  /* ══ v313 · 우리 동 지면 그림자 (해 방향으로 늘어놓은 평면) ═══════
+     그림자 맵(renderer.shadowMap)은 이 장면에서 깊이를 한 장도 적지 못한다
+     (실측: 1536² 텍스처가 전부 255 — 캐스터가 그려지지 않는다. v306 이후 계속).
+     그래서 '또렷한 건물 그림자'는 태양 방향으로 투영한 지면 폴리곤으로 직접 그린다.
+     · 지붕 네 모서리를 해 방향으로 (높이/tan고도) 만큼 밀어 내린 점 + 발치 네 모서리의
+       볼록껍질 → 실제 그림자와 같은 실루엣. 반투명 한 장이라 도로·잔디 위에 자연스럽게 얹힌다.
+     · 우리 26개동 49윙 + 6구역 36윙 = 85장(삼각형 510개). 해가 바뀔 때만 다시 만든다. */
+  var SHADOWQ = null, SHADOWKEY = '';
+  var matShadow = new THREE.MeshBasicMaterial({
+    color: 0x1b2430, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12
+  });
+  function hull2(pts) {          /* 앤드루 모노톤 체인(볼록껍질) */
+    if (pts.length < 3) return pts;
+    var P = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < P.length; i++) {
+      while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop();
+      lo.push(P[i]);
+    }
+    for (i = P.length - 1; i >= 0; i--) {
+      while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop();
+      up.push(P[i]);
+    }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+  function buildGroundShadows(alt, az) {
+    var key = alt.toFixed(1) + '|' + az.toFixed(1);
+    if (key === SHADOWKEY && SHADOWQ) return;
+    SHADOWKEY = key;
+    if (SHADOWQ) { gStatic.remove(SHADOWQ); SHADOWQ.geometry.dispose(); SHADOWQ = null; }
+    if (alt < 2.5) return;                       /* 해가 지면 지면 그림자 없음 */
+    var dir = M.sunVec(alt, az);
+    if (dir.y < 0.03) return;
+    var P = [], I = [], v = 0;
+    function wing(b, H) {
+      var rot = (b.rot || 0) * Math.PI / 180, c = Math.cos(rot), s2 = Math.sin(rot);
+      var hw = b.w / 2, hd = b.d / 2;
+      var cs = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+      var base = [], roof = [], i, x, z, k;
+      var gy = (b.gyLow !== undefined ? b.gyLow : b.gy);
+      var top = b.gy + H;
+      for (i = 0; i < 4; i++) {
+        x = b.x + cs[i][0] * c - cs[i][1] * s2;
+        z = b.z + cs[i][0] * s2 + cs[i][1] * c;
+        base.push([x, z]);
+        k = Math.max(0, top - (surfY(x, z) + 1.0)) / dir.y;   /* 그 자리 지면에서의 높이 */
+        if (k > 900) k = 900;
+        roof.push([x - dir.x * k, z - dir.z * k]);
+      }
+      var hull = hull2(base.concat(roof));
+      if (hull.length < 3) return;
+      var y0 = 0, cnt = 0;
+      for (i = 0; i < hull.length; i++) { y0 += surfY(hull[i][0], hull[i][1]); cnt++; }
+      y0 = y0 / cnt + 0.5;                        /* 발치 평균 높이 + 0.5m */
+      var base_i = v;
+      for (i = 0; i < hull.length; i++) {
+        P.push(hull[i][0], y0, hull[i][1]);
+        v++;
+      }
+      for (i = 1; i < hull.length - 1; i++) I.push(base_i, base_i + i, base_i + i + 1);
+    }
+    var i, j;
+    for (i = 0; i < D.B.length; i++) wing(D.B[i], D.B[i].H);
+    for (i = 0; i < D.Z6M.length; i++) wing(D.Z6M[i], D.Z6M[i].H);
+    if (!I.length) return;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setIndex(I);
+    SHADOWQ = new THREE.Mesh(g, matShadow);
+    SHADOWQ.name = 'gshadow';
+    SHADOWQ.renderOrder = 2;
+    SHADOWQ.frustumCulled = false;
+    gStatic.add(SHADOWQ);
+  }
+
   /* ══ 그림자 갱신 ════════════════════════════════════════════
      v311 — 사용자 제보(축소·이동 중 지붕과 지형·도로에 빗살무늬 음영).
      원인은 그림자 맵 한 texel 이 1.2m 나 되는 넓은 그림자 카메라(±900)와
@@ -1212,6 +1290,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     if (key !== lastSunKey) {
       lastSunKey = key;
       renderer.shadowMap.needsUpdate = true;
+      buildGroundShadows(alt, az);          /* v313 — 지면 그림자(평면) 다시 만들기 */
     }
   }
   function sstep(a, b, x) { if (b <= a) return x >= b ? 1 : 0; var t = (x - a) / (b - a); t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
@@ -1324,6 +1403,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     lastSunKey = '';
   }
   function rebuildAll() {
+    SHADOWKEY = ''; SHADOWQ = null;      /* v313 — 테마·계절이 바뀌면 지면 그림자도 다시 */
     buildStatic();
     buildOurBuildings();
     buildNeighbors();
@@ -1510,16 +1590,27 @@ window.__SG5_GPU_ENGINE = function (M) {
         near: sun.shadow.camera.near, far: sun.shadow.camera.far, size: sun.shadow.mapSize.x }; }
       if (name === 'shinfo') { return { auto: renderer.shadowMap.autoUpdate, need: renderer.shadowMap.needsUpdate, map: !!(sun.shadow && sun.shadow.map), size: sun.shadow.mapSize.x, cam: [sun.shadow.camera.left, sun.shadow.camera.right, sun.shadow.camera.near, sun.shadow.camera.far] }; }
       if (name === 'map') { matWall.map = on ? FACADE : null; matWall.needsUpdate = true; }
-      /* v313 검증용 — 그림자 카메라를 넉넉하게(프러스텀 의심 규명) */
-      if (name === 'shwide') {
-        var sc2 = sun.shadow.camera;
-        if (on) {
-          sc2.left = -2000; sc2.right = 2000; sc2.top = 2000; sc2.bottom = -2000;
-          sc2.near = 1; sc2.far = 12000; sc2.updateProjectionMatrix();
-          sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.2;
+      /* v313 검증용 — 컬링 해제(프러스텀 의심 규명) */
+      if (name === 'shnofrust') {
+        var n0 = 0;
+        [gBuild, gInst, gStatic].forEach(function (g) {
+          g.children.forEach(function (m) { m.frustumCulled = false; n0++; });
+        });
+        lastSunKey = ''; return { off: n0 };
+      }
+      /* v313 검증용 — 그림자 맵에 실제로 깊이가 찼는지 픽셀을 읽는다 */
+      if (name === 'shread') {
+        var sm = sun.shadow.map;
+        if (!sm) return { none: true };
+        var w = Math.min(96, sm.width), h = Math.min(96, sm.height);
+        var buf = new Uint8Array(4 * w * h);
+        try { renderer.readRenderTargetPixels(sm, 0, 0, w, h, buf); } catch (e) { return { err: '' + e }; }
+        var mn = 255, mx = 0, nz = 0;
+        for (var i = 0; i < buf.length; i += 4) {
+          var v = buf[i];
+          if (v < mn) mn = v; if (v > mx) mx = v; if (v !== 255) nz++;
         }
-        lastSunKey = ''; SHADOW_EXT = 2000;
-        return { cam: [sc2.left, sc2.right, sc2.near, sc2.far], sunPos: sun.position.toArray(), tgt: sun.target.position.toArray() };
+        return { w: sm.width, h: sm.height, min: mn, max: mx, nonWhite: nz, total: w * h, cast: sun.castShadow };
       }
       /* v313 검증용 — 그림자 패스 앞면 컬링 on/off */
       if (name === 'shside') {
@@ -10211,6 +10302,8 @@ function init(){
   /* v313 — 지면 함수(검증용): 지형·스커트·건물이 같은 값을 쓰는지 확인한다 */
   window.SUN3D.ground=function(x,z){ try{ return S3&&S3.ok?S3.ground(x,z):null; }catch(e){ return null; } };
   window.SUN3D.gpuVis=function(n,on){ try{ return S3&&S3.ok?S3.vis(n,on):null; }catch(e){ return null; } };
+  /* v313 — 엔진 layer() 의 반환값까지 그대로 받는 통로(검증용) */
+  window.SUN3D.gpuCall=function(n,on){ try{ return S3&&S3.ok?S3.layer(n,on):null; }catch(e){ return ''+e; } };
   window.SUN3D.gpuLayer=function(n,on){ try{ if(S3&&S3.ok){ S3.layer(n,on); S.dirty=true; draw(); return true; } }catch(e){} return false; };
   /* ══ v311 · 정리(dispose) ══════════════════════════════════════════════
      닫을 때 rAF 사슬·리스너·GPU 자원을 모두 놓는다. 앱(마운트)은 이 뒤에
