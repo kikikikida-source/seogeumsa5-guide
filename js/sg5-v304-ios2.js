@@ -90,6 +90,8 @@
     'html:root body #sg5PreSaleSum>span.is-plan b{color:#B45309 !important;}',
     'html:root[data-theme="dark"] body #sg5PreSaleSum>span.is-plan b{color:#FFC46B !important;}',
     'html:root body #sg5PreSaleSum .ig-stack{flex:1 1 100%;margin:6px 2px 4px;}',
+    'html[data-sg5-fs] #sg5PreSaleSum{align-items:stretch;}',
+    'html[data-sg5-fs] #sg5PreSaleSum>span{flex:1 1 100%;justify-content:flex-start;padding-left:10px;}',
     'html:root body #sg5PreSaleSum .ig-stack-bar{height:16px;}',
     'html:root body #sg5PreSaleSum .ig-stack-bar i{font-size:10px;}',
     '.sg5-ps-out{position:relative;height:15px;margin-top:4px;}',
