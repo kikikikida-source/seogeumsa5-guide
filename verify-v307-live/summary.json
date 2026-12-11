@@ -1,0 +1,603 @@
+{
+  "url": "https://seogeumsa5-guide.vercel.app/index.html",
+  "shots": [
+    "shots/live-full.png",
+    "shots/live-canvas-full.png",
+    "shots/live-drag.png",
+    "shots/live-window.png",
+    "shots/live-canvas-window.png",
+    "shots/live-bay4.png",
+    "shots/live-dark.png",
+    "shots/live-card.png",
+    "shots/live-page.png"
+  ],
+  "errors": [],
+  "boot": {
+    "host": true,
+    "sun3d": true,
+    "three": true,
+    "ver": "v307",
+    "title": "서금사5구역 조합원 정보소통공간",
+    "href": "https://seogeumsa5-guide.vercel.app/index.html",
+    "len": 2466888
+  },
+  "first": {
+    "gpu": {
+      "calls": 74,
+      "triangles": 96226,
+      "ms": 0.4,
+      "frames": 167,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "map": 1024,
+      "dpr": 1.75,
+      "on": true,
+      "reason": null,
+      "dprCap": 1.75,
+      "gpuDpr": 1.75,
+      "ovDpr": 2,
+      "dn": 0,
+      "ovDraws": 146,
+      "ovSkips": 21,
+      "lost": false,
+      "lostN": 0
+    },
+    "stats": {
+      "triangles": 96226,
+      "calls": 74,
+      "ms": 0.4,
+      "buffer": {
+        "px": [
+          655,
+          1383
+        ],
+        "css": {
+          "w": 374,
+          "h": 790
+        },
+        "dpr": 1.75
+      },
+      "vram": {
+        "colorMB": 3.5,
+        "depthMB": 3.5,
+        "shadowMB": 4,
+        "totalMB": 10.9
+      },
+      "aa": false,
+      "shadow": {
+        "size": 1024,
+        "type": "PCF"
+      },
+      "groups": {
+        "stat": {
+          "tris": 30439,
+          "objs": 52
+        },
+        "inst": {
+          "tris": 65262,
+          "objs": 4
+        },
+        "build": {
+          "tris": 1530,
+          "objs": 29
+        },
+        "live": {
+          "tris": 1440,
+          "objs": 5
+        },
+        "room": {
+          "tris": 0,
+          "objs": 0
+        }
+      },
+      "counts": {
+        "nb": 4234,
+        "nbRoof": 2647,
+        "trees": 1469,
+        "wings": 26,
+        "cars": 32
+      }
+    },
+    "pacing": {
+      "frames": 552,
+      "draws": 167,
+      "ovDraws": 146,
+      "ovSkips": 21,
+      "gpuDpr": 1.75,
+      "gpuCap": 1.75,
+      "dn": 0,
+      "slow": 0,
+      "ovPx": [
+        748,
+        1580
+      ],
+      "gPx": [
+        655,
+        1383
+      ],
+      "css": [
+        374,
+        790
+      ]
+    },
+    "diag": {
+      "visible": true,
+      "alive": false,
+      "painted": false,
+      "need": true,
+      "buf": [
+        748,
+        1580
+      ],
+      "drawOk": 167,
+      "drawErr": 0,
+      "realloc": 2,
+      "stageErr": null
+    },
+    "quality": {
+      "dpr": 2,
+      "qi": 0,
+      "cap": 2,
+      "lock": false,
+      "ovr": 0,
+      "draw": 4,
+      "dt": 16.7,
+      "px": [
+        748,
+        1580
+      ],
+      "css": [
+        374,
+        790
+      ]
+    },
+    "errors": {
+      "tick": 0,
+      "repaint": 0,
+      "stage": null,
+      "stageN": {}
+    },
+    "drag": {
+      "az": 0.26,
+      "pol": 0.2,
+      "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
+    },
+    "alive": false,
+    "visible": true,
+    "canvases": 2,
+    "hosts": 1
+  },
+  "still": {
+    "draws_per_s": 5.5,
+    "ov_draws_per_s": 0.0,
+    "ov_skips": 11,
+    "raf": {
+      "n": 7,
+      "med": 233.4,
+      "p95": 283.4,
+      "max": 283.4
+    },
+    "p0": {
+      "frames": 576,
+      "draws": 174,
+      "ovDraws": 147,
+      "ovSkips": 27,
+      "gpuDpr": 1.75,
+      "gpuCap": 1.75,
+      "dn": 0,
+      "slow": 0,
+      "ovPx": [
+        748,
+        1580
+      ],
+      "gPx": [
+        655,
+        1383
+      ],
+      "css": [
+        374,
+        790
+      ]
+    },
+    "p1": {
+      "frames": 620,
+      "draws": 185,
+      "ovDraws": 147,
+      "ovSkips": 38,
+      "gpuDpr": 1.75,
+      "gpuCap": 1.75,
+      "dn": 0,
+      "slow": 0,
+      "ovPx": [
+        748,
+        1580
+      ],
+      "gPx": [
+        655,
+        1383
+      ],
+      "css": [
+        374,
+        790
+      ]
+    }
+  },
+  "canvas_full": [
+    655,
+    1383
+  ],
+  "fullscreen": [
+    {
+      "round": 1,
+      "blank": false,
+      "fs": true,
+      "buf": [
+        748,
+        1580
+      ],
+      "calls": 73,
+      "tri": 96058,
+      "onScreen": true
+    },
+    {
+      "round": 1,
+      "closed": true,
+      "blank": false,
+      "onScreen": false
+    },
+    {
+      "round": 2,
+      "blank": false,
+      "fs": true,
+      "buf": [
+        703,
+        1485
+      ],
+      "calls": 73,
+      "tri": 96058,
+      "onScreen": true
+    },
+    {
+      "round": 2,
+      "closed": true,
+      "blank": false,
+      "onScreen": false
+    },
+    {
+      "round": 3,
+      "blank": false,
+      "fs": true,
+      "buf": [
+        703,
+        1485
+      ],
+      "calls": 73,
+      "tri": 96022,
+      "onScreen": true
+    },
+    {
+      "round": 3,
+      "closed": true,
+      "blank": false,
+      "onScreen": false
+    },
+    {
+      "round": 4,
+      "blank": false,
+      "fs": true,
+      "buf": [
+        703,
+        1485
+      ],
+      "calls": 73,
+      "tri": 96022,
+      "onScreen": true
+    },
+    {
+      "round": 4,
+      "closed": true,
+      "blank": false,
+      "onScreen": false
+    },
+    {
+      "round": 5,
+      "blank": false,
+      "fs": true,
+      "buf": [
+        703,
+        1485
+      ],
+      "calls": 73,
+      "tri": 96058,
+      "onScreen": true
+    },
+    {
+      "round": 5,
+      "closed": true,
+      "blank": false,
+      "onScreen": false
+    }
+  ],
+  "blank_count": 0,
+  "blank_on_screen": 0,
+  "drag": {
+    "az0": 180.0,
+    "az1": 201.01,
+    "polar0": 34,
+    "polar1": 31.33,
+    "raf": {
+      "n": 60,
+      "med": 16.7,
+      "p95": 16.7,
+      "max": 3266.6
+    },
+    "gain": {
+      "az": 0.26,
+      "pol": 0.2,
+      "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
+    }
+  },
+  "segments": [
+    {
+      "round": 1,
+      "view": "s",
+      "blank": false,
+      "calls": 73
+    },
+    {
+      "round": 1,
+      "view": "se",
+      "blank": false,
+      "calls": 73
+    },
+    {
+      "round": 1,
+      "view": "sw",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 1,
+      "view": "all",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 2,
+      "view": "s",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 2,
+      "view": "se",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 2,
+      "view": "sw",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 2,
+      "view": "all",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 3,
+      "view": "s",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 3,
+      "view": "se",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 3,
+      "view": "sw",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 3,
+      "view": "all",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 4,
+      "view": "s",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 4,
+      "view": "se",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 4,
+      "view": "sw",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 4,
+      "view": "all",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 5,
+      "view": "s",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 5,
+      "view": "se",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 5,
+      "view": "sw",
+      "blank": false,
+      "calls": null
+    },
+    {
+      "round": 5,
+      "view": "all",
+      "blank": false,
+      "calls": null
+    }
+  ],
+  "seg_blank": 0,
+  "window": {
+    "blank": false,
+    "gpu": {
+      "ok": false,
+      "reason": "ctx-lost",
+      "on": false,
+      "dprCap": 1.75,
+      "gpuDpr": 1.75,
+      "ovDpr": 2,
+      "dn": 0,
+      "ovDraws": 446,
+      "ovSkips": 5120
+    },
+    "mode": "window"
+  },
+  "canvas_window": [
+    8,
+    8
+  ],
+  "bay4": {
+    "blank": false,
+    "mode": "window"
+  },
+  "dark": {
+    "blank": false,
+    "gpu": {
+      "ok": false,
+      "reason": "ctx-lost",
+      "on": false,
+      "dprCap": 1.75,
+      "gpuDpr": 1.75,
+      "ovDpr": 2,
+      "dn": 0,
+      "ovDraws": 446,
+      "ovSkips": 5120
+    },
+    "theme": "dark"
+  },
+  "card": {
+    "blank": false,
+    "gpu": {
+      "ok": false,
+      "reason": "ctx-lost",
+      "on": false,
+      "dprCap": 1.75,
+      "gpuDpr": 1.75,
+      "ovDpr": 2,
+      "dn": 0,
+      "ovDraws": 446,
+      "ovSkips": 5120
+    }
+  },
+  "overflow": {
+    "320": 0,
+    "360": 0,
+    "390": 0
+  },
+  "final": {
+    "gpu": {
+      "ok": false,
+      "reason": "ctx-lost",
+      "on": false,
+      "dprCap": 1.75,
+      "gpuDpr": 1.75,
+      "ovDpr": 2,
+      "dn": 0,
+      "ovDraws": 446,
+      "ovSkips": 5120
+    },
+    "stats": null,
+    "pacing": {
+      "frames": 15112,
+      "draws": 9518,
+      "ovDraws": 446,
+      "ovSkips": 5120,
+      "gpuDpr": 1.75,
+      "gpuCap": 1.75,
+      "dn": 0,
+      "slow": 0,
+      "ovPx": [
+        745,
+        1574
+      ],
+      "gPx": [
+        8,
+        8
+      ],
+      "css": [
+        373,
+        787
+      ]
+    },
+    "diag": {
+      "visible": false,
+      "alive": false,
+      "painted": true,
+      "need": false,
+      "buf": [
+        745,
+        1574
+      ],
+      "drawOk": 9518,
+      "drawErr": 0,
+      "realloc": 16,
+      "stageErr": null
+    },
+    "quality": {
+      "dpr": 2,
+      "qi": 0,
+      "cap": 2,
+      "lock": false,
+      "ovr": 0,
+      "draw": 17.95,
+      "dt": 56.4,
+      "px": [
+        745,
+        1574
+      ],
+      "css": [
+        373,
+        787
+      ]
+    },
+    "errors": {
+      "tick": 0,
+      "repaint": 0,
+      "stage": null,
+      "stageN": {}
+    },
+    "drag": {
+      "az": 0.26,
+      "pol": 0.2,
+      "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
+    },
+    "alive": false,
+    "visible": false,
+    "canvases": 2,
+    "hosts": 1
+  },
+  "console_errors": [],
+  "console_error_count": 0
+}

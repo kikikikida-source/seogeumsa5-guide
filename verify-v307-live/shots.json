@@ -1,0 +1,152 @@
+{
+  "live-full": {
+    "gpu": {
+      "on": true,
+      "calls": 79,
+      "triangles": 97360,
+      "ms": 0.3,
+      "dpr": 1.75,
+      "map": 1024,
+      "reason": null
+    },
+    "vram": {
+      "colorMB": 3.5,
+      "depthMB": 3.5,
+      "shadowMB": 4,
+      "totalMB": 10.9
+    },
+    "blank": false,
+    "buffer": {
+      "px": [
+        655,
+        1383
+      ],
+      "css": {
+        "w": 374,
+        "h": 790
+      },
+      "dpr": 1.75
+    },
+    "errs": []
+  },
+  "live-near": {
+    "gpu": {
+      "on": true,
+      "calls": 80,
+      "triangles": 97490,
+      "ms": 0.3,
+      "dpr": 1.75,
+      "map": 1024,
+      "reason": null
+    },
+    "vram": {
+      "colorMB": 3.5,
+      "depthMB": 3.5,
+      "shadowMB": 4,
+      "totalMB": 10.9
+    },
+    "blank": false,
+    "buffer": {
+      "px": [
+        655,
+        1383
+      ],
+      "css": {
+        "w": 374,
+        "h": 790
+      },
+      "dpr": 1.75
+    },
+    "errs": []
+  },
+  "live-window": {
+    "gpu": {
+      "on": true,
+      "calls": 43,
+      "triangles": 93772,
+      "ms": 0.9,
+      "dpr": 1.75,
+      "map": 1024,
+      "reason": null
+    },
+    "vram": {
+      "colorMB": 3.5,
+      "depthMB": 3.5,
+      "shadowMB": 4,
+      "totalMB": 10.9
+    },
+    "blank": false,
+    "buffer": {
+      "px": [
+        655,
+        1383
+      ],
+      "css": {
+        "w": 374,
+        "h": 790
+      },
+      "dpr": 1.75
+    },
+    "errs": []
+  },
+  "live-bay4": {
+    "gpu": {
+      "on": true,
+      "calls": 43,
+      "triangles": 94024,
+      "ms": 0.3,
+      "dpr": 1.75,
+      "map": 1024,
+      "reason": null
+    },
+    "vram": {
+      "colorMB": 3.5,
+      "depthMB": 3.5,
+      "shadowMB": 4,
+      "totalMB": 10.9
+    },
+    "blank": false,
+    "buffer": {
+      "px": [
+        655,
+        1383
+      ],
+      "css": {
+        "w": 374,
+        "h": 790
+      },
+      "dpr": 1.75
+    },
+    "errs": []
+  },
+  "live-dark": {
+    "gpu": {
+      "on": true,
+      "calls": 68,
+      "triangles": 96350,
+      "ms": 0.8,
+      "dpr": 1.75,
+      "map": 1024,
+      "reason": null
+    },
+    "vram": {
+      "colorMB": 3.5,
+      "depthMB": 3.5,
+      "shadowMB": 4,
+      "totalMB": 10.9
+    },
+    "blank": false,
+    "buffer": {
+      "px": [
+        655,
+        1383
+      ],
+      "css": {
+        "w": 374,
+        "h": 790
+      },
+      "dpr": 1.75
+    },
+    "errs": []
+  }
+}

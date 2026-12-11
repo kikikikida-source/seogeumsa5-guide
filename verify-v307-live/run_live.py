@@ -20,7 +20,7 @@ ARG = sys.argv[1] if len(sys.argv) > 1 else "https://seogeumsa5-guide.vercel.app
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE
 SHOTS = OUT / "shots"
 SHOTS.mkdir(parents=True, exist_ok=True)
-LOCAL = ARG.startswith("local") or ARG.endswith(".html")
+LOCAL = not ARG.startswith("http")   # local | index.html → 로컬 서버로 띄운다 
 
 summary = {"url": None, "shots": [], "errors": []}
 
@@ -125,10 +125,13 @@ with sync_playwright() as pw:
     pg.on("console", lambda m: errs.append("console:" + m.text[:300]) if m.type == "error" else None)
 
     pg.goto(url, wait_until="domcontentloaded", timeout=120000)
-    pg.wait_for_timeout(6000)
+    pg.wait_for_timeout(9000)
     summary["boot"] = pg.evaluate("()=>({host:!!document.getElementById('sun3dHost'), "
                                   "sun3d:!!window.SUN3D, three:!!window.THREE, "
-                                  "ver:(window.SG5_BUILD_VERSION||null)})")
+                                  "ver:(window.SG5_BUILD_VERSION||null), "
+                                  "title:document.title, href:location.href, "
+                                  "len:(document.body?document.body.innerHTML.length:0)})")
+    note("errs-early " + json.dumps(errs[:6], ensure_ascii=False))
     note("boot " + json.dumps(summary["boot"], ensure_ascii=False))
 
     pg.evaluate("()=>{ try{ window.sg5Sun3d.open(); }catch(e){} }")
