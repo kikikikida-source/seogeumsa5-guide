@@ -317,7 +317,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     var far = P.dk ? [0.09, 0.12, 0.16] : [0.72, 0.78, 0.78];
     for (i = 0; i <= seg; i++) {
       var th = i / seg * Math.PI * 2;
-      var h = 26 + 18 * Math.sin(th * 3 + 1.1) + 11 * Math.sin(th * 7 + 0.4) + 6 * Math.sin(th * 13);
+      var h = 16 + 11 * Math.sin(th * 3 + 1.1) + 7 * Math.sin(th * 7 + 0.4) + 4 * Math.sin(th * 13);
       var x1 = 300 + Math.cos(th) * inner, z1 = 240 + Math.sin(th) * inner;
       var x2 = 300 + Math.cos(th) * outer, z2 = 240 + Math.sin(th) * outer;
       arr.push(x1, 6, z1, x1, h, z1, x2, h * 1.6, z2, x2, 4, z2);
@@ -622,16 +622,21 @@ window.__SG5_GPU_ENGINE = function (M) {
       [b.x + hw * c - hd * s, b.z + hw * s + hd * c],
       [b.x - hw * c - hd * s, b.z - hw * s + hd * c]
     ];
-    var floors = Math.max(1, (b.f || 10) / 2);
+    var nf = Math.max(1, b.f || 10);
+    var fh = (y1 - y0) / nf;                        /* 한 층 높이(층고+옥탑 분배) */
     var sides = [[0, 1, w], [1, 2, d], [2, 3, w], [3, 0, d]];
     for (var i = 0; i < 4; i++) {
       var a = cr[sides[i][0]], bb = cr[sides[i][1]], len = sides[i][2];
       var u1 = len / 6.0;
       var shade = (i === 0 || i === 2) ? 1.0 : 0.94;
-      var col = [tint[0] * shade, tint[1] * shade, tint[2] * shade];
-      /* 바깥을 향하도록 감는다(반시계) — 안쪽을 향하면 앞면이 컬링되고 조명도 반대로 먹는다 */
-      gbWall.quad([bb[0], y0, bb[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [bb[0], y1, bb[1]], col,
-                  [u1, 0, 0, floors]);
+      /* 층마다 한 장씩 — 거리에서도 층 띠가 선명하게 남는다(v305 의 층 띠와 같은 역할) */
+      for (var f = 0; f < nf; f++) {
+        var ya = y0 + f * fh, yb = ya + fh;
+        var k = shade * (1 - (f % 2) * 0.022);
+        var col = [tint[0] * k, tint[1] * k, tint[2] * k];
+        gbWall.quad([bb[0], ya, bb[1]], [a[0], ya, a[1]], [a[0], yb, a[1]], [bb[0], yb, bb[1]], col,
+                    [u1, f % 2, 0, 0.5 + f % 2]);
+      }
     }
     /* 옥상 + 파라펫 */
     gbRoof.quad([cr[0][0], y1, cr[0][1]], [cr[3][0], y1, cr[3][1]], [cr[2][0], y1, cr[2][1]], [cr[1][0], y1, cr[1][1]], roofTint);
