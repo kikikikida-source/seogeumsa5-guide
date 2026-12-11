@@ -906,7 +906,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 
 <!-- v307 — 로컬 Three.js(UMD) · WebGL GPU 엔진. 둘 중 하나라도 없으면 Canvas 2D(v305)로 그대로 돈다. -->
 <script src="three.min.js"></script>
-<script src="gpu-v308.js"></script>
+<script src="gpu-v313.js"></script>
 <script>
 (function(){
 "use strict";
@@ -945,9 +945,14 @@ var S={
   wzoom:0.86, wzoomT:0.86, wManual:false,
   dockMin:false, dockH:0, cy:0, cyT:0,      /* 독 높이만큼 장면을 위로 앉힌다 */
   dirty:true, lastT:0, blk:-1,
-  auto:false, autoPause:0                   /* v308 — 자동 회전 기본 OFF(손가락·프리셋·재생에만 움직인다) */
+  /* v313 — 직방 단지투어처럼 천천히 은은하게 도는 자동 회전을 기본 ON.
+     손가락을 대면 그 자리에서 멈추고 6초 뒤 다시 돈다(창가 모드에서는 돌지 않는다).
+     기기에서 '동작 줄이기'를 켠 사용자는 OFF 로 시작한다. */
+  auto:(function(){ try{ return !window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return true; } })(),
+  autoPause:0
 };
-var AUTO_DPS=3.4;                          /* 초당 3.4° — 한 바퀴 약 106초 */
+/* v313 — 3.4°/s(한 바퀴 106초)는 '휙 도는' 느낌이었다. 초당 1.6°(한 바퀴 225초). */
+var AUTO_DPS=1.6;
 
 /* v269 — 계절 4종. 태양 적위·남중고도는 각 계절 대표 절기(춘분·하지·추분·동지) NOAA 식 그대로.
    라벨만 봄·여름·가을·겨울로 바꾸고, 조경·지붕 색도 계절에 따라 함께 움직인다. */
@@ -8613,7 +8618,7 @@ function beginDrag(x,y,now){
   S.vaz=0; S.vpolar=0; vaz=0; vpolar=0; S.anim=false; TWEEN=null;
   /* v272 — 화면을 끌어도 해의 이동(재생)은 계속 흐른다. 카메라만 움직인다.
      자동 회전만 손가락을 따라가는 동안·잠시 멈춘다 */
-  S.autoPause=now+6000;
+  S.autoPause=now+7000;
 }
 
 cv.addEventListener("pointerdown",function(e){
@@ -9578,6 +9583,8 @@ function init(){
   };
   window.SUN3D.gpuDebug=function(){ try{ return S3&&S3.ok?S3.debug():null; }catch(e){ return null; } };
   window.SUN3D.gpuMeshes=function(){ try{ return S3&&S3.ok?S3.meshes():null; }catch(e){ return null; } };
+  /* v313 — 지면 함수(검증용): 지형·스커트·건물이 같은 값을 쓰는지 확인한다 */
+  window.SUN3D.ground=function(x,z){ try{ return S3&&S3.ok?S3.ground(x,z):null; }catch(e){ return null; } };
   window.SUN3D.gpuVis=function(n,on){ try{ return S3&&S3.ok?S3.vis(n,on):null; }catch(e){ return null; } };
   window.SUN3D.gpuLayer=function(n,on){ try{ if(S3&&S3.ok){ S3.layer(n,on); S.dirty=true; draw(); return true; } }catch(e){} return false; };
   /* ══ v311 · 정리(dispose) ══════════════════════════════════════════════
@@ -9599,6 +9606,9 @@ function init(){
   /* v293 검증용 — 월드 좌표 → 화면 좌표(라벨 자리·확장 띠 확인) */
   window.SUN3D.project=function(x,y,z){ var p=project([x,y,z]); return p?{x:p.x,y:p.y,k:p.k}:null; };
   window.SUN3D.road56=function(){ return {poly:ROAD56.slice(),half:ROAD56_HALF,label:ROAD56_LABEL.slice(),inRoad:inRoad56(-40,-62)}; };
+  /* v313 — 자동 회전 상태·제어(검증·앱 공용) */
+  window.SUN3D.auto=function(){ return { on:!!S.auto, dps:AUTO_DPS, pauseUntil:Math.round(S.autoPause||0), now:Math.round(performance.now()) }; };
+  window.SUN3D.setAuto=function(on){ S.auto=!!on; if(S.auto){ S.autoPause=0; } S.dirty=true; try{ draw(); }catch(e){} return S.auto; };
   window.SUN3D.setCam=function(o){
     o=o||{};
     if(o.az!==undefined){ S.az=S.azT=o.az; }

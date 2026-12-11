@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v312';
+      window.SG5_BUILD_VERSION = 'v313';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -39940,6 +39940,8 @@ var MYE_LUNAR_BITS = [
       i = Math.max(0, Math.min(total - 1, i));
       paint(i);
       if (!vp.clientWidth) return;
+      /* v313 — 부드러운 전환이 끝날 때까지는 '정착' 타이머가 끼어들지 않는다 */
+      qsAnim = performance.now() + 520;
       var left = i * width();
       try {
         vp.scrollTo({ left: left, behavior: (smooth !== false && !reduce) ? 'smooth' : 'instant' });
@@ -40001,13 +40003,67 @@ var MYE_LUNAR_BITS = [
     window.sg5QuickRender = renderQuick;
     renderQuick();
 
+    /* ══ v313 · 8개 한 페이지 '정확한' 안착 (#16291) ════════════════════
+       사용자 제보: "가로로 밀면 8개씩 딱 안 넘어가고 어중간한 위치에 걸쳐 멈춘다".
+       CSS scroll-snap(mandatory + always)만으로는 손을 뗀 뒤 마지막 관성·스무스 스크롤이
+       스냅과 겹치면 중간 자리에서 멈추는 일이 있었다(안드로이드 크롬).
+       → 스크롤이 잠잠해지면 가장 가까운 페이지의 정확한 offsetLeft 로 직접 앉히고,
+         한 번의 스와이프로는 한 페이지를 넘지 않게 막는다. 점 인디케이터도 그때 맞춘다. */
+    var qsAnim = 0, qsTimer = 0, qsLock = false, qsFrom = 0;
+    function qsPages() { return vp.querySelectorAll('.an-quick-page'); }
+    function qsNearest() {
+      var pgs = qsPages(), best = 0, bd = Infinity, i, d;
+      for (i = 0; i < pgs.length; i++) {
+        d = Math.abs(vp.scrollLeft - pgs[i].offsetLeft);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+    function qsSettle(limit) {
+      if (qsLock) return;
+      if (performance.now() < qsAnim) { clearTimeout(qsTimer); qsTimer = setTimeout(function () { qsSettle(limit); }, 180); return; }
+      var n = qsNearest(), pgs = qsPages();
+      if (!pgs.length) return;
+      if (limit) {
+        if (n > qsFrom + 1) n = qsFrom + 1;
+        if (n < qsFrom - 1) n = qsFrom - 1;
+      }
+      n = Math.max(0, Math.min(pgs.length - 1, n));
+      var target = pgs[n].offsetLeft;
+      window.__qs = { from: qsFrom, limit: !!limit, near: qsNearest(), n: n, target: target, cur: Math.round(vp.scrollLeft), at: Math.round(performance.now()) };
+      if (Math.abs(vp.scrollLeft - target) < 1) { paint(n); return; }
+      qsLock = true;
+      var prevSnap = vp.style.scrollSnapType, prevBeh = vp.style.scrollBehavior;
+      vp.style.scrollSnapType = 'none';      /* 앉히는 동안 스냅이 끌어당기지 않게 */
+      vp.style.scrollBehavior = 'auto';
+      vp.scrollLeft = target;
+      requestAnimationFrame(function () {
+        vp.style.scrollSnapType = prevSnap; vp.style.scrollBehavior = prevBeh;
+        qsLock = false; paint(n);
+      });
+    }
+    function qsArm(limit) {
+      clearTimeout(qsTimer);
+      qsTimer = setTimeout(function () { qsSettle(limit); }, 140);
+    }
+    var qsDown = false;
+    vp.addEventListener('pointerdown', function () { qsDown = true; qsFrom = qsNearest(); }, { passive: true });
+    vp.addEventListener('touchstart', function () { qsDown = true; qsFrom = qsNearest(); }, { passive: true });
+    vp.addEventListener('pointerup', function () { qsDown = false; qsArm(true); }, { passive: true });
+    vp.addEventListener('pointercancel', function () { qsDown = false; qsArm(true); }, { passive: true });
+    vp.addEventListener('touchend', function () { qsDown = false; qsArm(true); }, { passive: true });
+    vp.addEventListener('touchcancel', function () { qsDown = false; qsArm(true); }, { passive: true });
+    if ('onscrollend' in vp) vp.addEventListener('scrollend', function () { qsArm(false); });
+    window.sg5QuickSettle = function () { qsSettle(false); return qsNearest(); };
+
     var tick = false;
     vp.addEventListener('scroll', function () {
       if (tick) return;
       tick = true;
       requestAnimationFrame(function () {
         tick = false;
-        paint(Math.round(vp.scrollLeft / width()));
+        paint(qsNearest());
+        if (!qsLock && !qsDown) qsArm(false);   /* 손가락이 닿아 있는 동안에는 끌어당기지 않는다 */
       });
     }, { passive: true });
 
@@ -58086,8 +58142,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
-<script src="js/sg5-v311-sun3d.js?v=311" defer></script>
-<script src="js/sg5-v311-sun3d-mount.js?v=311" defer></script>
+<script src="js/sg5-v313-sun3d.js?v=313" defer></script>
+<script src="js/sg5-v313-sun3d-mount.js?v=313" defer></script>
 <script src="js/sg5-v302-ios.js?v=3032" defer></script>
 <script src="js/sg5-v304-ios2.js?v=3044" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
