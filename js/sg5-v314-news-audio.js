@@ -1,4 +1,18 @@
 /* ============================================================================
+   v319 (2026-12-12) — 제목 뒤 한 템포(0.7초) 쉬고 본문
+
+   · 예전(v318)은 제목과 본문을 한 문자열로 합친 뒤 165자 단위로 잘라서,
+     제목 끝과 본문 첫 문장이 숨 쉴 틈 없이 붙어 읽혔다.
+   · 이제 **chunks[0] 은 기사 제목만 단독 청크**이고, **chunks[1..] 은 본문 문단**을
+     165자 안팎으로 나눈 묶음이다(본문이 없어 요약으로 폴백할 때도 제목 + 요약).
+   · chunks[0](제목) 재생이 끝나면 **약 700ms 한 템포**를 두고 본문을 시작한다.
+     제목이 짧아 첫 소리도 빨리 나고, 제목을 읽는 동안 본문 첫 묶음은 이미 받아 두므로
+     쉬는 0.7초에 로딩이 끼어들지 않는다(진짜 아나운서처럼).
+   · 일시정지·정지·다른 기사로 넘기면 예약된 한 템포 타이머를 즉시 취소한다.
+     한 템포 중에 멈추면 "이어 듣기"는 쉬고 나서 본문부터 다시 시작한다.
+   · 기기 음성(speechSynthesis) 폴백도 제목 발화가 끝난 뒤 같은 700ms 를 쉰다.
+   · 아래 v318·v316 설명은 나머지 동작에 그대로 유효하다.
+
    v318 (2026-12-12) — 읽기 순서(제목 → 본문) · 미니 컨트롤 배속(1.0×~2.0×)
 
    · 낭독 순서: 예전에는 제목 뒤에 카드 요약본(summary)을 먼저 붙여 본문과 겹치거나
@@ -33,6 +47,8 @@
 
   var D = document, W = window;
   var MAX_CHUNK = 165;
+  /* v319 · 제목 청크가 끝난 뒤 본문 첫 묶음까지의 한 템포(ms) */
+  var GAP_MS = 700;
 
   /* ── 0) 스타일 ─────────────────────────────────────────────────────── */
   var css = D.getElementById('sg5V316NewsAudioCss');
@@ -118,6 +134,10 @@
     order: [],          /* 캐시에서 오래된 것부터 버리기 위한 키 순서 */
     pending: {},        /* "idx|k" → Promise */
     chunks: {},         /* idx → [문장 묶음] */
+    titleN: {},         /* v319 · idx → 제목 청크 수 (이 뒤에 한 템포) */
+    gapTimer: null,     /* v319 · 제목↔본문 한 템포 타이머 */
+    heldGap: false,     /* v319 · 한 템포 중에 일시정지됨 */
+    timing: [],         /* v319 · 검증용 ended→start 실측 기록(최근 24개) */
     suppressSync: false,
     mode: 'audio',      /* audio · device */
     lastEngine: '',     /* 마지막으로 받은 음성 엔진 (edge-neural 확인용) */
@@ -170,33 +190,39 @@
   }
 
   /* ── 2) 기사 → 읽을 문장 묶음 ──────────────────────────────────────
-     v318 · 화면에 보이는 순서 그대로: 제목 → 본문 문단(위에서 아래로).
-     카드 요약본(summary)은 본문이 비어 있을 때만 폴백으로 쓴다.
-     (예전에는 제목 뒤에 summary 를 먼저 붙여, 요약과 본문이 겹치거나 거꾸로 읽혔다) */
-  function articleText(item) {
-    if (!item) return '';
+     v319 · 제목과 본문을 처음부터 따로 만든다(제목은 단독 청크).
+     본문은 화면에 보이는 위→아래 순서 그대로. 카드 요약본(summary)은 본문이
+     비어 있을 때만 폴백으로 쓴다. */
+  function articlePlan(item) {
+    if (!item) return { title: '', body: '' };
     var title = norm(item.title);
     var sum = norm(item.summary);
     var body = Array.isArray(item.body) ? item.body : [];
     var parts = [], seen = {};
-    if (title) { parts.push(title); seen[title] = 1; }
-    var bodyN = 0;
+    if (title) seen[title] = 1;
     for (var i = 0; i < body.length; i++) {
       var p = norm(body[i]);
       if (!p || seen[p]) continue;          /* 같은 문단·제목 반복 금지 */
       if (p === sum) continue;              /* 요약문과 같은 문단도 한 번만 */
       seen[p] = 1;
       parts.push(p);
-      bodyN++;
     }
-    if (!bodyN && sum && !seen[sum]) parts.push(sum);   /* 본문 없는 기사만 요약 */
+    if (!parts.length && sum && !seen[sum]) parts.push(sum);   /* 본문 없는 기사만 요약 */
     var out = parts.join(' ').replace(/\s+/g, ' ').trim();
     /* 안전 장치 — 비정상적으로 긴 본문(4,000자 초과)만 문장 경계에서 끊는다 */
-    if (out.length <= 4000) return out;
-    var cut = out.slice(0, 4000);
-    var dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf('요. '));
-    if (dot > 1500) cut = cut.slice(0, dot + 1);
-    return cut;
+    if (out.length > 4000) {
+      var cut = out.slice(0, 4000);
+      var dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf('요. '));
+      if (dot > 1500) cut = cut.slice(0, dot + 1);
+      out = cut;
+    }
+    return { title: title, body: out };
+  }
+
+  /* 내부 호환용 — 제목 + 본문을 이어 붙인 전체 문자열 */
+  function articleText(item) {
+    var plan = articlePlan(item);
+    return norm((plan.title ? plan.title + ' ' : '') + plan.body);
   }
 
   function splitChunks(text) {
@@ -223,9 +249,15 @@
     return out.length ? out : [clean.slice(0, MAX_CHUNK)];
   }
 
+  /* v319 · chunks[0] = 제목 단독, chunks[1..] = 본문 묶음.
+     S.titleN[idx] 에 제목 청크 수를 적어 두고, 그 경계에서 한 템포를 쉰다. */
   function chunksFor(idx) {
     if (S.chunks[idx]) return S.chunks[idx];
-    var arr = splitChunks(articleText(list()[idx]));
+    var plan = articlePlan(list()[idx]);
+    var titleChunks = splitChunks(plan.title);
+    var bodyChunks = splitChunks(plan.body);
+    S.titleN[idx] = titleChunks.length;
+    var arr = titleChunks.concat(bodyChunks);
     S.chunks[idx] = arr;
     return arr;
   }
@@ -253,7 +285,9 @@
     if (!text) return Promise.resolve(null);
 
     var ctrl = ('AbortController' in W) ? new AbortController() : null;
-    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 14000);
+    /* v319 · Edge 1차 실패 뒤 200ms 쉬고 한 번 더 시도하므로, 그 왕복을
+       중간에 끊지 않도록 요청 상한을 14초 → 20초로 늘렸다(서버 maxDuration 30초) */
+    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 20000);
     var p = fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -341,14 +375,50 @@
     S.unlocked = true;
     var a = ensureAudio();
     try {
-      a.src = silentWav();
+      var wav = silentWav();
+      a.src = wav;
       a.volume = 0;
       var p = a.play();
-      if (p && p.then) p.then(function () {
-        try { a.pause(); a.volume = 1; } catch (e) {}
-      })['catch'](function () { try { a.volume = 1; } catch (e) {} });
-      else { try { a.pause(); a.volume = 1; } catch (e) {} }
+      /* v319 · 무음 재생이 끝나며 pause() 를 부르는데, 그 사이에 첫 묶음이
+         이미 그 오디오에 올라탔다면 그 재생을 멈춰 버린다(play() 거부 → 기기 음성 폴백).
+         아직 무음 상태일 때만 내린다. */
+      var done = function () {
+        try {
+          if (a.src === wav || a.currentSrc === wav) a.pause();
+          a.volume = 1;
+        } catch (e) {}
+      };
+      if (p && p.then) p.then(done)['catch'](function () { try { a.volume = 1; } catch (e) {} });
+      else done();
     } catch (e) { try { a.volume = 1; } catch (e2) {} }
+  }
+
+  /* ── v319 · 제목↔본문 한 템포 ──────────────────────────────────────── */
+  function nowMs() {
+    return (W.performance && W.performance.now) ? W.performance.now() : Date.now();
+  }
+
+  /* 검증용 실측 기록 — 제목 청크 끝난 시각과 다음 묶음이 시작된 시각 */
+  function markTiming(type, idx, k) {
+    S.timing.push({ type: type, idx: idx, k: k, at: Math.round(nowMs() * 10) / 10 });
+    if (S.timing.length > 24) S.timing.shift();
+  }
+
+  function cancelGap() {
+    if (S.gapTimer) {
+      try { clearTimeout(S.gapTimer); } catch (e) {}
+      S.gapTimer = null;
+    }
+  }
+
+  /* ms 만큼 한 템포 쉬고 fn — 정지·일시정지·기사 전환 시 cancelGap 으로 깔끔히 취소 */
+  function gapThen(fn) {
+    cancelGap();
+    markTiming('gap', S.idx, S.chunkAt);   /* 한 템포 시작 — 시작 시각 차이를 검증에 쓴다 */
+    S.gapTimer = setTimeout(function () {
+      S.gapTimer = null;
+      fn();
+    }, GAP_MS);
   }
 
   function paint(state) {
@@ -431,6 +501,7 @@
         p.then(function () {
           if (my !== S.token) return;
           paint('playing');
+          markTiming('start', idx, k);
           prefetch(idx, k + 1);
         })['catch'](function () {
           if (my !== S.token) return;
@@ -438,6 +509,7 @@
         });
       } else {
         paint('playing');
+        markTiming('start', idx, k);
         prefetch(idx, k + 1);
       }
     });
@@ -445,13 +517,22 @@
 
   function onChunkEnded() {
     if (!S.playing || S.mode !== 'audio') return;
-    S.chunkAt++;
     var arr = chunksFor(S.idx);
-    if (S.chunkAt < arr.length) { playChunk(S.token); return; }
-    finishArticle();
+    markTiming('ended', S.idx, S.chunkAt);
+    S.chunkAt++;
+    if (S.chunkAt >= arr.length) { finishArticle(); return; }
+    /* v319 · 제목(마지막 제목 청크)이 끝났다 — 본문으로 넘어가기 전에 한 템포 */
+    var tn = S.titleN[S.idx] || 0;
+    if (tn && S.chunkAt === tn) {
+      gapThen(function () { playChunk(S.token); });
+      return;
+    }
+    playChunk(S.token);
   }
 
   function finishArticle() {
+    cancelGap();
+    S.heldGap = false;
     var last = list().length - 1;
     if (S.cont && S.idx < last) { playAt(S.idx + 1, true); return; }
     S.playing = false;
@@ -467,6 +548,8 @@
     var items = list();
     if (!items.length) return;
     idx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
+    cancelGap();                 /* v319 · 예약된 한 템포가 남아 있으면 버린다 */
+    S.heldGap = false;
     unlockAudio();
     S.token++;
     S.idx = idx;
@@ -482,6 +565,10 @@
 
   function pausePlayback() {
     if (!S.playing) return;
+    if (S.gapTimer) {               /* v319 · 제목 뒤 한 템포 중 — 남은 쉼은 이어 듣기에서 */
+      cancelGap();
+      S.heldGap = true;
+    }
     S.playing = false;
     S.paused = true;
     try {
@@ -496,6 +583,16 @@
     if (!S.paused) { playAt(S.idx >= 0 ? S.idx : 0, S.cont); return; }
     S.playing = true;
     S.paused = false;
+    if (S.heldGap) {               /* v319 · 한 템포 중에 멈줔다 — 쉬고 나서 본문부터 */
+      S.heldGap = false;
+      var mode = S.mode;
+      paint('playing');
+      gapThen(function () {
+        if (mode === 'device') speakNext(S.token);
+        else playChunk(S.token);
+      });
+      return;
+    }
     if (S.mode === 'device' && 'speechSynthesis' in W) {
       try { W.speechSynthesis.resume(); paint('playing'); return; } catch (e) {}
     }
@@ -511,6 +608,8 @@
 
   function stopAudio() {
     S.token++;
+    cancelGap();
+    S.heldGap = false;
     S.playing = false;
     S.paused = false;
     S.chunkAt = 0;
@@ -542,8 +641,9 @@
     S.rate = i >= 0 ? RATES[i] : 1;
     try { W.localStorage.setItem(RATE_KEY, String(S.rate)); } catch (e) {}
     applyRate();
-    /* 기기 음성은 진행 중인 문장의 속도를 바꿀 수 없다 — 지금 묶음을 새 속도로 다시 읽는다 */
-    if (!quiet && S.mode === 'device' && S.playing && 'speechSynthesis' in W) {
+    /* 기기 음성은 진행 중인 문장의 속도를 바꿀 수 없다 — 지금 묶음을 새 속도로 다시 읽는다
+       (v319 · 한 템포 중이면 예약된 쉼을 그대로 두고 건드리지 않는다) */
+    if (!quiet && S.mode === 'device' && S.playing && !S.gapTimer && 'speechSynthesis' in W) {
       S.gen++;
       try { W.speechSynthesis.cancel(); } catch (e) {}
       speakNext(S.token);
@@ -573,7 +673,7 @@
     S.mode = 'device';
     S.gen++;
     try { W.speechSynthesis.cancel(); } catch (e) {}
-    S.spoken = splitChunks(text);
+    S.spoken = chunksFor(idx);      /* v319 · 제목 단독 청크 + 본문 묶음(같은 경계에서 한 템포) */
     S.spokenAt = 0;
     paint('playing');
     speakNext(my);
@@ -599,6 +699,13 @@
     u.onend = function () {
       if (my !== S.token || !S.playing || g !== S.gen) return;
       S.spokenAt++;
+      markTiming('ended', S.idx, S.spokenAt - 1);
+      /* v319 · 기기 음성도 제목 발화가 끝나면 같은 700ms 한 템포 뒤 본문 */
+      var tn = S.titleN[S.idx] || 0;
+      if (tn && S.spokenAt === tn && S.spokenAt < S.spoken.length) {
+        gapThen(function () { speakNext(my); });
+        return;
+      }
       speakNext(my);
     };
     u.onerror = function () {
@@ -609,6 +716,7 @@
     };
     speechUtt = u;
     try { W.speechSynthesis.speak(u); } catch (e) {}
+    markTiming('start', S.idx, S.spokenAt);
   }
 
   /* ── 6) 버튼 ───────────────────────────────────────────────────────── */
@@ -678,6 +786,7 @@
     },
     closed: function () {
       S.cont = false;
+      S.heldGap = false;
       stopAudio();
     },
     synced: function (idx) {
@@ -686,6 +795,8 @@
       if (idx === S.idx) { markListBtns(); return; }
       S.idx = idx;
       S.chunkAt = 0;
+      cancelGap();
+      S.heldGap = false;
       if (S.playing) { playAt(idx, S.cont); return; }
       paint(S.paused ? 'paused' : 'idle');
     },
@@ -696,8 +807,21 @@
         mode: S.mode, engine: S.lastEngine, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
         rate: S.rate, audioRate: audio ? audio.playbackRate : null,
         audioPitch: audio ? (audio.preservesPitch !== false) : null,
-        head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })()
+        head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })(),
+        /* v319 · 제목 단독 청크 수·한 템포 상태 */
+        titleChunks: S.idx >= 0 ? (S.titleN[S.idx] || 0) : 0,
+        gapMs: GAP_MS, gapActive: !!S.gapTimer, heldGap: !!S.heldGap
       };
+    },
+    /* v319 · 검증용 — ended → start 실측 기록 */
+    timing: function () { return S.timing.slice(); },
+    /* v319 · 검증용 — 이 기사의 제목 청크 / 본문 첫 묶음 */
+    parts: function (idx) {
+      var items = list();
+      var n = (typeof idx === 'number' && idx >= 0) ? idx : Math.max(0, S.idx);
+      if (!items.length) return { title: '', titleChunks: [], bodyChunks: [] };
+      var plan = articlePlan(items[n]);
+      return { title: plan.title, titleChunks: splitChunks(plan.title), bodyChunks: splitChunks(plan.body) };
     },
     /* v318 · 검증용 — 이 기사를 어떤 문자열로 읽는지 그대로 돌려준다 */
     text: function (idx) {
@@ -708,7 +832,8 @@
     chunks: function (idx) {
       var items = list();
       var n = (typeof idx === 'number' && idx >= 0) ? idx : Math.max(0, S.idx);
-      return items.length ? splitChunks(articleText(items[n])) : [];
+      /* v319 · 실제로 읽는 묶음 그대로 — chunks[0]=제목, chunks[1..]=본문 */
+      return items.length ? chunksFor(n).slice() : [];
     },
     setRate: function (r) { setRate(r); return S.rate; }
   };

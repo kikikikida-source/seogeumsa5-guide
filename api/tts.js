@@ -316,7 +316,7 @@ async function synthesizeGoogleTranslate(text) {
   return { buf: Buffer.concat(bufs), mimeType: 'audio/mpeg', voice: 'ko-KR-google-female' };
 }
 
-async function synthesizeEdgeNeural(text, personaId) {
+async function synthesizeEdgeNeural(text, personaId, totalTimeout = 9000) {
   const EDGE_MAP = {
     seo: { voice: 'ko-KR-SunHiNeural', rate: '+2%', pitch: '+0Hz' },
     yeonhwa: { voice: 'ko-KR-SunHiNeural', rate: '-5%', pitch: '+5Hz' },
@@ -360,7 +360,7 @@ async function synthesizeEdgeNeural(text, personaId) {
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(() => done(chunks.length ? { buf: Buffer.concat(chunks), mimeType: 'audio/mpeg', voice: cfg.voice } : null), 1200);
     };
-    const timer = setTimeout(() => done(null), 9000);
+    const timer = setTimeout(() => done(null), totalTimeout || 9000);
 
     sock = tls.connect(443, 'speech.platform.bing.com', { servername: 'speech.platform.bing.com' }, () => {
       const req = [
@@ -457,11 +457,36 @@ async function synthesizeEdgeNeural(text, personaId) {
   });
 }
 
+/* ── v319 · Edge Neural 1회 재시도 ─────────────────────────────────────
+   v318 검증에서 6건 중 1건이 Edge 첫 시도에서 일시적으로 빈 응답/오류를 내며
+   Google 폴백으로 떨어져 목소리가 잠깐 바뀌었다. engine:'edge' 요청은
+   200ms 쉬고 Edge 를 한 번 더 부른 뒤, 그래도 안 되면 폴백으로 내려간다.
+   두 시도 합계 상한 11.7초(5.0s + 0.2s + 6.5s) — 함수 maxDuration 30초 안에서 안전. */
+const EDGE_FIRST_TIMEOUT = 5000;
+const EDGE_RETRY_TIMEOUT = 6500;
+const EDGE_RETRY_GAP_MS = 200;
+const EDGE_MIN_BYTES = 1500;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function edgeOk(e) {
+  return !!(e && e.buf && e.buf.length > EDGE_MIN_BYTES);
+}
+
+async function synthesizeEdgeFirst(text, personaId) {
+  const first = await synthesizeEdgeNeural(text, personaId, EDGE_FIRST_TIMEOUT);
+  if (edgeOk(first)) return { ...first, attempt: 1 };
+  await sleep(EDGE_RETRY_GAP_MS);
+  const second = await synthesizeEdgeNeural(text, personaId, EDGE_RETRY_TIMEOUT);
+  if (edgeOk(second)) return { ...second, attempt: 2 };
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Access-Control-Expose-Headers', 'x-tts-engine, x-tts-voice');
+  res.setHeader('Access-Control-Expose-Headers', 'x-tts-engine, x-tts-voice, x-tts-attempt');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -515,12 +540,13 @@ export default async function handler(req, res) {
        Edge 가 막힐 때만 Google 번역/Gemini 로 내려간다. */
     const edgeFirst = prefer === 'edge' || personaId === 'anchor' || personaId === 'anchor_m';
     if (edgeFirst) {
-      const edge = await synthesizeEdgeNeural(text, personaId);
-      if (edge && edge.buf && edge.buf.length > 1500) {
+      const edge = await synthesizeEdgeFirst(text, personaId);
+      if (edge) {
         res.setHeader('Content-Type', 'audio/mpeg');
         res.setHeader('Content-Length', String(edge.buf.length));
         res.setHeader('x-tts-engine', 'edge-neural');
         res.setHeader('x-tts-voice', edge.voice);
+        res.setHeader('x-tts-attempt', String(edge.attempt));
         res.setHeader('Cache-Control', 'public, max-age=86400');
         return res.status(200).end(edge.buf);
       }
