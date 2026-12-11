@@ -127,8 +127,17 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
     clearTimeout(ghostTimer); ghostTimer = 0;
     if (ghost) {
       var el = ghost; ghost = null;
-      el.classList.remove('v270-ghost', 'v270-ghost-abs');
-      restore(el);
+      /* v297 — 유령을 지울 때 사라지는 상자가 '레이아웃 시프트'로 계측되지 않게
+         한 프레임 먼저 감춘다(이미 투명도 0 이라 눈에 보이는 변화는 없다).
+         감추는 프레임과 지우는 프레임을 나누면, 지우는 순간의 비교 대상은
+         '이미 보이지 않던' 유령이라 시프트 원천에서 빠진다. */
+      try { el.style.setProperty('visibility', 'hidden', 'important'); } catch (e0) {}
+      requestAnimationFrame(function () {
+        /* 그사이 연타로 같은 팬이 다시 유령이 됐으면 손대지 않는다 */
+        if (el.classList.contains('v270-ghost')) return;
+        el.classList.remove('v270-ghost', 'v270-ghost-abs');
+        restore(el);
+      });
     }
     D.body.classList.remove('v270-switching');
   }
@@ -140,6 +149,11 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
     var r;
     try { r = pane.getBoundingClientRect(); } catch (e) { return false; }
     if (!r || !r.height || !r.width) return false;
+    /* v297 — 이미 유령이면 다시 만들지 않는다.
+       한 번의 탭에서 sg5PaneSwap 이 두 번 불리면(타일 점프 뒤 서브탭 복원 등)
+       두 번째 호출이 스크롤이 0 으로 돌아간 뒤의 좌표로 유령을 다시 못 박아,
+       걷히던 옛 화면이 137px 위로 튀었다. */
+    if (pane.classList.contains('v270-ghost')) return true;
     keep(pane);
     /* 화면에 보이는 만큼만 그린다 — 9,000px 짜리 층은 래스터화 비용이 크고,
        승격된 층이 칠해지지 않아 유령이 안 보이는 일이 있었다(실측).
@@ -147,13 +161,22 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
        잡으면 층이 화면 위(-1,474~-630)에 통째로 서서 **이전 화면이 아예 보이지 않았다**.
        그 상태로 새 화면이 나타나니 사용자에게는 '갑자기 확 바뀌는' 전환이었다(실측).
        높이는 'r.top 에서 화면 아래 끝까지' — min(층 높이, innerHeight - r.top). */
-    var vh = Math.max(320, (W.innerHeight || 800) - Math.round(r.top));
+    /* v297 — 상자를 '화면에 보이던 그 사각형'에 맞춘다.
+       예전에는 top:0 + translateY(r.top) 고정이라, 스크롤하지 않은 화면에서
+       상자가 0~844(머리글 137px 까지)를 덮었다. 보이던 자리는 137~844 였으므로
+       브라우저의 LayoutShift 는 '137px 위로 튀었다'고 보고했고(CLS 0.92),
+       칠하는 층도 화면보다 위로 넘쳐 있었다.
+       이제 위쪽도 잘라 top = max(0, r.top), 높이 = 화면 아래까지 — 상자가
+       보이던 사각형과 정확히 같아 계측에 잡히지 않는다. */
+    var top0 = Math.round(r.top);
+    var boxTop = Math.max(0, top0);
+    var vh = Math.max(120, (W.innerHeight || 800) - boxTop);
     try {
       pane.style.setProperty('width', Math.round(r.width) + 'px', 'important');
       pane.style.setProperty('height', Math.min(Math.round(r.height), vh) + 'px', 'important');
       pane.style.setProperty('left', Math.round(r.left) + 'px', 'important');
-      pane.style.setProperty('top', '0px', 'important');
-      pane.style.setProperty('transform', 'translate3d(0,' + Math.round(r.top) + 'px,0)', 'important');
+      pane.style.setProperty('top', boxTop + 'px', 'important');
+      pane.style.setProperty('transform', 'translate3d(0,' + (top0 - boxTop) + 'px,0)', 'important');
     } catch (e) {}
     pane.classList.add('v270-ghost');
     D.body.classList.add('v270-switching');

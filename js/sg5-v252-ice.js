@@ -338,6 +338,8 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
   ].join(',');
 
   function scan() {
+    /* v297 — 전환 창이 열려 있으면 미룬다(레이아웃 훑기가 모션과 겹치지 않게) */
+    if (window.SG5V297 && SG5V297.busy()) { SG5V297.defer(scan); return; }
     var scope = D.querySelector('.rv-pane.is-active') || D;
     var nodes = [];
     try { nodes = Array.prototype.slice.call(scope.querySelectorAll(CAND)); } catch (e) { return; }

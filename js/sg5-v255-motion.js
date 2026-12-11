@@ -153,19 +153,28 @@ html body .sg5-liq-bar.is-slim{ box-shadow: none !important; }
     function paint() {
       /* v273 — 전환 중에는 제목 위치를 재지 않는다(끝나면 한 번) */
       if (window.SG5Smooth && SG5Smooth.pause(paint)) return;
+      /* v297 — 전환 창이 열려 있으면 미룬다(v297 가 시점을 잡는다) */
+      if (window.SG5V297 && SG5V297.busy()) { SG5V297.defer(paint); return; }
       var vh = W.innerHeight || 800;
       /* v269 — 한 번에 재고 한 번에 쓴다. 예전엔 제목마다 rect 를 재고 그 자리에서
          클래스를 바꿔, 두 번째 제목부터는 매번 문서 전체를 다시 배치했다. */
       var pane = D.querySelector('.rv-pane.is-active');
-      var meas = [], ready = 0;
+      var meas = [], ready = 0, below = 0;
+      /* v297 — 제목은 문서 순서대로(위→아래) 들어 있다. 화면 아래(vh*0.96)로
+         넘어간 첫 제목에서 재기를 멈춘다 — 그 뒤는 모두 더 아래라 결과가 같다.
+         30,000px 팬에서 매 스크롤(60~100회/초)마다 119개 rect 를 재던 것이
+         전환 5초에 446ms 를 먹던 주범이었다(실측). */
       for (var m = 0; m < items.length; m++) {
         var el0 = items[m];
         if (!el0.isConnected) continue;
         ready++;
         if (el0.classList.contains('is-in') || el0.classList.contains('v255-rev-done')) continue;
         if (pane && !pane.contains(el0)) continue;     /* 숨은 탭은 손대지 않는다 */
-        meas.push({ el: el0, r: el0.getBoundingClientRect() });
+        var rm = el0.getBoundingClientRect();
+        if (rm.height && rm.top >= vh * 0.96) { below = 1; break; }
+        meas.push({ el: el0, r: rm });
       }
+      void below;
       /* v276 — 열 것이 남지 않았으면 여기서 끝(스크롤마다 문서를 훑지 않는다) */
       if (!meas.length && ready) { paint.__idle = (paint.__idle || 0) + 1; return; }
       paint.__idle = 0;

@@ -1346,11 +1346,20 @@ function qualityTick(now,dt){
 function resize(){
   var r=cv.getBoundingClientRect();
   /* v273 — 전환 중 0 크기가 들어오면 이전 크기를 그대로 쓴다(캔버스 버퍼가 1~2px 로 줄어
-     화면이 비는 원인). 다음 프레임에 다시 잰다. */
+     화면이 비는 원인). 다음 프레임에 다시 잰다.
+     v297 — 숨은 화면(3D 가 display:none 인 팬)에서는 0×0 이 영원히 계속돼,
+     이 재시도가 매 프레임 자기를 다시 걸었다(유휴 1.6초에 567ms·CPU 35%).
+     다른 탭으로 넘어간 뒤에도 홈이 초당 8장으로 버벅이던 원인이다.
+     이제 6번까지만 다시 걸고 멈춘다 — 다시 보이면 tick 이 한 번 깨운다. */
   if(r.width<8||r.height<8){
-    if(!resize._q){ resize._q=1; requestAnimationFrame(function(){ resize._q=0; resize(); draw(); }); }
+    /* 6번까지만 다시 건다 — 숨은 화면에서 영원히 도는 것을 막는다 */
+    if(!resize._q&&(resize._n||0)<6){
+      resize._n=(resize._n||0)+1; resize._q=1;
+      requestAnimationFrame(function(){ resize._q=0; resize(); if(cv.width>8) draw(); });
+    }
     return;
   }
+  resize._n=0;
   VW=r.width; VH=r.height;
   DPR=dprNow();
   var wpx=Math.max(8,Math.round(VW*DPR)), hpx=Math.max(8,Math.round(VH*DPR));
@@ -6082,6 +6091,8 @@ playBtn.addEventListener("click",function(){ S.play=!S.play; updatePlay(); if(S.
 function tick(now){
   /* 앱이 화면 밖(카드가 안 보임)이라고 하면 그리지 않고 시간만 맞춘다 */
   if(R.__visible===false){ S.lastT=now; requestAnimationFrame(tick); return; }
+  /* v297 — 다시 보이는 순간이면 0 크기 재시도 횟수를 되살린다 */
+  if(resize._n&&(cv.width<8||cv.height<8)) resize._n=0;
   var dt=Math.min(64, now-(S.lastT||now)); S.lastT=now;
   S.heart=now; S.frames=(S.frames||0)+1;
   try{ qualityTick(now,dt); }catch(e){}

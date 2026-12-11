@@ -270,8 +270,18 @@ html:root body .a246-sheet.is-open{ visibility: visible; pointer-events: auto; }
         }
       });
       if (!REDUCED && !same && oldSub && newSub) {
-        if (subGhost) clearSubGhost();
-        ghosted = makeSubGhost(oldSub);
+        /* v297 — 화면(팬) 자체가 바뀌는 중이면 서브탭 유령을 만들지 않는다.
+           타일을 누르면 sg5ExpandAncestors 가 서브탭을 되돌리며 sg5SubSwap 을
+           함께 부르는데, 팬 전체를 덮는 유령 위에 서브패널 유령이 또 얹혀
+           두 겹의 옛 화면이 겹쳤고(실측 65~80ms 의 rect 계산 포함), 새 화면이
+           걷힌 뒤에 낡은 서브패널 그림자만 남는 경우도 있었다. */
+        if (W.SG5V297 && W.SG5V297.paneSwitching && W.SG5V297.paneSwitching()) {
+          if (subGhost) clearSubGhost();
+          ghosted = false;
+        } else {
+          if (subGhost) clearSubGhost();
+          ghosted = makeSubGhost(oldSub);
+        }
       }
       apply(id, opts);
       if (ghosted) {
@@ -279,6 +289,7 @@ html:root body .a246-sheet.is-open{ visibility: visible; pointer-events: auto; }
         if (actSub === subGhost) clearSubGhost();
         else armSubGhost();
       } else if (subGhost) {
+        /* v297 가 팬 전환 중이라고 해서 건너뛴 경우 — 남아 있던 유령만 걷는다 */
         clearSubGhost();
       }
     } catch (e) {

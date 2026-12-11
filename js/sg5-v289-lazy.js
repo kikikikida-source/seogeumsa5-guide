@@ -142,6 +142,13 @@
   function afterMount(pane) {
     clearTimeout(afterT);
     afterT = setTimeout(function () {
+      /* v297 — 전환 창이 열려 있으면 이 알림(rescan·resize·mounted)을 미룬다.
+         탭을 누른 순간(pointerdown)에 팬을 미리 붙이면 이 알림이 곷바로 따라와
+         클릭 직전에 문서 전체를 다시 쟀다(실측: 실제 탭 전환에서 긴 작업 33회/4.7초). */
+      if (W.SG5V297 && W.SG5V297.busy()) {
+        W.SG5V297.defer(function () { afterMount(pane); });
+        return;
+      }
       safe(function () { if (W.SG5Perf && W.SG5Perf.rescan) W.SG5Perf.rescan(); });
       safe(function () { W.dispatchEvent(new Event('resize')); });
       safe(function () {

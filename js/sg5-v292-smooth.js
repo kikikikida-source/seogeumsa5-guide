@@ -348,9 +348,17 @@
              새 화면만 보였다(실측 프레임: 스크롤 600 전환 = 한 프레임에 끝).
              첫 프레임 직전에 놓아야 '옛 화면 → 새 화면'이 눈에 보인다. */
           g.__v292ghost.pause();
-          (function (an) {
-            requestAnimationFrame(function () { try { an.play(); } catch (e) {} });
-          })(g.__v292ghost);
+          /* v297 — 걷기 시작을 '본 작업이 끝난 조용한 프레임'까지 미룬다.
+             예전에는 다음 rAF 에서 바로 play 해, 500ms 짜리 배치가 도는 동안
+             150ms 걷기가 6fps 로 끊겨 흘렀다(실측: 전환 한 번에 프레임 4~6장).
+             v297 가 있으면 그쪽이 시점을 잡고, 없으면 예전대로. */
+          if (W.SG5V297 && W.SG5V297.revealGhost) {
+            safe('v297reveal', function () { W.SG5V297.revealGhost(g.__v292ghost, g); });
+          } else {
+            (function (an) {
+              requestAnimationFrame(function () { try { an.play(); } catch (e) {} });
+            })(g.__v292ghost);
+          }
         } catch (e) {}
       }
       return r;
