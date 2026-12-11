@@ -1010,12 +1010,55 @@ function C(key){
   if(key==="site")   return dk?p.site:LD.firm;
   return p[key];
 }
-function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+(a===undefined?1:a)+")"; }
+/* ══ v300 · 색 문자열 재사용 ─────────────────────────────────────
+   주변 4,300동 × 면 3~4개 × 프레임마다 `rgba(r,g,b,a)` 문자열을 새로 만들면
+   초당 수십만 개의 문자열이 GC 로 쌓여 프레임이 들썩인다(화질 단계가 내려가는 원인).
+   같은 색·투명도는 한 번 만든 문자열을 다시 쓴다. 색 성분은 0~255 정수로 맞추고
+   투명도는 1/255 눈금 — 화면에서 구분되지 않는 차이만 생긴다. */
+var _CS={}, _CSN=0;
+function rgba(c,a){
+  var ai=(a===undefined?255:(a*255+0.5)|0);
+  if(ai<0) ai=0; else if(ai>255) ai=255;
+  var k=((c[0]&255)<<16|(c[1]&255)<<8|(c[2]&255))*256+ai;
+  var s=_CS[k];
+  if(s!==undefined) return s;
+  if(_CSN>9000){ _CS={}; _CSN=0; }
+  s="rgba("+(c[0]&255)+","+(c[1]&255)+","+(c[2]&255)+","+(ai/255).toFixed(3)+")";
+  _CS[k]=s; _CSN++;
+  return s;
+}
 function mix(a,b,t){
   return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)];
 }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function rad(d){ return d*Math.PI/180; }
+/* v300 — 투영 스크래치: 화면 좌표 한 점을 담는 상자를 미리 만들어 두고 돌려 쓴다.
+   (매 호출 {x,y,z,k} 객체를 새로 만들면 프레임당 만 개가 넘는 쓰레기가 됐다) */
+function pjBox(){ return {x:0,y:0,z:0,k:0,ok:false}; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v300.3 · (사용자 2026-12-11 12:39) — 화질·주변건물·도로·터치감 고도화
+   "v299.1 상하 방향은 이제 맞아요! 화질·주변건물·도로·터치감만 한 단계 더 고도화"
+   ────────────────────────────────────────────────────────────────
+   ① 화질 — 프레임에서 가장 비싼 '주변 4,300동'을 다시 짰다.
+      · 동 하나에 코너 8점만 투영해 면·지붕·파라펫이 함께 쓴다(v299 는 면마다 4점,
+        동당 30여 점 = 프레임 10만 점, 매번 객체 생성).
+      · 층 띠·창틀은 vEdge(수직 모서리 계산식)로 — 층마다 4점 투영이 사라졌고,
+        면 clip()(캔버스에서 가장 비싼 연산)을 걷었다.
+      · 11px 미만 집 2,000채는 색(톤13 × 거리12)별로 모아 한 경로로 채운다(채우기 4,000 → 20여).
+      · rgba() 문자열을 재사용(프레임당 문자열 쓰레기 0). 6구역 매스 층선도 vEdge.
+      · 화질 사다리: 3.5 → 3.31 → 3.17 (2.73 은 프레임이 무너질 때만). 유예·표본 확대.
+      · 선 굵기를 기기 픽셀 정수 배로(lw), 배지·이름표 글씨·테두리를 픽셀 격자에(snapPx).
+   ② 배지 — 옥상 폭 안에서 좌우로도 살짝 비켜 서고, 자리가 없으면 한 줄 더 물러난다.
+   ③ 도로 — 교차로 접근 차로 진행 화살표, 연석이 차도에 드리우는 그늘,
+      지하철 서동역 출입구 1~4번(OSM 실좌표)·역 광장·4호선 이름표, 버스정류장
+      (서1동 새마을금고·반송로) 표식, 단지 정문 진입로·차선·보행 띠·볼라드·안내판.
+   ④ 주변 건물 — 옥상 난간(가로대+기둥), 창틀 리듬을 44px 부터(전 66px), 저층부 상가 칸,
+      운동장 6레인·하프라인·가운데 원, 6구역 그늘면 대비 강화.
+   ⑤ 터치 — 두 손가락 초점 줌(손끝 아래 지면점을 그 자리에 붙잡는다), 두 손가락 회전,
+      극한 틸트 스프링 복귀(ζ0.72), 프리셋·동 선택 카메라 easeOutCubic 보간.
+      드래그 부호는 **v299.1 그대로** (az=az0+dx·GAIN_AZ, polar=polar0+dy·GAIN_POL).
+   ══════════════════════════════════════════════════════════════════ */
 
 /* ══════════════════════════════════════════════════════════════════
    v299 · (사용자 2026-12-11 10:24)
@@ -1821,6 +1864,30 @@ function drawSchoolGrounds(){
     strokeGroundPoly(sc.pitch, light?"rgba(160,104,86,.7)":"rgba(140,110,96,.5)", 1.1, 0.17);
     var inner=shrinkPoly(sc.pitch, 0.74);
     fillGroundPoly(inner, gcol(light?mix(LD.grass2,[126,158,108],0.45):mix(LD.grass2,[26,42,34],0.55)), 0.95, 0.18);
+    /* v300 — 운동장 트랙: 6레인 경계선과 잔디 필드. 전에는 흙 띠 하나뿐이라
+       운동장이 '갈색 판'으로 보였다(사용자: 주변 건물·시설이 디테일했으면).
+       가까운 학교만 그린다(화면에서 띠가 구분되는 거리). */
+    if(d<900){
+      var lane=light?"rgba(250,250,246,0.50)":"rgba(216,226,240,0.22)";
+      for(var ln2=1;ln2<=6;ln2++){
+        var lf=1-ln2*0.045;
+        if(lf<0.72) break;
+        strokeGroundPoly(shrinkPoly(sc.pitch,lf), lane, lw(0.7), 0.19);
+      }
+      /* 필드 — 하프라인과 가운데 원 */
+      var cx2=0, cz2=0, pi2;
+      for(pi2=0;pi2<inner.length;pi2++){ cx2+=inner[pi2][0]; cz2+=inner[pi2][1]; }
+      cx2/=inner.length; cz2/=inner.length;
+      var lnA=inner[0], lnB=inner[2];
+      strokeGroundPoly([[lnA[0],lnA[1]],[lnB[0],lnB[1]]], lane, lw(0.6), 0.19);
+      var fp=project([cx2,hgt(cx2,cz2)+0.7,cz2]);
+      if(fp){
+        var flat2=Math.max(0.22,Math.sin(rad(S.polar)));
+        var rr=Math.max(2,fp.k*Math.min(9,Math.abs(lnB[0]-lnA[0])*0.16));
+        ctx.beginPath(); ell(ctx,fp.x,fp.y,rr,rr*flat2,0,0,Math.PI*2);
+        ctx.strokeStyle=lane; ctx.lineWidth=lw(0.6); ctx.stroke();
+      }
+    }
   }
 }
 
@@ -2239,6 +2306,57 @@ function toCam(p){
    주변 4,300동 × 2번 × {입력배열 + 출력객체} = 프레임당 1.7만 개 쓰레기가
    GC 멈칩을 만들던 것을 없앤다. */
 var PJA={x:0,y:0,z:0,k:0}, PJB={x:0,y:0,z:0,k:0};
+/* v300 — 주변 건물 투영 스크래치(코너 4 + 꼭대기 4 + 파라펫 안쪽 4). */
+var NBX=[], NB_CB=[], NB_CT=[], NB_IQ=[], NBX0=0;
+/* v300 — vEdge 계산 결과 네 점(층 띠·창틀용) */
+var EBX=[pjBox(),pjBox(),pjBox(),pjBox()];   /* 모듈 로드 시 바로 채운다(6구역 매스가 먼저 그려질 수 있다) */
+function ebScratch(){ if(!EBX.length){ for(var _e=0;_e<4;_e++) EBX.push(pjBox()); } }
+function nbScratch(){
+  for(var _i=0;_i<12;_i++) NBX.push(pjBox());
+  for(_i=0;_i<4;_i++){ NB_CB.push(NBX[_i]); NB_CT.push(NBX[4+_i]); NB_IQ.push(NBX[8+_i]); }
+  NBX0=1; ebScratch();
+}
+/* ══ v300 · 작은 집 묶어 그리기 ──────────────────────────────────────
+   11px 미만 집이 프레임에 2,000채 넘는다. 채마다 채우기 두 번씩 하면 4,000번이라
+   화질 단계가 내려간다. 색(톤 13 × 거리 12칸)별로 좌표만 모아 두었다가 한 경로로 채운다.
+   거리 칸이 다른 묶음이 바뀔 때 비우므로 '먼 것 먼저' 순서도 지켜진다. */
+var TINYB={}, TINYN=0, TINYC=null;
+function tinyFlush(){
+  if(!TINYN) return;
+  var keys=[], kk;
+  for(kk in TINYB) if(TINYB[kk]&&TINYB[kk].n) keys.push(+kk);
+  keys.sort(function(a,b){ return (b%12)-(a%12); });   /* 먼 거리 칸부터 */
+  if(!TINYC) TINYC={};
+  var i, b, c;
+  for(var ki=0;ki<keys.length;ki++){
+    kk=keys[ki]; b=TINYB[kk];
+    c=TINYC[kk];
+    if(!c) c=TINYC[kk]=tinyColors((kk/12)|0, kk%12);
+    if(b.w.length){
+      ctx.beginPath();
+      for(i=0;i<b.w.length;i+=4) ctx.rect(b.w[i],b.w[i+1],b.w[i+2],b.w[i+3]);
+      ctx.fillStyle=c.w; ctx.fill();
+    }
+    if(b.r.length){
+      ctx.beginPath();
+      for(i=0;i<b.r.length;i+=8){
+        ctx.moveTo(b.r[i],b.r[i+1]); ctx.lineTo(b.r[i+2],b.r[i+3]);
+        ctx.lineTo(b.r[i+4],b.r[i+5]); ctx.lineTo(b.r[i+6],b.r[i+7]);
+        ctx.closePath();
+      }
+      ctx.fillStyle=c.r; ctx.fill();
+    }
+    b.w.length=0; b.r.length=0; b.n=0;
+  }
+  TINYN=0;
+}
+function tinyColors(tone,bk){
+  var tn=NBT[tone]||NBT[0], darkT=(S.theme==="dark"), dist=bk*90+45;
+  var wallC=darkT?mix(tn.f,[18,22,28],0.70):mix(tn.f,tn.s,0.46);
+  if(LGT.dir>0.02 && !darkT) wallC=mix(wallC,[255,252,244],0.10*LGT.dir);
+  var roofC=darkT?mix(tn.t,[20,26,36],0.80):mix(tn.t,[228,235,245],0.44);
+  return {w:rgba(nfog(wallC,dist),0.95), r:rgba(nfog(roofC,dist),0.96)};
+}
 function projS(x,y,z,o){
   var dx=x-cam.x, dy=y-cam.y, dz=z-cam.z;
   var zv=dx*fwd.x+dy*fwd.y+dz*fwd.z;
@@ -2250,6 +2368,23 @@ function projS(x,y,z,o){
   return true;
 }
 function scr(c){ return {x:VW/2+c.x*focal/c.z, y:VCY-c.y*focal/c.z}; }
+/* v300 — 수직 모서리 위, 지면에서 t(m) 높이의 화면 좌표.
+   ***건물 층 띠·창틀은 층마다 4점을 다시 project() 했다(20층 건물 한 면에 80점).***
+   수직선은 카메라 공간에서 (r, u, z) 가 높이에 대해 1차식이라, 바닥 투영 한 점만 있으면
+   어떤 높이든 계산으로 바로 나온다 — 투영 0회, 객체 0개.
+     r = dx·rgt.x + dz·rgt.z (수직 이동과 무관: rgt.y=0)
+     u = u0 + t·upv.y ,  z = z0 + t·fwd.y
+   ※ rgt 는 y 성분이 없고, 위 방향은 월드 +y 다. */
+function vEdge(B,t,o){
+  var zv=B.z+t*fwd.y;
+  if(zv<8||!fin(zv)) return false;
+  var k=focal/zv;
+  o.z=zv; o.k=k;
+  o.x=VW/2+((B.x-VW/2)*B.z*k0f)*k;
+  o.y=VCY-((VCY-B.y)*B.z*k0f)*k;
+  return true;
+}
+var k0f=1;   /* 1/focal — vEdge 에서 쓴다(resize 끝에 갱신) */
 /* 근평면 클리핑 후 채우기 */
 function fill3(pts, style, stroke){
   var cp=[], i;
@@ -2364,7 +2499,7 @@ function syncHudSoon(){}
    기기·화면·장면(FPS)에 맞는 값을 스스로 찾는다.
    ※ 캔버스 버퍼는 정수 픽셀이라, 변환은 DPR 이 아니라 실제 비율(wpx/VW)로 잡는다.
      DPR 2.75 같은 값에서도 1:1 픽셀 대응이 되어 흐려지지 않는다. */
-var DPR_MAX=3.5, QSTEP=[1,0.92,0.84,0.76];   /* 기기 DPR 까지(갤럭시 3.5x) — 무거우면 3.22 → 2.94 → 2.66 */
+var DPR_MAX=3.5, QSTEP=[1,0.945,0.905,0.78];   /* 기기 DPR 까지(갤럭시 3.5x) — 무거우면 3.5 → 3.31 → 3.17, 정말 무거울 때만 2.73 */
 var QI=0, QLOCK=false, DPROVR=0;
 var QSTAT={t:0,dt:16.7,draw:4,cool:0,dn:0,up:0};
 function dprCap(){ return Math.min(window.devicePixelRatio||1, DPR_MAX); }
@@ -2373,8 +2508,13 @@ function dprNow(){
   var c=dprCap();
   return Math.max(1, c*(QSTEP[QI]||1));
 }
-/* 화면 선 굵기 — 기기 픽셀 1개보다 얇게 그리면 안티앨리어싱에 먹혀 흐려진다 */
-function lw(v){ return Math.max(v, 1.02/DPR); }
+/* 화면 선 굵기 — 기기 픽셀 1개보다 얇게 그리면 안티앨리어싱에 먹혀 흐려진다.
+   v300 — 굵기를 '기기 픽셀 정수 배'로 맞춘다(1.0·2.0·3.0 픽셀). 반 픽셀에 걸친
+   선은 안티앨리어싱으로 양쪽에 번져 회색으로 흐려지는데, 정수 픽셀 선은 또렷하다. */
+function lw(v){
+  var px=Math.max(1, Math.round((v||0)*DPR));
+  return px/DPR;
+}
 /* 기기 픽셀 격자에 맞추기 — 글씨·테두리가 반픽셀에 걸려 번지는 것을 막는다 */
 function snapPx(v){ return Math.round(v*DPR)/DPR; }
 /* 그리는 시간을 보고 화질 단계를 한 칸 올리거나 내린다(2회 연속 같은 판단일 때만) */
@@ -2389,12 +2529,21 @@ function qualityTick(now,dt){
      낮췄다. 전에는 3.5 → 2.1 까지 네 칸을 내려가 화질이 반토막 났고, 60Hz 기기
      (dt 16.7ms)에서는 '가볍다'(dt<15.8) 판정이 영영 나지 않아 한 번 내려간 단계에
      갈혔다. 120Hz 기기도 주사율이 60Hz 로 떨어지면 같은 일이 생긴다. */
-  var heavy=(QSTAT.dt>22.5&&QSTAT.draw>7.6)||QSTAT.draw>13.2;
-  var light=(QSTAT.dt<20.0&&QSTAT.draw<5.6);
+  /* v300 — 문턱을 '정말 무거울 때'로 올리고 판단 표본을 늘렸다.
+     기기 DPR 3.5 를 쓰는 폰에서 한 칸(3.27)만 내려도 여전히 선명하고, 두 칸(3.10)이
+     사실상 바닥이다. 2.66 은 프레임이 무너질 때(초당 30장 아래)만 나온다.
+     한 번 내려간 뒤 곧바로 다시 재지 않도록 유예(콜)도 길게 잡는다. */
+  /* 단계가 낮을수록(이미 선명도가 낮을수록) 더 확실한 증거를 요구한다 —
+     3.17 아래로는 프레임이 무너질 때만 내려간다. */
+  var deep=(QI>=2);
+  var heavy=deep ? ((QSTAT.draw>19.5)||(QSTAT.dt>40.0&&QSTAT.draw>12.0))
+                 : ((QSTAT.draw>15.5)||(QSTAT.dt>26.0&&QSTAT.draw>9.0));
+  var need=deep?5:4;
+  var light=(QSTAT.dt<20.5&&QSTAT.draw<6.0);
   if(heavy&&QI<QSTEP.length-1){
-    if(++QSTAT.dn>=3){ QI++; QSTAT.dn=0; QSTAT.up=0; QSTAT.cool=now+3000; QSTAT.draw=5; resize(); S.dirty=true; }
+    if(++QSTAT.dn>=need){ QI++; QSTAT.dn=0; QSTAT.up=0; QSTAT.cool=now+4200; QSTAT.draw=5; resize(); S.dirty=true; }
   }else if(light&&QI>0){
-    if(++QSTAT.up>=2){ QI--; QSTAT.up=0; QSTAT.dn=0; QSTAT.cool=now+3500; QSTAT.draw=5; resize(); S.dirty=true; }
+    if(++QSTAT.up>=2){ QI--; QSTAT.up=0; QSTAT.dn=0; QSTAT.cool=now+3000; QSTAT.draw=5; resize(); S.dirty=true; }
   }else{ QSTAT.dn=0; QSTAT.up=0; }
 }
 function resize(){
@@ -2416,7 +2565,8 @@ function resize(){
   VW=r.width; VH=r.height;
   DPR=dprNow();
   var wpx=Math.max(8,Math.round(VW*DPR)), hpx=Math.max(8,Math.round(VH*DPR));
-  if(cv.width!==wpx||cv.height!==hpx){ cv.width=wpx; cv.height=hpx; }
+  var realloc=false;
+  if(cv.width!==wpx||cv.height!==hpx){ cv.width=wpx; cv.height=hpx; realloc=true; }
   /* 실제 버퍼 비율로 변환 — 반올림된 픽셀과 1:1 로 맞춘다 */
   ctx.setTransform(wpx/VW,0,0,hpx/VH,0,0);
   /* 픽셀 격자에 붙은 얇은 선이 흐려지지 않게 */
@@ -2424,6 +2574,10 @@ function resize(){
   syncDockVar();
   updateFocal();
   collectUIBOX();
+  /* v300 — 화질 단계·크기가 막 바뀐 직후(버퍼 재할당)의 한두 프레임은 판단에서 뺀다.
+     크기가 그대로인 resize(레이아웃 재측정)에서는 유예를 늘리지 않는다 — 그러면
+     화질 판단이 영영 막힌다. */
+  if(realloc) QSTAT.cool=Math.max(QSTAT.cool||0, performance.now()+900);
 }
 /* 전체화면 하단 독 높이를 CSS 변수로 넘긴다 — 그 위로 프리셋·줌 버튼을 올린다 */
 function syncDockVar(){
@@ -2447,6 +2601,7 @@ function updateFocal(){
   if(!fin(focal)||focal<20) focal=Math.max(120,VH*0.62);
   VCY=VH*0.5-(S.cy||0);
   if(!fin(VCY)) VCY=VH*0.5;
+  k0f=1/(focal||500);   /* v300 — vEdge(수직 모서리 높이→화면) 용 */
 }
 function fog(col,dist){
   var t=clamp((dist-900)/3400,0,0.30);
@@ -3691,6 +3846,11 @@ function drawRoads(){
       offLine(-(rd.w/2+1.05), 0.16, joint, false, [0.5,0.62]);
       offLine(rd.w/2+0.16, 0.12, curbSh, false, null);
       offLine(-(rd.w/2+0.16), 0.12, curbSh, false, null);
+      /* v300 — 연석이 차도에 드리우는 그늘 한 줄(차도 안쪽 0.35m) */
+      if(kk*rd.w>26){
+        offLine(rd.w/2-0.30, 0.20, curbSh, false, null);
+        offLine(-(rd.w/2-0.30), 0.20, curbSh, false, null);
+      }
     }
     /* ② 차선 — 중앙선(간선은 복선) · 차로 구분 점선 · 측대 안전선 */
     if(rd.c>=2 && kk*rd.w>16){
@@ -3714,6 +3874,8 @@ function drawRoads(){
   }
   /* ③ 횡단보도 · 정지선 — 2차로 이상 도로가 만나는 교차로, 그리고 학교 앞 */
   stage("cross",function(){ drawCrosswalks(R, wht); });
+  /* v300 — 횡단보도·정지선이 있는 교차로의 접근 차로에 진행 화살표 */
+  stage("arrows",function(){ drawRoadArrows(R, wht); });
   ctx.restore();
 }
 /* 두 구간의 평면 교차점 — OSM 길은 끝점을 공유하므로 끝점도 교차로 본다 */
@@ -3860,6 +4022,277 @@ function drawCrosswalks(R,col){
     }
   }
 }
+/* ══════════════════════════════════════════════════════════════════
+   v300 · 지하철 출입구 · 버스정류장 · 교차로 화살표 · 단지 정문 진입부
+   ────────────────────────────────────────────────────────────────
+   사용자(2026-12-11 12:39) "화질·주변건물·도로·터치감만 한 단계 더 고도화".
+   · 지하철: OSM(2026-12-11 조회) 4호선 서동역과 출입구 1~4번의 실제 좌표.
+     노선색은 부산 4호선 공식 색 #217DCB.
+   · 버스정류장: 구역 안내문에 적힌 실제 정류장 이름(서1동 새마을금고·반송로)을
+     각 도로 차도 밖 보도에 앉힌 자리.
+   · 교차로 화살표: 횡단보도가 있는 교차로의 접근 차로에 진행 방향 화살표.
+     (정지선·횡단보도만 있어 '어느 쪽으로 가는 길인지'가 안 읽히던 것을 보완)
+   · 정문 진입부: 차량 진입로 포장·보행 연결로·볼라드·안내판·정문 앞 횡단 띠.
+   ══════════════════════════════════════════════════════════════════ */
+var TRANSIT_EXITS=[
+  {x:928.4,z:376.3,no:1,st:"서동역"},
+  {x:942.4,z:388.3,no:2,st:"서동역"},
+  {x:964.9,z:329.9,no:3,st:"서동역"},
+  {x:979.4,z:340.9,no:4,st:"서동역"}
+];
+var TRANSIT_ST={st:"서동역", line:"부산 4호선", col:[33,125,203], x:951.5, z:364.2};
+var BUSSTOPS=[
+  {x:453.8,z:116.2,n:"서1동 새마을금고"},
+  {x:754.3,z:280.9,n:"반송로"}
+];
+/* 세계 좌표 구조 — 가까이 왔을 때만(표식만으로는 '무엇인지'가 안 서서) */
+function drawTransitMarks(light){
+  if(S.mode==="window") return;
+  var i, col=TRANSIT_ST.col;
+  /* v300 — 역 앞 광장: 출입구 표식이 '빈 땅에 뜬 점'으로 보이지 않게 바닥을 깐다.
+     서동역 출입구 1~4번을 모두 덮는 52×34m 포장(역 광장). */
+  var sd0=Math.hypot(TRANSIT_ST.x-cam.x,TRANSIT_ST.z-cam.z);
+  if(sd0<900){
+    var px0=TRANSIT_ST.x-26, px1=TRANSIT_ST.x+26, pz0=TRANSIT_ST.z-17, pz1=TRANSIT_ST.z+17;
+    var q0=project([px0,hgt(px0,pz0)+0.5,pz0]), q1=project([px1,hgt(px1,pz0)+0.5,pz0]),
+        q2=project([px1,hgt(px1,pz1)+0.5,pz1]), q3=project([px0,hgt(px0,pz1)+0.5,pz1]);
+    if(q0&&q1&&q2&&q3){
+      ctx.beginPath();
+      ctx.moveTo(q0.x,q0.y); ctx.lineTo(q1.x,q1.y); ctx.lineTo(q2.x,q2.y); ctx.lineTo(q3.x,q3.y); ctx.closePath();
+      ctx.fillStyle=light?"rgba(226,228,226,0.82)":"rgba(58,64,74,0.82)"; ctx.fill();
+      ctx.strokeStyle=light?"rgba(168,176,180,0.7)":"rgba(110,120,134,0.5)"; ctx.lineWidth=lw(0.9); ctx.stroke();
+    }
+  }
+  for(i=0;i<TRANSIT_EXITS.length;i++){
+    var e=TRANSIT_EXITS[i], d=Math.hypot(e.x-cam.x,e.z-cam.z);
+    if(d>340) continue;
+    var gy=hgt(e.x,e.z);
+    var pc=project([e.x,gy+0.5,e.z]);
+    if(!pc||pc.k*4<2.6) continue;
+    /* 계단 입구 — 낮은 벽 + 어두운 개구부 + 노선색 띠 지붕 */
+    mass3(e.x,e.z,3.6,2.6,0,gy,0.62, light?[208,212,216]:[50,54,62], light?[178,182,188]:[38,42,50], {pen:true});
+    var o0=project([e.x-1.25,gy+0.64,e.z-0.9]), o1=project([e.x+1.25,gy+0.64,e.z-0.9]),
+        o2=project([e.x+1.25,gy+0.64,e.z+0.9]), o3=project([e.x-1.25,gy+0.64,e.z+0.9]);
+    if(o0&&o1&&o2&&o3){
+      ctx.beginPath();
+      ctx.moveTo(o0.x,o0.y); ctx.lineTo(o1.x,o1.y); ctx.lineTo(o2.x,o2.y); ctx.lineTo(o3.x,o3.y); ctx.closePath();
+      ctx.fillStyle=light?"rgba(56,66,80,0.86)":"rgba(8,10,14,0.9)"; ctx.fill();
+      /* 계단 디딤 — 개구부 안쪽에 두 줄 */
+      ctx.strokeStyle=light?"rgba(190,198,208,0.5)":"rgba(150,165,185,0.35)";
+      ctx.lineWidth=lw(0.7);
+      for(var st2=1;st2<=2;st2++){
+        var t2=st2/3;
+        ctx.beginPath();
+        ctx.moveTo(o0.x+(o3.x-o0.x)*t2,o0.y+(o3.y-o0.y)*t2);
+        ctx.lineTo(o1.x+(o2.x-o1.x)*t2,o1.y+(o2.y-o1.y)*t2);
+        ctx.stroke();
+      }
+    }
+    mass3(e.x,e.z,3.9,2.9,0,gy+0.62,0.20, col, col, {edge:false});
+    /* 노선색 표지 기둥 — 출입구 번호가 읽히는 높이 */
+    line3([e.x+1.55,gy,e.z-1.15],[e.x+1.55,gy+2.5,e.z-1.15], rgba(light?[120,128,140]:[86,94,108],0.95), lw(1.1));
+    mass3(e.x+1.55,e.z-1.15,0.9,0.14,0,gy+2.05,0.62, col, col, {edge:false});
+  }
+  /* 버스정류장 — 기둥 + 표지판 + (가까우면) 쉘터 */
+  for(i=0;i<BUSSTOPS.length;i++){
+    var b=BUSSTOPS[i], bd=Math.hypot(b.x-cam.x,b.z-cam.z);
+    if(bd>420) continue;
+    var by=hgt(b.x,b.z);
+    var bp=project([b.x,by+1.3,b.z]);
+    if(!bp||bp.k*3<2.2) continue;
+    line3([b.x,by,b.z],[b.x,by+2.9,b.z], rgba(light?[116,124,134]:[130,140,152],0.95), lw(1.2));
+    /* 표지판 — 버스 그림 대신 노란 띠 두 줄(정류장 표지의 인상) */
+    var s0=project([b.x-0.62,by+2.35,b.z]), s1=project([b.x+0.62,by+2.35,b.z]),
+        s2=project([b.x+0.62,by+2.92,b.z]), s3=project([b.x-0.62,by+2.92,b.z]);
+    if(s0&&s1&&s2&&s3){
+      ctx.beginPath();
+      ctx.moveTo(s0.x,s0.y); ctx.lineTo(s1.x,s1.y); ctx.lineTo(s2.x,s2.y); ctx.lineTo(s3.x,s3.y); ctx.closePath();
+      ctx.fillStyle=light?"rgba(250,226,120,0.96)":"rgba(214,188,86,0.9)";
+      ctx.fill();
+      ctx.strokeStyle=light?"rgba(120,104,40,0.5)":"rgba(0,0,0,0.4)"; ctx.lineWidth=lw(0.6); ctx.stroke();
+    }
+    if(bd<150){
+      var sb=project([b.x,by,b.z]);
+      if(sb && sb.k*4>6){
+        mass3(b.x+2.4,b.z,4.4,1.5,0,by,2.35, light?[196,204,214]:[52,58,68], light?[150,158,170]:[40,46,56], {pen:true});
+        line3([b.x+0.9,by,b.z+0.55],[b.x+0.9,by+2.34,b.z+0.55], rgba(light?[120,128,140]:[96,104,118],0.9), lw(1.4));
+        line3([b.x+3.9,by,b.z+0.55],[b.x+3.9,by+2.34,b.z+0.55], rgba(light?[120,128,140]:[96,104,118],0.9), lw(1.4));
+        mass3(b.x+2.4,b.z-0.35,2.6,0.42,0,by+0.44,0.08, light?[178,140,96]:[70,54,40], light?[150,118,82]:[56,44,34], {});
+      }
+    }
+  }
+}
+/* 화면 표식 — 멀리서도 '역·출입구·정류장'이 읽히게. 세계 구조 위에 얹는다. */
+function drawTransitLabels(){
+  if(S.mode==="window") return;
+  var light=S.theme==="light", i;
+  var col=TRANSIT_ST.col;
+  for(i=0;i<TRANSIT_EXITS.length;i++){
+    var e=TRANSIT_EXITS[i], d=Math.hypot(e.x-cam.x,e.z-cam.z);
+    /* v300 — 출입구 번호는 구조(계단 입구)가 보이는 거리에서만. 멀리서는 역 이름표 하나로.
+       화면 가장자리(하단 독·줌 버튼)에 걸리는 표식은 그리지 않는다. */
+    if(d>340) continue;
+    var p=project([e.x,hgt(e.x,e.z)+1.1,e.z]);
+    if(!p) continue;
+    if(p.x<24||p.x>VW-24||p.y<24||p.y>VH-Math.max(24,S.dockH||0)-24) continue;
+    if(boxHits(UIBOX,p.x,p.y,12,12,4)) continue;
+    var r=clamp(p.k*1.9,5.0,7.6);
+    var fade=clamp((980-d)/220,0,1);
+    ctx.save(); ctx.globalAlpha=fade;
+    ctx.beginPath(); arcOk(ctx,p.x,p.y,r,0,Math.PI*2);
+    ctx.fillStyle=rgba(col,0.95); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,0.85)"; ctx.lineWidth=lw(0.9); ctx.stroke();
+    ctx.font="800 "+Math.max(6.4,r*1.16).toFixed(1)+"px -apple-system,system-ui,sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle="#fff";
+    ctx.fillText(String(e.no),p.x,snapPx(p.y+0.2));
+    ctx.restore();
+  }
+  /* 역 이름 — 화면에 여유가 있을 때만(줌이 가까울 때) */
+  var D=Math.hypot(TRANSIT_ST.x-cam.x,TRANSIT_ST.z-cam.z);
+  if(D<900){
+    var sp=project([TRANSIT_ST.x,hgt(TRANSIT_ST.x,TRANSIT_ST.z)+3.6,TRANSIT_ST.z]);
+    if(sp && sp.x>44 && sp.x<VW-44 && sp.y>20 && sp.y<VH-Math.max(30,S.dockH||0)-16
+       && !boxHits(UIBOX,sp.x,sp.y,70,16,4)){
+      ctx.save();
+      ctx.font="800 9.4px -apple-system,system-ui,sans-serif";
+      var tw=ctx.measureText(TRANSIT_ST.st).width;
+      var bh=15, bul=11;                       /* 노선 불릿 지름 */
+      var bw=tw+bul+16, bx=snapPx(sp.x), by=snapPx(sp.y);
+      roundRect(ctx,bx-bw/2,by-bh/2,bw,bh,7.5);
+      ctx.fillStyle=light?"rgba(255,255,255,0.95)":"rgba(18,22,30,0.92)"; ctx.fill();
+      ctx.strokeStyle=light?"rgba(60,60,67,0.16)":"rgba(255,255,255,0.18)"; ctx.lineWidth=lw(0.9); ctx.stroke();
+      /* 노선 불릿 — 부산4호선 공식 색(#217DCB)에 번호 4 */
+      var cxbx=bx-bw/2+3+bul/2, cyby=by;
+      ctx.beginPath(); arcOk(ctx,cxbx,cyby,bul/2,0,Math.PI*2);
+      ctx.fillStyle=rgba(col,0.98); ctx.fill();
+      ctx.font="800 7.2px -apple-system,system-ui,sans-serif";
+      ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText("4",cxbx,cyby+0.3);
+      ctx.font="800 9.4px -apple-system,system-ui,sans-serif";
+      ctx.fillStyle=light?"#2A2F38":"#E9EDF4"; ctx.textAlign="left";
+      ctx.fillText(TRANSIT_ST.st,bx-bw/2+3+bul+5,by+0.3);
+      ctx.restore();
+    }
+  }
+  /* 정류장 이름 */
+  for(i=0;i<BUSSTOPS.length;i++){
+    var b=BUSSTOPS[i], bd=Math.hypot(b.x-cam.x,b.z-cam.z);
+    if(bd>430) continue;
+    var bp=project([b.x,hgt(b.x,b.z)+3.4,b.z]);
+    if(!bp||bp.x<-30||bp.x>VW+30||bp.y<-14||bp.y>VH+14) continue;
+    var a2=clamp((430-bd)/160,0,1);
+    ctx.save(); ctx.globalAlpha=a2;
+    ctx.font="700 8.6px -apple-system,system-ui,sans-serif";
+    var w2=ctx.measureText(b.n).width+12, h2=13;
+    var x2=snapPx(bp.x), y2=snapPx(bp.y);
+    roundRect(ctx,x2-w2/2,y2-h2/2,w2,h2,6.5);
+    ctx.fillStyle=light?"rgba(255,255,255,0.92)":"rgba(20,24,32,0.88)"; ctx.fill();
+    ctx.strokeStyle=light?"rgba(60,60,67,0.18)":"rgba(255,255,255,0.2)"; ctx.lineWidth=lw(0.8); ctx.stroke();
+    ctx.fillStyle=light?"#3C4149":"#E7EBF2"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(b.n,x2,y2+0.3);
+    ctx.restore();
+  }
+}
+/* 교차로 접근 차로의 진행 화살표 — 횡단보도·정지선과 함께 읽히게 */
+function drawRoadArrows(R,W){
+  var CW=crosswalkData(), shown=0;
+  for(var i=0;i<CW.length && shown<7;i++){
+    var C=CW[i];
+    if(Math.hypot(C.x-cam.x,C.z-cam.z)>430) continue;
+    var A=R[C.a]; if(!A||A.c<2) continue;
+    var F=roadDirAt(A.p,C.x,C.z);
+    if(F.near>8) continue;
+    var lanes=clamp(Math.round(A.w/3.25),2,4);
+    for(var sd=-1;sd<=1;sd+=2){
+      var ux=F.ux*sd, uz=F.uz*sd;
+      var nx=-uz, nz=ux;
+      var base=[C.x+ux*13.5, C.z+uz*13.5];
+      var ln=Math.min(lanes,3);
+      for(var li=0;li<ln;li++){
+        var off=((li+0.5)/ln-0.5)*A.w*0.86;
+        laneArrow(base[0]+nx*off, base[1]+nz*off, ux, uz, nx, nz, W);
+      }
+      shown++;
+      if(shown>=7) break;
+    }
+  }
+}
+function laneArrow(px,pz,ux,uz,nx,nz,col){
+  /* 진행 방향 3.4m 줄기 + 1.9m 촉 — 실제 차로 화살표 비율 */
+  var pts=[[-3.0,-0.26],[0.2,-0.26],[0.2,-0.86],[2.2,0],[0.2,0.86],[0.2,0.26],[-3.0,0.26]];
+  var P=[], i, x, z;
+  for(i=0;i<pts.length;i++){
+    x=px+ux*pts[i][0]+nx*pts[i][1];
+    z=pz+uz*pts[i][0]+nz*pts[i][1];
+    var pr=project([x,hgt(x,z)+0.44,z]);
+    if(!pr) return;
+    P.push(pr);
+  }
+  ctx.beginPath();
+  ctx.moveTo(P[0].x,P[0].y);
+  for(i=1;i<P.length;i++) ctx.lineTo(P[i].x,P[i].y);
+  ctx.closePath();
+  ctx.fillStyle=col; ctx.fill();
+}
+/* 정문 진입부 — 차량 진입로 포장 · 보행 연결 · 볼라드 · 안내판 · 정문 앞 띠 */
+function drawEntryDetail(light){
+  if(S.mode==="window") return;
+  var gx=GATE.x, gz=GATE.z;
+  if(Math.hypot(gx-cam.x,gz-cam.z)>520) return;
+  var pave=rgba(gcol(light?[228,222,208]:[74,80,90]),0.95);
+  var edge=rgba(gcol(light?[186,180,166]:[44,50,60]),0.9);
+  /* 진입로 폭 11m, 정문에서 도로까지 24m */
+  var z0=gz+1.0, z1=gz-24.0;
+  var q=[project([gx-5.5,hgt(gx,z0)+0.68,z0]),project([gx+5.5,hgt(gx,z0)+0.68,z0]),
+         project([gx+5.5,hgt(gx,z1)+0.68,z1]),project([gx-5.5,hgt(gx,z1)+0.68,z1])];
+  if(q[0]&&q[1]&&q[2]&&q[3]){
+    ctx.beginPath();
+    ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y);
+    ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath();
+    ctx.fillStyle=pave; ctx.fill();
+    ctx.strokeStyle=edge; ctx.lineWidth=lw(1.0); ctx.stroke();
+    /* 진입로 가운데 차선 점선 */
+    ctx.setLineDash([3,5]);
+    ctx.strokeStyle=light?"rgba(120,120,112,0.5)":"rgba(180,190,205,0.3)";
+    ctx.beginPath();
+    for(var t=0.06;t<0.94;t+=0.12){
+      var ax=gx, az=z0+(z1-z0)*t, az2=z0+(z1-z0)*(t+0.06);
+      var pa=project([ax,hgt(ax,az)+0.7,az]), pb=project([ax,hgt(ax,az2)+0.7,az2]);
+      if(pa&&pb){ ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); }
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 정문 앞 보행 띠 — 진입로를 건너는 사람이 읽히게 */
+  var bw=WALK_CROSS(gx, gz-6.5, light);
+  /* 볼라드 2개 (보행로 입구) */
+  for(var b=-1;b<=1;b+=2){
+    var bx=gx+b*6.6, bz=gz+0.4, by=hgt(bx,bz);
+    mass3(bx,bz,0.42,0.42,0,by,0.86, light?[212,214,210]:[70,76,86], light?[164,168,166]:[54,60,70], {pen:true,shadow:true});
+  }
+  /* 안내판 — 진입로 서쪽 모서리 */
+  var sx=gx-7.4, sz=gz-2.2, sy=hgt(sx,sz);
+  mass3(sx,sz,1.9,0.16,0,sy+1.05,0.95, light?"rgba(38,64,98,0.96)":"rgba(38,52,72,0.96)", light?"rgba(52,78,112,0.96)":"rgba(30,42,58,0.96)", {pen:true});
+  line3([sx-0.7,sy,sz+0.1],[sx-0.7,sy+1.06,sz+0.1], rgba(light?[120,128,140]:[90,98,112],0.9), lw(1.4));
+  line3([sx+0.7,sy,sz+0.1],[sx+0.7,sy+1.06,sz+0.1], rgba(light?[120,128,140]:[90,98,112],0.9), lw(1.4));
+}
+/* 진입로를 가로지르는 보행 띠 — 흰 줄 두 개(운전자가 '여기는 사람이 지나는 곳'으로 읽는다) */
+function WALK_CROSS(cx,cz,light){
+  var col=light?"rgba(250,250,246,0.82)":"rgba(206,214,226,0.42)";
+  ctx.fillStyle=col;
+  var cz1=cz-1.0, cz2=cz+1.0;
+  for(var k=-2;k<=2;k++){
+    var x0=cx+k*2.1-0.42, x1=cx+k*2.1+0.42;
+    var a=project([x0,hgt(x0,cz1)+0.72,cz1]), b=project([x1,hgt(x1,cz1)+0.72,cz1]),
+        c=project([x1,hgt(x1,cz2)+0.72,cz2]), d=project([x0,hgt(x0,cz2)+0.72,cz2]);
+    if(!a||!b||!c||!d) continue;
+    ctx.beginPath();
+    ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y);
+    ctx.closePath(); ctx.fill();
+  }
+  return true;
+}
+
 function drawLandscaping(){
   var LD=LAND[S.season]||LAND.spring, light=S.theme==="light";
   var grass=light?LD.grass:mix(LD.grass,[14,24,18],0.62);
@@ -4567,7 +5000,7 @@ function drawBuilding(b,sun){
           /* v272 — 층 슬래브(발코니) 그림자 한 줄 — 입면에 리듬이 생긴다 */
           ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y);
           ctx.strokeStyle=light?"rgba(46,60,80,0.20)":"rgba(0,0,0,0.30)";
-          ctx.lineWidth=Math.max(0.6,Math.min(1.6,flhPx*0.12)); ctx.stroke();
+          ctx.lineWidth=lw(Math.max(0.6,Math.min(1.6,flhPx*0.12))); ctx.stroke();
         }
         /* v272 — 상가·저층부(1~2층)는 톤을 달리해 입면을 나눈다 */
         if(b.f>=5){
@@ -4580,14 +5013,14 @@ function drawBuilding(b,sun){
             ctx.fill();
             ctx.beginPath(); ctx.moveTo(pt2.x,pt2.y); ctx.lineTo(pt.x,pt.y);
             ctx.strokeStyle=light?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.14)";
-            ctx.lineWidth=1; ctx.stroke();
+            ctx.lineWidth=lw(1); ctx.stroke();
           }
         }
         /* 세로 창틀 — 면 폭에 맞춰 3~6칸 */
         var fw=Math.hypot(F.p1[0]-F.p0[0],F.p1[1]-F.p0[1]);
         var nv=clamp(Math.round(fw/3.1),2,6);
         ctx.strokeStyle=light?"rgba(250,250,248,0.55)":"rgba(255,255,255,0.10)";
-        ctx.lineWidth=Math.max(0.5,Math.min(1.5,flhPx*0.16));
+        ctx.lineWidth=lw(Math.max(0.5,Math.min(1.5,flhPx*0.16)));
         for(var vi=1;vi<nv;vi++){
           var t3=vi/nv;
           var ux=F.p0[0]+(F.p1[0]-F.p0[0])*t3, uz=F.p0[1]+(F.p1[1]-F.p0[1])*t3;
@@ -4598,7 +5031,7 @@ function drawBuilding(b,sun){
       }else{
         var step=Math.max(2,Math.round(b.f/Math.max(5,hgtPx/8)));
         ctx.strokeStyle=S.theme==="light"?"rgba(104,130,164,0.28)":"rgba(150,175,205,0.15)";
-        ctx.lineWidth=0.7;
+        ctx.lineWidth=lw(0.7);
         for(var fl2=step;fl2<b.f;fl2+=step){
           var yy=gy+fl2*FLOOR_H;
           var b1=project([F.p0[0],yy,F.p0[1]]), b2=project([F.p1[0],yy,F.p1[1]]);
@@ -4615,12 +5048,12 @@ function drawBuilding(b,sun){
       if(shp) shList.push(shp);
     }
     ctx.strokeStyle="rgba("+C("edge")[0]+","+C("edge")[1]+","+C("edge")[2]+","+C("edge")[3]+")";
-    ctx.lineWidth=0.8; ctx.stroke();
+    ctx.lineWidth=lw(0.8); ctx.stroke();
     var nd=F.n[0]*sd.x+F.n[2]*sd.z;
     if(sun.alt>1&&nd>0.2&&!occluded){
       ctx.beginPath();
       ctx.moveTo(F.q[3].x,F.q[3].y); ctx.lineTo(F.q[2].x,F.q[2].y);
-      ctx.strokeStyle="rgba(255,255,255,"+(0.55*nd)+")"; ctx.lineWidth=1.2; ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,"+(0.55*nd)+")"; ctx.lineWidth=lw(1.2); ctx.stroke();
     }
   }
   if(shList.length) fillFaceShadows(shList,C("shade"),S.theme==="light"?0.30:0.42);
@@ -4653,7 +5086,7 @@ function drawBuilding(b,sun){
     ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
     ctx.fillStyle=rgba(rc); ctx.fill();
     ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.8)":"rgba(255,255,255,0.10)";
-    ctx.lineWidth=0.8; ctx.stroke();
+    ctx.lineWidth=lw(0.8); ctx.stroke();
     var cxp=(rq[0].x+rq[2].x)/2, cyp=(rq[0].y+rq[2].y)/2;
     var rw=Math.abs(rq[1].x-rq[0].x);
     var isSel=(b.id===mainBox().id)&&S.mode!=="window";
@@ -4769,50 +5202,44 @@ function drawNeighbor(n,sun){
   /* v262 — 아주 작게 보이는 집(9px 미만)은 한 면으로 대신한다.
      700여 동 x 3~4면 채우기가 120Hz 에서 가장 무거운 부분이었다. */
   if(pixH<11){
+    /* v300 — 아주 작은 집은 '모아서 한 번에' 그린다.
+       화면에서 11px 미만인 집이 프레임에 2,000채 넘는다(전체의 90%). 채마다
+       fillRect + 지붕 사각형을 따로 채우면 상태 바꿈과 채우기 4,000번이 프레임을
+       잡아먹어 화질 단계가 2.66 으로 내려갔다. 이제 색(톤 13 × 거리 12칸)별로
+       좌표만 모아 두었다가 한 번의 경로로 채운다 — 채우기 4,000번 → 20여 번.
+       깊이 순서는 '먼 묶음 → 가까운 묶음'으로 지킨다(묶음이 바뀔 때 비운다). */
     var pr2=projS(n.x,gy,n.z,PJB)?PJB:null;
     if(!pr2) return;
     var wpx=Math.max(1,mid.k*n.w), hpx=Math.max(1,pixH);
-    /* v295 — 멀리 작게 보이는 집도 '벽 + 기울어진 지붕면' 두 도형으로 그린다.
-       전에는 벽 위에 흰 띠만 얹어 도시가 납작한 카펫처럼 보였다(사용자: 주변이
-       실체감이 없다). 지붕을 화면 원근(가운데에서 바깥으로 기우는) 사각형으로 얹으면
-       채우기 한 번만 더 들이고, 수천 채가 지붕이 있는 블록으로 읽힌다. */
-    var tn=NBT[nbTone(n)], darkT=(S.theme==="dark");
-    var wallC=darkT?mix(tn.f,[18,22,28],0.70):mix(tn.f,tn.s,0.46);
-    if(LGT.dir>0.02 && !darkT) wallC=mix(wallC,[255,252,244],0.10*LGT.dir);
-    /* 밤에는 지붕도 어둡게 — 낮에 준 푸른 기운을 밤 색으로 갈아 끼운다 */
-    var roofC=darkT?mix(tn.t,[20,26,36],0.80):mix(tn.t,[228,235,245],0.44);
     var x0=pr2.x-wpx/2, y0=pr2.y-hpx;
-    ctx.fillStyle=rgba(nfog(wallC,dist),0.95);
-    ctx.fillRect(x0,y0,wpx,hpx);
-    /* 지붕면 — 위변을 가운데에서 바깥쪽으로 조금 밀어 원근을 낸다.
-       아주 작은 집(4px 미만)은 지붕 사각형 대신 밝은 띠 한 줄로 끝낸다:
-       화면에서 구분되지 않는데 사각형 채우기는 수백 채가 모이면 예산을 먹는다. */
+    var bk=dist<1080?(dist/90)|0:11; if(bk>11) bk=11;
+    var key=nbTone(n)*12+bk;
+    var b=TINYB[key];
+    if(!b) b=TINYB[key]={w:[],r:[],n:0};
+    b.n++; TINYN++;
+    /* 지붕면 — 위변을 가운데에서 바깥쪽으로 조금 밀어 원근을 낸다. */
     if(hpx>=4 && wpx>=2.0){
       var shx=clamp((pr2.x-VW/2)*0.010,-hpx*0.5,hpx*0.5), shy=-Math.max(0.9,hpx*0.18);
-      ctx.beginPath();
-      ctx.moveTo(x0,y0);
-      ctx.lineTo(x0+wpx,y0);
-      ctx.lineTo(x0+wpx+shx,y0+shy);
-      ctx.lineTo(x0+shx,y0+shy);
-      ctx.closePath();
-      ctx.fillStyle=rgba(nfog(roofC,dist),0.96); ctx.fill();
+      b.r.push(x0,y0,x0+wpx,y0,x0+wpx+shx,y0+shy,x0+shx,y0+shy);
     }else if(hpx>=2.0 && wpx>=1.4){
-      ctx.fillStyle=rgba(nfog(roofC,dist),0.92);
-      ctx.fillRect(x0,y0,wpx,Math.max(0.8,hpx*0.22));
+      b.r.push(x0,y0,x0+wpx,y0,x0+wpx,y0+Math.max(0.8,hpx*0.22),x0,y0+Math.max(0.8,hpx*0.22));
     }
+    b.w.push(x0,y0,wpx,hpx);
     return;
   }
-  var faces=[], stroke=(pixH>16);
-  for(var f=0;f<4;f++){
-    var p0=cs[f], p1=cs[(f+1)%4];
-    var mx=(p0[0]+p1[0])/2, mz=(p0[1]+p1[1])/2;
-    var nx=mx-n.x, nz=mz-n.z, nl=Math.sqrt(nx*nx+nz*nz)||1; nx/=nl; nz/=nl;
-    if((cam.x-mx)*nx+(cam.z-mz)*nz<=0) continue;
-    var q=[project([p0[0],gy,p0[1]]),project([p1[0],gy,p1[1]]),
-           project([p1[0],gy+H,p1[1]]),project([p0[0],gy+H,p0[1]])];
-    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
-    faces.push({q:q,n:[nx,0,nz]});
+  /* 작은 집 묶음을 그리고 나서 이 건물(큰 것)을 그린다 — 깊이 순서 유지 */
+  if(TINYN) tinyFlush();
+
+  /* v300 — 코너 8점(아래 4 + 위 4)을 한 번만 투영해 모든 면·지붕이 함께 쓴다.
+     v299 까지는 면마다 4점을 다시 project() 해 동 하나에 30여 점, 프레임당 10만 점을
+     투영하며 그때마다 {x,y,z,k} 객체를 만들었다(주변 4,300동). 이제 동 하나에 8점이고,
+     투영 결과는 미리 만들어 둔 상자에 채운다 — 프레임 쓰레기 0. */
+  if(!NBX0) nbScratch();
+  for(var ci=0;ci<4;ci++){
+    NB_CB[ci].ok=projS(cs[ci][0],gy,cs[ci][1],NB_CB[ci]);
+    NB_CT[ci].ok=projS(cs[ci][0],gy+H,cs[ci][1],NB_CT[ci]);
   }
+  var stroke=(pixH>16);
   var sd=sunVecNow(sun);
   var T2=NBT[nbTone(n)];
   var nLight=S.theme==="light";
@@ -4820,9 +5247,16 @@ function drawNeighbor(n,sun){
   var lmS=(n.lmS!==undefined), lmA=(n.lmA!==undefined), lmH=(n.lmH!==undefined);
   var sideT=(S.theme==="dark")?mix(T2.s,[16,20,26],0.62):T2.s;
   var faceT=(S.theme==="dark")?mix(T2.f,[20,25,32],0.60):T2.f;
-  for(var k=0;k<faces.length;k++){
-    var F=faces[k];
-    var nd=Math.max(0,F.n[0]*sd.x+F.n[2]*sd.z);
+  for(var fi=0;fi<4;fi++){
+    var jn=(fi+1)%4;
+    var Q0=NB_CB[fi], Q1=NB_CB[jn], Q2=NB_CT[jn], Q3=NB_CT[fi];
+    if(!Q0.ok||!Q1.ok||!Q2.ok||!Q3.ok) continue;
+    var P0W=cs[fi], P1W=cs[jn];
+    var mx2=(P0W[0]+P1W[0])/2, mz2=(P0W[1]+P1W[1])/2;
+    var nx2=mx2-n.x, nz2=mz2-n.z, nl2=Math.sqrt(nx2*nx2+nz2*nz2)||1; nx2/=nl2; nz2/=nl2;
+    if((cam.x-mx2)*nx2+(cam.z-mz2)*nz2<=0) continue;
+    var NXA=nx2, NZA=nz2;
+    var nd=Math.max(0,NXA*sd.x+NZA*sd.z);
     /* v293 — 주변 건물도 같은 광량 모델을 쓴다 */
     var LMn=LGT;
     /* v295 — 3면 명암 대비 강화: 그늘면은 푸른 회색으로 가라앉히고,
@@ -4843,8 +5277,8 @@ function drawNeighbor(n,sun){
     else if(lmA) col=mix(col, nLight?[208,220,234]:[34,42,54], 0.18);
     col=nfog(col,dist);
     ctx.beginPath();
-    ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
-    ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath();
+    ctx.moveTo(Q0.x,Q0.y); ctx.lineTo(Q1.x,Q1.y);
+    ctx.lineTo(Q2.x,Q2.y); ctx.lineTo(Q3.x,Q3.y); ctx.closePath();
     ctx.fillStyle=rgba(col,0.95); ctx.fill();
     if(stroke){
       ctx.strokeStyle=S.theme==="light"?"rgba(255,255,255,0.22)":"rgba(0,0,0,0.25)";
@@ -4854,8 +5288,8 @@ function drawNeighbor(n,sun){
     if(pixH>=32){
       var hb=Math.max(1.1,Math.min(pixH*0.12,9));
       ctx.beginPath();
-      ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
-      ctx.lineTo(F.q[1].x,F.q[1].y-hb); ctx.lineTo(F.q[0].x,F.q[0].y-hb);
+      ctx.moveTo(Q0.x,Q0.y); ctx.lineTo(Q1.x,Q1.y);
+      ctx.lineTo(Q1.x,Q1.y-hb); ctx.lineTo(Q0.x,Q0.y-hb);
       ctx.closePath();
       ctx.fillStyle=S.theme==="light"?"rgba(36,50,76,0.13)":"rgba(0,0,0,0.30)";
       ctx.fill();
@@ -4863,157 +5297,160 @@ function drawNeighbor(n,sun){
     /* v281 — 가까운 건물 입면: 층마다 유리 띠 + 슬래브 하이라이트 + 세로 창틀.
        밋밋한 파스텔 블록이 아니라 창호가 있는 벽으로 읽히게 한다. */
     if(pixH>=14 && n._det){
-      var fw2=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      var fw2=Math.hypot(Q1.x-Q0.x,Q1.y-Q0.y);
       if(fw2>9){
         NDET++;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
-        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
+        /* v300 — 층 띠·창틀을 vEdge(수직 모서리 계산식)로 그린다.
+           전에는 층마다 4점을 project() 하고(20층 건물 한 면에 80점), 면 전체를 clip() 했다.
+           clip 은 캔버스에서 가장 비싼 연산이고, 띠는 면 사각형 안에 정확히 들어가므로
+           지금은 둘 다 쓰지 않는다 — 주변 4,300동의 입면이 같은 모양으로 싸진다. */
         var nF=Math.max(2,Math.round(n.h/3.0)), fpx=pixH/nF;
-        var atF=function(t){
-          return {
-            ax:F.q[0].x+(F.q[3].x-F.q[0].x)*t, ay:F.q[0].y+(F.q[3].y-F.q[0].y)*t,
-            bx:F.q[1].x+(F.q[2].x-F.q[1].x)*t, by:F.q[1].y+(F.q[2].y-F.q[1].y)*t
-          };
-        };
-        var bandF=function(t0,t1,col){
-          var p0=atF(t0), p1=atF(t1);
-          ctx.beginPath();
-          ctx.moveTo(p0.ax,p0.ay); ctx.lineTo(p0.bx,p0.by);
-          ctx.lineTo(p1.bx,p1.by); ctx.lineTo(p1.ax,p1.ay); ctx.closePath();
-          ctx.fillStyle=col; ctx.fill();
-        };
+        var E=EBX;
         if(fpx>=3.4){
+          ctx.fillStyle=nLight?"rgba(92,120,150,0.20)":"rgba(148,184,220,0.14)";
           for(var fl=0;fl<nF;fl++){
             if(fpx<5.2 && (fl%2)) continue;
-            bandF((fl+0.28)/nF,(fl+0.76)/nF, nLight?"rgba(92,120,150,0.20)":"rgba(148,184,220,0.14)");
+            var yb2=n.h*(fl+0.28)/nF, yt2=n.h*(fl+0.76)/nF;
+            if(!vEdge(Q0,yb2,E[0])||!vEdge(Q1,yb2,E[1])||!vEdge(Q1,yt2,E[2])||!vEdge(Q0,yt2,E[3])) continue;
+            ctx.beginPath();
+            ctx.moveTo(E[0].x,E[0].y); ctx.lineTo(E[1].x,E[1].y);
+            ctx.lineTo(E[2].x,E[2].y); ctx.lineTo(E[3].x,E[3].y); ctx.closePath();
+            ctx.fill();
           }
+          /* 층 슬래브 한 줄 — 위에서 내려오는 빛을 받는 모서리 */
           ctx.strokeStyle=nLight?"rgba(255,255,255,0.30)":"rgba(255,255,255,0.07)";
-          ctx.lineWidth=0.6;
+          ctx.lineWidth=lw(0.62);
+          ctx.beginPath();
           for(fl=1;fl<nF;fl++){
-            var pp=atF(fl/nF);
-            ctx.beginPath(); ctx.moveTo(pp.ax,pp.ay); ctx.lineTo(pp.bx,pp.by); ctx.stroke();
+            if(!vEdge(Q0,n.h*fl/nF,E[0])||!vEdge(Q1,n.h*fl/nF,E[1])) continue;
+            ctx.moveTo(E[0].x,E[0].y); ctx.lineTo(E[1].x,E[1].y);
           }
+          ctx.stroke();
         }else{
           var step2=Math.max(2,Math.round(nF/Math.max(4,pixH/9)));
           ctx.strokeStyle=nLight?"rgba(64,86,110,0.26)":"rgba(0,0,0,0.32)";
-          ctx.lineWidth=0.7;
+          ctx.lineWidth=lw(0.72);
+          ctx.beginPath();
           for(var fl2=step2;fl2<nF;fl2+=step2){
-            var pp2=atF(fl2/nF);
-            ctx.beginPath(); ctx.moveTo(pp2.ax,pp2.ay); ctx.lineTo(pp2.bx,pp2.by); ctx.stroke();
+            if(!vEdge(Q0,n.h*fl2/nF,E[0])||!vEdge(Q1,n.h*fl2/nF,E[1])) continue;
+            ctx.moveTo(E[0].x,E[0].y); ctx.lineTo(E[1].x,E[1].y);
           }
+          ctx.stroke();
         }
-        if(pixH>=66 && fw2>20){
-          var nv=clamp(Math.round(fw2/Math.max(3,mid.k*3.6)),2,8);
+        /* 세로 창틀 — 세대 폭 3.0~3.6m 리듬. v299 까지는 66px 이상에서만 보여
+           중간 거리(40~65px) 건물이 민판으로 남았다. 이제 44px 부터 한 칸씩 그린다. */
+        if(pixH>=46 && fw2>18){
+          var nv=clamp(Math.round(fw2/Math.max(3,mid.k*3.4)),2,7);
           ctx.strokeStyle=nLight?"rgba(255,255,255,0.24)":"rgba(255,255,255,0.06)";
-          ctx.lineWidth=0.7;
+          ctx.lineWidth=lw(0.7);
+          ctx.beginPath();
           for(var vi=1;vi<nv;vi++){
             var t2=vi/nv;
-            var vx0=F.q[0].x+(F.q[1].x-F.q[0].x)*t2, vx1=F.q[3].x+(F.q[2].x-F.q[3].x)*t2;
-            var vy0=F.q[0].y+(F.q[1].y-F.q[0].y)*t2, vy1=F.q[3].y+(F.q[2].y-F.q[3].y)*t2;
-            ctx.beginPath(); ctx.moveTo(vx0,vy0); ctx.lineTo(vx1,vy1); ctx.stroke();
+            ctx.moveTo(Q0.x+(Q1.x-Q0.x)*t2, Q0.y+(Q1.y-Q0.y)*t2);
+            ctx.lineTo(Q3.x+(Q2.x-Q3.x)*t2, Q3.y+(Q2.y-Q3.y)*t2);
           }
+          ctx.stroke();
         }
         /* v294 — 저층부(1층) 구분: 상가·주택의 현관·쇼원도 띠.
-           사용자 요청 "주변 건물… 현관/저층부 구분·색감 톤 변주".
-           밋밋한 파스텔 블록 대신 사람이 드나드는 건물로 읽히게 한다. */
+           v300 — 띠 꼭대기를 vEdge 로 잡고, 그 윗변을 따라 상가 칸을 나눈다. */
         if(n.h>6.2 && fpx>=2.2){
-          var tb=clamp(3.1/n.h,0.08,0.52);
-          var bandCol=nLight?"rgba(40,52,70,0.17)":"rgba(0,0,0,0.28)";
-          var g0=atF(0), g1=atF(tb*0.94);
-          ctx.beginPath();
-          ctx.moveTo(g0.ax,g0.ay); ctx.lineTo(g0.bx,g0.by);
-          ctx.lineTo(g1.bx,g1.by); ctx.lineTo(g1.ax,g1.ay); ctx.closePath();
-          ctx.fillStyle=bandCol; ctx.fill();
-          /* 상부 층과의 경계 — 슬래브 한 줄 */
-          ctx.beginPath(); ctx.moveTo(g1.ax,g1.ay); ctx.lineTo(g1.bx,g1.by);
-          ctx.strokeStyle=nLight?"rgba(255,255,255,0.42)":"rgba(255,255,255,0.10)";
-          ctx.lineWidth=lw(0.8); ctx.stroke();
-          /* 출입구·쇼원도 — 일정 간격으로 세로 구멍을 낸다 */
-          var fwD=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
-          if(fwD>=22){
-            var nD=Math.max(2,Math.min(7,Math.round(fwD/Math.max(11,mid.k*4.6))));
-            for(var di=0;di<nD;di++){
-              var u0=((di+0.5)/nD)-0.16, u1=((di+0.5)/nD)+0.16;
-              var a0=atF(0), a1=atF(tb*0.74);
-              var x0=a0.ax+(a0.bx-a0.ax)*u0, y0=a0.ay+(a0.by-a0.ay)*u0;
-              var x1=a0.ax+(a0.bx-a0.ax)*u1, y1=a0.ay+(a0.by-a0.ay)*u1;
-              var x2=a1.ax+(a1.bx-a1.ax)*u1, y2=a1.ay+(a1.by-a1.ay)*u1;
-              var x3=a1.ax+(a1.bx-a1.ax)*u0, y3=a1.ay+(a1.by-a1.ay)*u0;
+          var tbY=Math.min(n.h*0.62,3.1);
+          if(vEdge(Q0,tbY,E[2])&&vEdge(Q1,tbY,E[3])){
+            var g0x=Q0.x, g0y=Q0.y, g1x=Q1.x, g1y=Q1.y;
+            ctx.beginPath();
+            ctx.moveTo(g0x,g0y); ctx.lineTo(g1x,g1y);
+            ctx.lineTo(E[3].x,E[3].y); ctx.lineTo(E[2].x,E[2].y); ctx.closePath();
+            ctx.fillStyle=nLight?"rgba(40,52,70,0.17)":"rgba(0,0,0,0.28)";
+            ctx.fill();
+            /* 상부 층과의 경계 — 슬래브 한 줄 */
+            ctx.beginPath(); ctx.moveTo(E[2].x,E[2].y); ctx.lineTo(E[3].x,E[3].y);
+            ctx.strokeStyle=nLight?"rgba(255,255,255,0.42)":"rgba(255,255,255,0.10)";
+            ctx.lineWidth=lw(0.8); ctx.stroke();
+            /* 출입구·쇼원도 — 일정 간격으로 세로 구멍을 낸다 */
+            var fwD=Math.hypot(Q1.x-Q0.x,Q1.y-Q0.y);
+            if(fwD>=22 && vEdge(Q0,tbY*0.72,E[0])&&vEdge(Q1,tbY*0.72,E[1])){
+              var nD=Math.max(2,Math.min(7,Math.round(fwD/Math.max(11,mid.k*4.6))));
+              var shopCol=nLight?"rgba(92,126,160,0.30)":"rgba(150,186,222,0.16)";
+              ctx.fillStyle=shopCol;
               ctx.beginPath();
-              ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3); ctx.closePath();
-              ctx.fillStyle=nLight?"rgba(92,126,160,0.30)":"rgba(150,186,222,0.16)";
+              for(var di=0;di<nD;di++){
+                var u0=((di+0.5)/nD)-0.16, u1=((di+0.5)/nD)+0.16;
+                var x0=g0x+(g1x-g0x)*u0, y0=g0y+(g1y-g0y)*u0;
+                var x1=g0x+(g1x-g0x)*u1, y1=g0y+(g1y-g0y)*u1;
+                var x2=E[1].x+(E[0].x-E[1].x)*u1, y2=E[1].y+(E[0].y-E[1].y)*u1;
+                var x3=E[1].x+(E[0].x-E[1].x)*u0, y3=E[1].y+(E[0].y-E[1].y)*u0;
+                ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3); ctx.closePath();
+              }
               ctx.fill();
             }
           }
         }
-        ctx.restore();
       }
-      ctx.beginPath(); ctx.moveTo(F.q[3].x,F.q[3].y); ctx.lineTo(F.q[2].x,F.q[2].y);
+      ctx.beginPath(); ctx.moveTo(Q3.x,Q3.y); ctx.lineTo(Q2.x,Q2.y);
       ctx.strokeStyle=nLight?"rgba(30,44,64,0.30)":"rgba(0,0,0,0.45)";
-      ctx.lineWidth=Math.max(1,pixH/40); ctx.stroke();
+      ctx.lineWidth=lw(Math.max(1,pixH/40)); ctx.stroke();
     }
+
     /* 해를 받는 옥상 모서리는 한 줄 밝게 — 3면 명암이 또렷해진다 */
     if(pixH>=14 && nd>0.22){
-      ctx.beginPath(); ctx.moveTo(F.q[3].x,F.q[3].y); ctx.lineTo(F.q[2].x,F.q[2].y);
+      ctx.beginPath(); ctx.moveTo(Q3.x,Q3.y); ctx.lineTo(Q2.x,Q2.y);
       ctx.strokeStyle="rgba(255,255,255,"+(0.34*nd).toFixed(3)+")";
       ctx.lineWidth=Math.max(0.6,pixH/64); ctx.stroke();
     }
     /* v273 · 대단지 아파트 — 발코니 세로 띠(3.4m 간격)로 세대 폭을 읽게 한다 */
     if(lmA && pixH>=34){
-      var fw3=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      var fw3=Math.hypot(Q1.x-Q0.x,Q1.y-Q0.y);
       var stepA=mid.k*3.4;
       if(fw3>16 && stepA>2.4){
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
-        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
-        var segw=Math.abs(F.q[1].x-F.q[0].x);
+        ctx.moveTo(Q0.x,Q0.y); ctx.lineTo(Q1.x,Q1.y);
+        ctx.lineTo(Q2.x,Q2.y); ctx.lineTo(Q3.x,Q3.y); ctx.closePath(); ctx.clip();
+        var segw=Math.abs(Q1.x-Q0.x);
         var nseg=Math.max(1,Math.round(segw/stepA));
         for(var bi=0;bi<nseg;bi++){
           if(bi%2===0) continue;
-          var bx0=F.q[0].x+(F.q[1].x-F.q[0].x)*(bi/nseg);
-          var bx1=F.q[0].x+(F.q[1].x-F.q[0].x)*((bi+1)/nseg);
+          var bx0=Q0.x+(Q1.x-Q0.x)*(bi/nseg);
+          var bx1=Q0.x+(Q1.x-Q0.x)*((bi+1)/nseg);
           ctx.beginPath();
-          ctx.moveTo(bx0,F.q[0].y); ctx.lineTo(bx1,F.q[1].y);
-          ctx.lineTo(bx1,F.q[2].y); ctx.lineTo(bx0,F.q[3].y); ctx.closePath();
+          ctx.moveTo(bx0,Q0.y); ctx.lineTo(bx1,Q1.y);
+          ctx.lineTo(bx1,Q2.y); ctx.lineTo(bx0,Q3.y); ctx.closePath();
           ctx.fillStyle=nLight?"rgba(44,62,86,0.13)":"rgba(0,0,0,0.22)";
           ctx.fill();
         }
         /* 창호 유리 띠 — 발코니 창이 유리로 읽히게 */
-        var gg=ctx.createLinearGradient(0,F.q[3].y,0,F.q[0].y);
+        var gg=ctx.createLinearGradient(0,Q3.y,0,Q0.y);
         gg.addColorStop(0,nLight?"rgba(150,196,226,0.30)":"rgba(120,170,210,0.16)");
         gg.addColorStop(0.55,nLight?"rgba(120,170,210,0.10)":"rgba(80,130,175,0.06)");
         gg.addColorStop(1,nLight?"rgba(255,255,255,0.02)":"rgba(0,0,0,0)");
         ctx.fillStyle=gg;
-        ctx.fillRect(F.q[0].x,Math.min(F.q[3].y,F.q[0].y),Math.abs(F.q[1].x-F.q[0].x),Math.abs(F.q[0].y-F.q[3].y));
+        ctx.fillRect(Q0.x,Math.min(Q3.y,Q0.y),Math.abs(Q1.x-Q0.x),Math.abs(Q0.y-Q3.y));
         ctx.restore();
       }
     }
     /* v273 · 학교 교사동 — 저층의 긴 창 띠와 밝은 벽면이 읽히게 창호를 한 줄 더 */
     if(lmS && pixH>=26){
-      var fw4=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
+      var fw4=Math.hypot(Q1.x-Q0.x,Q1.y-Q0.y);
       if(fw4>12){
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);
-        ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath(); ctx.clip();
+        ctx.moveTo(Q0.x,Q0.y); ctx.lineTo(Q1.x,Q1.y);
+        ctx.lineTo(Q2.x,Q2.y); ctx.lineTo(Q3.x,Q3.y); ctx.closePath(); ctx.clip();
         var stpS=n.h/Math.max(2,Math.round(n.h/3.4));
         ctx.strokeStyle=nLight?"rgba(70,110,160,0.30)":"rgba(150,190,230,0.20)";
         ctx.lineWidth=Math.max(1.2,Math.min(3.4,pixH/26));
         for(var fy2=stpS*0.55;fy2<n.h-0.6;fy2+=stpS){
           var yPix2=pixH*(1-fy2/n.h);
-          var yy2=F.q[0].y-yPix2;
-          ctx.beginPath(); ctx.moveTo(F.q[0].x,yy2); ctx.lineTo(F.q[1].x,yy2); ctx.stroke();
+          var yy2=Q0.y-yPix2;
+          ctx.beginPath(); ctx.moveTo(Q0.x,yy2); ctx.lineTo(Q1.x,yy2); ctx.stroke();
         }
         ctx.restore();
       }
     }
   }
-  var rq=[project([cs[0][0],gy+H,cs[0][1]]),project([cs[1][0],gy+H,cs[1][1]]),
-          project([cs[2][0],gy+H,cs[2][1]]),project([cs[3][0],gy+H,cs[3][1]])];
-  if(rq[0]&&rq[1]&&rq[2]&&rq[3]){
+  /* v300 — 지붕은 위 코너 4점 투영을 그대로 쓴다(다시 투영하지 않는다) */
+  var rq=NB_CT;
+  if(rq[0].ok&&rq[1].ok&&rq[2].ok&&rq[3].ok){
     ctx.beginPath();
     ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
     ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
@@ -5025,10 +5462,15 @@ function drawNeighbor(n,sun){
     ctx.fillStyle=rgba(ntop); ctx.fill();
     /* v281 — 옥상 파라펫 테두리: 1m 안쪽 옥상면을 한 겹 더 그려 테두리가 서게 한다 */
     if(pixH>=15){
-      var cIn=wingCorners({x:n.x,z:n.z,w:Math.max(2,n.w-2.0),d:Math.max(2,n.d-2.0),rot:n.rot},0);
-      var iq=[project([cIn[0][0],gy+H+0.05,cIn[0][1]]),project([cIn[1][0],gy+H+0.05,cIn[1][1]]),
-              project([cIn[2][0],gy+H+0.05,cIn[2][1]]),project([cIn[3][0],gy+H+0.05,cIn[3][1]])];
-      if(iq[0]&&iq[1]&&iq[2]&&iq[3]){
+      var cIn=n._ci;
+      if(!cIn) cIn=n._ci=wingCorners({x:n.x,z:n.z,w:Math.max(2,n.w-2.0),d:Math.max(2,n.d-2.0),rot:n.rot},0);
+      /* v300 — 파라펫 안쪽 4점도 스크래치에 채운다(project() 로 객체를 만들지 않는다) */
+      var iq=NB_IQ, ipOk=true;
+      for(var pi2=0;pi2<4;pi2++){
+        iq[pi2]=NBX[8+pi2];
+        if(!projS(cIn[pi2][0],gy+H+0.05,cIn[pi2][1],iq[pi2])) ipOk=false;
+      }
+      if(ipOk){
         ctx.beginPath();
         ctx.moveTo(rq[0].x,rq[0].y); ctx.lineTo(rq[1].x,rq[1].y);
         ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
@@ -5046,6 +5488,41 @@ function drawNeighbor(n,sun){
         ctx.lineTo(rq[2].x,rq[2].y); ctx.lineTo(rq[3].x,rq[3].y); ctx.closePath();
         ctx.strokeStyle=nLight?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.10)";
         ctx.lineWidth=0.8; ctx.stroke();
+      }
+    }
+    /* v300 — 옥상 난간: 가까운 건물은 옥상 테두리에 1.2m 난간(가로대 + 기둥)을 세운다.
+       파라펫 테두리만으로는 옥상이 '칼로 자른 판'처럼 보였다(사용자: 주변이 실체감이 없다).
+       기둥은 화면 7px 간격 — 작게 보일수록 자연히 성겨진다. */
+    if(pixH>=54){
+      var railFaces=0;
+      var railC=nLight?"rgba(244,247,250,0.88)":"rgba(196,210,230,0.40)";
+      var postC=nLight?"rgba(206,215,226,0.82)":"rgba(150,165,185,0.32)";
+      var E2=EBX;
+      ctx.strokeStyle=railC; ctx.lineWidth=lw(0.9);
+      for(var rf=0;rf<4;rf++){
+        var rj2=(rf+1)%4;
+        var rmx=(cs[rf][0]+cs[rj2][0])/2, rmz=(cs[rf][1]+cs[rj2][1])/2;
+        var rnx=rmx-n.x, rnz=rmz-n.z, rnl=Math.sqrt(rnx*rnx+rnz*rnz)||1; rnx/=rnl; rnz/=rnl;
+        if((cam.x-rmx)*rnx+(cam.z-rmz)*rnz<=0) continue;
+        if(railFaces>=2) break;            /* 보이는 면 중 앞선 두 면만(비용) */
+        railFaces++;
+        if(!vEdge(rq[rf],1.15,E2[0])||!vEdge(rq[rj2],1.15,E2[1])) continue;
+        ctx.beginPath();
+        ctx.moveTo(E2[0].x,E2[0].y); ctx.lineTo(E2[1].x,E2[1].y);
+        ctx.stroke();
+        var rwid=Math.abs(E2[1].x-E2[0].x)+Math.abs(E2[1].y-E2[0].y);
+        var np=pixH>=72?clamp(Math.round(rwid/8),0,10):0;
+        if(np>1){
+          ctx.strokeStyle=postC; ctx.lineWidth=lw(0.8);
+          ctx.beginPath();
+          for(var pk=1;pk<np;pk++){
+            var pt=pk/np;
+            ctx.moveTo(rq[rf].x+(rq[rj2].x-rq[rf].x)*pt, rq[rf].y+(rq[rj2].y-rq[rf].y)*pt);
+            ctx.lineTo(E2[0].x+(E2[1].x-E2[0].x)*pt, E2[0].y+(E2[1].y-E2[0].y)*pt);
+          }
+          ctx.stroke();
+          ctx.strokeStyle=railC; ctx.lineWidth=lw(0.9);
+        }
       }
     }
     /* v281 — 옥탑 물탱크·계단실 실루엣(가까운 건물만) */
@@ -5125,6 +5602,7 @@ function drawLabels(){
     ctx.font=f1; var w1=ctx.measureText(l1).width;
     ctx.font=f2; var w2=ctx.measureText(l2).width;
     items.push({b:b, x:pr.x, y:pr.y, sel:sel, a:sm.a, l1:l1, l2:l2, d:(d?d.id:-1),
+                rw:(L.rw||0),
                 w:Math.round(Math.max(w1,w2)+padX*2),
                 h:Math.round(fs*1.96+(many?5.6:7.8))});
   }
@@ -5138,6 +5616,11 @@ function drawLabels(){
   });
   var gap=4, fading=false, placed=[], balBox=null;
   var CAND=[0,-1.06,1.06,-2.12,2.12];
+  /* v300 — 세로로만 비키던 카드를 옥상 폭 안에서 살짝 좌우로도 비킨다.
+     전체화면 첫 구도에서 `116동/101동`, `203동/201동` 처럼 이웃 동 카드가 살짝
+     겹쳐 글씨가 붙어 보이던 것을, 카드가 동의 옥상 범위를 벗어나지 않는 선에서
+     좌우 한 칸(최대 0.46 옥상폭) 옮겨 시인성을 살린다. 먼저 세로, 그다음 좌우. */
+  var CANDX=[0,-0.42,0.42,-0.80,0.80,-1.15,1.15];
   /* v298 — 말풍선 자리를 피해도 모자란 때만 한 단계 더(±2.65·±3.18장) 물러난다.
      기본은 v295 그대로 ±1·±2장 — 말풍선을 가리는 배지만 예외로 조금 더 비킨다. */
   var CAND2=[-2.65,2.65,-3.18,3.18];
@@ -5155,10 +5638,34 @@ function drawLabels(){
     var Q=items[i];
     Q.bx=Q.x; Q.by=Q.y-Q.h/2-gap;
     if(!Q.sel){   /* 고른 동은 언제나 제 옥상 자리 */
-      for(var ci=0;ci<CAND.length;ci++){
-        var yy=Q.by+CAND[ci]*Q.h;
-        if(yy-Q.h/2<-2||yy+Q.h/2>VH+2) continue;
-        if(!overlaps(Q.bx,yy,Q.w,Q.h)){ Q.by=yy; break; }
+      /* 옥상 폭의 절반까지, 옥상이 카드보다 좁으면 카드 반 폭까지 */
+      var maxDx=clamp(Math.max((Q.rw||0)*0.50, Q.w*0.55), 0, Q.w*1.40);
+      var got=false;
+      for(var xi=0;xi<CANDX.length && !got;xi++){
+        var ddx=CANDX[xi]*Q.w;
+        if(Math.abs(ddx)>maxDx+0.01) continue;
+        for(var ci=0;ci<CAND.length;ci++){
+          var yy=Q.by+CAND[ci]*Q.h, xx=Q.bx+ddx;
+          if(yy-Q.h/2<-2||yy+Q.h/2>VH+2) continue;
+          if(xx-Q.w/2<-2||xx+Q.w/2>VW+2) continue;
+          if(!overlaps(xx,yy,Q.w,Q.h)){ Q.by=yy; Q.bx=xx; got=true; break; }
+        }
+      }
+      /* v300 — 위·아래 2장 안에서도 자리가 없으면 한 줄 더(±2.65·±3.18장).
+         기본 자리는 그대로 두고 '정말 겹치는 카드'만 마지막 수단으로 멀리 비킨다. */
+      if(!got && !Q.sel){
+        for(var xj=0;xj<3 && !got;xj++){
+          var ddx2=CANDX[xj]*Q.w;
+          if(Math.abs(ddx2)>maxDx+0.01) continue;
+          for(var yj=0;yj<CAND2.length;yj++){
+            var yy2=Q.by+CAND2[yj]*Q.h, xx2=Q.bx+ddx2;
+            if(yy2-Q.h/2<-2||yy2+Q.h/2>VH+2) continue;
+            if(xx2-Q.w/2<-2||xx2+Q.w/2>VW+2) continue;
+            if(!overlaps(xx2,yy2,Q.w,Q.h) && (!balBox||!hitsBox(balBox,xx2,yy2,Q.w,Q.h))){
+              Q.bx=xx2; Q.by=yy2; got=true; break;
+            }
+          }
+        }
       }
       /* 고른 동의 말풍선을 가릴 자리밖에 없으면 한 단계 더 비켜 선다 */
       if(balBox && hitsBox(balBox,Q.bx,Q.by,Q.w,Q.h)){
@@ -5204,7 +5711,7 @@ function drawLabels(){
       BADGES.push({x:ex,y:ey,w:ew,h:eh,d:O.d,kind:"enter"});
     }
     if(O.a<0.98) fading=true;
-    if(window.__LBDBG) LBDBG.push({id:O.b.id,x:+bx.toFixed(1),y:+by.toFixed(1),a:+O.a.toFixed(2)});
+    if(window.__LBDBG) LBDBG.push({id:O.b.id,x:+bx.toFixed(1),y:+by.toFixed(1),w:O.w,h:O.h,a:+O.a.toFixed(2)});
   }
   /* 카드가 다 떠오를 때까지(투명도 감쇠) 몇 프레임 더 그린다 */
   if(fading && !LBSM._q){
@@ -5357,6 +5864,8 @@ function drawLandmarkLabels(){
     }
     var icon=(c.k==="h")?11:(c.k==="s"?5:0);
     var w=Math.ceil(Math.max(wt,w2)+icon+13), h=Math.round(c.fs+8);
+    /* v300 — 이름표도 기기 픽셀 격자에 맞춘다(반 픽셀에 걸린 테두리·글씨가 번지지 않게) */
+    c.x=snapPx(Math.round(c.x)); c.y=snapPx(Math.round(c.y));
     if(c.x-w/2<4||c.x+w/2>VW-4||c.y-h/2<4||c.y+h/2>VH-4) continue;
     if(boxHits(blocks,c.x,c.y,w,h,3)) continue;
     placed.push({x:c.x,y:c.y,w:w,h:h});
@@ -5371,8 +5880,8 @@ function drawLandmarkLabels(){
     ctx.fill();
     ctx.restore();
     ctx.strokeStyle=light?"rgba(120,130,145,.35)":"rgba(255,255,255,.20)";
-    ctx.lineWidth=0.8; ctx.stroke();
-    var x0=c.x-w/2+6;
+    ctx.lineWidth=lw(0.8); ctx.stroke();
+    var x0=snapPx(c.x-w/2+6);
     if(c.k==="h"){
       ctx.fillStyle="#E8453C";
       ctx.fillRect(x0-0.5,c.y-3.2,6.4,2.1);
@@ -5386,11 +5895,11 @@ function drawLandmarkLabels(){
     ctx.textAlign="left"; ctx.textBaseline="middle";
     ctx.font="800 "+c.fs.toFixed(1)+"px -apple-system,system-ui,sans-serif";
     ctx.fillStyle=c.k==="h"?(light?"#9C2620":"#FF9A93"):(light?"#232A33":"#E9EEF6");
-    ctx.fillText(c.t,x0,c.y+(c.sub?-c.fs*0.22:0.4));
+    ctx.fillText(c.t,x0,snapPx(c.y+(c.sub?-c.fs*0.22:0.4)));
     if(c.sub){
       ctx.font="700 "+(c.fs*0.84).toFixed(1)+"px -apple-system,system-ui,sans-serif";
       ctx.fillStyle=light?"rgba(90,100,112,.95)":"rgba(196,206,220,.85)";
-      ctx.fillText(c.sub,x0,c.y+c.fs*0.72);
+      ctx.fillText(c.sub,x0,snapPx(c.y+c.fs*0.72));
     }
     shown++;
   }
@@ -5419,7 +5928,8 @@ function z6tone(key,nd,occluded){
   }[key];
   var LM=LGT;
   var lv=clamp(LM.amb*(0.40+0.30*nd)+LM.dir*Math.pow(nd,0.85)*0.80,0,1);
-  var c=mix(mix(base,[40,46,58],0.55),base,lv);
+  /* v300 — 그늘면을 조금 더 가라앉혀 5구역(실제 동)과 6구역(계획 매스)의 입체 대비를 준다 */
+  var c=mix(mix(base,[32,38,52],0.62),base,lv);
   if(LM.warm>0.02) c=mix(c,LM.warmCol,LM.warm*0.14*nd);
   if(occluded) c=mix(c,[142,142,142],0.16+0.10*LM.dir);
   return c;
@@ -5477,32 +5987,34 @@ function drawZone6Mass(m,sun){
     ctx.lineTo(F.q[2].x,F.q[2].y); ctx.lineTo(F.q[3].x,F.q[3].y); ctx.closePath();
     ctx.fillStyle=rgba(col,0.96); ctx.fill();
     if(pixH>24){
-      /* 옅은 층선 — 우리 동보다 흐리게 */
-      ctx.save(); ctx.clip();
+      /* 옅은 층선 — 우리 동보다 흐리게.
+         v300 — 층마다 4점을 project() 하고 면을 clip() 하던 것을 vEdge 계산으로 바꿨다
+         (계획 매스 20개동 × 30층의 투영·클리핑이 프레임에서 가장 비싼 축이었다). */
       ctx.strokeStyle=light?"rgba(132,134,132,0.30)":"rgba(150,160,175,0.16)";
-      ctx.lineWidth=0.8;
+      ctx.lineWidth=lw(0.8);
       var step=Math.max(3,Math.round(m.f/Math.max(4,pixH/14)));
+      var EZ=EBX;
+      ctx.beginPath();
       for(var fl=step;fl<m.f;fl+=step){
-        var yy=gy+fl*FLOOR_H;
-        var a1=project([F.p0[0],yy,F.p0[1]]), a2=project([F.p1[0],yy,F.p1[1]]);
-        if(!a1||!a2) continue;
-        ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(a2.x,a2.y); ctx.stroke();
+        if(!vEdge(F.q[0],fl*FLOOR_H,EZ[0])||!vEdge(F.q[1],fl*FLOOR_H,EZ[1])) continue;
+        ctx.moveTo(EZ[0].x,EZ[0].y); ctx.lineTo(EZ[1].x,EZ[1].y);
       }
+      ctx.stroke();
       /* v298 — 세대 세로 이음매: 가로 층선만으로는 밋밋한 판이었다. 8m 간격의
          세로줄을 넣어 6구역 매스도 '세대가 나뉜 건물'로 읽히게 한다. */
       var fwz=Math.hypot(F.q[1].x-F.q[0].x,F.q[1].y-F.q[0].y);
       if(fwz>34 && mid.k>0.9){
         ctx.strokeStyle=light?"rgba(132,134,132,0.20)":"rgba(150,160,175,0.10)";
-        ctx.lineWidth=0.7;
+        ctx.lineWidth=lw(0.7);
         var nvz=clamp(Math.round(fwz/Math.max(6,mid.k*8)),2,10);
+        ctx.beginPath();
         for(var vz=1;vz<nvz;vz++){
           var tz=vz/nvz;
-          var zx0=F.q[0].x+(F.q[1].x-F.q[0].x)*tz, zx1=F.q[3].x+(F.q[2].x-F.q[3].x)*tz;
-          var zy0=F.q[0].y+(F.q[1].y-F.q[0].y)*tz, zy1=F.q[3].y+(F.q[2].y-F.q[3].y)*tz;
-          ctx.beginPath(); ctx.moveTo(zx0,zy0); ctx.lineTo(zx1,zy1); ctx.stroke();
+          ctx.moveTo(F.q[0].x+(F.q[1].x-F.q[0].x)*tz, F.q[0].y+(F.q[1].y-F.q[0].y)*tz);
+          ctx.lineTo(F.q[3].x+(F.q[2].x-F.q[3].x)*tz, F.q[3].y+(F.q[2].y-F.q[3].y)*tz);
         }
+        ctx.stroke();
       }
-      ctx.restore();
     }
     ctx.strokeStyle=light?"rgba(118,115,105,0.70)":"rgba(0,0,0,0.42)";
     ctx.lineWidth=0.8; ctx.stroke();
@@ -5891,6 +6403,7 @@ function drawTree(tr,i,treeLight){
 /* v298 — 깊이 큐의 한 항목을 그 종류대로 그린다(_kind: b 5구역 동 · n 주변 동 · z6 6구역 · t 나무) */
 function massItem(it,sun,light){
   var k=it._kind;
+  if(k!=="n" && TINYN) tinyFlush();   /* v300 — 묶어 둔 작은 집을 먼저 그리고 다음 것 */
   if(k==="n") drawNeighbor(it,sun);
   else if(k==="b") drawBuilding(it,sun);
   else if(k==="z6") drawZone6Mass(it,sun);
@@ -5899,6 +6412,7 @@ function massItem(it,sun,light){
 }
 function drawScene3D(sun,sc){
   NDET=0;
+  TINYC=null;   /* v300 — 작은 집 색 표는 프레임마다 다시(빛·안개가 변한다) */
   /* v291 — 단계별로 감싼다. 한 단계가 예외를 내도 뒤 단계(건물·배지)는 계속 그린다. */
   stage("terrain",function(){ drawTerrain(sun); });
   /* v281 — 그리는 순서: 지면 → 등고선 → 6구역 채움(옅은 맥락) → 5구역 대지 → 조경
@@ -5913,6 +6427,10 @@ function drawScene3D(sun,sc){
   stage("school",drawSchoolGrounds);
   /* v281 — OSM 실제 도로망(구역 밖만) */
   stage("roads",drawRoads);
+  /* v300 — 지하철 출입구·버스정류장의 세계 좌표 구조(가까이 왔을 때) */
+  stage("transit",function(){ drawTransitMarks(S.theme==="light"); });
+  /* v300 — 정문 진입부: 진입로 포장·보행 띠·볼라드·안내판 */
+  stage("entry",function(){ drawEntryDetail(S.theme==="light"); });
   /* v293 — 5·6구역 사이 도로 확장 예정(계획) 띠 */
   stage("road56",drawRoad56Road);
   /* 노면에 눕힌 이름표는 건물보다 먼저 그려, 동에 가리면 가린 대로 보이게 한다 */
@@ -6009,12 +6527,14 @@ function drawScene3D(sun,sc){
       STAGET[_mk]=(STAGET[_mk]||0)+(performance.now()-_ma);
     }
   });
+  if(TINYN) tinyFlush();   /* v300 — 남은 작은 집 묶음 */
   /* v271 — 6구역 경계 파선은 v276 에서 걷었다(5구역 경계 침범) */
   if(S.mode!=="window") stage("z6edge",drawZone6Edge);
   BADGES.length=0;
   if(S.mode!=="window"){
     stage("labels",drawLabels);
     stage("landmarks",drawLandmarkLabels);
+    stage("transitlbl",drawTransitLabels);
     stage("z6hit",updateZone6Hit);
   }
 }
@@ -6950,17 +7470,22 @@ function setView(v){
   setMode("plan");
   var map={all:[164,34],s:[186,32],se:[150,34],sw:[222,34]};
   var m=map[v]||map.all;
-  S.azT=m[0]; S.polarT=m[1]; S.zoomT=(v==="all"?1.4:1.2); S.anim=true;
-  S.vaz=0; S.vpolar=0;
+  var vc=blkCenter(S.blk);
+  /* v300 — 각도·고도·배율·중심을 한 번에 easeOutCubic 으로 옮긴다 */
+  camTween({az:m[0], polar:m[1], zoom:(v==="all"?1.4:1.2), tx:vc.x, tz:vc.z}, 560, "view");
   S.wdist=1; syncDistChips();
-  focusBlock(S.blk,true);
   S.autoPause=0;
   S.dirty=true;
 }
 function focusBlock(k,instant){
   var c=blkCenter(k);
-  S.txT=c.x; S.tzT=c.z;
-  if(instant){ S.tx=c.x; S.tz=c.z; }
+  if(instant||S.mode==="window"){
+    S.txT=c.x; S.tzT=c.z;
+    if(instant){ S.tx=c.x; S.tz=c.z; }
+  }else{
+    /* v300 — 동을 고르면 시점이 '툭' 옮겨가지 않고 520ms 동안 부드럽게 따라간다 */
+    camTween({tx:c.x, tz:c.z}, 520, "block");
+  }
   S.dirty=true;
 }
 /* 창가 모드 기본 시점 — 방이면 프리셋 거리·화각, 4베이면 궤도 거리·고도 */
@@ -7110,6 +7635,46 @@ function panPlan(dx,dy){
   S.tzT=clamp(S.tzT+(fz*dy-rgt.z*dx)*k, SITE_BB.z0+26, SITE_BB.z1-26);
   S.dirty=true;
 }
+/* ══ v300 · 두 손가락 초점 줌 ────────────────────────────────────────
+   · groundPointAt: 화면의 한 점에서 카메라 광선을 쏘아 지면과 만나는 월드 좌표.
+   · keepFocal: 그 월드 점이 다시 (cx,cy) 화면 좌표에 오도록 시점(타깃)을 옮긴다.
+     두 번 반복하면 충분히 수렴한다(투영이 원근이라 한 번에 정확히 풀리지 않는다). */
+function groundPointAt(px,py){
+  if(!focal||!fin(focal)) return null;
+  var sx=(px-VW/2)/focal, sy=(VCY-py)/focal;
+  var dx=fwd.x+rgt.x*sx+upv.x*sy, dy=fwd.y+rgt.y*sx+upv.y*sy, dz=fwd.z+rgt.z*sx+upv.z*sy;
+  if(!fin(dx)||!fin(dy)||!fin(dz)||dy>-0.02) return null;
+  var gy=TARGET.y;
+  var t=(gy-cam.y)/dy;
+  if(!fin(t)||t<8) return null;
+  var x=cam.x+dx*t, z=cam.z+dz*t;
+  if(!fin(x)||!fin(z)) return null;
+  /* 지면 높이가 타깃과 다르면 한 번 더(지형 경사) */
+  var gy2=groundAt(x,z)+1;
+  t=(gy2-cam.y)/dy;
+  if(fin(t)&&t>8){ x=cam.x+dx*t; z=cam.z+dz*t; }
+  return {x:x,z:z};
+}
+function keepFocal(wx,wz,cx,cy){
+  if(!fin(wx)||!fin(wz)) return;
+  for(var it=0;it<2;it++){
+    var p=project([wx,groundAt(wx,wz)+1.0,wz]);
+    if(!p||!p.z) return;
+    var ex=cx-p.x, ey=cy-p.y;
+    if(Math.abs(ex)<0.35&&Math.abs(ey)<0.35) return;
+    var k=focal/p.z;
+    var a=-rgt.x*k, b=-rgt.z*k, c2=upv.x*k, d2=upv.z*k;
+    var det=a*d2-b*c2;
+    if(!fin(det)||Math.abs(det)<1e-6) return;
+    var dtx=(ex*d2-b*ey)/det, dtz=(a*ey-ex*c2)/det;
+    if(!fin(dtx)||!fin(dtz)) return;
+    S.tx=clamp(S.tx+dtx, SITE_BB.x0+26, SITE_BB.x1-26);
+    S.tz=clamp(S.tz+dtz, SITE_BB.z0+26, SITE_BB.z1-26);
+    S.txT=S.tx; S.tzT=S.tz;
+    syncTarget();
+    updateCam();
+  }
+}
 function panRoom(dx,dy){
   var F=roomFrame(), bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
   var k=(S.wt||3)/Math.max(80,focal);
@@ -7187,13 +7752,28 @@ function setDockMin(on){
      아래로 내리면 시점이 높아져 더 위에서 내려다보고, 위로 쓰면 시점이 낮아진다.
      관성(vpolar)도 같은 부호로 — 놓는 순간의 흐름이 손가락과 이어진다. */
 var GAIN_AZ=0.26, GAIN_POL=0.20;
+/* v300 — 카메라 보간 상태. 프리셋(전체·남향·남동향·남서향)·동 포커스 이동에 쓴다.
+   easeOutCubic 은 출발이 빠르고 도착이 부드러워 iOS 스크롤 감각과 가깝다. */
+var TWEEN=null;
+function camTween(to,dur,why){
+  if(!to) return;
+  var daz=fin(to.az)?(((to.az-S.az)%360)+540)%360-180:0;
+  TWEEN={k:0, dur:Math.max(200,dur||560),
+    from:{az:S.az, polar:S.polar, zoom:S.zoom, tx:S.tx, tz:S.tz},
+    to:{az:S.az+daz,
+        polar:fin(to.polar)?to.polar:S.polar,
+        zoom:fin(to.zoom)?clamp(to.zoom,ZMIN,ZMAX):S.zoom,
+        tx:fin(to.tx)?to.tx:S.tx, tz:fin(to.tz)?to.tz:S.tz},
+    hasT:fin(to.tx)&&fin(to.tz), why:why||''};
+  S.anim=true; S.vaz=0; S.vpolar=0;
+}
 var vaz=0, vpolar=0, lastPinch=0;
 var drag=null, pinch=null, ptrs={}, lastTap=0, lastTapX=0, lastTapY=0;
 
 function beginDrag(x,y,now){
   drag={x:x,y:y, az:S.az, polar:S.polar, wyaw:S.wyaw, wpitch:S.wpitch,
         moved:0, t:now, lx:x, ly:y, lt:now};
-  S.vaz=0; S.vpolar=0; vaz=0; vpolar=0; S.anim=false;
+  S.vaz=0; S.vpolar=0; vaz=0; vpolar=0; S.anim=false; TWEEN=null;
   /* v272 — 화면을 끌어도 해의 이동(재생)은 계속 흐른다. 카메라만 움직인다.
      자동 회전만 손가락을 따라가는 동안·잠시 멈춘다 */
   S.autoPause=now+6000;
@@ -7205,8 +7785,12 @@ cv.addEventListener("pointerdown",function(e){
   var ids=Object.keys(ptrs);
   if(ids.length===2){
     var a=ptrs[ids[0]], b=ptrs[ids[1]];
+    var pmx=(a.x+b.x)/2, pmy=(a.y+b.y)/2;
+    /* v300 — 두 손가락 회전(ang)·초점 줌용 지면점(wx,wz)까지 잡아 둔다 */
+    var gp=(S.mode==="window")?null:groundPointAt(pmx,pmy);
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y), z:(S.mode==="window"?S.wzoom:S.zoom),
-           mx:(a.x+b.x)/2, my:(a.y+b.y)/2};
+           mx:pmx, my:pmy, az:S.az, ang:Math.atan2(b.y-a.y,b.x-a.x),
+           wx:gp?gp.x:0, wz:gp?gp.z:0, wok:!!gp};
     lastPinch=performance.now();
     drag=null;
     return;
@@ -7232,19 +7816,36 @@ cv.addEventListener("pointermove",function(e){
   if(pinch && ids.length>=2){
     var a=ptrs[ids[0]], b=ptrs[ids[1]];
     var d2=Math.hypot(a.x-b.x,a.y-b.y);
-    if(pinch.d>12){
-      if(S.mode==="window") setWZoom(pinch.z*(d2/pinch.d));
-      else setZoom(pinch.z*(d2/pinch.d));
-    }
-    /* v264 — 두 손가락 이동 = 시점 이동(위아래·좌우) */
     var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    var pang=Math.atan2(b.y-a.y,b.x-a.x);
     var pdx=mx-pinch.mx, pdy=my-pinch.my;
-    if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2){
-      if(S.mode==="window"&&S.wbay>=0) panRoom(pdx,pdy);
-      else if(S.mode!=="window") panPlan(pdx,pdy);
+    if(pinch.d>12){
+      if(S.mode==="window"){
+        setWZoom(pinch.z*(d2/pinch.d));
+        if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2){
+          if(S.wbay>=0) panRoom(pdx,pdy);
+        }
+      }else{
+        /* v300 — 두 손가락으로 돌리면 단지도 같이 돈다(한 손가락 가로와 같은 방향 감각).
+           확대/축소는 '두 손가락 중심점 아래의 지면'을 그 자리에 붙잡고 한다 —
+           손끝 사이의 그 집이 화면에서 미끄러지지 않는다.
+           셋(회전·확대·이동)이 한 제스처에서 동시에 일어나도 서로 어긋나지 않는다. */
+        if(pinch.ang!==null&&fin(pang)){
+          var da=(pang-pinch.ang)*180/Math.PI;
+          if(fin(da)) S.az=S.azT=pinch.az+da;
+        }
+        var zz=clamp(pinch.z*(d2/pinch.d),ZMIN,ZMAX);
+        if(fin(zz)){ S.zoom=zz; S.zoomT=zz; }
+        S.anim=false; S.vaz=0; S.vpolar=0;
+        syncZoomBadge();
+        if(pinch.wok) keepFocal(pinch.wx,pinch.wz,mx,my);
+        else if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2) panPlan(pdx,pdy);
+      }
     }
     pinch.mx=mx; pinch.my=my;
+    lastPinch=performance.now();   /* v300 — 핀치 뒤 손을 떼도 '탭'으로 새지 않게 */
     el.dragHint.classList.add("off");
+    S.dirty=true;
     return;
   }
   if(!drag) return;
@@ -7304,6 +7905,7 @@ cv.addEventListener("pointerup",function(e){
   var wasDrag=drag;
   delete ptrs[e.pointerId];
   var ids=Object.keys(ptrs);
+  if(pinch) lastPinch=performance.now();   /* v300 — 핀치 제스처가 끝난 직후는 탭이 아니다 */
   if(ids.length<2) pinch=null;
   /* v294 — 핑치에서 손가락 하나를 떼도 그 손가락으로 계속 돌릴 수 있게
      지금 값에서 드래그를 다시 잡는다(예전엔 한 손가락이 '먹통'이 되었다) */
@@ -7421,8 +8023,7 @@ function resetView(){
   }
   var map={all:[164,34],s:[186,32],se:[150,34],sw:[222,34]};
   var m=map[S.view]||map.all;
-  S.azT=m[0]; S.polarT=m[1]; S.zoomT=(S.view==="all"?1.4:1.2); S.anim=true;
-  S.vaz=0; S.vpolar=0;
+  camTween({az:m[0], polar:m[1], zoom:(S.view==="all"?1.4:1.2), tx:S.tx, tz:S.tz}, 520, "reset");
   S.dirty=true;
 }
 /* v269 — 동 배지를 누르면 올라오는 `세대 확인` 시트 */
@@ -7651,10 +8252,44 @@ function tickBody(now,dt){
   }
   /* 경계 스프링 복귀 */
   if(S.az>359.9||S.az<0){ S.az=((S.az%360)+360)%360; S.azT=((S.azT%360)+360)%360; moving=true; }
-  if(S.polar<PMIN){ S.polar+=(PMIN-S.polar)*Math.min(1,dt*0.010); S.vpolar=0; moving=true; }
-  if(S.polar>PMAX){ S.polar+=(PMAX-S.polar)*Math.min(1,dt*0.010); S.vpolar=0; moving=true; }
-  /* 프리셋 이동 */
-  if(S.anim){
+  /* v300 — 극한 틸트(PMIN/PMAX)를 넘겼을 때의 복귀를 '스프링'으로.
+     전에는 지수 감쇠라 손을 떼도 뻣뻣하게 되돌아왔고, 넘긴 상태에서 손가락을 더
+     밀면 저항이 없었다. 이제 위치·속도를 가진 스프링(ζ≈0.72)이라 살짝 탄성 있게
+     제자리로 돌아온다. dt 가 커도 8ms 이하로 나눠 적분해 튀지 않는다. */
+  if(S.polar<PMIN||S.polar>PMAX){
+    var plim=S.polar<PMIN?PMIN:PMAX;
+    var pn=Math.min(8,Math.max(1,Math.ceil(dt/8))), ph=dt/pn;
+    for(var psi=0;psi<pn;psi++){
+      var pacc=(plim-S.polar)*0.0011-S.vpolar*0.048;
+      S.vpolar+=pacc*ph; S.polar+=S.vpolar*ph;
+    }
+    if(!fin(S.polar)) S.polar=plim;
+    if(Math.abs(plim-S.polar)<0.02&&Math.abs(S.vpolar)<0.0008){ S.polar=plim; S.vpolar=0; }
+    moving=true;
+  }
+  /* v300 — 프리셋·동 포커스 카메라 보간(easeOutCubic, 기본 560ms) */
+  if(TWEEN){
+    TWEEN.k=Math.min(TWEEN.dur,TWEEN.k+dt);
+    var twt=TWEEN.dur>0?TWEEN.k/TWEEN.dur:1;
+    var twee=1-Math.pow(1-twt,3);
+    var WF=TWEEN.from, WT=TWEEN.to;
+    S.az=WF.az+(WT.az-WF.az)*twee;
+    S.polar=WF.polar+(WT.polar-WF.polar)*twee;
+    S.zoom=WF.zoom+(WT.zoom-WF.zoom)*twee;
+    S.azT=S.az; S.polarT=S.polar; S.zoomT=S.zoom;
+    if(TWEEN.hasT){
+      S.tx=WF.tx+(WT.tx-WF.tx)*twee; S.tz=WF.tz+(WT.tz-WF.tz)*twee;
+      S.txT=S.tx; S.tzT=S.tz; syncTarget();
+    }
+    if(S.mode!=="window"&&el.zoomBadge){
+      var zt2=S.zoom.toFixed(1)+"×";
+      if(el.zoomBadge.textContent!==zt2) el.zoomBadge.textContent=zt2;
+    }
+    moving=true;
+    if(twt>=1){ TWEEN=null; S.anim=false; }
+  }
+  /* 프리셋 이동(구 방식 — 창가·거리 칩 등) */
+  if(S.anim && !TWEEN){
     S.az+=(S.azT-S.az)*Math.min(1,dt*0.012);
     S.polar+=(S.polarT-S.polar)*Math.min(1,dt*0.012);
     S.zoom+=(S.zoomT-S.zoom)*Math.min(1,dt*0.014);
@@ -7871,6 +8506,33 @@ function init(){
     crosswalks:function(){ return crosswalkData().map(function(c){
       var r=roadsData(); return {x:Math.round(c.x),z:Math.round(c.z),a:c.a,b:c.b,cls:r[c.a]?r[c.a].c:0,w:r[c.a]?r[c.a].w:0,school:!!c.school}; }); },
     dragGain:function(){ return {az:GAIN_AZ, pol:GAIN_POL, formula:"az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"}; },
+    /* v300 검증용 — 장면 규모·화면에 실제로 그려지는 주변 동 수·디테일 수 */
+    scene:function(){
+      var o={b:B.length, nb:NB.length, trees:TREES.length, drawn:0, p11:0, p14:0, det:0, dh620:0, det620:0, ndet:NDET};
+      for(var i=0;i<NB.length;i++){
+        var n=NB[i], gy=n._gy!==undefined?n._gy:groundAt(n.x,n.z);
+        var m=project([n.x,gy+n.h*0.5,n.z]); if(!m) continue;
+        var ph=m.k*n.h; if(ph<2.4) continue;
+        o.drawn++;
+        if(ph>=11) o.p11++;
+        if(n._dh<620) o.dh620++;
+        if(n._det) o.det620++;
+        if(ph>=14){ o.p14++; if(n._det) o.det++; }
+      }
+      return o;
+    },
+    /* v300 검증용 — 지하철 출입구·버스정류장 표식 좌표 */
+    transit:function(){
+      return {exits:TRANSIT_EXITS.map(function(e){ return {x:e.x,z:e.z,no:e.no,st:e.st}; }),
+              bus:BUSSTOPS.map(function(b2){ return {x:Math.round(b2.x),z:Math.round(b2.z),n:b2.n}; })};
+    },
+    /* v300 검증용 — 화면 좌표 아래의 지면점(초점 줌 확인) */
+    groundPoint:function(px,py){ var g=groundPointAt(px===undefined?VW/2:px, py===undefined?VH/2:py);
+      if(!g) return null; g.y=groundAt(g.x,g.z)+1.0; return g; },
+    /* v300 검증용 — 카메라 보간(tween)·핀치 상태 */
+    motion:function(){ return {tween:TWEEN?{t:+(TWEEN.k/TWEEN.dur).toFixed(2),dur:TWEEN.dur,why:TWEEN.why}:null,
+      pinch:pinch?{z:+pinch.z.toFixed(2),az:+pinch.az.toFixed(1)}:null,
+      vaz:+S.vaz.toFixed(4), vpolar:+S.vpolar.toFixed(4), anim:!!S.anim}; },
     /* v298 검증용 — 단계별 그리기 시간(ms 누적). profOn(true) 뒤 잰다. */
     profOn:function(on){ PROF=!!on; for(var pk in STAGET) delete STAGET[pk]; return PROF; },
     prof:function(reset){
