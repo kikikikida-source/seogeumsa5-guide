@@ -465,9 +465,9 @@
       }
     } catch (e) {}
 
-    /* 공지 — 홈 공지 목록 첫 줄 */
+    /* 공지 — 홈 공지 목록 첫 줄 (v310 — 보이는 공지 카드를 지우고 값은 #sg5NoticeData 에 남겼다) */
     try {
-      var row = document.querySelector('#anNotice .an-row-b b');
+      var row = document.querySelector('#sg5NoticeData .an-row-b b') || document.querySelector('#anNotice .an-row-b b');
       if (row) d.gosi = (row.textContent || '').replace(/\s+/g, ' ').trim();
     } catch (e) {}
 

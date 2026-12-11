@@ -340,26 +340,42 @@
      ══════════════════════════════════════════════════════════════════════ */
   function onePageSpec() {
     var rows = [];
-    var stat = qsa('#pane-home .an-stats .an-stat');
     var pick = {};
-    stat.forEach(function (a) {
+    /* v310 — 홈 '단지 정보. 숫자로 보기.' 카드를 지워서(#16015) 그 카드에서 읽던 값을
+       같은 자리로 옮겨 온 곳에서 읽는다. ① 핵심 수치 카드(#apNumbers) ② 계산기·안전마진 KPI.
+       카드가 남아 있는 캐시 화면이면 그 값도 먼저 읽지 않고 같은 순서로 덮어쓴다. */
+    qsa('#apNumbers .ap-card').forEach(function (c) {
+      var k = txt(qs('.ap-tag', c));
+      var v = txt(qs('.ap-num', c));
+      var ln = txt(qs('.ap-line', c));
+      if (k && v) pick[k] = { v: v, s: ln };
+    });
+    qsa('#pane-home .an-stats .an-stat').forEach(function (a) {
       var k = txt(qs('span', a));
       var v = txt(qs('b', a));
       var sm = txt(qs('small', a));
       if (k && v) pick[k] = { v: v, s: sm };
     });
+    /* 숫자 홀더 — 카드 밖에 있는 실제 값(계산기·안전마진 기본값) */
+    function holder(id) { return txt(D.getElementById(id)); }
+    if (!pick['예상 84 조합원가'] && holder('smKpiSg5Price')) pick['예상 84 조합원가'] = { v: holder('smKpiSg5Price'), s: '' };
+    if (!pick['84 시세'] && holder('smKpiCompPrice')) pick['84 시세'] = { v: holder('smKpiCompPrice'), s: '' };
+    if (!pick['예상 안전마진'] && holder('smKpiMarginVal')) pick['예상 안전마진'] = { v: holder('smKpiMarginVal'), s: '' };
+    if (!pick['84 조합원가'] && holder('smKpiSg5Price')) pick['84 조합원가'] = { v: holder('smKpiSg5Price'), s: '' };
     function add(k, label) {
       var it = pick[k];
       if (!it) return;
+      for (var i = 0; i < rows.length; i++) if (rows[i].k === label) return;
       rows.push({ k: label, v: it.v });
     }
     add('총 세대수', '총 세대수');
-    if (pick['현재 단계']) {
-      var stg = pick['현재 단계'];
-      var sub = (stg.s || '').split(' · ')[0];
-      rows.push({ k: '사업 단계', v: stg.v + (sub ? ' ' + sub : '') });
+    var stageIt = pick['현재 단계'] || pick['사업 단계'];
+    if (stageIt) {
+      var sub = (stageIt.s || '').split(' · ')[0];
+      rows.push({ k: '사업 단계', v: stageIt.v + (sub ? ' ' + sub : '') });
     }
     add('예상 84 조합원가', '84 조합원가');
+    add('84타입 분양가', '84 조합원가');
     add('84 시세', '84 주변 시세');
     add('예상 안전마진', '예상 안전마진');
 
@@ -392,6 +408,9 @@
       W.SG5Share.preview(onePageSpec());
     } catch (e) { toast('카드를 만들지 못했습니다'); }
   }
+  /* v310 — 홈 '단톡방 1장 요약' 카드를 지운 대신(#16031), 그 이미지를 만들던 길을
+     마이페이지 공유 버튼·재개발 수첩의 공유 링크가 이 함수로 그대로 쓸 수 있게 내보낸다. */
+  W.SG5ShareOne = shareOnePage;
 
   /* ══════════════════════════════════════════════════════════════════════
      홈 도구 카드

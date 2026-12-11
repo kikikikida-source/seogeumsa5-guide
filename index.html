@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v309';
+      window.SG5_BUILD_VERSION = 'v310';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17393,87 +17393,35 @@ window.SG5Share = (function () {
           </div>
         </section>
 
-        <!-- v250 · 핵심 수치 — 애플 제품 스펙 그리드(2열) -->
-        <section class="section an-stats v250-spec" aria-labelledby="anStatsT">
-          <div class="an-card-h">
-            <h2 class="an-card-t" id="anStatsT">핵심 수치</h2>
-            <a class="an-more" href="#progress" data-go="progress">사업 현황 ›</a>
-          </div>
-          <div class="an-stat-grid v250-spec-grid">
-            <a class="an-stat" href="#location" data-go="location">
-              <span>총 세대수</span><b>3,802<em>세대</em></b><small>임대 386 포함</small>
-            </a>
-            <a class="an-stat" href="#location" data-go="location">
-              <span>최고층</span><b>49<em>층</em></b><small>지하 7층 · 28개동</small>
-            </a>
-            <a class="an-stat" href="#calc" data-go="calc">
-              <span>예상 84 조합원가</span><b id="v250SpecPay">6억 2,778만</b><small id="v250SpecPaySub">34평 · 평당 1,846만</small>
-            </a>
-            <a class="an-stat" href="#safetyMargin" data-go="safetyMargin">
-              <span>84 시세</span><b id="v250SpecPrice">9억 4,900만</b><small id="v250SpecPriceSub">포레스티지 · 1년 평균</small>
-            </a>
-            <a class="an-stat is-up" href="#safetyMargin" data-go="safetyMargin">
-              <span>예상 안전마진</span><b id="v250SpecMargin">+3억 2,122만</b><small id="v250SpecMarginSub">취득가 대비 +51.2%</small>
-            </a>
-            <a class="an-stat" href="#progress" data-go="progress">
-              <span>현재 단계</span><b>4<em>/8</em></b><small>사업시행인가 · 28개월째</small>
-            </a>
-          </div>
-          <p class="v250-spec-src">금정구 고시 제2024-113호 · 분담금 계산기·안전마진 기본값(84타입) 기준</p>
-        </section>
+        <!-- v310 · '단지 정보. 숫자로 보기.' 6칸 카드 삭제 (#16015)
+             — 위 '핵심 수치'와 같은 값이 두 번 나오던 카드. 예상 안전마진만
+               핵심 수치 그리드(#apNumbers)의 넓은 카드로 옮겼다. -->
 
-        <button type="button" id="sg5TickerBar" aria-label="옆 동네 속보와 우리 구역 소식 — 눌러서 자세히 보기">
+        <button type="button" id="sg5TickerBar" aria-label="옆 동네 속보·고시 — 눌러서 자세히 보기">
           <span class="sg5tk-live" aria-hidden="true"><i></i>속보</span>
           <span class="sg5tk-view"></span>
           <span class="sg5tk-chev" aria-hidden="true">›</span>
         </button>
 
-        <section class="section an-notice" id="anNotice" aria-labelledby="anNoticeT">
-          <div class="an-card-h">
-            <h2 class="an-card-t" id="anNoticeT">공지사항</h2>
-            <a class="an-more" href="#anNotice" onclick="window.sg5OpenNoticeModal && window.sg5OpenNoticeModal(); return false;">전체보기 ›</a>
-          </div>
+        <!-- v310 · '공지. 놓치면 안 되는 소식.' 카드를 지웠다 (#16092).
+             다른 화면(오늘 3줄·주간 요약·분담금 카드)이 공지 첫 줄과 '인가 후 N개월'을
+             여기서 읽어 가므로, 보이는 카드 대신 값만 숨김으로 남긴다. -->
+        <div id="sg5NoticeData" hidden aria-hidden="true">
           <ul class="an-rows">
             <li>
-              <a class="an-row" href="#progress" data-go="progress">
-                <span class="an-badge is-red">중요</span>
-                <span class="an-row-b"><b>사업시행인가 후 <span id="anDelayMonths">28</span>개월째, 관리처분인가 전</b><em>사업 현황 · 오늘 기준</em></span>
-              </a>
+              <span class="an-row-b"><b>사업시행인가 후 <span id="anDelayMonths">28</span>개월째, 관리처분인가 전</b><em>사업 현황 · 오늘 기준</em></span>
             </li>
             <li>
-              <a class="an-row" href="#archive" data-go="archive">
-                <span class="an-badge is-blue">자료</span>
-                <span class="an-row-b"><b>제86차 임원회의 회의록(7쪽) 자료실 등록</b><em>2026.11.19 · 자료·투표</em></span>
-              </a>
+              <span class="an-row-b"><b>제86차 임원회의 회의록(7쪽) 자료실 등록</b><em>2026.11.19 · 자료·투표</em></span>
             </li>
             <li>
-              <a class="an-row" href="#archive" data-go="archive">
-                <span class="an-badge is-blue">안내</span>
-                <span class="an-row-b"><b>설계변경(안)·사업시행인가 고시 원문 자료실 반영</b><em>2026.11.23 · 자료·투표</em></span>
-              </a>
+              <span class="an-row-b"><b>설계변경(안)·사업시행인가 고시 원문 자료실 반영</b><em>2026.11.23 · 자료·투표</em></span>
             </li>
           </ul>
-        </section>
+        </div>
 
-  
-
-
-  <div class="ph-feed" id="phFeed">
-    <div class="ph-feed-head">
-      <span class="ph-feed-t">우리 구역 소식</span>
-      <span class="ph-live" id="phLive">방금 업데이트</span>
-      <div class="ph-chips" role="tablist" aria-label="피드 종류">
-        <button class="ph-chip on" type="button" role="tab" data-feed="comments" aria-selected="true">조합원 의견</button>
-        <button class="ph-chip" type="button" role="tab" data-feed="news" aria-selected="false">오늘의 신문</button>
-        <button class="ph-chip" type="button" role="tab" data-feed="daily" aria-selected="false">실거래</button>
-      </div>
-    </div>
-    <div class="ph-cards" id="phCards" aria-live="polite"></div>
-    <div class="ph-feed-foot">
-      <button class="ph-more" type="button" id="phMore">더 보기 ›</button>
-    </div>
-  </div>
-
+        <!-- v310 · '우리 구역. 오늘 올라온 이야기.'(조합원 의견 피드) 카드도 지웠다 (#16092).
+             같은 이야기는 커뮤니티 탭에서 그대로 볼 수 있다. -->
 
 <section class="section ct-sec" id="sg5ContactCard" aria-labelledby="ctTitle" data-group="home">
   <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>한 번에 연락 · 안내</span>
@@ -34167,7 +34115,6 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '사랑방·쉼터 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '자료·투표' },
         { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
-        { id: 'sg5ShareCard', t: '단톡방 1장 요약 이미지', k: '단톡방 요약 이미지 카톡 공유 저장 png 사업단계 시세 분담금 공고 뉴스 한장', sub: '홈 · 공유' },
         { id: 'brief', t: '1분 브리핑', k: '1분 브리핑 요약 지인 소개 매수자 공유 카드', sub: '홈 · 도구', act: function () {
           if (typeof window.sg5OpenBrief === 'function') window.sg5OpenBrief();
           else phGo('location');
@@ -49035,14 +48982,9 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     var delayEl = $('anDelayMonths');
     var months = delayEl ? delayEl.textContent.trim() : '28';
 
+    /* v310 — '우리 구역 · 사업시행인가 후 28개월' 항목은 뺰다(#16092).
+       이 띠에는 실제 속보·고시만 돌린다. */
     var ITEMS = [
-      {
-        tag: '우리 구역', tone: 'our',
-        title: '관리처분인가 준비 · 사업시행인가 후 ' + months + '개월',
-        meta: '2024.07.29 사업시행계획인가(금정구 고시 제2024-113호)',
-        body: '8단계 가운데 4단계(사업시행인가)를 받은 상태이고, 다음은 관리처분계획인가입니다. 관리처분계획(안)이 나오면 <b>평형별 분양가·분담금·청산금</b>이 확정되므로 그때 숫자를 다시 확인하시면 됩니다.',
-        go: 'progress', goLabel: '사업 현황 보기'
-      },
       {
         tag: '서금사13', tone: 'hot',
         title: '정비구역 지정(안) 공람 12/7 마감',
@@ -53068,8 +53010,6 @@ html.sg5-december-xmas #rvHeader {
 
   var HEADS = [
     ['#anMyT', 'MY BOX', '내 분담금과 사업 단계'],
-    ['#anStatsT', '단지 정보', '숫자로 보기'],
-    ['#anNoticeT', '공지', '놓치면 안 되는 소식'],
     ['#archive > h2', '자료실', '원문과 팩트체크'],
     ['#docTimeline .dtl-head b', '고시·공문', '바뀐 숫자만 한눈에']
   ];
@@ -53079,7 +53019,7 @@ html.sg5-december-xmas #rvHeader {
       var el = $(row[0]);
       if (el) twoTone(el, row[1], row[2]);
     });
-    /* 소식 피드 제목 — span 이라 클래스만 얹고 문장을 둘로 나눈다 */
+    /* 소식 피드 제목 — v310 에서 피드 카드(#phFeed)를 지워 이 블록은 거의 돌 일이 없다 */
     var feedT = $('.ph-feed-t');
     if (feedT && !feedT.classList.contains('ap-h2')) {
       feedT.classList.add('ap-h2');
@@ -53198,6 +53138,16 @@ html.sg5-december-xmas #rvHeader {
         line: '평당 약 1,793만 원 · 기준 공사비 평당 750만 원',
         link: '분담금 계산하기', go: 'calc'
       },
+      /* v310 · '단지 정보. 숫자로 보기.' 카드에서 옮겨 온 예상 안전마진 (#16015)
+         — 2열 그리드에 홀수로 남지 않게 한 줄을 다 쓰는 넓은 카드로 둔다.
+           값은 계산기·안전마진 기본값(#smKpi*)을 그대로 비추는 그 자리(같은 id). */
+      {
+        tag: '예상 안전마진', pill: '84타입 기준', wide: true, up: true,
+        numId: 'v250SpecMargin', lineId: 'v250SpecMarginSub',
+        num: '+3억 2,122<small>만 원</small>',
+        line: '취득가 대비 +51.2% · 평당 +945만 차이',
+        link: '안전마진 계산기', go: 'safetyMargin'
+      },
       {
         tag: '다음 확인 일정', pill: '검토 예정', warn: true,
         num: readDday(),
@@ -53233,13 +53183,13 @@ html.sg5-december-xmas #rvHeader {
       return '<span class="ap-card-top"><span class="ap-tag">' + c.tag + '</span>' +
           (c.pill ? '<span class="ap-pill' + (c.warn ? ' is-warn' : '') + '">' + c.pill + '</span>' : '') +
         '</span>' +
-        '<span class="ap-num' + (c.numText ? ' is-text' : '') + '">' + c.num + '</span>' +
-        '<span class="ap-line">' + c.line + '</span>' +
+        '<span class="ap-num' + (c.numText ? ' is-text' : '') + '"' + (c.numId ? ' id="' + c.numId + '"' : '') + '>' + c.num + '</span>' +
+        '<span class="ap-line"' + (c.lineId ? ' id="' + c.lineId + '"' : '') + '>' + c.line + '</span>' +
         '<span class="ap-link">' + c.link + ' <span aria-hidden="true">›</span></span>';
     }
 
     cards.forEach(function (c) {
-      var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : ''));
+      var b = make('button', 'ap-card' + (c.hero ? ' is-hero' : '') + (c.wide ? ' is-wide' : '') + (c.up ? ' is-up' : ''));
       b.type = 'button';
       b.setAttribute('data-ap-go', c.go || '');
       b.setAttribute('data-ap-act', c.act || '');
@@ -53567,7 +53517,7 @@ html.sg5-december-xmas #rvHeader {
       clearTimeout(headObserver.__t);
       headObserver.__t = setTimeout(applyHeads, 120);
     });
-    ['#anMyT', '#anStatsT', '#anNoticeT'].forEach(function (sel) {
+    ['#anMyT'].forEach(function (sel) {
       var el = $(sel);
       if (el && el.parentElement) headObserver.observe(el.parentElement, { childList: true, subtree: false });
     });
@@ -58038,6 +57988,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v297-smooth.js?v=297" defer></script>
 <!-- v309 · 홈 이어서하기 제거 · 하단탭바 단일 반투명 · 지도 구역단계 · 지구비중 카드 제거 -->
 <script src="js/sg5-v309-polish.js?v=309" defer></script>
+<!-- v310 · 단지정보 카드·A4 요약·단톡방 1장 요약·상단 요약 알약 제거 · 핵심 수치에 안전마진 · 태그 카드 이동 -->
+<script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

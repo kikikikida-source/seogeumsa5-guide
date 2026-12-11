@@ -309,6 +309,8 @@
   /* 단톡방 1장 요약 이미지 */
   function goShareCard() {
     closeMypage();
+    /* v310 — 홈의 1장 요약 카드를 지웠다(#16031). 같은 이미지를 그 자리에서 띄운다. */
+    if (typeof window.SG5ShareOne === 'function') { window.SG5ShareOne(); return; }
     if (typeof window.sg5JumpTo === 'function') window.sg5JumpTo('sg5ShareCard');
     setTimeout(function () {
       var b = $('v199ScShare');

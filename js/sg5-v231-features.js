@@ -1491,6 +1491,9 @@
   var CAP = { el: null, on: false, y: 0, dir: '', last: 0, timer: 0, off: false };
 
   function capBuild() {
+    /* v310 — 스크롤할 때 상단에 떠서 내용을 가리던 요약 알약(6억 2,500만 · D-19 · 4/8)을 없앤다(#16036).
+       값 계산·배치 코드는 그대로 두고 알약을 화면에 만들지 않는다. */
+    return null;
     if ($('sg5StickyKpiCapsule')) return $('sg5StickyKpiCapsule');
     var el = document.createElement('div');
     el.id = 'sg5StickyKpiCapsule';
@@ -1607,6 +1610,7 @@
   }
 
   function capScroll() {
+    if (!CAP.el) return;
     /* rAF 는 백그라운드·저전력에서 늦게 오므로 시간 기준으로만 솎아 낸다. */
     var now = Date.now();
     if (now - CAP.last < 50) return;

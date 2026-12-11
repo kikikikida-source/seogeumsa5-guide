@@ -1248,6 +1248,9 @@
   }
 
   function buildA4() {
+    /* v310 — 홈 '총회·사무실 배포용 / A4 한 장 요약' 카드 삭제(#16024).
+       안내·인쇄·PNG 저장 코드는 지우지 않고 마운트만 멈춘다(되살리려면 이 줄만 지우면 된다). */
+    return;
     var sec = $('sg5A4Brief');
     if (!sec) {
       sec = document.createElement('section');

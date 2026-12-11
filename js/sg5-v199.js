@@ -916,6 +916,8 @@
       if (goShare) {
         e.preventDefault();
         closeNoteSheet();
+        /* v310 — 홈 1장 요약 카드를 지웠으니(#16031) 그 이미지를 바로 띄운다 */
+        if (typeof window.SG5ShareOne === 'function') { window.SG5ShareOne(); return; }
         if (typeof window.sg5JumpTo === 'function') window.sg5JumpTo('sg5ShareCard');
         setTimeout(function () {
           var b = document.getElementById('v199ScShare');
@@ -1156,6 +1158,9 @@
   }
 
   function initShareCard() {
+    /* v310 — 홈 '단톡방 1장 요약 / 오늘 내용, 이미지 한 장으로' 카드 삭제(#16031).
+       같은 이미지는 마이페이지 공유·수첩 공유가 window.SG5ShareOne(v255)으로 계속 만들 수 있다. */
+    return;
     if ($('sg5ShareCard')) return;
     var sec = document.createElement('section');
     sec.className = 'section v199-sc-sec';
