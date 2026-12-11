@@ -735,6 +735,12 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
   }
 
   function shareMount() {
+    /* v309 · 사용자 요청(2026-12-12) — '서.금사 지구 3개 구역 8,800세대 중 우리가 43%'
+       카드를 없앴다. 섹션을 만들지 않으므로 그 안의 '땅으로 보기' 링크도 함께 빠진다. */
+    return;
+  }
+
+  function shareMountUnused() {
     var sec = shareSection();
     var anchor = $('zoneCompare');
     if (anchor && anchor.parentNode) {

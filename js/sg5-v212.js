@@ -846,22 +846,11 @@
   }
 
   function renderRecent() {
-    var host = recentHost();
-    if (!host) return;
-    var row = host.querySelector('.sg5-rc-row');
-    row.innerHTML = '';
-    if (!RECENT.length) { host.hidden = true; return; }
-    host.hidden = false;
-    RECENT.slice(0, 3).forEach(function (it) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sg5-rc-chip';
-      b.setAttribute('role', 'listitem');
-      b.setAttribute('aria-label', it.label + '로 이동');
-      b.innerHTML = '<b>' + esc(it.label) + '</b><em aria-hidden="true">›</em>';
-      b.addEventListener('click', function () { goRecent(it.id); });
-      row.appendChild(b);
-    });
+    /* v309 · 사용자 요청(2026-12-12) — 홈의 '이어서 하기' 카드를 없앴다.
+       남아 있던 DOM도 지우고, 다시 그리지 않는다(기록만 조용히 남긴다). */
+    var old = document.getElementById('sg5V212Recent');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    return;
   }
 
   function goRecent(id) {

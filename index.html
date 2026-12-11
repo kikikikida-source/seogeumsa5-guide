@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v308';
+      window.SG5_BUILD_VERSION = 'v309';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -39489,9 +39489,12 @@ var MYE_LUNAR_BITS = [
 
       if (z.la == null || z.ln == null) return;
       var pc = 'bx-pill ' + (z.poly ? '' : 'bx-pill-pt') + (z.me ? ' bx-pill-mine' : '');
+      /* v309 · 구역명 배지 바로 아래에 지금 사업단계를 작은 흰 박스로 붙인다 */
+      var bxSt = z.stl || STAGE_LBL[z.st] || '';
       var icon = L.divIcon({
         className: 'bx-pill-wrap',
-        html: '<div class="' + pc + ' is-off"><span>' + esc(bxPillText(z)) + '</span></div>',
+        html: '<div class="' + pc + ' is-off"><span>' + esc(bxPillText(z)) + '</span>'
+          + (bxSt ? '<i class="bx-st">' + esc(bxSt) + '</i>' : '') + '</div>',
         iconSize: [0, 0], iconAnchor: [0, 0]
       });
       var pm = L.marker(labLL, { icon: icon, interactive: true, keyboard: false, zIndexOffset: z.me ? 1200 : 0 }).addTo(bxLayer);
@@ -41562,14 +41565,23 @@ var MYE_LUNAR_BITS = [
   function labText(q) { return pillText(q); }
   function labW(txt) { return Math.max(24, txt.length * 6.4 + 10); }
 
+  /* v309 · 구역 이름표 아래에 지금 사업단계 — 데이터의 stl(예: '사업시행인가')을 그대로 쓴다 */
+  function labStage(q) {
+    var t = q.stl || (typeof STAGE_LBL !== 'undefined' ? STAGE_LBL[q.st] : '') || '';
+    return t ? String(t).trim() : '';
+  }
+
   function makeZLab(q, txt, isPt) {
     var tc = typeColor(q);
+    var st = labStage(q);
     var ll = (q.lab && q.lab[0] != null) ? [q.lab[0], q.lab[1]] : [q.la, q.ln];
     var mk = L.marker(ll, {
       icon: L.divIcon({
         className: 'um-zlab-wrap',
         html: '<span class="um-zlab' + (q.me ? ' is-mine' : '') + (isPt ? ' is-pt' : ' is-poly') +
-          '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '" data-z="' + esc(q.n) + '" data-lid="' + esc(q.__lid || '') + '">' + esc(txt) + '</span>',
+          '" style="--zc:' + tc.c + ';--zcd:' + tc.d + '" data-z="' + esc(q.n) + '" data-lid="' + esc(q.__lid || '') + '">'
+          + '<b class="um-zlab-t">' + esc(txt) + '</b>'
+          + (st ? '<i class="um-zlab-st">' + esc(st) + '</i>' : '') + '</span>',
         iconSize: [0, 0], iconAnchor: [0, 0]
       }),
       interactive: true, keyboard: false,
@@ -41638,7 +41650,8 @@ var MYE_LUNAR_BITS = [
     }
 
     var boxes = [];   /* 폴리곤 이름표 자리 — 겹치면 낮은 우선순위를 흐리게 */
-    var h = 17;
+    /* v309 · 이름표 아래 사업단계 박스까지 포함한 높이로 겹침을 본다 */
+    var h = 27;
     for (i = 0; i < polys.length; i++) {
       var o = polys[i];
       q = o.q;
@@ -41670,7 +41683,12 @@ var MYE_LUNAR_BITS = [
       key = q.__lid;
       var rec = zLabMk[key];
       if (!rec) { rec = zLabMk[key] = makeZLab(q, txt, false); }
-      else if (rec.txt !== txt) { var rel = zLabEl(rec); if (rel) rel.textContent = txt; rec.txt = txt; }
+      else if (rec.txt !== txt) {
+        var rel = zLabEl(rec);
+        var rlb = rel ? rel.querySelector('.um-zlab-t') : null;
+        if (rlb) rlb.textContent = txt; else if (rel) rel.textContent = txt;
+        rec.txt = txt;
+      }
       rec.mk.setLatLng(map.containerPointToLatLng([cx, cy]));
       var le = zLabEl(rec);
       if (le) {
@@ -41695,7 +41713,12 @@ var MYE_LUNAR_BITS = [
       key = q.__lid;
       var prec = zLabMk[key];
       if (!prec) { prec = zLabMk[key] = makeZLab(q, ptxt, true); }
-      else if (prec.txt !== ptxt) { var pel = zLabEl(prec); if (pel) pel.textContent = ptxt; prec.txt = ptxt; }
+      else if (prec.txt !== ptxt) {
+        var pel = zLabEl(prec);
+        var plb = pel ? pel.querySelector('.um-zlab-t') : null;
+        if (plb) plb.textContent = ptxt; else if (pel) pel.textContent = ptxt;
+        prec.txt = ptxt;
+      }
       prec.mk.setLatLng([q.la, q.ln]);
       var pel2 = zLabEl(prec);
       if (pel2) {
@@ -58013,6 +58036,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v292-smooth.js?v=292" defer></script>
 <!-- v297 · 전환을 한 박자로 — 무거운 일은 막 뒤에서 끝내고 걷기는 그 뒤에 (가장 바깥) -->
 <script src="js/sg5-v297-smooth.js?v=297" defer></script>
+<!-- v309 · 홈 이어서하기 제거 · 하단탭바 단일 반투명 · 지도 구역단계 · 지구비중 카드 제거 -->
+<script src="js/sg5-v309-polish.js?v=309" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)
