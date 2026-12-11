@@ -1687,8 +1687,7 @@
       + '<button type="button" class="v184-hub-btn" data-v184-go="maintFee">' + ico('i-calc', 18) + '<b>예상 관리비</b><span>84·59타입 범위</span></button>'
       + '</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
-      + '<button type="button" class="v184-btn sm ghost" data-v184-go="rightsPack">' + ico('i-scale', 13) + '권리·세입자·총회 서류</button>'
-      + '<button type="button" class="v184-btn sm ghost" data-v184-go="dataTrust">' + ico('i-shield-check', 13) + '숫자의 근거</button></div>';
+      + '<button type="button" class="v184-btn sm ghost" data-v184-go="rightsPack">' + ico('i-scale', 13) + '권리·세입자·총회 서류</button></div>';
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
     else {
       var pane = $('pane-home');
@@ -1707,8 +1706,7 @@
   /* ═══════════════ 13. 부팅 ═══════════════ */
   function buildSections() {
     if (!window.__sg5v184Secs) {
-      var bizStatus = $('biz-status');
-      if (bizStatus && !$('dataTrust')) buildTrustSection(bizStatus);
+      /* v314 · `숫자의 근거 · 신선도 / 이 숫자, 언제 확인한 값인가요?` 섹션 삭제 (#16390) */
       var bizCalc = $('biz-calc');
       if (bizCalc && !$('wishSim')) buildWishSection(bizCalc);
       if (bizCalc && !$('movePrep')) buildMoveSection(bizCalc);
@@ -1720,7 +1718,6 @@
       window.__sg5v184Secs = 1;
     }
     attachFreshChips();
-    maybeCorrQueue();
   }
 
   function boot() {
@@ -1739,7 +1736,6 @@
         try { perfQuickEdit(); } catch (e) {}
         try { buildSections(); } catch (e) {}
         try { injectSettings(); } catch (e) {}
-        try { maybeCorrQueue(); } catch (e) {}
       }, ms);
     });
     setTimeout(function () { try { perfContentVisibility(); } catch (e) {} }, 3000);

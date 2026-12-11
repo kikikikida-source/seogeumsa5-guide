@@ -52,7 +52,10 @@ async function synthesizeEdgeNeural(text, personaId) {
     seo: { voice: 'ko-KR-SunHiNeural', rate: '+2%', pitch: '+0Hz' },
     yeonhwa: { voice: 'ko-KR-SunHiNeural', rate: '-5%', pitch: '+5Hz' },
     han: { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '-3%', pitch: '-3Hz' },
-    mong: { voice: 'ko-KR-SunHiNeural', rate: '+8%', pitch: '+10Hz' }
+    mong: { voice: 'ko-KR-SunHiNeural', rate: '+8%', pitch: '+10Hz' },
+    /* v314 · 오늘의 신문 아나운서 — 읽기 아니고 방송 뉴스 속도. */
+    anchor: { voice: 'ko-KR-SunHiNeural', rate: '+0%', pitch: '+0Hz' },
+    anchor_m: { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '+0%', pitch: '-2Hz' }
   };
   const cfg = EDGE_MAP[personaId] || EDGE_MAP.seo;
   const reqId = crypto.randomBytes(16).toString('hex');
@@ -204,6 +207,16 @@ export default async function handler(req, res) {
       mong: {
         voice: 'Leda',
         dir: '밝고 에너지 넘치는 친근한 한국인 AI 비서처럼, 경쾌하고 상냥한 억양으로 말하세요:'
+      },
+      /* v314 아나운서 — 딱딱한 낭독이 아니라 실제 뉴스 읽기. 차분하게 처읽지 않고,
+         보통 문장은 짧게, 앞 문장과 뒤 문장 사이를 자연스럽게 잇습니다. */
+      anchor: {
+        voice: 'Kore',
+        dir: '대한민국 지상파 종합뉴스의 메인 여성 아나운서처럼, 차분하고 또박또박하며 신뢰감 있는 목소리로 읽으세요. 지문을 낭독하는 듯한 딱딱한 말투가 아니라, 시청자에게 뉴스를 직접 전하는 자연스러운 억양과 호흡을 살리세요:'
+      },
+      anchor_m: {
+        voice: 'Charon',
+        dir: '대한민국 지상파 종합뉴스의 메인 남성 아나운서처럼, 차분하고 중저음의 신뢰감 있는 목소리로 읽으세요. 지문을 낭독하는 듯한 딱딱한 말투가 아니라, 시청자에게 뉴스를 직접 전하는 자연스러운 억양과 호흡을 살리세요:'
       }
     };
 
