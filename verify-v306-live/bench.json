@@ -1,0 +1,50 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "query": "season=winter&t=660&auto=0&az=164&polar=38&zoom=1.6",
+  "v305_canvas2d": {
+    "still": {
+      "avg": 13.33,
+      "max": 96.4,
+      "n": 65
+    },
+    "drag": {
+      "avg": 6.47,
+      "max": 27.8,
+      "n": 120
+    },
+    "gpu": {
+      "ok": false,
+      "reason": "no-engine",
+      "on": false
+    },
+    "raf_median_ms": 33.3
+  },
+  "v306_webgl": {
+    "still": {
+      "avg": 13.05,
+      "max": 186.5,
+      "n": 18
+    },
+    "drag": {
+      "avg": 2.65,
+      "max": 5.2,
+      "n": 112
+    },
+    "gpu": {
+      "calls": 78,
+      "triangles": 195486,
+      "ms": 0.6,
+      "frames": 132,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "map": 2048,
+      "dpr": 2,
+      "on": true,
+      "reason": null
+    },
+    "raf_median_ms": 266.6
+  }
+}

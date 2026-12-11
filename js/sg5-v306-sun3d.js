@@ -2465,6 +2465,7 @@ var cv=R.getElementById("cv"), ctx=cv.getContext("2d");
 /* v306 — GPU(WebGL) 레이어. S3 는 init 에서 만든다 */
 var gcv=R.getElementById("gcv");
 var S3=null, S3REASON=null, S3INFO={calls:0,ms:0};
+var GPU_T=0, GPU_SLOW=0, GPU_DPR=2.5;
 var VW=0, VH=0, DPR=1, focal=500, VCY=0;
 var cam={x:0,y:0,z:0}, fwd={x:0,y:0,z:1}, rgt={x:1,y:0,z:0}, upv={x:0,y:1,z:0};
 var TARGET={x:350,y:70,z:276};
@@ -2858,7 +2859,7 @@ function resize(){
   /* 픽셀 격자에 붙은 얇은 선이 흐려지지 않게 */
   ctx.imageSmoothingEnabled=true;
   /* v306 — WebGL 레이어도 같은 CSS 크기로 맞춘다(버퍼 비율은 GPU 쪽에서 한도) */
-  if(S3&&S3.ok){ try{ S3.resize(VW,VH,Math.min(DPR,2.5)); }catch(e){ S3REASON="resize:"+(e&&e.message); } }
+  if(S3&&S3.ok){ try{ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }catch(e){ S3REASON="resize:"+(e&&e.message); } }
   syncDockVar();
   updateFocal();
   collectUIBOX();
@@ -8005,6 +8006,16 @@ function gpuDrawInner(){
     updateCam();
     try{ carStep(); }catch(e){}
   }
+  /* v306.1 — 아주 느린 기기 안전판: 프레임이 오래(90프레임 연속 26ms 초과) 밀리면
+     GPU 버퍼 비율을 2.5 → 2.2 → 1.9 → 1.6 으로 한 단계씩 내린다(화면은 그대로). */
+  var _gn=performance.now(), _gdt=_gn-(GPU_T||_gn); GPU_T=_gn;
+  if(_gdt>0&&_gdt<400){
+    if(_gdt>26) GPU_SLOW++; else GPU_SLOW=Math.max(0,GPU_SLOW-0.5);
+    if(GPU_SLOW>90&&GPU_DPR>1.61){
+      GPU_DPR=Math.max(1.6,GPU_DPR-0.3); GPU_SLOW=0;
+      try{ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }catch(e){}
+    }
+  }
   try{
     S3.render({
       cam:cam, fwd:fwd, upv:upv, VW:VW, VH:VH, focal:focal, cy:S.cy||0,
@@ -10000,7 +10011,7 @@ function init(){
                SIGS:signalData(), O_LAT:O_LAT, O_LON:O_LON, KX:KX, KZ:KZ }
       });
       S3REASON=S3&&S3.ok?null:(S3&&S3.reason||"unknown");
-      if(S3&&S3.ok){ S3.resize(VW,VH,Math.min(DPR,2.5)); }
+      if(S3&&S3.ok){ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }
       else if(gcv) gcv.style.display="none";
     }else{
       S3REASON=window.THREE?"no-engine":"no-three";
@@ -10175,7 +10186,7 @@ function init(){
   /* v306 — GPU 엔진 상태(검증용): draw call·삼각형·그리기 시간 */
   window.SUN3D.gpu=function(){
     var o=S3&&S3.ok?S3.info():{ok:false,reason:S3REASON};
-    o.on=!!(S3&&S3.ok); o.reason=S3REASON;
+    o.on=!!(S3&&S3.ok); o.reason=S3REASON; o.dprCap=GPU_DPR;
     return o;
   };
   window.SUN3D.gpuReset=function(){
