@@ -1,0 +1,301 @@
+{
+ "build": {
+  "build": "v319",
+  "sw": "v319"
+ },
+ "chunks": {
+  "total": 26,
+  "pass": 26,
+  "chunk0EqTitle": 26,
+  "titleChunks1": 26,
+  "chunk1Body": 26,
+  "chunkCounts": [
+   {
+    "i": 0,
+    "n": 7
+   },
+   {
+    "i": 1,
+    "n": 5
+   },
+   {
+    "i": 2,
+    "n": 7
+   },
+   {
+    "i": 3,
+    "n": 7
+   },
+   {
+    "i": 4,
+    "n": 6
+   },
+   {
+    "i": 5,
+    "n": 6
+   },
+   {
+    "i": 6,
+    "n": 5
+   },
+   {
+    "i": 7,
+    "n": 6
+   },
+   {
+    "i": 8,
+    "n": 6
+   },
+   {
+    "i": 9,
+    "n": 6
+   },
+   {
+    "i": 10,
+    "n": 5
+   },
+   {
+    "i": 11,
+    "n": 5
+   },
+   {
+    "i": 12,
+    "n": 6
+   },
+   {
+    "i": 13,
+    "n": 6
+   },
+   {
+    "i": 14,
+    "n": 5
+   },
+   {
+    "i": 15,
+    "n": 5
+   },
+   {
+    "i": 16,
+    "n": 5
+   },
+   {
+    "i": 17,
+    "n": 6
+   },
+   {
+    "i": 18,
+    "n": 6
+   },
+   {
+    "i": 19,
+    "n": 6
+   },
+   {
+    "i": 20,
+    "n": 6
+   },
+   {
+    "i": 21,
+    "n": 7
+   },
+   {
+    "i": 22,
+    "n": 2
+   },
+   {
+    "i": 23,
+    "n": 2
+   },
+   {
+    "i": 24,
+    "n": 2
+   },
+   {
+    "i": 25,
+    "n": 2
+   }
+  ]
+ },
+ "gapA0": {
+  "ok": true,
+  "endedAt": 23613.5,
+  "gapAt": 23613.5,
+  "startAt": 24339.3,
+  "endedToStart": 725.8,
+  "gapToStart": 725.8,
+  "idx": 0
+ },
+ "gapNext": {
+  "ok": true,
+  "endedAt": 33007.1,
+  "gapAt": 33007.2,
+  "startAt": 33716.9,
+  "endedToStart": 709.8,
+  "gapToStart": 709.7,
+  "idx": 1
+ },
+ "gapA2": {
+  "ok": true,
+  "endedAt": 43266.5,
+  "gapAt": 43266.5,
+  "startAt": 43977.7,
+  "endedToStart": 711.2,
+  "gapToStart": 711.2,
+  "idx": 2
+ },
+ "pauseInGap": {
+  "hit": {
+   "hit": true,
+   "ms": 6843,
+   "after": {
+    "playing": false,
+    "paused": true,
+    "chunk": 1,
+    "heldGap": true
+   }
+  },
+  "paused": {
+   "playing": false,
+   "paused": true,
+   "cont": true,
+   "idx": 3,
+   "chunk": 1,
+   "mode": "audio",
+   "engine": "edge-neural",
+   "total": 26,
+   "chunks": 7,
+   "rate": 1,
+   "audioRate": 1,
+   "audioPitch": true,
+   "head": "nm-audio-btn is-paused",
+   "titleChunks": 1,
+   "gapMs": 700,
+   "gapActive": false,
+   "heldGap": true
+  },
+  "resumeGapToStart": 714.9,
+  "resumeChunk": 1
+ },
+ "rates": [
+  {
+   "label": "1.25×",
+   "stateRate": 1.25,
+   "audioRate": 1.25,
+   "pitch": true,
+   "ls": "1.25",
+   "newTts": 0,
+   "ct": 2.22
+  },
+  {
+   "label": "1.5×",
+   "stateRate": 1.5,
+   "audioRate": 1.5,
+   "pitch": true,
+   "ls": "1.5",
+   "newTts": 0,
+   "ct": 2.97
+  },
+  {
+   "label": "1.75×",
+   "stateRate": 1.75,
+   "audioRate": 1.75,
+   "pitch": true,
+   "ls": "1.75",
+   "newTts": 0,
+   "ct": 3.88
+  },
+  {
+   "label": "2.0×",
+   "stateRate": 2,
+   "audioRate": 2,
+   "pitch": true,
+   "ls": "2",
+   "newTts": 0,
+   "ct": 4.94
+  },
+  {
+   "label": "1.0×",
+   "stateRate": 1,
+   "audioRate": 1,
+   "pitch": true,
+   "ls": "1",
+   "newTts": 0,
+   "ct": 5.64
+  }
+ ],
+ "nextArticleRate": {
+  "state": {
+   "playing": true,
+   "paused": false,
+   "cont": true,
+   "idx": 4,
+   "chunk": 0,
+   "mode": "audio",
+   "engine": "edge-neural",
+   "total": 26,
+   "chunks": 6,
+   "rate": 1.5,
+   "audioRate": 1.5,
+   "audioPitch": true,
+   "head": "nm-audio-btn is-on",
+   "titleChunks": 1,
+   "gapMs": 700,
+   "gapActive": false,
+   "heldGap": false
+  },
+  "media": {
+   "src": "blob:https://seogeumsa5-guide.verc",
+   "dur": 11.02,
+   "ct": 8.08,
+   "rate": 1.5,
+   "pitch": true,
+   "paused": false,
+   "err": null
+  }
+ },
+ "bar360": {
+  "w": 340,
+  "h": 30,
+  "sw": 338,
+  "cw": 338,
+  "row": true,
+  "overflow": 0
+ },
+ "tts": {
+  "total": 19,
+  "engines": [
+   "edge-neural"
+  ],
+  "attempts": [
+   "1"
+  ],
+  "voices": [
+   "ko-KR-SunHiNeural"
+  ],
+  "ct": [
+   "audio/mpeg"
+  ],
+  "sizes": [
+   "36432",
+   "107136",
+   "125712",
+   "121680",
+   "36432",
+   "72576",
+   "154080",
+   "79776",
+   "43920",
+   "99216",
+   "44640",
+   "38592",
+   "76464",
+   "66096",
+   "149472",
+   "103248",
+   "32688",
+   "83952",
+   "148608"
+  ]
+ },
+ "errors": []
+}
