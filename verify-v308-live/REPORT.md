@@ -55,6 +55,11 @@ v308 은 같은 장면을 2.5배 버퍼로 그리는데도 0.75초·편차 0.47�
 | 8 | 그림자 1024² | **1536² PCF**(창가 1024²). 해가 움직일 때만 다시 그린다 |
 | 9 | 단지 뷰 자동 회전 기본 ON | **기본 OFF**. 손가락·프리셋·시간 재생에만 움직인다(`SUN3D.setCam({auto:true})` 로 켤 수 있다) |
 
+### 카드(작게 보기) 유휴 — 라이브 `/verify-v308-live/card_idle.py`
+사업 현황 탭의 `일조 · 3D 체감` 카드가 화면에 보인 상태에서 4초간
+`draws 17 → 17`, `frames 17 → 17` (**+0**), `blank:false`, GPU on · 오류 0.
+→ 카드에서도 정지 중에는 한 장도 다시 그리지 않는다(`shots/live-card3d.png`).
+
 ## 3. 회귀 점검
 
 - **v299.1 드래그 방향**: `az = az0 + dx·0.26`, `polar = polar0 + dy·0.20` — 실측 az 180→185.75(dx +22),
@@ -82,6 +87,7 @@ v308 은 같은 장면을 2.5배 버퍼로 그리는데도 0.75초·편차 0.47�
 | `live/shots/live-bay4.png` | 4베이 단면(2D) |
 | `live/shots/live-dark.png` | 다크 모드 |
 | `live/shots/live-card.png` · `live-page.png` | 카드로 돌아온 화면 · 390px 페이지 |
+| `shots/live-card3d.png` | 사업 현황 탭의 3D 카드(작게 보기) — 324px, 배지 26개·도로·수목 |
 | `shots/live-fallback2d.png` | `?gpu=0` 2D 폴백 |
 | `ab/window-v307-gpu-1220.png` · `ab/window-v308-gpu-1220.png` | 3D 창가 방 A/B(동일) |
 
