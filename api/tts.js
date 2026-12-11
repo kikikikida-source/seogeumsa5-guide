@@ -2,13 +2,212 @@ import crypto from 'crypto';
 import tls from 'tls';
 
 const TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
-const WIN_EPOCH_OFFSET = 11644473600n;
+const SEC_MS_GEC_VERSION = '2-143.0.3650.75';
+const EDGE_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)' +
+  ' Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0';
 
-function genSecMsGec() {
-  const ticks = BigInt(Math.floor(Date.now() / 1000)) + WIN_EPOCH_OFFSET;
-  const rounded = ticks - (ticks % 300n);
-  const str = `${rounded * 10000000n}${TRUSTED_CLIENT_TOKEN}`;
-  return crypto.createHash('sha256').update(str, 'ascii').digest('hex').toUpperCase();
+/* ── v317 · Sec-MS-GEC v2 (edge-tts 7.4.2 strict port) ─────────────────────
+   Microsoft 가 Sec-MS-GEC-Version 1-130.x 를 403 으로 막고 2-143.0.3650.75 를
+   요구한다. 토큰은 `<CS64 16hex>-<SHA 64hex>` 이고, 여기 쓰인 해시는 표준
+   SHA-256 이 아니라 edge_tts/drm.py 의 전용 변형이므로 1비트도 다르지 않게
+   BigInt 로 그대로 옮겼다. 파이썬 `generate_sec_ms_gec_v2(ts)` 와 출력이
+   완전히 같은 것을 13개 벡터(정수·소수 타임스탬프 + 6개 임의 문자열)로 확인. */
+const U32 = 0xFFFFFFFFn;
+
+const SHA256_INITIAL = [
+  0x6A09E667n, 0xBB67AE85n, 0x3C6EF372n, 0xA54FF53An, 0x510E527Fn, 0x9B05688Cn, 0x1F83D9ABn, 0x5BE0CD19n,
+];
+const SHA256_STATE = [
+  0xFD9FBEA2n, 0x91243CE7n, 0xBE499094n, 0xCD2E1E0An, 0x6C006F49n, 0x04BD35ABn, 0xFEB0A7E4n, 0x03EFFBD2n,
+];
+const SHA256_SCHEDULE = [
+  0xEB24BF9En, 0x1558691Fn, 0xA0C09EE2n, 0x0CFA32BAn, 0xA622EE8Cn, 0xD1DD9491n, 0xC0DD25A0n, 0xF9E70AB6n,
+  0xF0C31573n, 0x7058CE4En, 0x7188E606n, 0x00E5AB33n, 0xD258B060n, 0x72766564n,
+];
+const SHA256_ROUND_CONSTANTS = [
+  0x428A2F98n, 0x71374491n, 0xB5C0FBCFn, 0xE9B5DBA5n, 0x3956C25Bn, 0x59F111F1n, 0x923F82A4n, 0xAB1C5ED5n,
+  0xD807AA98n, 0x12835B01n, 0x243185BEn, 0x550C7DC3n, 0x72BE5D74n, 0x80DEB1FEn, 0x9BDC06A7n, 0xC19BF174n,
+  0xE49B69C1n, 0xEFBE4786n, 0x0FC19DC6n, 0x240CA1CCn, 0x2DE92C6Fn, 0x4A7484AAn, 0x5CB0A9DCn, 0x76F988DAn,
+  0x983E5152n, 0xA831C66Dn, 0xB00327C8n, 0xBF597FC7n, 0xC6E00BF3n, 0xD5A79147n, 0x06CA6351n, 0x14292967n,
+  0x27B70A85n, 0x2E1B2138n, 0x4D2C6DFCn, 0x53380D13n, 0x650A7354n, 0x766A0ABBn, 0x81C2C92En, 0x92722C85n,
+  0xA2BFE8A1n, 0xA81A664Bn, 0xC24B8B70n, 0xC76C51A3n, 0xD192E819n, 0xD6990624n, 0xF40E3585n, 0x106AA070n,
+  0x19A4C116n, 0x1E376C08n, 0x2748774Cn, 0x34B0BCB5n, 0x391C0CB3n, 0x4ED8AA4An, 0x5B9CCA4Fn, 0x682E6FF3n,
+  0x748F82EEn, 0x78A5636Fn, 0x84C87814n, 0x8CC70208n, 0x90BEFFFAn, 0xA4506CEBn, 0xBEF9A3F7n, 0xC67178F2n,
+];
+const SHA256_BLOCK_CONSTANTS = [
+  0x428A2F98n, 0x71374491n, 0xB5C0FBCFn, 0xE9B5DBA5n, 0x3956C25Bn, 0x59F111F1n, 0x923F82A4n, 0xAB1C5ED5n,
+  0xD807AA98n, 0x12835B01n, 0x243185BEn, 0x550C7DC3n, 0x72BE5D74n, 0x80DEB1FEn, 0xC9DC06A7n, 0xC19BF174n,
+  0xE49B69C1n, 0xEFBE4786n, 0x0FC19DC6n, 0x240CA1CCn, 0x2DE92C6Fn, 0x4A7484AAn, 0x5CB0A9DCn, 0x76F988DAn,
+  0x983E5152n, 0xA831C66Dn, 0xB00327C8n, 0xBF597FC7n, 0xC6E00BF3n, 0xD5A79147n, 0x06CA6351n, 0x14292967n,
+  0x27B70A85n, 0x2E1B2138n, 0x4D2C6DFCn, 0x53380D13n, 0x650A7354n, 0x766A0ABBn, 0x81C2C92En, 0x92722C85n,
+  0xA2BFE8A1n, 0xA81A664Bn, 0xC24B8B70n, 0xC76C51A3n, 0xD192E819n, 0xD6990624n, 0xF40E3585n, 0x106AA070n,
+  0x19A4C116n, 0x1E376C08n, 0x2748774Cn, 0x34B0BCB5n, 0x391C0CB3n, 0x4ED8AA4An, 0x5B9CCA4Fn, 0x682E6FF3n,
+  0x748F82EEn, 0x78A5636Fn, 0x84C87814n, 0x8CC70208n, 0x90BEFFFAn, 0xA4506CEBn, 0xBEF9A3F7n, 0xC67178F2n,
+];
+const CS64_COEFFICIENTS_FLAT = [
+  0xE82E91B1n, 0xB32700D0n, 0x44DE24C6n, 0x88DFF51Dn, 0x3BEB65BCn, 0x29514038n, 0xC89C5933n, 0xB328CBDFn,
+  0x8D1EC211n, 0xD405B4D5n, 0x314EF5D5n, 0x26E55F3Cn, 0xE92491B1n, 0x607801C6n, 0xF0A5B9D5n, 0x82B2C1FBn,
+  0x06064CF3n, 0xFA51A3DAn, 0xDA79FA60n, 0x207CC464n, 0xBED20560n, 0x3C3C74F3n, 0x89F9C9F8n, 0xD2D14B61n,
+  0x35FA38C6n, 0xBB04A2C1n, 0xCB49E3C6n, 0xC5626167n,
+];
+const CS64_FACTOR = 0x82893933n;
+const CS64_ADJUSTMENT0 = 0xF2F90B1An;
+const CS64_ADJUSTMENT1 = 0x0B1A0000n;
+const SHA256_ADJUSTMENT = 0xC9DC06A7n;
+const SIGMA0_ADJUSTMENT = 0x059C0B80n;
+const SIGMA1_ADJUSTMENT = 0x000B92C0n;
+
+const rol16 = (v) => { v &= U32; return ((v << 16n) | (v >> 16n)) & U32; };
+
+function wordsLe4Even(data) {
+  const pad = (4 - (data.length % 4)) % 4;
+  const padded = pad ? Buffer.concat([data, Buffer.alloc(pad)]) : Buffer.from(data);
+  const words = [];
+  for (let i = 0; i < padded.length; i += 4) words.push(BigInt(padded.readUInt32LE(i)));
+  if (words.length % 2) words.push(0n);
+  return words;
+}
+
+const sigma0 = (v) => { v &= U32; return ((v >> 7n) ^ (v << 25n) ^ (v >> 18n) ^ (v << 14n) ^ (v >> 3n)) & U32; };
+const sigma1 = (v) => { v &= U32; return ((v >> 17n) ^ (v << 15n) ^ (v >> 19n) ^ (v << 13n) ^ (v >> 10n)) & U32; };
+
+function sha256Rounds(state, words, firstRound) {
+  let [a, b, c, d, e, f, g, h] = state;
+  const K = firstRound === 14 ? SHA256_BLOCK_CONSTANTS : SHA256_ROUND_CONSTANTS;
+  for (let i = firstRound || 0; i < 64; i++) {
+    const rotE = e * 0x100000001n;
+    const rotA = a * 0x100000001n;
+    const t1 = h + ((rotE >> 6n) ^ (rotE >> 11n) ^ (rotE >> 25n)) + (g ^ (e & (f ^ g))) + K[i] + words[i];
+    const t2 = ((rotA >> 2n) ^ (rotA >> 13n) ^ (rotA >> 22n)) + ((a & b) | (c & (a | b)));
+    h = g; g = f; f = e; e = (d + t1) & U32;
+    d = c; c = b; b = a; a = (t1 + t2) & U32;
+  }
+  return [a, b, c, d, e, f, g, h];
+}
+
+function expandSchedule(words, firstWord) {
+  for (let index = firstWord || 16; index < 64; index++) {
+    const x = words[index - 2];
+    const y = words[index - 15];
+    const s1 = (x >> 17n) ^ (x << 15n) ^ (x >> 19n) ^ (x << 13n) ^ (x >> 10n);
+    const s0 = (y >> 7n) ^ (y << 25n) ^ (y >> 18n) ^ (y << 14n) ^ (y >> 3n);
+    words.push((s1 + words[index - 7] + s0 + words[index - 16]) & U32);
+  }
+}
+
+function sha256Init(data) {
+  const words = new Array(14).fill(0n);
+  words.push(BigInt(data.readUIntBE(0, 3)));
+  words.push(BigInt(data.readUIntBE(3, 4)));
+  for (let index = 16; index < 30; index++) {
+    let value = SHA256_SCHEDULE[index - 16];
+    if (index - 2 >= 14) {
+      value += index === 16
+        ? sigma1(words[index - 2]) ^ SIGMA1_ADJUSTMENT
+        : sigma1(words[index - 2]);
+    }
+    if (index - 7 >= 14) value += words[index - 7];
+    if (index - 15 >= 14) {
+      value += index === 29
+        ? sigma0(words[index - 15]) ^ SIGMA0_ADJUSTMENT
+        : sigma0(words[index - 15]);
+    }
+    words.push(value & U32);
+  }
+  words.push(
+    (sigma1(words[28]) + words[23] + sigma0(words[15]) + words[14] + SHA256_ADJUSTMENT - SHA256_ROUND_CONSTANTS[14]) & U32
+  );
+  expandSchedule(words, 31);
+  const working = sha256Rounds(SHA256_STATE, words, 14);
+  return working.map((x, i) => (x + SHA256_INITIAL[i]) & U32);
+}
+
+function sha256Digest(data) {
+  const length = 57 + data.length;
+  const zeroCount = ((55 - length) % 64 + 64) % 64;
+  const tail = Buffer.alloc(8);
+  tail.writeBigUInt64BE(BigInt(length * 8), 0);
+  const padded = Buffer.concat([data.subarray(7), Buffer.from([0x80]), Buffer.alloc(zeroCount), tail]);
+  let state = sha256Init(data.subarray(0, 7));
+  for (let off = 0; off < padded.length; off += 64) {
+    const words = [];
+    for (let i = 0; i < 16; i++) words.push(BigInt(padded.readUInt32BE(off + i * 4)));
+    expandSchedule(words);
+    const working = sha256Rounds(state, words);
+    state = state.map((x, i) => (x + working[i]) & U32);
+  }
+  const out = Buffer.alloc(32);
+  state.forEach((x, i) => out.writeUInt32BE(Number(x), i * 4));
+  return out;
+}
+
+function cs64Digest(data, digest) {
+  const keyA = BigInt(digest.readUInt32LE(0)) | 1n;
+  const keyB = BigInt(digest.readUInt32LE(4)) | 1n;
+  const factors = [(keyA * CS64_FACTOR) & U32, (keyB * CS64_FACTOR) & U32];
+  const terms = [];
+  const offsets = [];
+  for (let i = 0; i < 14; i++) {
+    terms.push((CS64_COEFFICIENTS_FLAT[i * 2] * factors[i % 2]) & U32);
+    offsets.push(CS64_COEFFICIENTS_FLAT[i * 2 + 1]);
+  }
+  const words = wordsLe4Even(Buffer.concat([Buffer.from([0]), data]));
+  words.forEach((word, index) => {
+    let term = word * (index % 2 === 0 ? keyA : keyB);
+    let offset = rol16(word) * (index % 2 === 0 ? 0xEF0569FBn : 0xC31713DBn);
+    if (index === 0) {
+      term += CS64_ADJUSTMENT0 * factors[0];
+      offset += CS64_ADJUSTMENT1;
+    }
+    terms.push(term & U32);
+    offsets.push(offset & U32);
+  });
+  let swapAcc = 0n;
+  let swapLast = 0n;
+  let state = 0n;
+  let acc = 0n;
+  for (let index = 0; index < terms.length; index += 2) {
+    const x = terms[index];
+    const y = terms[index + 1];
+    let t = rol16((offsets[index] + x) & U32);
+    let q = (t * 0x76F50F34n) & U32;
+    swapAcc += (rol16(q) * 0xC3EFEA97n + q) & U32;
+    t = rol16((offsets[index + 1] + y) & U32);
+    q = (t * 0x1881CE3Cn) & U32;
+    swapLast = (rol16(q) * 0x35BD1EC9n + q) & U32;
+    swapAcc = (swapAcc + swapLast) & U32;
+    state = (state * keyA + x) & U32;
+    state = (rol16(state) * 0xCF98B111n) & U32;
+    state = (rol16(state) * 0x87085B9Fn) & U32;
+    state = (rol16(state) * 0x12CEB96Dn) & U32;
+    state = (rol16(state) * 0x257E1D83n) & U32;
+    acc += state;
+    t = (state * keyB + y) & U32;
+    t = (rol16(t) * 0xA27416F5n) & U32;
+    t = (rol16(t) * 0xD38396FFn) & U32;
+    state = (rol16((rol16(t) * 0x7C932B89n) & U32) * 0xBFA49F69n) & U32;
+    acc = (acc + state) & U32;
+  }
+  const out = Buffer.alloc(8);
+  out.writeUInt32LE(Number(swapLast ^ state), 0);
+  out.writeUInt32LE(Number(swapAcc ^ acc), 4);
+  return out;
+}
+
+/* 파이썬은 float 로 ticks 를 만들어 `:.0f` 로 찍는다. 1.34e17 은 double
+   정밀도(2^53)를 넘어 16 단위로 반올림되므로, 같은 double 연산을 그대로
+   써야 1비트도 어긋나지 않는다. */
+function genSecMsGecV2(unixTimestamp) {
+  let ticks = unixTimestamp === undefined ? Date.now() / 1000 : Number(unixTimestamp);
+  ticks = ticks + 11644473600;
+  ticks -= ticks % 300;
+  ticks *= 1e7;
+  const str = ticks.toFixed(0) + TRUSTED_CLIENT_TOKEN;
+  const data = Buffer.from(str, 'ascii');
+  const digest = sha256Digest(data);
+  const cs64 = cs64Digest(data, digest);
+  return `${cs64.toString('hex').toUpperCase()}-${digest.toString('hex').toUpperCase()}`;
 }
 
 function escapeXml(s) {
@@ -123,8 +322,9 @@ async function synthesizeEdgeNeural(text, personaId) {
     yeonhwa: { voice: 'ko-KR-SunHiNeural', rate: '-5%', pitch: '+5Hz' },
     han: { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '-3%', pitch: '-3Hz' },
     mong: { voice: 'ko-KR-SunHiNeural', rate: '+8%', pitch: '+10Hz' },
-    /* v314 · 오늘의 신문 아나운서 — 읽기 아니고 방송 뉴스 속도. */
-    anchor: { voice: 'ko-KR-SunHiNeural', rate: '+0%', pitch: '+0Hz' },
+    /* v317 · 오늘의 신문 아나운서 — 조선일보 뉴스 여성 아나운서 톤.
+       SunHiNeural + 아주 살짝 빠른 또박또박한 방송 속도. */
+    anchor: { voice: 'ko-KR-SunHiNeural', rate: '+2%', pitch: '+0Hz' },
     anchor_m: { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '+0%', pitch: '-2Hz' }
   };
   const cfg = EDGE_MAP[personaId] || EDGE_MAP.seo;
@@ -135,7 +335,7 @@ async function synthesizeEdgeNeural(text, personaId) {
   const path =
     `/consumer/speech/synthesize/readaloud/edge/v1` +
     `?TrustedClientToken=${TRUSTED_CLIENT_TOKEN}&ConnectionId=${reqId}` +
-    `&Sec-MS-GEC=${genSecMsGec()}&Sec-MS-GEC-Version=1-130.0.2849.68`;
+    `&Sec-MS-GEC=${genSecMsGecV2()}&Sec-MS-GEC-Version=${SEC_MS_GEC_VERSION}`;
 
   return await new Promise((resolve) => {
     let settled = false;
@@ -148,11 +348,19 @@ async function synthesizeEdgeNeural(text, personaId) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (idleTimer) clearTimeout(idleTimer);
       try { sock && sock.destroy(); } catch {}
       resolve(val);
     };
 
-    const timer = setTimeout(() => done(null), 2500);
+    /* 문장 한 묶음(≈165자)은 30KB 남짓 — 2.5초로는 모자라 잘렸다.
+       마지막 수신 후 1.2초가 조용하면 끝난 것으로 보고, 전체는 9초 상한. */
+    let idleTimer = null;
+    const bumpIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => done(chunks.length ? { buf: Buffer.concat(chunks), mimeType: 'audio/mpeg', voice: cfg.voice } : null), 1200);
+    };
+    const timer = setTimeout(() => done(null), 9000);
 
     sock = tls.connect(443, 'speech.platform.bing.com', { servername: 'speech.platform.bing.com' }, () => {
       const req = [
@@ -163,7 +371,9 @@ async function synthesizeEdgeNeural(text, personaId) {
         `Sec-WebSocket-Key: ${wsKey}`,
         `Sec-WebSocket-Version: 13`,
         `Origin: chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold`,
-        `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0`,
+        `User-Agent: ${EDGE_UA}`,
+        `Pragma: no-cache`,
+        `Cache-Control: no-cache`,
         `Cookie: muid=${muid};`,
         ``, ``
       ].join('\r\n');
@@ -172,6 +382,7 @@ async function synthesizeEdgeNeural(text, personaId) {
 
     sock.on('data', (chunk) => {
       rx = Buffer.concat([rx, chunk]);
+      bumpIdle();
       if (!upgraded) {
         const idx = rx.indexOf('\r\n\r\n');
         if (idx === -1) return;
@@ -250,6 +461,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Expose-Headers', 'x-tts-engine, x-tts-voice');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -297,9 +509,38 @@ export default async function handler(req, res) {
        기다리는 시간 없이 곧바로 소리가 난다. */
     const googleP = synthesizeGoogleTranslate(text).catch(() => null);
 
+    /* ── v317 · Edge Neural 1순위 (오늘의 신문 아나운서) ───────────────
+       `engine:'edge'` 또는 아나운서 요청은 ko-KR-SunHiNeural 을 먼저 부르고,
+       성공하면 MP3 원본을 그대로 돌려준다(audio/mpeg · x-tts-engine: edge-neural).
+       Edge 가 막힐 때만 Google 번역/Gemini 로 내려간다. */
+    const edgeFirst = prefer === 'edge' || personaId === 'anchor' || personaId === 'anchor_m';
+    if (edgeFirst) {
+      const edge = await synthesizeEdgeNeural(text, personaId);
+      if (edge && edge.buf && edge.buf.length > 1500) {
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Content-Length', String(edge.buf.length));
+        res.setHeader('x-tts-engine', 'edge-neural');
+        res.setHeader('x-tts-voice', edge.voice);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.status(200).end(edge.buf);
+      }
+      const gEdge = await googleP;
+      if (gEdge && gEdge.buf && gEdge.buf.length > 1500) {
+        res.setHeader('x-tts-engine', 'google-translate');
+        return res.status(200).json({
+          audioBase64: gEdge.buf.toString('base64'),
+          mimeType: gEdge.mimeType,
+          voice: gEdge.voice,
+          engine: 'google-translate',
+          edgeFailed: true
+        });
+      }
+    }
+
     if (prefer === 'google') {
       const g0 = await googleP;
       if (g0 && g0.buf && g0.buf.length > 1500) {
+        res.setHeader('x-tts-engine', 'google-translate');
         return res.status(200).json({
           audioBase64: g0.buf.toString('base64'),
           mimeType: g0.mimeType,
@@ -375,6 +616,7 @@ export default async function handler(req, res) {
 
     const google = await googleP;
     if (google && google.buf && google.buf.length > 1500) {
+      res.setHeader('x-tts-engine', 'google-translate');
       return res.status(200).json({
         audioBase64: google.buf.toString('base64'),
         mimeType: google.mimeType,
@@ -384,13 +626,13 @@ export default async function handler(req, res) {
     }
 
     const edge = await synthesizeEdgeNeural(text, personaId);
-    if (edge && edge.buf && edge.buf.length > 0) {
-      return res.status(200).json({
-        audioBase64: edge.buf.toString('base64'),
-        mimeType: edge.mimeType,
-        voice: edge.voice,
-        engine: 'edge-neural'
-      });
+    if (edge && edge.buf && edge.buf.length > 1500) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', String(edge.buf.length));
+      res.setHeader('x-tts-engine', 'edge-neural');
+      res.setHeader('x-tts-voice', edge.voice);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.status(200).end(edge.buf);
     }
 
     return res.status(502).json({ error: 'TTS_UNAVAILABLE' });

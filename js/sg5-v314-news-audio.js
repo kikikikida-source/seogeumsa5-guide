@@ -7,8 +7,9 @@
      컨트롤(일시정지 · 다음 기사 · 전체 · 정지)만 슬림하게 내려온다.
    · 지면 목록: 머리줄 옆 작은 🎧 전체 듣기 + 기사 카드마다 작은 🎧.
    · 소리: 기기 음성(speechSynthesis)에 기대지 않는다. 서버 `/api/tts`
-     (persona: anchor — Gemini TTS → Google 번역 여성 음성 폴백)가 돌려준
-     오디오를 <audio> 로 재생한다. APK 웹뷰에서도 그대로 소리가 난다.
+     (persona: anchor · engine: 'edge' — ko-KR-SunHiNeural 여성 아나운서 1순위,
+     Edge 가 막힐 때만 Google 번역 폴백)가 돌려준 MP3 를 <audio> 로 재생한다.
+     APK 웹뷰에서도 그대로 소리가 난다.
    · 긴 기사는 165자 안팎 문장 묶음(chunk)으로 나눠 첫 묶음부터 바로 재생하고,
      다음 묶음·다음 기사는 미리 받아 두어 끊김 없이 26건을 이어 읽는다.
    · speechSynthesis 는 <audio> 재생이 끝내 안 될 때만 쓰는 최후 폴백이다.
@@ -100,6 +101,7 @@
     chunks: {},         /* idx → [문장 묶음] */
     suppressSync: false,
     mode: 'audio',      /* audio · device */
+    lastEngine: '',     /* 마지막으로 받은 음성 엔진 (edge-neural 확인용) */
     spoken: [],         /* 기기 음성 폴백에서 읽는 묶음 */
     spokenAt: 0,
     unlocked: false
@@ -197,15 +199,30 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({ persona: 'anchor', text: text, engine: 'google' })
+      body: JSON.stringify({ persona: 'anchor', text: text, engine: 'edge' })
     }).then(function (r) {
       if (!r.ok) throw new Error('tts_http_' + r.status);
-      return r.json();
-    }).then(function (d) {
+      var ct = String(r.headers.get('content-type') || '').toLowerCase();
+      /* v317 · Edge Neural 은 MP3 원본(audio/mpeg)을 그대로 준다.
+         Edge 가 막힌 경우에만 예전처럼 JSON(base64) 폴백이 온다. */
+      if (ct.indexOf('audio/') === 0) {
+        return r.blob().then(function (bl) {
+          return { url: W.URL.createObjectURL(bl), engine: r.headers.get('x-tts-engine') || 'edge-neural' };
+        });
+      }
+      return r.json().then(function (d) {
+        if (!d || !d.audioBase64) throw new Error('tts_empty');
+        return {
+          url: 'data:' + (d.mimeType || 'audio/mpeg') + ';base64,' + d.audioBase64,
+          engine: d.engine || 'json'
+        };
+      });
+    }).then(function (res) {
       clearTimeout(guard);
       delete S.pending[key];
-      if (!d || !d.audioBase64) throw new Error('tts_empty');
-      return remember(key, 'data:' + (d.mimeType || 'audio/mpeg') + ';base64,' + d.audioBase64);
+      if (!res || !res.url) throw new Error('tts_empty');
+      S.lastEngine = res.engine;
+      return remember(key, res.url);
     })['catch'](function () {
       clearTimeout(guard);
       delete S.pending[key];
@@ -576,7 +593,7 @@
     state: function () {
       return {
         playing: S.playing, paused: S.paused, cont: S.cont, idx: S.idx, chunk: S.chunkAt,
-        mode: S.mode, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
+        mode: S.mode, engine: S.lastEngine, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
         head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })()
       };
     }
