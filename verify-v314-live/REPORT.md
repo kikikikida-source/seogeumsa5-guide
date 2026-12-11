@@ -11,7 +11,7 @@
 | 커뮤니티 명칭 | `서금사5구역 커뮤니티. 익명으로 묻고 답하는 공간` | `#comments h2` |
 | 커뮤니티 피드 | 지난 사랑방 글 3건(읽기 전용) 표시 · 필터(최신글/인기글/자유/질문) · 검색(‘진행’ 2건) | 스크린샷 01, 02 |
 | `+ 글쓰기` | 커뮤니티 탭에서 우하단 FAB 표시 → 작성 모달(익명/닉네임·자유/질문·제목·본문·사진) | 스크린샷 03 |
-| 커뮤니티 저장 | live Supabase `qa_items` 삽입·조회·삭제 자기검사 `{"ok":true,"inserted":true,"read":true,"deleted":true}` (확인 뒤 임시 코드 제거) | API 응답 |
+| 커뮤니티 저장 | live Supabase `qa_items` 글 삽입·조회·삭제 `{ok:true,inserted:true,read:true,deleted:true}` · 글+댓글+좋아요(PATCH) `{ok:true,out:{post:true,comment:true,like:true}}` — 확인 뒤 임시 코드 제거, 보드에는 흔적 없음 | API 응답 |
 | 커뮤니티 API | `GET /api/qa?type=community` 200 · 잘못된 글 400 · 없는 글 좋아요 404 | curl |
 | 일반 Q&A | `GET /api/qa` 정상(운영진 답변 20여 건) — 예약 닉네임 필터 변경 후에도 그대로 | curl |
 | 오늘의 신문 | 모달 상단 `전체 뉴스 이어 듣기` 막대(▶/일시정지·이전·다음·여/남·정지) + 기사마다 `🔊 듣기`, 26건 | 스크린샷 04, 05 |
