@@ -60,8 +60,8 @@
 
     /* ── C. 헤더 — 탭 라벨 캡슐, 불투명도, 장식 뒤로, 스크롤 엣지 ───── */
     'html:root body #rvHeader{z-index:80;overflow:visible !important;}',
-    'html:root[data-theme] body #rvHeader{background:linear-gradient(180deg,rgba(23,120,226,.975) 0%,rgba(26,140,244,.94) 100%) !important;-webkit-backdrop-filter:blur(18px) saturate(160%) !important;backdrop-filter:blur(18px) saturate(160%) !important;}',
-    'html:root[data-theme="dark"] body #rvHeader{background:linear-gradient(180deg,rgba(9,78,168,.98) 0%,rgba(12,100,198,.96) 100%) !important;}',
+    'html:root[data-theme] body #rvHeader{background:linear-gradient(180deg,#1778E2 0%,#1A8CF4 100%) !important;-webkit-backdrop-filter:blur(18px) saturate(160%) !important;backdrop-filter:blur(18px) saturate(160%) !important;}',
+    'html:root[data-theme="dark"] body #rvHeader{background:linear-gradient(180deg,#094EA8 0%,#0C64C6 100%) !important;}',
     'html:root body #rvHeader .sg5-xmas-garland-wrap{z-index:0 !important;pointer-events:none;}',
     'html:root body #rvHeader .rv-head,html:root body #rvHeader .an-hd-l{position:relative;z-index:2;}',
     'html:root body #rvHeader .an-title{text-shadow:0 1px 3px rgba(4,30,60,.30);}',
@@ -316,6 +316,15 @@
   function headerFix() {
     var hd = $('rvHeader');
     if (!hd) return;
+    /* v302 — 다른 모듈이 translucent 그라데이션을 !important 로 다시 깔아도
+       뒤 글자가 비치지 않게, 인라인 !important 로 불투명 값을 고정한다. */
+    try {
+      var dark = D.documentElement.getAttribute('data-theme') === 'dark';
+      hd.style.setProperty('background-image',
+        dark ? 'linear-gradient(180deg,#094EA8 0%,#0C64C6 100%)' : 'linear-gradient(180deg,#1778E2 0%,#1A8CF4 100%)',
+        'important');
+      hd.style.setProperty('background-color', 'transparent', 'important');
+    } catch (e) {}
     if (!$('sg5ScrollEdge')) {
       var se = el('div', 'sg5-scrolledge');
       se.id = 'sg5ScrollEdge';

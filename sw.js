@@ -48,12 +48,9 @@ const PRECACHE = [
   '/js/sg5-v241-touch.js',
   '/js/sg5-v249-hotfix.js',
   '/js/sg5-v250-polish.js',
-<<<<<<< HEAD
   '/js/sg5-v303-sun3d.js',
   '/js/sg5-v303-sun3d-mount.js',
   '/js/sg5-v302-ios.js',
-=======
->>>>>>> d67ccba (v302: 3D 끊김 해결(동작 중 적응 해상도·저부하) + 도로를 층으로 그려 교차로 마감 + 차량 7종·실제 색비율·앞차 추종·신호 정지·버스 정류장 정차·브레이크등)
   '/js/sg5-v251-weather.js',
   '/js/sg5-v251-cal.js',
   '/js/sg5-v242-r4a.js',
