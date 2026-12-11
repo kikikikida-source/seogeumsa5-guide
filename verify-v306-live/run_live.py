@@ -44,6 +44,19 @@ def blank(pg):
     return pg.evaluate("()=>{try{return window.SUN3D.blank();}catch(e){return null;}}")
 
 
+def shot_canvas(pg, name):
+    """WebGL 레이어만 저장 — 헤드리스에서 페이지 캡처가 흰 장을 잡는 경우의 증거용"""
+    import base64
+    d = pg.evaluate("""()=>{ try{ window.SUN3D.repaint(); }catch(e){}
+        const c=document.getElementById('sun3dHost').shadowRoot.getElementById('gcv');
+        return {url:c.toDataURL('image/png'), w:c.width, h:c.height}; }""")
+    data = base64.b64decode(d["url"].split(",")[1])
+    p = SHOTS / name
+    p.write_bytes(data)
+    summary["shots"].append(str(p.relative_to(OUT)))
+    note("shot(canvas) " + name + " " + str([d["w"], d["h"]]))
+
+
 def shot(pg, name, clip=None):
     try:
         pg.evaluate("()=>{ try{ window.SUN3D.repaint(); }catch(e){} }")
@@ -120,7 +133,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(2200)
     page.evaluate("()=>{ try{ SUN3D.repaint(); }catch(e){} }")
     page.wait_for_timeout(900)
-    shot(page, "live-window.png")
+    shot_canvas(page, "live-window.png")
     page.evaluate("()=>SUN3D.setMode('plan')")
     page.wait_for_timeout(900)
 
