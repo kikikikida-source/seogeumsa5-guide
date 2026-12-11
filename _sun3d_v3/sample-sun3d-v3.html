@@ -3326,7 +3326,8 @@ function drawRoads(){
   var yel =light?"rgba(238,192,66,0.95)":"rgba(216,180,88,0.58)";
   var wht =light?"rgba(252,252,248,0.90)":"rgba(208,216,228,0.44)";
   /* v298 — 보도블럭 이음매·중앙분리대 색 */
-  var joint=light?"rgba(150,152,148,0.55)":"rgba(0,0,0,0.26)";
+  var joint=light?"rgba(120,124,120,0.72)":"rgba(0,0,0,0.34)";
+  var curbSh=light?"rgba(70,78,86,0.30)":"rgba(0,0,0,0.34)";
   var medC =gcol(light?[196,199,196]:[64,70,70]);
   var medG =gcol(light?[150,178,132]:[38,52,40]);
   ctx.save();
@@ -3382,11 +3383,15 @@ function drawRoads(){
     line(rd.w+2.1, rgba(walk,0.94));                 /* 보도 */
     line(rd.w, rgba(asp,0.97));                      /* 아스팔트 */
     if(rd.c>=2) line(Math.max(rd.w-4.0,2.0), rgba(asp2,0.45));
-    /* v298 — 보도블럭 이음매: 보도 면 위 1m 간격의 가로줄. 길 하나에 선 두 줄이라
-       비용은 거의 없는데, 회색 띠가 '걷는 길'임이 읽힌다. */
+    /* v298 — 보도블럭 이음매: 보도 면 위 1.05m 간격의 가로줄. 길 하나에 선 두 줄이라
+       비용은 거의 없는데, 회색 띠가 '걷는 길'임이 읽힌다.
+       (v299.1 — 0.22m 짜리 접이 1px 미만으로 줄어 안 보이던 것을 0.5m 로 키우고
+        색을 진하게. 보도 안쪽에 연석 그림자 한 줄도 같이) */
     if(kk*rd.w>22){
-      offLine(rd.w/2+1.05, 0.10, joint, false, [0.22,0.98]);
-      offLine(-(rd.w/2+1.05), 0.10, joint, false, [0.22,0.98]);
+      offLine(rd.w/2+1.05, 0.16, joint, false, [0.5,0.62]);
+      offLine(-(rd.w/2+1.05), 0.16, joint, false, [0.5,0.62]);
+      offLine(rd.w/2+0.16, 0.12, curbSh, false, null);
+      offLine(-(rd.w/2+0.16), 0.12, curbSh, false, null);
     }
     /* ② 차선 — 중앙선(간선은 복선) · 차로 구분 점선 · 측대 안전선 */
     if(rd.c>=2 && kk*rd.w>16){
