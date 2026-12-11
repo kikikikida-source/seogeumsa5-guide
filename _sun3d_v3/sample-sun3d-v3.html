@@ -1929,7 +1929,7 @@ var TREES=(function(){
     dz0=Math.min(dz0,DISTRICT[i][1]); dz1=Math.max(dz1,DISTRICT[i][1]); }
   for(var gx3=dx0;gx3<=dx1;gx3+=15){
     for(var gz3=dz0;gz3<=dz1;gz3+=15){
-      if(rnd()>0.55) continue;
+      if(rnd()>0.46) continue;
       var px3=gx3+(rnd()-0.5)*11, pz3=gz3+(rnd()-0.5)*11;
       if(!inPoly(DISTRICT,px3,pz3)) continue;
       add(px3,pz3,3.4+rnd()*1.8, rnd()<0.28?1:(rnd()<0.30?2:0));
@@ -1943,7 +1943,7 @@ var TREES=(function(){
   }
   /* ⑥ v291 — 건물 발치 둘레 관목 띠(kind 2). 동을 빙 두른 낮은 수풀이 건물과 바닥을
      이어 주고, 발코니 아래가 허전하지 않게 한다. */
-  var bushN=0, bushMax=220;
+  var bushN=0, bushMax=180;
   for(var bi=0;bi<B.length && bushN<bushMax;bi++){
     var bb=B[bi], cr=Math.cos(rad(bb.rot)), sr=Math.sin(rad(bb.rot));
     for(var side=0;side<4 && bushN<bushMax;side++){
@@ -4291,25 +4291,19 @@ function drawNeighbor(n,sun){
   /* v272 — 화면 밖으로 확실히 벗어난 동은 크기와 무관하게 건너뛴다(주변 4,300동 비용) */
   if(pixH<64 && (mid.x<-140||mid.x>VW+140||mid.y<-140||mid.y>VH+140)) return;
   var cs=n._cs||(n._cs=wingCorners(b,0)), H=b.H, dist=Math.hypot(n.x-cam.x,n.z-cam.z);
-  /* v295 — 주변 건물도 지면에 '방향 그림자'를 드리운다.
-     해 반대쪽으로 건물 높이만큼 누운 사각 그림자(스윕) 위에 발치 접지 타원을 얹는다.
-     회색 매스가 지면에서 떠 보이던 것을 없애고, 도시가 햇빛 아래 놓인 것으로 읽히게. */
-  if(pixH>=9 && dist<470 && sun.alt>4){
-    var sv=sunVecNow(sun), shl=Math.sqrt(sv.x*sv.x+sv.z*sv.z)||1e-6;
-    var slen=Math.min(H/Math.max(0.13,sv.y), 64);
-    var ox=-sv.x/shl*slen, oz=-sv.z/shl*slen;
-    var spA=[], spB=[], sci, sp, okS=true;
-    for(sci=0;sci<4;sci++){ sp=project([cs[sci][0],gy+0.62,cs[sci][1]]); if(!sp){ okS=false; break; } spA.push(sp); }
-    if(okS){
-      for(sci=3;sci>=0;sci--){ sp=project([cs[sci][0]+ox,gy+0.62,cs[sci][1]+oz]); if(!sp){ okS=false; break; } spB.push(sp); }
-    }
-    if(okS && spA.length===4 && spB.length===4){
+  /* v295 — 주변 건물의 발치 그림자를 해 반대쪽으로 늘여 '누운 그림자'를 만든다.
+     (v295 초안은 건물 발자국 8점을 투영해 스윕 사각형을 그렸는데, 4,300동 중
+      300여 동에서 투영 8회 + 채우기가 프레임 예산을 1ms 넘게 먹었다. 그림자는
+      화면에서 몇 픽셀이라 투영 없이 화면 공간에서 늘이는 것으로 같은 느낌을 낸다.) */
+  if(pixH>=10 && dist<520 && sun.alt>4){
+    var pbS=project([n.x,gy+0.2,n.z]);
+    if(pbS){
+      var shx2=(-LGT.hx*rgt.x-LGT.hz*rgt.z), shy2=0.42;
+      var slp=clamp(n.h*0.42,2,26)*mid.k*0.7;
+      var ew=Math.max(2,mid.k*n.w*0.58), eh=Math.max(1.2,mid.k*n.w*0.22);
       ctx.beginPath();
-      ctx.moveTo(spA[0].x,spA[0].y);
-      for(sci=1;sci<4;sci++) ctx.lineTo(spA[sci].x,spA[sci].y);
-      for(sci=0;sci<4;sci++) ctx.lineTo(spB[sci].x,spB[sci].y);
-      ctx.closePath();
-      ctx.fillStyle=S.theme==="light"?"rgba(44,58,84,0.15)":"rgba(0,0,0,0.36)";
+      ell(ctx,pbS.x+shx2*slp*0.55, pbS.y+shy2*slp*0.55, ew*1.18, eh*1.05, 0,0,Math.PI*2);
+      ctx.fillStyle=S.theme==="light"?"rgba(44,58,84,0.11)":"rgba(0,0,0,0.30)";
       ctx.fill();
     }
   }
@@ -4340,9 +4334,11 @@ function drawNeighbor(n,sun){
     var x0=pr2.x-wpx/2, y0=pr2.y-hpx;
     ctx.fillStyle=rgba(nfog(wallC,dist),0.95);
     ctx.fillRect(x0,y0,wpx,hpx);
-    /* 지붕면 — 위변을 가운데에서 바깥쪽으로 조금 밀어 원근을 낸다 */
-    if(hpx>=2.2 && wpx>=1.3){
-      var shx=clamp((pr2.x-VW/2)*0.010,-hpx*0.5,hpx*0.5), shy=-Math.max(0.7,hpx*0.17);
+    /* 지붕면 — 위변을 가운데에서 바깥쪽으로 조금 밀어 원근을 낸다.
+       아주 작은 집(4px 미만)은 지붕 사각형 대신 밝은 띠 한 줄로 끝낸다:
+       화면에서 구분되지 않는데 사각형 채우기는 수백 채가 모이면 예산을 먹는다. */
+    if(hpx>=4 && wpx>=2.0){
+      var shx=clamp((pr2.x-VW/2)*0.010,-hpx*0.5,hpx*0.5), shy=-Math.max(0.9,hpx*0.18);
       ctx.beginPath();
       ctx.moveTo(x0,y0);
       ctx.lineTo(x0+wpx,y0);
@@ -4350,6 +4346,9 @@ function drawNeighbor(n,sun){
       ctx.lineTo(x0+shx,y0+shy);
       ctx.closePath();
       ctx.fillStyle=rgba(nfog(roofC,dist),0.96); ctx.fill();
+    }else if(hpx>=2.0 && wpx>=1.4){
+      ctx.fillStyle=rgba(nfog(roofC,dist),0.92);
+      ctx.fillRect(x0,y0,wpx,Math.max(0.8,hpx*0.22));
     }
     return;
   }
@@ -4402,7 +4401,7 @@ function drawNeighbor(n,sun){
       ctx.lineWidth=0.5; ctx.stroke();
     }
     /* v295 — 발치 접지 음영 띠: 벽 아래 10% 를 살짝 어둡게 깔아 건물이 땅에 닿게 한다 */
-    if(pixH>=18){
+    if(pixH>=32){
       var hb=Math.max(1.1,Math.min(pixH*0.12,9));
       ctx.beginPath();
       ctx.moveTo(F.q[0].x,F.q[0].y); ctx.lineTo(F.q[1].x,F.q[1].y);

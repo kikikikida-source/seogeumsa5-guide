@@ -10,7 +10,7 @@ out = sys.argv[1]
 query = sys.argv[2] if len(sys.argv) > 2 else ""
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 420
 H = int(sys.argv[4]) if len(sys.argv) > 4 else 760
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 url = (ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html').as_uri() + ('?' + query if query else '')
 
 with sync_playwright() as p:

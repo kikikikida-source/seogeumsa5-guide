@@ -4,7 +4,7 @@ out = sys.argv[1]
 cam = sys.argv[2]
 css = sys.argv[3] if len(sys.argv) > 3 else ""
 query = sys.argv[4] if len(sys.argv) > 4 else "season=spring&t=690"
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 url = (ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html').as_uri() + "?" + query
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
