@@ -8529,11 +8529,12 @@ function tickBody(now,dt){
      그리는 일은 절반이 된다. 회전을 멈춘 동안(손댄 뒤 6초)은 캐시로 넘어간다. */
   if(S.mode!=="window" && S.auto && !drag && !pinch && !S.anim && now>(S.autoPause||0)){
     S.autoAcc=(S.autoAcc||0)+dt;
-    /* 그리는 데 14ms 가 넘는 기기(실기기에서 흔하다)는 13ms 대신 32ms 간격으로 —
-       한 장이 예산을 넘겨 '들쭉날쭉' 떨어지는 대신 30fps 로 고르게 돈다. */
-    var autoCap=(QSTAT.draw>14)?32:13;
+    /* v305 — 회전은 20ms 간격으로만 각도를 올린다. 초당 3.4° 라
+       프레임당 1px 도 안 되므로 회전이 눈에 띄게 거칠어지지 않고, 각도가 그대로인
+       프레임은 '정지 화면'이 되어 캐시(복사 1ms)로 넘어간다 — 차는 그대로 움직인다. */
+    var autoCap=20;
     if(now-(S.autoDraw||0)>=autoCap){
-      S.az+=AUTO_DPS*Math.min(90,S.autoAcc)/1000; S.autoAcc=0; S.autoDraw=now;
+      S.az+=AUTO_DPS*Math.min(120,S.autoAcc)/1000; S.autoAcc=0; S.autoDraw=now;
       S.azT=S.az; S.vaz=0;
       S.drift=true; moving=true;
     }
