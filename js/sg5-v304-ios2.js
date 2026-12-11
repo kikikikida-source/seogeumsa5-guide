@@ -92,7 +92,7 @@
     'html:root body #sg5PreSaleSum .ig-stack{flex:1 1 100%;margin:6px 2px 4px;}',
     'html:root body #sg5PreSaleSum .ig-stack-bar{height:16px;}',
     'html:root body #sg5PreSaleSum .ig-stack-bar i{font-size:10px;}',
-    '.sg5-ps-out{position:relative;height:15px;margin-top:1px;}',
+    '.sg5-ps-out{position:relative;height:15px;margin-top:4px;}',
     '.sg5-ps-out span{position:absolute;bottom:0;transform:translateX(-50%);font-size:11px;font-weight:900;color:#D93025;white-space:nowrap;font-variant-numeric:tabular-nums;}',
     'html:root[data-theme="dark"] .sg5-ps-out span{color:#FF8A80;}',
     '.sg5-ps-out u{position:absolute;bottom:12px;width:1px;height:5px;background:currentColor;color:rgba(217,48,37,.5);text-decoration:none;}',
@@ -142,28 +142,30 @@
     'html:root body #sg5AttBadges .att-badge.is-on{background:rgba(48,169,78,.12) !important;}',
 
     /* ══ #8 안전마진 — 체크 1종 · 시세 밴드 리본 · Δ 칩 ════════════ */
-    'html:root body .sm-radio{font-size:0 !important;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(120,120,128,.18) !important;color:transparent !important;flex:0 0 20px;border:0 !important;}',
-    'html:root body .sm-comp-card.is-active .sm-radio{background:#0A84FF !important;color:#fff !important;}',
-    'html:root body .sm-radio::after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);opacity:0;}',
-    'html:root body .sm-comp-card.is-active .sm-radio::after{opacity:1;}',
+    'html:root body .sm-radio{display:none !important;}',
+    'html:root body .sm-comp-card{position:relative;padding-left:46px !important;}',
+    'html:root body .sm-comp-card::before{content:"";position:absolute;left:14px;top:14px;width:20px;height:20px;border-radius:50%;background:rgba(120,120,128,.16);box-sizing:border-box;}',
+    'html:root body .sm-comp-card.is-active::before{content:"✓";background:#0A84FF;color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 0 0 3px rgba(10,132,255,.16);}',
     'html:root body .sm-comp-card{flex-wrap:wrap;row-gap:8px;}',
-    'html:root body .sm-comp-card .sm-comp-l{flex:1 1 auto;}',
+    'html:root body .sm-comp-card .sm-comp-l{flex:1 1 0;min-width:0;}',
+    'html:root body .sm-comp-card .sm-comp-price{flex:0 0 auto;}',
+    'html:root body .sm-comp-info small{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.4;}',
     'html:root body .sm-comp-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;}',
     'html:root body .sm-comp-price .sg5-sm-delta{font-size:11px;font-weight:800;letter-spacing:-.02em;padding:1px 6px;border-radius:999px;background:rgba(48,169,78,.14);color:#1B7A36;white-space:nowrap;}',
     'html:root body .sm-comp-price .sg5-sm-delta.down{background:rgba(255,59,48,.13);color:#C4271F;}',
     'html:root[data-theme="dark"] body .sm-comp-price .sg5-sm-delta{background:rgba(52,199,89,.2);color:#6EE787;}',
     'html:root[data-theme="dark"] body .sm-comp-price .sg5-sm-delta.down{background:rgba(255,69,58,.2);color:#FF8A80;}',
-    '.sg5-sm-band{flex:1 0 100%;position:relative;height:20px;margin-top:2px;}',
-    '.sg5-sm-band .trk{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(120,120,128,.10),rgba(120,120,128,.22),rgba(120,120,128,.10));}',
+    '.sg5-sm-band{flex:1 0 100%;position:relative;height:26px;margin-top:2px;}',
+    '.sg5-sm-band .trk{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(120,120,128,.10),rgba(120,120,128,.22),rgba(120,120,128,.10));}',
     '.sg5-dots-counter button{display:none !important;}',
     '.sg5-dots-counter{justify-content:flex-end !important;gap:0 !important;}',
     '.sg5-heat-lg i.l1{background:rgba(48,169,78,.28);}.sg5-heat-lg i.l2{background:rgba(48,169,78,.52);}.sg5-heat-lg i.l3{background:rgba(48,169,78,.78);}.sg5-heat-lg i.l4{background:#2E9E4B;}',
-    '.sg5-sm-band .tick{position:absolute;top:6px;width:1px;height:10px;background:rgba(120,120,128,.18);}',
-    '.sg5-sm-band i{position:absolute;top:5px;width:7px;height:12px;border-radius:3px;transform:translateX(-50%);}',
+    '.sg5-sm-band .tick{position:absolute;top:10px;width:1px;height:10px;background:rgba(120,120,128,.18);}',
+    '.sg5-sm-band i{position:absolute;top:9px;width:7px;height:12px;border-radius:3px;transform:translateX(-50%);}',
     '.sg5-sm-band i.ours{background:#0A84FF;box-shadow:0 0 0 2px rgba(10,132,255,.18);}',
-    '.sg5-sm-band i.theirs{background:#8E8E93;width:5px;height:10px;top:6px;}',
+    '.sg5-sm-band i.theirs{background:#8E8E93;width:5px;height:10px;top:10px;}',
     '.sg5-sm-band i.theirs::after{content:"";position:absolute;inset:0;border-radius:3px;}',
-    '.sg5-sm-band .cap{position:absolute;top:-3px;font-size:11px;font-weight:700;color:var(--ios2-gray);letter-spacing:-.02em;}',
+    '.sg5-sm-band .cap{position:absolute;top:-2px;font-size:11px;font-weight:700;color:var(--ios2-gray);letter-spacing:-.02em;}',
     '.sg5-sm-band .cap.l{left:0;}',
     '.sg5-sm-band .cap.r{right:0;}',
     '.sg5-sm-band .cap.mid{left:50%;transform:translateX(-50%);top:-3px;font-size:11px;opacity:.75;}',
@@ -214,7 +216,7 @@
     'html:root body .ios-desc{-webkit-line-clamp:2 !important;position:relative;max-height:calc(2 * 1.55em);}',
     'html:root body .ios-desc:not(.is-open){-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,.22) 100%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,.22) 100%);}',
     'html:root body .ios-desc.is-open{-webkit-mask-image:none !important;mask-image:none !important;max-height:none;}',
-    'html:root body .ios-desc-more{color:var(--ios2-gray) !important;font-size:13px !important;font-weight:600 !important;margin:-6px 0 10px !important;padding:6px 0 !important;letter-spacing:-.01em;display:inline-flex !important;align-items:center;gap:3px;width:max-content !important;}',
+    'html:root body .ios-desc-more{color:var(--ios2-gray) !important;font-size:13px !important;font-weight:600 !important;margin:-2px 0 10px !important;padding:6px 0 !important;letter-spacing:-.01em;display:inline-flex !important;align-items:center;gap:3px;width:max-content !important;}',
     'html:root body .ios-desc-more::after{content:"›";display:inline-block;position:static !important;transform:none !important;color:var(--ios2-gray);font-size:13px;line-height:1;margin:0 0 0 3px;}',
 
     /* ══ #22·#23 헤더 — a120 히어로와 MY BOX 알약 겹침 정리 · 엣지 ══ */
@@ -572,8 +574,9 @@
       }
       rows += '<div class="sg5-heat-row' + (na ? ' is-na' : '') + '"><em>' + mo.m + '월</em><div class="g">' + g + '</div></div>';
     });
+    var head = months.length >= 12 ? '최근 12개월 출석' : '월별 출석 · ' + months[0].y + '.' + pad2(months[0].m) + '부터';
     host.innerHTML =
-      '<div class="sg5-heat-h"><b>최근 12개월 출석</b><span>진한 칸일수록 그날 인증이 많았어요</span></div>' +
+      '<div class="sg5-heat-h"><b>' + head + '</b><span>진한 칸일수록 그날 인증이 많았어요</span></div>' +
       '<div class="sg5-heat-rows">' + rows + '</div>' +
       '<div class="sg5-heat-foot"><span>출석 기록은 ' + ATT_START.replace(/-/g, '. ') + '.부터 모았습니다. 오늘 칸은 파란 테두리.</span>' +
       '<span class="sg5-heat-lg"><em>적음</em><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><em>많음</em></span></div>';
@@ -586,8 +589,9 @@
     var host = el('div', 'sg5-heat-card');
     card.parentNode.insertBefore(host, card);
 
-    var months = attMonths();
-    /* 먼저 12개월 격자를 그리고(빈 칸), 자료가 오면 칸만 채운다 — 불러오기 지연에 화면이 비지 않게 */
+    var months = attMonths().filter(function (mo) { return mo.key >= ATT_START.slice(0, 7); });
+    if (!months.length) months = attMonths().slice(-1);
+    /* 먼저 격자를 그리고(빈 칸), 자료가 오면 칸만 채운다 — 불러오기 지연에 화면이 비지 않게 */
     buildHeat(host, months, attCache);
     var jobs = months.filter(function (mo) { return mo.key >= ATT_START.slice(0, 7); }).map(function (mo) {
       return fetchMonth(mo.key).then(function (c) { return { key: mo.key, c: c }; });
