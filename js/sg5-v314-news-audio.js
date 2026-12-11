@@ -62,8 +62,12 @@
     idx: -1,              /* 지금 듣는(또는 준비한) 기사 번호 */
     token: 0,             /* 재생 세대 — 늦게 도착한 옛 요청을 버린다 */
     suppressSync: false,
+    engine: 'auto',       /* auto → api(아나운서 음성) / device(기기 음성). 한 번 실패하면 기기 음성으로 간다 */
+    apiFails: 0,
     cache: {},            /* idx|voice → {url, engine} */
-    pending: {}           /* idx|voice → Promise */
+    pending: {},          /* idx|voice → Promise */
+    chunks: [],           /* 기기 음성으로 읽는 중인 문장 묶음 */
+    chunkAt: 0
   };
   var audio = null;
   var speechUtt = null;
@@ -107,21 +111,27 @@
     var item = list()[idx];
     var text = articleText(item);
     if (!text) return Promise.resolve(null);
+    var ctrl = ('AbortController' in W) ? new AbortController() : null;
+    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 7000);
     var p = fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: ctrl ? ctrl.signal : undefined,
       body: JSON.stringify({ persona: voice === 'm' ? 'anchor_m' : 'anchor', text: text })
     }).then(function (r) {
       if (!r.ok) throw new Error('tts_http_' + r.status);
       return r.json();
     }).then(function (d) {
       if (!d || !d.audioBase64) throw new Error('tts_empty');
+      clearTimeout(guard);
       var rec = { url: 'data:' + (d.mimeType || 'audio/wav') + ';base64,' + d.audioBase64, engine: d.engine || '' };
       S.cache[key] = rec;
       delete S.pending[key];
       return rec;
     })['catch'](function () {
+      clearTimeout(guard);
       delete S.pending[key];
+      S.apiFails++;
       return null;
     });
     S.pending[key] = p;
@@ -143,7 +153,12 @@
     audio.preload = 'auto';
     audio.setAttribute('playsinline', '');
     audio.addEventListener('ended', onEnded);
-    audio.addEventListener('error', function () { if (S.playing) fallbackSpeak(); });
+    audio.addEventListener('error', function () {
+      if (!S.playing) return;
+      S.engine = 'device';
+      var my = ++S.token;
+      playDevice(S.idx, my, S.continuous);
+    });
     return audio;
   }
 
@@ -203,8 +218,7 @@
       try { audio.pause(); } catch (e) {}
       try { audio.removeAttribute('src'); } catch (e) {}
     }
-    if ('speechSynthesis' in W) { try { W.speechSynthesis.cancel(); } catch (e) {} }
-    speechUtt = null;
+    stopSpeech();
     paintState(quiet ? 'idle' : 'paused');
   }
 
@@ -215,6 +229,80 @@
     S.suppressSync = true;
     try { W.openNewsModal(idx); } catch (e) {}
     setTimeout(function () { S.suppressSync = false; }, 700);
+  }
+
+  /* 기사 본문을 기기 음성으로 읽기 좋게 문장 묶음으로 나눈다 (한 묶음 ≤ 180자) */
+  function splitChunks(text) {
+    var out = [], buf = '';
+    var parts = String(text || '').split(/(?<=[.!?。])\s+|(?<=다\.)\s*/);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) continue;
+      if ((buf + ' ' + p).length <= 180) { buf = buf ? buf + ' ' + p : p; continue; }
+      if (buf) out.push(buf);
+      while (p.length > 180) { out.push(p.slice(0, 180)); p = p.slice(180); }
+      buf = p;
+    }
+    if (buf) out.push(buf);
+    return out.length ? out : [String(text || '')];
+  }
+
+  function stopSpeech() {
+    if ('speechSynthesis' in W) { try { W.speechSynthesis.cancel(); } catch (e) {} }
+    speechUtt = null;
+    S.chunks = [];
+    S.chunkAt = 0;
+  }
+
+  /* 기기 음성( speechSynthesis )으로 한 기사를 읽는다 — API 가 막혔을 때의 든든한 길 */
+  function playDevice(idx, my, continuous) {
+    var item = list()[idx];
+    var text = articleText(item);
+    if (!('speechSynthesis' in W) || !text) {
+      S.playing = false;
+      paintState('paused');
+      setMeta('이 기기에서 음성을 쓸 수 없습니다', '다른 브라우저나 휴대폰에서 다시 눌러 주세요');
+      return;
+    }
+    stopSpeech();
+    S.chunks = text.length > 300 ? splitChunks(text) : [text];
+    S.chunkAt = 0;
+    paintState('playing');
+    setMeta((idx + 1) + ' / ' + list().length + ' · ' + (S.voice === 'm' ? '남성' : '여성') + ' 아나운서(기기 음성)', shortTitle(item));
+    speakChunk(my);
+  }
+
+  function speakChunk(my) {
+    if (my !== S.token || !S.playing) return;
+    var text = S.chunks[S.chunkAt];
+    if (!text) { onEnded(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = 1.0;
+    u.pitch = S.voice === 'm' ? 0.92 : 1.02;
+    try {
+      var vs = W.speechSynthesis.getVoices() || [], ko = null, best = null;
+      for (var i = 0; i < vs.length; i++) {
+        if (!/^ko/i.test(vs[i].lang || '')) continue;
+        if (!ko) ko = vs[i];
+        if (/Google|Samsung|Microsoft|Natural|Premium/i.test(vs[i].name || '')) { best = vs[i]; break; }
+      }
+      if (best || ko) u.voice = best || ko;
+    } catch (e) {}
+    u.onend = function () {
+      if (my !== S.token || !S.playing) return;
+      S.chunkAt++;
+      if (S.chunkAt < S.chunks.length) speakChunk(my);
+      else onEnded();
+    };
+    u.onerror = function () {
+      if (my !== S.token) return;
+      S.playing = false;
+      paintState('paused');
+      setMeta('이 기기에서 음성을 재생하지 못했습니다', '휴대폰 설정에서 TTS(음성 합성) 음성을 확인해 주세요');
+    };
+    speechUtt = u;
+    try { W.speechSynthesis.speak(u); } catch (e) {}
   }
 
   /* idx 기사를 읽는다. continuous 이면 끝난 뒤 다음 기사로 넘어간다. */
@@ -231,14 +319,22 @@
     goToModal(idx);
     markListenBtn();
 
+    if (S.engine === 'device' || S.apiFails >= 2) {
+      S.engine = 'device';
+      playDevice(idx, my, continuous);
+      return;
+    }
+
     var fallback = function () {
       if (my !== S.token) return;
-      fallbackSpeak(my);
+      S.engine = 'device';
+      playDevice(idx, my, continuous);
     };
 
     loadAudio(idx, voice).then(function (rec) {
       if (my !== S.token || !S.playing) return;
       if (!rec) { fallback(); return; }
+      S.engine = 'api';
       var a = ensureAudio();
       try { a.pause(); } catch (e) {}
       a.src = rec.url;
@@ -273,37 +369,8 @@
       markListenBtn();
       return;
     }
-    /* 다음 기사 — 미리 받아 둔 오디오가 있으면 곧바로 이어진다 */
+    /* 다음 기사 — 기기 음성은 곧바로, API 는 미리 받아 둔 오디오로 이어진다 */
     playAt(S.idx + 1, true);
-  }
-
-  /* ── 4) 기기 음성 폴백 (API 429·실패 시) ───────────────────────────── */
-  function fallbackSpeak(myToken) {
-    var item = list()[S.idx];
-    var text = articleText(item);
-    S.playing = false;
-    markListenBtn();
-    if (!('speechSynthesis' in W) || !text) {
-      paintState('paused');
-      setMeta('음성을 불러오지 못했습니다', '잠시 뒤 다시 눌러 주세요');
-      return;
-    }
-    try { W.speechSynthesis.cancel(); } catch (e) {}
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    u.rate = 1.0;
-    u.pitch = S.voice === 'm' ? 0.92 : 1.02;
-    var ko = null;
-    try {
-      var vs = W.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < vs.length; i++) if (/^ko/i.test(vs[i].lang)) { ko = vs[i]; break; }
-    } catch (e) {}
-    if (ko) u.voice = ko;
-    speechUtt = u;
-    u.onend = function () { if (myToken != null && myToken !== S.token) return; onEnded(); };
-    W.speechSynthesis.speak(u);
-    paintState('playing');
-    setMeta(S.idx + 1 + ' / ' + list().length + ' · 기기 음성', shortTitle(item));
   }
 
   function markListenBtn() {
