@@ -63,6 +63,8 @@
     token: 0,             /* 재생 세대 — 늦게 도착한 옛 요청을 버린다 */
     suppressSync: false,
     engine: 'auto',       /* auto → api(아나운서 음성) / device(기기 음성). 한 번 실패하면 기기 음성으로 간다 */
+    mode: '',             /* 지금 재생 중인 방식 audio · device */
+    paused: false,
     apiFails: 0,
     cache: {},            /* idx|voice → {url, engine} */
     pending: {},          /* idx|voice → Promise */
@@ -194,7 +196,7 @@
       setMeta(S.idx + 1 + ' / ' + total + ' · 준비 중…', '아나운서 음성을 만드는 중입니다');
     } else if (state === 'paused') {
       setPlayBtn(false);
-      setMeta(S.idx + 1 + ' / ' + total + ' · 일시정지', shortTitle(item));
+      setMeta(S.idx + 1 + ' / ' + total + ' · 일시정지', '▶ 를 누르면 이어서 읽습니다');
     } else {
       setPlayBtn(false);
       setMeta('전체 뉴스 이어 듣기', total ? ('총 ' + total + '건 · ' + (S.voice === 'm' ? '남성' : '여성') + ' 아나운서') : '아나운서가 기사를 읽어 줍니다');
@@ -214,12 +216,13 @@
   function stopAudio(quiet) {
     S.token++;
     S.playing = false;
+    S.paused = false;
     if (audio) {
       try { audio.pause(); } catch (e) {}
       try { audio.removeAttribute('src'); } catch (e) {}
     }
     stopSpeech();
-    paintState(quiet ? 'idle' : 'paused');
+    paintState('idle');
   }
 
   function goToModal(idx) {
@@ -312,6 +315,7 @@
     idx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
     S.idx = idx;
     S.continuous = !!continuous;
+    S.paused = false;
     var my = ++S.token;
     var voice = S.voice;
     S.playing = true;
@@ -321,6 +325,7 @@
 
     if (S.engine === 'device' || S.apiFails >= 2) {
       S.engine = 'device';
+      S.mode = 'device';
       playDevice(idx, my, continuous);
       return;
     }
@@ -335,6 +340,7 @@
       if (my !== S.token || !S.playing) return;
       if (!rec) { fallback(); return; }
       S.engine = 'api';
+      S.mode = 'audio';
       var a = ensureAudio();
       try { a.pause(); } catch (e) {}
       a.src = rec.url;
@@ -385,9 +391,38 @@
   }
 
   /* ── 5) 버튼 연결 ──────────────────────────────────────────────────── */
+  function pausePlayback() {
+    if (!S.playing) return;
+    try {
+      if (S.mode === 'audio' && audio) audio.pause();
+      else if ('speechSynthesis' in W) W.speechSynthesis.pause();
+    } catch (e) {}
+    S.playing = false;
+    S.paused = true;
+    paintState('paused');
+    markListenBtn();
+  }
+
+  function resumePlayback() {
+    S.paused = false;
+    S.playing = true;
+    try {
+      if (S.mode === 'audio' && audio && audio.src) {
+        audio.play()['catch'](function () { playAt(S.idx, S.continuous); });
+      } else if ('speechSynthesis' in W && W.speechSynthesis.paused) {
+        W.speechSynthesis.resume();
+      } else {
+        playAt(S.idx, S.continuous);
+      }
+    } catch (e) { playAt(S.idx, S.continuous); }
+    paintState('playing');
+    markListenBtn();
+  }
+
   function togglePlay() {
     if (!list().length) return;
-    if (S.playing) { stopAudio(); return; }
+    if (S.playing) { pausePlayback(); return; }
+    if (S.paused) { resumePlayback(); return; }
     var idx = (S.idx >= 0) ? S.idx : (W.sg5NewsIndexNow ? Math.max(0, W.sg5NewsIndexNow()) : 0);
     playAt(idx, true);
   }
