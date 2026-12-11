@@ -1,0 +1,289 @@
+{
+ "build": "v301.2",
+ "src": "https://seogeumsa5-guide.vercel.app/js/sg5-v301-sun3d.js?v=301.2",
+ "trips": [
+  [
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 123,
+     "drawErr": 0,
+     "realloc": 4,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   {
+    "d": {
+     "visible": false,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      645,
+      706
+     ],
+     "drawOk": 144,
+     "drawErr": 0,
+     "realloc": 6,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  ],
+  [
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 172,
+     "drawErr": 0,
+     "realloc": 9,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      635,
+      695
+     ],
+     "drawOk": 221,
+     "drawErr": 0,
+     "realloc": 10,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  ],
+  [
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 264,
+     "drawErr": 0,
+     "realloc": 13,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      635,
+      695
+     ],
+     "drawOk": 312,
+     "drawErr": 0,
+     "realloc": 14,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  ],
+  [
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 354,
+     "drawErr": 0,
+     "realloc": 16,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      635,
+      695
+     ],
+     "drawOk": 396,
+     "drawErr": 0,
+     "realloc": 18,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  ],
+  [
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 451,
+     "drawErr": 0,
+     "realloc": 21,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      635,
+      695
+     ],
+     "drawOk": 504,
+     "drawErr": 0,
+     "realloc": 22,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  ]
+ ],
+ "blank_count": 0,
+ "segments": [
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     635,
+     695
+    ],
+    "drawOk": 602,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     635,
+     695
+    ],
+    "drawOk": 705,
+    "drawErr": 0,
+    "realloc": 26,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     635,
+     695
+    ],
+    "drawOk": 803,
+    "drawErr": 0,
+    "realloc": 28,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     635,
+     695
+    ],
+    "drawOk": 910,
+    "drawErr": 0,
+    "realloc": 30,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     600,
+     657
+    ],
+    "drawOk": 1014,
+    "drawErr": 0,
+    "realloc": 33,
+    "stageErr": null
+   },
+   "blank": false
+  }
+ ],
+ "seg_blank": 0,
+ "seg_visible": 5,
+ "errors": [],
+ "api": {
+  "sig": 9,
+  "rb": {
+   "x": 271.8,
+   "z": 462.1,
+   "Ro": 17.5,
+   "Ri": 10,
+   "Rr": 13.8
+  },
+  "cars": 142,
+  "cw": 8
+ }
+}
