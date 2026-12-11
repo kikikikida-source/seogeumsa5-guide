@@ -1667,16 +1667,31 @@
 
   function briefIntroInit() {
     if (LSget(BRIEF_KEY, '') === '1') return;
+    /* v302 — 읽던 화면을 자동으로 덮지 않는다.
+       · 맨 위에서 6초 이상 아무 조작 없이 머문 경우에만 한 번 띄운다.
+       · 스크롤을 내렸거나 최근 3초 안에 만졌으면 이번 방문에서는 띄우지 않는다
+         (브리핑은 설정·알림에서 언제든 다시 열 수 있다). */
+    var lastAct = Date.now();
+    ['touchstart', 'pointerdown', 'keydown', 'wheel'].forEach(function (ev) {
+      document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true });
+    });
     var tries = 0;
     function attempt() {
       tries++;
       var onb = $('v185Onb');
       var onbVisible = onb && !onb.hidden && onb.getClientRects().length > 0;
-      if (onbVisible && tries < 30) { setTimeout(attempt, 1200); return; }
+      if (onbVisible && tries < 6) { setTimeout(attempt, 1200); return; }
       if ($('v200BriefModal') && $('v200BriefModal').classList.contains('is-open')) return;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (y > 24) return;                                   /* 읽던 위치를 덮지 않는다 */
+      if (document.querySelector('.sg5-auth-backdrop.is-open, .arc-modal-backdrop.open')) return;
+      if (Date.now() - lastAct < 3000) {                    /* 조작 중이면 조금 뒤 한 번만 */
+        if (tries < 8) { setTimeout(attempt, 5000); return; }
+        return;
+      }
       openBriefIntro(false);
     }
-    setTimeout(attempt, 2200);
+    setTimeout(attempt, 6000);
   }
 
   /* ═══════════════════════════════════════════════════════════════════════

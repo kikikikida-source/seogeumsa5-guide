@@ -444,12 +444,14 @@
     /* v273 — 전환 모션 중에는 재지 않는다. 끝나면 한 번 다시 돈다 */
     if (window.SG5Smooth && SG5Smooth.pause(updateLargeTitle)) return;
     var y = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
-    var p = clamp((y - 6) / 46, 0, 1);          /* 6~52px 사이에 접힌다 */
+    /* v302 — 헤더가 거의 불투명해져 큰 제목이 반쯤 잘려 보이던 구간을 없앤다.
+       2~20px 사이에 빠르게 사라지고, 같은 시점에 헤더의 탭 라벨(크럼)이 나타난다. */
+    var p = clamp((y - 2) / 20, 0, 1);
     if (!reduced()) {
       ltEl.style.opacity = String(1 - p * 1.08 > 0 ? 1 - p * 1.08 : 0);
       ltEl.style.transform = 'translate3d(0,' + (-10 * p).toFixed(2) + 'px,0) scale(' + (1 - 0.06 * p).toFixed(3) + ')';
     }
-    document.body.classList.toggle('sg5-lt-collapsed', y > 44);
+    document.body.classList.toggle('sg5-lt-collapsed', y > 8);
   }
 
   function wireLargeTitle() {
