@@ -163,7 +163,9 @@ html[data-theme="dark"] .viz{
 }
 /* v306 — WebGL(Three.js) GPU 3D 레이어. 2D 캔버스는 배지·이름표·태양궤적 오버레이만 얹는다. */
 #gcv{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0;
-  pointer-events:none; background:#DCEBFA; filter:saturate(1.26) contrast(1.03)}
+  pointer-events:none; background:#DCEBFA}
+/* 필터를 걸면 WebGL 캔버스가 합성 레이어로 한 번 더 복사된다(캡처·성능 모두 손해) —
+   색은 팔레트에서 맞춘다. */
 html[data-theme="dark"] #gcv{background:#060B16}
 #cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab;
   position:relative; z-index:1; background:transparent;
