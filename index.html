@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v315';
+      window.SG5_BUILD_VERSION = 'v316';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27410,22 +27410,19 @@ window.SG5Share = (function () {
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
     <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
       <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
-      <!-- v314 · 아나운서 음성 듣기 — 전체 뉴스 이어 듣기 막대 (각 기사 카드에도 🔊 듣기) -->
-      <div class="nm-audio" id="newsAudioBar" hidden>
-        <button type="button" class="nm-audio-play" id="newsAudioPlay" aria-label="전체 뉴스 이어 듣기" aria-pressed="false"><span class="nm-audio-play-ico" aria-hidden="true">▶</span></button>
-        <div class="nm-audio-info">
-          <b id="newsAudioNow">전체 뉴스 이어 듣기</b>
-          <span id="newsAudioMeta">아나운서가 기사를 읽어 줍니다</span>
-        </div>
-        <div class="nm-audio-seg" role="group" aria-label="아나운서 목소리">
-          <button type="button" data-audio-voice="f" class="is-on" aria-pressed="true">여성</button>
-          <button type="button" data-audio-voice="m" aria-pressed="false">남성</button>
-        </div>
-        <div class="nm-audio-nav">
-          <button type="button" class="nm-audio-skip" id="newsAudioPrev" aria-label="이전 기사 듣기">‹</button>
-          <button type="button" class="nm-audio-skip" id="newsAudioNext" aria-label="다음 기사 듣기">›</button>
-          <button type="button" class="nm-audio-stop" id="newsAudioStop" aria-label="듣기 정지">■</button>
-        </div>
+      <!-- v316 · 아나운서 음성 — 닫기(✕) 왼쪽의 작은 헤드폰 하나 (재생 중엔 파형) -->
+      <button type="button" class="nm-audio-btn" id="newsAudioHead" aria-label="이 기사 듣기" aria-pressed="false" title="아나운서가 이 기사를 읽어 줍니다">
+        <svg class="nm-audio-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span class="nm-audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <!-- v316 · 재생 중에만 내려오는 한 줄 미니 컨트롤 -->
+      <div class="nm-audio-mini" id="newsAudioMini" hidden>
+        <button type="button" class="nm-mini-btn" id="newsAudioPlay" aria-label="일시정지" aria-pressed="false"><span class="nm-mini-ico" aria-hidden="true">❚❚</span></button>
+        <button type="button" class="nm-mini-btn" id="newsAudioNext" aria-label="다음 기사 듣기">›</button>
+        <span class="nm-mini-count" id="newsAudioNow">1 / 26</span>
+        <span class="nm-mini-spacer"></span>
+        <button type="button" class="nm-mini-toggle" id="newsAudioCont" aria-label="전체 이어 듣기" aria-pressed="false">전체</button>
+        <button type="button" class="nm-mini-btn nm-mini-stop" id="newsAudioStop" aria-label="듣기 정지"><span aria-hidden="true">■</span></button>
       </div>
       <!-- v229 — 기사 전체를 가로 scroll-snap 슬라이드로 한 번만 렌더링한다 (JS 가 넘기는 동안 DOM 을 건드리지 않는다) -->
       <div class="nm-flip-stage" id="newsFlipStage"></div>
@@ -28044,7 +28041,7 @@ window.SG5Share = (function () {
           '<div class="np-right">' +
           npWeatherCard(meta.weather || SG5_WEATHER_TODAY) +
           '<div class="np-date" style="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;">' +
-            '<button type="button" id="newsListenAllBtn" onclick="window.sg5NewsListenAll && window.sg5NewsListenAll()" title="아나운서가 전체 뉴스를 이어서 읽어 줍니다" aria-label="전체 뉴스 이어 듣기" style="height:32px;padding:0 10px;border-radius:10px;border:1px solid #bcd6ff;background:#EDF4FF;color:#0B5CD6;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11.5px;font-weight:900;font-family:inherit;box-shadow:0 2px 6px rgba(10,60,140,.08);">▶ 전체 듣기</button>' +
+            '<button type="button" id="newsListenAllBtn" class="np-listen-all" onclick="window.sg5NewsListenAll && window.sg5NewsListenAll()" title="아나운서가 전체 뉴스를 이어서 읽어 줍니다" aria-label="전체 뉴스 듣기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>' +
             '<button type="button" id="newsShareCardBtn" onclick="window.sg5ShareNewsCard && window.sg5ShareNewsCard(this)" title="오늘의 신문 이미지 카톡 공유" aria-label="오늘의 신문 이미지 카톡 공유" style="width:32px;height:32px;border-radius:10px;border:1px solid #f5d000;background:#FEE500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);">' + kakaoIconSvg + '</button>' +
             '<button type="button" id="newsCopyTextBtn" onclick="window.sg5CopyNewsText && window.sg5CopyNewsText(this)" title="단톡방 텍스트 복사 (전체)" aria-label="단톡방 텍스트 복사" style="width:32px;height:32px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05);">' + copyIconSvg + '</button>' +
             '<span>' + esc(meta.dateLabel) + '</span>' +
@@ -28117,7 +28114,10 @@ window.SG5Share = (function () {
               (item.summary ? '<span class="np-sum">' + esc(item.summary) + '</span>' : '') +
               (item.source ? '<span class="np-src">' + esc(item.source) + '</span>' : '') +
               '<span class="np-more">' + (read ? '다시 보기 ›' : '자세히 보기 ›') + '</span>' +
-              '</span></li>';
+              '</span>' +
+              '<button type="button" class="np-listen" data-news-listen="' + idx + '" aria-label="이 기사 듣기" aria-pressed="false" title="아나운서가 이 기사를 읽어 줍니다">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>' +
+              '</li>';
           });
           html += '</ul>';
         });
@@ -28978,7 +28978,6 @@ window.SG5Share = (function () {
         html += '<ul class="nm-points"' + (points.length ? '' : ' hidden') + '>'
               + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
         html += '<div class="nm-actions">'
-              + '<button type="button" class="nm-close-btn nm-listen" data-news-listen="' + idx + '" aria-label="이 기사를 아나운서 음성으로 듣기"><span aria-hidden="true">🔊</span> 듣기</button>'
               + (primary ? '<a class="nm-origin" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer">원문 기사 자세히 보기 ↗</a>' : '')
               + '<button type="button" class="nm-close-btn nm-share-img" style="background:#1688f0;color:#fff;border-color:#1688f0;" onclick="window.sg5ShareCurrentArticle && window.sg5ShareCurrentArticle(this)">'
               + '<svg class="ic" aria-hidden="true" focusable="false" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><use href="#i-share"></use></svg>이미지로 공유</button>'
@@ -58460,7 +58459,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v312-map.js?v=312" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <script src="js/sg5-v314-community.js?v=314" defer></script>
-<script src="js/sg5-v314-news-audio.js?v=314" defer></script>
+<script src="js/sg5-v314-news-audio.js?v=316" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

@@ -1,12 +1,17 @@
 /* ============================================================================
-   v314 (2026-12-12) — 오늘의 신문 아나운서 음성 듣기 (사용자 요청 #16223)
+   v316 (2026-12-12) — 오늘의 신문 🎧 아나운서 음성 (조선일보 스타일 작은 헤드폰)
 
-   · 각 기사 슬라이드에 🔊 듣기 — 그 기사 제목+요약을 아나운서 목소리로 읽는다.
-   · 모달 위 막대의 ▶ = `전체 뉴스 이어 듣기` — 1번부터 끝까지 끊김 없이 이어 읽는다.
-     다음 기사 오디오를 **미리 받아 두고**(prefetch) 끝나는 순간 바로 재생해
-     기사 사이 공백을 없앤다.
-   · 목소리: 여성(anchor) / 남성(anchor_m) — /api/tts 의 Gemini TTS + Edge Neural 폴백.
-   · API 가 429·실패면 기기 음성(speechSynthesis, ko-KR)으로 안전하게 넘어간다.
+   · 상단의 크고 무거운 '전체 뉴스 이어 듣기' 막대를 걷어내고, 닫기(✕) 왼쪽에
+     작은 헤드폰 아이콘 하나만 둔다. 누르면 지금 기사를 여성 아나운서가 읽는다.
+     재생 중에는 아이콘이 파란 파형으로 바뀌고, 그 아래 한 줄짜리 얇은 미니
+     컨트롤(일시정지 · 다음 기사 · 전체 · 정지)만 슬림하게 내려온다.
+   · 지면 목록: 머리줄 옆 작은 🎧 전체 듣기 + 기사 카드마다 작은 🎧.
+   · 소리: 기기 음성(speechSynthesis)에 기대지 않는다. 서버 `/api/tts`
+     (persona: anchor — Gemini TTS → Google 번역 여성 음성 폴백)가 돌려준
+     오디오를 <audio> 로 재생한다. APK 웹뷰에서도 그대로 소리가 난다.
+   · 긴 기사는 165자 안팎 문장 묶음(chunk)으로 나눠 첫 묶음부터 바로 재생하고,
+     다음 묶음·다음 기사는 미리 받아 두어 끊김 없이 26건을 이어 읽는다.
+   · speechSynthesis 는 <audio> 재생이 끝내 안 될 때만 쓰는 최후 폴백이다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,62 +19,90 @@
   window.__sg5NewsAudio = 1;
 
   var D = document, W = window;
+  var MAX_CHUNK = 165;
 
   /* ── 0) 스타일 ─────────────────────────────────────────────────────── */
-  var css = D.getElementById('sg5V314NewsAudioCss');
+  var css = D.getElementById('sg5V316NewsAudioCss');
   if (!css) {
     css = D.createElement('style');
-    css.id = 'sg5V314NewsAudioCss';
+    css.id = 'sg5V316NewsAudioCss';
     (D.head || D.documentElement).appendChild(css);
   }
   css.textContent = [
-    '#newsModalCard .nm-audio{display:flex;align-items:center;gap:6px;margin:2px 0 8px;padding:7px 8px;border-radius:14px;',
-    '  background:linear-gradient(180deg,#F4F9FF,#EAF2FF);border:1px solid #D3E3FA;box-shadow:0 2px 8px -6px rgba(10,45,110,.5);}',
-    '#newsModalCard .nm-audio[hidden]{display:none}',
-    '#newsModalCard .nm-audio-play{flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:0;background:#1688f0;color:#fff;',
-    '  display:inline-flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;box-shadow:0 4px 10px -6px rgba(22,136,240,.9);}',
-    '#newsModalCard .nm-audio-play:active{transform:scale(.94)}',
-    '#newsModalCard .nm-audio-play.is-on{background:#0F295C}',
-    '#newsModalCard .nm-audio-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}',
-    '#newsModalCard .nm-audio-info b{font-size:12px;font-weight:900;letter-spacing:-.02em;color:#0F295C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '#newsModalCard .nm-audio-info span{font-size:10.5px;font-weight:800;color:#5C7090;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '#newsModalCard .nm-audio-seg{flex:0 0 auto;display:inline-flex;padding:2px;border-radius:9px;background:#DCE8F8;gap:2px}',
-    '#newsModalCard .nm-audio-seg button{border:0;background:transparent;color:#4A5F7E;font-family:inherit;font-size:10.5px;font-weight:900;',
-    '  padding:3px 6px;border-radius:7px;cursor:pointer;letter-spacing:-.02em}',
-    '#newsModalCard .nm-audio-seg button.is-on{background:#fff;color:#0B5CD6;box-shadow:0 1px 3px rgba(15,41,92,.18)}',
-    '#newsModalCard .nm-audio-nav{flex:0 0 auto;display:flex;align-items:center;gap:1px}',
-    '#newsModalCard .nm-audio-skip,#newsModalCard .nm-audio-stop{border:0;background:transparent;color:#405776;font-family:inherit;',
-    '  width:24px;height:30px;border-radius:8px;font-size:14px;font-weight:900;cursor:pointer;line-height:1}',
-    '#newsModalCard .nm-audio-stop{font-size:10px;color:#8A5A5A}',
-    '#newsModalCard .nm-audio-skip:active,#newsModalCard .nm-audio-stop:active{background:#D8E6FA}',
-    '#newsModalCard .nm-listen{display:inline-flex;align-items:center;gap:4px;border-color:#BCD6FF;background:#EDF4FF;color:#0B5CD6;font-weight:900}',
-    '#newsModalCard .nm-listen.is-on{background:#0F295C;border-color:#0F295C;color:#fff}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio{background:linear-gradient(180deg,#16273F,#132135);border-color:#25405F}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-info b{color:#E6F0FB}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-info span{color:#9FB3CA}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-seg{background:#23364F}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-seg button{color:#B8C9DE}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-seg button.is-on{background:#0F295C;color:#DCEBFF}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-skip,:root[data-theme="dark"] #newsModalCard .nm-audio-stop{color:#B8C9DE}',
-    ':root[data-theme="dark"] #newsModalCard .nm-listen{background:#18304F;border-color:#2A4A72;color:#CFE4FF}'
+    /* 닫기(✕) 왼쪽의 작은 헤드폰 — 기사 상세 모달 */
+    '#newsModalCard .nm-audio-btn{position:absolute;top:12px;right:52px;z-index:6;width:32px;height:32px;',
+    '  display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(60,50,30,.22);border-radius:50%;',
+    '  background:rgba(255,255,255,.6);color:#4a4438;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s,transform .12s}',
+    '#newsModalCard .nm-audio-btn:active{transform:scale(.93)}',
+    '#newsModalCard .nm-audio-btn.is-on{background:#1688f0;border-color:#1688f0;color:#fff;box-shadow:0 4px 12px -6px rgba(22,136,240,.9)}',
+    '#newsModalCard .nm-audio-btn svg.nm-audio-ico{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '#newsModalCard .nm-audio-waves{display:none;align-items:flex-end;gap:2px;height:14px}',
+    '#newsModalCard .nm-audio-btn.is-on .nm-audio-ico{display:none}',
+    '#newsModalCard .nm-audio-btn.is-on .nm-audio-waves{display:flex}',
+    '#newsModalCard .nm-audio-btn.is-paused .nm-audio-waves{display:flex;opacity:.55}',
+    '#newsModalCard .nm-audio-waves i{display:block;width:2.5px;border-radius:2px;background:currentColor;height:5px;',
+    '  animation:sg5NmWave .9s ease-in-out infinite}',
+    '#newsModalCard .nm-audio-waves i:nth-child(2){animation-delay:.18s}',
+    '#newsModalCard .nm-audio-waves i:nth-child(3){animation-delay:.36s}',
+    '#newsModalCard .nm-audio-btn.is-paused .nm-audio-waves i{animation-play-state:paused}',
+    '@keyframes sg5NmWave{0%,100%{height:5px}50%{height:14px}}',
+    /* 한 줄 미니 컨트롤 — 얇고 방해되지 않게 */
+    '#newsModalCard .nm-audio-mini{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:30px;margin:30px 0 6px;padding:0 6px;',
+    '  border-radius:10px;background:rgba(22,136,240,.07);border:1px solid rgba(22,136,240,.16)}',
+    '#newsModalCard .nm-audio-mini[hidden]{display:none}',
+    '#newsModalCard .nm-mini-btn{flex:0 0 auto;width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;',
+    '  padding:0;border:0;border-radius:7px;background:transparent;color:#0B5CD6;font-family:inherit;font-size:12px;font-weight:900;',
+    '  line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#newsModalCard .nm-mini-btn:active{background:rgba(11,92,214,.14)}',
+    '#newsModalCard .nm-mini-btn .nm-mini-ico{font-size:10.5px;letter-spacing:.5px}',
+    '#newsModalCard .nm-mini-count{flex:0 0 auto;margin-left:2px;font-family:inherit;font-size:10.5px;font-weight:800;color:#5C7090;',
+    '  font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}',
+    '#newsModalCard .nm-mini-spacer{flex:1 1 auto}',
+    '#newsModalCard .nm-mini-toggle{flex:0 0 auto;height:22px;padding:0 8px;border-radius:8px;border:1px solid rgba(11,92,214,.28);',
+    '  background:transparent;color:#0B5CD6;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer}',
+    '#newsModalCard .nm-mini-toggle.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
+    '#newsModalCard .nm-mini-stop{color:#B4554E}',
+    ':root[data-theme="dark"] #newsModalCard .nm-audio-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#E6EEF8}',
+    ':root[data-theme="dark"] #newsModalCard .nm-audio-btn.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
+    ':root[data-theme="dark"] #newsModalCard .nm-audio-mini{background:rgba(90,160,255,.12);border-color:rgba(90,160,255,.24)}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-btn{color:#8FC3FF}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-count{color:#9FB3CA}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-toggle{color:#8FC3FF;border-color:rgba(143,195,255,.36)}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-toggle.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
+    /* 지면 머리줄의 작은 전체 듣기 */
+    '#newsPaperRoot .np-listen-all{width:32px;height:32px;border-radius:10px;border:1px solid #cfe0f7;background:#F4F8FF;color:#0B5CD6;',
+    '  display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(10,60,140,.06)}',
+    '#newsPaperRoot .np-listen-all:active{transform:scale(.94)}',
+    '#newsPaperRoot .np-listen-all svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    /* 기사 카드 오른쪽의 작은 헤드폰 */
+    '#newsPaperRoot .np-item{grid-template-columns:22px minmax(0,1fr) 26px}',
+    '#newsPaperRoot .np-listen{width:26px;height:26px;align-self:start;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;',
+    '  padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#8a7550;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#newsPaperRoot .np-listen svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '#newsPaperRoot .np-listen:active{background:rgba(165,50,42,.12)}',
+    '#newsPaperRoot .np-listen.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
+    ':root[data-theme="dark"] #newsPaperRoot .np-listen-all{background:#16273F;border-color:#25405F;color:#8FC3FF}',
+    ':root[data-theme="dark"] #newsPaperRoot .np-listen{color:#9FB3CA}',
+    '@media (prefers-reduced-motion: reduce){#newsModalCard .nm-audio-waves i{animation:none;height:9px}}'
   ].join('\n');
 
   /* ── 1) 상태 ───────────────────────────────────────────────────────── */
   var S = {
-    voice: 'f',
-    playing: false,       /* 오디오가 실제로 재생 중 */
-    continuous: false,    /* 전체 이어 듣기 모드 */
-    idx: -1,              /* 지금 듣는(또는 준비한) 기사 번호 */
-    token: 0,             /* 재생 세대 — 늦게 도착한 옛 요청을 버린다 */
-    suppressSync: false,
-    engine: 'auto',       /* auto → api(아나운서 음성) / device(기기 음성). 한 번 실패하면 기기 음성으로 간다 */
-    mode: '',             /* 지금 재생 중인 방식 audio · device */
+    playing: false,     /* 지금 소리가 나고 있는가 */
     paused: false,
-    apiFails: 0,
-    cache: {},            /* idx|voice → {url, engine} */
-    pending: {},          /* idx|voice → Promise */
-    chunks: [],           /* 기기 음성으로 읽는 중인 문장 묶음 */
-    chunkAt: 0
+    cont: false,        /* 전체 이어 듣기 */
+    idx: -1,            /* 지금 읽는 기사 번호 */
+    chunkAt: 0,         /* 지금 읽는 문장 묶음 번호 */
+    token: 0,           /* 재생 세대 — 늦게 도착한 옛 요청을 버린다 */
+    urls: {},           /* "idx|k" → objectURL/dataURL */
+    order: [],          /* 캐시에서 오래된 것부터 버리기 위한 키 순서 */
+    pending: {},        /* "idx|k" → Promise */
+    chunks: {},         /* idx → [문장 묶음] */
+    suppressSync: false,
+    mode: 'audio',      /* audio · device */
+    spoken: [],         /* 기기 음성 폴백에서 읽는 묶음 */
+    spokenAt: 0,
+    unlocked: false
   };
   var audio = null;
   var speechUtt = null;
@@ -77,13 +110,15 @@
   function $(id) { return D.getElementById(id); }
   function list() { return (W.sg5NewsList && W.sg5NewsList()) || []; }
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
+
+  function headphoneSvg(size) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + '>' +
+      '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/>' +
+      '<path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>' +
+      '<path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>';
   }
 
-  /* 기사 하나를 아나운서가 읽을 문장으로 — 제목 다음에 요약·본문. 700자 제한에 맞춘다. */
+  /* ── 2) 기사 → 읽을 문장 묶음 ──────────────────────────────────────── */
   function articleText(item) {
     if (!item) return '';
     var parts = [norm(item.title)];
@@ -103,130 +138,183 @@
     return cut;
   }
 
-  function persona() { return S.voice === 'm' ? 'anchor_m' : 'anchor'; }
+  function splitChunks(text) {
+    var clean = norm(text);
+    if (!clean) return [];
+    var sents = clean.split(/(?<=[.!?。？！])\s+/);
+    var out = [], buf = '';
+    for (var i = 0; i < sents.length; i++) {
+      var s = sents[i].trim();
+      if (!s) continue;
+      if ((buf ? buf + ' ' + s : s).length <= MAX_CHUNK) { buf = buf ? buf + ' ' + s : s; continue; }
+      if (buf) out.push(buf);
+      while (s.length > MAX_CHUNK) {
+        var cut = s.lastIndexOf(',', MAX_CHUNK);
+        if (cut < MAX_CHUNK * 0.55) cut = s.lastIndexOf(' ', MAX_CHUNK);
+        if (cut < MAX_CHUNK * 0.55) cut = MAX_CHUNK - 1;
+        out.push(s.slice(0, cut + 1).trim());
+        s = s.slice(cut + 1).trim();
+        if (!s) break;
+      }
+      buf = s;
+    }
+    if (buf) out.push(buf);
+    return out.length ? out : [clean.slice(0, MAX_CHUNK)];
+  }
 
-  /* ── 2) 오디오 받기 (같은 기사·같은 목소리는 한 번만) ───────────────── */
-  function loadAudio(idx, voice) {
-    var key = idx + '|' + voice;
-    if (S.cache[key]) return Promise.resolve(S.cache[key]);
+  function chunksFor(idx) {
+    if (S.chunks[idx]) return S.chunks[idx];
+    var arr = splitChunks(articleText(list()[idx]));
+    S.chunks[idx] = arr;
+    return arr;
+  }
+
+  /* ── 3) /api/tts 로 묶음 하나 받기 ─────────────────────────────────── */
+  function cacheKey(idx, k) { return idx + '|' + k; }
+
+  function remember(key, url) {
+    if (S.urls[key]) return url;
+    S.urls[key] = url;
+    S.order.push(key);
+    while (S.order.length > 60) {
+      var old = S.order.shift();
+      if (old !== key) delete S.urls[old];
+    }
+    return url;
+  }
+
+  function loadChunk(idx, k) {
+    var key = cacheKey(idx, k);
+    if (S.urls[key]) return Promise.resolve(S.urls[key]);
     if (S.pending[key]) return S.pending[key];
-    var item = list()[idx];
-    var text = articleText(item);
+    var arr = chunksFor(idx);
+    var text = arr[k];
     if (!text) return Promise.resolve(null);
+
     var ctrl = ('AbortController' in W) ? new AbortController() : null;
-    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 7000);
+    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 14000);
     var p = fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({ persona: voice === 'm' ? 'anchor_m' : 'anchor', text: text })
+      body: JSON.stringify({ persona: 'anchor', text: text })
     }).then(function (r) {
       if (!r.ok) throw new Error('tts_http_' + r.status);
       return r.json();
     }).then(function (d) {
-      if (!d || !d.audioBase64) throw new Error('tts_empty');
       clearTimeout(guard);
-      var rec = { url: 'data:' + (d.mimeType || 'audio/wav') + ';base64,' + d.audioBase64, engine: d.engine || '' };
-      S.cache[key] = rec;
       delete S.pending[key];
-      return rec;
+      if (!d || !d.audioBase64) throw new Error('tts_empty');
+      return remember(key, 'data:' + (d.mimeType || 'audio/mpeg') + ';base64,' + d.audioBase64);
     })['catch'](function () {
       clearTimeout(guard);
       delete S.pending[key];
-      S.apiFails++;
       return null;
     });
     S.pending[key] = p;
     return p;
   }
 
-  /* 다음 기사 오디오를 미리 받는다 — 끝나는 순간 바로 이어지게 */
-  function prefetch(idx) {
-    var n = idx + 1;
-    if (n < 0 || n > list().length - 1) return;
-    if (S.cache[n + '|' + S.voice] || S.pending[n + '|' + S.voice]) return;
-    loadAudio(n, S.voice);
+  /* 지금 묶음 뒤 두 개, 이어 듣기면 다음 기사 첫 묶음까지 미리 받는다 */
+  function prefetch(idx, k) {
+    var arr = chunksFor(idx);
+    if (k < arr.length) loadChunk(idx, k);
+    if (k + 1 < arr.length) loadChunk(idx, k + 1);
+    if (S.cont && k >= arr.length - 1) {
+      var n = idx + 1;
+      if (n >= 0 && n < list().length && chunksFor(n).length) loadChunk(n, 0);
+    }
   }
 
-  /* ── 3) 재생 ───────────────────────────────────────────────────────── */
+  /* ── 4) <audio> 재생 ───────────────────────────────────────────────── */
+  function silentWav() {
+    var rate = 8000, n = 160, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    var bytes = new Uint8Array(buf), s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return 'data:audio/wav;base64,' + btoa(s);
+  }
+
   function ensureAudio() {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = 'auto';
     audio.setAttribute('playsinline', '');
-    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('ended', onChunkEnded);
     audio.addEventListener('error', function () {
-      if (!S.playing) return;
-      S.engine = 'device';
-      var my = ++S.token;
-      playDevice(S.idx, my, S.continuous);
+      if (!S.playing || S.mode !== 'audio') return;
+      /* 오디오 자체가 안 열리면 그 기사만 기기 음성으로 */
+      playDeviceArticle(S.idx, S.token);
     });
     return audio;
   }
 
-  function setPlayBtn(on) {
-    var b = $('newsAudioPlay');
-    if (!b) return;
-    b.classList.toggle('is-on', !!on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    var ico = b.querySelector('.nm-audio-play-ico');
-    if (ico) ico.textContent = on ? '❚❚' : '▶';
+  /* 첫 손가락 접촉에서 오디오를 한 번 열어 둔다 — 이후 묶음은 fetch 뒤에도 재생된다 */
+  function unlockAudio() {
+    if (S.unlocked) return;
+    S.unlocked = true;
+    var a = ensureAudio();
+    try {
+      a.src = silentWav();
+      a.volume = 0;
+      var p = a.play();
+      if (p && p.then) p.then(function () {
+        try { a.pause(); a.volume = 1; } catch (e) {}
+      })['catch'](function () { try { a.volume = 1; } catch (e) {} });
+      else { try { a.pause(); a.volume = 1; } catch (e) {} }
+    } catch (e) { try { a.volume = 1; } catch (e2) {} }
   }
 
-  function setMeta(text, sub) {
-    var now = $('newsAudioNow'), meta = $('newsAudioMeta');
-    if (now && text != null) now.textContent = text;
-    if (meta && sub != null) meta.textContent = sub;
-  }
-
-  function shortTitle(item) {
-    var t = norm(item && item.title);
-    return t.length > 34 ? t.slice(0, 33) + '…' : t;
-  }
-
-  function paintState(state) {
+  function paint(state) {
     var total = list().length;
-    var item = list()[S.idx];
-    if (state === 'playing') {
-      setPlayBtn(true);
-      setMeta(S.idx + 1 + ' / ' + total + ' · ' + (S.voice === 'm' ? '남성' : '여성') + ' 아나운서',
-        shortTitle(item) || '아나운서가 기사를 읽고 있습니다');
-    } else if (state === 'loading') {
-      setPlayBtn(true);
-      setMeta(S.idx + 1 + ' / ' + total + ' · 준비 중…', '아나운서 음성을 만드는 중입니다');
-    } else if (state === 'paused') {
-      setPlayBtn(false);
-      setMeta(S.idx + 1 + ' / ' + total + ' · 일시정지', '▶ 를 누르면 이어서 읽습니다');
-    } else {
-      setPlayBtn(false);
-      setMeta('전체 뉴스 이어 듣기', total ? ('총 ' + total + '건 · ' + (S.voice === 'm' ? '남성' : '여성') + ' 아나운서') : '아나운서가 기사를 읽어 줍니다');
+    var head = $('newsAudioHead');
+    var mini = $('newsAudioMini');
+    if (head) {
+      var on = S.playing || S.paused;
+      head.classList.toggle('is-on', !!S.playing);
+      head.classList.toggle('is-paused', !S.playing && !!S.paused);
+      head.setAttribute('aria-pressed', S.playing ? 'true' : 'false');
+      head.setAttribute('aria-label', S.playing ? '듣기 일시정지' : (S.paused ? '이어 듣기' : '이 기사 듣기'));
     }
+    if (mini) mini.hidden = !(S.playing || S.paused);
+    var playBtn = $('newsAudioPlay');
+    if (playBtn) {
+      playBtn.setAttribute('aria-label', S.playing ? '일시정지' : '이어 듣기');
+      playBtn.setAttribute('aria-pressed', S.playing ? 'true' : 'false');
+      var ico = playBtn.querySelector('.nm-mini-ico');
+      if (ico) ico.textContent = S.playing ? '❚❚' : '▶';
+    }
+    var contBtn = $('newsAudioCont');
+    if (contBtn) {
+      contBtn.classList.toggle('is-on', !!S.cont);
+      contBtn.setAttribute('aria-pressed', S.cont ? 'true' : 'false');
+    }
+    var now = $('newsAudioNow');
+    if (now) {
+      if (S.idx >= 0 && total) {
+        var arr = chunksFor(S.idx);
+        now.textContent = (S.idx + 1) + ' / ' + total + (arr.length > 1 ? ' · ' + Math.min(S.chunkAt + 1, arr.length) + '/' + arr.length : '');
+      } else now.textContent = total ? ('1 / ' + total) : '';
+    }
+    markListBtns();
   }
 
-  function showBar() {
-    var bar = $('newsAudioBar');
-    if (bar) bar.hidden = false;
-    paintState(S.playing ? 'playing' : 'idle');
-  }
-  function hideBar() {
-    var bar = $('newsAudioBar');
-    if (bar) bar.hidden = true;
-  }
-
-  function stopAudio(quiet) {
-    S.token++;
-    S.playing = false;
-    S.paused = false;
-    if (audio) {
-      try { audio.pause(); } catch (e) {}
-      try { audio.removeAttribute('src'); } catch (e) {}
+  function markListBtns() {
+    var btns = D.querySelectorAll('[data-news-listen]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = S.playing && Number(btns[i].getAttribute('data-news-listen')) === S.idx;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    stopSpeech();
-    paintState('idle');
   }
 
   function goToModal(idx) {
-    if (!(W.sg5NewsList && W.sg5NewsList().length)) return;
+    var items = list();
+    if (!items.length || idx < 0 || idx >= items.length) return;
     if (typeof W.openNewsModal !== 'function') return;
     if (W.sg5NewsIndexNow && W.sg5NewsIndexNow() === idx) return;
     S.suppressSync = true;
@@ -234,55 +322,158 @@
     setTimeout(function () { S.suppressSync = false; }, 700);
   }
 
-  /* 기사 본문을 기기 음성으로 읽기 좋게 문장 묶음으로 나눈다 (한 묶음 ≤ 180자) */
-  function splitChunks(text) {
-    var out = [], buf = '';
-    var parts = String(text || '').split(/(?<=[.!?。])\s+|(?<=다\.)\s*/);
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      if (!p) continue;
-      if ((buf + ' ' + p).length <= 180) { buf = buf ? buf + ' ' + p : p; continue; }
-      if (buf) out.push(buf);
-      while (p.length > 180) { out.push(p.slice(0, 180)); p = p.slice(180); }
-      buf = p;
-    }
-    if (buf) out.push(buf);
-    return out.length ? out : [String(text || '')];
+  function playChunk(my) {
+    if (my !== S.token || !S.playing) return;
+    var idx = S.idx, arr = chunksFor(idx), k = S.chunkAt;
+    if (!arr.length || k >= arr.length) { finishArticle(); return; }
+    paint('loading');
+    loadChunk(idx, k).then(function (url) {
+      if (my !== S.token || !S.playing) return;
+      if (!url) { playDeviceArticle(idx, my); return; }
+      S.mode = 'audio';
+      var a = ensureAudio();
+      try { a.pause(); } catch (e) {}
+      a.volume = 1;
+      a.src = url;
+      var p = a.play();
+      if (p && p.then) {
+        p.then(function () {
+          if (my !== S.token) return;
+          paint('playing');
+          prefetch(idx, k + 1);
+        })['catch'](function () {
+          if (my !== S.token) return;
+          playDeviceArticle(idx, my);
+        });
+      } else {
+        paint('playing');
+        prefetch(idx, k + 1);
+      }
+    });
   }
 
-  function stopSpeech() {
-    if ('speechSynthesis' in W) { try { W.speechSynthesis.cancel(); } catch (e) {} }
-    speechUtt = null;
-    S.chunks = [];
+  function onChunkEnded() {
+    if (!S.playing || S.mode !== 'audio') return;
+    S.chunkAt++;
+    var arr = chunksFor(S.idx);
+    if (S.chunkAt < arr.length) { playChunk(S.token); return; }
+    finishArticle();
+  }
+
+  function finishArticle() {
+    var last = list().length - 1;
+    if (S.cont && S.idx < last) { playAt(S.idx + 1, true); return; }
+    S.playing = false;
+    S.paused = false;
     S.chunkAt = 0;
+    S.cont = S.cont && S.idx < last;
+    paint('idle');
+    var mini = $('newsAudioMini');
+    if (mini) mini.hidden = true;
   }
 
-  /* 기기 음성( speechSynthesis )으로 한 기사를 읽는다 — API 가 막혔을 때의 든든한 길 */
-  function playDevice(idx, my, continuous) {
-    var item = list()[idx];
-    var text = articleText(item);
-    if (!('speechSynthesis' in W) || !text) {
-      S.playing = false;
-      paintState('paused');
-      setMeta('이 기기에서 음성을 쓸 수 없습니다', '다른 브라우저나 휴대폰에서 다시 눌러 주세요');
+  function playAt(idx, cont) {
+    var items = list();
+    if (!items.length) return;
+    idx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
+    unlockAudio();
+    S.token++;
+    S.idx = idx;
+    S.cont = !!cont;
+    S.chunkAt = 0;
+    S.playing = true;
+    S.paused = false;
+    S.mode = 'audio';
+    paint('loading');
+    goToModal(idx);
+    playChunk(S.token);
+  }
+
+  function pausePlayback() {
+    if (!S.playing) return;
+    S.playing = false;
+    S.paused = true;
+    try {
+      if (S.mode === 'audio' && audio) audio.pause();
+      else if ('speechSynthesis' in W) W.speechSynthesis.pause();
+    } catch (e) {}
+    paint('paused');
+  }
+
+  function resumePlayback() {
+    if (S.playing) return;
+    if (!S.paused) { playAt(S.idx >= 0 ? S.idx : 0, S.cont); return; }
+    S.playing = true;
+    S.paused = false;
+    if (S.mode === 'device' && 'speechSynthesis' in W) {
+      try { W.speechSynthesis.resume(); paint('playing'); return; } catch (e) {}
+    }
+    var a = audio;
+    if (a && a.src && a.currentTime > 0) {
+      var p = a.play();
+      paint('playing');
+      if (p && p.then) p['catch'](function () { S.playing = false; S.paused = true; playAt(S.idx, S.cont); });
       return;
     }
-    stopSpeech();
-    S.chunks = text.length > 300 ? splitChunks(text) : [text];
-    S.chunkAt = 0;
-    paintState('playing');
-    setMeta((idx + 1) + ' / ' + list().length + ' · ' + (S.voice === 'm' ? '남성' : '여성') + ' 아나운서(기기 음성)', shortTitle(item));
-    speakChunk(my);
+    playAt(S.idx >= 0 ? S.idx : 0, S.cont);
   }
 
-  function speakChunk(my) {
+  function stopAudio() {
+    S.token++;
+    S.playing = false;
+    S.paused = false;
+    S.chunkAt = 0;
+    if (audio) {
+      try { audio.pause(); } catch (e) {}
+      try { audio.removeAttribute('src'); } catch (e) {}
+    }
+    if ('speechSynthesis' in W) { try { W.speechSynthesis.cancel(); } catch (e) {} }
+    speechUtt = null;
+    S.spoken = [];
+    paint('idle');
+    var mini = $('newsAudioMini');
+    if (mini) mini.hidden = true;
+  }
+
+  function step(dir) {
+    var total = list().length;
+    if (!total) return;
+    var base = S.idx >= 0 ? S.idx : (W.sg5NewsIndexNow ? W.sg5NewsIndexNow() : 0);
+    var idx = Math.max(0, Math.min(total - 1, base + dir));
+    if (idx === S.idx && (S.playing || S.paused)) { playAt(idx, S.cont); return; }
+    if (S.playing || S.paused) playAt(idx, S.cont);
+    else { S.idx = idx; goToModal(idx); paint('idle'); }
+  }
+
+  /* ── 5) 최후 폴백: 기기 음성 ───────────────────────────────────────── */
+  function playDeviceArticle(idx, my) {
+    var text = articleText(list()[idx]);
     if (my !== S.token || !S.playing) return;
-    var text = S.chunks[S.chunkAt];
-    if (!text) { onEnded(); return; }
+    if (!('speechSynthesis' in W) || !text) {
+      S.playing = false;
+      S.paused = false;
+      paint('idle');
+      var now = $('newsAudioNow');
+      if (now) now.textContent = '음성을 준비하지 못했습니다 · 다시 눌러 주세요';
+      var mini = $('newsAudioMini');
+      if (mini) mini.hidden = false;
+      return;
+    }
+    S.mode = 'device';
+    try { W.speechSynthesis.cancel(); } catch (e) {}
+    S.spoken = splitChunks(text);
+    S.spokenAt = 0;
+    paint('playing');
+    speakNext(my);
+  }
+
+  function speakNext(my) {
+    if (my !== S.token || !S.playing) return;
+    var text = S.spoken[S.spokenAt];
+    if (!text) { finishArticle(); return; }
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     u.rate = 1.0;
-    u.pitch = S.voice === 'm' ? 0.92 : 1.02;
     try {
       var vs = W.speechSynthesis.getVoices() || [], ko = null, best = null;
       for (var i = 0; i < vs.length; i++) {
@@ -294,218 +485,116 @@
     } catch (e) {}
     u.onend = function () {
       if (my !== S.token || !S.playing) return;
-      S.chunkAt++;
-      if (S.chunkAt < S.chunks.length) speakChunk(my);
-      else onEnded();
+      S.spokenAt++;
+      speakNext(my);
     };
     u.onerror = function () {
       if (my !== S.token) return;
       S.playing = false;
-      paintState('paused');
-      setMeta('이 기기에서 음성을 재생하지 못했습니다', '휴대폰 설정에서 TTS(음성 합성) 음성을 확인해 주세요');
+      S.paused = false;
+      paint('idle');
     };
     speechUtt = u;
     try { W.speechSynthesis.speak(u); } catch (e) {}
   }
 
-  /* idx 기사를 읽는다. continuous 이면 끝난 뒤 다음 기사로 넘어간다. */
-  function playAt(idx, continuous) {
-    var items = list();
-    if (!items.length) return;
-    idx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
-    S.idx = idx;
-    S.continuous = !!continuous;
-    S.paused = false;
-    var my = ++S.token;
-    var voice = S.voice;
-    S.playing = true;
-    paintState('loading');
-    goToModal(idx);
-    markListenBtn();
-
-    if (S.engine === 'device' || S.apiFails >= 2) {
-      S.engine = 'device';
-      S.mode = 'device';
-      playDevice(idx, my, continuous);
-      return;
-    }
-
-    var fallback = function () {
-      if (my !== S.token) return;
-      S.engine = 'device';
-      playDevice(idx, my, continuous);
-    };
-
-    loadAudio(idx, voice).then(function (rec) {
-      if (my !== S.token || !S.playing) return;
-      if (!rec) { fallback(); return; }
-      S.engine = 'api';
-      S.mode = 'audio';
-      var a = ensureAudio();
-      try { a.pause(); } catch (e) {}
-      a.src = rec.url;
-      var p = a.play();
-      if (p && p.then) {
-        p.then(function () {
-          if (my !== S.token) return;
-          paintState('playing');
-          prefetch(idx);
-        })['catch'](function () { fallback(); });
-      } else {
-        paintState('playing');
-        prefetch(idx);
-      }
-    });
-  }
-
-  function onEnded() {
-    if (!S.playing) return;
-    var last = list().length - 1;
-    if (!S.continuous) {
-      S.playing = false;
-      paintState('idle');
-      markListenBtn();
-      return;
-    }
-    if (S.idx >= last) {
-      S.playing = false;
-      S.continuous = false;
-      setPlayBtn(false);
-      setMeta('전체 뉴스 듣기 끝', '마지막 ' + (last + 1) + '번 기사까지 들었습니다');
-      markListenBtn();
-      return;
-    }
-    /* 다음 기사 — 기기 음성은 곧바로, API 는 미리 받아 둔 오디오로 이어진다 */
-    playAt(S.idx + 1, true);
-  }
-
-  function markListenBtn() {
-    var stage = $('newsFlipStage');
-    if (!stage) return;
-    var btns = stage.querySelectorAll('[data-news-listen]');
-    for (var i = 0; i < btns.length; i++) {
-      var on = S.playing && Number(btns[i].getAttribute('data-news-listen')) === S.idx;
-      btns[i].classList.toggle('is-on', on);
-      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-  }
-
-  /* ── 5) 버튼 연결 ──────────────────────────────────────────────────── */
-  function pausePlayback() {
-    if (!S.playing) return;
-    try {
-      if (S.mode === 'audio' && audio) audio.pause();
-      else if ('speechSynthesis' in W) W.speechSynthesis.pause();
-    } catch (e) {}
-    S.playing = false;
-    S.paused = true;
-    paintState('paused');
-    markListenBtn();
-  }
-
-  function resumePlayback() {
-    S.paused = false;
-    S.playing = true;
-    try {
-      if (S.mode === 'audio' && audio && audio.src) {
-        audio.play()['catch'](function () { playAt(S.idx, S.continuous); });
-      } else if ('speechSynthesis' in W && W.speechSynthesis.paused) {
-        W.speechSynthesis.resume();
-      } else {
-        playAt(S.idx, S.continuous);
-      }
-    } catch (e) { playAt(S.idx, S.continuous); }
-    paintState('playing');
-    markListenBtn();
-  }
-
-  function togglePlay() {
-    if (!list().length) return;
+  /* ── 6) 버튼 ───────────────────────────────────────────────────────── */
+  function toggleHead() {
     if (S.playing) { pausePlayback(); return; }
     if (S.paused) { resumePlayback(); return; }
     var idx = (S.idx >= 0) ? S.idx : (W.sg5NewsIndexNow ? Math.max(0, W.sg5NewsIndexNow()) : 0);
-    playAt(idx, true);
-  }
-
-  function step(dir) {
-    var total = list().length;
-    if (!total) return;
-    var idx = Math.max(0, Math.min(total - 1, (S.idx >= 0 ? S.idx : 0) + dir));
-    if (idx === S.idx && S.playing) return;
-    if (S.playing || S.continuous) playAt(idx, S.continuous || dir !== 0);
-    else { S.idx = idx; goToModal(idx); paintState('paused'); }
+    if (W.sg5NewsIndexNow) idx = Math.max(0, W.sg5NewsIndexNow());
+    playAt(idx, false);
   }
 
   function bind() {
-    var play = $('newsAudioPlay');
-    if (play) play.addEventListener('click', togglePlay);
-    var prev = $('newsAudioPrev');
-    if (prev) prev.addEventListener('click', function () { step(-1); });
-    var next = $('newsAudioNext');
-    if (next) next.addEventListener('click', function () { step(1); });
-    var stop = $('newsAudioStop');
-    if (stop) stop.addEventListener('click', function () { S.continuous = false; stopAudio(); });
-
-    var seg = document.querySelectorAll('#newsAudioBar [data-audio-voice]');
-    for (var i = 0; i < seg.length; i++) {
-      seg[i].addEventListener('click', function () {
-        var v = this.getAttribute('data-audio-voice') === 'm' ? 'm' : 'f';
-        if (v === S.voice) return;
-        S.voice = v;
-        for (var j = 0; j < seg.length; j++) {
-          var on = seg[j].getAttribute('data-audio-voice') === v;
-          seg[j].classList.toggle('is-on', on);
-          seg[j].setAttribute('aria-pressed', on ? 'true' : 'false');
-        }
-        if (S.playing) playAt(S.idx, S.continuous);   /* 같은 기사를 새 목소리로 다시 */
-        else paintState('idle');
-      });
+    var head = $('newsAudioHead');
+    if (head) {
+      if (!head.querySelector('svg')) head.innerHTML = headphoneSvg(17) + '<span class="nm-audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>';
+      head.addEventListener('click', function (e) { e.preventDefault(); toggleHead(); });
     }
+    var play = $('newsAudioPlay');
+    if (play) play.addEventListener('click', function (e) { e.preventDefault(); if (S.playing) pausePlayback(); else resumePlayback(); });
+    var next = $('newsAudioNext');
+    if (next) next.addEventListener('click', function (e) { e.preventDefault(); step(1); });
+    var cont = $('newsAudioCont');
+    if (cont) cont.addEventListener('click', function (e) {
+      e.preventDefault();
+      S.cont = !S.cont;
+      paint(S.playing ? 'playing' : (S.paused ? 'paused' : 'idle'));
+      if (S.cont && (S.playing || S.paused)) prefetch(S.idx, S.chunkAt + 1);
+    });
+    var stop = $('newsAudioStop');
+    if (stop) stop.addEventListener('click', function (e) { e.preventDefault(); S.cont = false; stopAudio(); });
 
-    /* 각 기사 카드의 🔊 듣기 — 그 기사만 읽는다 */
+    /* 기사 카드의 작은 🎧 — 그 기사만 읽는다 (카드 열기와 겹치지 않게 capture) */
     D.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-news-listen]');
       if (!b) return;
       e.preventDefault();
+      e.stopPropagation();
       var idx = Number(b.getAttribute('data-news-listen'));
       if (!isFinite(idx)) return;
-      if (S.playing && S.idx === idx) { stopAudio(); return; }
+      unlockAudio();
+      if (S.idx === idx && (S.playing || S.paused)) { stopAudio(); return; }
+      playAt(idx, false);
+    }, true);
+    D.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var b = e.target.closest && e.target.closest('[data-news-listen]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var idx = Number(b.getAttribute('data-news-listen'));
+      if (!isFinite(idx)) return;
       playAt(idx, false);
     }, true);
   }
 
-  /* ── 6) 뉴스 모달에서 부르는 훅 ────────────────────────────────────── */
+  /* ── 7) 뉴스 모달에서 부르는 훅 ────────────────────────────────────── */
   var api = {
     opened: function (idx) {
-      S.idx = (typeof idx === 'number' && idx >= 0) ? idx : (S.idx >= 0 ? S.idx : 0);
-      showBar();
-      markListenBtn();
+      if (!S.playing && !S.paused) S.idx = (typeof idx === 'number' && idx >= 0) ? idx : (S.idx >= 0 ? S.idx : 0);
+      var mini = $('newsAudioMini');
+      if (mini) mini.hidden = !(S.playing || S.paused);
+      paint(S.playing ? 'playing' : (S.paused ? 'paused' : 'idle'));
     },
     closed: function () {
-      S.continuous = false;
-      stopAudio(true);
-      hideBar();
+      S.cont = false;
+      stopAudio();
     },
     synced: function (idx) {
       if (S.suppressSync) return;
       if (typeof idx !== 'number' || idx < 0) return;
-      if (idx === S.idx) { markListenBtn(); return; }
+      if (idx === S.idx) { markListBtns(); return; }
       S.idx = idx;
-      if (S.playing) { playAt(idx, S.continuous); return; }
-      paintState('paused');
-      markListenBtn();
+      S.chunkAt = 0;
+      if (S.playing) { playAt(idx, S.cont); return; }
+      paint(S.paused ? 'paused' : 'idle');
+    },
+    /* 검증용 — 화면 없이도 재생 상태를 읽을 수 있게 */
+    state: function () {
+      return {
+        playing: S.playing, paused: S.paused, cont: S.cont, idx: S.idx, chunk: S.chunkAt,
+        mode: S.mode, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
+        head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })()
+      };
     }
   };
   window.sg5NewsAudio = api;
 
-  /* 지면 머리줄의 `▶ 전체 듣기` — 모달을 열고 1번부터 이어 읽는다 */
+  /* 지면 머리줄의 작은 🎧 — 모달을 열고 1번부터 이어 읽는다 */
   window.sg5NewsListenAll = function () {
     var items = list();
     if (!items.length) return;
-    if (typeof W.openNewsModal !== 'function') return;
-    var start = (S.idx >= 0 && S.playing) ? S.idx : 0;
-    try { W.openNewsModal(start); } catch (e) {}
-    setTimeout(function () { playAt(start, true); }, 60);
+    unlockAudio();
+    var start = (S.idx >= 0 && (S.playing || S.paused)) ? S.idx : 0;
+    if (typeof W.openNewsModal === 'function') { try { W.openNewsModal(start); } catch (e) {} }
+    S.suppressSync = true;
+    setTimeout(function () {
+      S.suppressSync = false;
+      playAt(start, true);
+    }, 60);
   };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bind);

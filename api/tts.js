@@ -47,6 +47,76 @@ function encodeWsFrame(opcode, payloadBuf) {
   return Buffer.concat([header, masked]);
 }
 
+/* ── v316 · Google 번역 한국어 여성 음성 ──────────────────────────────────
+   Gemini TTS 가 429·실패할 때 서버 안에서 곧바로 대신 읽어 주는 2순위 엔진.
+   180자 이하 문장 단위로 나눠 받아 MP3 버퍼를 이어 붙인다(한 곡처럼 재생). */
+function splitForSpeech(text, max) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const sents = clean.split(/(?<=[.!?。？！])\s+/);
+  const out = [];
+  let buf = '';
+  for (let s of sents) {
+    s = s.trim();
+    if (!s) continue;
+    if ((buf ? buf + ' ' + s : s).length <= max) {
+      buf = buf ? buf + ' ' + s : s;
+      continue;
+    }
+    if (buf) out.push(buf);
+    while (s.length > max) {
+      let cut = s.lastIndexOf(',', max);
+      if (cut < max * 0.55) cut = s.lastIndexOf(' ', max);
+      if (cut < max * 0.55) cut = max - 1;
+      out.push(s.slice(0, cut + 1).trim());
+      s = s.slice(cut + 1).trim();
+      if (!s) break;
+    }
+    buf = s;
+  }
+  if (buf) out.push(buf);
+  return out.length ? out : [clean.slice(0, max)];
+}
+
+async function googleTtsChunk(q) {
+  const query = `ie=UTF-8&q=${encodeURIComponent(q)}&tl=ko&client=tw-ob&ttsspeed=1`;
+  const hosts = ['translate.google.com', 'translate.googleapis.com'];
+  for (const host of hosts) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const r = await fetch(`https://${host}/translate_tts?${query}`, {
+        signal: ctrl.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+          'Referer': 'https://translate.google.com/',
+          'Accept': '*/*'
+        }
+      });
+      clearTimeout(timer);
+      if (!r.ok) continue;
+      const ab = await r.arrayBuffer();
+      if (ab.byteLength > 1500) return Buffer.from(ab);
+    } catch {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+async function synthesizeGoogleTranslate(text) {
+  const parts = splitForSpeech(text, 170);
+  if (!parts.length) return null;
+  const bufs = [];
+  for (let i = 0; i < parts.length; i++) {
+    const b = await googleTtsChunk(parts[i]);
+    if (!b) return null;
+    bufs.push(b);
+  }
+  if (!bufs.length) return null;
+  return { buf: Buffer.concat(bufs), mimeType: 'audio/mpeg', voice: 'ko-KR-google-female' };
+}
+
 async function synthesizeEdgeNeural(text, personaId) {
   const EDGE_MAP = {
     seo: { voice: 'ko-KR-SunHiNeural', rate: '+2%', pitch: '+0Hz' },
@@ -82,7 +152,7 @@ async function synthesizeEdgeNeural(text, personaId) {
       resolve(val);
     };
 
-    const timer = setTimeout(() => done(null), 8500);
+    const timer = setTimeout(() => done(null), 2500);
 
     sock = tls.connect(443, 'speech.platform.bing.com', { servername: 'speech.platform.bing.com' }, () => {
       const req = [
@@ -220,11 +290,15 @@ export default async function handler(req, res) {
       }
     };
 
+    /* 2순위 엔진은 Gemini 와 동시에 출발시킨다 — Gemini 가 늦거나 막혀도
+       기다리는 시간 없이 곧바로 소리가 난다. */
+    const googleP = synthesizeGoogleTranslate(text).catch(() => null);
+
     if (apiKey) {
       const cfg = GEMINI_PERSONAS[personaId] || GEMINI_PERSONAS.seo;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 22000);
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       try {
         const upstream = await fetch(endpoint, {
           method: 'POST',
@@ -282,6 +356,16 @@ export default async function handler(req, res) {
       } catch {
         clearTimeout(timer);
       }
+    }
+
+    const google = await googleP;
+    if (google && google.buf && google.buf.length > 1500) {
+      return res.status(200).json({
+        audioBase64: google.buf.toString('base64'),
+        mimeType: google.mimeType,
+        voice: google.voice,
+        engine: 'google-translate'
+      });
     }
 
     const edge = await synthesizeEdgeNeural(text, personaId);
