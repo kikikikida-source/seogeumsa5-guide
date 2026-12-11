@@ -7728,7 +7728,7 @@ function gpuBuildLabels(){
 function gpuDrawInner(){
   var sun=sunAt(S.t), room=null, F=null, bay=null, st=null;
   /* 4베이 단면은 2D 단면도(방 네 개를 한눈에)를 그대로 쓴다 — GPU 방 하나로는 표현되지 않는다 */
-  if(S.mode==="window" && S.wbay<0){ drawWindowView(); return; }
+  if(S.mode==="window" && S.wbay<0){ try{ S3.skip(); }catch(e){} drawWindowView(); return; }
   if(S.mode==="window"){
     F=roomFrame(); bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
     var t=clamp(S.wt,1.0,ROOM_DEP-0.18);
@@ -9655,7 +9655,8 @@ function repaintAll(){
 /* 캔버스가 한 색으로만 차 있으면 '안 그려진 화면'으로 본다(마운트가 재그리기 판단에 쓴다) */
 function isBlankCanvas(){
   if(S3&&S3.ok){
-    try{ return !(gcv.width>8&&gcv.height>8&&S3INFO.calls>0&&(S.drawOk||0)>0); }catch(e){ return false; }
+    /* v306 — 버퍼가 새로 잡힌 뒤 다시 그리지 않았으면 진짜 빈 화면이다 */
+    try{ return S3.blank? S3.blank() : !(gcv.width>8&&gcv.height>8&&S3INFO.calls>0); }catch(e){ return false; }
   }
   try{
     var w=cv.width, h=cv.height;

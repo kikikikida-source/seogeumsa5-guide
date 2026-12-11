@@ -320,15 +320,15 @@ window.__SG5_GPU_ENGINE = function (M) {
   /* 원경 산릉 — 2D 화면의 지평선 실루엣을 3D 로. 카메라가 낮춰 봐도 지평선이 비지 않는다 */
   function buildHills() {
     var seg = 96, arr = [], cols = [], idx = [], i;
-    var inner = 2100, outer = 4200;
+    var inner = 3200, outer = 6200;
     var dark = P.dk ? [0.055, 0.075, 0.105] : [0.60, 0.66, 0.62];
     var far = P.dk ? [0.09, 0.12, 0.16] : [0.72, 0.78, 0.78];
     for (i = 0; i <= seg; i++) {
       var th = i / seg * Math.PI * 2;
-      var h = 34 + 26 * Math.sin(th * 3 + 1.1) + 16 * Math.sin(th * 7 + 0.4) + 9 * Math.sin(th * 13);
+      var h = 26 + 18 * Math.sin(th * 3 + 1.1) + 11 * Math.sin(th * 7 + 0.4) + 6 * Math.sin(th * 13);
       var x1 = 300 + Math.cos(th) * inner, z1 = 240 + Math.sin(th) * inner;
       var x2 = 300 + Math.cos(th) * outer, z2 = 240 + Math.sin(th) * outer;
-      arr.push(x1, 8, z1, x1, h, z1, x2, h * 1.9, z2, x2, 4, z2);
+      arr.push(x1, 6, z1, x1, h, z1, x2, h * 1.6, z2, x2, 4, z2);
       var c1 = linN(dark.map(function (v) { return v * 255; }));
       var c2 = linN(far.map(function (v) { return v * 255; }));
       cols.push(c1[0], c1[1], c1[2], c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], c2[0], c2[1], c2[2]);
@@ -986,6 +986,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     renderer.setSize(w, h, false);
     if (canvas.width !== pw) canvas.width = pw;
     if (canvas.height !== ph) canvas.height = ph;
+    resizedAt = performance.now();
     camera.aspect = w / Math.max(1, h);
   }
 
@@ -1030,6 +1031,7 @@ window.__SG5_GPU_ENGINE = function (M) {
 
   /* ══ 렌더 ════════════════════════════════════════════════════ */
   var lastMs = 0, lastCalls = 0, lastTris = 0, frameN = 0;
+  var resizedAt = 0, renderedAt = -1;
   var DBG = { stat: 1, inst: 1, build: 1, live: 1, sky: 1 };
   function applyCamera(o) {
     camera.position.set(o.cam.x, o.cam.y, o.cam.z);
@@ -1078,6 +1080,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     lastMs = performance.now() - t0;
     var inf = renderer.info.render;
     lastCalls = inf.calls; lastTris = inf.triangles;
+    renderedAt = performance.now();
     frameN++;
   }
   function info() {
@@ -1140,6 +1143,11 @@ window.__SG5_GPU_ENGINE = function (M) {
         fog: scene.fog.color.getHexString()
       };
     },
+    /* 버퍼가 새로 잡힌 뒤 아직 한 번도 그리지 않았으면 '빈 화면'이다 —
+       v301 이후 마운트가 이 값으로 다시 그리기를 건다(흰 화면 자가 복구). */
+    blank: function () { return !(renderedAt >= resizedAt && lastCalls > 0); },
+    /* 2D 화면(4베이 단면)을 대신 그린 프레임 — 빈 화면 판정에서 제외한다 */
+    skip: function () { renderedAt = performance.now(); return true; },
     layer: function (name, on) {
       if (name in DBG) { DBG[name] = on ? 1 : 0; lastSunKey = ''; }
       if (name === 'shadow') { renderer.shadowMap.enabled = !!on; lastSunKey = ''; }
@@ -7977,7 +7985,7 @@ function gpuBuildLabels(){
 function gpuDrawInner(){
   var sun=sunAt(S.t), room=null, F=null, bay=null, st=null;
   /* 4베이 단면은 2D 단면도(방 네 개를 한눈에)를 그대로 쓴다 — GPU 방 하나로는 표현되지 않는다 */
-  if(S.mode==="window" && S.wbay<0){ drawWindowView(); return; }
+  if(S.mode==="window" && S.wbay<0){ try{ S3.skip(); }catch(e){} drawWindowView(); return; }
   if(S.mode==="window"){
     F=roomFrame(); bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
     var t=clamp(S.wt,1.0,ROOM_DEP-0.18);
@@ -9896,7 +9904,8 @@ function repaintAll(){
 /* 캔버스가 한 색으로만 차 있으면 '안 그려진 화면'으로 본다(마운트가 재그리기 판단에 쓴다) */
 function isBlankCanvas(){
   if(S3&&S3.ok){
-    try{ return !(gcv.width>8&&gcv.height>8&&S3INFO.calls>0&&(S.drawOk||0)>0); }catch(e){ return false; }
+    /* v306 — 버퍼가 새로 잡힌 뒤 다시 그리지 않았으면 진짜 빈 화면이다 */
+    try{ return S3.blank? S3.blank() : !(gcv.width>8&&gcv.height>8&&S3INFO.calls>0); }catch(e){ return false; }
   }
   try{
     var w=cv.width, h=cv.height;
