@@ -3440,7 +3440,8 @@ var CT={
 };
 var CARCOL=[
   [233,235,239],[201,205,211],[122,128,138],[40,44,52],[30,58,106],
-  [168,50,48],[214,122,42],[46,106,98],[178,188,198]
+  [168,50,48],[214,122,42],[46,106,98],[178,188,198],
+  [188,54,52],[36,84,156],[210,128,36],[40,116,104],[92,104,120]
 ];
 var BUSCOL=[[30,88,168],[52,140,84]];       /* 부산 시내버스 파랑 · 마을버스 초록 */
 
@@ -3527,6 +3528,8 @@ function cpathAt(path,s){
   return {x:a[0]+(b[0]-a[0])*t, z:a[1]+(b[1]-a[1])*t, ux:(b[0]-a[0])/seg, uz:(b[1]-a[1])/seg};
 }
 var CARLANES=[], CARS=[], CARLIVE=0, CART={t:0};
+var CAR_MAX=34;            /* 한 프레임에 그리는 최대 대수 — 가까운 차부터 */
+var CAR_VIS=[];            /* 이번 프레임 그릴 차(거리순) */
 (function(){
   var i, j, k;
   /* ① 확장 도로 — 왕복 2차로 */
@@ -3559,7 +3562,7 @@ var CARLANES=[], CARS=[], CARLIVE=0, CART={t:0};
   var rnd=(function(seed){ var q=seed|0; return function(){ q=(q*1664525+1013904223)|0; return ((q>>>8)&0xFFFFFF)/0x1000000; }; })(20261211);
   for(i=0;i<CARLANES.length;i++){
     var ln=CARLANES[i];
-    var n=ln.kind==="56"?6:Math.max(2,Math.min(4,Math.round(ln.len/170)));
+    var n=ln.kind==="56"?10:Math.max(2,Math.min(4,Math.round(ln.len/170)));
     for(j=0;j<n;j++){
       var t="sedan", r=rnd();
       if(ln.kind==="56"){
@@ -3597,6 +3600,14 @@ function carStep(){
     c.gy=gy; c.k=pr.k;
     c._d2=dx*dx+(gy-cam.y)*(gy-cam.y)+dz*dz;
     c._kind="car"; c.vis=true; live++;
+  }
+  /* 가까운 차만 그린다 — 120Hz 예산을 지키는 상한 */
+  if(live>CAR_MAX){
+    CAR_VIS.length=0;
+    for(i=0;i<CARS.length;i++) if(CARS[i].vis) CAR_VIS.push(CARS[i]);
+    CAR_VIS.sort(function(a,b){ return a._d2-b._d2; });
+    for(i=CAR_MAX;i<CAR_VIS.length;i++) CAR_VIS[i].vis=false;
+    live=CAR_MAX;
   }
   CARLIVE=live;
 }
