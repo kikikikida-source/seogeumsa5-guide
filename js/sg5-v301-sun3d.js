@@ -2974,7 +2974,7 @@ var CAR_VIS=[];            /* 이번 프레임 그릴 차(거리순) */
    · 이 자리를 지나던 차선은 직선으로 가로지르지 않고, 링에 붙어
      반시계(우측통행)로 돌아 나가도록 경로를 다시 만든다(rbWarpPath).
    ══════════════════════════════════════════════════════════════════ */
-var RB={x:271.8,z:462.1,Ro:14.6,Ri:8.0,Rr:11.4};
+var RB={x:271.8,z:462.1,Ro:17.5,Ri:10.0,Rr:13.8};
 function inRB(x,z,pad){ return Math.hypot(x-RB.x,z-RB.z)<RB.Ro+2.2+(pad||0); }
 function rbCross(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
 function rbWarpPath(P){
@@ -3461,7 +3461,7 @@ function drawSignal(o,light){
   if(hy){ ctx.beginPath(); ctx.moveTo(hp.x,hp.y); ctx.lineTo(hy.x,hy.y); ctx.stroke(); }
   var hd=hy||hp;
   /* 등기(가로 3색) */
-  var bw=Math.max(6.5,k*1.46), bh=Math.max(2.6,k*0.46);
+  var bw=Math.max(8.0,k*1.46), bh=Math.max(3.1,k*0.46);
   var ph=sigPhase(o.ph);
   ctx.fillStyle=light?"rgba(28,32,40,0.96)":"rgba(14,16,20,0.96)";
   ctx.beginPath();
@@ -3564,10 +3564,25 @@ function drawRoundabout(light){
     ctx.beginPath(); arcOk(ctx,bp2.x-rr*0.28,bp2.y-rr*0.30,rr*0.62,0,Math.PI*2);
     ctx.fillStyle=rgba(gcol(light?mix((LAND[S.season]||LAND.spring).tree2,[235,250,210],0.25):[40,66,44]),0.9); ctx.fill();
   }
+  /* 중앙 조형물 — 낮은 석재 기단 + 3.2m 표지석(멀리서도 '로터리'로 읽힌다) */
   var mc=project([C.x,hgt(C.x,C.z)+0.95,C.z]);
   if(mc){
-    ctx.beginPath(); arcOk(ctx,mc.x,mc.y,Math.max(1.4,mc.k*0.55),0,Math.PI*2);
+    ctx.beginPath(); arcOk(ctx,mc.x,mc.y,Math.max(1.4,mc.k*1.05),0,Math.PI*2);
     ctx.fillStyle=light?"rgba(196,198,192,0.98)":"rgba(96,102,112,0.95)"; ctx.fill();
+    var m0=project([C.x-1.05,hgt(C.x,C.z)+0.62,C.z-1.05]), m1=project([C.x+1.05,hgt(C.x,C.z)+0.62,C.z-1.05]),
+        m2=project([C.x+1.05,hgt(C.x,C.z)+0.62,C.z+1.05]), m3=project([C.x-1.05,hgt(C.x,C.z)+0.62,C.z+1.05]);
+    var t0=project([C.x-0.55,hgt(C.x,C.z)+3.7,C.z-0.55]), t1=project([C.x+0.55,hgt(C.x,C.z)+3.7,C.z-0.55]),
+        t2=project([C.x+0.55,hgt(C.x,C.z)+3.7,C.z+0.55]), t3=project([C.x-0.55,hgt(C.x,C.z)+3.7,C.z+0.55]);
+    if(m0&&m1&&m2&&m3&&t0&&t1&&t2&&t3){
+      var obC=light?"rgba(222,220,212,0.99)":"rgba(120,128,140,0.97)";
+      var obS=light?"rgba(186,184,176,0.99)":"rgba(88,96,108,0.97)";
+      ctx.beginPath(); ctx.moveTo(m0.x,m0.y); ctx.lineTo(m1.x,m1.y); ctx.lineTo(t1.x,t1.y); ctx.lineTo(t0.x,t0.y); ctx.closePath();
+      ctx.fillStyle=obS; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(m1.x,m1.y); ctx.lineTo(m2.x,m2.y); ctx.lineTo(t2.x,t2.y); ctx.lineTo(t1.x,t1.y); ctx.closePath();
+      ctx.fillStyle=obC; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(t0.x,t0.y); ctx.lineTo(t1.x,t1.y); ctx.lineTo(t2.x,t2.y); ctx.lineTo(t3.x,t3.y); ctx.closePath();
+      ctx.fillStyle=light?"rgba(238,236,230,0.99)":"rgba(140,148,160,0.97)"; ctx.fill();
+    }
   }
   /* ④ 회전 화살표 — 링 위 반시계 방향 셰브런 */
   for(i=0;i<4;i++){

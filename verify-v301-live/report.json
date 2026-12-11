@@ -1,0 +1,467 @@
+{
+ "build": "v301",
+ "src": "https://seogeumsa5-guide.vercel.app/js/sg5-v301-sun3d.js?v=301",
+ "mounted": {
+  "sun": true,
+  "fs": true
+ },
+ "diag0": {
+  "visible": false,
+  "alive": true,
+  "painted": true,
+  "need": false,
+  "buf": [
+   648,
+   709
+  ],
+  "drawOk": 26,
+  "drawErr": 0,
+  "realloc": 1,
+  "stageErr": null
+ },
+ "fullscreen": [
+  {
+   "open": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 48,
+     "drawErr": 0,
+     "realloc": 4,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "close": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      648,
+      709
+     ],
+     "drawOk": 83,
+     "drawErr": 0,
+     "realloc": 5,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  },
+  {
+   "open": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 113,
+     "drawErr": 0,
+     "realloc": 8,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "close": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      648,
+      709
+     ],
+     "drawOk": 146,
+     "drawErr": 0,
+     "realloc": 9,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  },
+  {
+   "open": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 187,
+     "drawErr": 0,
+     "realloc": 12,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "close": {
+    "d": {
+     "visible": false,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      648,
+      709
+     ],
+     "drawOk": 237,
+     "drawErr": 0,
+     "realloc": 14,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  },
+  {
+   "open": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 285,
+     "drawErr": 0,
+     "realloc": 17,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "close": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      648,
+      709
+     ],
+     "drawOk": 347,
+     "drawErr": 0,
+     "realloc": 18,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  },
+  {
+   "open": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      748,
+      1580
+     ],
+     "drawOk": 425,
+     "drawErr": 0,
+     "realloc": 20,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "close": {
+    "d": {
+     "visible": true,
+     "alive": false,
+     "painted": true,
+     "need": true,
+     "buf": [
+      740,
+      1564
+     ],
+     "drawOk": 444,
+     "drawErr": 0,
+     "realloc": 22,
+     "stageErr": null
+    },
+    "blank": false
+   }
+  }
+ ],
+ "fullscreen_blank_count": 0,
+ "fullscreen_need_count": 1,
+ "subtabs": {
+  "pane": "pane-biz",
+  "subtabs": [
+   "전체",
+   "내 돈 계산",
+   "사업 현황",
+   "권리·팩트"
+  ]
+ },
+ "segments": [
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 499,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": true,
+    "alive": true,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 540,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": false,
+    "alive": false,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 560,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": false,
+    "alive": false,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 560,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": false,
+    "alive": false,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 560,
+    "drawErr": 0,
+    "realloc": 24,
+    "stageErr": null
+   },
+   "blank": false
+  }
+ ],
+ "segment_blank_count": 0,
+ "shots": [
+  {
+   "name": "01-roundabout",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      707,
+      1493
+     ],
+     "drawOk": 898,
+     "drawErr": 0,
+     "realloc": 30,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 31
+   }
+  },
+  {
+   "name": "02-signal-crosswalk",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": true,
+     "painted": true,
+     "need": false,
+     "buf": [
+      707,
+      1493
+     ],
+     "drawOk": 1215,
+     "drawErr": 0,
+     "realloc": 30,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 44
+   }
+  },
+  {
+   "name": "03-cars-corridor",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": false,
+     "painted": true,
+     "need": true,
+     "buf": [
+      677,
+      1430
+     ],
+     "drawOk": 1637,
+     "drawErr": 0,
+     "realloc": 31,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 44
+   }
+  },
+  {
+   "name": "04-buildings",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": false,
+     "painted": true,
+     "need": true,
+     "buf": [
+      583,
+      1232
+     ],
+     "drawOk": 2181,
+     "drawErr": 0,
+     "realloc": 32,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 44
+   }
+  },
+  {
+   "name": "05-fountain",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": false,
+     "painted": true,
+     "need": true,
+     "buf": [
+      583,
+      1232
+     ],
+     "drawOk": 2748,
+     "drawErr": 0,
+     "realloc": 32,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 44
+   }
+  },
+  {
+   "name": "06-overview",
+   "ok": true,
+   "diag": {
+    "d": {
+     "visible": true,
+     "alive": false,
+     "painted": true,
+     "need": true,
+     "buf": [
+      583,
+      1232
+     ],
+     "drawOk": 3459,
+     "drawErr": 0,
+     "realloc": 32,
+     "stageErr": null
+    },
+    "blank": false
+   },
+   "cars": {
+    "n": 142,
+    "live": 44
+   }
+  }
+ ],
+ "api": {
+  "signals": 9,
+  "rb": {
+   "x": 271.8,
+   "z": 462.1,
+   "Ro": 14.6,
+   "Ri": 8,
+   "Rr": 11.4
+  },
+  "cars": 142
+ },
+ "errors": []
+}
