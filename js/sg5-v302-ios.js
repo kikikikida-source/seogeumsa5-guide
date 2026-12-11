@@ -317,13 +317,16 @@
     var hd = $('rvHeader');
     if (!hd) return;
     /* v302 — 다른 모듈이 translucent 그라데이션을 !important 로 다시 깔아도
-       뒤 글자가 비치지 않게, 인라인 !important 로 불투명 값을 고정한다. */
+       뒤 글자가 비치지 않게, 가장 마지막 스타일시트에 더 높은 선택자로 고정한다. */
     try {
-      var dark = D.documentElement.getAttribute('data-theme') === 'dark';
-      hd.style.setProperty('background-image',
-        dark ? 'linear-gradient(180deg,#094EA8 0%,#0C64C6 100%)' : 'linear-gradient(180deg,#1778E2 0%,#1A8CF4 100%)',
-        'important');
-      hd.style.setProperty('background-color', 'transparent', 'important');
+      var st = $('sg5V302HeaderCss');
+      if (!st) { st = D.createElement('style'); st.id = 'sg5V302HeaderCss'; D.documentElement.appendChild(st); }
+      if (st.getAttribute('data-v') !== 'v3022') {
+        st.textContent =
+          'html[data-theme] body:not(#sg5HdrFreeze) #rvHeader.rv-header{background-image:linear-gradient(180deg,#1778E2 0%,#1A8CF4 100%) !important;background-color:transparent !important;}' +
+          'html[data-theme="dark"] body:not(#sg5HdrFreeze) #rvHeader.rv-header{background-image:linear-gradient(180deg,#094EA8 0%,#0C64C6 100%) !important;}';
+        st.setAttribute('data-v', 'v3022');
+      }
     } catch (e) {}
     if (!$('sg5ScrollEdge')) {
       var se = el('div', 'sg5-scrolledge');
