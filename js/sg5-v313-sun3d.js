@@ -1510,6 +1510,17 @@ window.__SG5_GPU_ENGINE = function (M) {
         near: sun.shadow.camera.near, far: sun.shadow.camera.far, size: sun.shadow.mapSize.x }; }
       if (name === 'shinfo') { return { auto: renderer.shadowMap.autoUpdate, need: renderer.shadowMap.needsUpdate, map: !!(sun.shadow && sun.shadow.map), size: sun.shadow.mapSize.x, cam: [sun.shadow.camera.left, sun.shadow.camera.right, sun.shadow.camera.near, sun.shadow.camera.far] }; }
       if (name === 'map') { matWall.map = on ? FACADE : null; matWall.needsUpdate = true; }
+      /* v313 검증용 — 그림자 카메라를 넉넉하게(프러스텀 의심 규명) */
+      if (name === 'shwide') {
+        var sc2 = sun.shadow.camera;
+        if (on) {
+          sc2.left = -2000; sc2.right = 2000; sc2.top = 2000; sc2.bottom = -2000;
+          sc2.near = 1; sc2.far = 12000; sc2.updateProjectionMatrix();
+          sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.2;
+        }
+        lastSunKey = ''; SHADOW_EXT = 2000;
+        return { cam: [sc2.left, sc2.right, sc2.near, sc2.far], sunPos: sun.position.toArray(), tgt: sun.target.position.toArray() };
+      }
       /* v313 검증용 — 그림자 패스 앞면 컬링 on/off */
       if (name === 'shside') {
         var sd = on ? THREE.BackSide : THREE.FrontSide;
