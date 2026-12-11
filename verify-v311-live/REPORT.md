@@ -43,3 +43,20 @@
 - 실측: 홈 → 커뮤니티 → 홈 복귀 `opacity: 1`(anims 0).
 
 - 가로 넘침 0px · pageerror 0 · 콘솔 오류(3D 관련) 0. (로컬 404 는 `/api/*` 서버리스 미기동분)
+
+---
+
+## 라이브 검증 (2026-12-12 02:1x, https://seogeumsa5-guide.vercel.app · 390×844)
+
+`python3 verify-v311-live/check-live.py` → `out-live.txt`
+
+- BUILD_VERSION **v311**, `/js/sg5-v311-sun3d.js`·`-mount.js`·`-fix.js` 200.
+- 카드 상태 WebGL 0(`canvases: 0, host: false, sun3d: false`).
+- **전체화면 5회 왕복: 5/5 렌더 성공**(blank=false), 열기 1.48~1.73초(엔진 생성 포함), 닫은 뒤 host·SUN3D 제거.
+- 프리셋: 가까이 **1.950**(1.9×) · 중간 **1.340**(1.3×) · 멀리 **0.900**(0.9×).
+- 핀치: 0.900 → 2.564 단조 증가(역방향 없음). 드래그 오른쪽 → az 164 → 185.8(v299.1 유지).
+- 성능: 드로우콜 **45~50**, 삼각형 **101,414~101,532**, render 0.6ms.
+- 홈 복귀 `#pane-home` **opacity 1** · 가로 넘침 0 · pageerror 0 · HTTP 실패 0.
+- 스크린샷: `live/live-1-card.png` `live-2-first-open.png` `live-3-preset-*.png` `live-4-pinch.png`
+  `live-5-home-back.png` `live-full.png` `live-detail-near.png` `live-detail-far.png`
+  `live-detail-z6.png` `live-detail-dark.png`
