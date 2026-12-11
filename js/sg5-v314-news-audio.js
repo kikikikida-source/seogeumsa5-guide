@@ -197,7 +197,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({ persona: 'anchor', text: text })
+      body: JSON.stringify({ persona: 'anchor', text: text, engine: 'google' })
     }).then(function (r) {
       if (!r.ok) throw new Error('tts_http_' + r.status);
       return r.json();

@@ -258,6 +258,9 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const personaId = String(body.persona || 'seo');
+    /* v316 · engine:'google' — 오늘의 신문처럼 26건을 이어 읽을 때 한 목소리로
+       끊김 없이(빠르게) 들려주도록 Google 여성 음성을 먼저 쓴다. */
+    const prefer = String(body.engine || 'auto');
     const text = String(body.text || '').trim().slice(0, 700);
     if (!text) return res.status(400).json({ error: 'Empty text' });
 
@@ -294,7 +297,19 @@ export default async function handler(req, res) {
        기다리는 시간 없이 곧바로 소리가 난다. */
     const googleP = synthesizeGoogleTranslate(text).catch(() => null);
 
-    if (apiKey) {
+    if (prefer === 'google') {
+      const g0 = await googleP;
+      if (g0 && g0.buf && g0.buf.length > 1500) {
+        return res.status(200).json({
+          audioBase64: g0.buf.toString('base64'),
+          mimeType: g0.mimeType,
+          voice: g0.voice,
+          engine: 'google-translate'
+        });
+      }
+    }
+
+    if (apiKey && prefer !== 'google') {
       const cfg = GEMINI_PERSONAS[personaId] || GEMINI_PERSONAS.seo;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
       const ctrl = new AbortController();
