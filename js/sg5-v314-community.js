@@ -408,10 +408,11 @@
       + '<p class="sg5cm-b">' + esc(short) + '</p>'
       + img
       + '<footer class="sg5cm-acts">'
-      + '<button type="button" class="sg5cm-act' + (liked ? ' is-on' : '') + '" data-cm-like="' + esc(p.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="좋아요">' + (liked ? ICO.heartFill : ICO.heart) + '<em data-cm-likes>' + (Number(p.likes) || 0) + '</em></button>'
-      + '<button type="button" class="sg5cm-act" data-cm-open="' + esc(p.id) + '" aria-label="댓글 보기">' + ICO.cmt + '<em>' + n + '</em></button>'
+      + (p.legacy ? ''
+          : '<button type="button" class="sg5cm-act' + (liked ? ' is-on' : '') + '" data-cm-like="' + esc(p.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="좋아요">' + (liked ? ICO.heartFill : ICO.heart) + '<em data-cm-likes>' + (Number(p.likes) || 0) + '</em></button>'
+            + '<button type="button" class="sg5cm-act" data-cm-open="' + esc(p.id) + '" aria-label="댓글 보기">' + ICO.cmt + '<em>' + n + '</em></button>')
       + '<button type="button" class="sg5cm-act" data-cm-share="' + esc(p.id) + '" aria-label="공유">' + ICO.share + '</button>'
-      + (p.legacy ? '<span class="sg5cm-legacy">지난 글</span>' : '')
+      + (p.legacy ? '<span class="sg5cm-legacy">지난 사랑방 글 · 읽기 전용</span>' : '')
       + '</footer></article>';
   }
 
@@ -522,8 +523,9 @@
       + '<div class="sg5cm-pbody">' + esc(p.body || '').replace(/\n/g, '<br>') + '</div>'
       + (p.img ? '<img class="sg5cm-pimg" src="' + esc(p.img) + '" alt="글 사진" loading="lazy">' : '')
       + '<div class="sg5cm-pacts">'
-      + '<button type="button" class="sg5cm-act' + (liked ? ' is-on' : '') + '" data-cm-like="' + esc(p.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' + (liked ? ICO.heartFill : ICO.heart) + '<em>' + (Number(p.likes) || 0) + '</em></button>'
-      + '<span class="sg5cm-act is-static">' + ICO.cmt + '<em>' + total + '</em></span>'
+      + (p.legacy ? '<span class="sg5cm-legacy" style="margin:0">지난 사랑방 글 · 읽기 전용</span>'
+          : '<button type="button" class="sg5cm-act' + (liked ? ' is-on' : '') + '" data-cm-like="' + esc(p.id) + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' + (liked ? ICO.heartFill : ICO.heart) + '<em>' + (Number(p.likes) || 0) + '</em></button>'
+            + '<span class="sg5cm-act is-static">' + ICO.cmt + '<em>' + total + '</em></span>')
       + '<button type="button" class="sg5cm-act" data-cm-share="' + esc(p.id) + '">' + ICO.share + '</button>'
       + '</div></article>';
 
