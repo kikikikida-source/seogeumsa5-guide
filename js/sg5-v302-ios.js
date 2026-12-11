@@ -99,6 +99,10 @@
     'html:root body #apNumbers .ap-link.sg5-keep{display:inline-flex !important;font-size:.66rem;color:var(--ap-accent,#0A84FF) !important;}',
     'html:root body #apNumbers .ap-card::after{content:"›";position:absolute;bottom:8px;right:10px;font-size:15px;line-height:1;font-weight:700;color:var(--ap-dim-2,#A1A1A6);opacity:.55;}',
     'html:root body #apNumbers .ap-card{padding-right:14px !important;}',
+    'html[data-sg5-fs] body #apNumbers .ap-rail.is-grid{grid-template-columns:1fr !important;}',
+    'html[data-sg5-fs] body #apNumbers .ap-card{padding:14px 14px 12px !important;}',
+    'html[data-sg5-fs] body #apNumbers .ap-num{font-size:1.6rem !important;}',
+    'html[data-sg5-fs] body #apNumbers .ap-tag,html[data-sg5-fs] body #apNumbers .ap-pill{font-size:12px !important;}',
     'html:root body #apNumbers .ap-pill{max-width:52% !important;padding:2px 5px !important;overflow:hidden;text-overflow:ellipsis;}',
     'html:root body #apNumbers .ap-tag{letter-spacing:0 !important;}',
 
@@ -339,6 +343,21 @@
     var tab = document.body.getAttribute('data-rv-tab') || 'home';
     document.body.classList.toggle('sg5-v302-nonhome', tab !== 'home');
   }
+  /* 따라오는 알약이 섹션 첫 줄(아이브로우/제목)을 덮으면 그만큼 더 내린다 */
+  function clearPillOverlap(target) {
+    if (!target) return;
+    var pill = $('sg5StickyKpiCapsule');
+    if (!pill || !pill.classList.contains('is-on')) return;
+    var pr = pill.getBoundingClientRect();
+    if (pr.height <= 0) return;
+    var first = target.querySelector('.section-kicker') || target.querySelector('h2') || target;
+    var tr = first.getBoundingClientRect();
+    var need = pr.bottom + 10 - tr.top;
+    if (need > 0 && need < 140) {
+      try { window.scrollBy(0, need); } catch (e) {}
+    }
+  }
+
   /* 탭 진입 직후 큰 제목이 헤더에 반쯤 걸치는 위치면 맨 위로 — 하드 클립 대신 온전히 */
   function guardLargeTitle() {
     var tab = document.body.getAttribute('data-rv-tab') || 'home';
@@ -361,15 +380,19 @@
           var first = pane.querySelector('section[id]');
           if (first === target) {
             try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+            clearPillOverlap(target);
+            setTimeout(function () { clearPillOverlap(target); }, 700);
           } else {
             /* v302 — 따라오는 MY BOX 알약(34px)이 섹션 아이브로우를 덮지 않게 그만큼 더 내린다 */
             var hd = $('rvHeader');
             var need = (hd ? hd.offsetHeight : 89) + 12 + 42;
             var top = target.getBoundingClientRect().top;
             var delta = need - top;
-            if (Math.abs(delta) > 4 && Math.abs(delta) < 110) {
+            if (Math.abs(delta) > 4 && Math.abs(delta) < 130) {
               try { window.scrollBy(0, delta); } catch (e2) {}
             }
+            clearPillOverlap(target);
+            setTimeout(function () { clearPillOverlap(target); }, 700);
           }
         }
         guardLargeTitle();
