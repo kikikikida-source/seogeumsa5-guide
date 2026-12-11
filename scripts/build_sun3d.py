@@ -13,8 +13,8 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / '_sun3d_v3' / 'sample-sun3d-v3.html'
-GPU = ROOT / '_sun3d_v3' / 'gpu-v307.js'
-OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v307-sun3d.js'
+GPU = ROOT / '_sun3d_v3' / 'gpu-v308.js'
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'js' / 'sg5-v308-sun3d.js'
 
 s = SRC.read_text(encoding='utf-8')
 
@@ -43,7 +43,7 @@ js = m.group(1)
 #     샘플은 <script src="gpu-v307.js"> 로 같은 파일을 쓴다(단독 실행용). 앱에는 파일이
 #     따로 배포되지 않으므로 run 본문 맨 앞에 넣어 window.__SG5_GPU_ENGINE 을 만든다.
 gpu = GPU.read_text(encoding='utf-8')
-js = '/* ── v307 WebGL GPU 엔진(빌드 인라인) ─────────────────────────── */\n' + gpu + '\n/* ── 샘플 본문 ───────────────────────────────────────────────── */\n' + js
+js = '/* ── v308 WebGL GPU 엔진(빌드 인라인) ─────────────────────────── */\n' + gpu + '\n/* ── 샘플 본문 ───────────────────────────────────────────────── */\n' + js
 
 # --- 단독 샘플용 R 정의 → run(R) 의 인자를 그대로 쓴다
 js = js.replace('var R = window.__SG5_S3_ROOT__ || window.document;',
@@ -75,7 +75,7 @@ js = re.sub(
     '  S.theme=th;\n', js)
 
 # --- 앱이 부르는 훅(SUN3D.setTheme/setVisible/resized/repaint/blank)은 원본에 있다 (v273)
-header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v307 · WebGL/Three.js)\n'
+header = ('/* 서금사5구역 · 3D 일조량 체감 시뮬레이터 카드 페이로드 (v308 · WebGL/Three.js)\n'
           '   원본: _sun3d_v3/sample-sun3d-v3.html (실제 경계·SRTM 지형·창가 시점·줌)\n'
           '   build_sun3d.py 가 생성합니다. 직접 고치지 말고 원본을 고친 뒤 다시 만드세요. */\n')
 

@@ -906,7 +906,7 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 
 <!-- v307 — 로컬 Three.js(UMD) · WebGL GPU 엔진. 둘 중 하나라도 없으면 Canvas 2D(v305)로 그대로 돈다. -->
 <script src="three.min.js"></script>
-<script src="gpu-v307.js"></script>
+<script src="gpu-v308.js"></script>
 <script>
 (function(){
 "use strict";
@@ -945,7 +945,7 @@ var S={
   wzoom:0.86, wzoomT:0.86, wManual:false,
   dockMin:false, dockH:0, cy:0, cyT:0,      /* 독 높이만큼 장면을 위로 앉힌다 */
   dirty:true, lastT:0, blk:-1,
-  auto:true, autoPause:0                    /* v272 — 단지 뷰 저속 자동 회전 */
+  auto:false, autoPause:0                   /* v308 — 자동 회전 기본 OFF(손가락·프리셋·재생에만 움직인다) */
 };
 var AUTO_DPS=3.4;                          /* 초당 3.4° — 한 바퀴 약 106초 */
 
@@ -2210,19 +2210,22 @@ var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
 /* v306 — GPU(WebGL) 레이어. S3 는 init 에서 만든다 */
 var gcv=document.getElementById("gcv");
 var S3=null, S3REASON=null, S3INFO={calls:0,ms:0};
-/* ══ v307 · GPU 버퍼 비율 (팅김 방지 핵심) ═════════════════════════════
-   2026-12-11 22:12 사용자 "버벅대네?! 막 팅기기도 하고"
-   · v306 은 GPU_DPR 2.5 + 4× MSAA + 2048² 그림자 + 2D 캔버스 DPR 3 으로 갤럭시
-     (기기 DPR 3.5)에서 버퍼 하나가 975×1950×4×4(MSAA)×2(색·깊이) ≈ 120MB 였다.
-     탭이 통째로 다시 뜨는 것(팅김)은 이 메모리/필레이트가 원인이다.
-   · v307 은 GPU 버퍼 1.75(1440px+ 데스크탑만 2.0) · MSAA 없음 · 그림자 1024² → ≈ 12MB.
-     2D 오버레이 캔버스도 3.0 → 2.0 으로 낮춰 1,170×2,532 → 780×1,688 로 줄였다.
-   · 아주 느린 기기는 이 비율을 1.75 → 1.5 → 1.25 → 1.0 으로 스스로 내린다. */
-var GPU_T=0, GPU_SLOW=0, GPU_DPR=1.75, GPU_DN=0, GPU_LOCK=false;
-function gpuCap(){ return VW>=1440?2.0:1.75; }
+/* ══ v308 · GPU 버퍼 비율 — 해상도를 되돌린다(2.5) ══════════════════
+   2026-12-12 00:05 사용자 "3D는 계속 버벅거리고 깜빡거리고 해상도는 낮아지고 …
+     차라리 움직이는 차량을 없애면 어떨까? 그걸 없애고 나머지 해상도나
+     부드러움을 유지하는 게 더 좋을 것 같은데"
+   · v307 은 버벅임·팅김 때문에 버퍼 1.75(데스크탑 2.0)·MSAA 없음·그림자 1024² 로
+     내려가 있었고, 느린 기기 안전판이 1.5 → 1.25 → 1.0 까지 더 내렸다 — 사용자가
+     본 "해상도가 낮아지고"의 원인이다.
+   · v308 은 30fps 상시 재렌더(차)를 없앴으므로, 해상도를 쓰는 시간도 '손가락을 대고
+     있는 동안'뿐이다. 그래서 등급을 Math.min(DPR, 2.5) 로 고정하고 자동 하향을 걷었다.
+     정지 화면은 그대로 들고 있고, 움직일 때만 2.5 배 버퍼로 그린다(갤럭시 975×2110).
+   · MSAA 는 DPR 1.5 미만(일반 모니터)에서만 — 폰은 DPR 2.5 자체가 계단을 지운다. */
+var GPU_DPR_CAP=2.5;
+var GPU_T=0, GPU_SLOW=0, GPU_DPR=GPU_DPR_CAP, GPU_DN=0, GPU_LOCK=true;
+function gpuCap(){ return GPU_DPR_CAP; }
 function gpuDprNow(){
-  var v=gpuCap()-0.25*GPU_DN;
-  return Math.max(1.0, Math.min(DPR||1, v));
+  return Math.max(1.0, Math.min(DPR||1, GPU_DPR_CAP));
 }
 var VW=0, VH=0, DPR=1, focal=500, VCY=0;
 var cam={x:0,y:0,z:0}, fwd={x:0,y:0,z:1}, rgt={x:1,y:0,z:0}, upv={x:0,y:1,z:0};
@@ -2532,11 +2535,10 @@ function syncHudSoon(){}
    기기·화면·장면(FPS)에 맞는 값을 스스로 찾는다.
    ※ 캔버스 버퍼는 정수 픽셀이라, 변환은 DPR 이 아니라 실제 비율(wpx/VW)로 잡는다.
      DPR 2.75 같은 값에서도 1:1 픽셀 대응이 되어 흐려지지 않는다. */
-var DPR_MAX=2.0, DPR_LOCK=2.0;
-/* ══ v307 — 2D 오버레이 캔버스 상한을 3.0 → 2.0 으로
-   능한 것(지형·건물·그림자)은 WebGL 버퍼가 그린다. 2D 캔버스는 동 배지·이름표·
-   태양궤적만 얹는 층인데도 3.0(1,170×2,532 = 11.9MB)로 잡혀 있었다 — 2.0(780×1,688 = 5.3MB)
-   으로 줄인다. 배지 글씨는 2.0 에서도 충분히 선명하다(기기 픽셀 2배 렌더). */
+var DPR_MAX=2.5, DPR_LOCK=2.5;
+/* ══ v308 — 2D 오버레이(배지·이름표·태양궤적) 캔버스도 기기 DPR 을 그대로 살린다(상한 2.5)
+   움직일 때만 그리는 층이라 버퍼가 커도 프레임 비용이 들지 않고, 배지 글씨·얇은 선이
+   쨍하게 보인다(v307 은 2.0 으로 묶어 두었다). */
 /* ══ v305 · 화질은 한 번 정하고 쓰는 동안 바꾸지 않는다 (버퍼 재할당 제거)
    ────────────────────────────────────────────────────────────────
    [증상] 2026-12-11 20:00 사용자 "3d 지도가 버벅대는 원인을 파악하고 해법을 적용해줘"
@@ -2568,27 +2570,17 @@ function lw(v){
 }
 /* 기기 픽셀 격자에 맞추기 — 글씨·테두리가 반픽셀에 걸려 번지는 것을 막는다 */
 function snapPx(v){ return Math.round(v*DPR)/DPR; }
-/* v305 — 화질 자동 단계(해상도) 폐지. 대신 '아주 느린 기기' 안전판만 남긴다:
-   손가락이 없고 화면이 멈춰 있을 때만(눈에 띄지 않는 순간) 그리고 20초에 한 번만
-   한 단계(3.0 → 2.7 → 2.45) 낮춘다. 드래그 중·정지 직후에는 절대 바꾸지 않는다. */
+/* v308 — 해상도 사다리 폐지. 2D 오버레이도 Math.min(DPR, 2.5) 로 고정하고,
+   화면이 느려도 해상도를 바꾸지 않는다(재할당 25~35ms + 흐려지는 화면).
+   움직이는 동안만 그리는 구조라 평소 부하는 사실상 0 이다. */
 function qualityTick(now,dt){
   if(QLOCK||DPROVR) return;
-  /* v307 — GPU 경로는 해상도 사다리를 GPU 쪽(GPU_DN)이 따로 맡는다. 여기서 2D 캔버스를
-     다시 잡으면 버퍼 재할당(25~35ms)만 더해진다. */
-  if(S3&&S3.ok) return;
+  if(S3&&S3.ok) return;              /* GPU 경로 — 해상도는 고정 */
   if(now-(QSTAT.t||0)<900) return;
   QSTAT.t=now;
   QSTAT.dt+=(Math.min(64,dt)-QSTAT.dt)*0.30;
   QSTAT.draw+=((PERF.last||4)-QSTAT.draw)*0.30;
-  if(S.inter||drag||pinch||S.anim||S.play||TWEEN) { QSTAT.slow=0; return; }
-  if(now<(QSTAT.cool||0)) return;
-  /* 정말 무너졌을 때만(그리기 26ms 초과가 30초 넘게 이어짐) 한 칸 */
-  if(QSTAT.draw>26){
-    if(++QSTAT.slow>=34 && DPR_LOCK>1.61){
-      DPR_LOCK=Math.max(1.6, DPR_LOCK-0.2); QSTAT.slow=0; QSTAT.cool=now+20000;
-      resize(); S.dirty=true;
-    }
-  }else QSTAT.slow=0;
+  QSTAT.slow=0;
 }
 /* v305 — 동작 중 모드는 더 이상 해상도를 바꾸지 않는다(재할당 = 끊김).
    동작 중에는 '그리는 양'만 줄인다(FASTQ). */
@@ -3671,523 +3663,24 @@ function drawRoad56Label(){
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   v300 · 도로 위 자동차 — 확장 도로 4차로 + 주변 간선도로
-   ────────────────────────────────────────────────────────────────
-   · 차종 5가지(세단 · SUV · 승합 · 시내버스 · 탑차) × 색 9가지.
-     우측통행이므로 진행 방향의 오른쪽 차로를 쓴다(확장 도로는 동쪽 진행이
-     남측 2차로, 서쪽 진행이 북측 2차로).
-   · 차체는 상자 2~3개(차체 · 캐빈 · 적재함)의 '보이는 면'만 채워 그린다
-     (한 대당 채우기 6~9번). 120Hz 예산을 지키려고
-     ① 700m 밖 · 카메라 뒤 · 화면 밖 차량은 투영 전에 거르고
-     ② 화면에서 5px 미만이면 몸통 한 줄로 줄이며
-     ③ 창가(1인칭) 뷰에서는 아예 부르지 않는다(원경 도로가 보이지 않는다).
-   · 차선마다 속도를 같게 두어 앞차와의 간격이 유지된다(추돌·겹침 없음).
+   v308 · 차량 없음 — 사용자 2026-12-12 00:05
+     "3D는 계속 버벅거리고 깜빡거리고 해상도는 낮아지고 … 차라리 움직이는
+      차량을 없애면 어떨까? 그걸 없애고 나머지 해상도나 부드러움을 유지하는 게"
+   도로·보도·횡단보도·회전교차로·신호등 폴대는 정적 배경으로 그대로 두고,
+   도로 위를 달리던 차(차종 표·차선·주행·차체 그리기)만 걷었다.
    ══════════════════════════════════════════════════════════════════ */
-/* ══════════════════════════════════════════════════════════════════
-   v301 · 도로 위 자동차 — 실차 실루엣(보닛·캐빈·루프·트렁크·바퀴·그림자)
-   ────────────────────────────────────────────────────────────────
-   차종 6가지: 세단 · SUV · 택시(지붕 표시등) · 시내버스(부산 톤) ·
-   소형 트럭 · 밴. 색은 실제 차체 톤(화이트·실버·그레이·차콜·블랙·
-   네이비·블루·레드·버건지·그린·베이지)에서 고른다.
-   · 승용차는 옆면 실루엣 한 장(앞 범퍼 → 보닛 → 앞유리 → 루프 →
-     뒷유리 → 트렁크 → 뒤 범퍼)에 유리·반사광·바퀴를 얹는다.
-   · 우측통행이므로 차로 방향 그대로 달리고, 어두울 때는 전조등·후미등.
-   · 700m 밖 · 카메라 뒤 · 화면 밖은 투영 전에 거르고, 화면 5px 미만은
-     몸통 한 줄로 줄인다(120Hz 예산).
-   ══════════════════════════════════════════════════════════════════ */
-var CT={
-  sedan:{k:"car",  L:4.66,W:1.82,low:0.30,bh:0.56,cab:{l:2.46,h:0.50,o:-0.18,taper:1.05}},
-  hatch:{k:"car",  L:4.02,W:1.76,low:0.30,bh:0.58,cab:{l:2.26,h:0.54,o:-0.36,taper:0.80}},
-  suv:  {k:"car",  L:4.82,W:1.94,low:0.34,bh:0.68,cab:{l:2.92,h:0.58,o:-0.20,taper:0.95}},
-  taxi: {k:"car",  L:4.74,W:1.84,low:0.30,bh:0.58,cab:{l:2.50,h:0.50,o:-0.14,taper:1.00},cap:true},
-  van:  {k:"car",  L:5.10,W:1.96,low:0.32,bh:1.06,cab:{l:4.20,h:0.56,o:-0.24,taper:0.55}},
-  bus:  {k:"bus",  L:10.60,W:2.50,low:0.34,bh:2.90,band:[0.34,0.62]},
-  truck:{k:"truck",L:5.40,W:1.98,low:0.30,bh:0.76,cab:{l:1.88,w:0.96,h:1.05,o:1.66},box:{l:3.14,w:1.00,h:1.58,o:-0.92}}
-};
-/* 차체 색 (v303) — 실제 도로 비율. 진주화이트·메탈실버·건메탈·딥블랙·네이비·베이지·
-   다크그린이 대부분이고, 원색(순빨강·순파랑)은 6% 남짓만 남긴다. */
-var CARCOL=[
-  [242,243,245],[236,238,240],[226,229,233],   /* 진주·솔리드 화이트 */
-  [198,202,208],[184,189,196],                  /* 메탈릭 실버 */
-  [128,133,140],[104,109,116],                  /* 건메탈·그래파이트 */
-  [30,32,36],[42,45,50],                        /* 딥블랙 */
-  [34,52,88],[26,40,70],                        /* 네이비 */
-  [206,196,176],[188,176,155],                  /* 베이지·샴페인 */
-  [46,74,62],[58,70,64],                        /* 다크그린 */
-  [104,34,42],[120,44,52],                      /* 버건디 */
-  [168,48,44],[38,86,158],[74,96,140]           /* 빨강·파랑 소수 */
-];
-var CARW=[5,4,3,4,3,3,2,4,2,2,1,2,2,1,1,1,1,1,1,1];
-function carColor(r){
-  var i, tot=0;
-  for(i=0;i<CARW.length;i++) tot+=CARW[i];
-  var x=r*tot, k=0;
-  for(i=0;i<CARW.length;i++){ k+=CARW[i]; if(x<k) return CARCOL[i]; }
-  return CARCOL[0];
-}
-var BUSCOL=[[28,86,170],[48,140,86]];        /* 부산 시내버스 파랑 · 마을버스 초록 */
-var TAXICOL=[[242,242,238],[206,210,214],[40,46,58]];
-var LAMP_HEAD="rgba(255,244,206,0.96)", LAMP_TAIL="rgba(238,66,54,0.94)";
-
-/* 평면 사각형(지면 그림자·먼 차) */
-function quadXZ(x,z,ux,uz,y,l,w){
-  var rx=-uz, rz=ux, hh=l*0.5, q=w*0.5;
-  return [[x+ux*hh+rx*q,y,z+uz*hh+rz*q],[x+ux*hh-rx*q,y,z+uz*hh-rz*q],
-          [x-ux*hh-rx*q,y,z-uz*hh-rz*q],[x-ux*hh+rx*q,y,z-uz*hh+rz*q]];
-}
-/* 옆면 한 장 — (길이방향 t, 높이 y) 목록을 차체 옆 평면에 얹는다 */
-function carSide(x,z,ux,uz,sgn,y0,prof,col){
-  var rx=-uz*sgn, rz=ux*sgn, pts=[], i, w=0;
-  for(i=0;i<prof.length;i++){
-    var t=prof[i][0], y=y0+prof[i][1];
-    pts.push([x+ux*t+rx*w, y, z+uz*t+rz*w]);
-  }
-  fill3(pts,col);
-}
-/* 상자 하나 — 카메라 쪽 옆면·끝면·윗면만 채운다(버스·트럭) */
-function carBox3(x,z,ux,uz,y0,l,w,h,cTop,cSide,cEnd,band){
-  var rx=-uz, rz=ux, hh=l*0.5, q=w*0.5;
-  var ax=x+ux*hh+rx*q, az=z+uz*hh+rz*q;
-  var bx=x+ux*hh-rx*q, bz=z+uz*hh-rz*q;
-  var cx2=x-ux*hh-rx*q, cz2=z-uz*hh-rz*q;
-  var dx=x-ux*hh+rx*q, dz=z-uz*hh+rz*q;
-  var yt=y0+h, sd=(cam.x-x)*rx+(cam.z-z)*rz, s1x,s1z,s2x,s2z;
-  if(sd>=0){ s1x=ax; s1z=az; s2x=dx; s2z=dz; } else { s1x=bx; s1z=bz; s2x=cx2; s2z=cz2; }
-  fill3([[s1x,y0,s1z],[s2x,y0,s2z],[s2x,yt,s2z],[s1x,yt,s1z]],cSide);
-  if(band){
-    var b0=y0+h*band[0], b1=y0+h*band[1];
-    fill3([[s1x,b0,s1z],[s2x,b0,s2z],[s2x,b1,s2z],[s1x,b1,s1z]],band[2]);
-  }
-  var fd=(cam.x-x)*ux+(cam.z-z)*uz, e1x,e1z,e2x,e2z;
-  if(fd>=0){ e1x=ax; e1z=az; e2x=bx; e2z=bz; } else { e1x=cx2; e1z=cz2; e2x=dx; e2z=dz; }
-  fill3([[e1x,y0,e1z],[e2x,y0,e2z],[e2x,yt,e2z],[e1x,yt,e1z]],cEnd);
-  if(cam.y>yt) fill3([[ax,yt,az],[bx,yt,bz],[cx2,yt,cz2],[dx,yt,dz]],cTop);
-}
-/* 바퀴 — 옆면 평면 위의 원판(6각) + 허브 */
-function carWheel(x,z,ux,uz,sgn,y,t,r,col,hub){
-  var rx=-uz*sgn, rz=ux*sgn, pts=[], hp=[], i;
-  var px=x+ux*t+rx*0.03, pz=z+uz*t+rz*0.03;
-  for(i=0;i<6;i++){
-    var a=i/6*Math.PI*2+0.26;
-    pts.push([px+ux*Math.cos(a)*r, y+Math.sin(a)*r, pz+uz*Math.cos(a)*r]);
-  }
-  fill3(pts,col);
-  if(hub && r>0.20){
-    for(i=0;i<6;i++){ var b2=i/6*Math.PI*2+0.26; hp.push([px+ux*Math.cos(b2)*r*0.44, y+Math.sin(b2)*r*0.44, pz+uz*Math.cos(b2)*r*0.44]); }
-    fill3(hp,hub);
-  }
-}
-/* 전조등·후미등 — 끝면 양 모서리에 작은 네모 두 개 */
-function carLamp(x,z,ux,uz,y0,l,w,col){
-  var rx=-uz, rz=ux, hh=l*0.5, eo=w*0.30, hw=Math.max(0.16,w*0.13), h=0.18;
-  for(var s=-1;s<=1;s+=2){
-    var cxp=x+ux*(hh+0.04)+rx*eo*s, czp=z+uz*(hh+0.04)+rz*eo*s;
-    fill3([[cxp+rx*hw,y0+0.34,czp+rz*hw],[cxp-rx*hw,y0+0.34,czp-rz*hw],
-           [cxp-rx*hw,y0+0.34+h,czp-rz*hw],[cxp+rx*hw,y0+0.34+h,czp+rz*hw]],col);
-  }
-}
-function drawCar(c){
-  var T=CT[c.type]||CT.sedan, dark=S.theme!=="light", x=c.x, z=c.z, ux=c.ux, uz=c.uz, y0=c.gy;
-  var px=c.k*T.L, bc=c.col;
-  var tone=dark?0.30:0.13, tone2=dark?0.16:0.05;
-  /* 아주 작게 보일 때(지도 카드 기본 배율) — 실제 크기면 3px 점이라 차가 보이지 않는다.
-     지도 앱처럼 최소 7px 심볼로 세워 '차가 다니는 길'이 읽히게 한다. */
-  if(px<7){
-    var ga=project([x,y0+0.55,z]), gf=project([x+ux*2.0,y0+0.55,z+uz*2.0]);
-    if(!ga||!gf) return;
-    var ang=Math.atan2(gf.y-ga.y,gf.x-ga.x);
-    var ln2=Math.max(7,px*1.05), wd2=Math.max(3.0,ln2*0.40);
-    ctx.save(); ctx.translate(ga.x,ga.y); ctx.rotate(ang);
-    ctx.fillStyle=rgba(mix(bc,[0,0,0],dark?0.30:0.14),0.96);
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(-ln2*0.5,-wd2*0.5,ln2,wd2,wd2*0.40);
-    else ctx.rect(-ln2*0.5,-wd2*0.5,ln2,wd2);
-    ctx.fill();
-    ctx.fillStyle=rgba(mix(bc,[255,255,255],dark?0.14:0.30),0.95);
-    ctx.fillRect(-ln2*0.16,-wd2*0.28,ln2*0.40,wd2*0.56);
-    if(dark){ ctx.fillStyle="rgba(255,242,206,0.9)"; ctx.fillRect(ln2*0.5-2.2,-wd2*0.26,2.2,wd2*0.52); }
-    ctx.restore();
-    return;
-  }
-  var topC=rgba(mix(bc,[255,255,255],dark?0.06:0.20),0.99);
-  var sideC=rgba(mix(bc,[0,0,0],tone),0.99);
-  var sideD=rgba(mix(bc,[0,0,0],tone+0.12),0.99);
-  var endC=rgba(mix(bc,[0,0,0],tone2),0.99);
-  var glass=dark?"rgba(18,24,34,0.97)":"rgba(46,60,78,0.92)";
-  var sd=(cam.x-x)*ux+(cam.z-z)*uz;                      /* >0 이면 앞이 카메라 쪽 */
-  var lat=(cam.x-x)*(-uz)+(cam.z-z)*ux, sgn=lat>=0?1:-1;  /* 보이는 옆면 */
-  var W=T.W, L=T.L, low=T.low, bh=T.bh;
-  /* ① 지면 그림자 */
-  fill3(quadXZ(x,z,ux,uz,y0+0.02,L+0.55,W+0.45), dark?"rgba(0,0,0,0.34)":"rgba(26,36,52,0.15)");
-  /* ② 바퀴 — 화면에서 충분히 클 때만 */
-  var bx1=T.k==="truck"?-1.55:(T.k==="bus"?-3.30:-1.42);
-  var bx2=T.k==="truck"?1.62:(T.k==="bus"?3.30:1.42);
-  var wr=T.k==="bus"?0.50:(T.k==="truck"?0.40:0.33);
-  if(px>16){
-    carWheel(x,z,ux,uz,sgn,y0+wr+0.03,bx1,wr,"rgba(16,18,22,0.97)",dark?"rgba(74,80,90,0.85)":"rgba(158,164,172,0.95)");
-    carWheel(x,z,ux,uz,sgn,y0+wr+0.03,bx2,wr,"rgba(16,18,22,0.97)",dark?"rgba(74,80,90,0.85)":"rgba(158,164,172,0.95)");
-  }
-  if(T.k==="bus"){
-    /* 시내버스 — 차체·창 띠·창틀 기둥·허리 흰 띠·지붕 냉방기·앞 출입문 */
-    carBox3(x,z,ux,uz,y0+low,L,W,bh,topC,sideC,endC,[T.band[0],T.band[1],glass]);
-    var wb=W*0.5+0.014, bt=y0+low+bh*T.band[0], bhh=bh*(T.band[1]-T.band[0]);
-    var segs=7, white=rgba(mix(bc,[255,255,255],0.72),0.95);
-    for(var wp=0;wp<=segs;wp++){
-      var tp2=-L*0.44+wp*(L*0.88)/segs;
-      fill3([[x+ux*(tp2)+(-uz*sgn)*wb,bt,z+uz*(tp2)+(ux*sgn)*wb],
-             [x+ux*(tp2+0.12)+(-uz*sgn)*wb,bt,z+uz*(tp2+0.12)+(ux*sgn)*wb],
-             [x+ux*(tp2+0.12)+(-uz*sgn)*wb,bt+bhh,z+uz*(tp2+0.12)+(ux*sgn)*wb],
-             [x+ux*tp2+(-uz*sgn)*wb,bt+bhh,z+uz*tp2+(ux*sgn)*wb]],white);
-    }
-    fill3([[x+ux*(-L*0.5)+(-uz*sgn)*wb,y0+low+bh*0.24,z+uz*(-L*0.5)+(ux*sgn)*wb],
-           [x+ux*(L*0.5)+(-uz*sgn)*wb,y0+low+bh*0.24,z+uz*(L*0.5)+(ux*sgn)*wb],
-           [x+ux*(L*0.5)+(-uz*sgn)*wb,y0+low+bh*0.29,z+uz*(L*0.5)+(ux*sgn)*wb],
-           [x+ux*(-L*0.5)+(-uz*sgn)*wb,y0+low+bh*0.29,z+uz*(-L*0.5)+(ux*sgn)*wb]],white);
-    /* 앞 출입문(유리 두 짝) */
-    fill3([[x+ux*(L*0.34)+(-uz*sgn)*wb,y0+low+0.10,z+uz*(L*0.34)+(ux*sgn)*wb],
-           [x+ux*(L*0.34)+(-uz*sgn)*wb,y0+low+bh*0.94,z+uz*(L*0.34)+(ux*sgn)*wb],
-           [x+ux*(L*0.20)+(-uz*sgn)*wb,y0+low+bh*0.94,z+uz*(L*0.20)+(ux*sgn)*wb],
-           [x+ux*(L*0.20)+(-uz*sgn)*wb,y0+low+0.10,z+uz*(L*0.20)+(ux*sgn)*wb]],glass);
-    /* 지붕 냉방기 */
-    carBox3(x+ux*(L*0.10),z+uz*(L*0.10),ux,uz,y0+low+bh,2.6,1.5,0.22,topC,sideC,endC);
-  }else if(T.k==="truck"){
-    /* 소형 트럭 — 적재함(뒤) + 캡(앞). 적재함 옆면에 골(리브) */
-    var B=T.box, C2=T.cab;
-    carBox3(x+ux*B.o,z+uz*B.o,ux,uz,y0+low,B.l,W*B.w,B.h,topC,sideC,endC);
-    var rb0=rgba(mix(bc,[0,0,0],dark?0.10:0.16),0.9), wb2=W*B.w*0.5+0.014;
-    for(var rb=0;rb<5;rb++){
-      var tr=-B.l*0.42+rb*B.l*0.20;
-      fill3([[x+ux*(B.o+tr)+(-uz*sgn)*wb2,y0+low+0.08,z+uz*(B.o+tr)+(ux*sgn)*wb2],
-             [x+ux*(B.o+tr+0.08)+(-uz*sgn)*wb2,y0+low+0.08,z+uz*(B.o+tr+0.08)+(ux*sgn)*wb2],
-             [x+ux*(B.o+tr+0.08)+(-uz*sgn)*wb2,y0+low+B.h*0.96,z+uz*(B.o+tr+0.08)+(ux*sgn)*wb2],
-             [x+ux*(B.o+tr)+(-uz*sgn)*wb2,y0+low+B.h*0.96,z+uz*(B.o+tr)+(ux*sgn)*wb2]],rb0);
-    }
-    carBox3(x+ux*C2.o,z+uz*C2.o,ux,uz,y0+low+0.02,C2.l,W*C2.w,C2.h,topC,sideC,endC);
-    var gb0=y0+low+0.02+C2.h*0.50, gh=C2.h*0.42, wb3=W*C2.w*0.5+0.015;
-    fill3([[x+ux*(C2.o+C2.l*0.47)+(-uz*sgn)*wb3,gb0,z+uz*(C2.o+C2.l*0.47)+(ux*sgn)*wb3],
-           [x+ux*(C2.o-C2.l*0.40)+(-uz*sgn)*wb3,gb0,z+uz*(C2.o-C2.l*0.40)+(ux*sgn)*wb3],
-           [x+ux*(C2.o-C2.l*0.40)+(-uz*sgn)*wb3,gb0+gh,z+uz*(C2.o-C2.l*0.40)+(ux*sgn)*wb3],
-           [x+ux*(C2.o+C2.l*0.47)+(-uz*sgn)*wb3,gb0+gh,z+uz*(C2.o+C2.l*0.47)+(ux*sgn)*wb3]],glass);
-  }else{
-    /* 승용차·SUV·택시·밴 — 옆면 실루엣 한 장 + 유리 + 반사광 + 루프·보닛 윗면 */
-    var bt=low+bh, cab=T.cab;
-    var c0=cab.o-cab.l*0.5, c1=cab.o+cab.l*0.5, ta=cab.taper;
-    var r1=c1-ta*0.55, r0=c0+ta*0.45, rh=bt+cab.h;
-    carSide(x,z,ux,uz,sgn,y0,[[L*0.5,low*0.86],[L*0.5,bt*0.86],[L*0.5-0.14,bt],
-      [c1,bt],[r1,rh],[r0,rh],[c0,bt],[-L*0.5+0.16,bt],[-L*0.5,bt*0.86],[-L*0.5,low*0.86]],sideC);
-    /* 유리 */
-    carSide(x,z,ux,uz,sgn,y0,[[c1-0.12,bt+0.05],[r1-0.05,rh-0.06],[r0+0.05,rh-0.06],[c0+0.14,bt+0.05]],glass);
-    /* 앞·뒤 기둥 */
-    carSide(x,z,ux,uz,sgn,y0,[[c1,bt],[c1-0.12,bt],[r1-0.05,rh-0.06],[r1,rh]],sideD);
-    carSide(x,z,ux,uz,sgn,y0,[[c0,bt],[c0+0.14,bt],[r0+0.05,rh-0.06],[r0,rh]],sideD);
-    /* 유리 반사 하이라이트 — 앞유리 쪽 한 줄기 */
-    carSide(x,z,ux,uz,sgn,y0,[[c1-0.55,bt+0.10],[c1-0.28,bt+0.10],[r1-0.22,rh-0.10],[r1-0.44,rh-0.10]],
-            dark?"rgba(120,150,180,0.20)":"rgba(228,240,252,0.58)");
-    /* 루프 윗면 */
-    var hw=W*0.46;
-    if(cam.y>y0+rh)
-      fill3([[x+ux*r0+(-uz)*hw,y0+rh,z+uz*r0+ux*hw],[x+ux*r0-(-uz)*hw,y0+rh,z+uz*r0-ux*hw],
-             [x+ux*r1-(-uz)*hw,y0+rh,z+uz*r1-ux*hw],[x+ux*r1+(-uz)*hw,y0+rh,z+uz*r1+ux*hw]],topC);
-    /* 보닛 윗면 */
-    else if(cam.y>y0+bt)
-      fill3([[x+ux*(L*0.5-0.02)+(-uz)*hw,y0+bt,z+uz*(L*0.5-0.02)+ux*hw],
-             [x+ux*(L*0.5-0.02)-(-uz)*hw,y0+bt,z+uz*(L*0.5-0.02)-ux*hw],
-             [x+ux*(c1-0.04)-(-uz)*hw,y0+bt,z+uz*(c1-0.04)-ux*hw],
-             [x+ux*(c1-0.04)+(-uz)*hw,y0+bt,z+uz*(c1-0.04)+ux*hw]],topC);
-    if(cam.y>y0+bt && px>26)
-      fill3([[x+ux*(c0+0.05)+(-uz)*hw,y0+bt,z+uz*(c0+0.05)+ux*hw],
-             [x+ux*(c0+0.05)-(-uz)*hw,y0+bt,z+uz*(c0+0.05)-ux*hw],
-             [x+ux*(-L*0.5+0.08)-(-uz)*hw,y0+bt,z+uz*(-L*0.5+0.08)-ux*hw],
-             [x+ux*(-L*0.5+0.08)+(-uz)*hw,y0+bt,z+uz*(-L*0.5+0.08)+ux*hw]],topC);
-    /* 끝면 — 범퍼·그릴(앞이 보일 때) */
-    if(sd>0 && px>12){
-      var hw2=W*0.49;
-      fill3([[x+ux*(L*0.5)+(-uz)*hw2,y0+low+0.04,z+uz*(L*0.5)+ux*hw2],
-             [x+ux*(L*0.5)-(-uz)*hw2,y0+low+0.04,z+uz*(L*0.5)-ux*hw2],
-             [x+ux*(L*0.5)-(-uz)*hw2,y0+low+bh*0.46,z+uz*(L*0.5)-ux*hw2],
-             [x+ux*(L*0.5)+(-uz)*hw2,y0+low+bh*0.46,z+uz*(L*0.5)+ux*hw2]],
-            rgba(mix(bc,[0,0,0],dark?0.44:0.26),0.98));
-    }
-    if(T.cap){
-      /* 택시 지붕 표시등 */
-      carBox3(x+ux*cab.o,z+uz*cab.o,ux,uz,y0+rh,0.64,0.30,0.20,
-              dark?"rgba(255,198,98,0.96)":"rgba(255,216,124,0.98)",
-              dark?"rgba(212,146,50,0.96)":"rgba(230,166,62,0.98)",
-              dark?"rgba(204,138,46,0.96)":"rgba(224,156,50,0.98)");
-    }
-  }
-  if(dark && px>7){
-    if(sd>0) carLamp(x,z,ux,uz,y0,T.L,T.W,LAMP_HEAD);
-    else carLamp(x,z,-ux,-uz,y0,T.L,T.W,LAMP_TAIL);
-  }
-}
-
-/* ── 차선 경로(OSM 도로용) — 호 길이로 위치를 찾는다 ── */
-function cpath(P){
-  var cum=[0], i, L=0;
-  for(i=1;i<P.length;i++){ L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); cum.push(L); }
-  return {P:P, cum:cum, len:Math.max(1,L)};
-}
-function cpathAt(path,s){
-  var P=path.P, cum=path.cum, n=P.length;
-  s=((s%path.len)+path.len)%path.len;
-  var lo=0, hi=n-1;
-  while(hi-lo>1){ var m=(lo+hi)>>1; if(cum[m]<=s) lo=m; else hi=m; }
-  var seg=Math.max(1e-6,cum[hi]-cum[lo]), t=(s-cum[lo])/seg;
-  var a=P[lo], b=P[hi];
-  return {x:a[0]+(b[0]-a[0])*t, z:a[1]+(b[1]-a[1])*t, ux:(b[0]-a[0])/seg, uz:(b[1]-a[1])/seg};
-}
-var CARLANES=[], CARS=[], CARLIVE=0, CART={t:0};
-var CAR_MAX=44;            /* 한 프레임에 그리는 최대 대수 — 가까운 차부터 */
-var CAR_VIS=[];            /* 이번 프레임 그릴 차(거리순) */
-
-/* ══════════════════════════════════════════════════════════════════
-   v301 · 원형 회전교차로 — 도로 교차 클러스터에서 고른 다지 교차점
-   ────────────────────────────────────────────────────────────────
-   · 자리 (271.8, 462.1): 폭 10m 도로와 7.4m 골목 4개가 한 점에 모이는
-     5갈래 교차(교차 클러스터 상위). 5구역 경계에서 68m 밖, 반경 760m 안.
-   · 회전부 바깥 13.6m · 중앙 교통섬 7.4m · 주행 링 10.6m.
-   · 이 자리를 지나던 차선은 직선으로 가로지르지 않고, 링에 붙어
-     반시계(우측통행)로 돌아 나가도록 경로를 다시 만든다(rbWarpPath).
-   ══════════════════════════════════════════════════════════════════ */
+/* ── v308 — 차선 경로(cpath)·주행 차선·차량 배치는 걷었다.
+      회전교차로 자리(RB)와 '교차로 안' 판정(inRB)은 주변 건물·가로수 제외에
+      계속 쓰이므로 남긴다. ─────────────────────────────────────────── */
 var RB={x:271.8,z:462.1,Ro:17.5,Ri:10.0,Rr:13.8};
 function inRB(x,z,pad){ return Math.hypot(x-RB.x,z-RB.z)<RB.Ro+2.2+(pad||0); }
-function rbCross(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
-function rbWarpPath(P){
-  var C=RB, n=P.length, i, L=0, cum=[0];
-  for(i=1;i<n;i++){ L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); cum.push(L); }
-  /* 섬을 실제로 지나는가 — 링 옆을 스치는 길은 그대로 둔다 */
-  var dmin=1e9;
-  for(i=0;i<n-1;i++){
-    var a0=P[i], b0=P[i+1], dx0=b0[0]-a0[0], dz0=b0[1]-a0[1], L2=dx0*dx0+dz0*dz0;
-    var t0=L2>0?clamp(((C.x-a0[0])*dx0+(C.z-a0[1])*dz0)/L2,0,1):0;
-    dmin=Math.min(dmin,Math.hypot(C.x-(a0[0]+dx0*t0), C.z-(a0[1]+dz0*t0)));
-  }
-  if(dmin>C.Ri*0.92) return null;
-  var hits=[];
-  for(i=0;i<n-1;i++){
-    var a=P[i], b=P[i+1], dx=b[0]-a[0], dz=b[1]-a[1];
-    var fx=a[0]-C.x, fz=a[1]-C.z;
-    var A=dx*dx+dz*dz, B=2*(fx*dx+fz*dz), Cc=fx*fx+fz*fz-C.Rr*C.Rr;
-    if(A<1e-9) continue;
-    var D=B*B-4*A*Cc;
-    if(D<0) continue;
-    var sq=Math.sqrt(D), segL=Math.sqrt(A);
-    var t1=(-B-sq)/(2*A), t2=(-B+sq)/(2*A);
-    if(t1>=0&&t1<=1) hits.push({i:i,t:t1,s:cum[i]+segL*t1,x:a[0]+dx*t1,z:a[1]+dz*t1});
-    if(t2>=0&&t2<=1) hits.push({i:i,t:t2,s:cum[i]+segL*t2,x:a[0]+dx*t2,z:a[1]+dz*t2});
-  }
-  if(hits.length<2) return null;
-  hits.sort(function(p,q){ return p.s-q.s; });
-  var E=hits[0], X=hits[hits.length-1];
-  var a0=Math.atan2(E.z-C.z,E.x-C.x), a1=Math.atan2(X.z-C.z,X.x-C.x);
-  var dl=a1-a0;
-  while(dl>0) dl-=Math.PI*2;                 /* 반시계(지도 위) = θ 감소 */
-  if(dl>-0.5) return null;                   /* 살짝 스치는 길은 그대로 */
-  var seg=Math.max(10,Math.ceil(Math.abs(dl)*C.Rr/1.5)), out=[], s;
-  for(s=0;s<E.i;s++) out.push(P[s]);
-  out.push([E.x,E.z]);
-  for(s=1;s<seg;s++){
-    var ang=a0+dl*s/seg;
-    out.push([C.x+Math.cos(ang)*C.Rr, C.z+Math.sin(ang)*C.Rr]);
-  }
-  out.push([X.x,X.z]);
-  for(s=X.i+1;s<n;s++) out.push(P[s]);
-  return out;
-}
-(function(){
-  var i, j;
-  /* ① 5·6구역 사이 도로 — 남측 2차로 동쪽 진행 · 북측 2차로 서쪽 진행 */
-  var OFFN=[R56_CW0+1.75, R56_CW0+5.25, R56_MED1+1.75, R56_MED1+5.25], DIR=[1,1,-1,-1];
-  for(i=0;i<4;i++) CARLANES.push({kind:"56", offN:OFFN[i], sgn:DIR[i], len:R56LEN, v:11.0+(i%2)*1.6});
-  /* ② 지도 전체 도로망 — 폭 7m 이상, 구역 밖, 반경 760m. 간선·보조도로 모두 */
-  var R=roadsData(), cds=[];
-  for(i=0;i<R.length;i++){
-    var rd=R[i];
-    if(rd.w<7.0||R56_SET[i]||rd.p.length<2) continue;
-    var L=0, inside=false;
-    for(j=1;j<rd.p.length;j++) L+=Math.hypot(rd.p[j][0]-rd.p[j-1][0],rd.p[j][1]-rd.p[j-1][1]);
-    if(L<90) continue;
-    for(j=0;j<rd.p.length;j++) if(inPoly(DISTRICT,rd.p[j][0],rd.p[j][1])){ inside=true; break; }
-    if(inside) continue;
-    var dmin=1e9;
-    for(j=0;j<rd.p.length;j++) dmin=Math.min(dmin,Math.hypot(rd.p[j][0]-350,rd.p[j][1]-276));
-    if(dmin>760) continue;
-    cds.push({rd:rd,L:L,d:dmin});
-  }
-  cds.sort(function(a,b){ return a.d-b.d; });
-  for(i=0;i<cds.length&&i<42;i++){
-    var rd2=cds[i].rd;
-    var pw=rbWarpPath(rd2.p);
-    var rev=rd2.p.slice().reverse();
-    var rw=rbWarpPath(rev);
-    var fwd=cpath(pw||rd2.p), bwd=cpath(rw||rev);
-    var nL=rd2.w>=16?2:1, lw=rd2.w/(nL*2);
-    for(j=0;j<nL;j++){
-      CARLANES.push({kind:"osm",path:fwd,off:(j+0.5)*lw,len:fwd.len,v:8.6+((i+j)%3)*1.4});
-      CARLANES.push({kind:"osm",path:bwd,off:(j+0.5)*lw,len:bwd.len,v:9.1+((i+j+1)%3)*1.4});
-    }
-  }
-  /* ③ 회전교차로 안 회전 차선 — 링을 한 바퀴 도는 4대 */
-  var ringP=[], rn=28;
-  for(i=0;i<=rn;i++){ var ra=Math.PI*2*i/rn; ringP.push([RB.x+Math.cos(ra)*RB.Rr, RB.z+Math.sin(ra)*RB.Rr]); }
-  var rpath=cpath(ringP);
-  for(i=0;i<2;i++) CARLANES.push({kind:"osm",path:rpath,off:0.55-i*1.10,len:rpath.len,v:7.4,ring:true});
-  /* ④ 차량 배치 — 차선 안에서 일정 간격(차선마다 속도가 같아 간격이 유지된다) */
-  var rnd=(function(seed){ var q=seed|0; return function(){ q=(q*1664525+1013904223)|0; return ((q>>>8)&0xFFFFFF)/0x1000000; }; })(20261211);
-  for(i=0;i<CARLANES.length;i++){
-    var ln=CARLANES[i];
-    if(!ln.cars) ln.cars=[];
-    var n=ln.kind==="56"?10:Math.max(1,Math.min(3,Math.round(ln.len/210)));
-    for(j=0;j<n;j++){
-      var t="sedan", r=rnd(), sc=ln.kind==="56";
-      if(sc){
-        if(r<0.11) t="bus"; else if(r<0.29) t="suv"; else if(r<0.40) t="truck"; else if(r<0.51) t="van";
-        else if(r<0.63) t="taxi"; else if(r<0.79) t="hatch"; else t="sedan";
-      }else{
-        if(r<0.05) t="bus"; else if(r<0.24) t="suv"; else if(r<0.31) t="truck"; else if(r<0.43) t="van";
-        else if(r<0.57) t="taxi"; else if(r<0.76) t="hatch"; else t="sedan";
-      }
-      var col;
-      if(t==="bus") col=BUSCOL[ln.kind==="56"?((i+j)%2):((j%3===0)?0:1)];
-      else if(t==="taxi") col=TAXICOL[(i*2+j)%TAXICOL.length];
-      else col=carColor(rnd());
-      var cc={lane:ln, s:ln.len*(j+0.15+rnd()*0.7)/n, type:t, col:col, v:ln.v*(0.9+rnd()*0.1),
-              vmax:ln.v*(0.98+rnd()*0.04), len:(CT[t]||CT.sedan).L,
-              x:0,z:0,ux:1,uz:0,gy:0,k:1,vis:false,_d2:0,brake:0,dwell:0,atBus:0};
-      CARS.push(cc);
-      ln.cars.push(cc);
-    }
-  }
-  for(i=0;i<CARLANES.length;i++){ if(!CARLANES[i].cars) CARLANES[i].cars=[]; }
-})();
+/* 호환용 — 디버그 API·데이터 계약이 참조한다(항상 빈 배열) */
+var CARLANES=[], CARS=[];
 
 /* ══════════════════════════════════════════════════════════════════
-   v303 · 차량 — 실제 도로처럼 '멈추고 서고 다시 나아가는' 흐름
-   ────────────────────────────────────────────────────────────────
-   [요청] 2026-12-11 18:55 사용자
-     · "자동차는 원색에 치중되기 보단 다양한 색상과 모양으로 채워주고."
-     · "버스의 경우 정류장에서 실제 정지하고 출발하는 듯한 연출도 좋을 것 같아."
-     · "그렇게 차량이 정체되는 모습도 보여주고."
-   [구현]
-     ① 색 — 실제 도로 비율(무채색·메탈릭 중심)로 다시 짰다. 진주화이트·메탈실버·
-        건메탈·딥블랙·네이비·베이지·다크그린이 대부분이고 빨강·건디·파랑은 소수.
-     ② 모양 — 해치백을 더해 7종(세단·해치백·SUV·택시·밴·트럭·버스).
-     ③ 앞차 추종 — 같은 차선 앞차와의 간격으로 목표 속도를 정한다(간격이 좁으면
-        감속, 3m 아래로는 정지). 신호 적색·황색이면 정지선 6m 앞에서 선다.
-        앞차가 서면 뒤차가 차례로 서고, 초록이 되면 앞차부터 순차로 나아간다.
-     ④ 버스 정류장 — 버스가 정류장 2.2m 안에 들어오면 3.4초 정차(비상등) 후 출발.
-     ⑤ 브레이크등 — 감속·정차 중이면 낮에도 뒤쪽 빨간 등이 켜진다.
+   v308 — 차량 주행(lanePos·buildLaneStops·carStep)과 신호 위상 루프를 걷었다.
+   장면에 움직이는 것이 없으므로 rAF 는 살아 있어도 그리지 않는다(0fps 유휴).
    ══════════════════════════════════════════════════════════════════ */
-var CART={t:0};
-function lanePos(ln,s){
-  if(ln.kind==="56"){
-    var q=r56At(s,ln.offN);
-    return {x:q.x,z:q.z,ux:q.ux*(ln.sgn||1),uz:q.uz*(ln.sgn||1)};
-  }
-  var p=cpathAt(ln.path,s), rx=-p.uz, rz=p.ux;
-  return {x:p.x+rx*ln.off, z:p.z+rz*ln.off, ux:p.ux*(ln.sgn||1), uz:p.uz*(ln.sgn||1)};
-}
-/* 차선마다 '정지점'(신호·버스정류장)의 호 길이를 미리 잰다 — 한 번만 */
-function buildLaneStops(){
-  var sig=signalData(), i, j;
-  for(i=0;i<CARLANES.length;i++){
-    var ln=CARLANES[i], best={}, stops=[];
-    for(var s=0;s<ln.len;s+=6){
-      var q=lanePos(ln,s);
-      for(j=0;j<sig.length;j++){
-        var S2=sig[j], d=Math.hypot(q.x-S2.x,q.z-S2.z), key="s"+j;
-        if(d>13) continue;
-        if(best[key]===undefined||d<best[key].d) best[key]={d:d,s:s,ph:S2.ph};
-      }
-      for(j=0;j<BUSSTOPS.length;j++){
-        var B2=BUSSTOPS[j], db=Math.hypot(q.x-B2.x,q.z-B2.z), kb="b"+j;
-        if(db>11) continue;
-        if(best[kb]===undefined||db<best[kb].d) best[kb]={d:db,s:s};
-      }
-    }
-    for(var k in best){
-      var v=best[k];
-      stops.push({s:v.s,kind:k.charAt(0)==="s"?"sig":"bus",ph:v.ph});
-    }
-    if(stops.length) ln.stops=stops;
-  }
-}
-var CARSTOPS_READY=0;
-function carStep(){
-  if(!CARSTOPS_READY){ CARSTOPS_READY=1; buildLaneStops(); }   /* v302 — 정지점은 BUSSTOPS·신호가 준비된 뒤第一次 한 번만 잰다 */
-  if(S.mode==="window"){ CARLIVE=0; return; }
-  var now=performance.now(), dt=Math.min(60, now-(CART.t||now)), i, j, k;
-  CART.t=now;
-  var dts=dt/1000, live=0;
-  /* ① 차선별 앞차 추종·정지점 → 목표 속도 */
-  for(i=0;i<CARLANES.length;i++){
-    var ln=CARLANES[i], arr=ln.cars;
-    if(!arr||!arr.length) continue;
-    var n=arr.length, sgn=ln.sgn||1, stops=ln.stops;
-    for(j=0;j<n;j++){
-      var c=arr[j];
-      var gap=1e9, lead=null;
-      if(n>1){
-        lead=sgn>0?arr[(j+1)%n]:arr[(j-1+n)%n];
-        if(lead===c) lead=null;
-      }
-      if(lead){
-        gap=(lead.s-c.s)*sgn;
-        if(gap<0) gap+=ln.len;
-        gap-=(lead.len||5)*0.5+(c.len||5)*0.5;
-        if(gap<0) gap=0;
-      }
-      var vt=ln.v;
-      if(gap<70) vt=Math.min(vt, Math.max(0,(gap-2.8)*0.58));
-      if(stops){
-        for(k=0;k<stops.length;k++){
-          var sp=stops[k], d=(sp.s-c.s)*sgn;
-          if(d<0) d+=ln.len;
-          if(d>70) continue;
-          if(sp.kind==="sig"){
-            if(sigPhase(sp.ph)!==2) vt=Math.min(vt, Math.max(0,(d-6.0)*0.42));
-          }else if(c.type==="bus"){
-            if(d>9) c.atBus=0;
-            if(c.dwell>0) vt=0;
-            else if(d<2.4 && !c.atBus){ c.dwell=3400; c.atBus=1; }
-          }
-        }
-      }
-      var dv=vt-c.v, a=dv>0?2.4:5.2;
-      c.v+=clamp(dv,-a*dts,a*dts);
-      if(c.v<0.02) c.v=0;
-      c.brake=(dv<-0.3||(c.v<0.35&&vt<0.6))?1:0;
-      if(c.dwell>0){ c.dwell-=dt; c.v=0; c.brake=1; if(c.dwell<=0) c.dwell=0; }
-    }
-  }
-  /* ② 이동·화면 컬링 */
-  for(i=0;i<CARS.length;i++){
-    var c2=CARS[i], ln2=c2.lane;
-    c2.s+=c2.v*dts*(ln2.sgn||1);
-    if(c2.s>ln2.len) c2.s-=ln2.len;
-    else if(c2.s<0) c2.s+=ln2.len;
-    var q2=lanePos(ln2,c2.s);
-    c2.x=q2.x; c2.z=q2.z; c2.ux=q2.ux; c2.uz=q2.uz; c2.y0=ln2.kind==="56"?0.40:0.34;
-    var dx=c2.x-cam.x, dz=c2.z-cam.z;
-    var cull=(S.zoom<1.0?1500:760);
-    if(dx*fwd.x+dz*fwd.z<-15 || dx*dx+dz*dz>cull*cull){ c2.vis=false; continue; }
-    var gy=hgt(c2.x,c2.z)+c2.y0, pr=project([c2.x,gy+0.7,c2.z]);
-    if(!pr||pr.x<-150||pr.x>VW+150||pr.y<-150||pr.y>VH+150){ c2.vis=false; continue; }
-    c2.gy=gy; c2.k=pr.k;
-    c2._d2=dx*dx+(gy-cam.y)*(gy-cam.y)+dz*dz;
-    c2._kind="car"; c2.vis=true; live++;
-  }
-  var cMax=S.inter?26:CAR_MAX;
-  if(live>cMax){
-    CAR_VIS.length=0;
-    for(i=0;i<CARS.length;i++) if(CARS[i].vis) CAR_VIS.push(CARS[i]);
-    CAR_VIS.sort(function(a,b){ return a._d2-b._d2; });
-    for(i=cMax;i<CAR_VIS.length;i++) CAR_VIS[i].vis=false;
-    live=cMax;
-  }
-  CARLIVE=live;
-}
 
 /* ══════════════════════════════════════════════════════════════════
    v303 · 도로를 '완성된 도로망'으로 — 층으로 나눠 그린다
@@ -4587,10 +4080,10 @@ function signalData(){
 }
 /* 신호 주기 — 녹 11초 · 황 3초 · 적 13초 (합 27초) */
 function sigPhase(ph){
-  var t=(performance.now()/1000+(ph||0)*13.5)%27;
-  if(t<11) return 2;        /* 2 = 녹 */
-  if(t<14) return 1;        /* 1 = 황 */
-  return 0;                 /* 0 = 적 */
+  /* v308 — 시간에 따라 색을 바꾸던 27초 주기 루프를 걷었다. 카메라를 움직일 때마다
+     신호 색이 제멋대로 바뀌어 '깜빡이는' 것처럼 보이던 원인이다. 이제 교차로마다
+     고정이다(짝수 = 녹 · 홀수 = 적). */
+  return ((ph|0)%2) ? 0 : 2;   /* 2 = 녹 · 0 = 적 */
 }
 function drawSignal(o,light){
   var gy=hgt(o.x,o.z);
@@ -7332,7 +6825,6 @@ function massItem(it,sun,light){
   if(k==="n") drawNeighbor(it,sun);
   else if(k==="b") drawBuilding(it,sun);
   else if(k==="z6") drawZone6Mass(it,sun);
-  else if(k==="car") drawCar(it);
   else if(k==="sig") drawSignal(it,light);
   else drawTree(it,it._ti,light);
 }
@@ -7369,9 +6861,6 @@ function drawScene3D(sun,sc){
   if(FASTQ) FACE_SHADOW_OFF=1; else FACE_SHADOW_OFF=0;
   /* v276 — 경계 파선은 그림자 위에 그린다(그림자에 묻히지 않게) */
   stage("edge",drawDistrictEdge);
-  /* v300 — 자동차 위치 갱신·화면 컬링(그리기 전에 한 번)
-     v305 — 정적 레이어(캐시)에는 차를 넣지 않는다. 캐시를 복사한 뒤에 얹는다. */
-  if(!SCSTAT) stage("carstep",carStep);
   /* v298 — 매 프레임 4,300여 개의 {k,o,d2} 상자를 새로 만들지 않는다.
      대상 객체에 _kind/_d2 를 붙여 그대로 정렬한다(프레임마다 쌓이던 GC 멈칩 제거). */
   var list=[],i;
@@ -7408,18 +6897,14 @@ function drawScene3D(sun,sc){
     list.push(zm);
   }
   /* v301 — 신호등도 같은 깊이 큐에 — 건물·나무에 가리는 순서가 맞는다
-     v305 — 정적 레이어에는 넣지 않는다(캐시 위에 얹는다) */
-  if(!SCSTAT){
-    var SIGS=signalData();
-    for(i=0;i<SIGS.length;i++){
-      var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
-      if(sgd>520*520) continue;
-      if(sgx*fwd.x+sgz*fwd.z<-12) continue;
-      sgo._d2=sgd; sgo._kind="sig";
-      list.push(sgo);
-    }
-    /* v300 — 도로 위 자동차도 같은 깊이 큐에 넣어 건물·나무와 가림이 맞게 */
-    for(i=0;i<CARS.length;i++){ if(CARS[i].vis) list.push(CARS[i]); }
+     v308 — 색이 고정된 정적 배경이므로 캐시(SCSTAT)에도 함께 담는다 */
+  var SIGS=signalData();
+  for(i=0;i<SIGS.length;i++){
+    var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
+    if(sgd>520*520) continue;
+    if(sgx*fwd.x+sgz*fwd.z<-12) continue;
+    sgo._d2=sgd; sgo._kind="sig";
+    list.push(sgo);
   }
   /* v276 — 조경 나무(가로수)도 같은 깊이 큐에 넣어 원근 순서대로 그린다.
      전에는 나무를 무조건 마지막에 그려서, 건물 뒤쪽 나무가 동 몸통 위에 둥둥 떴다.
@@ -7554,13 +7039,19 @@ function needsPaint(){
       try{ if(S3.state&&S3.state().lost) return true; }catch(e){}
       var gd=gpuDprNow();
       if(Math.abs(r.width*gd-gcv.width)>3||Math.abs(r.height*gd-gcv.height)>3) return true;
-      if(!loopAlive()) return true;
+      /* v308 — 버퍼가 새로 잡혔는데(크기 변경) 아직 한 번도 안 그렸으면 진짜 빈 화면이다.
+         정지 상태에서는 아무도 그리지 않으므로, 이 판정이 빈 화면을 스스로 메우는 안전판이다. */
+      try{ if(S3.blank&&S3.blank()) return true; }catch(e){}
+      /* v308 — rAF 가 실제로 돌았는지(loopAlive)가 아니라 사슬이 걸려 있는지(tickAlive)를 본다.
+         그리는 것이 없으면 브라우저가 프레임을 만들지 않아 heart 가 묵는데, 그걸 '루프가 죽었다'로
+         읽으면 1초에 한 번씩 괜히 다시 그린다(깜빡임). */
+      if(!tickAlive()) return true;
       return false;
     }
     if(!(cv.width>8&&cv.height>8)) return true;            /* 버퍼가 비었다 */
     var D2=DPR||1;
     if(Math.abs(r.width*D2-cv.width)>3||Math.abs(r.height*D2-cv.height)>3) return true;  /* 화면과 어긋남 */
-    if(!loopAlive()) return true;                          /* 루프가 멈췄다 */
+    if(!tickAlive()) return true;                          /* 루프 사슬이 끊겼다 */
     if(!framePainted()) return true;                       /* 지워졌는데 안 그려졌다 */
     return false;
   }catch(e){ return false; }
@@ -7573,10 +7064,12 @@ function reviveIfOnScreen(){
   var vh=(window.innerHeight||800);
   if(r.bottom<-8||r.top>vh+8) return false;
   var wasOff=(R.__visible===false);
+  /* v308 — '안 보임'으로 굳은 것을 깨울 때만 다시 그린다. 예전에는 이 함수를 부를 때마다
+     S.dirty 를 세워, 마운트의 800ms 감시가 정지 화면을 1초에 한 번씩 다시 그렸다
+     (배지·이름표가 그때마다 새로 그려져 '깜빡'이는 것처럼 보이는 원인). */
+  if(!wasOff) return false;
   R.__visible=true; resize._n=0; S.dirty=true;
-  if(wasOff){
-    try{ resize(); draw(); }catch(e){}
-  }
+  try{ resize(); draw(); }catch(e){}
   return wasOff;
 }
 /* 400ms 마다 — 캔버스가 화면과 어긋났으면 크기를 다시 잡고 다시 그린다 */
@@ -7587,13 +7080,24 @@ function guardFrame(now){
     if(!needsPaint()) return;
     resize._n=0;
     resize();
-    /* 루프가 살아 있으면 이번 프레임 끝에 tickBody 가 그리고, 죽었으면 여기서 그린다 */
-    if(loopAlive()) S.dirty=true;
-    else draw();
+    /* 사슬이 걸려 있으면 다음 프레임에 tickBody 가 그리고, 끊겼으면 여기서 그리고 다시 건다 */
+    if(tickAlive()) S.dirty=true;
+    else { draw(); wake(); }
   }catch(e){}
 }
+/* v308 — 누가 그렸는지 남기는 계측(검증용). window.__SG5_WHY=1 일 때만 기록한다. */
+var WHY={log:[],n:0};
 function draw(){
   var _t0=performance.now();
+  if(window.__SG5_WHY){
+    WHY.n++;
+    try{
+      var fr=(new Error()).stack.split("\n").slice(1,5).map(function(x){
+        return x.trim().replace(/https?:\/\/[^ )]+/g,"").slice(0,46); }).join(" < ");
+      WHY.log.push({t:Math.round(_t0), at:fr});
+      if(WHY.log.length>240) WHY.log.shift();
+    }catch(e){}
+  }
   /* v307 — 화면 크기가 0(숨은 팬·전환 중)이면 그리지 않는다. 크기가 잡히면 ResizeObserver /
      revive 가 다시 그린다(예전에는 0×0 캔버스에 30장/초를 그렸다). */
   if(!(VW>8&&VH>8)){ S.drawT=_t0; return; }
@@ -7699,29 +7203,9 @@ function buildStatic(sun,sc){
   ctx=mctx;
   SC.key=sceneKey(); SC.n=(SC.n||0)+1;
 }
-/* 움직이는 것만 — 차·신호등(깊이 순) → 배지·이름표 → 선택 */
+/* v308 — 움직이는 것(차·신호등 색)이 없어졌으므로 정적 레이어 위에는
+   배지·이름표·선택 표시만 얹는다. */
 function drawDynamicLayer(sun,sc){
-  stage("carlive",function(){
-    carStep();
-    var light=S.theme==="light", list=[], i;
-    for(i=0;i<CARS.length;i++){ var c=CARS[i]; if(c.vis) list.push(c); }
-    var SIGS=signalData();
-    for(i=0;i<SIGS.length;i++){
-      var sgo=SIGS[i], sgx=sgo.x-cam.x, sgz=sgo.z-cam.z, sgd=sgx*sgx+sgz*sgz;
-      if(sgd>520*520) continue;
-      if(sgx*fwd.x+sgz*fwd.z<-12) continue;
-      sgo._d2=sgd; sgo._kind="sig";
-      list.push(sgo);
-    }
-    list.sort(function(a,b){ return (b._d2||0)-(a._d2||0); });
-    for(i=0;i<list.length;i++){
-      var o=list[i], isCar=(o._kind==="car");
-      var pr=isCar?project([o.x,o.gy+0.7,o.z]):project([o.x,hgt(o.x,o.z)+0.05,o.z]);
-      if(!pr) continue;
-      if(occHit(pr.x,pr.y,o._d2)) continue;      /* 건물·나무 뒤에 있으면 벽 위로 비치지 않게 */
-      if(isCar) drawCar(o); else drawSignal(o,light);
-    }
-  });
   if(S.mode!=="window"){
     stage("labels",drawLabels);
     stage("landmarks",drawLandmarkLabels);
@@ -7738,11 +7222,6 @@ function drawDynamicLayer(sun,sc){
    카메라·투영은 v305 의 궤도 카메라·focal·VCY 값을 그대로 넘겨
    배지가 3D 옥상 위에 정확히 붙는다.
    ══════════════════════════════════════════════════════════════════ */
-function gpuSigsNow(){
-  var sg=signalData(), out=[], i;
-  for(i=0;i<sg.length;i++) out.push({phase:sigPhase(sg[i].ph)});
-  return out;
-}
 function gpuBuildLabels(){
   /* v306 — drawScene3D 가 채우던 LABELS 를 GPU 경로에서 직접 만든다.
      26개 동의 대표 윙 옥상 꼭대기를 anchorPx 로 투영한다(카메라 뒤·근평면은
@@ -7792,24 +7271,14 @@ function gpuDrawInner(){
     st=shadeAt(F.b,F.f,S.t,S.line);
   } else {
     updateCam();
-    try{ carStep(); }catch(e){}
   }
-  /* v307 — 아주 느린 기기 안전판. v306 은 26ms 초과가 90프레임(1.5초) 연속돼야 내려가서
-     버벅이는 동안 버텼다. 이제 24ms 초과가 20프레임(≈0.3초)이면 한 단계(0.25) 내린다.
-     한 번 내리면 다시 올리지 않는다 — 오르내리는 흔들림이 없고, 팅기지 않는 쪽이 먼저다. */
+  /* v308 — 해상도는 고정(2.5). 자동으로 내리던 사다리를 걷었다 — 사용자가 본
+     "해상도가 낮아지고"의 원인이었고, 움직이는 동안만 그리는 지금은 내릴 이유도 없다.
+     느린 정도는 GPU_SLOW 로만 재어 검증에 남긴다(화면은 건드리지 않는다). */
   var _gn=performance.now(), _gdt=_gn-(GPU_T||_gn); GPU_T=_gn;
-  /* v307 — 느린 기기 판단은 '지금 화면이 움직이는 중'인 프레임만 센다. 쉬는 중에는
-     33ms 간격으로 일부러 건너뛰므로 간격이 크게 찍힌다(그걸 느린 기기로 오판하면
-     가만히 둔 화면이 흐려진다 — 2026-12-11 검증에서 실제로 1.75 → 1.5 로 내려갔다). */
   var _busy=!!(drag||pinch||S.anim||TWEEN||S.play)||Math.abs(S.vaz)>2.4e-4||Math.abs(S.vpolar)>2.4e-4;
-  if(_busy&&_gdt>0&&_gdt<400){
-    if(_gdt>26) GPU_SLOW++; else GPU_SLOW=Math.max(0,GPU_SLOW-0.5);
-    if(!GPU_LOCK&&GPU_SLOW>20&&gpuDprNow()>1.01){
-      GPU_DN++; GPU_SLOW=0;
-      try{ S3.resize(VW,VH,gpuDprNow()); GPU_DPR=gpuDprNow(); }catch(e){}
-      try{ S.edgesNo=(S.edgesNo||0)+1; }catch(e){}
-    }
-  }else if(!_busy){ GPU_SLOW=Math.max(0,GPU_SLOW-0.5); }
+  if(_busy&&_gdt>0&&_gdt<400) GPU_SLOW=(_gdt>26)?GPU_SLOW+1:Math.max(0,GPU_SLOW-0.5);
+  else if(!_busy) GPU_SLOW=Math.max(0,GPU_SLOW-0.5);
   /* v307 — 컨텍스트를 잃은 채로 3초를 넘기면 Canvas 2D(v305)로 내려서서 화면을 지킨다.
      three 가 곧 복구하는 경우가 흔하므로 엔진은 버리지 않고, 복구되면 GPU 로 돌아온다. */
   var _lost=null;
@@ -7828,7 +7297,7 @@ function gpuDrawInner(){
     S3.render({
       cam:cam, fwd:fwd, upv:upv, VW:VW, VH:VH, focal:focal, cy:S.cy||0,
       sun:sun, season:S.season, theme:S.theme, mode:S.mode, blk:S.blk, selDong:S.sel,
-      cars:CARS, sigs:(S.mode==="window"?null:gpuSigsNow()), room:room
+      room:room
     });
     S3INFO=S3.info();
   }catch(e){ S.drawErr=(S.drawErr||0)+1; if(!STAGEERR._msg) STAGEERR._msg="gpu: "+(e&&e.message||e); }
@@ -9570,7 +9039,21 @@ themeBtn.addEventListener("click",function(){ setTheme(S.theme==="light"?"dark":
 /* v273 — draw() 가 한 번 예외를 내면 requestAnimationFrame 줄이 끊겨 캔버스가 빈 채로
    멈추던 것을 막는다. 본문을 try 로 감싸고, 끝에 반드시 다음 프레임을 건다.
    살아 있음을 알리는 S.heart 는 마운트의 재그리기 판단에 쓴다. */
+/* v308 — rAF 사슬을 하나만 유지한다. v307 은 repaintAll·setVisible·guardFrame 이
+   각자 requestAnimationFrame(tick) 을 걸어, 같은 페이지에 tick 사슬이 여러 개 생길 수
+   있었다(그러면 한 프레임에 tickBody 가 여러 번 돌아 그리기·보간이 겹치고, 화면이
+   '깜빡'이거나 두 배 빠르게 흐르는 것처럼 보인다). 이제 wake() 하나로만 건다. */
+var TICK_ON=false;
+function wake(){
+  if(TICK_ON) return;
+  TICK_ON=true;
+  requestAnimationFrame(tick);
+}
+function tickAlive(){ return !!TICK_ON; }
 function tick(now){
+  TICK_ON=false;
+  wake();   /* v308 — 다음 프레임을 먼저 건다. 본문이 도는 동안에도 '사슬은 살아 있다'로 보이게
+               (본문 때 tickAlive() 가 false 면 guardFrame 이 '루프가 죽었다'고 오판해 그린다) */
   /* 앱이 화면 밖(카드가 안 보임)이라고 하면 그리지 않고 시간만 맞춘다.
      v301 — 그런데 '정말 화면 안에 있는데' 안 보인다고 굳었으면 0.9초 뒤 스스로 깬다.
      (v297 전환 창은 세그먼트 전환에서 setVisible(false) 만 하고 되돌리지 않는다) */
@@ -9578,7 +9061,7 @@ function tick(now){
     S.lastT=now;
     if(!S.frz) S.frz=now;
     if(now-S.frz>900&&now-(GUARD.rev||0)>700){ GUARD.rev=now; try{ reviveIfOnScreen(); }catch(e){} }
-    requestAnimationFrame(tick); return;
+    return;
   }
   S.frz=0;
   /* v297 — 다시 보이는 순간이면 0 크기 재시도 횟수를 되살린다 */
@@ -9600,11 +9083,19 @@ function tick(now){
   try{ qualityTick(now,dt); }catch(e){}
   try{ tickBody(now,dt); }
   catch(e){ S.tickErr=(S.tickErr||0)+1; }
-  requestAnimationFrame(tick);
 }
 function tickBody(now,dt){
   var moving=false;
   S.drift=false;
+  /* v308 — 앱을 백그라운드에 두었다 오면 GPU 버퍼가 버려졌을 수 있다(검은 화면).
+     정지 상태에서는 아무도 그리지 않으므로, 돌아온 첫 프레임에 '정확히 한 번'
+     S.dirty 를 세워 다시 그린다(2D 오버레이도 함께 다시 센다 — ovInvalidate).
+     이 한 줄이 0fps 유휴와 '빈 화면 없음'을 동시에 만족시키는 안전판이다. */
+  var _vs=(typeof document!=="undefined"&&document.visibilityState)||"visible";
+  if(_vs!==S.visState){
+    S.visState=_vs;
+    if(_vs==="visible"){ ovInvalidate(); S.dirty=true; }
+  }
   /* v302 — '지금 화면이 움직이는 중인가'를 한 곳에서 정한다(해상도·디테일 예산이 따라온다).
      손가락·관성·프리셋 이동·재생이 모두 끝나고 240ms 가 지나야 정지 상태로 본다. */
   var busy=!!(drag||pinch||TWEEN||S.anim||S.play)||Math.abs(S.vaz)>2.4e-4||Math.abs(S.vpolar)>2.4e-4;
@@ -9708,18 +9199,23 @@ function tickBody(now,dt){
   }
   if(Math.abs((S.cyT||0)-S.cy)>0.4){ S.cy+=(S.cyT-S.cy)*Math.min(1,dt*0.020); updateFocal(); moving=true; }
 
-  /* ══ v307 · 프레임 페이싱 (사용자 "버벅대네?! 막 팅기기도 하고") ══════
-     v306 은 `||(S3&&S3.ok)` 때문에 화면이 멈춰 있어도 — 차만 움직여도 — 죽을 때까지
-     초당 120장을 그렸다. 이제
-       · 손가락·관성·프리셋 보간·재생: 최대 주사율(그 자리에서 바로 반응)
-       · 카메라가 멈춰 차만 움직이는 프레임: 30fps(33ms) — 2D 오버레이는 바뀔 때만
-       · 창가(1인칭)처럼 움직이는 것이 없을 때: 아예 그리지 않는다(preserveDrawingBuffer). */
-  var PACE_IDLE=33;
+  /* ══ v308 · 프레임 페이싱 — 움직이는 것만 그린다(정지 = 0fps) ══════════
+     2026-12-12 00:05 사용자 "3D는 계속 버벅거리고 깜빡거리고 해상도는 낮아지고
+     … 차라리 움직이는 차량을 없애면 어떨까? 그걸 없애고 나머지 해상도나
+     부드러움을 유지하는 게 더 좋을 것 같은데"
+
+     차량을 걷고 나니 장면에 스스로 움직이는 것이 하나도 없다. 그래서
+       · 손가락·관성·프리셋 보간·재생: 최대 주사율로 그린다(그 자리에서 바로 반응).
+       · 그 밖(정지): 아무것도 그리지 않는다 — render 0회 · 2D 오버레이 0회.
+         화면은 preserveDrawingBuffer 가 그대로 들고 있고, 크기 변화·탭/모달 전환·
+         테마 변경·컨텍스트 복구는 각자 S.dirty 를 세워 '정확히 한 번' 다시 그린다.
+     (v307 은 차만 움직여도 30fps, 창가는 0.5초마다 다시 그려 깜빡임의 씨앗이 남았다) */
+  var PACE_PLAY=33;
   if(S.play){
     S.t+=dt*0.0508;
     if(S.t>1080) S.t=420;
-    /* v307 — 재생도 30fps 상한. 해가 13초에 하루를 지나므로 33ms 에 1.7분이 지나간다 */
-    if(now-(S.lastDraw||0)>=PACE_IDLE||S.dirty||drag||pinch){
+    /* 재생은 30fps 상한 — 해가 13초에 하루를 지나므로 33ms 에 1.7분이 지나간다 */
+    if(now-(S.lastDraw||0)>=PACE_PLAY||S.dirty||drag||pinch){
       updateTimeUI(now,false); draw(); S.lastDraw=now;
     }
     moving=false;
@@ -9733,18 +9229,6 @@ function tickBody(now,dt){
         if(el.cS) el.cS.style.transform="translateX(-50%) rotate("+cth2+"deg)";
       }
     }
-  }else if(S3&&S3.ok&&!S.gpuOff){
-    /* 멈춤 — 단지 뷰는 차·신호등만 움직이므로 30fps 로만 다시 그립니다.
-       창가(1인칭)는 움직이는 것이 없어 거의 그리지 않되, 0.5초에 한 번만 다시 그려
-       (기기·드라이버가 버퍼를 버려도) 빈 화면이 남지 않게 한다. */
-    if(S.mode==="window"){
-      if(now-(S.lastDraw||0)>=500){ draw(); S.lastDraw=now; }
-    }else if(CARLIVE>0&&now-(S.lastDraw||0)>=PACE_IDLE){
-      draw(); S.lastDraw=now;
-    }
-  }else if(CARLIVE>0){
-    /* 2D 폴백 경로 — 차를 움직이려면 매 프레임 그려야 한다 */
-    draw();
   }
   S.dirty=false;
 }
@@ -9763,10 +9247,7 @@ function repaintAll(){
       ok=true;
     }
   }catch(e){ S.repaintErr=(S.repaintErr||0)+1; }
-  if(!loopAlive()){
-    S.lastT=performance.now(); S.heart=S.lastT;
-    requestAnimationFrame(tick);
-  }
+  wake();
   return ok;
 }
 /* 캔버스가 한 색으로만 차 있으면 '안 그려진 화면'으로 본다(마운트가 재그리기 판단에 쓴다) */
@@ -9867,7 +9348,7 @@ function init(){
         data:{ B:B, D:D, Z6M:Z6M, NB:NB, TREES:TREES, DISTRICT:DISTRICT, Z6:Z6, ROAD56:ROAD56,
                ROADS:roadsData(), PATHS:PATHS, LMS:LMS, LAWN:LAWN, PLAZA:PLAZA, POND:POND, PLAY:PLAY,
                PADS:PADS, XWALK:XWK, RB:RB,
-               COMM:COMM, GATE:GATE, ELEV:ELEV, CONTOURS:CONTOURS, NBT:NBT, LAND:LAND, CARS:CARS,
+               COMM:COMM, GATE:GATE, ELEV:ELEV, CONTOURS:CONTOURS, NBT:NBT, LAND:LAND,
                SIGS:signalData(), O_LAT:O_LAT, O_LON:O_LON, KX:KX, KZ:KZ }
       });
       S3REASON=S3&&S3.ok?null:(S3&&S3.reason||"unknown");
@@ -9879,7 +9360,7 @@ function init(){
     }
   }catch(e){ S3=null; S3REASON="init:"+(e&&e.message||e); if(gcv) gcv.style.display="none"; }
   updateUI(); draw();
-  requestAnimationFrame(tick);
+  wake();
   window.addEventListener("resize",function(){ resize(); fitSiteZoom(); draw(); });
   /* 카드↔전체화면 전환·회전·시트 열림 모두 크기 변화로 들어온다 */
   if(window.ResizeObserver && el.viz){
@@ -9949,12 +9430,8 @@ function init(){
     cache:function(){ return {valid:!!SC.key, builds:SC.n||0, size:SC.cv?[SC.cv.width,SC.cv.height]:null,
       occ:OCC.items.length, cells:OCC.cols*OCC.rows, drift:!!S.drift}; },
     /* v300 검증용 — 도로 위 자동차 상태 */
-    cars:function(){ return {n:CARS.length, live:CARLIVE, lanes:CARLANES.length,
-      list:CARS.map(function(c){ return {t:c.type,x:Math.round(c.x),z:Math.round(c.z),v:+c.v.toFixed(1),
-        vis:c.vis,ln:c.lane.kind,st:+c.lane.offN||0,
-        /* v302 — 정체·버스정차 검증용: 브레이크등·정차 잔여·정류장 도착 상태 */
-        br:c.brake||0, dw:c.dwell?Math.round(c.dwell):0, bus:!!c.atBus}; })}; },
-    /* v301 검증용 — 신호등·회전교차로 */
+    /* v308 — 차량을 걷었다. 검증 스크립트가 기대는 모양은 유지하고 값만 0 으로 답한다. */
+    cars:function(){ return {n:0, live:0, lanes:0, list:[]}; },
     signals:function(){ return signalData().map(function(s){ return {x:Math.round(s.x),z:Math.round(s.z),w:+s.w.toFixed(1),ph:s.ph,big:!!s.big}; }); },
     roundabout:function(){ return {x:RB.x,z:RB.z,Ro:RB.Ro,Ri:RB.Ri,Rr:RB.Rr}; },
     crosswalks:function(){ return crosswalkData().map(function(c){
@@ -10026,18 +9503,21 @@ function init(){
      (움직임·dirty)가 없으면 지난 화면 그대로 두었고, 그 사이 버퍼가 바뀌었으면 빈 화면이었다. */
   window.SUN3D.setVisible=function(v){
     var on=!!v;
-    if(on===R.__visible){ if(on) S.dirty=true; return; }
+    /* v308 — 이미 보이는 상태에서 또 '보임'이 오면 아무것도 하지 않는다. 예전에는 S.dirty 를
+       세워, 마운트의 900ms 폭 감시·IntersectionObserver 가 부를 때마다 한 장씩 더 그렸다
+       (정지 화면인데 1초에 한 번씩 다시 그리는 원인). 다시 그리기는 부른 쪽(repaint)이 맡는다. */
+    if(on===R.__visible) return;
     R.__visible=on;
     if(on){
       resize._n=0; S.dirty=true; S.lastT=performance.now();
-      requestAnimationFrame(tick);
+      wake();
     }
   };
   window.SUN3D.needsPaint=needsPaint;
   window.SUN3D.painted=framePainted;
   window.SUN3D.revive=reviveIfOnScreen;
   window.SUN3D.visible=function(){ return R.__visible!==false; };
-  window.SUN3D.diag=function(){ return {visible:R.__visible!==false, alive:loopAlive(), painted:framePainted(),
+  window.SUN3D.diag=function(){ return {visible:R.__visible!==false, alive:loopAlive(), tick:tickAlive(), painted:framePainted(),
     need:needsPaint(), buf:[cv.width,cv.height], drawOk:S.drawOk||0, drawErr:S.drawErr||0,
     realloc:S.reallocN||0, stageErr:STAGEERR._msg||null}; };
   window.SUN3D.resized=function(){ return repaintAll(); };
@@ -10058,6 +9538,7 @@ function init(){
   window.SUN3D.pacing=function(){
     return {frames:S.frames||0, draws:S.drawOk||0, ovDraws:OV.n, ovSkips:OV.skip,
       gpuDpr:gpuDprNow(), gpuCap:gpuCap(), dn:GPU_DN, slow:GPU_SLOW,
+      whyN:WHY.n, why:(window.__SG5_WHY?WHY.log.slice(-40):[]),
       ovPx:[cv.width,cv.height], gPx:[gcv.width,gcv.height], css:[Math.round(VW),Math.round(VH)]};
   };
   window.SUN3D.gpuLock=function(on){
