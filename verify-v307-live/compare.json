@@ -1,0 +1,32 @@
+{
+  "v306_plan": {
+    "file": "verify-v307-live/shots/v306-plan.png",
+    "tri": 217134,
+    "calls": 78
+  },
+  "v307_plan": {
+    "file": "verify-v307-live/shots/v307-plan.png",
+    "tri": 97252,
+    "calls": 78
+  },
+  "v306_low": {
+    "file": "verify-v307-live/shots/v306-low.png",
+    "tri": 213552,
+    "calls": 65
+  },
+  "v307_low": {
+    "file": "verify-v307-live/shots/v307-low.png",
+    "tri": 95374,
+    "calls": 65
+  },
+  "v306_near": {
+    "file": "verify-v307-live/shots/v306-near.png",
+    "tri": 210594,
+    "calls": 53
+  },
+  "v307_near": {
+    "file": "verify-v307-live/shots/v307-near.png",
+    "tri": 94624,
+    "calls": 53
+  }
+}
