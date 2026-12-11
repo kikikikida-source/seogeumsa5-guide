@@ -51,13 +51,17 @@ Galaxy S26 Ultra 에서만 확인할 수 있고, 이 검증에서는 **draw call
 
 ## 3. 스크린샷
 
-| 파일 | 내용 |
-| --- | --- |
-| `shots/live-full.png` | 전체(단지) 뷰 — 겨울 12:20, 26개동 배지·6구역·경계·도로·수목·그림자 |
-| `shots/live-close-fountain.png` | 광장·분수 가까이 (2.6×) |
-| `shots/live-road-traffic.png` | 5·6구역 사이 도로·차량·신호등 (2.1×, 낮게) |
-| `shots/live-window.png` | 창가 1인칭 — 105동 1502호 거실, 창틀·바닥 햇빛 웅덩이 |
-| `shots/live-dark.png` | 다크 모드 |
+| 파일 | 내용 | 캡처 |
+| --- | --- | --- |
+| `shots/live-full.png` | 크게 보기 전체 — 겨울 12:20, 26개동 배지·6구역·경계·도로·수목·그림자 | 페이지 |
+| `shots/live-page.png` | 앱 화면 안에서 본 카드(맥락) | 페이지 |
+| `shots/live-close-fountain.png` | 광장·분수 방향 (3.6×) | 캔버스 |
+| `shots/live-road-traffic.png` | 5·6구역 사이 도로·차량 (3.2×) | 캔버스 |
+| `shots/live-window.png` | 창가 1인칭 — 105동 1502호 거실, 창틀·바닥 햇빛 웅덩이 | 캔버스 |
+| `shots/live-dark.png` | 다크 모드 | 캔버스 |
+
+**캔버스** = 헤드리스 Chromium 이 페이지 캡처에서 WebGL 레이어를 흰 장으로 잡는 경우가 있어
+`gcv.toDataURL()`(그 프레임의 실제 버퍼)로 저장한 것. 화면에 보이는 것과 같은 그림이다.
 
 ## 4. 남은 확인·한계
 
