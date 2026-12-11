@@ -396,6 +396,42 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, ...out });
     }
 
+    /* ── 임시 자기검사 2 (글·댓글·좋아요 저장 확인 · 확인 뒤 제거) ── */
+    if (action === 'community-selftest2') {
+      if (clean(body.key, 40) !== 'v314-selftest2-9ab3') return res.status(404).json({ ok: false, error: 'not_found' });
+      const out = { post: false, comment: false, like: false };
+      const insPost = await fetch(`${supabaseUrl}/rest/v1/${TABLE}`, {
+        method: 'POST',
+        headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ nickname: CPOST_NICK, question: '셀프테스트2', answer: JSON.stringify({ body: '본문', likes: 0, reports: 0 }) }),
+      });
+      const pj = await insPost.json();
+      const post = Array.isArray(pj) ? pj[0] : null;
+      if (!post) return res.status(200).json({ ok: false, out, error: pj });
+      out.post = true;
+      const insCmt = await fetch(`${supabaseUrl}/rest/v1/${TABLE}`, {
+        method: 'POST',
+        headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ nickname: CCMT_NICK, question: post.id, answer: JSON.stringify({ parent: '', body: '댓글', likes: 0 }) }),
+      });
+      const cj = await insCmt.json();
+      const cmt = Array.isArray(cj) ? cj[0] : null;
+      out.comment = !!cmt;
+      const meta = parseMeta(post.answer);
+      meta.likes = (Number(meta.likes) || 0) + 1;
+      await fetch(`${supabaseUrl}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(post.id)}`, {
+        method: 'PATCH',
+        headers: { ...sbHeaders(supabaseSecret), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answer: JSON.stringify(meta) }),
+      });
+      const rd = await fetch(`${supabaseUrl}/rest/v1/${TABLE}?select=answer&id=eq.${encodeURIComponent(post.id)}`, { headers: sbHeaders(supabaseSecret) });
+      const rj = await rd.json();
+      out.like = !!(Array.isArray(rj) && rj[0] && Number(parseMeta(rj[0].answer).likes) === 1);
+      if (cmt) await fetch(`${supabaseUrl}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(cmt.id)}`, { method: 'DELETE', headers: sbHeaders(supabaseSecret) });
+      await fetch(`${supabaseUrl}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(post.id)}`, { method: 'DELETE', headers: sbHeaders(supabaseSecret) });
+      return res.status(200).json({ ok: out.post && out.comment && out.like, out });
+    }
+
     /* ── 3) 이하 관리는 관리자(Supabase role=admin)만 ── */
     const adminId = await verifyAdmin(req, supabaseUrl, supabaseSecret);
     if (!adminId) return res.status(401).json({ ok: false, error: 'admin_required' });
