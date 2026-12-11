@@ -82,7 +82,7 @@ async function synthesizeEdgeNeural(text, personaId) {
       resolve(val);
     };
 
-    const timer = setTimeout(() => done(null), 9000);
+    const timer = setTimeout(() => done(null), 8500);
 
     sock = tls.connect(443, 'speech.platform.bing.com', { servername: 'speech.platform.bing.com' }, () => {
       const req = [
@@ -220,6 +220,22 @@ export default async function handler(req, res) {
       }
     };
 
+    /* v314 · 아나운서는 Edge Neural 을 먼저 쓴다.
+       Gemini TTS 는 긴 문장에서 8~9초를 넘겨 함수 제한(10초)에 걸렸다(실측 502).
+       Edge 는 문장을 흘려보내며 합성해 길어도 빨리 끝난다. 실패하면 아래 Gemini 로 넘어간다. */
+    const preferEdge = personaId === 'anchor' || personaId === 'anchor_m';
+    if (preferEdge) {
+      const edgeFirst = await synthesizeEdgeNeural(text, personaId);
+      if (edgeFirst && edgeFirst.buf && edgeFirst.buf.length > 0) {
+        return res.status(200).json({
+          audioBase64: edgeFirst.buf.toString('base64'),
+          mimeType: edgeFirst.mimeType,
+          voice: edgeFirst.voice,
+          engine: 'edge-neural'
+        });
+      }
+    }
+
     if (apiKey) {
       const cfg = GEMINI_PERSONAS[personaId] || GEMINI_PERSONAS.seo;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -284,6 +300,7 @@ export default async function handler(req, res) {
       }
     }
 
+    if (preferEdge) return res.status(502).json({ error: 'TTS_UNAVAILABLE' });
     const edge = await synthesizeEdgeNeural(text, personaId);
     if (edge && edge.buf && edge.buf.length > 0) {
       return res.status(200).json({
