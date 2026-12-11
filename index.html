@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v311';
+      window.SG5_BUILD_VERSION = 'v312';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17473,10 +17473,11 @@ window.SG5Share = (function () {
   <div class="loc-wrap">
     <div class="rg-mapwrap">
       <div class="um-card">
-        <div class="um-bar" role="group" aria-label="지도 범위 선택">
-          <button class="um-tab is-on" type="button" id="umTabSite" data-um-mode="site" aria-pressed="true"><svg class="um-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>서금사5 입지</button>
-          <button class="um-tab" type="button" id="umTabBusan" data-um-mode="busan" aria-pressed="false"><svg class="um-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l6-4v18"/><path d="M11 21V11l8-3v13"/><path d="M8 10h.01M8 14h.01M15 14h.01M15 17h.01"/></svg>부산정비사업현황</button>
-          <span class="um-bar-note" id="umBarNote">구역 경계 · 주변 시세 · 학군 · 역</span>
+        <div class="um-bar" role="group" aria-label="통합 지도">
+          <!-- v312 · 사용자 요청(#15894) — `서금사5 입지`와 `부산정비사업현황` 두 탭을 없애고
+               한 지도로 합쳤습니다. 구역 경계·단계와 실거래·학군·역을 늘 함께 그립니다. -->
+          <span class="um-bar-t">통합 지도</span>
+          <span class="um-bar-note" id="umBarNote">정비구역 · 실거래 · 학군 · 역</span>
         </div>
         <div class="um-stage">
           <div id="rgMap" class="rg-map um-map" role="application"
@@ -21436,11 +21437,7 @@ window.SG5Share = (function () {
 
         <div class="rv-subpane is-active" id="mkt-news" role="tabpanel" aria-label="오늘의 신문·속보">
     <section class="section news-section" id="news" aria-label="오늘의 신문" data-group="news">
-<button type="button" class="wk-card-btn" id="sg5WeeklyCardBtn" aria-label="이번 주 서금사5구역 3줄 요약 카드를 만들어 카톡으로 보내기">
-  <span class="wk-ico" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chart"></use></svg></span>
-  <span class="wk-txt"><b>주간 3줄 요약 카톡 카드</b><span>이번 주 핵심 3줄을 카드 이미지로 만들어 바로 보냅니다</span></span>
-  <span class="wk-go" aria-hidden="true">만들기</span>
-</button>
+<!-- v312 · 사용자 요청(#16210)으로 `주간 3줄 요약 카톡 카드` 배너를 지웠습니다. -->
 <div id="newsPaperRoot" class="news-paper" aria-live="polite"></div>
 <p class="news-refresh" id="newsRefreshNote">2026. 11. 26 (목) 아침 지면 기준 · 11건</p>
 <p class="news-attr">날씨 자료: <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener noreferrer">Apple Weather</a> · 미세먼지 <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener noreferrer">AirKorea·한국환경공단</a></p>
@@ -41295,7 +41292,9 @@ var MYE_LUNAR_BITS = [
      카드의 `상세 보기 ›`가 이 함수(기존 상세 모달/말풍선)를 연다. */
   function openZ(z, ll) {
     if (window.SG5_TOOL_CATCH && window.SG5_TOOL_CATCH(ll)) return;
-    if (window.SG5_CARD && window.SG5_CARD.open) { window.SG5_CARD.open(z, ll); return; }
+    /* v312 · 사용자 요청(#15894) — 구역을 누르면 한 줄 요약 카드 없이 곷바로
+       재개발닷컴 스타일 상세 시트를 연다. (예전: SG5_CARD 한 줄 카드 → `상세 보기`)
+       한 줄 카드는 주변 아파트 실거래 핀(SG5_CARD.openApt)에만 남긴다. */
     openZDirect(z, ll);
   }
   function openZDirect(z, ll) {
@@ -41693,45 +41692,31 @@ var MYE_LUNAR_BITS = [
   function setMode(mode, opts) {
     opts = opts || {};
     if (!map) return;
-    UM.mode = mode;
-    var tabS = $('umTabSite'), tabB = $('umTabBusan'), panel = $('umPanel'), note = $('umBarNote'), chip = $('umCountChip');
+    UM.mode = 'busan';
+    /* v312 · 사용자 요청(#15894) — `서금사5 입지` / `부산정비사업현황` 모드 구분을 없앴습니다.
+       어느 쪽으로 부르든 한 지도 위에 ①정비구역 경계·단계 말풍선 ②우리 구역 핀
+       ③주변 아파트 실거래 핀 ④지하철역 ⑤학군(초·중·고·학원·어린이집·유치원·도서관)을
+       함께 그립니다. 모드를 왔다 갔다 하며 레이어를 껐다 켜면 지도가 깜빡이고
+       보던 구역이 사라지므로, 한 번 켜면 계속 유지합니다. */
+    var panel = $('umPanel'), note = $('umBarNote'), chip = $('umCountChip');
     var locHeader = $('locSiteHeader'), busanBanner = $('busanUpdateBanner');
     var card = document.querySelector('.um-card');
-    if (card) card.classList.toggle('is-busan', mode === 'busan');
-    if (tabS) { tabS.classList.toggle('is-on', mode === 'site'); tabS.setAttribute('aria-pressed', mode === 'site' ? 'true' : 'false'); }
-    if (tabB) { tabB.classList.toggle('is-on', mode === 'busan'); tabB.setAttribute('aria-pressed', mode === 'busan' ? 'true' : 'false'); }
-    if (mode === 'busan') {
-      if (!siteSaved) siteSaved = snapshot();
-      var r = RG();
-      layerKeys().forEach(function (k) { if (r && r.setLayer) r.setLayer(k, false); });
-      if (r && r.siteMarker && map.hasLayer(r.siteMarker)) map.removeLayer(r.siteMarker);
-      if (locHeader) locHeader.hidden = true;
-      if (busanBanner) busanBanner.hidden = false;
-      if (panel) panel.hidden = false;
-      if (chip) chip.hidden = false;
-      if (note) note.textContent = '유형 · 구군 · 단계로 골라 보기';
-      openFly(false);
-      buildChips();
-      paintZones(true);
-      if (opts.mine) setTimeout(goMine, 140);
-    } else {
-      if (locHeader) locHeader.hidden = false;
-      if (busanBanner) busanBanner.hidden = true;
-      if (panel) panel.hidden = true;
-      if (chip) chip.hidden = true;
-      if (note) note.textContent = '구역 경계 · 주변 시세 · 학군 · 역';
-      if (zLayer) { map.removeLayer(zLayer); zLayer = null; zLabels = []; }
-      zLabMk = {}; zLabSig = '';
-      if (pinGroup) { map.removeLayer(pinGroup); pinGroup = null; }
-      if (clusterGroup) { map.removeLayer(clusterGroup); clusterGroup = null; }
-      var r2 = RG();
-      if (r2 && r2.siteMarker && !map.hasLayer(r2.siteMarker)) r2.siteMarker.addTo(map);
-      if (siteSaved && r2 && r2.setLayer) {
-        layerKeys().forEach(function (k) { r2.setLayer(k, !!siteSaved[k]); });
-      }
-      try { map.flyTo(SITE_LL, map.getSize().x < 260 ? 14 : 15, { duration: .5 }); }
-      catch (e) { map.setView(SITE_LL, 15); }
+    if (card) card.classList.add('is-busan');
+    if (locHeader) locHeader.hidden = false;
+    if (busanBanner) busanBanner.hidden = true;
+    if (panel) panel.hidden = false;
+    if (chip) chip.hidden = false;
+    if (note) note.textContent = '정비구역 · 실거래 · 학군 · 역';
+    /* 입지 쪽 레이어를 켜 둔 채로 둔다 — 사용자가 레일에서 끈 것은 그대로 존중 */
+    var r = RG();
+    if (!siteSaved) siteSaved = snapshot();
+    if (siteSaved && r && r.setLayer) {
+      layerKeys().forEach(function (k) { r.setLayer(k, !!siteSaved[k]); });
     }
+    if (r && r.siteMarker && !map.hasLayer(r.siteMarker)) r.siteMarker.addTo(map);
+    if (!zLayer) { buildChips(); paintZones(false); }
+    else { updateCount(); }
+    if (opts.mine) setTimeout(goMine, 140);
   }
 
   function goMine() {
@@ -41885,6 +41870,10 @@ var MYE_LUNAR_BITS = [
     try { if (typeof window.rvShowTab === 'function') window.rvShowTab('home', { scroll: false }); } catch (e) {}
     try { if (typeof window.rvGoSection === 'function') window.rvGoSection('location'); } catch (e2) {}
     applyBusan(0);
+    /* v312 — 작은 미리보기로 내려가지 않고 처음부터 전체화면 통합 지도로 연다 */
+    if (window.SG5_MAPFS && window.SG5_MAPFS.enter) {
+      try { window.SG5_MAPFS.enter(); return; } catch (e3) {}
+    }
     /* 화면이 늦게 잡히는 기기(전용 앱 WebView 포함)를 위해 두어 번 더 맞춥니다. */
     scrollToMap(0, false);
     scrollToMap(300, true);
@@ -42035,6 +42024,11 @@ var MYE_LUNAR_BITS = [
   function row(k, v, cls) {
     return '<div class="jb-row"><dt>' + k + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</dd></div>';
   }
+  /* 1㎡·4세대 처럼 자리표시용으로 들어온 깨진 값을 거른다 (지어내지 않고 '확인 중') */
+  function saneNum(s, min) {
+    var n = Number(String(s == null ? '' : s).replace(/[^0-9.]/g, ''));
+    return isFinite(n) && n >= (min || 1) ? n : 0;
+  }
   function orNone(v, suffix) { return v ? esc(v) + (suffix || '') : ''; }
 
   /* 용적률 · 건폐율 — 값이 있는 것만 "용적률 309.72% / 건폐율 20.32%" */
@@ -42065,12 +42059,142 @@ var MYE_LUNAR_BITS = [
     return a.join(' · ');
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     v312 · 재개발닷컴 스타일 구역 현황 — 구역 현황 · 학군 · 실거래 · 인근 비교
+     자료: window.SG5_REDEV_ZONES (재개발닷컴 공개 구역 자료 36곳)
+     없는 값은 절대 지어내지 않고 `—` 또는 `공개 자료 확인 중`으로 적습니다.
+     ══════════════════════════════════════════════════════════════ */
+  var rvIdx = null;
+  function rvAll() { return window.SG5_REDEV_ZONES || {}; }
+  function rvKey(s) {
+    return String(s == null ? '' : s)
+      .replace(/^\([가-힣]\)/, '')
+      .replace(/재정비촉진/g, '').replace(/재개발|재건축/g, '')
+      .replace(/[\s()]/g, '')
+      .replace(/구역$/, '');
+  }
+  function rvOf(n) {
+    if (!rvIdx) {
+      var RV = rvAll();
+      if (!Object.keys(RV).length) return null;   /* redev-zones-data.js 가 아직 안 실렸으면 다음에 다시 */
+      rvIdx = {};
+      for (var k in RV) {
+        if (!Object.prototype.hasOwnProperty.call(RV, k)) continue;
+        var z = RV[k];
+        rvIdx[rvKey(z.name)] = z;
+      }
+    }
+    return rvIdx[rvKey(n)] || null;
+  }
+  function dash(v) { return (v && String(v).trim() && String(v).trim() !== '-') ? v : '—'; }
+
+  function rvLand(r) {
+    var rows = '';
+    rows += row('사업면적', dash(r.area_m2));
+    rows += row('공급세대', dash(r.supply_households));
+    rows += row('소유자', dash(r.owners_cnt || r.owners));
+    rows += row('평균 대지지분', dash(r.avg_land_share));
+    rows += row('노후도(30년)', dash(r.oldness_curr));
+    rows += row('호수밀도', dash(r.hose_density));
+    if (r.total_sedaes || r.apt_sedaes || r.dandok_sedaes) {
+      rows += row('기존 건축물', [dash(r.total_sedaes), r.apt_sedaes ? '아파트 ' + esc(r.apt_sedaes) : '', r.dandok_sedaes ? '단독 ' + esc(r.dandok_sedaes) : ''].filter(Boolean).join(' · '));
+    }
+    rows += row('용적률 · 건폐율', (r.far || r.bcr) ? ('용적률 <b>' + esc(dash(r.far)) + '</b> · 건폐율 <b>' + esc(dash(r.bcr)) + '</b>') : '—');
+    rows += row('시공사', dash(r.builder));
+    return '<div class="jb-rows">' + rows + '</div>';
+  }
+
+  function rvSchools(r) {
+    var list = (r.schools || []).filter(function (s) {
+      return s && s.name && !/입찰공고|용역|토양오염/.test(s.name);
+    });
+    if (!list.length) {
+      return '<p class="jb-none" style="margin:0;font-size:.6rem">학군(학교) 자료가 공개되어 있지 않습니다 — 공개 자료 확인 중. 아래 지도에서 학군을 켜면 학교 위치를 볼 수 있습니다.</p>';
+    }
+    return '<ul class="jb-near" style="margin:0;padding:0;list-style:none">' + list.map(function (s) {
+      return '<li><i style="background:#16A34A">학</i><span>' + esc(s.name) + '</span>' +
+        '<em>' + (s.dist ? esc(s.dist) + ' <small>· 도보 ' + walk(parseFloat(String(s.dist).replace(/[^0-9.]/g, '')) || 0) + '분</small>' : '거리 미공개') + '</em></li>';
+    }).join('') + '</ul>';
+  }
+
+  function rvTrades(r) {
+    var t = r.trades || {};
+    var hasCount = (typeof t['30d'] === 'number' || typeof t['90d'] === 'number' || typeof t['365d'] === 'number');
+    var avg = r.avg_prices || {};
+    var avgKeys = Object.keys(avg);
+    var rec = r.recent_trades || [];
+    if (!hasCount && !avgKeys.length && !rec.length) {
+      return '<p class="jb-none" style="margin:0;font-size:.6rem">실거래 집계가 공개되어 있지 않습니다 — 공개 자료 확인 중. 아래 <b>뉴스 검색</b>·<b>실거래 시세</b>에서 확인해 주세요.</p>';
+    }
+    var h = '';
+    if (hasCount) {
+      h += '<div class="jb-kpis jb-kpis-3">' +
+        '<div class="jb-kpi"><span>최근 30일</span><b>' + (typeof t['30d'] === 'number' ? nfmt(t['30d']) + '<small>건</small>' : '—') + '</b></div>' +
+        '<div class="jb-kpi"><span>최근 90일</span><b>' + (typeof t['90d'] === 'number' ? nfmt(t['90d']) + '<small>건</small>' : '—') + '</b></div>' +
+        '<div class="jb-kpi"><span>최근 1년</span><b>' + (typeof t['365d'] === 'number' ? nfmt(t['365d']) + '<small>건</small>' : '—') + '</b></div>' +
+        '</div>';
+    }
+    if (avgKeys.length) {
+      h += '<div class="jb-rows" style="margin-top:6px">' + avgKeys.map(function (k) {
+        var v = avg[k];
+        var miss = !v || String(v).trim() === '-';
+        return '<div class="jb-row"><dt>' + esc(k) + '</dt><dd>' + (miss ? '—' : esc(v) + ' <em>평당</em>') + '</dd></div>';
+      }).join('') + '</div>';
+    }
+    if (rec.length) {
+      h += '<div class="jb-tblwrap"><table class="jb-rvt" aria-label="최근 실거래"><thead><tr>' +
+        '<th>계약일</th><th>종류</th><th>소재지</th><th>가격</th></tr></thead><tbody>' + rec.slice(0, 5).map(function (x) {
+          return '<tr><td>' + esc(dash(x.date)) + '</td><td>' + esc(dash(x.type || '건물')) + '</td>' +
+            '<td>' + esc(dash(x.addr)) + (x.area_spec ? '<em>' + esc(x.area_spec) + '</em>' : '') + '</td>' +
+            '<td>' + esc(dash(x.price)) + (x.pyeong_price ? '<em>' + esc(x.pyeong_price) + '</em>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    return h;
+  }
+
+  function rvCompare(r) {
+    var c = r.compare;
+    if (!c || !c.table || !c.table.length) return '';
+    var head = c.table[0] || [], body = c.table.slice(1);
+    if (head.length < 2) return '';
+    var h = '<div class="jb-tblwrap"><table class="jb-rvt jb-rvt-cmp" aria-label="인근 구역 비교"><thead><tr>';
+    h += '<th></th>' + head.slice(1).map(function (n) { return '<th>' + esc(n) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    body.forEach(function (line) {
+      h += '<tr><th scope="row">' + esc(line[0]) + '</th>' + line.slice(1).map(function (v) { return '<td>' + esc(dash(v)) + '</td>'; }).join('') + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+
+  function rvBlocks(d) {
+    var r = rvOf(d.n);
+    var h = '';
+    if (r) {
+      h += '<section class="jb-sec"><div class="jb-sec-h"><h3>구역 현황</h3><span>재개발닷컴 공개 자료</span></div>' + rvLand(r) + '</section>';
+    } else {
+      h += '<section class="jb-sec"><div class="jb-sec-h"><h3>구역 현황</h3><span>공개 자료 확인 중</span></div>' +
+        '<p class="jb-none" style="margin:0;font-size:.6rem">재개발닷컴 구역현황(노후도 · 호수밀도 · 대지지분 · 용적률) 자료가 이 구역에는 아직 없습니다. 위 <b>사업 정보</b>는 부산시 공개 값 그대로이며, 없는 항목은 <b>—</b>로 두었습니다.</p></section>';
+    }
+    h += '<section class="jb-sec"><div class="jb-sec-h"><h3>학군 · 교육</h3><span>' + (r && r.schools && r.schools.length ? '구역에서 가까운 학교' : '공개 자료 확인 중') + '</span></div>' +
+      (r ? rvSchools(r) : '<p class="jb-none" style="margin:0;font-size:.6rem">학군 자료가 공개되어 있지 않습니다 — 공개 자료 확인 중. 아래 지도에서 학군을 켜면 학교 위치를 볼 수 있습니다.</p>') +
+      '</section>';
+    if (r) {
+      h += '<section class="jb-sec"><div class="jb-sec-h"><h3>실거래 · 주변 시세</h3><span>재개발닷컴 집계</span></div>' + rvTrades(r) + '</section>';
+    } else {
+      h += '<section class="jb-sec"><div class="jb-sec-h"><h3>실거래 · 주변 시세</h3><span>공개 자료 확인 중</span></div>' +
+        '<p class="jb-none" style="margin:0;font-size:.6rem">이 구역의 실거래 집계 자료가 없습니다 — 공개 자료 확인 중. 아래 <b>실거래 시세</b> · <b>뉴스 검색</b>으로 확인해 주세요.</p></section>';
+    }
+    var cmp = r ? rvCompare(r) : '';
+    if (cmp) h += '<section class="jb-sec"><div class="jb-sec-h"><h3>인근 구역 비교</h3><span>재개발닷컴 반경 비교</span></div>' + cmp + '</section>';
+    return h;
+  }
+
   function bodyHTML(d) {
     var h = '';
     /* KPI */
     var upd = d.dl ? d.dl.replace(/-/g, '.') : '';
     h += '<div class="jb-kpis">' +
-      '<div class="jb-kpi"><span>구역면적</span><b>' + (d.area ? mapsq(d.area) : '—') + '</b></div>' +
+      '<div class="jb-kpi"><span>구역면적</span><b>' + (saneNum(d.area, 100) ? mapsq(d.area) : '—') + '</b></div>' +
       '<div class="jb-kpi"><span>계획세대</span><b>' + (d.hh ? esc(d.hh) + '<small>세대</small>' : '—') + '</b></div>' +
       (upd
         ? '<div class="jb-kpi"><span>구역정보 갱신</span><b>' + esc(upd) + '<small>부산시</small></b></div>'
@@ -42088,13 +42212,13 @@ var MYE_LUNAR_BITS = [
     srcRows += row('사업유형', esc(d.tg === '정비사업' ? '정비사업' : d.tg));
     srcRows += row('진행단계', esc(d.stl || d.st));
     srcRows += row('구·군 / 위치', esc(d.g) + (d.d ? ' · ' + esc(d.d) : '') + (d.loc ? '<br><em>' + esc(d.loc) + '</em>' : ''));
-    srcRows += row('구역면적', d.area ? mapsq(d.area) + '<em> (' + nfmt(d.area) + '㎡)</em>' : '', d.area ? '' : 'jb-none');
+    srcRows += row('구역면적', saneNum(d.area, 100) ? mapsq(d.area) + '<em> (' + nfmt(d.area) + '㎡)</em>' : '', saneNum(d.area, 100) ? '' : 'jb-none');
     srcRows += row('계획세대수', d.hh ? esc(d.hh) + '세대' : '', d.hh ? '' : 'jb-none');
-    if (d.old && String(d.old).replace(/,/g, '') !== String(d.hh || '').replace(/,/g, ''))
+    if (d.old && String(d.old).replace(/,/g, '') !== String(d.hh || '').replace(/,/g, '') && saneNum(d.old, 10))
       srcRows += row('기존 세대수', esc(d.old) + '세대');
     if (d.member) srcRows += row('조합원', esc(d.member) + '명');
     srcRows += row('건축규모', d.fl ? esc(d.fl) : '', d.fl ? '' : 'jb-none');
-    srcRows += row('연면적', d.gfa ? esc(d.gfa) : '', d.gfa ? '' : 'jb-none');
+    srcRows += row('연면적', saneNum(d.gfa, 100) ? esc(d.gfa) : '', saneNum(d.gfa, 100) ? '' : 'jb-none');
     var ratio = ratioHTML(d);
     srcRows += row('용적률 · 건폐율', ratio, ratio ? '' : 'jb-none');
     var mix = mixHTML(d);
@@ -42127,8 +42251,13 @@ var MYE_LUNAR_BITS = [
         '<a class="jb-lk" href="https://map.kakao.com/link/roadview/' + ll[0] + ',' + ll[1] + '" target="_blank" rel="noopener noreferrer">거리뷰</a>' +
         '<a class="jb-lk" href="https://map.naver.com/p?c=' + ll[1] + ',' + ll[0] + ',16,0,0,0,dh" target="_blank" rel="noopener noreferrer">네이버지도</a>' : '') +
       '<a class="jb-lk" href="https://search.naver.com/search.naver?where=news&query=' + encodeURIComponent(d.n + ' 재개발') + '" target="_blank" rel="noopener noreferrer">뉴스 검색</a>' +
+      '<a class="jb-lk" href="https://search.naver.com/search.naver?where=news&query=' + encodeURIComponent(d.n + ' 정비사업 공고') + '" target="_blank" rel="noopener noreferrer">공고 검색</a>' +
+      (function () { var rv = rvOf(d.n); return (rv && rv.url) ? '<a class="jb-lk" href="' + esc(rv.url) + '" target="_blank" rel="noopener noreferrer">재개발닷컴 원문 ↗</a>' : ''; })() +
       (d.u ? '<a class="jb-lk" href="https://dynamice.busan.go.kr' + esc(d.u) + '" target="_blank" rel="noopener noreferrer">부산시 원문 ↗</a>' : '') +
       '</div></section>';
+
+    /* v312 · 재개발닷컴 스타일 — 구역 현황 · 학군 · 실거래 · 인근 비교 */
+    try { h += rvBlocks(d); } catch (e) {}
 
     /* 수익성 계산기 */
     h += '<div class="jb-cta"><b>이 구역으로 수익성 계산해 보기</b>' +
@@ -42794,7 +42923,8 @@ var MYE_LUNAR_BITS = [
       var sp = b.querySelector('span'); if (sp) sp.textContent = '축소';
     }
     fsResize();
-    toast('전체화면 — ESC 또는 오른쪽 위 축소 버튼으로 돌아갑니다.');
+    /* v312 — 지도로 들어가는 길은 항상 전체화면이라 안내를 띄우지 않는다.
+       (닫기는 오른쪽 위 ✕ · ESC) */
   }
   function exitFs() {
     var card = document.querySelector('.um-card');
@@ -42841,6 +42971,14 @@ var MYE_LUNAR_BITS = [
   else setTimeout(boot, 400);
 
   window.SG5_DETAIL = { open: open, close: close };
+  /* v312 · 하단 `지도` 탭·홈 입지 카드에서 지도를 처음부터 전체화면으로 열기 위한 공개 API.
+     (.um-bar 의 `전체화면` 버튼과 같은 enterFs/exitFs 를 쓴다) */
+  window.SG5_MAPFS = {
+    enter: function () { if (!S.fsOn) enterFs(); },
+    exit: function () { if (S.fsOn) exitFs(); },
+    toggle: toggleFs,
+    isOn: function () { return !!S.fsOn; }
+  };
 })();
 
 </script>
@@ -57987,6 +58125,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <!-- v310 · 단지정보 카드·A4 요약·단톡방 1장 요약·상단 요약 알약 제거 · 핵심 수치에 안전마진 · 태그 카드 이동 -->
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>
+<!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
+<script src="js/sg5-v312-map.js?v=312" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

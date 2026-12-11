@@ -466,6 +466,14 @@
   }
 
   function buildTools() {
+    /* v312 — 사용자 요청(#16205)으로 홈의 `내 도구` 카드(관심 구역 0/3 · 내 조건 3칸 ·
+       오늘의 1장 요약 카드 만들기)를 화면에서 지웠습니다. 카드를 다시 만들지 않도록
+       여기서 끝냅니다. 관심 구역·조건 저장 기능 자체(로컬 저장)와 공유 함수는 그대로
+       남겨 두어, 별표(☆)·마이페이지 공유 버튼은 예전처럼 동작합니다. */
+    var existing = $('v255Tools');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    return;
+    /* eslint-disable no-unreachable */
     if ($('v255Tools')) return;
     var pane = $('pane-home');
     if (!pane) return;

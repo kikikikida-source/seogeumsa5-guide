@@ -495,6 +495,9 @@
     return d;
   }
 
+  /* v312 — 사용자 요청(#16205)으로 스마트 스택의 `오늘 3줄`(신문·공고·실거래) 카드를
+     지웠습니다. 남은 두 장(내 돈 · 일정)만 넘어가도록 STK_N 을 씁니다. */
+  var STK_N = 2;
   function stkCardNews(s) {
     var nline = s.newsN ? '오늘의 신문 ' + s.newsN + '건' : '오늘의 신문';
     return ''
@@ -511,7 +514,7 @@
     var m = s.money;
     if (!m || !m.real) {
       return ''
-        + '<article class="v234-scard" data-go="rvMy" data-i="1" role="group" aria-roledescription="카드" aria-label="2/3 내 돈">'
+        + '<article class="v234-scard" data-go="rvMy" data-i="0" role="group" aria-roledescription="카드" aria-label="1/2 내 돈">'
         + '<div class="v234-sh">' + ico('i-calc', 13) + '<b>내 돈</b><em>MY BOX</em></div>'
         + '<button type="button" class="v234-go" data-go="rvMy" aria-label="MY BOX 설정으로 이동">›</button>'
         + '<div class="v234-sb">'
@@ -521,7 +524,7 @@
     }
     var head = m.refund ? '내 예상 환급금' : '내 예상 분담금';
     return ''
-      + '<article class="v234-scard" data-go="calc" data-i="1" role="group" aria-roledescription="카드" aria-label="2/3 내 돈">'
+      + '<article class="v234-scard" data-go="calc" data-i="0" role="group" aria-roledescription="카드" aria-label="1/2 내 돈">'
       + '<div class="v234-sh">' + ico('i-calc', 13) + '<b>내 돈</b><em>' + esc(m.type) + '타입</em></div>'
       + '<button type="button" class="v234-go" data-go="calc" aria-label="분담금 계산기로 이동">›</button>'
       + '<div class="v234-sb">'
@@ -536,7 +539,7 @@
     var dd = s.dday;
     var dtxt = dd > 0 ? 'D-' + dd : (dd === 0 ? 'D-DAY' : 'D+' + Math.abs(dd));
     return ''
-      + '<article class="v234-scard" data-go="scheduleCal" data-i="2" role="group" aria-roledescription="카드" aria-label="3/3 일정">'
+      + '<article class="v234-scard" data-go="scheduleCal" data-i="1" role="group" aria-roledescription="카드" aria-label="2/2 일정">'
       + '<div class="v234-sh">' + ico('i-calendar', 13) + '<b>일정</b><em>' + (dd >= 0 ? '남은 날' : '지난 날') + '</em></div>'
       + '<button type="button" class="v234-go" data-go="scheduleCal" aria-label="분양 캘린더로 이동">›</button>'
       + '<div class="v234-sb">'
@@ -550,9 +553,11 @@
     if (!tr) return;
     var s = stkData();
     var idx = keepIdx == null ? STK.i : keepIdx;
-    tr.innerHTML = stkCardNews(s) + stkCardMoney(s) + stkCardSched(s);
+    /* v312 · 오늘 3줄 카드 제거 — 내 돈 · 일정 두 장만 그립니다 */
+    if (idx >= STK_N) idx = STK.i = 0;
+    tr.innerHTML = stkCardMoney(s) + stkCardSched(s);
     if (dots) {
-      dots.innerHTML = [0, 1, 2].map(function (i) {
+      dots.innerHTML = Array.apply(null, { length: STK_N }).map(function (_, i) {
         return '<button type="button" class="v234-dot' + (i === idx ? ' is-on' : '') + '" role="tab" data-dot="' + i + '" aria-selected="' + (i === idx) + '" aria-label="' + (i + 1) + '번째 카드' + (i === idx ? ' (보고 있음)' : '') + '"></button>';
       }).join('');
     }
@@ -581,7 +586,7 @@
     if (sec) sec.setAttribute('data-now', String(STK.i + 1));
   }
   function goStack(i, user) {
-    STK.i = ((i % 3) + 3) % 3;
+    STK.i = ((i % STK_N) + STK_N) % STK_N;
     applyStack();
     if (user) { buzz(6); pauseAuto(); scheduleResume(10000); }
   }
@@ -687,7 +692,7 @@
       sec.id = 'sg5SmartStack';
       sec.setAttribute('data-group', 'home');
       sec.setAttribute('data-sg5-numskip', '1');
-      sec.setAttribute('aria-label', '스마트 스택 — 오늘 3줄 · 내 돈 · 일정. 세로로 넘겨 보세요.');
+      sec.setAttribute('aria-label', '스마트 스택 — 내 돈 · 일정. 세로로 넘겨 보세요.');
       sec.style.scrollMarginTop = '84px';
       sec.innerHTML = '<div class="v234-stk" id="v234Stk" aria-roledescription="넘기는 카드"><div class="v234-track" id="v234Track"></div></div>'
         + '<div class="v234-dots" id="v234Dots" role="tablist" aria-label="카드 선택"></div>';
