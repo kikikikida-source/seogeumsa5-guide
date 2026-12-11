@@ -143,7 +143,24 @@
     until = 0;
     paneKind = false;
     holdSun(false);
+    /* v301 — 걷기(reveal)가 없는 경로(세그먼트 전환)에서는 restoreSun 이 불리지 않아
+       3D 가 '안 보임'으로 굳었다. 창을 닫을 때 한 번 더 되살린다.
+       (3D 카드가 화면 안에 있고 실제로 꺼져 있을 때만 — 안 보이는 화면을 켜지 않는다) */
+    restoreSun(sunHiddenOnScreen());
     drain();
+  }
+  /* 3D 카드가 화면 안에 있는데 엔진이 '안 보임'으로 굳어 있는가 */
+  function sunHiddenOnScreen() {
+    var S = W.SUN3D;
+    if (!S || typeof S.visible !== 'function' || typeof S.setVisible !== 'function') return false;
+    try { if (S.visible()) return false; } catch (e) { return false; }
+    var el = null;
+    try { el = qs('#sun3dMount') || qs('#sun3d'); } catch (e) {}
+    if (!el) return false;
+    var r;
+    try { r = el.getBoundingClientRect(); } catch (e) { return false; }
+    var vh = W.innerHeight || 800;
+    return r.width > 8 && r.height > 8 && r.bottom > 4 && r.top < vh - 4;
   }
   /* 창이 열린 채로 걷기가 늦어지면 그만큼 늘려 준다 */
   function extend(ms) {
@@ -172,9 +189,10 @@
     S.__v297 = 1;
     return true;
   }
-  function restoreSun() {
+  function restoreSun(force) {
     var S = W.SUN3D;
-    if (!S || !S.__v297Want) return;
+    if (!S || typeof S.setVisible !== 'function') return;
+    if (!S.__v297Want && !force) return;
     S.__v297Want = false;
     safe('sunOn', function () { try { S.setVisible(true); } catch (e) {} });
   }
