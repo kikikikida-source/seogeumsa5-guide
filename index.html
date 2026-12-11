@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v317';
+      window.SG5_BUILD_VERSION = 'v318';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27421,6 +27421,8 @@ window.SG5Share = (function () {
         <button type="button" class="nm-mini-btn" id="newsAudioNext" aria-label="다음 기사 듣기">›</button>
         <span class="nm-mini-count" id="newsAudioNow">1 / 26</span>
         <span class="nm-mini-spacer"></span>
+        <!-- v318 · 배속 — 누를 때마다 1.0× → 1.25× → 1.5× → 1.75× → 2.0× -->
+        <button type="button" class="nm-mini-toggle nm-mini-rate" id="newsAudioRate" aria-label="재생 배속 1.0× — 누르면 다음 배속" title="누를 때마다 1.0× → 1.25× → 1.5× → 1.75× → 2.0×">1.0×</button>
         <button type="button" class="nm-mini-toggle" id="newsAudioCont" aria-label="전체 이어 듣기" aria-pressed="false">전체</button>
         <button type="button" class="nm-mini-btn nm-mini-stop" id="newsAudioStop" aria-label="듣기 정지"><span aria-hidden="true">■</span></button>
       </div>
@@ -58459,7 +58461,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v312-map.js?v=312" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <script src="js/sg5-v314-community.js?v=314" defer></script>
-<script src="js/sg5-v314-news-audio.js?v=317" defer></script>
+<script src="js/sg5-v314-news-audio.js?v=318" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

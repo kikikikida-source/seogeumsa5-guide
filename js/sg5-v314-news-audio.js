@@ -1,4 +1,16 @@
 /* ============================================================================
+   v318 (2026-12-12) — 읽기 순서(제목 → 본문) · 미니 컨트롤 배속(1.0×~2.0×)
+
+   · 낭독 순서: 예전에는 제목 뒤에 카드 요약본(summary)을 먼저 붙여 본문과 겹치거나
+     거꾸로 읽혔다. 이제 **제목 → 본문 문단(화면에 보이는 위→아래 순서 그대로)** 만
+     읽는다. summary 는 본문이 비어 있는 기사에서만 폴백으로 쓴다. 메타·캡션·요약
+     포인트처럼 본문과 겹치는 줄은 읽지 않는다. 본문은 640자에서 자르지 않고 끝까지 읽는다.
+   · 배속: 미니 컨트롤 한 줄에 `1.0×` 칩을 넣는다. 누를 때마다
+     1.0 → 1.25 → 1.5 → 1.75 → 2.0 → 1.0 으로 순환하고, <audio>.playbackRate 와
+     preservesPitch 를 즉시 반영한다(서버 재요청 없음). 다음 문단·다음 기사에도 유지되고
+     localStorage(sg5_news_audio_rate_v1)에 남는다. 기기 음성 폴백은 utter.rate 에 반영.
+   · 아래 v316 설명은 UI 구조 그대로 유효하다.
+
    v316 (2026-12-12) — 오늘의 신문 🎧 아나운서 음성 (조선일보 스타일 작은 헤드폰)
 
    · 상단의 크고 무거운 '전체 뉴스 이어 듣기' 막대를 걷어내고, 닫기(✕) 왼쪽에
@@ -63,6 +75,13 @@
     '  background:transparent;color:#0B5CD6;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer}',
     '#newsModalCard .nm-mini-toggle.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
     '#newsModalCard .nm-mini-stop{color:#B4554E}',
+    /* v318 · 배속 칩 — 폭을 고정해 라벨이 바뀌어도 한 줄이 흔들리지 않게 */
+    '#newsModalCard .nm-mini-rate{min-width:40px;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums;',
+    '  white-space:nowrap;overflow:hidden}',
+    '#newsModalCard .nm-mini-rate.is-fast{background:rgba(22,136,240,.16);border-color:rgba(22,136,240,.44)}',
+    '#newsModalCard .nm-mini-rate:active{transform:scale(.94)}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-rate{color:#8FC3FF;border-color:rgba(143,195,255,.36)}',
+    ':root[data-theme="dark"] #newsModalCard .nm-mini-rate.is-fast{background:rgba(90,160,255,.22);border-color:rgba(143,195,255,.52)}',
     ':root[data-theme="dark"] #newsModalCard .nm-audio-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#E6EEF8}',
     ':root[data-theme="dark"] #newsModalCard .nm-audio-btn.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
     ':root[data-theme="dark"] #newsModalCard .nm-audio-mini{background:rgba(90,160,255,.12);border-color:rgba(90,160,255,.24)}',
@@ -104,10 +123,40 @@
     lastEngine: '',     /* 마지막으로 받은 음성 엔진 (edge-neural 확인용) */
     spoken: [],         /* 기기 음성 폴백에서 읽는 묶음 */
     spokenAt: 0,
-    unlocked: false
+    gen: 0,             /* v318 · 기기 음성 세대 — 배속을 바꾸면 지금 묶음을 다시 읽는다 */
+    unlocked: false,
+    rate: 1             /* v318 · 재생 배속 (1.0 ~ 2.0) */
   };
   var audio = null;
   var speechUtt = null;
+
+  /* ── v318 · 배속 ────────────────────────────────────────────────────── */
+  var RATES = [1, 1.25, 1.5, 1.75, 2];
+  var RATE_LABEL = { '1': '1.0×', '1.25': '1.25×', '1.5': '1.5×', '1.75': '1.75×', '2': '2.0×' };
+  var RATE_KEY = 'sg5_news_audio_rate_v1';
+
+  function rateIndex(r) {
+    for (var i = 0; i < RATES.length; i++) if (Math.abs(RATES[i] - Number(r)) < 0.001) return i;
+    return -1;
+  }
+  function rateLabel(r) { var i = rateIndex(r); return RATE_LABEL[String(i >= 0 ? RATES[i] : 1)] || '1.0×'; }
+  function readRate() {
+    try { var i = rateIndex(W.localStorage.getItem(RATE_KEY)); if (i >= 0) return RATES[i]; } catch (e) {}
+    return 1;
+  }
+  S.rate = readRate();
+
+  /* <audio> 에 지금 배속을 바로 입힌다 — 다음 묶음·다음 기사에도 그대로 */
+  function applyRate() {
+    if (!audio) return;
+    try {
+      audio.preservesPitch = true;
+      audio.mozPreservesPitch = true;
+      audio.webkitPreservesPitch = true;
+      audio.defaultPlaybackRate = S.rate;
+      audio.playbackRate = S.rate;
+    } catch (e) {}
+  }
 
   function $(id) { return D.getElementById(id); }
   function list() { return (W.sg5NewsList && W.sg5NewsList()) || []; }
@@ -120,23 +169,33 @@
       '<path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>';
   }
 
-  /* ── 2) 기사 → 읽을 문장 묶음 ──────────────────────────────────────── */
+  /* ── 2) 기사 → 읽을 문장 묶음 ──────────────────────────────────────
+     v318 · 화면에 보이는 순서 그대로: 제목 → 본문 문단(위에서 아래로).
+     카드 요약본(summary)은 본문이 비어 있을 때만 폴백으로 쓴다.
+     (예전에는 제목 뒤에 summary 를 먼저 붙여, 요약과 본문이 겹치거나 거꾸로 읽혔다) */
   function articleText(item) {
     if (!item) return '';
-    var parts = [norm(item.title)];
+    var title = norm(item.title);
     var sum = norm(item.summary);
-    if (sum && sum !== parts[0]) parts.push(sum);
     var body = Array.isArray(item.body) ? item.body : [];
+    var parts = [], seen = {};
+    if (title) { parts.push(title); seen[title] = 1; }
+    var bodyN = 0;
     for (var i = 0; i < body.length; i++) {
       var p = norm(body[i]);
-      if (!p || p === sum) continue;
+      if (!p || seen[p]) continue;          /* 같은 문단·제목 반복 금지 */
+      if (p === sum) continue;              /* 요약문과 같은 문단도 한 번만 */
+      seen[p] = 1;
       parts.push(p);
+      bodyN++;
     }
-    var out = parts.filter(Boolean).join(' ');
-    if (out.length <= 640) return out;
-    var cut = out.slice(0, 640);
+    if (!bodyN && sum && !seen[sum]) parts.push(sum);   /* 본문 없는 기사만 요약 */
+    var out = parts.join(' ').replace(/\s+/g, ' ').trim();
+    /* 안전 장치 — 비정상적으로 긴 본문(4,000자 초과)만 문장 경계에서 끊는다 */
+    if (out.length <= 4000) return out;
+    var cut = out.slice(0, 4000);
     var dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf('요. '));
-    if (dot > 240) cut = cut.slice(0, dot + 1);
+    if (dot > 1500) cut = cut.slice(0, dot + 1);
     return cut;
   }
 
@@ -262,11 +321,17 @@
     audio.preload = 'auto';
     audio.setAttribute('playsinline', '');
     audio.addEventListener('ended', onChunkEnded);
+    /* v318 · 새 묶음·새 기사로 src 가 바뀌어도 배속이 다시 풀리지 않게 매번 입힌다 */
+    audio.addEventListener('loadstart', applyRate);
+    audio.addEventListener('loadedmetadata', applyRate);
+    audio.addEventListener('play', applyRate);
+    audio.addEventListener('playing', applyRate);
     audio.addEventListener('error', function () {
       if (!S.playing || S.mode !== 'audio') return;
       /* 오디오 자체가 안 열리면 그 기사만 기기 음성으로 */
       playDeviceArticle(S.idx, S.token);
     });
+    applyRate();
     return audio;
   }
 
@@ -310,6 +375,14 @@
       contBtn.classList.toggle('is-on', !!S.cont);
       contBtn.setAttribute('aria-pressed', S.cont ? 'true' : 'false');
     }
+    var rateBtn = $('newsAudioRate');
+    if (rateBtn) {
+      var rl = rateLabel(S.rate);
+      if (rateBtn.textContent !== rl) rateBtn.textContent = rl;
+      rateBtn.classList.toggle('is-fast', S.rate !== 1);
+      rateBtn.setAttribute('aria-label', '재생 배속 ' + rl + ' — 누르면 다음 배속');
+      rateBtn.setAttribute('title', '누를 때마다 1.0× → 1.25× → 1.5× → 1.75× → 2.0×');
+    }
     var now = $('newsAudioNow');
     if (now) {
       if (S.idx >= 0 && total) {
@@ -352,6 +425,7 @@
       try { a.pause(); } catch (e) {}
       a.volume = 1;
       a.src = url;
+      applyRate();                    /* v318 · 새 오디오는 시작부터 이 배속으로 */
       var p = a.play();
       if (p && p.then) {
         p.then(function () {
@@ -462,6 +536,26 @@
     else { S.idx = idx; goToModal(idx); paint('idle'); }
   }
 
+  /* ── v318 · 배속 바꿔기 ─────────────────────────────────────────────── */
+  function setRate(r, quiet) {
+    var i = rateIndex(r);
+    S.rate = i >= 0 ? RATES[i] : 1;
+    try { W.localStorage.setItem(RATE_KEY, String(S.rate)); } catch (e) {}
+    applyRate();
+    /* 기기 음성은 진행 중인 문장의 속도를 바꿀 수 없다 — 지금 묶음을 새 속도로 다시 읽는다 */
+    if (!quiet && S.mode === 'device' && S.playing && 'speechSynthesis' in W) {
+      S.gen++;
+      try { W.speechSynthesis.cancel(); } catch (e) {}
+      speakNext(S.token);
+    }
+    paint(S.playing ? 'playing' : (S.paused ? 'paused' : 'idle'));
+  }
+
+  function cycleRate() {
+    var i = rateIndex(S.rate);
+    setRate(RATES[(i + 1) % RATES.length]);
+  }
+
   /* ── 5) 최후 폴백: 기기 음성 ───────────────────────────────────────── */
   function playDeviceArticle(idx, my) {
     var text = articleText(list()[idx]);
@@ -477,6 +571,7 @@
       return;
     }
     S.mode = 'device';
+    S.gen++;
     try { W.speechSynthesis.cancel(); } catch (e) {}
     S.spoken = splitChunks(text);
     S.spokenAt = 0;
@@ -486,11 +581,12 @@
 
   function speakNext(my) {
     if (my !== S.token || !S.playing) return;
+    var g = S.gen;
     var text = S.spoken[S.spokenAt];
     if (!text) { finishArticle(); return; }
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
-    u.rate = 1.0;
+    u.rate = S.rate;                       /* v318 · 배속 반영 */
     try {
       var vs = W.speechSynthesis.getVoices() || [], ko = null, best = null;
       for (var i = 0; i < vs.length; i++) {
@@ -501,12 +597,12 @@
       if (best || ko) u.voice = best || ko;
     } catch (e) {}
     u.onend = function () {
-      if (my !== S.token || !S.playing) return;
+      if (my !== S.token || !S.playing || g !== S.gen) return;
       S.spokenAt++;
       speakNext(my);
     };
     u.onerror = function () {
-      if (my !== S.token) return;
+      if (my !== S.token || g !== S.gen) return;
       S.playing = false;
       S.paused = false;
       paint('idle');
@@ -543,6 +639,8 @@
     });
     var stop = $('newsAudioStop');
     if (stop) stop.addEventListener('click', function (e) { e.preventDefault(); S.cont = false; stopAudio(); });
+    var rateBtn = $('newsAudioRate');
+    if (rateBtn) rateBtn.addEventListener('click', function (e) { e.preventDefault(); cycleRate(); });
 
     /* 기사 카드의 작은 🎧 — 그 기사만 읽는다 (카드 열기와 겹치지 않게 capture) */
     D.addEventListener('click', function (e) {
@@ -566,6 +664,8 @@
       if (!isFinite(idx)) return;
       playAt(idx, false);
     }, true);
+
+    paint('idle');     /* v318 · 저장된 배속을 칩에 먼저 보여 둔다 */
   }
 
   /* ── 7) 뉴스 모달에서 부르는 훅 ────────────────────────────────────── */
@@ -594,9 +694,23 @@
       return {
         playing: S.playing, paused: S.paused, cont: S.cont, idx: S.idx, chunk: S.chunkAt,
         mode: S.mode, engine: S.lastEngine, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
+        rate: S.rate, audioRate: audio ? audio.playbackRate : null,
+        audioPitch: audio ? (audio.preservesPitch !== false) : null,
         head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })()
       };
-    }
+    },
+    /* v318 · 검증용 — 이 기사를 어떤 문자열로 읽는지 그대로 돌려준다 */
+    text: function (idx) {
+      var items = list();
+      var n = (typeof idx === 'number' && idx >= 0) ? idx : Math.max(0, S.idx);
+      return items.length ? articleText(items[n]) : '';
+    },
+    chunks: function (idx) {
+      var items = list();
+      var n = (typeof idx === 'number' && idx >= 0) ? idx : Math.max(0, S.idx);
+      return items.length ? splitChunks(articleText(items[n])) : [];
+    },
+    setRate: function (r) { setRate(r); return S.rate; }
   };
   window.sg5NewsAudio = api;
 
