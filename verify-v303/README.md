@@ -1,6 +1,6 @@
 # v303 검증 (2026-12-11)
 
-검증 대상: 로컬 앱(`index.html` → `js/sg5-v303-sun3d.js` · `-mount.js`) · 샘플 `_sun3d_v3/sample-sun3d-v3.html`
+검증 대상: **라이브** https://seogeumsa5-guide.vercel.app/ (빌드 `v303` · `js/sg5-v303-sun3d.js?v=303`) · 샘플 `_sun3d_v3/sample-sun3d-v3.html`
 측정 환경: Playwright Chromium · Galaxy급 390×844 CSS · 기기 DPR 3.5 · 소프트웨어 래스터(헤드리스)
 
 ## 1) 화면 끊김 — v301.2 대비 (같은 하네스·같은 카메라·같은 드래그)
@@ -52,6 +52,20 @@
 `ab-junction.png` — 같은 카메라·같은 시각에서 v301(왼쪽)과 v303(오른쪽) 비교.
 - v301: 회전교차로에 접속하는 길의 보도·연석이 링 위를 덮어 회색 띠가 남고, 차선이 교차로를 관통.
 - v303: 연석 → 보도 → 아스팔트를 층으로 나눠 그려 교차로가 깨끗한 아스팔트로 채워지고, 차선·중앙선은 교차로 원 안에서 끊긴다. 점선은 누적 길이로 위상을 맞춰 끊긴 뒤에도 간격이 이어진다.
+
+## 7) 라이브 (Vercel · Galaxy급 390×844 · DPR 3.5)
+
+| 항목 | 결과 |
+| --- | --- |
+| 빌드 | `SG5_BUILD_VERSION = 'v303'` · `js/sg5-v303-sun3d.js?v=303` 200 |
+| 카드 마운트 | canvas 있음 · `stageErr:null` · `drawErr:0` |
+| 크게 보기 3회 왕복 | 하얀 화면 **0건** (`need=false`, painted) |
+| 드래그 중 | DPR **2.15** · 캔버스 804×1699 · draw **4.97ms** |
+| 손을 뗀 뒤 | 1.2초에 DPR 3.0 복귀 → 2.83(화질 단계) · `inter=false` |
+| 차량 | 142대 · 정차 21대 · 브레이크등 21대 |
+| 콘솔·페이지 오류 | **0건** |
+
+- `live-01-card.png` · `live-02-full.png` · `live-03-traffic.png` · `live-04-junction.png` · `live-05-idle.png`
 
 ## 스크린샷
 
