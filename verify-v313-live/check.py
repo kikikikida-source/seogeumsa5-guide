@@ -207,11 +207,16 @@ with sync_playwright() as pw:
         S.az=S.azT=20; S.polar=S.polarT=42; S.zoom=S.zoomT=1.9; S.dirty=true; }""")
     pg.wait_for_timeout(1600)
     pg.screenshot(path=str(OUT / "2-shadow-on.png"))
-    pg.evaluate("() => { window.__SG5_SNB = 300; SUN3D.repaint(); }")
-    pg.wait_for_timeout(1500)
+    # 지면 그림자(gshadow)를 꺼서 같은 시점과 비교한다
+    pg.evaluate("() => { SUN3D.gpuVis('gshadow', false); SUN3D.repaint(); }")
+    pg.wait_for_timeout(1400)
+    pg.evaluate("""() => { const S=SUN3D.state; S.az=S.azT=20; S.polar=S.polarT=42; S.zoom=S.zoomT=1.9; S.dirty=true; }""")
+    pg.wait_for_timeout(900)
     pg.screenshot(path=str(OUT / "3-shadow-off.png"))
-    pg.evaluate("() => { window.__SG5_SNB = undefined; SUN3D.repaint(); }")
-    pg.wait_for_timeout(1200)
+    pg.evaluate("() => { SUN3D.gpuVis('gshadow', true); SUN3D.repaint(); }")
+    pg.wait_for_timeout(1400)
+    pg.evaluate("""() => { const S=SUN3D.state; S.az=S.azT=20; S.polar=S.polarT=42; S.zoom=S.zoomT=1.9; S.dirty=true; }""")
+    pg.wait_for_timeout(900)
     pg.screenshot(path=str(OUT / "4-shadow-back.png"))
     # 원경(허공 뜬 조각) 각도 — 사용자 제보 사진과 비슷한 낮은 시점 4방위
     for tag, az in (("5-horizon-n", 0), ("6-horizon-e", 90), ("7-horizon-w", 270), ("8-horizon-sw", 225)):

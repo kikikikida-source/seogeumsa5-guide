@@ -1143,7 +1143,7 @@ window.__SG5_GPU_ENGINE = function (M) {
      · 우리 26개동 49윙 + 6구역 36윙 = 85장(삼각형 510개). 해가 바뀔 때만 다시 만든다. */
   var SHADOWQ = null, SHADOWKEY = '';
   var matShadow = new THREE.MeshBasicMaterial({
-    color: 0x1b2430, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide,
+    color: 0x1b2430, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12
   });
   function hull2(pts) {          /* 앤드루 모노톤 체인(볼록껍질) */
@@ -1190,7 +1190,7 @@ window.__SG5_GPU_ENGINE = function (M) {
       if (hull.length < 3) return;
       var y0 = 0, cnt = 0;
       for (i = 0; i < hull.length; i++) { y0 += surfY(hull[i][0], hull[i][1]); cnt++; }
-      y0 = y0 / cnt + 0.5;                        /* 발치 평균 높이 + 0.5m */
+      y0 = y0 / cnt + 0.75;                       /* 발치 평균 높이 + 0.75m (지면 기복 위) */
       var base_i = v;
       for (i = 0; i < hull.length; i++) {
         P.push(hull[i][0], y0, hull[i][1]);
