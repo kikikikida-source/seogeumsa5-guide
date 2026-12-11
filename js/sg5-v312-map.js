@@ -81,7 +81,6 @@
     /* 전체화면 — ✕ 하나로 닫고, 하단 필터 줄은 탭바 위로 올린다 */
     '.um-card.is-fs .jb-fs{display:none !important}',
     '.um-card.is-fs .um-fs-chips{bottom:calc(var(--rv-tabbar-h,64px) + 12px + env(safe-area-inset-bottom,0px))}',
-    '.um-card.is-fs .um-fs-zoom{bottom:calc(var(--rv-tabbar-h,64px) + 62px + env(safe-area-inset-bottom,0px))}',
     '.um-card.is-fs .um-bar .um-fs-x{margin-left:auto}',
     '.um-card.is-fs .leaflet-bottom.leaflet-right{bottom:calc(var(--rv-tabbar-h,64px) + 2px)}'
   ].join('\n');
