@@ -754,9 +754,9 @@ window.__SG5_GPU_ENGINE = function (M) {
     }
   }
   function schoolPitch(gb, poly) {
-    var track = P.dk ? [62, 34, 30] : [176, 88, 66];       /* 트랙 — 적갈색 */
-    var turf  = P.dk ? [26, 52, 34] : [88, 152, 84];       /* 잔디 — 인조잔디 톤 */
-    var turf2 = P.dk ? [30, 58, 37] : [96, 162, 90];
+    var track = P.dk ? [80, 44, 36] : [176, 88, 66];       /* 트랙 — 적갈색 */
+    var turf  = P.dk ? [32, 62, 40] : [88, 152, 84];       /* 잔디 — 인조잔디 톤 */
+    var turf2 = P.dk ? [36, 70, 44] : [96, 162, 90];
     var line  = P.dk ? [168, 176, 168] : [246, 248, 242];
     patchInto(gb, poly, track, 0.19, 7);
     var inner = polyScale(poly, 0.80);
@@ -1428,6 +1428,9 @@ window.__SG5_GPU_ENGINE = function (M) {
     POOLKEY = key;
     if (SUNPOOL) { gRoom.remove(SUNPOOL); SUNPOOL.geometry.dispose(); SUNPOOL = null; }
     if (!sunlit || alt <= 1.2) return;
+    /* 다크 테마는 바닥이 거의 검어서 같은 세기면 베이지 판처럼 뜬다 — 조금 낮춘다 */
+    matPool.opacity = P.dk ? 0.28 : 0.46;
+    matPool.color.setHex(P.dk ? 0xffd79a : 0xffedc4);
     var b = room.b, F = room.F, bay = room.bay;
     var D0 = F.D0, DEP = D0 - 5.2, SILL = 0.28, HEAD = 2.30;
     var sv = M.sunVec(alt, az);
