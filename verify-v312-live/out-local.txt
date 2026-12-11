@@ -1,0 +1,129 @@
+{
+ "build": "v312",
+ "cards": {
+  "tools": false,
+  "toolsTxt": 0,
+  "today3": 0,
+  "weekly": false,
+  "weeklyTxt": 0,
+  "stackCards": 2,
+  "stackDots": 2,
+  "stackAria": [
+   "1/2 내 돈",
+   "2/2 일정"
+  ]
+ },
+ "fs": {
+  "isFs": true,
+  "parent": "BODY",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844
+  },
+  "zoom": 15,
+  "labels": 17,
+  "polys": 0,
+  "pins": 6,
+  "siteMarker": true,
+  "layers": [
+   "elem",
+   "mid",
+   "high",
+   "care",
+   "kiga",
+   "lib",
+   "station",
+   "aca",
+   "apt",
+   "subway"
+  ],
+  "entryCard": true,
+  "bar": "정비구역 · 실거래 · 학군 · 역",
+  "tabsGone": true,
+  "panelHidden": false,
+  "overflow": 0
+ },
+ "labelClick": "서금사5사업시행인가",
+ "sheet": {
+  "open": true,
+  "title": "서금사재정비촉진5구역",
+  "sections": [
+   "진행현황",
+   "사업 정보 · 건축 계획",
+   "입지 · 교통",
+   "구역 현황",
+   "학군 · 교육",
+   "실거래 · 주변 시세",
+   "인근 구역 비교"
+  ],
+  "kpis": [
+   "구역면적19.4만㎡",
+   "계획세대3,802세대",
+   "구역정보 갱신2026.09.30부산시",
+   "최근접 역서동 1,005m",
+   "최근 30일0건",
+   "최근 90일5건",
+   "최근 1년28건"
+  ],
+  "tables": 2,
+  "len": 2321,
+  "snippet": "구역면적\n19.4만㎡\n계획세대\n3,802세대\n구역정보 갱신\n2026.09.30부산시\n최근접 역\n서동 1,005m\n진행현황\n부산시 통합홈페이지 추진경과\n✓\n예정구역지정\n2007-05-23\n✓\n정비계획 수립 및 정비구역 지정\n2022-03-02\n✓\n추진위원회 구성\n2018-05-04\n✓\n조합설립인가\n2022-06-08\n5\n사업시행계획인가\n2024-07-29\n6\n관리처분계획\n—\n7\n착공\n—\n8\n준공\n—\n9\n해제\n—\n\n⚠ 부산시 통합홈페이지 표기 그대로입니다. 이 구역은 단계별 날짜 순서가 맞지 않는 항목이 1곳 있습니다(변경 인가일이 반영되거나 원문 입력 오류일 수 있음).\n\n사업 정보 · 건축 계획\n공개 자료 기준\n사업유형\n재정비촉진\n진행단계\n사업시행인가\n구·군 / 위치\n금정구 · 서동 557-16번지 일원\n서명로 15-1, 3층\n구역면적\n19.4만㎡ (193,895㎡)\n계획세대수\n3,802세대\n조합원\n2,301명\n건축규모\n26개동 · 지하7층 · 지상49층\n연면적\n781,588㎡\n용적률 · 건폐율\n용적률 288.91% (상한용적률 · 5-2BL 419.29 · 5-3BL 419.19) · 건폐율 13.39~21.37% (BL별)\n평형 구성\n39㎡ 임대 386 "
+ },
+ "other": {
+  "title": "사직4",
+  "sections": [
+   "진행현황",
+   "사업 정보 · 건축 계획",
+   "입지 · 교통",
+   "구역 현황",
+   "학군 · 교육",
+   "실거래 · 주변 시세"
+  ],
+  "rows": 24,
+  "tables": 1,
+  "txt": "구역면적\n—\n계획세대\n1,712세대\n구역정보 갱신\n2025.01.03부산시\n최근접 역\n사직 554m\n진행현황\n부산시 통합홈페이지 추진경과\n✓\n예정구역지정\n—\n✓\n정비계획 수립 및 정비구역 지정\n2024-10-23\n✓\n추진위원회 구성\n2025-01-03\n4\n조합설립인가\n2026-09-18\n5\n사업시행계획인가\n—\n6\n관리처분계획\n—\n7\n착공\n—\n8\n준공\n—\n9\n해제\n—\n사업 정보 · 건축 계획\n공개 자료 기준\n사업유형\n재개발\n진행단계\n조합설립\n구·군 / 위치\n동래구\n부산광역시 동래구 중앙대로 1275-1, 402호\n구역면적\n계획세대수\n1,712세대\n건축규모\n연면적\n용적률 · 건폐율\n평형 구성\n추진주체 · 시공사\n추진주체 추진위원회 · 시공사 확인 중\n자료 기준\n2026.10.31 부산시 추진현황 기준일\n구역정보 갱신 2025.01.03 부산시 통합홈페이지\n입지 · 교통\n구역 중심에서 직선거리\n3\n사직역 3호선\n554m · 도보 10분\n3\n종합운동장역 3호선\n1,173m · 도보 20분\n34\n미남역 3호선 · 4호선\n1,237m · 도보 21분\n카카오맵\n거리뷰\n네이버지도\n뉴스 검색\n공고 검색\n재개발닷컴 원문 ↗\n부산시 원문 ↗\n구역 현황\n재개발닷컴 공개 자료\n사업면적\n96,083㎡\n공급세대\n4세대\n소유자\n1,067명 (추정)\n평균 대지지분\n90㎡ (27.2평)\n노후도(30년)\n291 / 333 (87.3%)\n호수밀도\n50.2호/ha (482호)\n기존 건축물\n1,009세대 · 아파트 748세대 (74%) · 단독 261세대 (26%)\n용적률 · 건폐율\n—\n시공사\n대우건설\n학군 · 교육\n구역에서 가까운 학교\n학\n거학초등학교\n385m · 도보 7분\n학\n부산교육대학교부설초등학교\n583m · 도보 10분\n실거래 · 주변 시세\n재개발닷컴 집계\n최근 30일\n0건\n최근 90일\n0건\n최근 1년\n34건\n다세"
+ },
+ "zoomout": {
+  "labels": 0,
+  "count": "385곳 · 경계 102"
+ },
+ "closed": {
+  "isFs": false,
+  "homeVisible": "1",
+  "overflow": 0
+ },
+ "reopen": {
+  "isFs": true,
+  "zoom": 11
+ },
+ "tabexit": {
+  "before": true,
+  "afterFs": false,
+  "pane": "pane-lounge"
+ },
+ "dark": {
+  "open": true,
+  "sections": [
+   "진행현황",
+   "사업 정보 · 건축 계획",
+   "입지 · 교통",
+   "구역 현황",
+   "학군 · 교육",
+   "실거래 · 주변 시세"
+  ]
+ },
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+  "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+ ],
+ "pageerrors": []
+}
