@@ -875,7 +875,8 @@
     var btn = $('sg5cmSubmit');
     if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
     fmsg(S.photo ? '사진을 올리는 중입니다…' : '등록 중입니다…');
-    uploadPhoto()['catch'](function () { return ''; }).then(function (url) {
+    var photoMissed = false;
+    uploadPhoto()['catch'](function () { photoMissed = !!S.photo; return ''; }).then(function (url) {
       return apiPost({
         action: 'community-post', title: title, body: body, cat: currentCat(wel),
         anon: anonMode, nick: nick, anonId: it.anonId, owner: !!(W.sg5OwnerApproved && W.sg5OwnerApproved()),
@@ -902,7 +903,7 @@
       }
       renderFeed();
       syncHome();
-      toast('글이 등록되었습니다.');
+      toast(photoMissed ? '사진은 올리지 못해 글만 등록했습니다.' : '글이 등록되었습니다.');
       if (d.post) openPost(d.post.id);
     })['catch'](function (e) {
       var code = String((e && e.message) || '');
