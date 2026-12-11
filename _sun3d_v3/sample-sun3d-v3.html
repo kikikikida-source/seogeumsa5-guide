@@ -904,9 +904,9 @@ html[data-theme="dark"] .verdict .vi{background:rgba(255,255,255,.10)}
 
 </div>
 
-<!-- v306 — 로컬 Three.js(UMD) · WebGL GPU 엔진. 둘 중 하나라도 없으면 Canvas 2D(v305)로 그대로 돈다. -->
+<!-- v307 — 로컬 Three.js(UMD) · WebGL GPU 엔진. 둘 중 하나라도 없으면 Canvas 2D(v305)로 그대로 돈다. -->
 <script src="three.min.js"></script>
-<script src="gpu-v306.js"></script>
+<script src="gpu-v307.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2210,7 +2210,20 @@ var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
 /* v306 — GPU(WebGL) 레이어. S3 는 init 에서 만든다 */
 var gcv=document.getElementById("gcv");
 var S3=null, S3REASON=null, S3INFO={calls:0,ms:0};
-var GPU_T=0, GPU_SLOW=0, GPU_DPR=2.5;
+/* ══ v307 · GPU 버퍼 비율 (팅김 방지 핵심) ═════════════════════════════
+   2026-12-11 22:12 사용자 "버벅대네?! 막 팅기기도 하고"
+   · v306 은 GPU_DPR 2.5 + 4× MSAA + 2048² 그림자 + 2D 캔버스 DPR 3 으로 갤럭시
+     (기기 DPR 3.5)에서 버퍼 하나가 975×1950×4×4(MSAA)×2(색·깊이) ≈ 120MB 였다.
+     탭이 통째로 다시 뜨는 것(팅김)은 이 메모리/필레이트가 원인이다.
+   · v307 은 GPU 버퍼 1.75(1440px+ 데스크탑만 2.0) · MSAA 없음 · 그림자 1024² → ≈ 12MB.
+     2D 오버레이 캔버스도 3.0 → 2.0 으로 낮춰 1,170×2,532 → 780×1,688 로 줄였다.
+   · 아주 느린 기기는 이 비율을 1.75 → 1.5 → 1.25 → 1.0 으로 스스로 내린다. */
+var GPU_T=0, GPU_SLOW=0, GPU_DPR=1.75, GPU_DN=0, GPU_LOCK=false;
+function gpuCap(){ return VW>=1440?2.0:1.75; }
+function gpuDprNow(){
+  var v=gpuCap()-0.25*GPU_DN;
+  return Math.max(1.0, Math.min(DPR||1, v));
+}
 var VW=0, VH=0, DPR=1, focal=500, VCY=0;
 var cam={x:0,y:0,z:0}, fwd={x:0,y:0,z:1}, rgt={x:1,y:0,z:0}, upv={x:0,y:1,z:0};
 var TARGET={x:350,y:70,z:276};
@@ -2519,7 +2532,11 @@ function syncHudSoon(){}
    기기·화면·장면(FPS)에 맞는 값을 스스로 찾는다.
    ※ 캔버스 버퍼는 정수 픽셀이라, 변환은 DPR 이 아니라 실제 비율(wpx/VW)로 잡는다.
      DPR 2.75 같은 값에서도 1:1 픽셀 대응이 되어 흐려지지 않는다. */
-var DPR_MAX=3.5, DPR_LOCK=3.0;
+var DPR_MAX=2.0, DPR_LOCK=2.0;
+/* ══ v307 — 2D 오버레이 캔버스 상한을 3.0 → 2.0 으로
+   능한 것(지형·건물·그림자)은 WebGL 버퍼가 그린다. 2D 캔버스는 동 배지·이름표·
+   태양궤적만 얹는 층인데도 3.0(1,170×2,532 = 11.9MB)로 잡혀 있었다 — 2.0(780×1,688 = 5.3MB)
+   으로 줄인다. 배지 글씨는 2.0 에서도 충분히 선명하다(기기 픽셀 2배 렌더). */
 /* ══ v305 · 화질은 한 번 정하고 쓰는 동안 바꾸지 않는다 (버퍼 재할당 제거)
    ────────────────────────────────────────────────────────────────
    [증상] 2026-12-11 20:00 사용자 "3d 지도가 버벅대는 원인을 파악하고 해법을 적용해줘"
@@ -2556,6 +2573,9 @@ function snapPx(v){ return Math.round(v*DPR)/DPR; }
    한 단계(3.0 → 2.7 → 2.45) 낮춘다. 드래그 중·정지 직후에는 절대 바꾸지 않는다. */
 function qualityTick(now,dt){
   if(QLOCK||DPROVR) return;
+  /* v307 — GPU 경로는 해상도 사다리를 GPU 쪽(GPU_DN)이 따로 맡는다. 여기서 2D 캔버스를
+     다시 잡으면 버퍼 재할당(25~35ms)만 더해진다. */
+  if(S3&&S3.ok) return;
   if(now-(QSTAT.t||0)<900) return;
   QSTAT.t=now;
   QSTAT.dt+=(Math.min(64,dt)-QSTAT.dt)*0.30;
@@ -2564,8 +2584,8 @@ function qualityTick(now,dt){
   if(now<(QSTAT.cool||0)) return;
   /* 정말 무너졌을 때만(그리기 26ms 초과가 30초 넘게 이어짐) 한 칸 */
   if(QSTAT.draw>26){
-    if(++QSTAT.slow>=34 && DPR_LOCK>2.45){
-      DPR_LOCK=Math.max(2.45, DPR_LOCK-0.28); QSTAT.slow=0; QSTAT.cool=now+20000;
+    if(++QSTAT.slow>=34 && DPR_LOCK>1.61){
+      DPR_LOCK=Math.max(1.6, DPR_LOCK-0.2); QSTAT.slow=0; QSTAT.cool=now+20000;
       resize(); S.dirty=true;
     }
   }else QSTAT.slow=0;
@@ -2604,7 +2624,9 @@ function resize(){
   /* 픽셀 격자에 붙은 얇은 선이 흐려지지 않게 */
   ctx.imageSmoothingEnabled=true;
   /* v306 — WebGL 레이어도 같은 CSS 크기로 맞춘다(버퍼 비율은 GPU 쪽에서 한도) */
-  if(S3&&S3.ok){ try{ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }catch(e){ S3REASON="resize:"+(e&&e.message); } }
+  if(S3&&S3.ok){ try{ S3.resize(VW,VH,gpuDprNow()); GPU_DPR=gpuDprNow();
+      /* GPU 버퍼가 새로 잡혔으면(지난 그림이 사라졌으면) 바로 다시 그린다 */
+      if(!S3.blank||S3.blank()) S.dirty=true; }catch(e){ S3REASON="resize:"+(e&&e.message); } }
   syncDockVar();
   updateFocal();
   collectUIBOX();
@@ -6615,6 +6637,8 @@ function drawLabels(){
   /* 카드가 다 떠오를 때까지(투명도 감쇠) 몇 프레임 더 그린다 */
   if(fading && !LBSM._q){
     LBSM._q=1;
+    /* v307 — 카메라가 그대로여도 배지 투명도가 오르는 중이면 다시 그려야 한다 */
+    ovInvalidate();
     requestAnimationFrame(function(){ LBSM._q=0; try{ draw(); }catch(e){} });
   }
 }
@@ -7523,9 +7547,13 @@ function needsPaint(){
     var vh=(window.innerHeight||800);
     if(r.bottom<-4||r.top>vh+4) return false;              /* 화면 밖 — 그릴 이유가 없다 */
     if(S3&&S3.ok){
-      /* GPU 경로 — 2D 캔버스는 오버레이만이라 픽셀 검사 대신 WebGL 버퍼를 본다 */
+      /* GPU 경로 — 2D 캔버스는 오버레이만이라 픽셀 검사 대신 WebGL 버퍼를 본다
+         v307 — 비교 기준은 2D 오버레이 DPR 이 아니라 GPU 버퍼 비율이다(둘이 다르다). */
       if(!(gcv.width>12&&gcv.height>12)) return true;
-      if(Math.abs(r.width*DPR-gcv.width)>3||Math.abs(r.height*DPR-gcv.height)>3) return true;
+      /* v307 — 컨텍스트를 잃었으면 다시 그릴 이유가 있다(복구 판단을 앞당긴다) */
+      try{ if(S3.state&&S3.state().lost) return true; }catch(e){}
+      var gd=gpuDprNow();
+      if(Math.abs(r.width*gd-gcv.width)>3||Math.abs(r.height*gd-gcv.height)>3) return true;
       if(!loopAlive()) return true;
       return false;
     }
@@ -7728,10 +7756,22 @@ function gpuBuildLabels(){
     LABELS.push({x:anc.x,y:anc.y,rw:b.w*0.34,b:b,sel:(b.id===mainBox().id)&&S.mode!=="window"});
   }
 }
+/* v307 — 2D 오버레이(동 배지 26개·이름표·태양궤적·나침반·선택)를 매 프레임 다시 그리던 것을
+   '바뀔 때만'으로 바꿨다. 카메라·태양·크기·선택이 그대로인 프레임(차만 움직이는 프레임)에서는
+   2D 캔버스를 건드리지 않는다 — 2D 캔버스는 픽셀을 그대로 들고 있으므로 지우면 오히려 손해다.
+   (v306 은 화면이 멈춰 있어도 clearRect + 배지 26개 + 이름표 + 궤적을 매 프레임 다시 그려
+    갤럭시에서 DPR 3.5 캔버스(1,170×2,532)를 초당 120번 청소했다 — 버벅임의 절반이었다.) */
+var OV={key:'',mode:'',w:0,h:0,n:0,skip:0};
+function overlayKeyNow(){
+  return sceneKey()+'|'+(S.sel===undefined?'':S.sel)+'|'+S.wbay+'|'+
+    Math.round((S.wt||0)*100)+'|'+Math.round((S.wu||0)*100)+'|'+
+    Math.round((S.wyaw||0)*100)+'|'+Math.round((S.wpitch||0)*100);
+}
+function ovInvalidate(){ OV.key=''; }
 function gpuDrawInner(){
   var sun=sunAt(S.t), room=null, F=null, bay=null, st=null;
   /* 4베이 단면은 2D 단면도(방 네 개를 한눈에)를 그대로 쓴다 — GPU 방 하나로는 표현되지 않는다 */
-  if(S.mode==="window" && S.wbay<0){ try{ S3.skip(); }catch(e){} drawWindowView(); return; }
+  if(S.mode==="window" && S.wbay<0){ try{ S3.skip(); }catch(e){} ovInvalidate(); drawWindowView(); return; }
   if(S.mode==="window"){
     F=roomFrame(); bay=F.bays.list[clamp(S.wbay,0,BAY_SPEC.length-1)];
     var t=clamp(S.wt,1.0,ROOM_DEP-0.18);
@@ -7751,15 +7791,38 @@ function gpuDrawInner(){
     updateCam();
     try{ carStep(); }catch(e){}
   }
-  /* v306.1 — 아주 느린 기기 안전판: 프레임이 오래(90프레임 연속 26ms 초과) 밀리면
-     GPU 버퍼 비율을 2.5 → 2.2 → 1.9 → 1.6 으로 한 단계씩 내린다(화면은 그대로). */
+  /* v307 — 아주 느린 기기 안전판. v306 은 26ms 초과가 90프레임(1.5초) 연속돼야 내려가서
+     버벅이는 동안 버텼다. 이제 24ms 초과가 20프레임(≈0.3초)이면 한 단계(0.25) 내린다.
+     한 번 내리면 다시 올리지 않는다 — 오르내리는 흔들림이 없고, 팅기지 않는 쪽이 먼저다. */
   var _gn=performance.now(), _gdt=_gn-(GPU_T||_gn); GPU_T=_gn;
-  if(_gdt>0&&_gdt<400){
+  /* v307 — 느린 기기 판단은 '지금 화면이 움직이는 중'인 프레임만 센다. 쉬는 중에는
+     33ms 간격으로 일부러 건너뛰므로 간격이 크게 찍힌다(그걸 느린 기기로 오판하면
+     가만히 둔 화면이 흐려진다 — 2026-12-11 검증에서 실제로 1.75 → 1.5 로 내려갔다). */
+  var _busy=!!(drag||pinch||S.anim||TWEEN||S.play)||Math.abs(S.vaz)>2.4e-4||Math.abs(S.vpolar)>2.4e-4;
+  if(_busy&&_gdt>0&&_gdt<400){
     if(_gdt>26) GPU_SLOW++; else GPU_SLOW=Math.max(0,GPU_SLOW-0.5);
-    if(GPU_SLOW>90&&GPU_DPR>1.61){
-      GPU_DPR=Math.max(1.6,GPU_DPR-0.3); GPU_SLOW=0;
-      try{ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }catch(e){}
+    if(!GPU_LOCK&&GPU_SLOW>20&&gpuDprNow()>1.01){
+      GPU_DN++; GPU_SLOW=0;
+      try{ S3.resize(VW,VH,gpuDprNow()); GPU_DPR=gpuDprNow(); }catch(e){}
+      try{ S.edgesNo=(S.edgesNo||0)+1; }catch(e){}
     }
+  }else if(!_busy){ GPU_SLOW=Math.max(0,GPU_SLOW-0.5); }
+  /* v307 — 컨텍스트를 잃은 채로 3초를 넘기면 Canvas 2D(v305)로 내려선다.
+     (프레임 수로 세면 30fps 페이싱 탓에 너무 늦다. three 가 복구하면 그대로 GPU 로 돌아간다.) */
+  var _lost=null;
+  try{ _lost=(S3.state&&S3.state()); }catch(e){}
+  if(_lost&&_lost.lost){
+    if(!S.lostAt) S.lostAt=performance.now();
+    if(performance.now()-S.lostAt>3000){
+      try{ gcv.style.display="none"; }catch(e){}
+      try{ S3.dispose&&S3.dispose(); }catch(e){}
+      S3=null; S3REASON="ctx-lost"; ovInvalidate(); S.dirty=true;
+      S.lostAt=0;
+      setTimeout(function(){ try{ draw(); }catch(e){} },0);
+      return;
+    }
+  } else if(_lost){
+    if(S.lostAt){ S.lostAt=0; S.dirty=true; ovInvalidate(); try{ S3.resize(VW,VH,gpuDprNow()); }catch(e){} }
   }
   try{
     S3.render({
@@ -7769,26 +7832,34 @@ function gpuDrawInner(){
     });
     S3INFO=S3.info();
   }catch(e){ S.drawErr=(S.drawErr||0)+1; if(!STAGEERR._msg) STAGEERR._msg="gpu: "+(e&&e.message||e); }
-  /* 2D 오버레이 — 배지·이름표·태양궤적·선택·나침반 (장면은 GPU) */
-  ctx.save();
-  ctx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);
-  ctx.clearRect(0,0,VW,VH);
-  if(S.mode==="window"){
-    if(F&&bay){
-      try{ drawWinChip(F,bay,st); }catch(e){}
-      try{ drawMiniPlan(F,bay); }catch(e){}
+  /* 2D 오버레이 — 배지·이름표·태양궤적·선택·나침반 (장면은 GPU)
+     v307 — 카메라·태양·크기·선택이 그대로면 다시 그리지 않는다(이미 있는 픽셀을 그대로 둔다). */
+  var _ok=overlayKeyNow();
+  var _need=(_ok!==OV.key)||OV.mode!==S.mode||OV.w!==cv.width||OV.h!==cv.height;
+  OV.mode=S.mode; OV.w=cv.width; OV.h=cv.height;
+  if(!_need){ OV.skip++; }
+  else {
+    OV.key=_ok; OV.n++;
+    ctx.save();
+    ctx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);
+    ctx.clearRect(0,0,VW,VH);
+    if(S.mode==="window"){
+      if(F&&bay){
+        try{ drawWinChip(F,bay,st); }catch(e){}
+        try{ drawMiniPlan(F,bay); }catch(e){}
+      }
+    }else{
+      stage("sun",function(){ drawSunPath(sun,false); drawSun(sun); });
+      gpuBuildLabels();
+      stage("labels",drawLabels);
+      stage("landmarks",drawLandmarkLabels);
+      stage("transitlbl",drawTransitLabels);
+      stage("z6hit",updateZone6Hit);
+      stage("selection",function(){ drawSelection(sun); });
+      stage("cardinals",drawCardinals);
     }
-  }else{
-    stage("sun",function(){ drawSunPath(sun,false); drawSun(sun); });
-    gpuBuildLabels();
-    stage("labels",drawLabels);
-    stage("landmarks",drawLandmarkLabels);
-    stage("transitlbl",drawTransitLabels);
-    stage("z6hit",updateZone6Hit);
-    stage("selection",function(){ drawSelection(sun); });
-    stage("cardinals",drawCardinals);
+    ctx.restore();
   }
-  ctx.restore();
 }
 function drawInner(){
   if(S3&&S3.ok){ gpuDrawInner(); return; }
@@ -9548,7 +9619,7 @@ function tickBody(now,dt){
     /* v305 — 회전은 20ms 간격으로만 각도를 올린다. 초당 3.4° 라
        프레임당 1px 도 안 되므로 회전이 눈에 띄게 거칠어지지 않고, 각도가 그대로인
        프레임은 '정지 화면'이 되어 캐시(복사 1ms)로 넘어간다 — 차는 그대로 움직인다. */
-    var autoCap=20;
+    var autoCap=33;
     if(now-(S.autoDraw||0)>=autoCap){
       S.az+=AUTO_DPS*Math.min(120,S.autoAcc)/1000; S.autoAcc=0; S.autoDraw=now;
       S.azT=S.az; S.vaz=0;
@@ -9626,17 +9697,23 @@ function tickBody(now,dt){
   }
   if(Math.abs((S.cyT||0)-S.cy)>0.4){ S.cy+=(S.cyT-S.cy)*Math.min(1,dt*0.020); updateFocal(); moving=true; }
 
+  /* ══ v307 · 프레임 페이싱 (사용자 "버벅대네?! 막 팅기기도 하고") ══════
+     v306 은 `||(S3&&S3.ok)` 때문에 화면이 멈춰 있어도 — 차만 움직여도 — 죽을 때까지
+     초당 120장을 그렸다. 이제
+       · 손가락·관성·프리셋 보간·재생: 최대 주사율(그 자리에서 바로 반응)
+       · 카메라가 멈춰 차만 움직이는 프레임: 30fps(33ms) — 2D 오버레이는 바뀔 때만
+       · 창가(1인칭)처럼 움직이는 것이 없을 때: 아예 그리지 않는다(preserveDrawingBuffer). */
+  var PACE_IDLE=33;
   if(S.play){
     S.t+=dt*0.0508;
     if(S.t>1080) S.t=420;
-    /* v262 — 재생 중에는 시간 쪽 DOM 만(무거운 표·스트립은 100~180ms 간격) */
-    updateTimeUI(now,false); draw(); moving=false;
-  }else if(moving||S.dirty||drag||pinch||CARLIVE>0||(S3&&S3.ok)){
-    /* v306 — WebGL 은 매 합성마다 새 버퍼가 필요하다(정지 화면에서도 다시 그린다).
-       GPU 비용은 draw call 30~80 · JS 0.3~1ms 라 120Hz 에서도 부담이 없다.
-       (2D 시절처럼 '안 움직이면 안 그린다'를 쓰면 브라우저가 버퍼를 비운 뒤
-        흰 캔버스가 한 프레임 보일 수 있다) */
-    draw();
+    /* v307 — 재생도 30fps 상한. 해가 13초에 하루를 지나므로 33ms 에 1.7분이 지나간다 */
+    if(now-(S.lastDraw||0)>=PACE_IDLE||S.dirty||drag||pinch){
+      updateTimeUI(now,false); draw(); S.lastDraw=now;
+    }
+    moving=false;
+  }else if(moving||S.dirty||drag||pinch){
+    draw(); S.lastDraw=now;
     if(moving){
       el.dial.style.transform="rotate("+(-(viewAz()-180))+"deg)";
       if(el.cN||el.cS){
@@ -9645,6 +9722,18 @@ function tickBody(now,dt){
         if(el.cS) el.cS.style.transform="translateX(-50%) rotate("+cth2+"deg)";
       }
     }
+  }else if(S3&&S3.ok){
+    /* 멈춤 — 단지 뷰는 차·신호등만 움직이므로 30fps 로만 다시 그립니다.
+       창가(1인칭)는 움직이는 것이 없어 거의 그리지 않되, 0.5초에 한 번만 다시 그려
+       (기기·드라이버가 버퍼를 버려도) 빈 화면이 남지 않게 한다. */
+    if(S.mode==="window"){
+      if(now-(S.lastDraw||0)>=500){ draw(); S.lastDraw=now; }
+    }else if(CARLIVE>0&&now-(S.lastDraw||0)>=PACE_IDLE){
+      draw(); S.lastDraw=now;
+    }
+  }else if(CARLIVE>0){
+    /* 2D 폴백 경로 — 차를 움직이려면 매 프레임 그려야 한다 */
+    draw();
   }
   S.dirty=false;
 }
@@ -9771,7 +9860,7 @@ function init(){
                SIGS:signalData(), O_LAT:O_LAT, O_LON:O_LON, KX:KX, KZ:KZ }
       });
       S3REASON=S3&&S3.ok?null:(S3&&S3.reason||"unknown");
-      if(S3&&S3.ok){ S3.resize(VW,VH,Math.min(DPR,GPU_DPR)); }
+      if(S3&&S3.ok){ S3.resize(VW,VH,gpuDprNow()); GPU_DPR=gpuDprNow(); }
       else if(gcv) gcv.style.display="none";
     }else{
       S3REASON=window.THREE?"no-engine":"no-three";
@@ -9943,15 +10032,31 @@ function init(){
   window.SUN3D.resized=function(){ return repaintAll(); };
   window.SUN3D.repaint=function(){ return repaintAll(); };
   window.SUN3D.blank=isBlankCanvas;
-  /* v306 — GPU 엔진 상태(검증용): draw call·삼각형·그리기 시간 */
+  /* v306 — GPU 엔진 상태(검증용): draw call·삼각형·그리기 시간
+     v307 — 그림자·버퍼 해상도·VRAM 추정·그룹별 삼각형(stats)도 함께 */
   window.SUN3D.gpu=function(){
     var o=S3&&S3.ok?S3.info():{ok:false,reason:S3REASON};
     o.on=!!(S3&&S3.ok); o.reason=S3REASON; o.dprCap=GPU_DPR;
+    o.gpuDpr=gpuDprNow(); o.ovDpr=DPR; o.dn=GPU_DN;
+    o.ovDraws=OV.n; o.ovSkips=OV.skip;
+    if(S3&&S3.ok&&S3.state){ var st=S3.state(); o.lost=st.lost; o.lostN=st.lostN; }
     return o;
+  };
+  /* v307 — 검증용 상세 통계(그룹별 삼각형·버퍼·VRAM·그림자) */
+  window.SUN3D.gpuStats=function(){ try{ return S3&&S3.ok?S3.stats():null; }catch(e){ return null; } };
+  window.SUN3D.pacing=function(){
+    return {frames:S.frames||0, draws:S.drawOk||0, ovDraws:OV.n, ovSkips:OV.skip,
+      gpuDpr:gpuDprNow(), gpuCap:gpuCap(), dn:GPU_DN, slow:GPU_SLOW,
+      ovPx:[cv.width,cv.height], gPx:[gcv.width,gcv.height], css:[Math.round(VW),Math.round(VH)]};
+  };
+  window.SUN3D.gpuLock=function(on){
+    /* 검증용 — 자동 사다리(느린 기기 판단)를 잠그고 지금 비율을 유지한다 */
+    GPU_LOCK=!!on; if(!on) GPU_SLOW=0;
+    return {lock:GPU_LOCK, dpr:gpuDprNow()};
   };
   window.SUN3D.gpuReset=function(){
     if(!(S3&&S3.ok)) return false;
-    S3.resize(VW,VH,Math.min(DPR,2.5)); S.dirty=true; return true;
+    GPU_DN=0; S3.resize(VW,VH,gpuDprNow()); GPU_DPR=gpuDprNow(); S.dirty=true; return true;
   };
   window.SUN3D.gpuDebug=function(){ try{ return S3&&S3.ok?S3.debug():null; }catch(e){ return null; } };
   window.SUN3D.gpuMeshes=function(){ try{ return S3&&S3.ok?S3.meshes():null; }catch(e){ return null; } };
