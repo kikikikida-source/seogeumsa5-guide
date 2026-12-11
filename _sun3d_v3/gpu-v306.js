@@ -312,12 +312,12 @@ window.__SG5_GPU_ENGINE = function (M) {
   /* 원경 산릉 — 2D 화면의 지평선 실루엣을 3D 로. 카메라가 낮춰 봐도 지평선이 비지 않는다 */
   function buildHills() {
     var seg = 96, arr = [], cols = [], idx = [], i;
-    var inner = 3200, outer = 6200;
-    var dark = P.dk ? [0.055, 0.075, 0.105] : [0.60, 0.66, 0.62];
-    var far = P.dk ? [0.09, 0.12, 0.16] : [0.72, 0.78, 0.78];
+    var inner = 3000, outer = 5200;
+    var dark = P.dk ? [0.07, 0.09, 0.12] : [0.66, 0.71, 0.68];
+    var far = P.dk ? [0.10, 0.13, 0.17] : [0.78, 0.83, 0.84];
     for (i = 0; i <= seg; i++) {
       var th = i / seg * Math.PI * 2;
-      var h = 16 + 11 * Math.sin(th * 3 + 1.1) + 7 * Math.sin(th * 7 + 0.4) + 4 * Math.sin(th * 13);
+      var h = 9 + 7 * Math.sin(th * 3 + 1.1) + 4 * Math.sin(th * 7 + 0.4) + 2 * Math.sin(th * 13);
       var x1 = 300 + Math.cos(th) * inner, z1 = 240 + Math.sin(th) * inner;
       var x2 = 300 + Math.cos(th) * outer, z2 = 240 + Math.sin(th) * outer;
       arr.push(x1, 6, z1, x1, h, z1, x2, h * 1.6, z2, x2, 4, z2);
@@ -1037,7 +1037,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     camera.lookAt(V3);
     camera.fov = 2 * Math.atan((o.VH * 0.5) / Math.max(40, o.focal)) * 180 / Math.PI;
     camera.near = o.mode === 'window' ? 0.06 : 0.6;
-    camera.far = 6000;
+    camera.far = 7200;
     camera.updateProjectionMatrix();
     /* v273 의 VCY(하단 독 보정)를 그대로 재현 — 투영 중심을 위로 올린다 */
     var e = camera.projectionMatrix.elements;
