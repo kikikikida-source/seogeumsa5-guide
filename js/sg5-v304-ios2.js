@@ -180,6 +180,7 @@
     /* ══ #9 평형 구성 — 4단 램프 마감(라벨·범례 정렬) ═══════════════ */
     'html:root body #design .ig2-mix-bar{height:30px;border-radius:8px;gap:2px;background:transparent;}',
     'html:root body #design .ig2-mix-bar i{font-size:11.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;min-width:0;padding:0 2px;overflow:hidden;}',
+    'html:root body #design .ig2-mix-bar i:last-child{justify-content:flex-start !important;padding-left:6px;}',
     'html:root body #design .ig2-mix-legend{gap:5px 10px;}',
     'html:root body #design .ig2-mix-it i{width:9px;height:9px;border-radius:2.5px;}',
     'html:root body #design .ig2-mix-it span{font-size:11.5px;font-weight:700;}',
