@@ -19,14 +19,14 @@
     "ver": "v307",
     "title": "서금사5구역 조합원 정보소통공간",
     "href": "https://seogeumsa5-guide.vercel.app/index.html",
-    "len": 2466888
+    "len": 2466898
   },
   "first": {
     "gpu": {
-      "calls": 74,
-      "triangles": 96226,
-      "ms": 0.4,
-      "frames": 167,
+      "calls": 73,
+      "triangles": 96094,
+      "ms": 0.7,
+      "frames": 26,
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "map": 1024,
       "dpr": 1.75,
@@ -36,15 +36,15 @@
       "gpuDpr": 1.75,
       "ovDpr": 2,
       "dn": 0,
-      "ovDraws": 146,
-      "ovSkips": 21,
+      "ovDraws": 10,
+      "ovSkips": 16,
       "lost": false,
       "lostN": 0
     },
     "stats": {
-      "triangles": 96226,
-      "calls": 74,
-      "ms": 0.4,
+      "triangles": 96094,
+      "calls": 73,
+      "ms": 0.7,
       "buffer": {
         "px": [
           655,
@@ -81,7 +81,7 @@
           "objs": 29
         },
         "live": {
-          "tris": 1440,
+          "tris": 1512,
           "objs": 5
         },
         "room": {
@@ -94,14 +94,14 @@
         "nbRoof": 2647,
         "trees": 1469,
         "wings": 26,
-        "cars": 32
+        "cars": 34
       }
     },
     "pacing": {
-      "frames": 552,
-      "draws": 167,
-      "ovDraws": 146,
-      "ovSkips": 21,
+      "frames": 864,
+      "draws": 26,
+      "ovDraws": 10,
+      "ovSkips": 16,
       "gpuDpr": 1.75,
       "gpuCap": 1.75,
       "dn": 0,
@@ -121,14 +121,14 @@
     },
     "diag": {
       "visible": true,
-      "alive": false,
-      "painted": false,
-      "need": true,
+      "alive": true,
+      "painted": true,
+      "need": false,
       "buf": [
         748,
         1580
       ],
-      "drawOk": 167,
+      "drawOk": 26,
       "drawErr": 0,
       "realloc": 2,
       "stageErr": null
@@ -161,26 +161,26 @@
       "pol": 0.2,
       "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
     },
-    "alive": false,
+    "alive": true,
     "visible": true,
     "canvases": 2,
     "hosts": 1
   },
   "still": {
-    "draws_per_s": 5.5,
-    "ov_draws_per_s": 0.0,
-    "ov_skips": 11,
+    "draws_per_s": 5.0,
+    "ov_draws_per_s": 0.5,
+    "ov_skips": 9,
     "raf": {
-      "n": 7,
-      "med": 233.4,
-      "p95": 283.4,
-      "max": 283.4
+      "n": 9,
+      "med": 166.8,
+      "p95": 233.3,
+      "max": 233.3
     },
     "p0": {
-      "frames": 576,
-      "draws": 174,
-      "ovDraws": 147,
-      "ovSkips": 27,
+      "frames": 886,
+      "draws": 46,
+      "ovDraws": 15,
+      "ovSkips": 31,
       "gpuDpr": 1.75,
       "gpuCap": 1.75,
       "dn": 0,
@@ -199,10 +199,10 @@
       ]
     },
     "p1": {
-      "frames": 620,
-      "draws": 185,
-      "ovDraws": 147,
-      "ovSkips": 38,
+      "frames": 966,
+      "draws": 56,
+      "ovDraws": 16,
+      "ovSkips": 40,
       "gpuDpr": 1.75,
       "gpuCap": 1.75,
       "dn": 0,
@@ -235,7 +235,7 @@
         1580
       ],
       "calls": 73,
-      "tri": 96058,
+      "tri": 96094,
       "onScreen": true
     },
     {
@@ -253,7 +253,7 @@
         1485
       ],
       "calls": 73,
-      "tri": 96058,
+      "tri": 96094,
       "onScreen": true
     },
     {
@@ -271,7 +271,7 @@
         1485
       ],
       "calls": 73,
-      "tri": 96022,
+      "tri": 96094,
       "onScreen": true
     },
     {
@@ -289,7 +289,7 @@
         1485
       ],
       "calls": 73,
-      "tri": 96022,
+      "tri": 96058,
       "onScreen": true
     },
     {
@@ -313,22 +313,22 @@
     {
       "round": 5,
       "closed": true,
-      "blank": false,
+      "blank": true,
       "onScreen": false
     }
   ],
-  "blank_count": 0,
+  "blank_count": 1,
   "blank_on_screen": 0,
   "drag": {
-    "az0": 180.0,
-    "az1": 201.01,
+    "az0": 179.99,
+    "az1": 187.86,
     "polar0": 34,
-    "polar1": 31.33,
+    "polar1": 33.38,
     "raf": {
-      "n": 60,
-      "med": 16.7,
-      "p95": 16.7,
-      "max": 3266.6
+      "n": 1,
+      "med": 3249.8,
+      "p95": 3249.8,
+      "max": 3249.8
     },
     "gain": {
       "az": 0.26,
@@ -469,8 +469,8 @@
       "gpuDpr": 1.75,
       "ovDpr": 2,
       "dn": 0,
-      "ovDraws": 446,
-      "ovSkips": 5120
+      "ovDraws": 243,
+      "ovSkips": 4695
     },
     "mode": "window"
   },
@@ -492,8 +492,8 @@
       "gpuDpr": 1.75,
       "ovDpr": 2,
       "dn": 0,
-      "ovDraws": 446,
-      "ovSkips": 5120
+      "ovDraws": 243,
+      "ovSkips": 4695
     },
     "theme": "dark"
   },
@@ -507,8 +507,8 @@
       "gpuDpr": 1.75,
       "ovDpr": 2,
       "dn": 0,
-      "ovDraws": 446,
-      "ovSkips": 5120
+      "ovDraws": 243,
+      "ovSkips": 4695
     }
   },
   "overflow": {
@@ -525,15 +525,15 @@
       "gpuDpr": 1.75,
       "ovDpr": 2,
       "dn": 0,
-      "ovDraws": 446,
-      "ovSkips": 5120
+      "ovDraws": 243,
+      "ovSkips": 4695
     },
     "stats": null,
     "pacing": {
-      "frames": 15112,
-      "draws": 9518,
-      "ovDraws": 446,
-      "ovSkips": 5120,
+      "frames": 16369,
+      "draws": 9347,
+      "ovDraws": 243,
+      "ovSkips": 4695,
       "gpuDpr": 1.75,
       "gpuCap": 1.75,
       "dn": 0,
@@ -560,9 +560,9 @@
         745,
         1574
       ],
-      "drawOk": 9518,
+      "drawOk": 9347,
       "drawErr": 0,
-      "realloc": 16,
+      "realloc": 17,
       "stageErr": null
     },
     "quality": {
@@ -571,8 +571,8 @@
       "cap": 2,
       "lock": false,
       "ovr": 0,
-      "draw": 17.95,
-      "dt": 56.4,
+      "draw": 1.79,
+      "dt": 60.7,
       "px": [
         745,
         1574

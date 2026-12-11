@@ -1,0 +1,156 @@
+errs-early []
+boot {"host": true, "sun3d": true, "three": true, "ver": "v307", "title": "서금사5구역 조합원 정보소통공간", "href": "https://seogeumsa5-guide.vercel.app/index.html", "len": 2466898}
+gpu {"calls": 73, "triangles": 96094, "ms": 0.7, "frames": 26, "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", "map": 1024, "dpr": 1.75, "on": true, "reason": null, "dprCap": 1.75, "gpuDpr": 1.75, "ovDpr": 2, "dn": 0, "ovDraws": 10, "ovSkips": 16, "lost": false, "lostN": 0}
+stats {"triangles": 96094, "calls": 73, "ms": 0.7, "buffer": {"px": [655, 1383], "css": {"w": 374, "h": 790}, "dpr": 1.75}, "vram": {"colorMB": 3.5, "depthMB": 3.5, "shadowMB": 4, "totalMB": 10.9}, "aa": false, "shadow": {"size": 1024, "type": "PCF"}, "groups": {"stat": {"tris": 30439, "objs": 52}, "inst": {"tris": 65262, "objs": 4}, "build": {"tris": 1530, "objs": 29}, "live": {"tris": 1512, "objs": 5}, "room": {"tris": 0, "objs": 0}}, "counts": {"nb": 4234, "nbRoof": 2647, "trees": 1469, "wings": 26, "cars": 34}}
+still {"draws_per_s": 5.0, "ov_draws_per_s": 0.5, "ov_skips": 9, "raf": {"n": 9, "med": 166.8, "p95": 233.3, "max": 233.3}, "p0": {"frames": 886, "draws": 46, "ovDraws": 15, "ovSkips": 31, "gpuDpr": 1.75, "gpuCap": 1.75, "dn": 0, "slow": 0, "ovPx": [748, 1580], "gPx": [655, 1383], "css": [374, 790]}, "p1": {"frames": 966, "draws": 56, "ovDraws": 16, "ovSkips": 40, "gpuDpr": 1.75, "gpuCap": 1.75, "dn": 0, "slow": 0, "ovPx": [748, 1580], "gPx": [655, 1383], "css": [374, 790]}}
+shot live-full.png
+shot(canvas) live-canvas-full.png 655x1383
+fullscreen [{"round": 1, "blank": false, "fs": true, "buf": [748, 1580], "calls": 73, "tri": 96094, "onScreen": true}, {"round": 1, "closed": true, "blank": false, "onScreen": false}, {"round": 2, "blank": false, "fs": true, "buf": [703, 1485], "calls": 73, "tri": 96094, "onScreen": true}, {"round": 2, "closed": true, "blank": false, "onScreen": false}, {"round": 3, "blank": false, "fs": true, "buf": [703, 1485], "calls": 73, "tri": 96094, "onScreen": true}, {"round": 3, "closed": true, "blank": false, "onScreen": false}, {"round": 4, "blank": false, "fs": true, "buf": [703, 1485], "calls": 73, "tri": 96058, "onScreen": true}, {"round": 4, "closed": true, "blank": false, "onScreen": false}, {"round": 5, "blank": false, "fs": true, "buf": [703, 1485], "calls": 73, "tri": 96058, "onScreen": true}, {"round": 5, "closed": true, "blank": true, "onScreen": false}]
+drag {"az0": 179.99, "az1": 187.86, "polar0": 34, "polar1": 33.38, "raf": {"n": 1, "med": 3249.8, "p95": 3249.8, "max": 3249.8}, "gain": {"az": 0.26, "pol": 0.2, "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"}}
+shot live-drag.png
+segments blank=0/20
+shot live-window.png
+shot(canvas) live-canvas-window.png 8x8
+shot live-bay4.png
+shot live-dark.png
+shot live-card.png
+shot live-page.png
+{
+ "boot": {
+  "host": true,
+  "sun3d": true,
+  "three": true,
+  "ver": "v307",
+  "title": "서금사5구역 조합원 정보소통공간",
+  "href": "https://seogeumsa5-guide.vercel.app/index.html",
+  "len": 2466898
+ },
+ "still": {
+  "draws_per_s": 5.0,
+  "ov_draws_per_s": 0.5,
+  "ov_skips": 9,
+  "raf": {
+   "n": 9,
+   "med": 166.8,
+   "p95": 233.3,
+   "max": 233.3
+  },
+  "p0": {
+   "frames": 886,
+   "draws": 46,
+   "ovDraws": 15,
+   "ovSkips": 31,
+   "gpuDpr": 1.75,
+   "gpuCap": 1.75,
+   "dn": 0,
+   "slow": 0,
+   "ovPx": [
+    748,
+    1580
+   ],
+   "gPx": [
+    655,
+    1383
+   ],
+   "css": [
+    374,
+    790
+   ]
+  },
+  "p1": {
+   "frames": 966,
+   "draws": 56,
+   "ovDraws": 16,
+   "ovSkips": 40,
+   "gpuDpr": 1.75,
+   "gpuCap": 1.75,
+   "dn": 0,
+   "slow": 0,
+   "ovPx": [
+    748,
+    1580
+   ],
+   "gPx": [
+    655,
+    1383
+   ],
+   "css": [
+    374,
+    790
+   ]
+  }
+ },
+ "blank_count": 1,
+ "drag": {
+  "az0": 179.99,
+  "az1": 187.86,
+  "polar0": 34,
+  "polar1": 33.38,
+  "raf": {
+   "n": 1,
+   "med": 3249.8,
+   "p95": 3249.8,
+   "max": 3249.8
+  },
+  "gain": {
+   "az": 0.26,
+   "pol": 0.2,
+   "formula": "az=az0+dx*GAIN_AZ, polar=polar0+dy*GAIN_POL"
+  }
+ },
+ "seg_blank": 0,
+ "window": {
+  "blank": false,
+  "gpu": {
+   "ok": false,
+   "reason": "ctx-lost",
+   "on": false,
+   "dprCap": 1.75,
+   "gpuDpr": 1.75,
+   "ovDpr": 2,
+   "dn": 0,
+   "ovDraws": 243,
+   "ovSkips": 4695
+  },
+  "mode": "window"
+ },
+ "bay4": {
+  "blank": false,
+  "mode": "window"
+ },
+ "dark": {
+  "blank": false,
+  "gpu": {
+   "ok": false,
+   "reason": "ctx-lost",
+   "on": false,
+   "dprCap": 1.75,
+   "gpuDpr": 1.75,
+   "ovDpr": 2,
+   "dn": 0,
+   "ovDraws": 243,
+   "ovSkips": 4695
+  },
+  "theme": "dark"
+ },
+ "card": {
+  "blank": false,
+  "gpu": {
+   "ok": false,
+   "reason": "ctx-lost",
+   "on": false,
+   "dprCap": 1.75,
+   "gpuDpr": 1.75,
+   "ovDpr": 2,
+   "dn": 0,
+   "ovDraws": 243,
+   "ovSkips": 4695
+  }
+ },
+ "overflow": {
+  "320": 0,
+  "360": 0,
+  "390": 0
+ },
+ "console_error_count": 0
+}

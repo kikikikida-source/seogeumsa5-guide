@@ -7546,7 +7546,7 @@ function needsPaint(){
     if(!(r.width>8&&r.height>8)) return false;
     var vh=(window.innerHeight||800);
     if(r.bottom<-4||r.top>vh+4) return false;              /* 화면 밖 — 그릴 이유가 없다 */
-    if(S3&&S3.ok){
+    if(S3&&S3.ok&&!S.gpuOff){
       /* GPU 경로 — 2D 캔버스는 오버레이만이라 픽셀 검사 대신 WebGL 버퍼를 본다
          v307 — 비교 기준은 2D 오버레이 DPR 이 아니라 GPU 버퍼 비율이다(둘이 다르다). */
       if(!(gcv.width>12&&gcv.height>12)) return true;
@@ -7810,18 +7810,15 @@ function gpuDrawInner(){
       try{ S.edgesNo=(S.edgesNo||0)+1; }catch(e){}
     }
   }else if(!_busy){ GPU_SLOW=Math.max(0,GPU_SLOW-0.5); }
-  /* v307 — 컨텍스트를 잃은 채로 3초를 넘기면 Canvas 2D(v305)로 내려선다.
-     (프레임 수로 세면 30fps 페이싱 탓에 너무 늦다. three 가 복구하면 그대로 GPU 로 돌아간다.) */
+  /* v307 — 컨텍스트를 잃은 채로 3초를 넘기면 Canvas 2D(v305)로 내려서서 화면을 지킨다.
+     three 가 곧 복구하는 경우가 흔하므로 엔진은 버리지 않고, 복구되면 GPU 로 돌아온다. */
   var _lost=null;
   try{ _lost=(S3.state&&S3.state()); }catch(e){}
   if(_lost&&_lost.lost){
     if(!S.lostAt) S.lostAt=performance.now();
     if(performance.now()-S.lostAt>3000){
-      try{ gcv.style.display="none"; }catch(e){}
-      try{ S3.dispose&&S3.dispose(); }catch(e){}
-      S3=null; S3REASON="ctx-lost"; ovInvalidate(); S.dirty=true;
-      S.lostAt=0;
-      setTimeout(function(){ try{ draw(); }catch(e){} },0);
+      S.gpuOff=true; S3REASON="ctx-lost"; ovInvalidate(); S.dirty=true;
+      S.lostAt=0; S.gpuCheckAt=performance.now()+4000;
       return;
     }
   } else if(_lost){
@@ -7865,7 +7862,7 @@ function gpuDrawInner(){
   }
 }
 function drawInner(){
-  if(S3&&S3.ok){ gpuDrawInner(); return; }
+  if(S3&&S3.ok&&!S.gpuOff){ gpuDrawInner(); return; }
   if(S.mode==="window"){ drawWindowView(); return; }
   updateCam();
   var sun=sunAt(S.t), sc=skyColors(sun);
@@ -9586,6 +9583,17 @@ function tick(now){
   S.frz=0;
   /* v297 — 다시 보이는 순간이면 0 크기 재시도 횟수를 되살린다 */
   if(resize._n&&(cv.width<8||cv.height<8)) resize._n=0;
+  /* v307 — WebGL 컨텍스트를 잃어 2D 로 내려선 뒤, three 가 복구했으면 GPU 로 돌아온다
+     (4초에 한 번만 확인 — 잃은 직후에 한프레임마다 재시도하지 않는다) */
+  if(S.gpuOff&&S3&&S3.ok&&now>(S.gpuCheckAt||0)){
+    var gst=null;
+    try{ gst=S3.state&&S3.state(); }catch(e){}
+    if(gst&&!gst.lost){
+      S.gpuOff=false; S3REASON=null; ovInvalidate();
+      try{ S3.resize(VW,VH,gpuDprNow()); }catch(e){}
+      S.dirty=true;
+    } else S.gpuCheckAt=now+4000;
+  }
   var dt=Math.min(64, now-(S.lastT||now)); S.lastT=now;
   S.heart=now; S.frames=(S.frames||0)+1;
   try{ guardFrame(now); }catch(e){}
@@ -9725,7 +9733,7 @@ function tickBody(now,dt){
         if(el.cS) el.cS.style.transform="translateX(-50%) rotate("+cth2+"deg)";
       }
     }
-  }else if(S3&&S3.ok){
+  }else if(S3&&S3.ok&&!S.gpuOff){
     /* 멈춤 — 단지 뷰는 차·신호등만 움직이므로 30fps 로만 다시 그립니다.
        창가(1인칭)는 움직이는 것이 없어 거의 그리지 않되, 0.5초에 한 번만 다시 그려
        (기기·드라이버가 버퍼를 버려도) 빈 화면이 남지 않게 한다. */
@@ -9763,7 +9771,7 @@ function repaintAll(){
 }
 /* 캔버스가 한 색으로만 차 있으면 '안 그려진 화면'으로 본다(마운트가 재그리기 판단에 쓴다) */
 function isBlankCanvas(){
-  if(S3&&S3.ok){
+  if(S3&&S3.ok&&!S.gpuOff){
     /* v306 — 버퍼가 새로 잡힌 뒤 다시 그리지 않았으면 진짜 빈 화면이다 */
     try{ return S3.blank? S3.blank() : !(gcv.width>8&&gcv.height>8&&S3INFO.calls>0); }catch(e){ return false; }
   }
@@ -10039,7 +10047,7 @@ function init(){
      v307 — 그림자·버퍼 해상도·VRAM 추정·그룹별 삼각형(stats)도 함께 */
   window.SUN3D.gpu=function(){
     var o=S3&&S3.ok?S3.info():{ok:false,reason:S3REASON};
-    o.on=!!(S3&&S3.ok); o.reason=S3REASON; o.dprCap=GPU_DPR;
+    o.on=!!(S3&&S3.ok&&!S.gpuOff); o.off=!!S.gpuOff; o.reason=S3REASON; o.dprCap=GPU_DPR;
     o.gpuDpr=gpuDprNow(); o.ovDpr=DPR; o.dn=GPU_DN;
     o.ovDraws=OV.n; o.ovSkips=OV.skip;
     if(S3&&S3.ok&&S3.state){ var st=S3.state(); o.lost=st.lost; o.lostN=st.lostN; }

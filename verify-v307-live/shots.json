@@ -2,8 +2,8 @@
   "live-full": {
     "gpu": {
       "on": true,
-      "calls": 79,
-      "triangles": 97360,
+      "calls": 76,
+      "triangles": 96940,
       "ms": 0.3,
       "dpr": 1.75,
       "map": 1024,
@@ -63,8 +63,8 @@
     "gpu": {
       "on": true,
       "calls": 43,
-      "triangles": 93772,
-      "ms": 0.9,
+      "triangles": 94024,
+      "ms": 1,
       "dpr": 1.75,
       "map": 1024,
       "reason": null
@@ -94,7 +94,7 @@
       "on": true,
       "calls": 43,
       "triangles": 94024,
-      "ms": 0.3,
+      "ms": 0.1,
       "dpr": 1.75,
       "map": 1024,
       "reason": null
@@ -122,9 +122,9 @@
   "live-dark": {
     "gpu": {
       "on": true,
-      "calls": 68,
-      "triangles": 96350,
-      "ms": 0.8,
+      "calls": 76,
+      "triangles": 96804,
+      "ms": 0.5,
       "dpr": 1.75,
       "map": 1024,
       "reason": null
