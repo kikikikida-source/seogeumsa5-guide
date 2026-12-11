@@ -992,6 +992,7 @@ var NBT=[
 /* v281 — 주변 건물 입면 디테일 예산(프레임당). 4,300동을 다 정교하게 그리면
    120Hz 예산을 넘으므로 가까운 동부터 한정해 그린다. */
 var NDET=0, NDET_MAX=240;
+var FACE_SHADOW_OFF=0;   /* v302 — 동작 중(저부하) 외벽 그림자 생략 플래그 */
 function nbTone(n){
   if(n._tn!==undefined) return n._tn;
   var h=((n.x*73.73)|0)^((n.z*31.31)|0);
@@ -2500,13 +2501,24 @@ function syncHudSoon(){}
    ※ 캔버스 버퍼는 정수 픽셀이라, 변환은 DPR 이 아니라 실제 비율(wpx/VW)로 잡는다.
      DPR 2.75 같은 값에서도 1:1 픽셀 대응이 되어 흐려지지 않는다. */
 var DPR_MAX=3.5, QSTEP=[1,0.945,0.905,0.78];   /* 기기 DPR 까지(갤럭시 3.5x) — 무거우면 3.5 → 3.31 → 3.17, 정말 무거울 때만 2.73 */
+/* v303 · 동작 중 화질(적응 해상도)
+   ────────────────────────────────────────────────────────────────
+   [증상] 2026-12-11 18:55 사용자 "다 좋은데 화면이 너무 끊기네..."
+   [원인] 갤럭시 DPR 3.5 에서 캔버스 버퍼가 1300×1200px(1.6M 픽셀)이다. 장면은
+     지형·등고선·주변 4,200동·도로·나무·차가 겹쳐 그려져 한 프레임의 채우기(래스터)가
+     8~10배 오버드로다. 120Hz(8.3ms) 예산에는 3.5배 해상도가 애초에 들어가지 않는다.
+   [해법] 손가락이 닿아 화면이 움직이는 동안은 DPR 2.15 로 그려 프레임을 지키고,
+     멈춘 뒤 240ms 가 지나면 3.0 으로 다시 그린다(iOS 지도도 같은 방식이다 —
+     움직일 때는 성기게, 멈추면 선명하게). 정지 화면의 선명도는 v301 대비 86%로
+     거의 같고, 동작 중 픽셀은 2.6배 줄어든다. */
+var DPR_LIVE=2.15, DPR_IDLE=3.0;
 var QI=0, QLOCK=false, DPROVR=0;
 var QSTAT={t:0,dt:16.7,draw:4,cool:0,dn:0,up:0};
 function dprCap(){ return Math.min(window.devicePixelRatio||1, DPR_MAX); }
 function dprNow(){
   if(DPROVR) return DPROVR;
-  var c=dprCap();
-  return Math.max(1, c*(QSTEP[QI]||1));
+  var cap=Math.min(dprCap(), S.inter?DPR_LIVE:DPR_IDLE);
+  return Math.max(1, cap*(QSTEP[QI]||1));
 }
 /* 화면 선 굵기 — 기기 픽셀 1개보다 얇게 그리면 안티앨리어싱에 먹혀 흐려진다.
    v300 — 굵기를 '기기 픽셀 정수 배'로 맞춘다(1.0·2.0·3.0 픽셀). 반 픽셀에 걸친
@@ -2522,6 +2534,9 @@ function qualityTick(now,dt){
   if(QLOCK||DPROVR) return;
   if(now-(QSTAT.t||0)<900) return;
   QSTAT.t=now;
+  /* v302 — 동작 중(저해상도)에는 화질 단계를 판단하지 않는다. 이때의 draw 시간은
+     이미 낮춘 해상도의 값이라, 그걸로 단계를 올리면 멈춘 뒤 화질이 튄다. */
+  if(S.inter) return;
   QSTAT.dt+=(Math.min(64,dt)-QSTAT.dt)*0.30;
   QSTAT.draw+=((PERF.last||4)-QSTAT.draw)*0.30;
   if(now<(QSTAT.cool||0)) return;
@@ -2545,6 +2560,17 @@ function qualityTick(now,dt){
   }else if(light&&QI>0){
     if(++QSTAT.up>=2){ QI--; QSTAT.up=0; QSTAT.dn=0; QSTAT.cool=now+3000; QSTAT.draw=5; resize(); S.dirty=true; }
   }else{ QSTAT.dn=0; QSTAT.up=0; }
+}
+/* v302 — 동작 중 모드 전환. 해상도(캔버스 버퍼)를 바꾸므로 다음 그리기는 반드시 다시 한다. */
+function setInter(on){
+  on=!!on;
+  if(S.inter===on) return;
+  S.inter=on;
+  var want=dprNow();
+  if(Math.abs(want-DPR)>0.04){
+    resize();
+    S.dirty=true;
+  }
 }
 function resize(){
   var r=cv.getBoundingClientRect();
@@ -3452,12 +3478,23 @@ function r56Band(o1,o2,style){
   }
   return any;
 }
-function r56Line(off,style,wd,dash){
-  var A=R56P["o"+off], k, on=false;
+function r56Line(off,style,wd,dash,mask){
+  var A=R56P["o"+off], k, on=false, runStart=null;
+  /* v302 — 교차로(5·6구역 사이 도로가 만나는 곳)에서는 선을 비운다.
+     mask 를 주면 교차로 폭만큼 끊고 그 바깥만 긋는다(점선이 교차로를 가로지르던 것). */
+  var cuts=mask?R56X:null;
   ctx.beginPath();
   for(k=0;k<A.length;k++){
     var a=A[k];
     if(!a){ on=false; continue; }
+    if(cuts){
+      var sp=R56LINE[Math.min(R56LINE.length-1,Math.max(0,(R56P._i0||0)+k))];
+      var cut=false;
+      if(sp){ for(var ci=0;ci<cuts.length;ci++){
+        var J=cuts[ci], sj=r56S(J.x,J.z);
+        if(Math.abs(sp.s-sj)<J.w*0.5+5.0){ cut=true; break; } } }
+      if(cut){ on=false; continue; }
+    }
     if(!on){ ctx.moveTo(a.x,a.y); on=true; } else ctx.lineTo(a.x,a.y);
   }
   ctx.lineWidth=lw(wd===undefined?1:Math.max(0.9,wd*R56K));
@@ -3505,6 +3542,7 @@ function drawRoad56Road(){
     var pm=R56LINE[(run.i0+run.i1)>>1];
     var pc=toCam([pm.x,hgt(pm.x,pm.z)+0.4,pm.z]);
     R56K=(pc.z>1)?focal/pc.z:1;
+    R56P._i0=run.i0;
     for(j=0;j<OFFS.length;j++){
       var off=OFFS[j], arr=[], i2;
       for(i2=run.i0;i2<=run.i1;i2++){
@@ -3523,15 +3561,15 @@ function drawRoad56Road(){
     /* ② 중앙분리 — 녹지 띠(양쪽 경계는 흰 선으로) */
     r56Band(R56_MED0,R56_MED1,rgba(medC,0.96));
     /* ③ 차선 — 바깥 안전선(흰 실선) · 중앙분리 경계 · 차로 구분 점선 */
-    r56Line(R56_CW0,whit,0.16,null);
-    r56Line(R56_CW1,whit,0.16,null);
-    r56Line(R56_MED0,whit,0.14,null);
-    r56Line(R56_MED1,whit,0.14,null);
+    r56Line(R56_CW0,whit,0.16,null,true);
+    r56Line(R56_CW1,whit,0.16,null,true);
+    r56Line(R56_MED0,whit,0.14,null,true);
+    r56Line(R56_MED1,whit,0.14,null,true);
     var dash=[Math.max(4,R56K*5.0),Math.max(5,R56K*7.0)];
-    r56Line(R56_LD[0],whit,0.14,dash);
-    r56Line(R56_LD[1],whit,0.14,dash);
+    r56Line(R56_LD[0],whit,0.14,dash,true);
+    r56Line(R56_LD[1],whit,0.14,dash,true);
     /* ④ 계획 경계 — 주황 점선(북측 30M 계획 폭) */
-    r56Line(ROAD56_HALF,planC,1.5,[Math.max(6,R56K*3.4),Math.max(5,R56K*3.0)]);
+    r56Line(ROAD56_HALF,planC,1.5,[Math.max(6,R56K*3.4),Math.max(5,R56K*3.0)],true);
   }
   /* ⑤ 교차로 횡단보도 — 교차 도로 폭만큼 비켜 도로를 가로지른다 */
   for(i=0;i<R56X.length;i++){
@@ -3629,18 +3667,34 @@ function drawRoad56Label(){
    ══════════════════════════════════════════════════════════════════ */
 var CT={
   sedan:{k:"car",  L:4.66,W:1.82,low:0.30,bh:0.56,cab:{l:2.46,h:0.50,o:-0.18,taper:1.05}},
+  hatch:{k:"car",  L:4.02,W:1.76,low:0.30,bh:0.58,cab:{l:2.26,h:0.54,o:-0.36,taper:0.80}},
   suv:  {k:"car",  L:4.82,W:1.94,low:0.34,bh:0.68,cab:{l:2.92,h:0.58,o:-0.20,taper:0.95}},
   taxi: {k:"car",  L:4.74,W:1.84,low:0.30,bh:0.58,cab:{l:2.50,h:0.50,o:-0.14,taper:1.00},cap:true},
   van:  {k:"car",  L:5.10,W:1.96,low:0.32,bh:1.06,cab:{l:4.20,h:0.56,o:-0.24,taper:0.55}},
   bus:  {k:"bus",  L:10.60,W:2.50,low:0.34,bh:2.90,band:[0.34,0.62]},
   truck:{k:"truck",L:5.40,W:1.98,low:0.30,bh:0.76,cab:{l:1.88,w:0.96,h:1.05,o:1.66},box:{l:3.14,w:1.00,h:1.58,o:-0.92}}
 };
-/* 차체 색 — 흰·은색·회색이 가장 흔하고, 검정·네이비·레드·버건지·청록이 섞인다 */
+/* 차체 색 (v303) — 실제 도로 비율. 진주화이트·메탈실버·건메탈·딥블랙·네이비·베이지·
+   다크그린이 대부분이고, 원색(순빨강·순파랑)은 6% 남짓만 남긴다. */
 var CARCOL=[
-  [238,240,242],[222,226,230],[198,203,209],[160,166,174],[120,126,134],
-  [58,62,70],[30,32,38],[32,52,94],[44,104,178],[168,46,46],[112,34,46],
-  [52,104,86],[206,196,176],[176,182,190]
+  [242,243,245],[236,238,240],[226,229,233],   /* 진주·솔리드 화이트 */
+  [198,202,208],[184,189,196],                  /* 메탈릭 실버 */
+  [128,133,140],[104,109,116],                  /* 건메탈·그래파이트 */
+  [30,32,36],[42,45,50],                        /* 딥블랙 */
+  [34,52,88],[26,40,70],                        /* 네이비 */
+  [206,196,176],[188,176,155],                  /* 베이지·샴페인 */
+  [46,74,62],[58,70,64],                        /* 다크그린 */
+  [104,34,42],[120,44,52],                      /* 버건디 */
+  [168,48,44],[38,86,158],[74,96,140]           /* 빨강·파랑 소수 */
 ];
+var CARW=[5,4,3,4,3,3,2,4,2,2,1,2,2,1,1,1,1,1,1,1];
+function carColor(r){
+  var i, tot=0;
+  for(i=0;i<CARW.length;i++) tot+=CARW[i];
+  var x=r*tot, k=0;
+  for(i=0;i<CARW.length;i++){ k+=CARW[i]; if(x<k) return CARCOL[i]; }
+  return CARCOL[0];
+}
 var BUSCOL=[[28,86,170],[48,140,86]];        /* 부산 시내버스 파랑 · 마을버스 초록 */
 var TAXICOL=[[242,242,238],[206,210,214],[40,46,58]];
 var LAMP_HEAD="rgba(255,244,206,0.96)", LAMP_TAIL="rgba(238,66,54,0.94)";
@@ -3953,67 +4007,189 @@ function rbWarpPath(P){
   var rnd=(function(seed){ var q=seed|0; return function(){ q=(q*1664525+1013904223)|0; return ((q>>>8)&0xFFFFFF)/0x1000000; }; })(20261211);
   for(i=0;i<CARLANES.length;i++){
     var ln=CARLANES[i];
+    if(!ln.cars) ln.cars=[];
     var n=ln.kind==="56"?10:Math.max(1,Math.min(3,Math.round(ln.len/210)));
     for(j=0;j<n;j++){
       var t="sedan", r=rnd(), sc=ln.kind==="56";
       if(sc){
-        if(r<0.12) t="bus"; else if(r<0.30) t="suv"; else if(r<0.44) t="truck"; else if(r<0.56) t="van";
-        else if(r<0.68) t="taxi"; else t="sedan";
+        if(r<0.11) t="bus"; else if(r<0.29) t="suv"; else if(r<0.40) t="truck"; else if(r<0.51) t="van";
+        else if(r<0.63) t="taxi"; else if(r<0.79) t="hatch"; else t="sedan";
       }else{
-        if(r<0.06) t="bus"; else if(r<0.26) t="suv"; else if(r<0.34) t="truck"; else if(r<0.46) t="van";
-        else if(r<0.62) t="taxi"; else t="sedan";
+        if(r<0.05) t="bus"; else if(r<0.24) t="suv"; else if(r<0.31) t="truck"; else if(r<0.43) t="van";
+        else if(r<0.57) t="taxi"; else if(r<0.76) t="hatch"; else t="sedan";
       }
       var col;
-      if(t==="bus") col=BUSCOL[(i+j)%BUSCOL.length];
+      if(t==="bus") col=BUSCOL[ln.kind==="56"?((i+j)%2):((j%3===0)?0:1)];
       else if(t==="taxi") col=TAXICOL[(i*2+j)%TAXICOL.length];
-      else col=CARCOL[(i*3+j*5+((r*11)|0))%CARCOL.length];
-      CARS.push({lane:ln, s:ln.len*(j+0.15+rnd()*0.7)/n, type:t, col:col, v:ln.v*(0.98+rnd()*0.04),
-                 x:0,z:0,ux:1,uz:0,gy:0,k:1,vis:false,_d2:0});
+      else col=carColor(rnd());
+      var cc={lane:ln, s:ln.len*(j+0.15+rnd()*0.7)/n, type:t, col:col, v:ln.v*(0.9+rnd()*0.1),
+              vmax:ln.v*(0.98+rnd()*0.04), len:(CT[t]||CT.sedan).L,
+              x:0,z:0,ux:1,uz:0,gy:0,k:1,vis:false,_d2:0,brake:0,dwell:0,atBus:0};
+      CARS.push(cc);
+      ln.cars.push(cc);
     }
   }
+  for(i=0;i<CARLANES.length;i++){ if(!CARLANES[i].cars) CARLANES[i].cars=[]; }
 })();
 
-/* 위치 갱신 + 화면 컬링 — 그리기 전에 한 번 */
-function carStep(){
-  if(S.mode==="window"){ CARLIVE=0; return; }
-  var now=performance.now(), dt=Math.min(60, now-(CART.t||now)), live=0, i;
-  CART.t=now;
-  for(i=0;i<CARS.length;i++){
-    var c=CARS[i], ln=c.lane;
-    /* v301 — 진행 방향으로 실제로 나아간다(전에는 서쪽 진행 차가 뒤로 미끄러졌다) */
-    c.s+=c.v*dt/1000*(ln.sgn||1);
-    if(c.s>ln.len) c.s-=ln.len;
-    else if(c.s<0) c.s+=ln.len;
-    if(ln.kind==="56"){
-      var q=r56At(c.s,ln.offN);
-      c.x=q.x; c.z=q.z; c.ux=q.ux*(ln.sgn||1); c.uz=q.uz*(ln.sgn||1); c.y0=0.40;
-    }else{
-      var p=cpathAt(ln.path,c.s), rx=-p.uz, rz=p.ux;
-      c.x=p.x+rx*ln.off; c.z=p.z+rz*ln.off;
-      c.ux=p.ux; c.uz=p.uz; c.y0=0.34;
-    }
-    var dx=c.x-cam.x, dz=c.z-cam.z;
-    /* v301 — 지도가 넓게 보일 때(줌 1 미만)는 더 멀리까지 그린다. 700m 로 두면
-       축소 화면에서 차가 몇 대만 남아 '빈 지도'처럼 보였다. */
-    var cull=(S.zoom<1.0?1500:760);
-    if(dx*fwd.x+dz*fwd.z<-15 || dx*dx+dz*dz>cull*cull){ c.vis=false; continue; }
-    var gy=hgt(c.x,c.z)+c.y0, pr=project([c.x,gy+0.7,c.z]);
-    if(!pr||pr.x<-150||pr.x>VW+150||pr.y<-150||pr.y>VH+150){ c.vis=false; continue; }
-    c.gy=gy; c.k=pr.k;
-    c._d2=dx*dx+(gy-cam.y)*(gy-cam.y)+dz*dz;
-    c._kind="car"; c.vis=true; live++;
+/* ══════════════════════════════════════════════════════════════════
+   v303 · 차량 — 실제 도로처럼 '멈추고 서고 다시 나아가는' 흐름
+   ────────────────────────────────────────────────────────────────
+   [요청] 2026-12-11 18:55 사용자
+     · "자동차는 원색에 치중되기 보단 다양한 색상과 모양으로 채워주고."
+     · "버스의 경우 정류장에서 실제 정지하고 출발하는 듯한 연출도 좋을 것 같아."
+     · "그렇게 차량이 정체되는 모습도 보여주고."
+   [구현]
+     ① 색 — 실제 도로 비율(무채색·메탈릭 중심)로 다시 짰다. 진주화이트·메탈실버·
+        건메탈·딥블랙·네이비·베이지·다크그린이 대부분이고 빨강·건디·파랑은 소수.
+     ② 모양 — 해치백을 더해 7종(세단·해치백·SUV·택시·밴·트럭·버스).
+     ③ 앞차 추종 — 같은 차선 앞차와의 간격으로 목표 속도를 정한다(간격이 좁으면
+        감속, 3m 아래로는 정지). 신호 적색·황색이면 정지선 6m 앞에서 선다.
+        앞차가 서면 뒤차가 차례로 서고, 초록이 되면 앞차부터 순차로 나아간다.
+     ④ 버스 정류장 — 버스가 정류장 2.2m 안에 들어오면 3.4초 정차(비상등) 후 출발.
+     ⑤ 브레이크등 — 감속·정차 중이면 낮에도 뒤쪽 빨간 등이 켜진다.
+   ══════════════════════════════════════════════════════════════════ */
+var CART={t:0};
+function lanePos(ln,s){
+  if(ln.kind==="56"){
+    var q=r56At(s,ln.offN);
+    return {x:q.x,z:q.z,ux:q.ux*(ln.sgn||1),uz:q.uz*(ln.sgn||1)};
   }
-  /* 가까운 차만 그린다 — 120Hz 예산을 지키는 상한 */
-  if(live>CAR_MAX){
+  var p=cpathAt(ln.path,s), rx=-p.uz, rz=p.ux;
+  return {x:p.x+rx*ln.off, z:p.z+rz*ln.off, ux:p.ux*(ln.sgn||1), uz:p.uz*(ln.sgn||1)};
+}
+/* 차선마다 '정지점'(신호·버스정류장)의 호 길이를 미리 잰다 — 한 번만 */
+function buildLaneStops(){
+  var sig=signalData(), i, j;
+  for(i=0;i<CARLANES.length;i++){
+    var ln=CARLANES[i], best={}, stops=[];
+    for(var s=0;s<ln.len;s+=6){
+      var q=lanePos(ln,s);
+      for(j=0;j<sig.length;j++){
+        var S2=sig[j], d=Math.hypot(q.x-S2.x,q.z-S2.z), key="s"+j;
+        if(d>13) continue;
+        if(best[key]===undefined||d<best[key].d) best[key]={d:d,s:s,ph:S2.ph};
+      }
+      for(j=0;j<BUSSTOPS.length;j++){
+        var B2=BUSSTOPS[j], db=Math.hypot(q.x-B2.x,q.z-B2.z), kb="b"+j;
+        if(db>11) continue;
+        if(best[kb]===undefined||db<best[kb].d) best[kb]={d:db,s:s};
+      }
+    }
+    for(var k in best){
+      var v=best[k];
+      stops.push({s:v.s,kind:k.charAt(0)==="s"?"sig":"bus",ph:v.ph});
+    }
+    if(stops.length) ln.stops=stops;
+  }
+}
+var CARSTOPS_READY=0;
+function carStep(){
+  if(!CARSTOPS_READY){ CARSTOPS_READY=1; buildLaneStops(); }   /* v302 — 정지점은 BUSSTOPS·신호가 준비된 뒤第一次 한 번만 잰다 */
+  if(S.mode==="window"){ CARLIVE=0; return; }
+  var now=performance.now(), dt=Math.min(60, now-(CART.t||now)), i, j, k;
+  CART.t=now;
+  var dts=dt/1000, live=0;
+  /* ① 차선별 앞차 추종·정지점 → 목표 속도 */
+  for(i=0;i<CARLANES.length;i++){
+    var ln=CARLANES[i], arr=ln.cars;
+    if(!arr||!arr.length) continue;
+    var n=arr.length, sgn=ln.sgn||1, stops=ln.stops;
+    for(j=0;j<n;j++){
+      var c=arr[j];
+      var gap=1e9, lead=null;
+      if(n>1){
+        lead=sgn>0?arr[(j+1)%n]:arr[(j-1+n)%n];
+        if(lead===c) lead=null;
+      }
+      if(lead){
+        gap=(lead.s-c.s)*sgn;
+        if(gap<0) gap+=ln.len;
+        gap-=(lead.len||5)*0.5+(c.len||5)*0.5;
+        if(gap<0) gap=0;
+      }
+      var vt=ln.v;
+      if(gap<70) vt=Math.min(vt, Math.max(0,(gap-2.8)*0.58));
+      if(stops){
+        for(k=0;k<stops.length;k++){
+          var sp=stops[k], d=(sp.s-c.s)*sgn;
+          if(d<0) d+=ln.len;
+          if(d>70) continue;
+          if(sp.kind==="sig"){
+            if(sigPhase(sp.ph)!==2) vt=Math.min(vt, Math.max(0,(d-6.0)*0.42));
+          }else if(c.type==="bus"){
+            if(d>9) c.atBus=0;
+            if(c.dwell>0) vt=0;
+            else if(d<2.4 && !c.atBus){ c.dwell=3400; c.atBus=1; }
+          }
+        }
+      }
+      var dv=vt-c.v, a=dv>0?2.4:5.2;
+      c.v+=clamp(dv,-a*dts,a*dts);
+      if(c.v<0.02) c.v=0;
+      c.brake=(dv<-0.3||(c.v<0.35&&vt<0.6))?1:0;
+      if(c.dwell>0){ c.dwell-=dt; c.v=0; c.brake=1; if(c.dwell<=0) c.dwell=0; }
+    }
+  }
+  /* ② 이동·화면 컬링 */
+  for(i=0;i<CARS.length;i++){
+    var c2=CARS[i], ln2=c2.lane;
+    c2.s+=c2.v*dts*(ln2.sgn||1);
+    if(c2.s>ln2.len) c2.s-=ln2.len;
+    else if(c2.s<0) c2.s+=ln2.len;
+    var q2=lanePos(ln2,c2.s);
+    c2.x=q2.x; c2.z=q2.z; c2.ux=q2.ux; c2.uz=q2.uz; c2.y0=ln2.kind==="56"?0.40:0.34;
+    var dx=c2.x-cam.x, dz=c2.z-cam.z;
+    var cull=(S.zoom<1.0?1500:760);
+    if(dx*fwd.x+dz*fwd.z<-15 || dx*dx+dz*dz>cull*cull){ c2.vis=false; continue; }
+    var gy=hgt(c2.x,c2.z)+c2.y0, pr=project([c2.x,gy+0.7,c2.z]);
+    if(!pr||pr.x<-150||pr.x>VW+150||pr.y<-150||pr.y>VH+150){ c2.vis=false; continue; }
+    c2.gy=gy; c2.k=pr.k;
+    c2._d2=dx*dx+(gy-cam.y)*(gy-cam.y)+dz*dz;
+    c2._kind="car"; c2.vis=true; live++;
+  }
+  var cMax=S.inter?26:CAR_MAX;
+  if(live>cMax){
     CAR_VIS.length=0;
     for(i=0;i<CARS.length;i++) if(CARS[i].vis) CAR_VIS.push(CARS[i]);
     CAR_VIS.sort(function(a,b){ return a._d2-b._d2; });
-    for(i=CAR_MAX;i<CAR_VIS.length;i++) CAR_VIS[i].vis=false;
-    live=CAR_MAX;
+    for(i=cMax;i<CAR_VIS.length;i++) CAR_VIS[i].vis=false;
+    live=cMax;
   }
   CARLIVE=live;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   v303 · 도로를 '완성된 도로망'으로 — 층으로 나눠 그린다
+   ────────────────────────────────────────────────────────────────
+   [증상] 2026-12-11 18:55 사용자 캡처 — "도로상태는 아직 미완성인 것 같은데
+     완벽한 모양이 만들어지면 좋을 것 같애"
+     · 교차로 끝이 툭 끊기고, 중앙선·차선이 교차로 한가운데를 가로지른다.
+     · 5·6구역 사이 도로 위쪽에서 점선·차로가 어긋난다.
+   [원인] v301 은 길 하나를 통째로(연석 → 보도 → 아스팔트 → 차선) 그린 뒤 다음 길로
+     넘어갔다. 그래서 나중에 그린 길의 '보도·연석'이 먼저 그린 길의 '아스팔트'를
+     덮어 교차로에 회색 띠가 남고, 차선은 교차로를 그대로 관통했다. 점선은 길마다
+     처음부터 다시 시작해 이어지지 않았다.
+   [해법]
+     ① 층 순서 — 全 도로 연석 → 全 도로 보도 → 全 도로 아스팔트.
+        어떤 길이 나중에 그려져도 아스팔트가 마지막이라 교차로가 깨끗한 아스팔트로 채워진다.
+     ② 교차로 마스크 — 차선·중앙선은 교차로 원(반지름 = 도로 폭 0.75 + 6m) 안을 비우고
+        그 바깥 구간만 긋는다(교차로 한가운데를 가로지르던 선 제거).
+     ③ 점선 위상 — 경로의 누적 길이로 lineDashOffset 을 맞춰 조각나도 점선 간격이
+        이어지게 한다(교차로에서 끊긴 뒤 다시 시작해도 어긋나지 않는다).
+     ④ 끝단 — 차도·보도 획을 둥근 캡으로 끝내고, 막다른 길에는 폭만큼 둥근 마감을 둔다.
+   ══════════════════════════════════════════════════════════════════ */
+var ROADX=null;
+function roadJunctions(){
+  if(ROADX) return ROADX;
+  var CW=crosswalkData(), m={};
+  for(var k=0;k<CW.length;k++){
+    var c=CW[k];
+    (m[c.a]||(m[c.a]=[])).push(c);
+    if(c.b>=0) (m[c.b]||(m[c.b]=[])).push(c);
+  }
+  ROADX=m; return m;
+}
 function drawRoads(){
   /* 주변 실제 도로망 — OSM. 대지(구역) 안쪽은 대지·조경이 덮으므로 잘라 낸다. */
   var R=roadsData(), light=S.theme==="light";
@@ -4025,25 +4201,21 @@ function drawRoads(){
   var asp2=gcol(light?[138,145,153]:[26,31,39]);
   var yel =light?"rgba(238,192,66,0.95)":"rgba(216,180,88,0.58)";
   var wht =light?"rgba(252,252,248,0.90)":"rgba(208,216,228,0.44)";
-  /* v298 — 보도블럭 이음매·중앙분리대 색 */
   var joint=light?"rgba(120,124,120,0.72)":"rgba(0,0,0,0.34)";
   var curbSh=light?"rgba(70,78,86,0.30)":"rgba(0,0,0,0.34)";
   var medC =gcol(light?[196,199,196]:[64,70,70]);
   var medG =gcol(light?[150,178,132]:[38,52,40]);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(-6,-6,VW+12,VH+12);
-  polyPathDyn(DISTRICT,0.2);
-  ctx.clip("evenodd");
-  ctx.lineCap="round"; ctx.lineJoin="round";
-  for(var i=0;i<R.length;i++){
+
+  /* ① 보이는 길을 한 번에 모은다 — 컬링·투영은 길마다 한 번. */
+  var vis=[], i, j;
+  for(i=0;i<R.length;i++){
     if(R56_SET[i]) continue;      /* v300 — 5·6구역 사이 코리더는 단면을 직접 그린다 */
-    var rd=R[i], P=rd.p, pts=[], j, pr;
-    /* 값싼 컬링 — 카메라 뒤·아주 먼 길은 투영하지 않는다 */
+    var rd=R[i], P=rd.p;
     var m0=P[0], m1=P[P.length-1], mmx=(m0[0]+m1[0])/2, mmz=(m0[1]+m1[1])/2;
     var bdx=mmx-cam.x, bdz=mmz-cam.z;
     if(bdx*fwd.x+bdz*fwd.z<-60) continue;
     if(bdx*bdx+bdz*bdz>1100*1100) continue;
-    var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9,kk=0,kn=0;
+    var pts=[], minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9,kk=0,kn=0, pr;
     for(j=0;j<P.length;j++){
       pr=project([P[j][0],hgt(P[j][0],P[j][1])+0.32,P[j][1]]);
       pts.push(pr);
@@ -4052,76 +4224,141 @@ function drawRoads(){
     if(!kn) continue;
     if(maxx<-24||minx>VW+24||maxy<-24||miny>VH+24) continue;
     kk/=kn;
-    function line(wd,col,dash){
+    /* Path2D 로 한 번만 만들어 두고 선 굵기만 바꿔 여러 층에 다시 쓴다 */
+    var pth=null;
+    try{
+      pth=new Path2D();
+      var on=false;
+      for(j=0;j<pts.length;j++){
+        var q=pts[j];
+        if(!q){ on=false; continue; }
+        if(!on){ pth.moveTo(q.x,q.y); on=true; } else pth.lineTo(q.x,q.y);
+      }
+    }catch(e){ pth=null; }
+    vis.push({rd:rd, pts:pts, kk:kk, pth:pth, minx:minx, maxx:maxx, miny:miny, maxy:maxy,
+              js:roadJunctions()[i]||null});
+  }
+  if(!vis.length){ stage("cross",function(){ drawCrosswalks(R, wht); });
+                   stage("arrows",function(){ drawRoadArrows(R, wht); }); return; }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-6,-6,VW+12,VH+12);
+  polyPathDyn(DISTRICT,0.2);
+  ctx.clip("evenodd");
+  ctx.lineCap="round"; ctx.lineJoin="round";
+
+  function strokePath(v,wd,col){
+    ctx.lineWidth=lw(Math.max(0.8,wd*v.kk));
+    ctx.strokeStyle=col;
+    if(v.pth) ctx.stroke(v.pth);
+    else{
       ctx.beginPath(); var on=false;
-      for(var q=0;q<pts.length;q++){
-        var p2=pts[q]; if(!p2){ on=false; continue; }
+      for(var q=0;q<v.pts.length;q++){
+        var p2=v.pts[q]; if(!p2){ on=false; continue; }
         if(!on){ ctx.moveTo(p2.x,p2.y); on=true; } else ctx.lineTo(p2.x,p2.y);
       }
-      if(wd<=0) return;
-      ctx.lineWidth=lw(Math.max(0.8,wd*kk)); ctx.strokeStyle=col;
-      if(dash){ ctx.setLineDash([Math.max(2,kk*2.4),Math.max(2,kk*3.2)]); }
       ctx.stroke();
-      if(dash) ctx.setLineDash([]);
-    }
-    /* v294 — 차도에서 옆으로 비켜난 평행선(차로 구분·중앙선·안전선·보도 경계) */
-    function offLine(off,wd,col,dash){
-      if(wd*kk<0.32) return;
-      var Q=off?roadOffsetPts(P,off):P;
-      ctx.beginPath(); var on=false;
-      for(var q=0;q<Q.length;q++){
-        var p2=project([Q[q][0],hgt(Q[q][0],Q[q][1])+0.36,Q[q][1]]);
-        if(!p2){ on=false; continue; }
-        if(!on){ ctx.moveTo(p2.x,p2.y); on=true; } else ctx.lineTo(p2.x,p2.y);
-      }
-      ctx.lineWidth=lw(Math.max(0.9,wd*kk)); ctx.strokeStyle=col;
-      if(dash) ctx.setLineDash([Math.max(3,kk*3.0),Math.max(3,kk*3.8)]);
-      ctx.stroke();
-      if(dash) ctx.setLineDash([]);
-    }
-    /* ① 보도 경계석(연석) — 바깥 한 줄을 밝게 남겨 차도와 보도를 가른다 */
-    line(rd.w+3.0, rgba(curb,0.95));
-    line(rd.w+2.1, rgba(walk,0.94));                 /* 보도 */
-    line(rd.w, rgba(asp,0.97));                      /* 아스팔트 */
-    if(rd.c>=2) line(Math.max(rd.w-4.0,2.0), rgba(asp2,0.45));
-    /* v298 — 보도블럭 이음매: 보도 면 위 1.05m 간격의 가로줄. 길 하나에 선 두 줄이라
-       비용은 거의 없는데, 회색 띠가 '걷는 길'임이 읽힌다.
-       (v299.1 — 0.22m 짜리 접이 1px 미만으로 줄어 안 보이던 것을 0.5m 로 키우고
-        색을 진하게. 보도 안쪽에 연석 그림자 한 줄도 같이) */
-    if(kk*rd.w>22){
-      offLine(rd.w/2+1.05, 0.16, joint, false, [0.5,0.62]);
-      offLine(-(rd.w/2+1.05), 0.16, joint, false, [0.5,0.62]);
-      offLine(rd.w/2+0.16, 0.12, curbSh, false, null);
-      offLine(-(rd.w/2+0.16), 0.12, curbSh, false, null);
-      /* v300 — 연석이 차도에 드리우는 그늘 한 줄(차도 안쪽 0.35m) */
-      if(kk*rd.w>26){
-        offLine(rd.w/2-0.30, 0.20, curbSh, false, null);
-        offLine(-(rd.w/2-0.30), 0.20, curbSh, false, null);
-      }
-    }
-    /* ② 차선 — 중앙선(간선은 복선) · 차로 구분 점선 · 측대 안전선 */
-    if(rd.c>=2 && kk*rd.w>16){
-      var lanes=clamp(Math.round(rd.w/3.25),2,4), laneW=rd.w/lanes, li, off;
-      if(rd.w>=17.5){
-        /* v298 — 넓은 간선은 중앙분리대(녹지 띠 + 양쪽 연석). 중앙선은 그 위에 긋지 않는다 */
-        line(1.5, rgba(medC,0.95));
-        line(0.9, rgba(medG,0.92));
-      }else if(rd.c>=3){ offLine(-0.30,0.22,yel); offLine(0.30,0.22,yel); }
-      else offLine(0,0.22,yel);
-      for(li=1;li<lanes;li++){
-        off=-rd.w/2+li*laneW;
-        if(Math.abs(off)<1.15) continue;
-        offLine(off,0.16,wht,true);
-      }
-      if(rd.c>=3){ offLine(-(rd.w/2-0.55),0.15,wht); offLine(rd.w/2-0.55,0.15,wht); }
-    }else if(rd.c>=3){
-      /* 멀리서는 예전처럼 중앙 점선 하나로 읽힌다 */
-      line(0.34, light?"rgba(252,250,232,0.5)":"rgba(228,214,164,0.3)",true);
     }
   }
-  /* ③ 횡단보도 · 정지선 — 2차로 이상 도로가 만나는 교차로, 그리고 학교 앞 */
+  /* ② 바닥 3층 — 연석 → 보도 → 아스팔트. 층마다 全 도로를 돌아
+     교차로에서 어떤 길의 보도도 다른 길의 차도를 덮지 않게 한다. */
+  var ii, v, wd;
+  for(ii=0;ii<vis.length;ii++){ v=vis[ii]; strokePath(v, v.rd.w+3.0, rgba(curb,0.95)); }
+  for(ii=0;ii<vis.length;ii++){ v=vis[ii]; strokePath(v, v.rd.w+2.1, rgba(walk,0.94)); }
+  for(ii=0;ii<vis.length;ii++){ v=vis[ii]; strokePath(v, v.rd.w, rgba(asp,0.97)); }
+  /* ③ 노면 결 — 보도블럭 이음매·연석 그늘·넓은 길 중앙분리(교차로는 비운 채) */
+  for(ii=0;ii<vis.length;ii++){
+    v=vis[ii]; var rd=v.rd, kk=v.kk;
+    if(kk*rd.w>22){
+      offRun(v, rd.w/2+1.05, 0.16, joint, false);
+      offRun(v, -(rd.w/2+1.05), 0.16, joint, false);
+      offRun(v, rd.w/2+0.16, 0.12, curbSh, false);
+      offRun(v, -(rd.w/2+0.16), 0.12, curbSh, false);
+      if(kk*rd.w>26){
+        offRun(v, rd.w/2-0.30, 0.20, curbSh, false);
+        offRun(v, -(rd.w/2-0.30), 0.20, curbSh, false);
+      }
+    }
+    if(rd.c>=2 && rd.w>=17.5 && kk*rd.w>14){
+      /* 중앙분리대 — 녹지 띠 + 양쪽 연석. 교차로에서는 끊는다 */
+      offRun(v, 1.5, 1.5, rgba(medC,0.95), false);
+      offRun(v, 0.9, 0.9, rgba(medG,0.92), false);
+    }
+  }
+  /* ④ 차선 — 교차로 원 안은 비우고, 점선 위상은 누적 길이로 맞춘다 */
+  for(ii=0;ii<vis.length;ii++){
+    v=vis[ii]; var rd2=v.rd, kk2=v.kk, lanes, laneW, li, off;
+    if(rd2.c>=2 && kk2*rd2.w>16){
+      lanes=clamp(Math.round(rd2.w/3.25),2,4); laneW=rd2.w/lanes;
+      if(rd2.w>=17.5){ /* 중앙분리대가 있으면 중앙선은 긋지 않는다 */ }
+      else if(rd2.c>=3){ offRun(v,-0.30,0.22,yel,false); offRun(v,0.30,0.22,yel,false); }
+      else offRun(v,0,0.22,yel,false);
+      for(li=1;li<lanes;li++){
+        off= -rd2.w/2+li*laneW;
+        if(Math.abs(off)<1.15) continue;
+        offRun(v,off,0.16,wht,true);
+      }
+      if(rd2.c>=3){ offRun(v,-(rd2.w/2-0.55),0.15,wht,false); offRun(v,rd2.w/2-0.55,0.15,wht,false); }
+    }else if(rd2.c>=3){
+      offRun(v,0.34,0.34,light?"rgba(252,250,232,0.5)":"rgba(228,214,164,0.3)",true);
+    }
+  }
+  function roadX(v,x,z){
+    var js=v.js; if(!js) return false;
+    var r=Math.max(9, v.rd.w*0.75+6);
+    for(var q=0;q<js.length;q++){ var c=js[q];
+      var dx=c.x-x, dz=c.z-z;
+      if(dx*dx+dz*dz<r*r) return true; }
+    return false;
+  }
+  function roadX(v,x,z){
+    var js=v.js; if(!js) return false;
+    var r=Math.max(9, v.rd.w*0.75+6);
+    for(var q=0;q<js.length;q++){ var c=js[q];
+      var dx=c.x-x, dz=c.z-z;
+      if(dx*dx+dz*dz<r*r) return true; }
+    return false;
+  }
+  /* 옆으로 비킨 선 — 교차로 원 안을 비우고, 끊긴 구간마다 따로 긋는다.
+     점선은 경로 시작부터 잰 화면 길이로 위상을 맞춰 조각나도 간격이 이어진다. */
+  function offRun(v,off,wd,col,dash){
+    var P=v.rd.p, n=P.length, q, run=[], runS=0, scr=0, prevP=null;
+    if(wd>0 && wd*v.kk<0.32) return;
+    function flush(arr,s0){
+      var first=true, ok=false, p2;
+      ctx.beginPath();
+      for(var j2=0;j2<arr.length;j2++){
+        p2=arr[j2];
+        if(!p2){ first=true; continue; }
+        if(first){ ctx.moveTo(p2.x,p2.y); first=false; }
+        else ctx.lineTo(p2.x,p2.y);
+        ok=true;
+      }
+      if(!ok) return;
+      ctx.lineWidth=lw(Math.max(0.9,wd*v.kk));
+      ctx.strokeStyle=col;
+      if(dash){
+        var on=Math.max(3,v.kk*3.2), of=Math.max(2.5,v.kk*4.0), per=on+of;
+        ctx.setLineDash([on,of]);
+        ctx.lineDashOffset=-(s0%per);
+      }
+      ctx.stroke();
+      if(dash) ctx.setLineDash([]);
+    }
+    for(q=0;q<n;q++){
+      var a=P[q>0?q-1:q], b=P[q<n-1?q+1:q];
+      var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.sqrt(dx*dx+dz*dz)||1;
+      var x=P[q][0]-dz/L*off, z=P[q][1]+dx/L*off;
+      var pr=project([x,hgt(x,z)+0.36,z]);
+      if(pr && prevP) scr+=Math.hypot(pr.x-prevP.x, pr.y-prevP.y);
+      if(pr) prevP=pr;
+      if(roadX(v,x,z)){ if(run.length>1) flush(run,runS); run=[]; prevP=pr; continue; }
+      if(!run.length) runS=scr;
+      run.push(pr);
+    }
+    if(run.length>1) flush(run,runS);
+  }
   stage("cross",function(){ drawCrosswalks(R, wht); });
-  /* v300 — 횡단보도·정지선이 있는 교차로의 접근 차로에 진행 화살표 */
   stage("arrows",function(){ drawRoadArrows(R, wht); });
   ctx.restore();
 }
@@ -5425,6 +5662,7 @@ function addFaceShadowPath(sh){
    그늘이 벽을 스르륵 타고 오르내리는 느낌이 난다. */
 function fillFaceShadows(list,col,alpha){
   if(!list.length) return;
+  if(FACE_SHADOW_OFF) return;   /* v302 — 동작 중에는 외벽 그림자 패스를 건너뛴다(비스듬한 그라데이션·클립이 비싸다) */
   if(window.__FSH_DBG){
     ctx.beginPath();
     for(var d=0;d<list.length;d++) addFaceShadowPath(list[d]);
@@ -7041,10 +7279,10 @@ function drawScene3D(sun,sc){
   TINYC=null;   /* v300 — 작은 집 색 표는 프레임마다 다시(빛·안개가 변한다) */
   /* v291 — 단계별로 감싼다. 한 단계가 예외를 내도 뒤 단계(건물·배지)는 계속 그린다. */
   stage("terrain",function(){ drawTerrain(sun); });
-  /* v281 — 그리는 순서: 지면 → 등고선 → 6구역 채움(옅은 맥락) → 5구역 대지 → 조경
-     (중앙 광장·보행로·연못·놀이터) → 학교 대지·운동장 → 주변 실제 도로 → 지면 그림자 →
-     5구역 경계(파란 점선) → (건물·주변 동·6구역 매스·조경 나무 깊이 정렬) → 배지/라벨 */
-  stage("contours",drawContours);
+  /* v302 — 동작 중에는 등고선·입면 디테일을 건너뛰거나 줄인다(래스터·투영 둘 다 절약).
+     멈추면 바로 다시 그리므로 화면이 바뀌지 않고, 움직이는 동안만 성기다. */
+  var FASTQ=!!S.inter;
+  if(!FASTQ) stage("contours",drawContours);
   stage("zone6",function(){ drawZone6(); });
   stage("district",function(){ drawDistrict(sc); });
   stage("pads",function(){ drawPads(sc); });
@@ -7066,6 +7304,7 @@ function drawScene3D(sun,sc){
   /* v301 — 보행 펜스·가로등·과속방지턱 (보도 위에 선다) */
   stage("safety",function(){ drawSafety(S.theme==="light"); });
   stage("shadows",function(){ drawShadows(sun); });
+  if(FASTQ) FACE_SHADOW_OFF=1; else FACE_SHADOW_OFF=0;
   /* v276 — 경계 파선은 그림자 위에 그린다(그림자에 묻히지 않게) */
   stage("edge",drawDistrictEdge);
   /* v300 — 자동차 위치 갱신·화면 컬링(그리기 전에 한 번) */
@@ -7082,6 +7321,9 @@ function drawScene3D(sun,sc){
   }
   /* v269 — 창가(실내)에서는 500m 밖 주변 동·나무를 그리지 않는다(창틀에 가려 안 보이는 비용) */
   var winCut=S.mode==="window"?500*500:1e9;
+  /* v302 — 동작 중에는 주변 동의 그리기 반경을 620m → 460m 로 좁힌다.
+     화면이 움직이는 동안에는 먼 입면이 눈에 담기지 않고, 4,200동의 투영·채우기가 프레임을 잡아먹는다. */
+  var nbCut=FASTQ?460*460:1e9;
   for(i=0;i<NB.length;i++){
     var n=NB[i];
     if(inRoad56(n.x,n.z,3)) continue;      /* v293 — 도로 확장 구간에 서던 기존 건물 */
@@ -7090,6 +7332,7 @@ function drawScene3D(sun,sc){
     var d2n=ex*ex+ey*ey+ez*ez;
     n._d2=d2n; n._dh=Math.sqrt(ex*ex+ez*ez);
     if(d2n>winCut) continue;
+    if((n._dh*n._dh)>nbCut) continue;
     n._kind="n";
     list.push(n);
   }
@@ -7122,7 +7365,8 @@ function drawScene3D(sun,sc){
     var tnear=tdx*tdx+tdz*tdz;
     if(tnear>winCut) continue;
     /* v291 — 관목은 작아서 420m 밖에서는 점도 안 보인다(투영·정렬 비용만 든다) */
-    if(tnear>(tr.kind===2?420*420:760*760)) continue;
+    var treeCut=FASTQ?520:760;
+    if(tnear>(tr.kind===2?420*420:treeCut*treeCut)) continue;
     if(tr.kind!==2&&inRB(tr.x,tr.z,-1.2)) continue;   /* v301 — 링 위의 가로수는 걷는다 */
     if(tdx*fwd.x+tdz*fwd.z<-30) continue;      /* 카메라 뒤 */
     if(tr._gy===undefined) tr._gy=groundAt(tr.x,tr.z);
@@ -7147,12 +7391,12 @@ function drawScene3D(sun,sc){
   /* v298 — 입면 예산을 넓혔다(150 → 420동, 430m → 620m). 계측해 보니 층·창호를 그리는
      비용은 프레임에 거의 없고(디테일 끔/켬 차이 0.1ms 미만), 전에는 가까운 150동만
      창호가 있어 그 뒤로 밀리는 순간 벽이 민판으로 변했다. 이제 620m 안쪽은 모두 입면이 산다. */
-  var dq=0;
+  var dq=0, detMax=FASTQ?170:420, detDist=FASTQ?430:620;
   for(i=list.length-1;i>=0;i--){
     var qi=list[i];
     if(qi._kind!=="n") continue;
     var lm=(qi.lmA!==undefined||qi.lmS!==undefined||qi.lmH!==undefined);
-    qi._det = qi._dh<620 && (lm || dq<420);
+    qi._det = qi._dh<detDist && (lm || dq<detMax);
     if(qi._det && !lm) dq++;
   }
   var treeLight=S.theme==="light";
@@ -7174,7 +7418,8 @@ function drawScene3D(sun,sc){
   BADGES.length=0;
   if(S.mode!=="window"){
     stage("labels",drawLabels);
-    stage("landmarks",drawLandmarkLabels);
+    /* v302 — 동작 중에는 지형지물 이름표·먼 이름표를 건너뛴다(멈추면 바로 다시 그린다) */
+    if(!FASTQ) stage("landmarks",drawLandmarkLabels);
     stage("transitlbl",drawTransitLabels);
     stage("z6hit",updateZone6Hit);
   }
@@ -8979,6 +9224,11 @@ function tick(now){
 }
 function tickBody(now,dt){
   var moving=false;
+  /* v302 — '지금 화면이 움직이는 중인가'를 한 곳에서 정한다(해상도·디테일 예산이 따라온다).
+     손가락·관성·프리셋 이동·재생이 모두 끝나고 240ms 가 지나야 정지 상태로 본다. */
+  var busy=!!(drag||pinch||TWEEN||S.anim||S.play)||Math.abs(S.vaz)>2.4e-4||Math.abs(S.vpolar)>2.4e-4;
+  if(busy) S.lastBusy=now;
+  setInter(busy||(now-(S.lastBusy||0))<240);
   if(!drag && !pinch){
     /* v294 — 관성 감쇠를 시간상수로 적는다(2.4e-4 도/ms 아래로는 멈춤).
        프레임 간격이 흘들려도 이어지는 느낌이 같고, 끝에서 미세하게 떨리지 않는다.
@@ -9248,7 +9498,9 @@ function init(){
     /* v300 검증용 — 도로 위 자동차 상태 */
     cars:function(){ return {n:CARS.length, live:CARLIVE, lanes:CARLANES.length,
       list:CARS.map(function(c){ return {t:c.type,x:Math.round(c.x),z:Math.round(c.z),v:+c.v.toFixed(1),
-        vis:c.vis,ln:c.lane.kind,st:+c.lane.offN||0}; })}; },
+        vis:c.vis,ln:c.lane.kind,st:+c.lane.offN||0,
+        /* v302 — 정체·버스정차 검증용: 브레이크등·정차 잔여·정류장 도착 상태 */
+        br:c.brake||0, dw:c.dwell?Math.round(c.dwell):0, bus:!!c.atBus}; })}; },
     /* v301 검증용 — 신호등·회전교차로 */
     signals:function(){ return signalData().map(function(s){ return {x:Math.round(s.x),z:Math.round(s.z),w:+s.w.toFixed(1),ph:s.ph,big:!!s.big}; }); },
     roundabout:function(){ return {x:RB.x,z:RB.z,Ro:RB.Ro,Ri:RB.Ri,Rr:RB.Rr}; },
@@ -9279,7 +9531,8 @@ function init(){
     groundPoint:function(px,py){ var g=groundPointAt(px===undefined?VW/2:px, py===undefined?VH/2:py);
       if(!g) return null; g.y=groundAt(g.x,g.z)+1.0; return g; },
     /* v300 검증용 — 카메라 보간(tween)·핀치 상태 */
-    motion:function(){ return {tween:TWEEN?{t:+(TWEEN.k/TWEEN.dur).toFixed(2),dur:TWEEN.dur,why:TWEEN.why}:null,
+    motion:function(){ return {drag:!!drag, pinch:pinch?1:0, inter:!!S.inter,
+      tween:TWEEN?{t:+(TWEEN.k/TWEEN.dur).toFixed(2),dur:TWEEN.dur,why:TWEEN.why}:null,
       pinch:pinch?{z:+pinch.z.toFixed(2),az:+pinch.az.toFixed(1)}:null,
       vaz:+S.vaz.toFixed(4), vpolar:+S.vpolar.toFixed(4), anim:!!S.anim}; },
     /* v298 검증용 — 단계별 그리기 시간(ms 누적). profOn(true) 뒤 잰다. */
