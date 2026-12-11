@@ -1,5 +1,5 @@
 {
- "url": "https://seogeumsa5-guide.vercel.app/index.html?live=1797010190",
+ "url": "https://seogeumsa5-guide.vercel.app/index.html?live=1797010539",
  "build": "v312",
  "cards": {
   "tools": false,
@@ -19,7 +19,7 @@
   "h": 844,
   "op": "0"
  },
- "openMs": 528,
+ "openMs": 626,
  "fs": {
   "isFs": true,
   "box": {
@@ -80,7 +80,7 @@
  },
  "tabexit": {
   "fs": false,
-  "pane": "pane-home"
+  "pane": "pane-lounge"
  },
  "back": {
   "fs": false,
