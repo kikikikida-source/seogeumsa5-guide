@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v310';
+      window.SG5_BUILD_VERSION = 'v311';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -18537,10 +18537,6 @@ window.SG5Share = (function () {
 <h2 id="sun3dTitle">우리 동·층에 겨울 햇빛이 몇 시간 들어올까</h2>
 <div class="s3-bar">
   <span class="s3-badge">2026. 08 설계변경안 배치도 · 규모 기반</span>
-  <button type="button" class="s3-full-btn" data-s3-full aria-label="3D 일조량 크게 보기">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>
-    크게 보기
-  </button>
 </div>
 <div id="sun3dMount">
   <p class="s3-loading">3D 일조량을 불러오는 중…</p>
@@ -57952,8 +57948,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
-<script src="js/sg5-v308-sun3d.js?v=308" defer></script>
-<script src="js/sg5-v308-sun3d-mount.js?v=308" defer></script>
+<script src="js/sg5-v311-sun3d.js?v=311" defer></script>
+<script src="js/sg5-v311-sun3d-mount.js?v=311" defer></script>
 <script src="js/sg5-v302-ios.js?v=3032" defer></script>
 <script src="js/sg5-v304-ios2.js?v=3044" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
@@ -57990,6 +57986,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v309-polish.js?v=309" defer></script>
 <!-- v310 · 단지정보 카드·A4 요약·단톡방 1장 요약·상단 요약 알약 제거 · 핵심 수치에 안전마진 · 태그 카드 이동 -->
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
+<script src="js/sg5-v311-fix.js?v=311" defer></script>
 <script id="dsrScript">
 /* ============================================================================
    서금사5구역 안내 — 잔금대출 월 상환액 · DSR 자가진단 계산기 (v214 라이브)

@@ -8293,6 +8293,7 @@ function setView(v){
   var vc=blkCenter(S.blk);
   /* v300 — 각도·고도·배율·중심을 한 번에 easeOutCubic 으로 옮긴다 */
   camTween({az:m[0], polar:m[1], zoom:(v==="all"?1.4:1.2), tx:vc.x, tz:vc.z}, 560, "view");
+  S.zoomLock=false;                 /* v311 — 시점 프리셋은 구도에 맞춰 다시 잡는다 */
   S.wdist=1; syncDistChips();
   S.autoPause=0;
   S.dirty=true;
@@ -8366,9 +8367,18 @@ function setDist(i){
       S.wzoomT=clamp(wd.z,ZMIN_W,ZMAX_W);
     }
   }else{
-    var z=[1.95,1.34,0.9][S.wdist];
-    S.zoomT=clamp(z,ZMIN,ZMAX); S.anim=true; S.vaz=0; S.vpolar=0;
-    if(S.wdist===0) focusBlock(S.blk);
+    /* v311 — 사용자 제보 "가까이가 파랗게 선택됐는데 배율은 0.8×로 멀리 있다".
+       원인: 예전에는 zoomT 만 세우고 곧바로 focusBlock→camTween 을 걸었는데,
+       그 tween 의 to.zoom 이 '지금 배율'이라 같은 프레임에 zoomT 를 되돌려 놓았다
+       (tick 의 TWEEN 블록이 매 프레임 S.zoomT=S.zoom 을 쓴다).
+       이제 배율과 중심을 한 tween 으로 함께 옮긴다 — 배율이 실제로 따라온다. */
+    var z=clamp([1.95,1.34,0.9][S.wdist],ZMIN,ZMAX);
+    var to={zoom:z};
+    if(S.wdist===0){ var c0=blkCenter(S.blk); to.tx=c0.x; to.tz=c0.z; }
+    camTween(to,560,"dist");
+    S.zoomT=z;
+    S.zoomLock=true;
+    S.vaz=0; S.vpolar=0;
   }
   S.dirty=true; updateUI(); draw();
 }
@@ -8425,7 +8435,14 @@ function setZoom(z){
   S.zoomT=clamp(z,ZMIN,ZMAX);
   S.zoom=clamp(S.zoomT,ZMIN,ZMAX);
   S.anim=false;
+  S.zoomLock=true;                 /* v311 — 손으로 정한 배율은 구도 맞춤이 덮지 않는다 */
   syncZoomBadge();
+  S.dirty=true;
+}
+/* v311 — +/− 버튼은 한 번에 '툭' 뛰지 않고 240ms 동안 부드럽게 옮긴다 */
+function zoomStep(f){
+  if(S.mode==="window"){ setWZoom(S.wzoom*f); updateFocal(); S.dirty=true; draw(); return; }
+  camTween({zoom:clamp(S.zoom*f,ZMIN,ZMAX)},240,"zoom");
   S.dirty=true;
 }
 /* v291 — 배지 숫자는 실제 배율을 따라간다. 예전에는 구도 자동 맞춤(fitSiteZoom)이
@@ -8608,11 +8625,12 @@ cv.addEventListener("pointerdown",function(e){
     var pmx=(a.x+b.x)/2, pmy=(a.y+b.y)/2;
     /* v300 — 두 손가락 회전(ang)·초점 줌용 지면점(wx,wz)까지 잡아 둔다 */
     var gp=(S.mode==="window")?null:groundPointAt(pmx,pmy);
-    pinch={d:Math.hypot(a.x-b.x,a.y-b.y), z:(S.mode==="window"?S.wzoom:S.zoom),
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y), ds:Math.hypot(a.x-b.x,a.y-b.y), z:(S.mode==="window"?S.wzoom:S.zoom),
            mx:pmx, my:pmy, az:S.az, ang:Math.atan2(b.y-a.y,b.x-a.x),
            wx:gp?gp.x:0, wz:gp?gp.z:0, wok:!!gp};
     lastPinch=performance.now();
     drag=null;
+    S.zoomLock=true;               /* v311 — 핀치로 정한 배율을 구도 맞춤이 덮지 않는다 */
     return;
   }
   if(ids.length===1) beginDrag(e.clientX,e.clientY,performance.now());
@@ -8639,9 +8657,16 @@ cv.addEventListener("pointermove",function(e){
     var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
     var pang=Math.atan2(b.y-a.y,b.x-a.x);
     var pdx=mx-pinch.mx, pdy=my-pinch.my;
-    if(pinch.d>12){
+    if(pinch.d>18){
+      /* v311 — 손가락 거리·배율 변화를 그대로 쓰면, 두 손가락 간격이 조금만 흔들려도
+         배율이 '툭' 튄다. 거리는 지수 평활(0.55)로 다듬고, 배율은 로그 비(거리비)의
+         0.9승으로 옮긴다 — 손끝의 이동에 물 흐르듯 따라오고, 감도는 조금 눌러 둔다. */
+      pinch.ds=(pinch.ds===undefined||!fin(pinch.ds))?d2:(pinch.ds+(d2-pinch.ds)*0.55);
+      var ratio=pinch.ds/Math.max(18,pinch.d);
+      ratio=ratio<0.42?0.42:(ratio>3.2?3.2:ratio);
+      var zp=Math.pow(ratio,0.9);
       if(S.mode==="window"){
-        setWZoom(pinch.z*(d2/pinch.d));
+        setWZoom(pinch.z*zp);
         if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2){
           if(S.wbay>=0) panRoom(pdx,pdy);
         }
@@ -8654,12 +8679,12 @@ cv.addEventListener("pointermove",function(e){
           var da=(pang-pinch.ang)*180/Math.PI;
           if(fin(da)) S.az=S.azT=pinch.az+da;
         }
-        var zz=clamp(pinch.z*(d2/pinch.d),ZMIN,ZMAX);
-        if(fin(zz)){ S.zoom=zz; S.zoomT=zz; }
+        var zz=clamp(pinch.z*zp,ZMIN,ZMAX);
+        if(fin(zz)){ S.zoom=zz; S.zoomT=zz; S.zoomLock=true; }
         S.anim=false; S.vaz=0; S.vpolar=0;
         syncZoomBadge();
         if(pinch.wok) keepFocal(pinch.wx,pinch.wz,mx,my);
-        else if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2) panPlan(pdx,pdy);
+        else if(Math.abs(pdx)>1.2||Math.abs(pdy)>1.2) panPlan(pdx*0.62,pdy*0.62);
       }
     }
     pinch.mx=mx; pinch.my=my;
@@ -8811,7 +8836,10 @@ function fitSiteZoom(){
     if(!isFinite(sc)||sc<=0) return;
     /* 한 번에 1.18배 넘게 움직이지 않는다(과보정 방지) */
     sc=clamp(sc,0.85,1.18);
-    S.zoom=clamp(S.zoom*sc, 0.85, 2.4); S.zoomT=S.zoom;
+    /* v311 — '가까이/중간/멀리'로 사용자가 고른 배율은 구도 맞춤이 덮지 않는다.
+       (전에는 창 크기가 다시 재어질 때마다 fit 배율로 되돌아가, 칩은 가까이인데
+        화면은 멀리 있던 원인의 하나였다) */
+    if(!S.zoomLock){ S.zoom=clamp(S.zoom*sc, 0.85, 2.4); S.zoomT=S.zoom; }
     /* 세로 중심 보정 — 단지 상자가 남은 영역 가운데에 오도록 시야를 올린다/내린다 */
     updateCam();
     var yc=0, ycAny=false;
@@ -8830,7 +8858,7 @@ function fitSiteZoom(){
     S.cy=clamp((S.cy||0)+dy,-1200,1200);
     S.cyT=S.cy;
     updateFocal();          /* v294 — 바뀐 S.cy 를 VCY 에 반영한 뒤 다음 패스를 잰다 */
-    if(Math.abs(dy)<1.5&&Math.abs(sc-1)<0.015) break;
+    if(Math.abs(dy)<1.5&&(S.zoomLock||Math.abs(sc-1)<0.015)) break;
   }
   S.anim=false; S.vaz=0; S.vpolar=0;
   syncZoomBadge();
@@ -8843,6 +8871,7 @@ function resetView(){
   }
   var map={all:[164,34],s:[186,32],se:[150,34],sw:[222,34]};
   var m=map[S.view]||map.all;
+  S.zoomLock=false;                 /* v311 */
   camTween({az:m[0], polar:m[1], zoom:(S.view==="all"?1.4:1.2), tx:S.tx, tz:S.tz}, 520, "reset");
   S.dirty=true;
 }
@@ -8985,14 +9014,8 @@ el.strip.addEventListener("click",function(e){
   var t=e.target.closest("[data-h]"); if(!t) return;
   S.play=false; updatePlay(); setTime(+t.getAttribute("data-h")*60+30);
 });
-document.getElementById("zoomIn").addEventListener("click",function(){
-  if(S.mode==="window") setWZoom(S.wzoom*1.25); else setZoom(S.zoom*1.25);
-  draw();
-});
-document.getElementById("zoomOut").addEventListener("click",function(){
-  if(S.mode==="window") setWZoom(S.wzoom/1.25); else setZoom(S.zoom/1.25);
-  draw();
-});
+document.getElementById("zoomIn").addEventListener("click",function(){ zoomStep(1.18); });
+document.getElementById("zoomOut").addEventListener("click",function(){ zoomStep(1/1.18); });
 document.getElementById("bays").addEventListener("click",function(e){
   var t=e.target.closest("[data-bay]"); if(!t) return; setBay(+t.getAttribute("data-bay"));
 });
@@ -9043,14 +9066,15 @@ themeBtn.addEventListener("click",function(){ setTheme(S.theme==="light"?"dark":
    각자 requestAnimationFrame(tick) 을 걸어, 같은 페이지에 tick 사슬이 여러 개 생길 수
    있었다(그러면 한 프레임에 tickBody 가 여러 번 돌아 그리기·보간이 겹치고, 화면이
    '깜빡'이거나 두 배 빠르게 흐르는 것처럼 보인다). 이제 wake() 하나로만 건다. */
-var TICK_ON=false;
+var TICK_ON=false, DISPOSED=false;
 function wake(){
-  if(TICK_ON) return;
+  if(TICK_ON||DISPOSED) return;
   TICK_ON=true;
   requestAnimationFrame(tick);
 }
 function tickAlive(){ return !!TICK_ON; }
 function tick(now){
+  if(DISPOSED){ TICK_ON=false; return; }
   TICK_ON=false;
   wake();   /* v308 — 다음 프레임을 먼저 건다. 본문이 도는 동안에도 '사슬은 살아 있다'로 보이게
                (본문 때 tickAlive() 가 false 면 guardFrame 이 '루프가 죽었다'고 오판해 그린다) */
@@ -9361,11 +9385,13 @@ function init(){
   }catch(e){ S3=null; S3REASON="init:"+(e&&e.message||e); if(gcv) gcv.style.display="none"; }
   updateUI(); draw();
   wake();
-  window.addEventListener("resize",function(){ resize(); fitSiteZoom(); draw(); });
+  var onWinResize=function(){ if(DISPOSED) return; resize(); fitSiteZoom(); draw(); };
+  window.addEventListener("resize",onWinResize);
   /* 카드↔전체화면 전환·회전·시트 열림 모두 크기 변화로 들어온다 */
+  var RO=null;
   if(window.ResizeObserver && el.viz){
-    var ro=new ResizeObserver(function(){ resize(); fitSiteZoom(); draw(); });
-    ro.observe(el.viz);
+    RO=new ResizeObserver(function(){ if(DISPOSED) return; resize(); fitSiteZoom(); draw(); });
+    RO.observe(el.viz);
   }
   setTimeout(function(){ el.dragHint.classList.add("off"); },9000);
 
@@ -9554,6 +9580,20 @@ function init(){
   window.SUN3D.gpuMeshes=function(){ try{ return S3&&S3.ok?S3.meshes():null; }catch(e){ return null; } };
   window.SUN3D.gpuVis=function(n,on){ try{ return S3&&S3.ok?S3.vis(n,on):null; }catch(e){ return null; } };
   window.SUN3D.gpuLayer=function(n,on){ try{ if(S3&&S3.ok){ S3.layer(n,on); S.dirty=true; draw(); return true; } }catch(e){} return false; };
+  /* ══ v311 · 정리(dispose) ══════════════════════════════════════════════
+     닫을 때 rAF 사슬·리스너·GPU 자원을 모두 놓는다. 앱(마운트)은 이 뒤에
+     shadow host 를 DOM 에서 떼어 낸다 — 카드에는 WebGL 이 남지 않는다. */
+  window.SUN3D.dispose=function(){
+    if(DISPOSED) return true;
+    DISPOSED=true;
+    try{ S.play=false; }catch(e){}
+    try{ if(RO) RO.disconnect(); }catch(e){}
+    try{ window.removeEventListener("resize",onWinResize); }catch(e){}
+    try{ if(S3&&S3.dispose) S3.dispose(); }catch(e){}
+    try{ cv.width=cv.height=4; }catch(e){}
+    try{ if(gcv){ gcv.width=gcv.height=4; } }catch(e){}
+    return true;
+  };
   window.SUN3D.alive=loopAlive;
   /* 검증용 — 카메라·시점을 한 번에 지정(자동 회전은 끈다) */
   /* v293 검증용 — 월드 좌표 → 화면 좌표(라벨 자리·확장 띠 확인) */
