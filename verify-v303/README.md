@@ -65,7 +65,8 @@
 | 차량 | 142대 · 정차 21대 · 브레이크등 21대 |
 | 콘솔·페이지 오류 | **0건** |
 
-- `live-01-card.png` · `live-02-full.png` · `live-03-traffic.png` · `live-04-junction.png` · `live-05-idle.png`
+- `live-01-card.png` · `live-02-full.png` · `live-03-traffic.png` · `live-04-junction.png` · `live-05-idle.png` · `live-06-dark.png`(다크) · `live-07-window.png`(창가 1인칭)
+- 다크·창가 모드 모두 `stageErr:null` · 오류 0건.
 
 ## 스크린샷
 
