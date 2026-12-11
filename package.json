@@ -1,0 +1,8 @@
+{
+  "name": "seogeumsa5-guide",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
