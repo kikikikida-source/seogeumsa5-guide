@@ -4360,7 +4360,7 @@ function drawSignal(o,light){
   if(ctx.roundRect){ ctx.roundRect(hd.x-bw/2,hd.y-bh/2,bw,bh,Math.min(bh*0.34,bw*0.18)); }
   else { ctx.rect(hd.x-bw/2,hd.y-bh/2,bw,bh); }
   ctx.fill();
-  var lr=Math.min(Math.max(0.9,bh*0.36),bw*0.13);
+  var lr=Math.min(Math.max(1.3,bh*0.36),bw*0.13);
   var cols=[[226,58,46],[240,180,58],[46,196,116]];
   for(var i=0;i<3;i++){
     var lx=hd.x-bw/2+bw*(0.22+0.28*i);
@@ -4369,8 +4369,9 @@ function drawSignal(o,light){
     if(ph===i){
       ctx.fillStyle=rgba(cols[i],0.98); ctx.fill();
       ctx.beginPath();
-      arcOk(ctx,lx,hd.y,lr*2.1,0,Math.PI*2);
-      var gr=ctx.createRadialGradient(lx,hd.y,0,lx,hd.y,Math.max(1.5,lr*2.4));
+      var hr=Math.max(4.6,lr*2.6);
+      arcOk(ctx,lx,hd.y,hr,0,Math.PI*2);
+      var gr=ctx.createRadialGradient(lx,hd.y,0,lx,hd.y,hr);
       gr.addColorStop(0,rgba(cols[i],0.5));
       gr.addColorStop(1,rgba(cols[i],0));
       ctx.fillStyle=gr; ctx.fill();

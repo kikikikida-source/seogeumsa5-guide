@@ -1,12 +1,12 @@
 {
- "build": "v301",
- "src": "https://seogeumsa5-guide.vercel.app/js/sg5-v301-sun3d.js?v=301",
+ "build": "v301.1",
+ "src": "https://seogeumsa5-guide.vercel.app/js/sg5-v301-sun3d.js?v=301.1",
  "mounted": {
   "sun": true,
   "fs": true
  },
  "diag0": {
-  "visible": false,
+  "visible": true,
   "alive": true,
   "painted": true,
   "need": false,
@@ -14,7 +14,7 @@
    648,
    709
   ],
-  "drawOk": 26,
+  "drawOk": 131,
   "drawErr": 0,
   "realloc": 1,
   "stageErr": null
@@ -31,7 +31,7 @@
       748,
       1580
      ],
-     "drawOk": 48,
+     "drawOk": 173,
      "drawErr": 0,
      "realloc": 4,
      "stageErr": null
@@ -48,9 +48,9 @@
       648,
       709
      ],
-     "drawOk": 83,
+     "drawOk": 210,
      "drawErr": 0,
-     "realloc": 5,
+     "realloc": 6,
      "stageErr": null
     },
     "blank": false
@@ -67,7 +67,7 @@
       748,
       1580
      ],
-     "drawOk": 113,
+     "drawOk": 249,
      "drawErr": 0,
      "realloc": 8,
      "stageErr": null
@@ -76,17 +76,17 @@
    },
    "close": {
     "d": {
-     "visible": true,
-     "alive": true,
+     "visible": false,
+     "alive": false,
      "painted": true,
-     "need": false,
+     "need": true,
      "buf": [
       648,
       709
      ],
-     "drawOk": 146,
+     "drawOk": 283,
      "drawErr": 0,
-     "realloc": 9,
+     "realloc": 10,
      "stageErr": null
     },
     "blank": false
@@ -103,16 +103,16 @@
       748,
       1580
      ],
-     "drawOk": 187,
+     "drawOk": 324,
      "drawErr": 0,
-     "realloc": 12,
+     "realloc": 13,
      "stageErr": null
     },
     "blank": false
    },
    "close": {
     "d": {
-     "visible": false,
+     "visible": true,
      "alive": true,
      "painted": true,
      "need": false,
@@ -120,7 +120,7 @@
       648,
       709
      ],
-     "drawOk": 237,
+     "drawOk": 385,
      "drawErr": 0,
      "realloc": 14,
      "stageErr": null
@@ -139,7 +139,7 @@
       748,
       1580
      ],
-     "drawOk": 285,
+     "drawOk": 451,
      "drawErr": 0,
      "realloc": 17,
      "stageErr": null
@@ -156,9 +156,9 @@
       648,
       709
      ],
-     "drawOk": 347,
+     "drawOk": 523,
      "drawErr": 0,
-     "realloc": 18,
+     "realloc": 19,
      "stageErr": null
     },
     "blank": false
@@ -175,9 +175,9 @@
       748,
       1580
      ],
-     "drawOk": 425,
+     "drawOk": 597,
      "drawErr": 0,
-     "realloc": 20,
+     "realloc": 21,
      "stageErr": null
     },
     "blank": false
@@ -185,14 +185,14 @@
    "close": {
     "d": {
      "visible": true,
-     "alive": false,
+     "alive": true,
      "painted": true,
-     "need": true,
+     "need": false,
      "buf": [
-      740,
-      1564
+      648,
+      709
      ],
-     "drawOk": 444,
+     "drawOk": 674,
      "drawErr": 0,
      "realloc": 22,
      "stageErr": null
@@ -215,34 +215,17 @@
  "segments": [
   {
    "d": {
-    "visible": true,
-    "alive": true,
+    "visible": false,
+    "alive": false,
     "painted": true,
     "need": false,
     "buf": [
      648,
      709
     ],
-    "drawOk": 499,
+    "drawOk": 711,
     "drawErr": 0,
-    "realloc": 24,
-    "stageErr": null
-   },
-   "blank": false
-  },
-  {
-   "d": {
-    "visible": true,
-    "alive": true,
-    "painted": true,
-    "need": false,
-    "buf": [
-     648,
-     709
-    ],
-    "drawOk": 540,
-    "drawErr": 0,
-    "realloc": 24,
+    "realloc": 22,
     "stageErr": null
    },
    "blank": false
@@ -257,9 +240,9 @@
      648,
      709
     ],
-    "drawOk": 560,
+    "drawOk": 716,
     "drawErr": 0,
-    "realloc": 24,
+    "realloc": 22,
     "stageErr": null
    },
    "blank": false
@@ -274,9 +257,9 @@
      648,
      709
     ],
-    "drawOk": 560,
+    "drawOk": 721,
     "drawErr": 0,
-    "realloc": 24,
+    "realloc": 22,
     "stageErr": null
    },
    "blank": false
@@ -291,9 +274,26 @@
      648,
      709
     ],
-    "drawOk": 560,
+    "drawOk": 721,
     "drawErr": 0,
-    "realloc": 24,
+    "realloc": 22,
+    "stageErr": null
+   },
+   "blank": false
+  },
+  {
+   "d": {
+    "visible": false,
+    "alive": false,
+    "painted": true,
+    "need": false,
+    "buf": [
+     648,
+     709
+    ],
+    "drawOk": 721,
+    "drawErr": 0,
+    "realloc": 22,
     "stageErr": null
    },
    "blank": false
@@ -314,16 +314,16 @@
       707,
       1493
      ],
-     "drawOk": 898,
+     "drawOk": 1156,
      "drawErr": 0,
-     "realloc": 30,
+     "realloc": 28,
      "stageErr": null
     },
     "blank": false
    },
    "cars": {
     "n": 142,
-    "live": 31
+    "live": 28
    }
   },
   {
@@ -339,16 +339,16 @@
       707,
       1493
      ],
-     "drawOk": 1215,
+     "drawOk": 1510,
      "drawErr": 0,
-     "realloc": 30,
+     "realloc": 28,
      "stageErr": null
     },
     "blank": false
    },
    "cars": {
     "n": 142,
-    "live": 44
+    "live": 26
    }
   },
   {
@@ -357,16 +357,16 @@
    "diag": {
     "d": {
      "visible": true,
-     "alive": false,
+     "alive": true,
      "painted": true,
-     "need": true,
+     "need": false,
      "buf": [
       677,
       1430
      ],
-     "drawOk": 1637,
+     "drawOk": 1955,
      "drawErr": 0,
-     "realloc": 31,
+     "realloc": 29,
      "stageErr": null
     },
     "blank": false
@@ -386,12 +386,12 @@
      "painted": true,
      "need": true,
      "buf": [
-      583,
-      1232
+      677,
+      1430
      ],
-     "drawOk": 2181,
+     "drawOk": 2496,
      "drawErr": 0,
-     "realloc": 32,
+     "realloc": 29,
      "stageErr": null
     },
     "blank": false
@@ -414,9 +414,9 @@
       583,
       1232
      ],
-     "drawOk": 2748,
+     "drawOk": 3055,
      "drawErr": 0,
-     "realloc": 32,
+     "realloc": 30,
      "stageErr": null
     },
     "blank": false
@@ -439,9 +439,9 @@
       583,
       1232
      ],
-     "drawOk": 3459,
+     "drawOk": 3757,
      "drawErr": 0,
-     "realloc": 32,
+     "realloc": 30,
      "stageErr": null
     },
     "blank": false
@@ -457,9 +457,9 @@
   "rb": {
    "x": 271.8,
    "z": 462.1,
-   "Ro": 14.6,
-   "Ri": 8,
-   "Rr": 11.4
+   "Ro": 17.5,
+   "Ri": 10,
+   "Rr": 13.8
   },
   "cars": 142
  },
