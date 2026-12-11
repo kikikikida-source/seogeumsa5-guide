@@ -560,6 +560,7 @@
   }
 
   function openPost(id, opts) {
+    if (!S.openId) { try { S.prevUrl = location.pathname + location.search + (location.hash || ''); } catch (e) { S.prevUrl = ''; } }
     S.openId = id;
     S.repliesTo = null;
     var rbar0 = $('sg5cmReplying');
@@ -575,7 +576,8 @@
     S.openId = null;
     S.repliesTo = null;
     D.body.classList.remove('sg5cm-lock');
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', S.prevUrl || (location.pathname + location.search)); } catch (e) {}
+    S.prevUrl = '';
   }
   window.sg5CommunityOpen = function (id) {
     if (!S.loaded) { load().then(function () { openPost(id); })['catch'](function () {}); return; }
