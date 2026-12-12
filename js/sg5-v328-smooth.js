@@ -275,6 +275,14 @@
     var prev = W.sg5PaneSwap;
     if (typeof prev !== 'function' || prev.__v328) return false;
     W.sg5PaneSwap = function (tab, opts, apply) {
+      /* v332 — 막(veil)·딤·걷기를 쓰지 않는다(v332 가 자기 페이드로 대신한다).
+         걷기 막은 화면을 잠깐 비우는데, 배치가 긴 기기에서는 그 빈 화면이
+         '우당탕'으로 보였다. */
+      if (window.__sg5v332NoGhost) {
+        dropVeil(false);
+        D.body.classList.remove('v328-switching');
+        return prev.call(W, tab, opts, apply);
+      }
       fadeStarted = 0;
       var cur = D.body.getAttribute('data-rv-tab') || '';
       var next = $('pane-' + tab);
@@ -387,6 +395,7 @@
   D.addEventListener('pointerdown', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (window.__sg5v332NoGhost) return;    /* v332 — 딤·막은 v332 가 맡는다 */
     if (t.closest('.rv-tabbar .rv-tab')) safe('dimDown', dimPress);
   }, { passive: true, capture: true });
 

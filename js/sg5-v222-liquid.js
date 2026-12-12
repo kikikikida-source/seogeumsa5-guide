@@ -316,6 +316,8 @@
     }
 
     function place(instant, tab) {
+      /* v332 — 전환 중 탭 물방울 위치 재기(강제 배치)는 미룬다 */
+      if (window.__sg5v332Hold && window.__sg5v332Hold(place, this, arguments)) return;
       var t = tab || active();
       if (!t || !inner.offsetWidth) { drop.style.opacity = '0'; return; }
       var pos = within(t, inner);

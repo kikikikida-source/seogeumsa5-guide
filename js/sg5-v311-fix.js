@@ -34,6 +34,9 @@
   function heal(where) {
     var p = D.querySelector('.rv-pane.is-active');
     if (!p) return;
+    /* v332 — 전환 창 안에서는 getAnimations() 로 팬 전체 애니메이션을 훑지 않는다
+       (12,000노드 화면에서 184ms 실측). 창이 닫힌 뒤 한 번 돌면 충분하다. */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(heal, this, arguments)) return;
     var touched = false;
     try {
       var list = p.getAnimations ? p.getAnimations() : [];

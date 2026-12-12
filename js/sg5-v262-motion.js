@@ -166,6 +166,7 @@ html:root body .a246-sheet.is-open{ visibility: visible; pointer-events: auto; }
      다시 block 이 될 때 1만 px 를 새로 계산해야 하기 때문. 순서를 지키면
      이미 계산된 레이아웃을 그대로 옮겨 그린다(다시 그리지 않는다). */
   function makeTabGhost(pane, scrollY) {
+    if (window.__sg5v332NoGhost) return null;   /* v332 — 유령 없이 전환 */
     keepStyle(pane);
     pane.classList.add('v262-ghost');
     try { pane.style.setProperty('transform', 'translate3d(0,' + (-scrollY) + 'px,0)', 'important'); } catch (e) {}
@@ -226,6 +227,7 @@ html:root body .a246-sheet.is-open{ visibility: visible; pointer-events: auto; }
 
   /* 화면에 보이던 그 자리에 고정(fixed) — 스크롤이 0 으로 돌아가도 그 자리에 남는다 */
   function makeSubGhost(sub) {
+    if (window.__sg5v332NoGhost) return false;   /* v332 — 유령 없이 전환 */
     var r = sub.getBoundingClientRect();
     if (!r || !r.height || !r.width) return false;
     keepStyle(sub);

@@ -774,6 +774,8 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
   /* 무거운 전체 스캔 대신, 가로로 넘어갈 만한 후보만 좁혀서 본다.
      (스크롤 프레임을 붙잡지 않도록 탭을 옮겼을 때만 한 번) */
   function scanRails(root) {
+    /* v332 — 전환 중에는 훑지 않는다(창이 닫힌 뒤 queueRails 가 한 번 더 부른다) */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(scanRails, this, arguments)) return;
     var scope = root || document.querySelector('.rv-pane.is-active') || document;
     var nodes = scope.querySelectorAll(RAIL_SEL);
     var n = 0;

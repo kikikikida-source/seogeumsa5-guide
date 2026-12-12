@@ -349,6 +349,9 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
     var all = scope.querySelectorAll('div,ol,ul');
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     for (var i = 0, n = 0; i < all.length && n < 30; i++) {
+      /* v332 — 예산 검사가 '넘치는 것을 찾았을 때(n++)'에만 있어서, 넘치지 않는 수천 개를
+         scrollWidth 로 다 재고 나서야 끝났다(실측 518ms). 매 64개마다 끊는다. */
+      if ((i & 63) === 0 && (((window.performance && performance.now) ? performance.now() : Date.now()) - t0) > 12) break;
       var el = all[i];
       if (el.__ice) continue;
       if (el.scrollWidth - el.clientWidth < 16) continue;

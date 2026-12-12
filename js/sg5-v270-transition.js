@@ -146,6 +146,8 @@ html:root body #pane-home #anQuick{ margin-top: 0 !important; }
      position:fixed + transform — 화면 좌표에 그대로 못 박히므로 apply 뒤에
      다시 잴 필요가 없다(다시 재면 그 강제 배치가 100ms 를 먹고, 늦게 옮기면 화면이 튄다). */
   function makeGhost(pane) {
+    /* v332 — 전환을 '유령 없이' 한다(이전 화면은 마지막 프레임 그대로 남아 있다) */
+    if (window.__sg5v332NoGhost) return false;
     var r;
     try { r = pane.getBoundingClientRect(); } catch (e) { return false; }
     if (!r || !r.height || !r.width) return false;

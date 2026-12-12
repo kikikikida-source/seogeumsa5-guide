@@ -329,6 +329,12 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     /* 누른 자리 기억 — pointerdown 이 가장 정확하다 */
     document.addEventListener('pointerdown', function (e) {
       if (Z.active || Z.closing) return;
+      /* v332 — 탭·세그먼트 버튼은 '카드 확대' 출발점이 아니다. 이걸 카드로 보면
+         탭 한 번에 화면 전체 겹침 감시(findOpenOverlay → querySelectorAll)가
+         1.4초 동안 따라붙어 전환을 먹었다(실측 377ms + 448ms). */
+      if (e.target && e.target.closest && e.target.closest('.rv-tab,.rv-tabbar,.rv-subtab,[data-subtab],[data-nav-action]')) {
+        Z.pending = null; return;
+      }
       /* 이미 열린 겹침 화면 안을 누른 것은 출발 카드가 아니다 */
       if (e.target && e.target.closest && e.target.closest(OVER_SEL)) { Z.pending = null; return; }
       var c = cardOf(e.target);
@@ -338,6 +344,11 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
     document.addEventListener('click', function (e) {
       if (Z.bypass || Z.active) return;
       var t = e.target;
+      /* v332 — 탭·세그먼트 클릭은 카드 확대 출발점이 아니다(카드 찾기 → 겹침 감시로
+         전환 순간에 문서를 다시 재는 일이 없게) */
+      if (t && t.closest && t.closest('.rv-tab,.rv-tabbar,.rv-subtab,[data-subtab],[data-nav-action]')) {
+        Z.pending = null; return;
+      }
       var inOverlay = !!(t && t.closest && t.closest(OVER_SEL));
       /* 손을 뗀 그 틱에 카드 핸들러가 모달을 열면, 따라오는 호환 클릭은 이미 모달 위에 떨어진다.
          그때는 touchstart 에서 잡아 둔 출발 카드를 살려 둔다. */

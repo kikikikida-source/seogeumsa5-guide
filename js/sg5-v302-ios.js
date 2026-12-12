@@ -346,6 +346,8 @@
   }
   var lastY = 0;
   function onScroll() {
+    /* v332 — 전환 중 스크롤 이벤트마다 헤더를 다시 재지 않는다(전환이 끝나면 한 번) */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(onScroll, this, arguments)) return;
     syncScrollEdge();
     var y = window.pageYOffset || 0;
     lastY = y;
@@ -740,6 +742,8 @@
     { sel: '.sm-periods', active: '.is-active', pill: false, fill: true }
   ];
   function segFix(root) {
+    /* v332 — 전환 창 안에서는 세그먼트 배치를 만들지 않는다(창이 닫힌 뒤 한 번) */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(segFix, this, arguments)) return;
     SEG_GROUPS.forEach(function (g) {
       $$(g.sel, root || D).forEach(function (box) {
         if (box.getAttribute('data-v302-seg') === '1') return;

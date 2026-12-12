@@ -543,6 +543,8 @@
   /* 화면에 그려진 회색 글씨만, 기준(4.5:1 · 큰 글씨 3:1)에 닿을 때까지 조금씩 진하게.
      한 번에 다 훑으면 프레임이 끊기므로 budgetMs 만큼만 하고, 다음 유휴에 이어서 한다. */
   function patchContrast(root, budgetMs) {
+    /* v332 — 전환 창 안에서는 전체 훑기를 미룬다(창이 닫힌 뒤 프레임 예산으로 한 번) */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(patchContrast, this, arguments)) return 0;
     if (!root) return 0;
     if (patchDone && patchDone.has(root)) return 0;
     var t0 = (W.performance && performance.now) ? performance.now() : Date.now();
@@ -688,6 +690,8 @@
     /* 탭이 바뀌면: 그 화면의 페이드·저대비를 그 자리에서 한 번 */
     var lastTab = '';
     function onTab() {
+      /* v332 — 전환 중에는 화면 훑기를 하지 않는다(창이 닫힌 뒤 한 번) */
+      if (window.__sg5v332Hold && window.__sg5v332Hold(onTab, this, arguments)) return;
       var pane = activePane();
       if (!pane) return;
       var id = pane.id;

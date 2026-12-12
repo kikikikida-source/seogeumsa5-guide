@@ -111,6 +111,8 @@
   var HOSTS = '.section, .ig-card, .v234-card, .v230-card, .v256-card, .rv-subpane, .rv-free, .ap-rail, .v2-fact-list';
 
   function sweep() {
+    /* v332 — 전환 창 안에서는 전체 DOM 훑기를 미룬다 */
+    if (window.__sg5v332Hold && window.__sg5v332Hold(sweep, this, arguments)) return 0;
     var dupSpec = 0, dupSib = 0;
     var cards = qsa('.sg5c-card');
     for (var i = 0; i < cards.length; i++) dupSpec += keepSpec(cards[i]);

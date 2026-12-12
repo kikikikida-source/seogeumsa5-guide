@@ -946,13 +946,30 @@
     '.sg5-set-chev', '.rv-sheet-x', '.att-close', '.att-zoom-x', '.sg5-auth-x', '.v220-x',
     '.sm-comp-price', '.sg5-sm-delta', '.sg5-heat-legend i'
   ].join(',');
+  var hitScope = null;
+  function hitSel() {
+    if (hitScope) return hitScope;
+    var parts = HIT_SEL.split(',');
+    var a = [], b = [];
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].trim();
+      if (!s) continue;
+      a.push('.rv-pane.is-active ' + s);
+      b.push('#sg5SettingsBackdrop.is-open ' + s);
+    }
+    hitScope = a.join(',') + ',' + b.join(',');
+    return hitScope;
+  }
   function hitFix() {
     if (off('hit')) return 0;
-    var panes = D.querySelectorAll('.rv-pane.is-active *, #sg5SettingsBackdrop.is-open *');
+    /* v332 — 활성 팬의 '모든 자손'을 훑은 뒤 matches 로 거르던 것을, 처음부터
+       히트 대상 선택자로 바로 찾는다(12,000노드 화면에서 674ms → 몇 ms). */
+    var panes;
+    try { panes = D.querySelectorAll(hitSel()); } catch (e) { panes = D.querySelectorAll('.rv-pane.is-active *, #sg5SettingsBackdrop.is-open *'); }
     var n = 0;
     for (var i = 0; i < panes.length; i++) {
       var e = panes[i];
-      if (!e.matches || !e.matches(HIT_SEL)) continue;
+      if (e.matches && !e.matches(HIT_SEL)) continue;
       if (e.classList.contains('sg5-hit')) continue;
       var r = e.getBoundingClientRect();
       if (!r.width || !r.height) continue;
