@@ -567,19 +567,21 @@ html[data-theme="dark"] .ig-trend .ig-tt i.wolse { color: #fbbf24; }
 /* ══════════════ 분양 캘린더 스택 바 (iPhone 저장공간) ══════════════ */
 .sg5ps-sum .ig-stack { flex: 1 1 100%; width: 100%; margin: 2px 0 9px; }
 .sg5ps-sum .ig-stack-bar {
-  display: flex; gap: 2px; height: 14px; border-radius: 999px; overflow: hidden;
+  display: flex; gap: 3px; height: 14px; border-radius: 999px; overflow: hidden;
   background: var(--xios-track);
   box-shadow: inset 0 1px 1px rgba(60,60,67,.06);
 }
 .sg5ps-sum .ig-stack-bar i {
   display: flex; align-items: center; justify-content: center;
-  height: 100%; border-radius: 3px; overflow: hidden; min-width: 0;
+  height: 100%; margin: 0; border-radius: 999px; overflow: hidden; min-width: 0;
   font-size: .5rem; font-weight: 800; color: #fff; letter-spacing: -.02em;
   white-space: nowrap; font-variant-numeric: tabular-nums;
   transition: flex-basis .9s cubic-bezier(.2,1.05,.32,1);
 }
-.sg5ps-sum .ig-stack-bar i:first-child { border-radius: 999px 3px 3px 999px; }
-.sg5ps-sum .ig-stack-bar i:last-child { border-radius: 3px 999px 999px 3px; }
+/* v326 — 어느 막대도 직각으로 잘리거나 옆 막대 뒤로 파고들지 않게: 모든 구간 양쪽 끝 캡슐(999px) 통일 */
+.sg5ps-sum .ig-stack-bar i:first-child,
+.sg5ps-sum .ig-stack-bar i:last-child,
+.sg5ps-sum .ig-stack-bar i:only-child { border-radius: 999px; }
 .sg5ps-sum .ig-stack-bar i.live { background: linear-gradient(90deg,#ff6b6b,#ff375f); }
 .sg5ps-sum .ig-stack-bar i.plan { background: linear-gradient(90deg,#ffb340,#ff9500); }
 .sg5ps-sum .ig-stack-bar i.done { background: linear-gradient(90deg,#a1a1a6,#8e8e93); }
@@ -1920,6 +1922,9 @@ html[data-theme="dark"] #v4poll .v4-poll-opt.is-lead { border-color: rgba(10,132
       vis.forEach(function (v, i) {
         v.el.style.flex = '0 0 ' + w[i].toFixed(2) + 'px';
         v.el.style.minWidth = '0';
+        v.el.style.margin = '0';
+        /* v326 — v302 radiusSweep 이 3px→8px 로 깎아도 캡슐이 유지되게 인라인으로 못 박는다 */
+        v.el.style.setProperty('border-radius', '999px', 'important');
         var txt = Math.round(v.share) + '%';
         if (v.el.textContent !== txt) v.el.textContent = txt;
       });

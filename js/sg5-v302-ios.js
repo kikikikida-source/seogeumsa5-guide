@@ -849,6 +849,7 @@
       var e = all[i];
       if (e.tagName === 'TD' || e.tagName === 'TH' || e.tagName === 'TR' || e.tagName === 'TABLE') continue;
       if (e.closest('svg')) continue;
+      if (e.closest('.ig-stack-bar')) continue;   /* v326 — 분양 비율 막대는 캡슐(999px) 고정, 8px 로 깎지 않는다 */
       if (e.classList.contains('sg5-seg') || e.classList.contains('sg5-seg-ind')) continue;
       var cs = getComputedStyle(e);
       var br = cs.borderTopLeftRadius;
