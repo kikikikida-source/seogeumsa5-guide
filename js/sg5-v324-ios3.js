@@ -140,6 +140,7 @@
     'html:root[data-theme="dark"] .sg5-rat .sg5-rat-dot{box-shadow:0 0 0 2px rgba(20,28,42,.95);}',
     '.sg5-rat .sg5-ap-cap{font-size:10.5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;word-break:keep-all;}',
     'html:root body #apRail .ap-card[data-ap-ratio] .ap-line{word-break:keep-all;}',
+    'html:root body .nw{white-space:nowrap;}',
     'html:root[data-theme="dark"] body #share .qr-zoom button{background:rgba(255,255,255,.12);color:#F2F2F7;}',
 
     /* ══ #34 0·개수 표현 통일 — 단위 없는 숫자에 단위 ════════════════ */
@@ -444,8 +445,11 @@
       num.innerHTML = (Math.round(ratio * 10) / 10).toFixed(1) + '<small>%</small>';
     }
     var line = card.querySelector('.ap-line');
-    var wantLine = '설계변경(안) 반영 전 · 110%면 ' + eokLabel(goalMan);
-    if (line && txt(line) !== wantLine) line.textContent = wantLine;
+    var wantLine = '설계변경(안) 반영 전 · <span class="nw">110%</span>면 <span class="nw">' + eokLabel(goalMan) + '</span>';
+    if (line && line.getAttribute('data-v324') !== '1') {
+      line.setAttribute('data-v324', '1');
+      line.innerHTML = wantLine;
+    }
 
     if (card.querySelector('.sg5-rat')) return;
     var lo = 90, hi = 115;
