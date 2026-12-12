@@ -213,44 +213,77 @@
   /* ═══════════════════════════════════════════════════════════════════════
      1. ⑧ 차트 카드 6단 규격
      ═══════════════════════════════════════════════════════════════════════ */
+  /* v331 · 같은 카드 안에 같은 종류(키커·결론·큰 숫자·기준일)는 딱 한 벌만 남긴다.
+     원인: v330의 저대비 교정이 카드의 `data-sg5c` 가드를 자기 표시로 쓰면서
+     resetPatch 때 함께 지웠고, 그 뒤 부팅 타이머·옵저버가 규격을 다시 얹어
+     키커 ×3 · 결론 ×3 · 큰 숫자 ×3 이 쌓였다(2026-12-12 사용자 캡처 6장).
+     이제는 속성 가드에 기대지 않고 '실제 DOM 에 한 벌만' 을 지킨다. */
+  function keepOne(el, sel, removeAll) {
+    var list = el.querySelectorAll(sel);
+    if (removeAll) {
+      for (var k = list.length - 1; k >= 0; k--) {
+        if (list[k].parentNode) list[k].parentNode.removeChild(list[k]);
+      }
+      return null;
+    }
+    for (var i = list.length - 1; i >= 1; i--) {
+      if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+    }
+    return list[0] || null;
+  }
+
   function applySpec(el, cfg) {
     if (!el || !el.querySelector) return;
-    if (el.getAttribute('data-sg5c') === '1') return;
     var h3 = el.querySelector('h3');
     if (!h3) return;
-    el.setAttribute('data-sg5c', '1');
     el.classList.add('sg5c-card');
+    el.setAttribute('data-sg5spec', '1');
 
     /* ① 분류 눈썹 */
     if (cfg.eb) {
-      var eb = mk('div', 'sg5c-eb');
-      eb.textContent = cfg.eb;
-      h3.parentNode.insertBefore(eb, h3);
+      var eb = keepOne(el, '.sg5c-eb');
+      if (!eb) {
+        eb = mk('div', 'sg5c-eb');
+        h3.parentNode.insertBefore(eb, h3);
+      }
+      if (eb.textContent !== cfg.eb) eb.textContent = cfg.eb;
     }
     /* ③ 결론 한 줄 */
     if (cfg.lead) {
       var txt = typeof cfg.lead === 'function' ? cfg.lead() : cfg.lead;
       if (txt) {
-        var p = mk('p', 'sg5c-lead');
-        p.innerHTML = txt;
-        h3.parentNode.insertBefore(p, h3.nextSibling);
+        var p = keepOne(el, '.sg5c-lead');
+        if (!p) {
+          p = mk('p', 'sg5c-lead');
+          h3.parentNode.insertBefore(p, h3.nextSibling);
+          p.innerHTML = txt;
+        } else if (p.innerHTML !== txt) {
+          p.innerHTML = txt;
+        }
       }
     }
     /* ④ 큰 숫자·단위 */
     if (cfg.big && cfg.big.v) {
-      var big = mk('div', 'sg5c-big');
-      big.innerHTML = '<b>' + esc(cfg.big.v) + '</b><u>' + esc(cfg.big.u || '') + '</u>'
+      var bigHtml = '<b>' + esc(cfg.big.v) + '</b><u>' + esc(cfg.big.u || '') + '</u>'
         + (cfg.big.s ? '<em>' + esc(cfg.big.s) + '</em>' : '');
-      var leadEl = el.querySelector('.sg5c-lead');
-      var ref = leadEl ? leadEl.nextSibling : h3.nextSibling;
-      h3.parentNode.insertBefore(big, ref);
+      var big = keepOne(el, '.sg5c-big');
+      if (!big) {
+        big = mk('div', 'sg5c-big');
+        var leadEl = el.querySelector('.sg5c-lead');
+        h3.parentNode.insertBefore(big, leadEl ? leadEl.nextSibling : h3.nextSibling);
+        big.innerHTML = bigHtml;
+      } else if (big.innerHTML !== bigHtml) {
+        big.innerHTML = bigHtml;
+      }
     }
     /* ⑤ 기준일·출처 */
     foot(el, cfg.date, cfg.src);
   }
 
   function foot(el, date, src) {
-    if (!el || el.querySelector('.sg5c-foot, .sg5c-date')) return;
+    if (!el) return;
+    keepOne(el, '.sg5c-foot');
+    if (el.querySelector('.sg5c-foot, .sg5c-date')) return;
     var chip = '<i class="sg5c-date">' + ico('i-calendar', 9) + '기준일 ' + esc(date || today()) + '</i>';
     var cap = el.querySelector('.v230-cap');
     if (cap) {
@@ -329,10 +362,10 @@
     }
     /* #delay — 섹션 자체에 결론 한 줄과 기준일을 붙인다(카드 h3 없음) */
     var dl = $('delay');
-    if (dl && dl.getAttribute('data-sg5c') !== '1') {
+    if (dl && dl.getAttribute('data-sg5spec') !== '1') {
       var desc = dl.querySelector('.section-desc');
       if (desc && !dl.querySelector('.sg5c-lead')) {
-        dl.setAttribute('data-sg5c', '1');
+        dl.setAttribute('data-sg5spec', '1');
         dl.classList.add('sg5c-card');
         var d = 0;
         try { d = Math.round((Date.now() - new Date(2024, 6, 29).getTime()) / 86400000); } catch (e) {}

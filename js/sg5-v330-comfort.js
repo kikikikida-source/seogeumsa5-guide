@@ -501,7 +501,10 @@
     if (patchSeen) patchSeen = new WeakSet();
     patchPos = (typeof WeakMap === 'function') ? new WeakMap() : null;
     patchDone = (typeof WeakSet === 'function') ? new WeakSet() : null;
-    qsa('[data-sg5c="1"]').forEach(function (el) { el.style.removeProperty('color'); el.removeAttribute('data-sg5c'); });
+    /* v331 · 표시 이름을 data-sg5ct 로 옮겼다 — 예전 data-sg5c 는 v253 카드 규격의
+       '이미 규격을 입혔다' 가드와 이름이 겹쳐, 색을 되돌릴 때마다 그 가드까지 지워
+       카드 상단 키커·큰 숫자가 3중으로 쌓였다(2026-12-12). */
+    qsa('[data-sg5ct="1"]').forEach(function (el) { el.style.removeProperty('color'); el.removeAttribute('data-sg5ct'); });
   }
 
   /* 새로 그려진 글씨를 다시 훑는다 — 이미 본 요소는 patchSeen 이 싸게 건너뛴다 */
@@ -573,7 +576,7 @@
       var fix = adjust(eff, bg, need);
       if (ratioOf(fix, bg) < need - 0.05) continue;
       el.style.setProperty('color', 'rgb(' + Math.round(fix.r) + ',' + Math.round(fix.g) + ',' + Math.round(fix.b) + ')', 'important');
-      el.setAttribute('data-sg5c', '1');
+      el.setAttribute('data-sg5ct', '1');
       n++;
     }
     if (patchPos) patchPos.set(root, i);

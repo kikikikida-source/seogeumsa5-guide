@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v330';
+      window.SG5_BUILD_VERSION = 'v331';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -52901,7 +52901,7 @@ body.ap-scrolled .an-title { font-size: 17px; }
 /* 마지막 카드도 왼쪽에 맞춰 스냅될 수 있게 뒤 여백을 준다 */
 :root[data-theme] .ap-rail > :last-child { margin-right: 10%; }
 
-/* v190 — 캐러셀 → 2열 그리드: 6장을 한 화면에 모두 보여 준다 */
+/* v190 — 캐러셀 → 2열 그리드: 카드를 한 화면에 모두 보여 준다 (v331 · 7장) */
 :root[data-theme] .ap-rail.is-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53656,6 +53656,15 @@ html.sg5-december-xmas #rvHeader {
         line: '평당 약 1,793만 원 · 기준 공사비 평당 750만 원',
         link: '분담금 계산하기', go: 'calc'
       },
+      /* v331 · 빈칸 메우기 (#17138) — 예상 안전마진이 한 줄을 다 쓰는(wide) 탓에
+         84타입 분양가 오른쪽 2행 2열이 뻥 비어 보였다. 세대수는 고시로 확정된
+         서금사5구역의 핵심 수치라 그 자리에 세우고, 누르면 소유 구분 카드(#sg5WhoOwns)로 간다. */
+      {
+        tag: '총 세대수', pill: '고시 기준',
+        num: '3,802<small>세대</small>',
+        line: '조합원 2,301 · 일반 1,115<br>임대 386 · 부산 5위 규모',
+        link: '누구 집인가 보기', go: 'sg5WhoOwns'
+      },
       /* v310 · '단지 정보. 숫자로 보기.' 카드에서 옮겨 온 예상 안전마진 (#16015)
          — 2열 그리드에 홀수로 남지 않게 한 줄을 다 쓰는 넓은 카드로 둔다.
            값은 계산기·안전마진 기본값(#smKpi*)을 그대로 비추는 그 자리(같은 id). */
@@ -53695,7 +53704,7 @@ html.sg5-december-xmas #rvHeader {
     var rail = make('div', 'ap-rail is-grid');
     rail.id = 'apRail';
     rail.setAttribute('role', 'group');
-    rail.setAttribute('aria-label', '핵심 수치 카드 6장 — 한 화면에 모두 표시');
+    rail.setAttribute('aria-label', '핵심 수치 카드 7장 — 한 화면에 모두 표시');
 
     function renderCardInner(c) {
       return '<span class="ap-card-top"><span class="ap-tag">' + c.tag + '</span>' +
@@ -58485,7 +58494,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
 <script src="js/sg5-v252-feat.js?v=252.2" defer></script>
-<script src="js/sg5-v253-r5a.js?v=322" defer></script>
+<script src="js/sg5-v253-r5a.js?v=331" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
 <script src="js/sg5-v255-polish.js?v=257" defer></script>
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
@@ -58527,7 +58536,9 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <!-- v329 · 쾌적한 사용환경 1차 — 홈 3중 중복 정리 · 세금/이주비/비교 계산기 한 카드로 · 긴 쟁점·권리 카드 기본 접힘 · 자투리 기호 -->
 <script src="js/sg5-v329-tidy.js?v=329" defer></script>
 <!-- v330 · 쾌적한 사용환경 2차 — 내 조건 전 계산기 연동 · 터치 44px · 가로 페이드 · 스켈레톤 · 저대비 회색 교정 · 첫 방문 탭 프리워밍 -->
-<script src="js/sg5-v330-comfort.js?v=330" defer></script>
+<!-- v331 · 전체 카드 3중 중복 복제 제거(키커·큰 숫자 ×3) + 전수 정리 · 홈 핵심 수치 빈칸에 총 세대수 -->
+<script src="js/sg5-v330-comfort.js?v=331" defer></script>
+<script src="js/sg5-v331-dedupe.js?v=331" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">
