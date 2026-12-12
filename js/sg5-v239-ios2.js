@@ -311,22 +311,77 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
   70% { opacity: 0; transform: scale(1.55); }
   100% { opacity: 0; transform: scale(1.55); }
 }
-.ig2-bub-cap { margin: 12px 0 0; font-size: .6rem; font-weight: 700; color: var(--i2-sub); letter-spacing: -.01em; }
-.ig2-bubbles { display: flex; align-items: flex-end; gap: 7px; margin: 6px 0 2px; padding: 2px 0 0; width: 100%; max-width: 100%; overflow: hidden; }
-.ig2-bub {
-  position: relative; flex: 1 1 0; min-width: 0; max-width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+/* ── 상위 5곳 — 2-C Podium (1위 대장 입체 강조) ─────────────────────── */
+.ig2-bub-cap { margin: 10px 0 0; font-size: .62rem; font-weight: 800; color: var(--muted, var(--i2-sub, #8a8a8e)); letter-spacing: -.01em; }
+#asilNationalBox .pd-podium {
+  display: grid; grid-template-columns: 1fr 1.14fr 1fr; grid-template-areas: "b a c";
+  align-items: end; gap: 6px; margin: 7px 0 0; width: 100%; max-width: 100%;
 }
-.ig2-bub i {
-  display: flex; align-items: center; justify-content: center; border-radius: 999px; width: 100%; max-width: 46px; aspect-ratio: 1;
-  background: radial-gradient(circle at 32% 26%, rgba(120,210,255,.95), rgba(10,132,255,.85) 62%, rgba(10,132,255,.55));
-  color: #fff; font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: -.02em;
-  box-shadow: 0 4px 14px -8px rgba(10,132,255,.9), inset 0 1px 0 rgba(255,255,255,.35);
-  transition: transform .2s cubic-bezier(.2,1.35,.4,1);
+#asilNationalBox .pd-card {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden;
+  padding: 9px 9px 10px; border-radius: 15px; font-family: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid var(--border-soft, rgba(60,60,67,.10));
+  background: var(--card-tint, #f7fbfe); color: var(--text, #1c1c1e);
+  transition: transform .18s cubic-bezier(.2,1.35,.4,1);
 }
-.ig2-bub:active i { transform: scale(.93); }
-.ig2-bub span { font-size: .56rem; font-weight: 700; color: var(--i2-sub); text-align: center; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ig2-bub.rank1 i { background: radial-gradient(circle at 32% 26%, rgba(160,225,255,1), rgba(10,132,255,.95) 60%, rgba(0,110,230,.7)); }
+#asilNationalBox .pd-card:active { transform: scale(.975); }
+#asilNationalBox .pd-a {
+  grid-area: a; min-height: 7rem; padding: 20px 10px 13px; border: 0; color: #fff;
+  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 62%, #0369A1 100%);
+  box-shadow: 0 12px 24px -13px rgba(2,132,199,.78), inset 0 1px 0 rgba(255,255,255,.28);
+}
+#asilNationalBox .pd-b { grid-area: b; min-height: 5.4rem; }
+#asilNationalBox .pd-c { grid-area: c; min-height: 5.4rem; }
+#asilNationalBox .pd-r {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; height: 1.02rem; padding: 0 .34rem;
+  border-radius: 999px; font-size: .56rem; font-weight: 900; letter-spacing: -.01em; line-height: 1;
+  background: rgba(14,165,233,.14); color: var(--gold-deep, #0284c7); white-space: nowrap;
+}
+#asilNationalBox .pd-a .pd-r { background: rgba(255,255,255,.24); color: #fff; }
+#asilNationalBox .pd-n {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin: 5px 0 0; min-height: 2.56em; font-size: clamp(10px, .66rem, 14px); font-weight: 800;
+  line-height: 1.28; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere;
+}
+#asilNationalBox .pd-a .pd-n { font-size: clamp(11px, .72rem, 15px); }
+#asilNationalBox .pd-v {
+  margin: auto 0 0; padding-top: 6px; min-height: 1.18rem; display: flex; align-items: flex-end; font-size: clamp(12px, .95rem, 15.5px); font-weight: 900;
+  letter-spacing: -.04em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+#asilNationalBox .pd-a .pd-v { font-size: clamp(15px, 1.08rem, 17px); }
+#asilNationalBox .pd-d {
+  margin: 2px 0 0; font-size: clamp(9px, .56rem, 12px); font-weight: 800; line-height: 1.2;
+  color: var(--muted, #8a8a8e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#asilNationalBox .pd-a .pd-d { color: rgba(255,255,255,.86); }
+#asilNationalBox .pd-ad {
+  margin: 1px 0 0; font-size: clamp(9px, .54rem, 11.5px); font-weight: 700; line-height: 1.2;
+  color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#asilNationalBox .pd-rest { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 0; }
+#asilNationalBox .pd-row {
+  display: grid; grid-template-columns: 1.15rem minmax(0, 1fr) auto; align-items: center; gap: 7px; width: 100%;
+  padding: 7px 9px; border-radius: 11px; border: 1px solid var(--border-soft, rgba(60,60,67,.10));
+  background: var(--card-tint, #f7fbfe); color: var(--text, #1c1c1e); font-family: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .18s cubic-bezier(.2,1.35,.4,1);
+}
+#asilNationalBox .pd-row:active { transform: scale(.985); }
+#asilNationalBox .pd-row i {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.15rem; height: 1.15rem; border-radius: 7px;
+  background: rgba(14,165,233,.14); color: var(--gold-deep, #0284c7);
+  font-style: normal; font-size: .6rem; font-weight: 900;
+}
+#asilNationalBox .pd-row b {
+  min-width: 0; font-size: clamp(10px, .68rem, 14px); font-weight: 800; letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#asilNationalBox .pd-row em {
+  font-style: normal; font-size: clamp(11px, .7rem, 15px); font-weight: 900; letter-spacing: -.03em;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+html[data-bighand="1"] #asilNationalBox .pd-n, .fs-xlarge #asilNationalBox .pd-n { -webkit-line-clamp: 3; min-height: 3.84em; }
+html[data-bighand="1"] #asilNationalBox .pd-a .pd-n, .fs-xlarge #asilNationalBox .pd-a .pd-n { min-height: 2.56em; }
 
 /* ── ⑦ 구역 대결 ──────────────────────────────────────────────────── */
 .zc-row .ig2-win {
@@ -701,7 +756,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -765,7 +819,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -809,7 +862,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -891,7 +943,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -942,7 +993,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -1028,44 +1078,88 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     return true;
   }
 
-  /* 아실 전국 순위 — 상위 5곳 버블 */
+  /* 아실 전국 순위 — 상위 5곳 (2-C Podium) */
   function mountAsilBubbles() {
     var sec = $('asilNationalBox');
     if (!sec) return false;
     var list = sec.querySelector('#asilList');
     if (!list) return false;
-    var host = sec.querySelector('.ig2-bubbles');
+    var host = sec.querySelector('.pd-wrap');
     if (!host) {
       host = document.createElement('div');
-      host.className = 'ig2-bubbles';
+      host.className = 'pd-wrap';
       host.setAttribute('data-sg5-numskip', '1');
       list.parentNode.insertBefore(host, list);
       var cap = document.createElement('p');
       cap.className = 'ig2-bub-cap';
       list.parentNode.insertBefore(cap, host);
-      cap.textContent = '상위 5곳 한눈에 · 버블을 누르면 단지 정보';
+      cap.textContent = '상위 5곳 한눈에 · 카드를 누르면 단지 정보';
       host.__cap = cap;
+    }
+    function parts(it) {
+      var name = String((it.querySelector('.asl-name') || {}).textContent || '').trim();
+      var val = String((it.querySelector('.asl-val') || {}).textContent || '').trim();
+      var addr = String((it.querySelector('.asl-addr') || {}).textContent || '').trim();
+      var addrShort = addr.split(/\s+/).filter(Boolean).slice(-2).join(' ');
+      var sub = String((it.querySelector('.asl-sub') || {}).textContent || '').trim();
+      var dl = it.querySelector('.asl-delta');
+      var dlt = dl ? String(dl.textContent || '').trim() : '';
+      var short = '';
+      if (dlt) short = dlt + '건';
+      else {
+        var ps = sub.split('·').map(function (s) { return s.trim(); }).filter(Boolean);
+        short = ps.length > 2 ? ps.slice(1).join(' · ') : ps.join(' · ');
+      }
+      var tip = '<b>' + esc(name) + '</b><br/>' + esc(val) + (addr ? '<br/>' + esc(addr) : '') + (sub ? '<br/>' + esc(sub) : '');
+      return { name: name, val: val, addr: addr, addrShort: addrShort, short: short, tip: tip };
     }
     function paint() {
       var items = $$('.asl-item', list).slice(0, 5);
       if (!items.length) { host.innerHTML = ''; return; }
-      var vals = items.map(function (it) {
-        return parseMoney(String((it.querySelector('.asl-val') || {}).textContent || ''));
+      var ds = items.map(parts);
+      var html = '<div class="pd-podium">' + ds.slice(0, 3).map(function (d, i) {
+        var cls = i === 0 ? 'pd-a' : (i === 1 ? 'pd-b' : 'pd-c');
+        var rank = i === 0 ? '👑 1위' : (i + 1) + '위';
+        return '<button type="button" class="pd-card ' + cls + '" data-ig2tip="' + esc(d.tip) + '"'
+          + ' aria-label="' + esc(rank + ' ' + d.name + ' ' + d.val + (d.addr ? ' ' + d.addr : '')) + '">'
+          + '<span class="pd-r">' + rank + '</span>'
+          + '<span class="pd-n">' + esc(d.name) + '</span>'
+          + '<span class="pd-v">' + esc(d.val) + '</span>'
+          + (d.short ? '<span class="pd-d">' + esc(d.short) + '</span>' : '')
+          + (i === 0 && d.addrShort ? '<span class="pd-ad">' + esc(d.addrShort) + '</span>' : '')
+          + '</button>';
+      }).join('') + '</div>';
+      if (ds.length > 3) {
+        html += '<div class="pd-rest">' + ds.slice(3).map(function (d, i) {
+          var rank = i + 4;
+          return '<button type="button" class="pd-row" data-ig2tip="' + esc(d.tip) + '"'
+            + ' aria-label="' + esc(rank + '위 ' + d.name + ' ' + d.val + (d.addr ? ' ' + d.addr : '')) + '">'
+            + '<i>' + rank + '</i><b>' + esc(d.name) + '</b><em>' + esc(d.val) + '</em></button>';
+        }).join('') + '</div>';
+      }
+      host.innerHTML = html;
+      fitVals();
+    }
+    function fitVals() {
+      $$('.pd-v, .pd-row em', host).forEach(function (v) {
+        v.style.fontSize = '';
+        var guard = 0;
+        while (v.scrollWidth > v.clientWidth && guard < 26) {
+          var fs = parseFloat(getComputedStyle(v).fontSize) || 14;
+          if (fs <= 9) break;
+          v.style.fontSize = (fs - 0.5).toFixed(1) + 'px';
+          guard++;
+        }
       });
-      var max = Math.max.apply(null, vals.concat([1]));
-      host.innerHTML = items.map(function (it, i) {
-        var name = String((it.querySelector('.asl-name') || {}).textContent || '').trim();
-        var val = String((it.querySelector('.asl-val') || {}).textContent || '').trim();
-        var addr = String((it.querySelector('.asl-addr') || {}).textContent || '').trim();
-        var sz = 26 + (vals[i] / max) * 20;
-        var tipHtml = '<b>' + esc(name) + '</b><br/>' + esc(val) + (addr ? '<br/>' + esc(addr) : '');
-        return '<button type="button" class="ig2-bub' + (i === 0 ? ' rank1' : '') + '" data-ig2tip="' + esc(tipHtml) + '" aria-label="' + esc(name + ' ' + val) + '">'
-          + '<i style="width:' + sz.toFixed(0) + 'px">' + (i + 1) + '</i>'
-          + '<span>' + esc(name.length > 8 ? name.slice(0, 8) + '…' : name) + '</span></button>';
-      }).join('');
     }
     paint();
     whenVisible(sec, paint);
+    window.addEventListener('resize', function () { try { fitVals(); } catch (e) {} }, { passive: true });
+    if ('MutationObserver' in window && !window.__pdFsMo) {
+      window.__pdFsMo = 1;
+      new MutationObserver(function () { try { fitVals(); } catch (e) {} })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bighand', 'data-theme', 'class'] });
+    }
     if ('MutationObserver' in window && !list.__ig2mo) {
       list.__ig2mo = 1;
       new MutationObserver(function () { paint(); }).observe(list, { childList: true });
@@ -1244,7 +1338,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -1295,7 +1388,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
@@ -1363,7 +1455,6 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
     }
     paint();
     whenVisible(sec, paint);
-    host.__paint = paint;
     return true;
   }
 
