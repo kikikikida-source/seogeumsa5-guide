@@ -363,7 +363,6 @@
     { id: 'sun3d', cat: '사업', t: '3D 일조량', c: '동·층별 겨울 햇빛 시간' },
     { id: 'rightValueCalc', cat: '권리', t: '권리가액 역산기', c: '공시가격으로 감정가 범위' },
     { id: 'calc', cat: '내 돈', t: '분담금 계산기', c: '비례율 100%면 84㎡ 4.28억', pick: 1 },
-    { id: 'a246Scenarios', cat: '내 돈', t: '조건 3개 비교', c: '계산 조건을 담아 나란히' },
     { id: 'sg5StoreOwnerCalc', cat: '내 돈', t: '상가 계산', c: '상가는 주거와 따로 평가' },
     { id: 'sg5NoticeVerify', cat: '권리', t: '통지서 검산', c: '받은 통지서 숫자 세 줄 확인' },
     { id: 'infoGraphic', cat: '내 돈', t: '내 위치·내 돈 3장', c: '378곳 중 세대수 5위', pick: 1 },

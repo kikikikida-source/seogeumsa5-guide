@@ -12,7 +12,7 @@
      ⑥ 보유 vs 전세 vs 신축 수익률 3단 스펙 바  #safetyMargin 뒤
      ⑦ 학군·생활권 도보 노선도 타임라인         #walkCommute 안
    C. 실용 기능 3종
-     ⑧ 내 분담금 시나리오 3슬롯 저장·비교       #calc 뒤
+     ⑧ (v322 삭제) 내 분담금 시나리오 3슬롯 저장·비교
      ⑨ 주요 일정 .ics 원클릭 저장·공유          #scheduleCal 안
      ⑩ 조합원 필수 서류 체크리스트 링           #vault 뒤
    ───────────────────────────────────────────────────────────────────────────
@@ -289,25 +289,7 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
 .a246-pill-tag { display: inline-flex; align-items: center; gap: 3px; height: 19px; padding: 0 7px; border-radius: 999px;
   font-size: .57rem; font-weight: 900; background: var(--a246-soft); color: var(--a246-sub); }
 
-/* ── ⑧ 시나리오 슬롯 ─────────────────────────────────────────────── */
-.a246-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
-.a246-slot { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 9px 8px 8px; border-radius: 14px;
-  border: 1px dashed var(--a246-line); background: var(--a246-soft); text-align: left; font-family: inherit; }
-.a246-slot.has { border-style: solid; background: var(--a246-bg); box-shadow: 0 1px 1px rgba(15,42,74,.04); }
-.a246-slot-k { font-size: .56rem; font-weight: 900; letter-spacing: .02em; color: var(--a246-sub); }
-.a246-slot-v { font-size: .74rem; font-weight: 900; letter-spacing: -.04em; color: var(--a246-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.a246-slot-d { font-size: .55rem; font-weight: 700; color: var(--a246-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.a246-slot-x { align-self: flex-start; border: 0; background: none; color: var(--a246-sub); font-family: inherit; font-size: .58rem;
-  font-weight: 800; padding: 2px 0; cursor: pointer; }
-.a246-bars { margin-top: 11px; }
-.a246-bar-row { display: grid; grid-template-columns: 62px 1fr 58px; align-items: center; gap: 7px; padding: 4px 0; font-size: .64rem; }
-.a246-bar-row b { font-weight: 900; letter-spacing: -.03em; color: var(--a246-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.a246-bar-row i { display: block; height: 9px; border-radius: 5px; background: var(--a246-track); overflow: hidden; }
-.a246-bar-row i em { display: block; height: 100%; border-radius: 5px; background: var(--a246-blue); transition: width .5s cubic-bezier(.22,1,.36,1); }
-.a246-bar-row span { text-align: right; font-weight: 900; letter-spacing: -.02em; color: var(--a246-sub); font-variant-numeric: tabular-nums; }
-.a246-cur { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 10px; }
-.a246-cur-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px;
-  background: var(--a246-soft); font-size: .62rem; font-weight: 800; color: var(--a246-sub); }
+/* ── 공용 버튼 (⑨ 캘린더 원클릭에서 사용) ─────────────────────────── */
 .a246-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px;
   border-radius: 12px; border: 1px solid transparent; background: var(--a246-blue); color: #fff; font-family: inherit;
   font-size: .74rem; font-weight: 900; letter-spacing: -.03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1325,134 +1307,12 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-     ⑧ 내 분담금 시나리오 3슬롯 저장·비교 (#calc 뒤)
+     ⑧ (v322 삭제) 내 분담금 시나리오 3슬롯 저장·비교 -- 사용자 요청으로 섹션 제거
+        옛 캐시 화면에 남아 있는 #a246Scenarios 가 있으면 지운다.
      ═══════════════════════════════════════════════════════════════════ */
-  var SCEN_KEY = 'sg5_scen_v246';
-
-  function scenRead() {
-    var a = lsGet(SCEN_KEY, []);
-    if (!Array.isArray(a)) return [];
-    return a.filter(function (o) { return o && typeof o.total === 'number'; }).slice(0, 3);
-  }
-  function scenSave(list) { lsSet(SCEN_KEY, list.slice(0, 3)); }
-
-  function currentScenario() {
-    var total = money(txt('simTotal'));
-    if (!total) return null;
-    return {
-      total: total,
-      base: money(txt('simBase')),
-      cost: money(txt('simCost')),
-      delay: money(txt('simDelay')),
-      costLabel: txt('costLabel') || '',
-      delayLabel: txt('delayLabel') || '',
-      basis: txt('basisLabel') || '',
-      name: '',
-      at: Date.now()
-    };
-  }
-
-  function buildScenarios() {
-    var anchor = $('calc');
-    if (!anchor) return false;
-    var sec = $('a246Scenarios');
-    if (!sec) {
-      sec = mkSection('a246Scenarios', 'calc');
-      sec.innerHTML = '<span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calc"></use></svg>시나리오 3칸</span>' +
-        '<h2>조건 세 가지를 담아 두고 나란히 보세요</h2>' +
-        '<p class="section-desc">위 계산기에서 조건을 바꾼 뒤 <b>이 칸에 담기</b>를 누르면 최대 3개까지 저장됩니다. 저장한 값은 이 기기에만 남습니다.</p>';
-      var card = mkCard('a246-scen');
-      card.innerHTML =
-        headHtml('layers', '내 분담금 비교', '지금 계산한 값을 한 칸에 담기',
-          '평당 공사비 · 지연 연수 · 면적 기준을 바꿔 가며 세 번까지 담아 비교할 수 있습니다.') +
-        '<div class="a246-cur" id="a246Cur"></div>' +
-        '<div style="margin-top:10px"><button type="button" class="a246-btn" id="a246ScenAdd">현재 값을 칸에 담기</button>' +
-        '<button type="button" class="a246-btn ghost" id="a246ScenClear" style="margin-left:6px">전체 지우기</button></div>' +
-        '<div class="a246-slots" id="a246Slots"></div>' +
-        '<div class="a246-bars" id="a246Bars"></div>' +
-        '<p class="a246-note">기본 분담금 · 공사비 증감 · 지연 이자 부담을 그대로 담습니다. 확정 금액은 관리처분계획(안)과 개별 통지서를 따릅니다.</p>';
-      sec.appendChild(card);
-      insertAfter(anchor, sec);
-    }
-    var slotsEl = sec.querySelector('#a246Slots');
-    var barsEl = sec.querySelector('#a246Bars');
-    var curEl = sec.querySelector('#a246Cur');
-
-    var lastSig = '';
-    function paint() {
-      var list = scenRead();
-      var cur = currentScenario();
-      var sig = JSON.stringify([list, cur && cur.total, cur && cur.costLabel, cur && cur.delayLabel, cur && cur.basis]);
-      if (sig === lastSig) return;
-      lastSig = sig;
-      curEl.innerHTML = cur
-        ? '<span class="a246-cur-chip">지금 계산 <b style="margin-left:2px;color:var(--a246-ink)">' + eok(cur.total) + '</b></span>' +
-          '<span class="a246-cur-chip">' + esc(cur.costLabel || '공사비') + '</span>' +
-          '<span class="a246-cur-chip">' + esc(cur.delayLabel || '지연 없음') + '</span>' +
-          '<span class="a246-cur-chip">' + esc(cur.basis || '') + '</span>'
-        : '<span class="a246-cur-chip">계산기를 먼저 한 번 열어 주세요</span>';
-      var add = sec.querySelector('#a246ScenAdd');
-      if (add) add.disabled = !cur || list.length >= 3;
-      var clr = sec.querySelector('#a246ScenClear');
-      if (clr) clr.disabled = list.length === 0;
-
-      var html = '';
-      for (var i = 0; i < 3; i++) {
-        var s = list[i];
-        html += '<div class="a246-slot' + (s ? ' has' : '') + '" data-i="' + i + '">' +
-          '<span class="a246-slot-k">' + (i + 1) + '번 칸</span>' +
-          (s ? '<span class="a246-slot-v">' + eok(s.total) + '</span>' +
-            '<span class="a246-slot-d">' + esc((s.costLabel || '').replace(/\s*\/\s*평/, '') + ' · ' + (s.delayLabel || '')) + '</span>' +
-            '<button type="button" class="a246-slot-x" data-a246-del="' + i + '">빼기</button>'
-            : '<span class="a246-slot-v" style="color:var(--a246-sub);font-weight:800">비어 있음</span><span class="a246-slot-d">담기 버튼으로 저장</span>') +
-          '</div>';
-      }
-      slotsEl.innerHTML = html;
-
-      var max = Math.max.apply(null, list.map(function (s) { return s.total; }).concat([1]));
-      var min = Math.min.apply(null, list.map(function (s) { return s.total; }).concat([max]));
-      barsEl.innerHTML = list.length ? list.map(function (s, i2) {
-        var w = Math.round(s.total / max * 100);
-        var diff = s.total - min;
-        return '<div class="a246-bar-row"><b>' + (i2 + 1) + '번 칸</b><i><em style="width:' + w + '%"></em></i>' +
-          '<span>' + (diff === 0 ? '최소' : '+' + eok(diff)) + '</span></div>';
-      }).join('') + (list.length > 1 ? '<p class="a246-note">가운데 색이 길수록 분담금이 큽니다. 가장 낮은 칸과의 차이를 오른쪽에 적었습니다.</p>' : '')
-        : '';
-    }
-
-    sec.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!t.closest) return;
-      if (t.closest('#a246ScenAdd')) {
-        var cur = currentScenario();
-        if (!cur) { toast('계산기 결과를 먼저 확인해 주세요.'); return; }
-        var list = scenRead();
-        if (list.length >= 3) { toast('3칸이 모두 찼습니다. 하나를 빼고 담아 주세요.'); return; }
-        cur.name = (list.length + 1) + '안';
-        list.push(cur);
-        scenSave(list);
-        paint();
-        toast('시나리오를 담았습니다.');
-        return;
-      }
-      if (t.closest('#a246ScenClear')) {
-        scenSave([]);
-        paint();
-        toast('저장한 칸을 비웠습니다.');
-        return;
-      }
-      var del = t.closest('[data-a246-del]');
-      if (del) {
-        var idx = Number(del.getAttribute('data-a246-del'));
-        var l2 = scenRead();
-        l2.splice(idx, 1);
-        scenSave(l2);
-        paint();
-      }
-    });
-    paint();
-    whenSeen(sec, paint);
-    setInterval(function () { if (sec.getClientRects().length && document.visibilityState === 'visible') paint(); }, 4000);
+  function dropScenarios() {
+    var old = $('a246Scenarios');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     return true;
   }
 
@@ -1725,7 +1585,7 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     once('delay', buildDelayClock);
     once('strat', buildStrategy);
     once('walk', buildWalkLine);
-    once('scen', buildScenarios);
+    once('scen', dropScenarios);   /* v322 — 3칸 비교 섹션은 삭제됨(잔재 DOM만 정리) */
     once('cal', buildIcsOneTap);
     once('docs', buildDocRing);
   }

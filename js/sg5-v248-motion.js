@@ -558,7 +558,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
      ═══════════════════════════════════════════════════════════════════ */
   var CALC_IDS = {
     calc: 1, rightValueCalc: 1, moveLoanCalc: 1, loanDsrCalc: 1, fundPlan: 1,
-    safetyMargin: 1, taxDiagnosis: 1, a246Scenarios: 1, a246Strategy: 1,
+    safetyMargin: 1, taxDiagnosis: 1, a246Strategy: 1,
     delay: 1, rentCalc: 1, simCalc: 1
   };
   var SPOT = { on: false, sec: null, timer: 0, dimmed: [] };
