@@ -333,6 +333,8 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
 }
 #asilNationalBox .pd-b { grid-area: b; min-height: 5.4rem; }
 #asilNationalBox .pd-c { grid-area: c; min-height: 5.4rem; }
+#asilNationalBox .pd-podium.pd-n2 { grid-template-columns: 1.14fr 1fr; grid-template-areas: "a c"; }
+#asilNationalBox .pd-podium.pd-n2 .pd-b { grid-area: c; }
 #asilNationalBox .pd-r {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; height: 1.02rem; padding: 0 .34rem;
   border-radius: 999px; font-size: .56rem; font-weight: 900; letter-spacing: -.01em; line-height: 1;
@@ -1117,7 +1119,7 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
       var items = $$('.asl-item', list).slice(0, 5);
       if (!items.length) { host.innerHTML = ''; return; }
       var ds = items.map(parts);
-      var html = '<div class="pd-podium">' + ds.slice(0, 3).map(function (d, i) {
+      var html = '<div class="pd-podium' + (ds.length === 2 ? ' pd-n2' : '') + '">' + ds.slice(0, 3).map(function (d, i) {
         var cls = i === 0 ? 'pd-a' : (i === 1 ? 'pd-b' : 'pd-c');
         var rank = i === 0 ? '👑 1위' : (i + 1) + '위';
         return '<button type="button" class="pd-card ' + cls + '" data-ig2tip="' + esc(d.tip) + '"'
