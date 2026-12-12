@@ -259,8 +259,8 @@
     'html:root body .sg5-seg-ind{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:9px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);transition:transform 240ms cubic-bezier(.32,.72,0,1),width 240ms cubic-bezier(.32,.72,0,1);pointer-events:none;}',
     'html:root[data-theme="dark"] body .sg5-seg-ind{background:#636366;box-shadow:0 1px 4px rgba(0,0,0,.5);}',
     'html:root body .rv-subtabs.sg5-seg,html:root body .market-tabs.sg5-seg,html:root body .wk-tabs.sg5-seg,html:root body .v3-unit-switch.sg5-seg{border-radius:999px;}',
-    'html:root body .sg5-seg.sg5-seg-pill>button,html:root body .sg5-seg.sg5-seg-pill>label{border-radius:999px !important;}',
-    'html:root body .sg5-seg.sg5-seg-pill .sg5-seg-ind{border-radius:999px;}',
+    'html:root body .sg5-seg.sg5-seg-round>button,html:root body .sg5-seg.sg5-seg-round>label{border-radius:999px !important;}',
+    'html:root body .sg5-seg.sg5-seg-round .sg5-seg-ind{border-radius:999px;}',
     'html:root body .rv-subtabs.sg5-seg{padding:3px !important;gap:2px !important;display:flex !important;width:100% !important;overflow-x:auto !important;overflow-y:hidden;scrollbar-width:none;}',
     'html:root body .rv-subtabs.sg5-seg::-webkit-scrollbar{display:none;}',
     'html:root body .rv-subtabs.sg5-seg>button{flex:0 0 auto !important;padding:0 11px !important;}',
@@ -424,6 +424,8 @@
     if (!rail) return;
     $$('.ap-card', rail).forEach(function (card) {
       if (card.getAttribute('data-v302') === '1') return;
+      /* v324 · 추정 비례율 카드는 v324 모듈이 자기 게이지를 그린다 */
+      if (card.hasAttribute('data-ap-ratio')) { card.setAttribute('data-v302', '1'); return; }
       card.setAttribute('data-v302', '1');
       var go = card.getAttribute('data-ap-go') || '';
       var act = card.getAttribute('data-ap-act') || '';
@@ -714,7 +716,7 @@
     if (!body) return;
     $$('.ig3-storage .c', body).forEach(function (c) {
       var lb = c.querySelector('span');
-      if (lb && /기기\s*저장/.test(lb.textContent)) lb.textContent = '앱 캐시';
+      if (lb && /기기\s*저장/.test(lb.textContent)) lb.textContent = '사진 용량';
     });
     var use = $('v215VUse');
     if (use) {
@@ -746,7 +748,7 @@
         if (btns.length < 2) return;
         box.setAttribute('data-v302-seg', '1');
         box.classList.add('sg5-seg');
-        if (g.pill) box.classList.add('sg5-seg-pill');
+        if (g.pill) box.classList.add('sg5-seg-round');
         if (g.fill) box.classList.add('sg5-seg-fill');
         var ind = el('span', 'sg5-seg-ind');
         ind.setAttribute('aria-hidden', 'true');

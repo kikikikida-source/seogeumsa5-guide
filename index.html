@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v323.1';
+      window.SG5_BUILD_VERSION = 'v324';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -53597,11 +53597,16 @@ html.sg5-december-xmas #rvHeader {
         link: '사업 현황 보기', go: 'progress'
       },
       readMyCard(),
+      /* v324 · 3번째 칸 '총 세대수' → '추정 비례율 · 권리가액'
+         — 세대수는 바로 위 사업 단계·아래 단지 정보에서 이미 보이므로,
+           분담금 계산기(#calc)와 MY BOX 권리가액이 쓰는 비례율 기준을 카드로 올린다.
+           (100% 기준선 · 손익분기 모델 추정 · 110% 목표를 한 게이지에) */
       {
-        tag: '총 세대수', pill: '',
-        num: households + '<small>세대</small>',
-        line: '28개동 · 임대 386세대 포함',
-        link: '단지 정보 보기', go: 'location'
+        tag: '추정 비례율', pill: '추정', wide: false,
+        num: '98.6<small>%</small>',
+        line: '설계변경(안) 반영 전 · 110%면 2억 2,000만',
+        link: '분담금 계산기에서 보기', go: 'calc',
+        attr: { 'data-ap-ratio': '1' }
       },
       {
         tag: '84타입 분양가', pill: '2025.02 통지',
@@ -53665,6 +53670,7 @@ html.sg5-december-xmas #rvHeader {
       b.setAttribute('data-ap-go', c.go || '');
       b.setAttribute('data-ap-act', c.act || '');
       if (c.isMy) b.setAttribute('data-ap-my-card', '1');
+      if (c.attr) Object.keys(c.attr).forEach(function (k) { b.setAttribute(k, c.attr[k]); });
       b.innerHTML = renderCardInner(c);
       rail.appendChild(b);
     });
@@ -58425,8 +58431,9 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
 <script src="js/sg5-v320-sun3d.js?v=320" defer></script>
 <script src="js/sg5-v320-sun3d-mount.js?v=320" defer></script>
-<script src="js/sg5-v302-ios.js?v=3032" defer></script>
+<script src="js/sg5-v302-ios.js?v=324" defer></script>
 <script src="js/sg5-v304-ios2.js?v=3044" defer></script>
+<script src="js/sg5-v324-ios3.js?v=324" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v251-cal.js?v=251" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
