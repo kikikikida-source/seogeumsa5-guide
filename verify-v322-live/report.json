@@ -1,0 +1,83 @@
+{
+ "info": {
+  "ver": "v322",
+  "pane": "pane-biz",
+  "txt_scenario3": 0,
+  "txt_cond3": 0,
+  "txt_myShare": 0,
+  "txt_slotWord": 0,
+  "txt_addNow": 0,
+  "dom_a246Scenarios": 0,
+  "dom_slots": 0,
+  "dom_scenBtns": 0,
+  "dom_bars": 0,
+  "calcTop": 1786,
+  "calcH": 5301,
+  "nextSection": "sg5Tornado",
+  "nextTop": 7102,
+  "gap": 14,
+  "calcInputs": 5,
+  "btnBg": "rgb(10, 132, 255)",
+  "scrollW": 390,
+  "innerW": 390,
+  "bodyScrollW": 390
+ },
+ "overflow": {
+  "count": 135,
+  "sample": [
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/3120"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/3036"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2952"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2868"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2784"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2700"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2616"
+   },
+   {
+    "tag": "DIV",
+    "cls": "mlc-stepline",
+    "id": "",
+    "r": "33/2532"
+   }
+  ]
+ },
+ "index": {
+  "hits": 0
+ },
+ "pageErrors": [],
+ "consoleErrors": []
+}
