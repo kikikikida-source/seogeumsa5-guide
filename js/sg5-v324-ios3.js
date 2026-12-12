@@ -120,7 +120,7 @@
     'html:root body #share .share-btn:not(.kk-btn){background:var(--ap-tile-3,rgba(120,120,128,.10)) !important;color:var(--ap-ink,#1D1D1F) !important;}',
     'html:root[data-theme="dark"] body #share .share-btn:not(.kk-btn){background:rgba(255,255,255,.10) !important;color:#F2F2F7 !important;}',
     'html:root body #share .share-btn.kk-btn svg{width:19px;height:19px;}',
-    'html:root body #share .share-btn.sub{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:9px 4px !important;font-size:11px !important;font-weight:700 !important;letter-spacing:-.02em;text-align:center;}',
+    'html:root body #share .share-btn.sub{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:9px 4px !important;font-size:11px !important;font-weight:700 !important;letter-spacing:-.02em;text-align:center;word-break:keep-all;line-height:1.25;}',
     'html:root body #share .share-btn.sub svg{width:19px;height:19px;opacity:.9;}',
     'html:root body #share .qr-wrap{display:flex;flex-direction:column;align-items:center;}',
     'html:root body #share .qr-box{padding:10px !important;border-radius:16px !important;display:inline-flex !important;margin:0 auto;}',
@@ -138,7 +138,8 @@
     '.sg5-rat .sg5-rat-goal{position:absolute;top:-2px;width:2px;height:10px;background:#0A84FF;border-radius:1px;opacity:.55;}',
     '.sg5-rat .sg5-rat-dot{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#FF9500;box-shadow:0 0 0 2px #fff;}',
     'html:root[data-theme="dark"] .sg5-rat .sg5-rat-dot{box-shadow:0 0 0 2px rgba(20,28,42,.95);}',
-    '.sg5-rat .sg5-ap-cap{font-size:10.5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;}',
+    '.sg5-rat .sg5-ap-cap{font-size:10.5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;word-break:keep-all;}',
+    'html:root body #apRail .ap-card[data-ap-ratio] .ap-line{word-break:keep-all;}',
     'html:root[data-theme="dark"] body #share .qr-zoom button{background:rgba(255,255,255,.12);color:#F2F2F7;}',
 
     /* ══ #34 0·개수 표현 통일 — 단위 없는 숫자에 단위 ════════════════ */
