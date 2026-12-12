@@ -108,6 +108,7 @@
     root.style.setProperty('--sg5-hdr-h-z', px(next));
   }
 
+  var raf = 0;            /* scroll 프레임 예약 */
   var settleT = 0, lateT = 0;
   function kick() {
     clearTimeout(settleT); clearTimeout(lateT);
