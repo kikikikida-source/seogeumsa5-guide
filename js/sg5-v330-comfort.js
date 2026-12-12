@@ -91,7 +91,7 @@
     'html:root body .sg5sk-l1{ height:13px; width:86%; }',
     'html:root body .sg5sk-l2{ height:11px; width:62%; }',
     'html:root body .sg5sk-l3{ height:11px; width:38%; }',
-    'html:root [data-theme="dark"] body .sg5sk-b{ background:linear-gradient(100deg,rgba(255,255,255,.06) 20%,rgba(255,255,255,.14) 38%,rgba(255,255,255,.06) 56%); background-size:280% 100%; }',
+    'html:root[data-theme="dark"] body .sg5sk-b{ background:linear-gradient(100deg,rgba(255,255,255,.06) 20%,rgba(255,255,255,.14) 38%,rgba(255,255,255,.06) 56%); background-size:280% 100%; }',
     '@keyframes sg5skShim{ 0%{background-position:140% 0;} 100%{background-position:-40% 0;} }',
     '@media (prefers-reduced-motion: reduce){ html:root body .sg5sk-b{ animation:none; } }',
 
@@ -105,14 +105,14 @@
     'html:root body .sg5-cond-v{ flex:1 1 auto; min-width:0; font-size:12px; font-weight:800; color:#12324F;',
     '  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em; }',
     'html:root body .sg5-cond-go{ flex:0 0 auto; font-size:11.5px; font-weight:800; color:#0A63C8; white-space:nowrap; }',
-    'html:root [data-theme="dark"] body .sg5-cond{ border-color:rgba(90,160,255,.26); background:rgba(32,66,112,.42); }',
-    'html:root [data-theme="dark"] body .sg5-cond-k{ background:rgba(10,26,46,.75); color:#9ED3FF; border-color:rgba(120,180,255,.32); }',
-    'html:root [data-theme="dark"] body .sg5-cond-v{ color:#EAF2FF; }',
-    'html:root [data-theme="dark"] body .sg5-cond-go{ color:#9ED3FF; }',
+    'html:root[data-theme="dark"] body .sg5-cond{ border-color:rgba(90,160,255,.26); background:rgba(32,66,112,.42); }',
+    'html:root[data-theme="dark"] body .sg5-cond-k{ background:rgba(10,26,46,.75); color:#9ED3FF; border-color:rgba(120,180,255,.32); }',
+    'html:root[data-theme="dark"] body .sg5-cond-v{ color:#EAF2FF; }',
+    'html:root[data-theme="dark"] body .sg5-cond-go{ color:#9ED3FF; }',
     'html:root body .sg5-cond.is-empty .sg5-cond-v{ font-weight:700; color:#5B6675; }',
     /* 아직 아무 값도 없으면 칩을 숨긴다 — 빈 안내 상자를 하나 더 얹지 않는다 */
     'html:root body .sg5-cond.is-empty{ display:none !important; }',
-    'html:root [data-theme="dark"] body .sg5-cond.is-empty .sg5-cond-v{ color:#B9C6D8; }',
+    'html:root[data-theme="dark"] body .sg5-cond.is-empty .sg5-cond-v{ color:#B9C6D8; }',
     /* 큰 글씨에서 칩이 두 줄로 깨지지 않게 */
     'p.sg5-cond-v{ margin:0; }'
   ].join('\n');
