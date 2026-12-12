@@ -1,0 +1,84 @@
+{
+ "base": "https://seogeumsa5-guide.vercel.app/",
+ "build": "v328",
+ "card": {
+  "descs": [],
+  "hasPhrase": false,
+  "title": "궁금할 땐 바로 전화·지도로",
+  "firstAfterTitle": "ct-card",
+  "acts": [
+   "전화",
+   "카카오맵",
+   "약도 크게 보기"
+  ]
+ },
+ "heights": {
+  "home": 91,
+  "biz": 91,
+  "market": 91,
+  "docs": 91,
+  "lounge": 91
+ },
+ "gone": {
+  "dCard": false,
+  "scenario": false,
+  "sunGuide": false,
+  "tags": false,
+  "dots": false
+ },
+ "seg": {
+  "biz-all": true,
+  "biz-calc": true,
+  "biz-status": true,
+  "biz-issue": true
+ },
+ "cap": {
+  "n": 20,
+  "radii": [
+   "999px"
+  ]
+ },
+ "map": {
+  "fs": true,
+  "leaflet": true
+ },
+ "community": {
+  "pane": true,
+  "fab": true,
+  "head": "서금사5구역 커뮤니티. 익명으로 묻고 답하는 공간"
+ },
+ "drift": {
+  "hSpread": 0,
+  "bSpread": 0,
+  "hs": [
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91,
+   91
+  ],
+  "bs": [
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70,
+   70
+  ]
+ },
+ "fails": [],
+ "errors": []
+}

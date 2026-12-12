@@ -1,0 +1,850 @@
+{
+ "first_lounge": {
+  "events": [
+   {
+    "name": "TimerFire",
+    "ms": 32.1,
+    "rel": 1001,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 32.1,
+    "rel": 1001,
+    "fn": "",
+    "url": "sg5-v256-num.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 32.1,
+    "rel": 1001,
+    "fn": "",
+    "url": "sg5-v256-num.js"
+   },
+   {
+    "name": "FireAnimationFrame",
+    "ms": 18.3,
+    "rel": 624,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 18.3,
+    "rel": 624,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 18.2,
+    "rel": 624,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "EventDispatch",
+    "ms": 16.9,
+    "rel": 0,
+    "fn": "click",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 15.6,
+    "rel": 268,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 15.5,
+    "rel": 268,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 15.5,
+    "rel": 268,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 15.4,
+    "rel": 1054,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 15.3,
+    "rel": 1054,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 15.3,
+    "rel": 1054,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 15.2,
+    "rel": 1289,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 15.2,
+    "rel": 1289,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 15.2,
+    "rel": 1289,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 15.0,
+    "rel": 469,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 14.3,
+    "rel": 755,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 14.3,
+    "rel": 755,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 14.3,
+    "rel": 755,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 14.2,
+    "rel": 470,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 14.2,
+    "rel": 470,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "EvaluateScript",
+    "ms": 13.8,
+    "rel": 388,
+    "fn": "",
+    "url": "three.min.js"
+   },
+   {
+    "name": "v8.run",
+    "ms": 13.7,
+    "rel": 388,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.4,
+    "rel": 1239,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.4,
+    "rel": 1239,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.3,
+    "rel": 885,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.3,
+    "rel": 885,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.2,
+    "rel": 239,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.2,
+    "rel": 588,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.2,
+    "rel": 588,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.2,
+    "rel": 1137,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.1,
+    "rel": 239,
+    "fn": "",
+    "url": "sg5-v265-motion.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 11.1,
+    "rel": 239,
+    "fn": "",
+    "url": "sg5-v265-motion.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 11.1,
+    "rel": 705,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.1,
+    "rel": 705,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 11.1,
+    "rel": 1137,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 11.0,
+    "rel": 588,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 10.7,
+    "rel": 69,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 10.7,
+    "rel": 69,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 10.6,
+    "rel": 1239,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 10.5,
+    "rel": 69,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 10.5,
+    "rel": 885,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 10.5,
+    "rel": 1137,
+    "fn": "",
+    "url": "sg5-v219-ios.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 10.4,
+    "rel": 157,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 10.4,
+    "rel": 157,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "BackgroundJSStreamManager::RunScriptStreamingTask",
+    "ms": 10.4,
+    "rel": 375,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.parseOnBackground",
+    "ms": 10.3,
+    "rel": 375,
+    "fn": "",
+    "url": "three.min.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 10.3,
+    "rel": 705,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 10.2,
+    "rel": 967,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 10.2,
+    "rel": 967,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 9.6,
+    "rel": 967,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 9.4,
+    "rel": 157,
+    "fn": "boot",
+    "url": "sg5-v231-applemaps.js"
+   },
+   {
+    "name": "v8.parseOnBackgroundParsing",
+    "ms": 8.8,
+    "rel": 377,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 8.6,
+    "rel": 1162,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FireAnimationFrame",
+    "ms": 8.5,
+    "rel": 691,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 8.5,
+    "rel": 691,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 8.5,
+    "rel": 691,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 8.2,
+    "rel": 1162,
+    "fn": "",
+    "url": "sg5-v252-ice.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 8.2,
+    "rel": 1162,
+    "fn": "",
+    "url": "sg5-v252-ice.js"
+   }
+  ]
+ },
+ "seg_calc": {
+  "events": [
+   {
+    "name": "EventDispatch",
+    "ms": 528.9,
+    "rel": 0,
+    "fn": "click",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 387.5,
+    "rel": 134,
+    "fn": "",
+    "url": "sg5-v248-motion.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 387.5,
+    "rel": 134,
+    "fn": "",
+    "url": "sg5-v248-motion.js"
+   },
+   {
+    "name": "Layout",
+    "ms": 284.0,
+    "rel": 229,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 273.0,
+    "rel": 1217,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 273.0,
+    "rel": 1217,
+    "fn": "",
+    "url": "sg5-v245-apple120.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 273.0,
+    "rel": 1217,
+    "fn": "",
+    "url": "sg5-v245-apple120.js"
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 111.6,
+    "rel": 18,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 108.4,
+    "rel": 18,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 97.3,
+    "rel": 24,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 93.7,
+    "rel": 135,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Paint",
+    "ms": 83.9,
+    "rel": 618,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Paint",
+    "ms": 79.7,
+    "rel": 621,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 78.6,
+    "rel": 764,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 78.6,
+    "rel": 764,
+    "fn": "wrapped",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 78.1,
+    "rel": 764,
+    "fn": "wrapped",
+    "url": ""
+   },
+   {
+    "name": "FireAnimationFrame",
+    "ms": 54.9,
+    "rel": 1051,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 54.9,
+    "rel": 1051,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 51.7,
+    "rel": 1051,
+    "fn": "slice",
+    "url": "sg5-v328-smooth.js"
+   },
+   {
+    "name": "FireAnimationFrame",
+    "ms": 46.0,
+    "rel": 564,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 46.0,
+    "rel": 564,
+    "fn": "sync",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 46.0,
+    "rel": 564,
+    "fn": "sync",
+    "url": ""
+   },
+   {
+    "name": "Layout",
+    "ms": 42.5,
+    "rel": 1379,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 40.4,
+    "rel": 1175,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 40.4,
+    "rel": 1175,
+    "fn": "",
+    "url": "sg5-v262-motion.js"
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 37.7,
+    "rel": 1177,
+    "fn": "MutationObserver.observe.attributes",
+    "url": "sg5-v323-subbar.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 37.7,
+    "rel": 1177,
+    "fn": "MutationObserver.observe.attributes",
+    "url": "sg5-v323-subbar.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 35.7,
+    "rel": 931,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 35.7,
+    "rel": 931,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 35.5,
+    "rel": 1177,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 34.9,
+    "rel": 931,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Layout",
+    "ms": 34.8,
+    "rel": 1250,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Layout",
+    "ms": 32.5,
+    "rel": 800,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 29.5,
+    "rel": 987,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 28.9,
+    "rel": 988,
+    "fn": "",
+    "url": "sg5-v265-motion.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 28.2,
+    "rel": 988,
+    "fn": "",
+    "url": "sg5-v265-motion.js"
+   },
+   {
+    "name": "PrePaint",
+    "ms": 24.6,
+    "rel": 530,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 24.4,
+    "rel": 931,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 22.8,
+    "rel": 1227,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 21.8,
+    "rel": 1149,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 21.8,
+    "rel": 1149,
+    "fn": "",
+    "url": "sg5-v246-apple-motion.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 21.8,
+    "rel": 1149,
+    "fn": "",
+    "url": "sg5-v246-apple-motion.js"
+   },
+   {
+    "name": "TimerFire",
+    "ms": 20.0,
+    "rel": 717,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 20.0,
+    "rel": 717,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 20.0,
+    "rel": 780,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 20.0,
+    "rel": 1071,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 19.9,
+    "rel": 717,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 19.7,
+    "rel": 966,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 19.7,
+    "rel": 966,
+    "fn": "",
+    "url": "sg5-v250-polish.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 19.7,
+    "rel": 966,
+    "fn": "",
+    "url": "sg5-v250-polish.js"
+   },
+   {
+    "name": "Layout",
+    "ms": 19.7,
+    "rel": 1292,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Layout",
+    "ms": 19.5,
+    "rel": 1340,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 18.9,
+    "rel": 1149,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "v8.callFunction",
+    "ms": 18.4,
+    "rel": 0,
+    "fn": "",
+    "url": "sg5-v222-liquid.js"
+   },
+   {
+    "name": "FunctionCall",
+    "ms": 18.4,
+    "rel": 0,
+    "fn": "",
+    "url": "sg5-v222-liquid.js"
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 18.3,
+    "rel": 1360,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "Paint",
+    "ms": 17.1,
+    "rel": 890,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 15.8,
+    "rel": 1023,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "UpdateLayoutTree",
+    "ms": 15.7,
+    "rel": 870,
+    "fn": "",
+    "url": ""
+   },
+   {
+    "name": "TimerFire",
+    "ms": 15.4,
+    "rel": 737,
+    "fn": "",
+    "url": ""
+   }
+  ]
+ }
+}

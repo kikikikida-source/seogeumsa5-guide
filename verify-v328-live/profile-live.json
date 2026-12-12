@@ -1,0 +1,310 @@
+{
+ "first_lounge": {
+  "totalMs": 4229,
+  "top": [
+   [
+    "(program) @ :-1",
+    2102
+   ],
+   [
+    "tickFrame @ sg5-v276-perf.js?v=281:43",
+    465
+   ],
+   [
+    "querySelectorAll @ :-1",
+    354
+   ],
+   [
+    "(idle) @ :-1",
+    281
+   ],
+   [
+    "getBoundingClientRect @ :-1",
+    254
+   ],
+   [
+    "shown @ ?p=v328&verify=1:51989",
+    167
+   ],
+   [
+    "saveScroll @ sg5-v289-lazy.js?v=290:48",
+    138
+   ],
+   [
+    "querySelector @ :-1",
+    108
+   ],
+   [
+    "register @ sg5-v289-lazy.js?v=290:67",
+    41
+   ],
+   [
+    "getAnimations @ :-1",
+    38
+   ],
+   [
+    "appendChild @ :-1",
+    36
+   ],
+   [
+    "scan @ sg5-v252-ice.js?v=252.2:339",
+    11
+   ],
+   [
+    "closest @ :-1",
+    11
+   ],
+   [
+    "(anon) @ three.min.js:5",
+    10
+   ],
+   [
+    "heal @ sg5-v289-lazy.js?v=290:195",
+    7
+   ],
+   [
+    "visible @ sg5-v203.js?v=205:404",
+    7
+   ],
+   [
+    "nextNode @ :-1",
+    7
+   ],
+   [
+    "fetch @ :-1",
+    6
+   ]
+  ]
+ },
+ "biz_open": {
+  "totalMs": 3454,
+  "top": [
+   [
+    "getBoundingClientRect @ :-1",
+    715
+   ],
+   [
+    "(program) @ :-1",
+    596
+   ],
+   [
+    "startPaneMotion @ sg5-v274-smooth.js?v=274:155",
+    323
+   ],
+   [
+    "querySelectorAll @ :-1",
+    250
+   ],
+   [
+    "fit @ sg5-v302-ios.js?v=326:758",
+    163
+   ],
+   [
+    "scan @ sg5-v252-ice.js?v=252.2:339",
+    139
+   ],
+   [
+    "measure @ sg5-v186.js?v=191:89",
+    128
+   ],
+   [
+    "visible @ ?p=v328&verify=1:53942",
+    125
+   ],
+   [
+    "measureNav @ sg5-v250-polish.js?v=250:506",
+    123
+   ],
+   [
+    "getClientRects @ :-1",
+    116
+   ],
+   [
+    "(anon) @ sg5-v302-ios.js?v=326:746",
+    61
+   ],
+   [
+    "querySelector @ :-1",
+    58
+   ],
+   [
+    "tickFrame @ sg5-v276-perf.js?v=281:43",
+    52
+   ],
+   [
+    "sg5ApplyTab @ ?p=v328&verify=1:35321",
+    51
+   ],
+   [
+    "getAnimations @ :-1",
+    49
+   ],
+   [
+    "shown @ ?p=v328&verify=1:51989",
+    38
+   ],
+   [
+    "place @ sg5-v302-ios.js?v=326:765",
+    30
+   ],
+   [
+    "closest @ :-1",
+    30
+   ]
+  ]
+ },
+ "seg_calc": {
+  "totalMs": 3598,
+  "top": [
+   [
+    "getBoundingClientRect @ :-1",
+    723
+   ],
+   [
+    "(program) @ :-1",
+    708
+   ],
+   [
+    "scan @ sg5-v252-ice.js?v=252.2:339",
+    557
+   ],
+   [
+    "querySelectorAll @ :-1",
+    404
+   ],
+   [
+    "scanRails @ sg5-v245-apple120.js?v=245:775",
+    250
+   ],
+   [
+    "visible @ ?p=v328&verify=1:53942",
+    159
+   ],
+   [
+    "paneBig @ sg5-v222-liquid.js?v=249:1247",
+    117
+   ],
+   [
+    "shown @ ?p=v328&verify=1:51989",
+    103
+   ],
+   [
+    "querySelector @ :-1",
+    80
+   ],
+   [
+    "getAnimations @ :-1",
+    74
+   ],
+   [
+    "tickFrame @ sg5-v276-perf.js?v=281:43",
+    55
+   ],
+   [
+    "closest @ :-1",
+    35
+   ],
+   [
+    "matches @ :-1",
+    32
+   ],
+   [
+    "fixUnits @ sg5-v302-ios.js?v=326:868",
+    24
+   ],
+   [
+    "visible @ sg5-v203.js?v=205:404",
+    24
+   ],
+   [
+    "(garbage collector) @ :-1",
+    21
+   ],
+   [
+    "shown @ sg5-v222-liquid.js?v=249:36",
+    17
+   ],
+   [
+    "nextNode @ :-1",
+    12
+   ]
+  ]
+ },
+ "map_tab": {
+  "totalMs": 3953,
+  "top": [
+   [
+    "(program) @ :-1",
+    1118
+   ],
+   [
+    "querySelectorAll @ :-1",
+    800
+   ],
+   [
+    "getBoundingClientRect @ :-1",
+    503
+   ],
+   [
+    "querySelector @ :-1",
+    216
+   ],
+   [
+    "visible @ ?p=v328&verify=1:53942",
+    202
+   ],
+   [
+    "place @ sg5-v222-liquid.js?v=249:317",
+    128
+   ],
+   [
+    "tickFrame @ sg5-v276-perf.js?v=281:43",
+    98
+   ],
+   [
+    "fit @ sg5-v302-ios.js?v=326:758",
+    84
+   ],
+   [
+    "shown @ ?p=v328&verify=1:51989",
+    74
+   ],
+   [
+    "isShown @ sg5-v265-motion.js?v=265:232",
+    69
+   ],
+   [
+    "(garbage collector) @ :-1",
+    56
+   ],
+   [
+    "closest @ :-1",
+    53
+   ],
+   [
+    "scale @ :-1",
+    37
+   ],
+   [
+    "getClientRects @ :-1",
+    36
+   ],
+   [
+    "(anon) @ sg5-v302-ios.js?v=326:880",
+    36
+   ],
+   [
+    "chapterPaint @ sg5-v246-apple-motion.js?v=322:742",
+    24
+   ],
+   [
+    "scanRails @ sg5-v245-apple120.js?v=245:775",
+    24
+   ],
+   [
+    "scan @ sg5-v252-ice.js?v=252.2:339",
+    23
+   ]
+  ]
+ }
+}
