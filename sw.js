@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v322';
+const VERSION = 'v323';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -72,6 +72,7 @@ const PRECACHE = [
   '/js/sg5-v281-header.js',
   '/js/sg5-v289-lazy.js',
   '/js/sg5-v292-smooth.js',
+  '/js/sg5-v323-subbar.js',
   '/js/sg5-v265-motion.js',
   '/js/sg5-v270-transition.js',
   '/js/sg5-v274-smooth.js',

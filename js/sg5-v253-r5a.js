@@ -370,7 +370,6 @@
     { id: 'sg5V234Info', cat: '내 돈', t: '조합 전체의 돈', c: '손익분기 평당 1,930만 원' },
     { id: 'sg5Density', cat: '사업', t: '땅 1㎡에 2.89㎡', c: '용적률 289% · 건폐율 13~21%', pick: 1 },
     { id: 'sg5Tornado', cat: '내 돈', t: '분담금을 흔드는 것', c: '공사비가 가장 크게 흔듦', pick: 1 },
-    { id: 'sg5SunlightGuide', cat: '권리', t: '겨울 햇빛 가이드', c: '부산 위도 35.23° 기준' },
     { id: 'taxDiagnosis', cat: '내 돈', t: '입주권·세금 진단', c: '취득세·양도세·지위승계' },
     { id: 'safetyMargin', cat: '시세', t: '안전마진', c: '인근 대장 단지 같은 평형', pick: 1 },
     { id: 'a246Strategy', cat: '내 돈', t: '3전략 비교', c: '3년 뒤 순이익·수익률' },

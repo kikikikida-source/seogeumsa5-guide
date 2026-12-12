@@ -546,7 +546,14 @@
     }).join('');
   }
 
+  /* v323 (2026-12-12 사용자 요청) — 옛 일반 원리 일조량 카드(#sg5SunlightGuide)는 화면에서 뺐다.
+     3D 일조량(#sun3d)과 같은 이야기를 두 번 하던 중복이다. 다시 살리려면 SHOW_SUN_GUIDE 를 true 로. */
+  var SHOW_SUN_GUIDE = false;
+
   function buildSun() {
+    var oldSun = document.getElementById('sg5SunlightGuide');
+    if (oldSun && oldSun.parentNode) oldSun.parentNode.removeChild(oldSun);
+    if (!SHOW_SUN_GUIDE) return;
     var sec = $('sg5SunlightGuide');
     if (!sec) {
       sec = document.createElement('section');

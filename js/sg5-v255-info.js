@@ -336,7 +336,15 @@
     }).join('') + '<span class="v255dots-bar" aria-hidden="true"><i></i></span>';
   }
 
+  /* v323 (2026-12-12 사용자 요청) — 홈 위 '홈 ●●●●' 5탭 진행 도트 줄은 화면에서 뺐다.
+     하단 탭바가 같은 이동을 이미 하고, 이 줄이 첫 카드 위 여백만 차지했다.
+     다시 살리려면 SHOW_TAB_DOTS 를 true 로. */
+  var SHOW_TAB_DOTS = false;
+
   function buildDots() {
+    var oldDots = $('v255Dots');
+    if (oldDots && oldDots.parentNode) oldDots.parentNode.removeChild(oldDots);
+    if (!SHOW_TAB_DOTS) return;
     if ($('v255Dots')) return;
     var nav = qs('.rv-pane.is-active .v250-nav') || qs('#pane-home');
     if (!nav) return;
@@ -372,6 +380,8 @@
   /* 다른 탭으로 옮기면 그 탭의 목차 바 아래로 도트를 다시 놓는다 */
   function relocateDots() {
     var el = $('v255Dots');
+    if (el) el.parentNode.removeChild(el);
+    if (!SHOW_TAB_DOTS) return;
     if (!el) { buildDots(); return; }
     var nav = qs('.rv-pane.is-active .v250-nav') || qs('#pane-home');
     if (!nav) return;

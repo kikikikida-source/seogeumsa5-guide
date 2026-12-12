@@ -582,7 +582,14 @@ html[data-sg5-fs="xlarge"] body .v252-pinbar-line strong { font-size: .9rem !imp
     }, 640);
   }
 
+  /* v323 (2026-12-12 사용자 요청) — '태그로 한눈에 · 조합원이 먼저 봐야 할 장점과 유의점' 카드는 뺐다.
+     다시 살리려면 SHOW_TAGS 를 true 로. */
+  var SHOW_TAGS = false;
+
   function buildTags() {
+    var oldTags = $('v252Tags');
+    if (oldTags && oldTags.parentNode) oldTags.parentNode.removeChild(oldTags);
+    if (!SHOW_TAGS) return;
     if ($('v252Tags')) return;
     var host = D.querySelector('#pane-home .an-stats');
     var before = D.getElementById('sg5TickerBar');
