@@ -682,29 +682,14 @@
       if (e && (e.key === MY_KEY || e.key === PAY_KEY)) paintStack(STK.i);
     });
   }
+  /* v321 — 사용자 요청(#16777, 일정 D-19 슬라이드 카드 삭제)으로 홈의 스마트 스택
+     (`내 현황 한눈에` 아래 · 내 돈 / 일정 D-19 카드 + 페이지 점)을 홈에서 내렸습니다.
+     카드·점을 그리는 코드는 되살릴 수 있게 그대로 두고, 이 함수는 아무것도 그리지 않습니다.
+     이미 그려진 노드가 남아 있으면 함께 걷어내 빈 여백이나 점(• —)도 남기지 않습니다. */
   function buildStack() {
-    var pane = $('pane-home');
-    if (!pane) return;
-    var sec = $('sg5SmartStack');
-    if (!sec) {
-      sec = document.createElement('section');
-      sec.className = 'section v234-stack-sec v185';
-      sec.id = 'sg5SmartStack';
-      sec.setAttribute('data-group', 'home');
-      sec.setAttribute('data-sg5-numskip', '1');
-      sec.setAttribute('aria-label', '스마트 스택 — 내 돈 · 일정. 세로로 넘겨 보세요.');
-      sec.style.scrollMarginTop = '84px';
-      sec.innerHTML = '<div class="v234-stk" id="v234Stk" aria-roledescription="넘기는 카드"><div class="v234-track" id="v234Track"></div></div>'
-        + '<div class="v234-dots" id="v234Dots" role="tablist" aria-label="카드 선택"></div>';
-      paintStack(0);
-      placeStack(sec);
-    } else {
-      placeStack(sec);
-      paintStack(STK.i);
-    }
-    bindStack();
-    /* 첫 화면에 보이므로 자동 넘김 시작 */
-    startAuto();
+    stopAuto();
+    var old = $('sg5SmartStack');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
   }
   function placeStack(sec) {
     var pane = $('pane-home');
