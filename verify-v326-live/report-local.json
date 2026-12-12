@@ -1,0 +1,67 @@
+{
+ "base": "http://127.0.0.1:39855/",
+ "init": {
+  "build": "v326",
+  "bar": {
+   "w": 314,
+   "h": 16,
+   "gap": "3px",
+   "radius": "999px"
+  },
+  "segs": [
+   {
+    "t": "9%",
+    "w": 34,
+    "h": 16,
+    "l": 0,
+    "r": 280,
+    "tl": "999px",
+    "tr": "999px",
+    "bl": "999px",
+    "br": "999px",
+    "inside": true,
+    "fit": true,
+    "disp": "flex"
+   },
+   {
+    "t": "48%",
+    "w": 143.7,
+    "h": 16,
+    "l": 37,
+    "r": 133.3,
+    "tl": "999px",
+    "tr": "999px",
+    "bl": "999px",
+    "br": "999px",
+    "inside": true,
+    "fit": true,
+    "disp": "flex"
+   },
+   {
+    "t": "43%",
+    "w": 130.3,
+    "h": 16,
+    "l": 183.7,
+    "r": 0,
+    "tl": "999px",
+    "tr": "999px",
+    "bl": "999px",
+    "br": "999px",
+    "inside": true,
+    "fit": true,
+    "disp": "flex"
+   }
+  ],
+  "out": false,
+  "legend": [
+   "6청약 중·발표 대기",
+   "32분양 예정",
+   "29분양완료"
+  ],
+  "pageOF": 0,
+  "barOF": 0
+ },
+ "chips": 15,
+ "fails": [],
+ "errs": []
+}
