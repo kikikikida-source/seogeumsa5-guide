@@ -479,7 +479,7 @@
   }
   function isGrayish(c) {
     var mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
-    if ((mx - mn) <= 34) return true;                       /* 회색 계열 */
+    if ((mx - mn) <= 46) return true;                       /* 회색·슬레이트 계열 */
     /* 파랑 계열(링크·강조 숫자)만 함께 본다 — 주황·초록 같은 색은 칩 배경 위라 건드리지 않는다 */
     return !!(c.b > 150 && c.b >= c.g + 18 && c.g >= c.r - 12);
   }
@@ -504,16 +504,24 @@
     qsa('[data-sg5c="1"]').forEach(function (el) { el.style.removeProperty('color'); el.removeAttribute('data-sg5c'); });
   }
 
+  /* 새로 그려진 글씨를 다시 훑는다 — 이미 본 요소는 patchSeen 이 싸게 건너뛴다 */
+  function topUpPatch(root, passes, budget) {
+    if (!root) return;
+    if (patchPos) patchPos.set(root, 0);
+    if (patchDone && patchDone.delete) patchDone.delete(root);
+    finishPatch(root, passes || 6, budget || 30);
+  }
+
   function finishPatch(root, passes, budget) {
     if (!root) return;
-    passes = passes || 6;
+    passes = passes || 20;
     var k = 0;
     (function again() {
       idle(function () {
-        var did = patchContrast(root, budget || 32);
+        var did = patchContrast(root, budget || 40);
         k++;
-        if (did > 0 && k < passes && !(patchDone && patchDone.has(root))) later(again, 160);
-      }, 900);
+        if (did > 0 && k < passes && !(patchDone && patchDone.has(root))) later(again, 120);
+      }, 700);
     })();
   }
 
@@ -616,7 +624,8 @@
       if (prev) pane.setAttribute('style', prev); else pane.removeAttribute('style');
       pane.removeAttribute('aria-hidden');
     }
-    finishPatch(pane, 5, 44);                      /* 남은 글씨는 유휴에 이어서 */
+    finishPatch(pane, 20, 48);                     /* 남은 글씨는 유휴에 끝까지 이어서 */
+    later(function () { topUpPatch(pane, 4, 26); }, 2500);   /* 그 뒤 새로 그려진 글씨 */
     var ms = ((W.performance && performance.now) ? performance.now() : Date.now()) - t0;
     W.__sg5v330warm = W.__sg5v330warm || {};
     W.__sg5v330warm[id] = +ms.toFixed(1);
@@ -684,7 +693,7 @@
       paintRails(pane);
       later(function () { paintRails(pane); }, 320);
       /* 프리워밍을 못 한 화면은 들어온 김에 교정(프레임 예산 24ms) */
-      finishPatch(pane, 14, 40);
+      topUpPatch(pane, 6, 26);
       if (id === 'pane-biz') paintChip();
     }
     var mo = new MutationObserver(function () { onTab(); });
