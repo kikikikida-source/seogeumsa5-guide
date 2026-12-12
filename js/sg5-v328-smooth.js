@@ -37,6 +37,7 @@
         먼저 흐른다 — 화면이 '죽은 그림'처럼 보이지 않는다.
      ④ 헤더 높이 고정: 홈/다른 탭에서 제목 줄 상자가 달라지지 않게 한다(9.1px 제거).
      ⑤ v274 의 강제 전체 재배치(offsetHeight)를 걷어낸다.
+     ⑥ 전환 중에는 새 화면의 떠 있는 버튼(글쓰기 FAB·맨 위로)을 감춰 막 위로 떠 보이지 않게.
      ⑥ 비상 스위치 ?nov328=1
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -81,6 +82,9 @@
     /* 전환 중 새 화면: 섹션·카드의 '등장 모션'(0.55s · 18px)을 끈다.
        탭을 열 때마다 섹션이 하나씩 떠오르면 막이 걷힌 뒤에도 화면이 우당탕거린다.
        막 뒤에서 이미 완성된 화면을 보여 주고, 걷기가 끝난 뒤 .in 을 확정한다. */
+    /* 전환 중에는 새 화면에 딸린 '떠 있는 버튼'(글쓰기 FAB·맨 위로)을 감춘다 —
+       막은 .rv-app 안에 있어 body 에 붙은 이것들보다 아래라, 그대로 두면 막 위로 떠 보인다. */
+    'html body.v328-switching .sg5cm-fab,html body.v328-switching .to-top{opacity:0!important;transition:opacity .12s ease;}',
     'html body.v328-switching .rv-pane.is-active .section,',
     'html body.v328-switching .rv-pane.is-active .reveal{',
     '  transition:none!important;opacity:1!important;transform:none!important;',
