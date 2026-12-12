@@ -1,0 +1,44 @@
+{
+ "init": {
+  "build": "v325",
+  "legend": [
+   "6청약 중·발표 대기",
+   "32분양 예정",
+   "29분양완료"
+  ],
+  "bar": true,
+  "w": 314,
+  "segs": [
+   {
+    "t": "9%",
+    "w": 34,
+    "inside": true,
+    "fit": true,
+    "disp": "flex",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "48%",
+    "w": 144.7,
+    "inside": true,
+    "fit": true,
+    "disp": "flex",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "t": "43%",
+    "w": 131.3,
+    "inside": true,
+    "fit": true,
+    "disp": "flex",
+    "color": "rgb(255, 255, 255)"
+   }
+  ],
+  "out": false,
+  "pageOF": 0,
+  "barOF": 0,
+  "sumH": 65
+ },
+ "bad": 0,
+ "errs": []
+}
