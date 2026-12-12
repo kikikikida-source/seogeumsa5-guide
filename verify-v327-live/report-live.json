@@ -1,6 +1,6 @@
 {
- "base": "http://127.0.0.1:40755/",
- "tag": "local",
+ "base": "https://seogeumsa5-guide.vercel.app/",
+ "tag": "live",
  "fails": [],
  "local_sheet": {
   "state": {
@@ -84,10 +84,10 @@
     "hidden": false,
     "disp": "flex",
     "cardH": 742,
-    "cardOp": "0.91422",
+    "cardOp": "0.937427",
     "cardBox": [
      0,
-     108,
+     106,
      390,
      742
     ]
