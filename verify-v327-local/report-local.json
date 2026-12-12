@@ -1,0 +1,210 @@
+{
+ "base": "http://127.0.0.1:40755/",
+ "tag": "local",
+ "fails": [],
+ "local_sheet": {
+  "state": {
+   "build": "v327",
+   "sheet": {
+    "hidden": false,
+    "disp": "flex",
+    "cardH": 743,
+    "cardOp": "1",
+    "cardBox": [
+     0,
+     101,
+     390,
+     743
+    ]
+   },
+   "settings": {
+    "disp": "none"
+   },
+   "msg": "링크를 복사해 두었어요. 카톡에 붙여넣기 하거나 아래 [카톡으로 공유]를 눌러 주세요.",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "settled": {
+   "build": "v327",
+   "sheet": {
+    "hidden": false,
+    "disp": "flex",
+    "cardH": 743,
+    "cardOp": "1",
+    "cardBox": [
+     0,
+     101,
+     390,
+     743
+    ]
+   },
+   "settings": {
+    "disp": "none"
+   },
+   "msg": "링크를 복사해 두었어요. 카톡에 붙여넣기 하거나 아래 [카톡으로 공유]를 눌러 주세요.",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "reopen": {
+   "build": "v327",
+   "sheet": {
+    "hidden": false,
+    "disp": "flex",
+    "cardH": 743,
+    "cardOp": "1",
+    "cardBox": [
+     0,
+     101,
+     390,
+     743
+    ]
+   },
+   "settings": {
+    "disp": "none"
+   },
+   "msg": "링크를 복사해 두었어요. 카톡에 붙여넣기 하거나 아래 [카톡으로 공유]를 눌러 주세요.",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "mid": {
+   "build": "v327",
+   "sheet": {
+    "hidden": false,
+    "disp": "flex",
+    "cardH": 742,
+    "cardOp": "0.91422",
+    "cardBox": [
+     0,
+     108,
+     390,
+     742
+    ]
+   },
+   "settings": {
+    "disp": "none"
+   },
+   "msg": "",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "clip": "https://seogeumsa5-guide.vercel.app",
+  "kk": {
+   "x": 195,
+   "y": 426.265625,
+   "w": 330,
+   "h": 48,
+   "label": "카톡으로 공유"
+  },
+  "after_kk": {
+   "build": "v327",
+   "sheet": {
+    "hidden": false,
+    "disp": "flex",
+    "cardH": 743,
+    "cardOp": "1",
+    "cardBox": [
+     0,
+     101,
+     390,
+     743
+    ]
+   },
+   "settings": {
+    "disp": "none"
+   },
+   "msg": "링크를 복사했어요. 카톡에 붙여넣기 하거나 QR을 보여 주세요.",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "errors": []
+ },
+ "os_share": {
+  "state": {
+   "build": "v327",
+   "sheet": {
+    "hidden": true,
+    "disp": "none",
+    "cardH": 0,
+    "cardOp": "0.6",
+    "cardBox": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "settings": {
+    "disp": "flex"
+   },
+   "msg": "",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "shared": [
+   {
+    "title": "서금사5구역 조합원 정보소통공간",
+    "text": "서금사5구역 조합원 안내 페이지",
+    "url": "https://seogeumsa5-guide.vercel.app"
+   }
+  ],
+  "errors": []
+ },
+ "apk": {
+  "state": {
+   "build": "v327",
+   "sheet": {
+    "hidden": true,
+    "disp": "none",
+    "cardH": 0,
+    "cardOp": "0.6",
+    "cardBox": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "settings": {
+    "disp": "flex"
+   },
+   "msg": "",
+   "kw": {
+    "kk": true,
+    "copy": true,
+    "qr": true
+   },
+   "pageOF": 0
+  },
+  "intent": [
+   "https://seogeumsa5-guide.vercel.app"
+  ],
+  "dbg": {
+   "apk": true
+  },
+  "errors": []
+ }
+}

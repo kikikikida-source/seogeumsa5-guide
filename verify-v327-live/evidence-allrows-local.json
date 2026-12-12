@@ -1,0 +1,512 @@
+[
+ {
+  "row": "내 정보 수정",
+  "sel": "#sg5SetProfileRow",
+  "kind": "auth",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": true,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "내 평형·분담금",
+  "sel": "#sg5SetMyBoxRow",
+  "kind": "calc",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false,
+   "v200BriefModal": true
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "자주 쓰는 메뉴 편집",
+  "sel": "#sg5SetMenuEditRow",
+  "kind": "quickedit",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": true,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "다크모드",
+  "sel": "#sg5SetThemeRow",
+  "kind": "theme",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {
+   "theme": [
+    "light",
+    "dark"
+   ]
+  },
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "알림 받기",
+  "sel": "#sg5SetPushRow",
+  "kind": "push",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "알림 테스트",
+  "sel": "#sg5SetPushTestRow",
+  "kind": "pushtest",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "계절 효과",
+  "sel": "#sg5SetSeasonRow",
+  "kind": "season",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "최신 내용으로 새로고침",
+  "sel": "#sg5SetRefreshRow",
+  "kind": "reload",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "전용 앱 설치",
+  "sel": "#sg5SetApkRow",
+  "kind": "apk",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": true,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "이웃에게 알리기",
+  "sel": "#sg5SetShareRow",
+  "kind": "share",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": true,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "홈 화면에 앱 추가",
+  "sel": "#sg5SetInstallRow",
+  "kind": "install",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "새 소식 감지",
+  "sel": "[data-set-noti]",
+  "kind": "noti",
+  "missing": true,
+  "errors": []
+ },
+ {
+  "row": "일정 구독",
+  "sel": "#sg5SetFeedRow",
+  "kind": "feed",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false,
+   "sg5FeedSheet": true
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "공지사항",
+  "sel": "[data-set-go=\"anNotice\"]",
+  "kind": "go",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "FAQ",
+  "sel": "[data-set-go=\"faq\"]",
+  "kind": "go",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "개인정보처리방침",
+  "sel": "#sg5SetPrivacyRow",
+  "kind": "newtab",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ },
+ {
+  "row": "VERSION",
+  "sel": "#sg5SetVerRow",
+  "kind": "reload",
+  "clicked": true,
+  "clickErr": null,
+  "before": {
+   "sg5SettingsBackdrop": true,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "after": {
+   "sg5SettingsBackdrop": false,
+   "rvShareSheet": false,
+   "sg5AuthModal": false,
+   "sg5QuickEditModal": false,
+   "sg5ApkSheet": false,
+   "sg5RankModal": false,
+   "sg5NoticeModal": false
+  },
+  "changed": {},
+  "url": [
+   "/",
+   "/"
+  ],
+  "errors": []
+ }
+]

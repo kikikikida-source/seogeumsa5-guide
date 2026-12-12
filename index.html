@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v326';
+      window.SG5_BUILD_VERSION = 'v327';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -24592,26 +24592,46 @@ window.SG5Share = (function () {
     }
     window.sg5ShareLinkVia = sg5ShareLinkVia;
 
+    /* v327 — '이웃에게 알리기(카톡 공유)' 자리의 공통 경로.
+       이 사이트에는 카카오 JS SDK 가 없으므로 ① 전용 앱(웹뷰) 카톡 공유 인텐트
+       ② OS 공유 시트(navigator.share → 삼성 인터넷·크롬에서도 카카오톡 선택)
+       ③ 링크 클립보드 복사 + 안내 순으로 내려간다. 어느 환경에서도 '아무 일도 안 일어나는'
+       경우가 없도록 마지막에는 반드시 링크가 복사되고 안내 문구가 뜬다.
+       돌려주는 값: 'intent' | 'share' | 'copy' */
+    window.sg5ShareSiteLink = function (text) {
+      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : (location.origin + '/');
+      var msg = document.getElementById('copyLinkMsg');
+      var t = text || '서금사5구역 조합원 안내 페이지';
+      if (window.SG5Android) {
+        copyPageLinkQuiet();
+        sg5AppShareLink(url);
+        return 'intent';
+      }
+      if (navigator.share) {
+        try {
+          var p = navigator.share({ title: '서금사5구역 조합원 정보소통공간', text: t, url: url });
+          if (p && typeof p.then === 'function') {
+            p.then(null, function (err) {
+              if (err && err.name === 'AbortError') return;   /* 사용자가 그냥 닫은 경우 */
+              copyPageLinkQuiet();
+              flashMsg(msg, SG5ICON('check') + ' 링크를 복사했어요. 카톡에 붙여넣기 해 주세요.');
+            });
+          }
+          return 'share';
+        } catch (e) {}
+      }
+      copyPageLinkQuiet();
+      return 'copy';
+    };
+
     function sharePage() {
       var msg = document.getElementById('copyLinkMsg');
-      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
-      var isAndroid = /Android/i.test(navigator.userAgent || '');
-      if (window.SG5Android || (isAndroid && !navigator.share)) {
-        copyPageLinkQuiet();
+      var r = (typeof window.sg5ShareSiteLink === 'function') ? window.sg5ShareSiteLink() : 'copy';
+      if (r === 'intent') {
         flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 함께 복사해 두었습니다.)');
-        sg5AppShareLink(url);
-        return;
+      } else if (r === 'copy') {
+        flashMsg(msg, SG5ICON('check') + ' 링크를 복사했어요. 카톡에 붙여넣기 하거나 QR을 보여 주세요.');
       }
-      sg5ShareLinkVia(url).then(function (r) {
-        if (r === 'shared') {
-          flashMsg(msg, SG5ICON('check') + ' 카톡으로 사이트 주소를 보냈습니다.');
-        } else if (r === 'intent') {
-          copyPageLinkQuiet();
-          flashMsg(msg, SG5ICON('check') + ' 카카오톡 공유 창을 엽니다. (링크도 함께 복사해 두었습니다.)');
-        } else if (r === 'copy') {
-          copyPageLink();
-        }
-      });
     }
 
     /* 문자 앱이 안 열리는 인앱 브라우저에서도 먹통이 되지 않도록 본문을 복사해 둔다 */
@@ -46168,8 +46188,30 @@ var MYE_LUNAR_BITS = [
     else location.href = '/app.apk';
   });
   document.getElementById('sg5SetShareRow').addEventListener('click', function () {
+    /* v327 — 제보: 이 행을 눌러도 아무 일이 없었다.
+       원인: 설정을 닫자마자 같은 틱에 공유 시트(#rvShareSheet)를 열었는데,
+       뒤로가기 기록 관리(v166 `sg5-nav-back-js`)가 '설정이 X 로 닫혔다'로 읽고
+       flush → walkBack(history.back) → popstate → applyView 가 열린 시트의 X 를 눌러
+       곧바로 닫아 버렸다(실측: 시트가 뜨고 약 0.9초 뒤 사라짐).
+       → ① 먼저 카톡/OS 공유를 바로 띄우고 ② 공유가 없는 환경에서만
+         설정을 닫고 기록이 정리된 뒤(0.26초) QR·링크 복사가 있는 공유 시트를 연다. */
+    var r = '';
+    try {
+      if (typeof window.sg5ShareSiteLink === 'function') r = window.sg5ShareSiteLink() || '';
+    } catch (e) {}
+    if (r === 'share' || r === 'intent') return;   /* OS 공유 시트·카톡이 떴다 — 설정은 그대로 둔다 */
+
     window.sg5CloseSettings();
-    if (typeof window.rvOpenShare === 'function') window.rvOpenShare();
+    setTimeout(function () {
+      if (typeof window.rvOpenShare === 'function') window.rvOpenShare();
+      setTimeout(function () {
+        var m = document.getElementById('copyLinkMsg');
+        if (m) {
+          m.innerHTML = '링크를 복사해 두었어요. 카톡에 붙여넣기 하거나 아래 [카톡으로 공유]를 눌러 주세요.';
+          m.classList.add('show');
+        }
+      }, 600);
+    }, 260);
   });
   document.getElementById('sg5SetInstallRow').addEventListener('click', function () {
     window.sg5CloseSettings();
@@ -58433,7 +58475,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v320-sun3d-mount.js?v=320" defer></script>
 <script src="js/sg5-v302-ios.js?v=326" defer></script>
 <script src="js/sg5-v304-ios2.js?v=326" defer></script>
-<script src="js/sg5-v324-ios3.js?v=3243" defer></script>
+<script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v251-cal.js?v=251" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>

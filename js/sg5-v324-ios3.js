@@ -114,7 +114,7 @@
     'html:root body #share .share-grid{display:block !important;}',
     'html:root body #share .share-box{padding:14px !important;}',
     'html:root body #share .share-box + .share-box{margin-top:12px !important;padding:0 !important;border:0 !important;background:transparent !important;}',
-    'html:root body #share .share-btns{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}',
+    'html:root body #share .share-btns{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
     'html:root body #share .share-btn{min-height:0;line-height:1.2;}',
     'html:root body #share .share-btns .share-btn.kk-btn{grid-column:1 / -1;height:48px !important;min-height:48px !important;display:inline-flex !important;flex-direction:row !important;align-items:center;justify-content:center;gap:7px;font-size:15px !important;font-weight:800 !important;order:-1;box-shadow:0 6px 16px rgba(254,229,0,.26);}',
     'html:root body #share .share-btn:not(.kk-btn){background:var(--ap-tile-3,rgba(120,120,128,.10)) !important;color:var(--ap-ink,#1D1D1F) !important;}',

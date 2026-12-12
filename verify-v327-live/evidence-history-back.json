@@ -1,0 +1,33 @@
+{
+ "h": [
+  {
+   "ms": 11605,
+   "what": "push {\"__sg5\":1}"
+  },
+  {
+   "ms": 11793,
+   "what": "push {\"__sg5\":2}"
+  },
+  {
+   "ms": 12630,
+   "what": "back",
+   "stack": "Error\n    at history.back (eval at evaluate (:370:30), <anonymous>:4:110)\n    at walkBack (http://127.0.0.1:33683/?v=327&hist=1:52131:19)\n    at flush (http://127.0.0.1:33683/?v=327&hist=1:52118:9)\n    at http://127.0.0.1:33683/?v=327&hist=1:52063:62",
+   "state": "{\"__sg5\":2}"
+  },
+  {
+   "ms": 12638,
+   "what": "popstate {\"__sg5\":1}"
+  },
+  {
+   "ms": 12962,
+   "what": "back",
+   "stack": "Error\n    at history.back (eval at evaluate (:370:30), <anonymous>:4:110)\n    at walkBack (http://127.0.0.1:33683/?v=327&hist=1:52131:19)\n    at flush (http://127.0.0.1:33683/?v=327&hist=1:52118:9)\n    at navRun (http://127.0.0.1:33683/?v=327&hist=1:51939:48)",
+   "state": "{\"__sg5\":1}"
+  },
+  {
+   "ms": 12964,
+   "what": "popstate {\"__sg5\":0}"
+  }
+ ],
+ "hidden": true
+}
