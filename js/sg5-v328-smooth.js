@@ -328,7 +328,9 @@
     if (!P || typeof P.sync !== 'function' || P.sync.__v328) return !!P;
     var orig = P.sync;
     var wrapped = function () {
-      if (busy()) { after('v323', orig); return; }
+      /* 전환 중이면 창이 닫힌 뒤로 미룬다. 이 함수는 문서 전체를 다시 배치하므로
+         (실측 4배속 200~300ms) 막이 걷힌 직후에 몰리지 않게 한 박자(400ms) 더 늦춘다. */
+      if (busy()) { after('v323sync', orig, 400); return; }
       return orig.apply(P, arguments);
     };
     wrapped.__v328 = 1;
