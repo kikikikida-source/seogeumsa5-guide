@@ -904,28 +904,43 @@
   /* ═══════════════════════════════════════════════════════════════════════
      ⑯ 실행 · 재적용
      ═══════════════════════════════════════════════════════════════════════ */
+  /* v328 — 전환 중에는 전체 훑기를 미룬다.
+     라이브 trace: 탭 한 번에 이 함수가 두 번(160ms 뒤·또 한 번) 돌며 30~73ms,
+     세그먼트 전환에서는 51+32ms 를 화면이 바뀌는 순간에 썼다.
+     전환 창이 열려 있으면 창이 닫힌 뒤로 미루고, 창이 닫힌 뒤에는 항목을
+     프레임 사이로 나눠서 돌린다(한 프레임이 통째로 막히지 않게). */
   function runAll() {
+    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v302run', runAll); return; }
+    var tasks = [
+      function () { safe('news', fixNews); },
+      function () { safe('header', headerFix); },
+      function () { safe('ap', apViz); },
+      function () { safe('progress', progressFix); },
+      function () { safe('bigdata', bigdataFix); },
+      function () { safe('market', marketFix); },
+      function () { safe('poll', pollFix); },
+      function () { safe('vault', vaultFix); },
+      function () { safe('seg', segFix); },
+      function () { safe('modal', modalFix); },
+      function () { safe('jump', patchJump); },
+      function () { safe('brief', briefGuard); },
+      function () { safe('place', placeAllSegs); },
+      function () { safe('units', function () { fixUnits(D.querySelector('.rv-panes')); }); }
+    ];
     applyTabClass();
-    safe('news', fixNews);
-    safe('header', headerFix);
-    safe('ap', apViz);
-    safe('progress', progressFix);
-    safe('bigdata', bigdataFix);
-    safe('market', marketFix);
-    safe('poll', pollFix);
-    safe('vault', vaultFix);
-    safe('seg', segFix);
-    safe('modal', modalFix);
-    safe('jump', patchJump);
-    safe('brief', briefGuard);
-    safe('place', placeAllSegs);
-    safe('units', function () { fixUnits(D.querySelector('.rv-panes')); });
+    if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v302run', tasks); return; }
+    tasks.forEach(function (f) { f(); });
   }
   function heavyPass() {
-    safe('font', fontFloor);
-    safe('radius', radiusSweep);
-    safe('units2', function () { fixUnits(D.querySelector('.rv-panes')); });
-    safe('place', placeAllSegs);
+    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v302heavy', heavyPass); return; }
+    var tasks = [
+      function () { safe('font', fontFloor); },
+      function () { safe('radius', radiusSweep); },
+      function () { safe('units2', function () { fixUnits(D.querySelector('.rv-panes')); }); },
+      function () { safe('place', placeAllSegs); }
+    ];
+    if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v302heavy', tasks); return; }
+    tasks.forEach(function (f) { f(); });
   }
 
   function boot() {

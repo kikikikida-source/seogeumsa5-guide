@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v327';
+      window.SG5_BUILD_VERSION = 'v328';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17426,7 +17426,6 @@ window.SG5Share = (function () {
 <section class="section ct-sec" id="sg5ContactCard" aria-labelledby="ctTitle" data-group="home">
   <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>한 번에 연락 · 안내</span>
   <h2 id="ctTitle">궁금할 땐 바로 전화·지도로</h2>
-  <p class="section-desc">사이트에 적혀 있는 <b>실제 연락처·주소만</b> 모았습니다. 없는 번호는 넣지 않았습니다.</p>
   <div class="ct-card">
     <div class="ct-row">
       <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coffee"></use></svg></span>
@@ -58518,6 +58517,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v314-news-audio.js?v=319" defer></script>
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
 <script src="js/sg5-v323-subbar.js?v=323.1" defer></script>
+<!-- v328 · 네이버 카페 수준 전환 — 전환 창으로 전체 훑기를 창 뒤로(프레임당 6ms) · 페이드 스루 걷기(글자 겹침 0) · 헤더 높이 고정 -->
+<script src="js/sg5-v328-smooth.js?v=328" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

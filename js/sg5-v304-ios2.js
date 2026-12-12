@@ -1264,25 +1264,33 @@
      ⑱ 부트
      ═══════════════════════════════════════════════════════════════════════ */
   function runAll() {
-    safe('bxChips', bxDressChips);
-    safe('bxDist', bxDist);
-    safe('psLabels', psLabels);
-    safe('a120c', a120Counter);
-    safe('pager', pagerToCounter);
-    safe('attHeat', attendanceHeat);
-    safe('attRings', attRings);
-    safe('safety', safetyBands);
-    safe('settings', settingsInset);
-    safe('header', headerGuard);
-    safe('aa', aaMenu);
-    safe('modal', modalStack);
-    safe('fortune', fortuneForm);
-    safe('calc', calcControls);
-    safe('hit', hitFix);
-    safe('scrub', chartScrub);
-    safe('slider', sliderFix);
-    safe('rail', railFix);
-    safe('mix', mixLabels);
+    /* v328 — 전환 중에는 미룬다. 라이브 trace: 세그먼트 한 번에 이 함수가 208ms(1배속)를
+       화면이 바뀌는 순간에 썼다(클릭 320ms 뒤). 창이 닫힌 뒤로 미루고, 항목은
+       프레임 사이로 나눠서 돌린다. */
+    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v304run', runAll); return; }
+    var tasks = [
+      function () { safe('bxChips', bxDressChips); },
+      function () { safe('bxDist', bxDist); },
+      function () { safe('psLabels', psLabels); },
+      function () { safe('a120c', a120Counter); },
+      function () { safe('pager', pagerToCounter); },
+      function () { safe('attHeat', attendanceHeat); },
+      function () { safe('attRings', attRings); },
+      function () { safe('safety', safetyBands); },
+      function () { safe('settings', settingsInset); },
+      function () { safe('header', headerGuard); },
+      function () { safe('aa', aaMenu); },
+      function () { safe('modal', modalStack); },
+      function () { safe('fortune', fortuneForm); },
+      function () { safe('calc', calcControls); },
+      function () { safe('hit', hitFix); },
+      function () { safe('scrub', chartScrub); },
+      function () { safe('slider', sliderFix); },
+      function () { safe('rail', railFix); },
+      function () { safe('mix', mixLabels); }
+    ];
+    if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v304run', tasks); return; }
+    tasks.forEach(function (f) { f(); });
   }
 
   function boot() {

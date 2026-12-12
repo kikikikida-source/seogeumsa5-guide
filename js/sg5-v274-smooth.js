@@ -161,7 +161,9 @@
     try { y = (window.SG5Smooth && SG5Smooth.y()) || 0; } catch (e) { y = 0; }
     D.body.classList.toggle('ap-scrolled', y > 24);
     D.body.classList.toggle('sg5-lt-collapsed', y > 44);
-    try { void D.body.offsetHeight; } catch (e) {}      /* 재계산을 여기서 흡수 */
+    /* v328 — `void D.body.offsetHeight` 로 문서 전체를 한 번 더 배치하던 것을 걷었다.
+       1만~3만 노드 문서에서 실측 323ms 가 탭 클릭 안에서 소모됐고, 그동안 화면이 멈췄다.
+       헤더 높이는 v292 가 padding 을 고정해 더 이상 이 재계산에 기대지 않는다. */
     D.body.classList.remove('sg5-prep');                /* 유령 걷기 시작 */
     if (!pane) return;
     pane.classList.add('sg5-in');

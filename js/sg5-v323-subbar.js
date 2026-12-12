@@ -73,6 +73,10 @@
 
   /* 헤더 실제 높이 → 화면 픽셀 기준. zoom 안에서는 배율로 나눠 넣는다 */
   function sync() {
+    /* v328 — 전환 중에는 재지 않는다. 이 함수는 getBoundingClientRect/zoomOf 로
+       문서 전체를 다시 배치한다(실측: 세그먼트 클릭 안에서 80ms + Layout 58ms).
+       창이 닫힌 뒤 한 번만 다시 재면 충분하다. */
+    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v323sync', sync); return; }
     var hd = $('rvHeader');
     if (!hd) return;
     var h = hd.getBoundingClientRect().height;
@@ -90,6 +94,7 @@
 
   /* 실제 좌표로 한 번 더 — 헤더 아래에 붙어 있어야 할 바가 벌어졌으면 그만큼 당긴다 */
   function heal() {
+    if (window.SG5V328 && window.SG5V328.busy()) return;   /* v328 — 전환 중 좌표 재기 금지 */
     var hd = $('rvHeader'), pane = D.querySelector('.rv-pane.is-active');
     if (!hd || !pane) return;
     var nav = pane.querySelector('.v250-nav');
@@ -128,6 +133,7 @@
      붙기 전(맨 위)에는 큰 제목·카드를 덮지 않도록 끈다. */
   var capOn = null;
   function capToggle() {
+    if (window.SG5V328 && window.SG5V328.busy()) return;   /* v328 — 전환 중 좌표 재기 금지 */
     var hd = $('rvHeader'), pane = D.querySelector('.rv-pane.is-active');
     if (!hd || !pane) return;
     var nav = pane.querySelector('.v250-nav');
