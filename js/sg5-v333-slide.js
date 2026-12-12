@@ -126,11 +126,8 @@
     '}',
     /* 새 화면은 '한 장의 종이' — 뒤 화면이 비쳐 보이지 않게 페이지 바탕을 깐다
        (팬은 좌우 16px 여백 안에 있어 종이가 그 폭으로만 보이므로 여백까지 같은 색으로 늘린다) */
-    '.rv-pane.v333-in{position:relative;z-index:3;background:var(--bg,#F4F6F9);}',
-    '.rv-pane.v333-in::before{',
-    '  content:"";position:absolute;top:0;bottom:0;left:-16px;right:-16px;z-index:-1;',
-    '  background:var(--bg,#F4F6F9);pointer-events:none;',
-    '}',
+    '.rv-pane.v333-in{position:relative;z-index:3;background:var(--bg,#F4F6F9);',
+    '  box-shadow:0 0 0 16px var(--bg,#F4F6F9);}',
 
     /* ② 서브탭 — 순서에 맞춰 좌/우에서 28px */
     '@keyframes v333SubFwd{from{opacity:.8;transform:translate3d(28px,0,0);}to{opacity:1;transform:none;}}',
