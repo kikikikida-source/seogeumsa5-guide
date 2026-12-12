@@ -445,7 +445,7 @@
       num.innerHTML = (Math.round(ratio * 10) / 10).toFixed(1) + '<small>%</small>';
     }
     var line = card.querySelector('.ap-line');
-    var wantLine = '설계변경(안) 반영 전 · <span class="nw">110%</span>면 <span class="nw">' + eokLabel(goalMan) + '</span>';
+    var wantLine = '설계변경(안) 반영 전<br><span class="nw">110%면 ' + eokLabel(goalMan) + '</span>';
     if (line && line.getAttribute('data-v324') !== '1') {
       line.setAttribute('data-v324', '1');
       line.innerHTML = wantLine;
