@@ -94,12 +94,9 @@
     'html[data-sg5-fs] #sg5PreSaleSum>span,html[data-fs="xlarge"] #sg5PreSaleSum>span,html.fs-xlarge #sg5PreSaleSum>span{flex:1 1 100% !important;justify-content:flex-start;padding-left:10px;}',
     '@media (max-width:380px){html:root body #sg5PreSaleSum>span{flex:1 1 100% !important;justify-content:flex-start;padding-left:10px;}}',
     'html:root body #sg5PreSaleSum .ig-stack-bar{height:16px;}',
-    'html:root body #sg5PreSaleSum .ig-stack-bar i{font-size:10px;}',
-    '.sg5-ps-out{position:relative;height:15px;margin-top:4px;}',
-    '.sg5-ps-out span{position:absolute;bottom:0;transform:translateX(-50%);font-size:11px;font-weight:900;color:#D93025;white-space:nowrap;font-variant-numeric:tabular-nums;}',
-    'html:root[data-theme="dark"] .sg5-ps-out span{color:#FF8A80;}',
-    '.sg5-ps-out u{position:absolute;bottom:12px;width:1px;height:5px;background:currentColor;color:rgba(217,48,37,.5);text-decoration:none;}',
-    'html:root[data-theme="dark"] .sg5-ps-out u{color:rgba(255,138,128,.55);}',
+    'html:root body #sg5PreSaleSum .ig-stack-bar i{font-size:10px;min-width:0;white-space:nowrap;}',
+    /* v324 — 좁은 구간 라벨은 바 밖 알약 대신 막대 안에(v233 psbarLayout). 옛 알약은 숨긴다 */
+    '.sg5-ps-out{display:none !important;}',
     '.sg5-ps-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;}',
     '.sg5-ps-pager .c{font-size:12px;font-weight:800;color:var(--ap-dim,#6E6E73);font-variant-numeric:tabular-nums;letter-spacing:.02em;}',
     '.sg5-ps-pager button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(120,120,128,.13);color:var(--ap-ink,#1D1D1F);font-size:15px;line-height:1;display:grid;place-items:center;}',
@@ -440,46 +437,37 @@
     var sum = $('sg5PreSaleSum');
     if (!sum || !live(sum)) return;
     var stack = sum.querySelector('.ig-stack');
+    if (!stack || !stack.querySelector('.ig-stack-bar')) {
+      /* 필터를 누르면 숫자 줄이 통째로 다시 그려져 바가 사라진다 → 다시 세운다 */
+      if (typeof window.SG5_PSBAR_BUILD === 'function') window.SG5_PSBAR_BUILD();
+      stack = sum.querySelector('.ig-stack');
+    }
     if (!stack) return;
     var bar = stack.querySelector('.ig-stack-bar');
     if (!bar) return;
     var segs = $$(':scope > i', bar);
     if (segs.length < 3) return;
 
-    /* 바의 비율을 지금 숫자에서 다시 계산한다(v233 델리게이트가 늦게 온 값을 물고 늘어지는 문제) */
+    /* v324 — 좁은 구간(9% 등)도 바 밖 알약 없이 막대 안 흰 글씨로.
+       폭은 v233 psbarLayout 이 px 로 나눠 세 막대가 한 줄에 정확히 맞춘다. */
+    var box = stack.querySelector('.sg5-ps-out');
+    if (box) box.parentNode.removeChild(box);
+    if (typeof window.SG5_PSBAR === 'function' && window.SG5_PSBAR(sum)) return;
+
+    /* v233 이 없을 때만: 비율만 다시 잡고 글씨는 0% 초과 구간 모두 넣는다 */
     var nums = $$(':scope > span', sum).slice(0, 3).map(function (s) {
       var b = s.querySelector('b');
       return b ? parseInt(String(b.textContent).replace(/[^0-9]/g, ''), 10) || 0 : 0;
     });
     var tot = nums[0] + nums[1] + nums[2];
-    if (tot > 0) {
-      segs.forEach(function (s, i) {
-        var p = nums[i] / tot * 100;
-        var want = Math.max(p, 1.5).toFixed(2) + '%';
-        if (s.style.flexBasis !== want) s.style.flexBasis = want;
-        s.style.flex = '0 0 ' + want;
-        s.textContent = p >= 14 ? Math.round(p) + '%' : '';
-      });
-    }
-
-    var box = stack.querySelector('.sg5-ps-out');
-    if (!box) { box = el('div', 'sg5-ps-out'); stack.appendChild(box); }
-    var br = bar.getBoundingClientRect();
-    if (!br.width) return;
-    var html = '';
-    var any = false;
+    if (!tot) return;
     segs.forEach(function (s, i) {
-      var r = s.getBoundingClientRect();
-      var share = tot ? Math.round(nums[i] / tot * 100) : 0;
-      if (r.width > 0 && share < 14) {
-        any = true;
-        var cx = r.left - br.left + r.width / 2;
-        html += '<u style="left:calc(' + cx.toFixed(1) + 'px - .5px)"></u><span style="left:' + cx.toFixed(1) + 'px">' + share + '%</span>';
-      }
+      var p = nums[i] / tot * 100;
+      if (p <= 0) { s.style.display = 'none'; s.textContent = ''; return; }
+      s.style.display = '';
+      s.style.flex = '0 0 ' + Math.max(p, 7).toFixed(2) + '%';
+      s.textContent = Math.round(p) + '%';
     });
-    if (!any) { box.innerHTML = ''; box.style.height = '0'; return; }
-    box.style.height = '15px';
-    if (box.innerHTML !== html) box.innerHTML = html;
   }
 
   /* a120 레일 페이지의 10점 불릿 → 'n / m' 카운터 */
@@ -1340,6 +1328,11 @@
         psT = setTimeout(function () { safe('ps', psLabels); }, 140);
       }).observe(sumEl, { childList: true, subtree: true, characterData: true });
     }
+
+    /* 글씨 크기·테마가 바뀌면 막대 폭을 다시 나눈다(글씨가 커져도 막대 안에 남게) */
+    new MutationObserver(function () {
+      setTimeout(function () { safe('ps', psLabels); }, 80);
+    }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-sg5-fs', 'data-theme'] });
 
     /* 설정 모달이 열릴 때마다 아이콘 색 */
     var setBd = $('sg5SettingsBackdrop');

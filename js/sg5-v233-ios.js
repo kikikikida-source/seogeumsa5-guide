@@ -573,8 +573,9 @@ html[data-theme="dark"] .ig-trend .ig-tt i.wolse { color: #fbbf24; }
 }
 .sg5ps-sum .ig-stack-bar i {
   display: flex; align-items: center; justify-content: center;
-  height: 100%; border-radius: 3px; overflow: hidden;
+  height: 100%; border-radius: 3px; overflow: hidden; min-width: 0;
   font-size: .5rem; font-weight: 800; color: #fff; letter-spacing: -.02em;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
   transition: flex-basis .9s cubic-bezier(.2,1.05,.32,1);
 }
 .sg5ps-sum .ig-stack-bar i:first-child { border-radius: 999px 3px 3px 999px; }
@@ -1855,6 +1856,89 @@ html[data-theme="dark"] #v4poll .v4-poll-opt.is-lead { border-color: rgba(10,132
   /* ═══════════════════════════════════════════════════════════════════
      12) 분양 캘린더 — 한 줄 컬러 스택 바
      ═══════════════════════════════════════════════════════════════════ */
+  /* ── 분양 스택 바 폭 배분 (v324) ─────────────────────────────────────
+     좁은 비율(9% 등)도 막대 밖 알약으로 삐져나오지 않고 막대 안에 흰 글씨로 들어간다.
+       · 0% 구간은 숨긴다.
+       · 보이는 구간은 최소 34px(글씨가 그보다 넓으면 글씨 폭+6px)을 확보한다.
+       · 늘어난 만큼은 넓은 구간에서 비율대로 덜어 낸다 → 세 막대가 한 줄 안에 정확히 맞는다.
+     ─────────────────────────────────────────────────────────────────── */
+  var PS_BAR_MIN = 34;
+  function psbarLayout(sum) {
+    sum = sum || $('sg5PreSaleSum');
+    if (!sum) return false;
+    var stack = sum.querySelector('.ig-stack');
+    if (!stack) return false;
+    var bar = stack.querySelector('.ig-stack-bar');
+    if (!bar) return false;
+    var segs = $$(':scope > i', bar);
+    var spans = $$(':scope > span', sum).slice(0, 3);
+    if (segs.length < 3 || spans.length < 3) return false;
+    var nums = spans.map(function (s) {
+      var b = s.querySelector('b');
+      return b ? num(String(b.textContent).replace(/[^\d]/g, ''), 0) : 0;
+    });
+    var total = nums[0] + nums[1] + nums[2];
+    var W = bar.clientWidth;
+    if (!total || !W) return false;
+    var gap = parseFloat(getComputedStyle(bar).columnGap);
+    if (!isFinite(gap) || gap < 0) gap = 2;
+
+    var vis = [];
+    segs.forEach(function (s, i) {
+      var p = i < 3 ? (nums[i] / total) * 100 : 0;
+      if (p > 0) {
+        vis.push({ el: s, share: p });
+        s.style.display = '';
+      } else {
+        s.style.display = 'none';
+        if (s.textContent) s.textContent = '';
+      }
+    });
+    if (!vis.length) return false;
+
+    var avail = W - gap * (vis.length - 1);
+    if (avail < 12 * vis.length) return false;
+
+    var MIN = PS_BAR_MIN;
+    for (var pass = 0; pass < 3; pass++) {
+      var w = vis.map(function (v) { return (v.share / 100) * avail; });
+      var pinned = w.map(function (x) { return x < MIN - 0.01; });
+      var need = 0;
+      w.forEach(function (x, i) { if (pinned[i]) { need += MIN - x; w[i] = MIN; } });
+      var guard = 0;
+      while (need > 0.05 && guard++ < 16) {
+        var pool = 0;
+        w.forEach(function (x, i) { if (!pinned[i] && x > MIN + 0.01) pool += x - MIN; });
+        if (!pool) break;
+        var take = Math.min(need, pool);
+        w.forEach(function (x, i) {
+          if (pinned[i] || x <= MIN + 0.01) return;
+          w[i] = x - take * ((x - MIN) / pool);
+        });
+        need -= take;
+      }
+      vis.forEach(function (v, i) {
+        v.el.style.flex = '0 0 ' + w[i].toFixed(2) + 'px';
+        v.el.style.minWidth = '0';
+        var txt = Math.round(v.share) + '%';
+        if (v.el.textContent !== txt) v.el.textContent = txt;
+      });
+      /* 글씨가 칸보다 넓으면 그만큼 최소 폭을 키워 한 번 더 */
+      var wider = 0;
+      vis.forEach(function (v) {
+        if (v.el.scrollWidth > v.el.clientWidth + 0.5) wider = Math.max(wider, v.el.scrollWidth + 6);
+      });
+      if (!wider || wider <= MIN) break;
+      MIN = wider;
+    }
+    var box = stack.querySelector('.sg5-ps-out');
+    if (box) box.style.display = 'none';
+    return true;
+  }
+  window.SG5_PSBAR = psbarLayout;
+  /* 90초 뒤 v233 감시가 끊긴 다음 구 칩을 눌러도(sumHost.innerHTML 재생성) 막대가 사라지지 않게 */
+  window.SG5_PSBAR_BUILD = function () { try { return installStack(); } catch (e) { return false; } };
+
   function installStack() {
     var sum = $('sg5PreSaleSum');
     if (!sum) return false;
@@ -1880,11 +1964,14 @@ html[data-theme="dark"] #v4poll .v4-poll-opt.is-lead { border-color: rgba(10,132
     bar.setAttribute('data-key', key);
     var bars = $$('.ig-stack-bar i', bar);
     var pcts = nums.map(function (n) { return total ? (n / total) * 100 : 0; });
-    pcts.forEach(function (p, i) {
-      if (!bars[i]) return;
-      bars[i].style.flex = '0 0 ' + Math.max(p, 1.5).toFixed(2) + '%';
-      bars[i].textContent = p >= 14 ? Math.round(p) + '%' : '';
-    });
+    /* v324 — 폭을 px 로 직접 나눠 좁은 9%도 막대 안에 글씨로 넣는다 */
+    if (!psbarLayout(sum)) {
+      pcts.forEach(function (p, i) {
+        if (!bars[i]) return;
+        bars[i].style.flex = '0 0 ' + Math.max(p, 1.5).toFixed(2) + '%';
+        bars[i].textContent = p > 0 ? Math.round(p) + '%' : '';
+      });
+    }
     bar.setAttribute('aria-label', '청약 중·발표 대기 ' + Math.round(pcts[0]) + '%, 분양 예정 ' + Math.round(pcts[1]) + '%, 분양완료 ' + Math.round(pcts[2]) + '%');
     return true;
   }
