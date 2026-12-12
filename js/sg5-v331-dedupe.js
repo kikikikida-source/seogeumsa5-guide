@@ -35,7 +35,7 @@
   if (window.__sg5v331) return;
   window.__sg5v331 = 1;
 
-  var V = 'v331';
+  var V = 'v331.1';
   var D = document;
   var W = window;
 
@@ -74,8 +74,13 @@
     if ((a.className || '').toString() !== (b.className || '').toString()) return false;
     if (a.hasAttribute('id') || b.hasAttribute('id')) return false;
     if (a.closest('table, select, dl')) return false;
+    /* 데이터 격자·칩 줄의 칸(불가/가능·구역명)은 똑같이 생겨도 데이터 — 건드리지 않는다 */
+    var pc = a.parentElement ? (a.parentElement.className || '').toString() : '';
+    if (/(row|grid|cell|matrix|chips|tabs|legend|labels|strip|list|cols)/i.test(pc)) return false;
     var ta = textOf(a);
     if (!ta || ta !== textOf(b)) return false;
+    /* 버튼은 '더보기' 계열만 중복으로 본다 */
+    if (a.tagName === 'BUTTON' && !/(more|fold|desc|toggle|expand|unfold)/i.test((a.className || '').toString())) return false;
     if (a.children.length === 0 && ta.length < 12 && a.tagName !== 'BUTTON') return false;
     /* 숨은 채로 남은 그림자·측정용 노드는 대상 아님 */
     if (a.getAttribute('aria-hidden') === 'true' && b.getAttribute('aria-hidden') === 'true') return false;
