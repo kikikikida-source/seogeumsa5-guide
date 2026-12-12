@@ -577,7 +577,7 @@
   /* ═════════════════════════════════════════════════════════════════════════
      5) 첫 방문 탭 반쪽 프리워밍
      ═════════════════════════════════════════════════════════════════════════ */
-  var HEAVY = ['pane-docs', 'pane-biz', 'pane-lounge'];   /* 지도(leaflet)·캔버스가 든 market 은 제외 */
+  var HEAVY = ['pane-biz', 'pane-docs', 'pane-lounge'];   /* 지도(leaflet)·캔버스가 든 market 은 제외 */
   var warmed = {};
 
   function canWarm() {
@@ -602,6 +602,8 @@
     });
     var nodes = pane.getElementsByTagName('*').length;
     if (nodes < 1200) return false;
+    /* 캔버스·지도·PDF 뷰어·영상이 든 화면은 '잠깐 보이기'가 초기화를 두 번 부를 수 있어 건너뛴다 */
+    if (pane.querySelector('canvas,iframe,video,.leaflet-container,.pdf-viewer,lottie-player')) return false;
     var prev = pane.getAttribute('style') || '';
     var t0 = (W.performance && performance.now) ? performance.now() : Date.now();
     try {
