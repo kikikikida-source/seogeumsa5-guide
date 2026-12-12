@@ -126,9 +126,25 @@
     var gauge = qs('.v252-pinbar-gauge i', bar);
     var strong = qs('.v252-pinbar-line strong', bar);
     var label = txt(strong);
-    if (!label || !gauge || label.indexOf('목표를 정해') >= 0) return null;
+    if (!label || !gauge || label.indexOf('목표를 정해') >= 0) return myBoxPay();
     var pct = parseFloat(String(gauge.style.width || '').replace('%', ''));
     return { main: label, pct: isFinite(pct) ? clamp(pct, 0, 100) : null, label: '목표 대비' };
+  }
+
+  /* v329 · 목표 분담금(핀)을 아직 정하지 않았으면 MY BOX에 저장된 '내 예상 분담금'을 읽는다.
+     링 카드가 '미입력'인데 바로 아래 MY BOX는 금액을 보여 주던 모순을 없앱니다. */
+  function myBoxPay() {
+    try {
+      var d = JSON.parse(W.localStorage.getItem('sg5_my_home_v1') || 'null');
+      if (!d || typeof d.right !== 'number' || d.right <= 0 || !d.price) return null;
+      var price = Number(d.price);
+      var pay = Math.max(0, price - d.right);
+      if (!pay) return null;
+      var eok = Math.floor(pay / 100000000);
+      var man = Math.round((pay % 100000000) / 10000);
+      var main = eok ? (eok + '억' + (man ? ' ' + man.toLocaleString() + '만' : '')) : (man.toLocaleString() + '만');
+      return { main: main, pct: clamp(pay / price * 100, 1, 100), label: '총액 비중' };
+    } catch (e) { return null; }
   }
 
   function readDday() {
@@ -263,10 +279,6 @@
           '<div class="v255h-rings">' + ringSvg(rings) + '</div>' +
           '<div class="v255h-legend">' + rows + '</div>' +
         '</div>' +
-        '<p class="v255h-foot">' +
-          '값은 <b>핀 배지 · 사업 일정 · 분담금 계산기 · 핵심 수치</b>에 이미 계산된 숫자를 그대로 옮겨 왔습니다. ' +
-          '비어 있는 링은 입력이 없어 <b>미입력</b>으로 둡니다.' +
-        '</p>' +
       '</div>';
 
     var pinbar = qs('#pane-home .v252-pinbar');

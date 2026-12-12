@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v328';
+      window.SG5_BUILD_VERSION = 'v329';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17382,9 +17382,10 @@ window.SG5Share = (function () {
               <strong class="rv-my-pay" id="rvMyPay">—</strong>
               <span class="rv-my-note" id="rvMyPayNote"></span>
             </div>
+            <!-- v329 · 홈 상단 3중 중복 정리 — '현재 사업 단계 4/8'은 핵심 수치 카드 한 곳에만 둡니다.
+                 MY BOX는 '내 분담금 + 시세차익'만 보여 줍니다. -->
             <div class="rv-my-grid">
               <div class="rv-my-cell"><span>주변 시세 차익(추정)</span><b id="rvMyGain">—</b></div>
-              <div class="rv-my-cell"><span>현재 사업 단계</span><b>4/8 사업시행인가</b><em class="rv-my-days" id="rvMyDays">—</em></div>
             </div>
             <div class="rv-my-foot">
               <button class="rv-my-edit" type="button" onclick="rvEditMy()">수정</button>
@@ -51264,7 +51265,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     var liveSorted = live.slice().sort(function (a, b) { return (a.wait ? 1 : 0) - (b.wait ? 1 : 0); });
 
     var html = '<div class="sg5ps-sec" data-sec="live">' +
-      '<div class="sg5ps-sec-h"><b>지금 청약 중 · 발표 대기 <em id="psLiveN">' + live.length + '</em></b><span>접수 기간 안에만 신청</span></div>' +
+      '<div class="sg5ps-sec-h"><b>지금 청약 중·발표 대기 <em id="psLiveN">' + live.length + '</em></b><span>접수 기간 안에만 신청</span></div>' +
       liveSorted.map(function (o) { return card(o, 'live'); }).join('') +
     '</div>';
 
@@ -51353,7 +51354,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       var c = counts();
       if (sumHost) {
         sumHost.innerHTML =
-          '<span class="is-live"><b>' + c.live + '</b>청약 중·발표 대기</span>' +
+          '<span class="is-live"><b>' + c.live + '</b>청약 중·대기</span>' +
           '<span class="is-plan"><b>' + c.plan + '</b>분양 예정</span>' +
           '<span><b>' + c.done + '</b>분양완료</span>';
       }
@@ -53521,7 +53522,7 @@ html.sg5-december-xmas #rvHeader {
   }
 
   var HEADS = [
-    ['#anMyT', 'MY BOX', '내 분담금과 사업 단계'],
+    ['#anMyT', 'MY BOX', '내 분담금과 시세차익'],
     ['#archive > h2', '자료실', '원문과 팩트체크'],
     ['#docTimeline .dtl-head b', '고시·공문', '바뀐 숫자만 한눈에']
   ];
@@ -53637,7 +53638,7 @@ html.sg5-december-xmas #rvHeader {
         line: stage.name + ' · ' + months + '개월째',
         link: '사업 현황 보기', go: 'progress'
       },
-      readMyCard(),
+      /* v329 · '내 예상 분담금' 카드는 뺐습니다 — 바로 위 MY BOX가 같은 값을 더 자세히 보여 줍니다. */
       /* v324 · 3번째 칸 '총 세대수' → '추정 비례율 · 권리가액'
          — 세대수는 바로 위 사업 단계·아래 단지 정보에서 이미 보이므로,
            분담금 계산기(#calc)와 MY BOX 권리가액이 쓰는 비례율 기준을 카드로 올린다.
@@ -56585,6 +56586,10 @@ html:root[data-theme] .np-more { margin-top: 7px; }
       /* 숨은 팬의 문단은 읽지도 않는다 (예전엔 수백 개를 매번 훑었다) */
       if (it.pane && !it.pane.classList.contains('is-active')) continue;
       if (!it.pane && !d.clientHeight) continue;
+      /* v329 · 닫힌 서브탭(.rv-subpane) 안의 문단은 높이가 0으로 재져 '한 줄에 다 들어간다'고
+         잘못 판정됐다 — 그때 클래스와 '자세히' 버튼이 지워져 긴 서론이 3~4줄로 그대로 남았다.
+         보이지 않는 문단은 판정하지 않고, 서브탭을 열 때 다시 잰다. */
+      if (!d.getClientRects().length) continue;
       if (d.classList.contains('is-open')) { it.done = true; DESC_ITEMS.splice(i, 1); continue; }
       read.push(it);
     }
@@ -58519,6 +58524,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v323-subbar.js?v=323.1" defer></script>
 <!-- v328 · 네이버 카페 수준 전환 — 전환 창으로 전체 훑기를 창 뒤로(프레임당 6ms) · 페이드 스루 걷기(글자 겹침 0) · 헤더 높이 고정 -->
 <script src="js/sg5-v328-smooth.js?v=328" defer></script>
+<!-- v329 · 쾌적한 사용환경 1차 — 홈 3중 중복 정리 · 세금/이주비/비교 계산기 한 카드로 · 긴 쟁점·권리 카드 기본 접힘 · 자투리 기호 -->
+<script src="js/sg5-v329-tidy.js?v=329" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">
