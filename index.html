@@ -5445,10 +5445,21 @@
       color: #17150f;
       word-break: keep-all;
     }
-    html:root body .news-modal .nm-source {
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+    /* v365 · 언론사 · 날짜 줄 — 왼쪽 텍스트, 오른쪽 도구 3종 */
+    html:root body .news-modal .nm-metaline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
       border-bottom: 1px solid #d3c6a9;
+    }
+    html:root body .news-modal .nm-metaline .nm-source {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
       font-size: 0.72rem;
       color: #7C8CA1;
       /* v258 · 작은 글자에서 소수 자간(-0.015em)이 글자 폭을 반올림하며 '20 26.12.08'
@@ -5466,6 +5477,72 @@
       font-family: Roboto, "Helvetica Neue", Arial, "Segoe UI", system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
+    }
+    /* v365 · 메타 줄 오른쪽 도구 3종 — 【44px 터치 영역 · 선 아이콘 20px】 */
+    html:root body .news-modal .nm-tools {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    html:root body .news-modal .nm-tool {
+      position: relative;
+      width: 44px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #4A4640;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s, color 0.15s, transform 0.12s;
+    }
+    /* 높이 40px + 위아래 2px = 44px 터치 영역 */
+    html:root body .news-modal .nm-tool::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -2px;
+      bottom: -2px;
+    }
+    html:root body .news-modal .nm-tool:active { transform: scale(0.93); }
+    html:root body .news-modal .nm-tool-ico {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    html:root body .news-modal .nm-tool-speak .nm-tool-ico { stroke-width: 1.7; }
+    html:root body .news-modal .nm-fs-glyph {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: inherit;
+    }
+    html:root body .news-modal .nm-fs-glyph b { font-weight: 700; }
+    html:root body .news-modal .nm-fs-glyph b:first-child { font-size: 11px; }
+    html:root body .news-modal .nm-fs-glyph b:last-child { font-size: 17px; }
+    /* 글자 크기 단계 — 카드에 걸린 --nm-fs 로 본문·요약 불릿만 커진다 */
+    #newsModalCard[data-nm-fsstep="0"] { --nm-fs: 0.92; }
+    #newsModalCard[data-nm-fsstep="1"] { --nm-fs: 1; }
+    #newsModalCard[data-nm-fsstep="2"] { --nm-fs: 1.12; }
+    #newsModalCard[data-nm-fsstep="3"] { --nm-fs: 1.26; }
+    #newsModalCard .nm-body p { font-size: calc(0.87rem * var(--nm-fs, 1)); }
+    #newsModalCard .nm-points li { font-size: calc(0.8rem * var(--nm-fs, 1)); }
+    @media (max-width: 380px) {
+      #newsModalCard .nm-body p { font-size: calc(0.84rem * var(--nm-fs, 1)); }
     }
     .news-modal .nm-figure {
       margin: 0 0 14px;
@@ -5494,6 +5571,28 @@
       word-break: keep-all;
     }
     .nm-body p:last-child { margin-bottom: 0; }
+    /* v365 · 본문 아래 요약 박스 — 위에 '📌 요약본' 라벨을 붙인다 */
+    .nm-points-box {
+      margin: 16px 0 0;
+      padding: 11px 14px 13px;
+      border-left: 3px solid #0284C7;
+      border-radius: 0 8px 8px 0;
+      background: rgba(255, 255, 255, 0.62);
+    }
+    .nm-points-box[hidden] { display: none; }
+    .nm-pbox-h {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 7px;
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      color: #0284C7;
+    }
+    .nm-pbox-h .nm-pbox-mk { font-size: 0.76rem; line-height: 1; }
     .nm-points {
       margin: 16px 0 0;
       padding: 13px 14px;
@@ -5502,6 +5601,14 @@
       background: rgba(255, 255, 255, 0.62);
       list-style: none;
     }
+    /* 기사 뷰어(v365) — 테두리·배경은 바깥 .nm-points-box 가 갖고 목록은 글자만 */
+    #newsModalCard .nm-points {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    .nm-points[hidden] { display: none; }
     .nm-points li {
       position: relative;
       padding-left: 13px;
@@ -7657,7 +7764,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v364.2';
+      window.SG5_BUILD_VERSION = 'v365';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27020,11 +27127,7 @@ window.SG5Share = (function () {
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
     <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
       <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
-      <!-- v316 · 아나운서 음성 — 닫기(✕) 왼쪽의 작은 헤드폰 하나 (재생 중엔 파형) -->
-      <button type="button" class="nm-audio-btn" id="newsAudioHead" aria-label="이 기사 듣기" aria-pressed="false" title="아나운서가 이 기사를 읽어 줍니다">
-        <svg class="nm-audio-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-        <span class="nm-audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
+      <!-- v365 · 상단 우측 헤드폰은 걷어냈다 — 듣기·글자 크기·공유는 기사 메타 줄 오른쪽 [🔊][가가][↗] -->
       <!-- v316 · 재생 중에만 내려오는 한 줄 미니 컨트롤 -->
       <div class="nm-audio-mini" id="newsAudioMini" hidden>
         <button type="button" class="nm-mini-btn" id="newsAudioPlay" aria-label="일시정지" aria-pressed="false"><span class="nm-mini-ico" aria-hidden="true">❚❚</span></button>
@@ -28655,14 +28758,30 @@ window.SG5Share = (function () {
         html += '<div class="nm-tagrow"><span class="nm-cat">' + esc(item.categoryName || '뉴스') + '</span>'
               + '<span class="nm-date">' + esc(dateLabel) + '</span></div>';
         html += '<h3 class="nm-title">' + esc(item.title || '') + '</h3>';
-        html += '<p class="nm-source">' + srcHTML(item.source) + '</p>';
+        /* v365 · 조선일보식 메타 줄 — 왼쪽 언론사·날짜, 오른쪽에 [🔊 듣기][가가 글자][↗ 공유] */
+        html += '<div class="nm-metaline">'
+              + '<p class="nm-source">' + srcHTML(item.source) + '</p>'
+              + '<div class="nm-tools" role="group" aria-label="기사 도구">'
+              +   '<button type="button" class="nm-tool nm-tool-speak" data-news-listen="' + idx + '" aria-label="이 기사 듣기" aria-pressed="false" title="아나운서가 이 기사를 읽어 줍니다">'
+              +     '<svg class="nm-tool-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.8 9.3h3.2L11.6 5.4v13.2L7 14.7H3.8z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg>'
+              +     '<span class="nm-audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>'
+              +   '</button>'
+              +   '<button type="button" class="nm-tool nm-tool-fs" data-nm-fs="' + idx + '" aria-label="글자 크기" aria-haspopup="true" aria-expanded="false" title="기사 글자 크기">'
+              +     '<span class="nm-fs-glyph" aria-hidden="true"><b>가</b><b>가</b></span>'
+              +   '</button>'
+              +   '<button type="button" class="nm-tool nm-tool-share" data-nm-share="' + idx + '" aria-label="기사 공유" title="이 기사 공유">'
+              +     '<svg class="nm-tool-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg>'
+              +   '</button>'
+              + '</div></div>';
         html += '<figure class="nm-figure"' + (imgSrc ? '' : ' hidden') + '><img class="nm-img" draggable="false" alt="'
               + esc(item.title || '기사 관련 이미지') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" referrerpolicy="no-referrer"'
               + (priority ? ' fetchpriority="high"' : '')
               + (imgSrc ? ' src="' + esc(imgSrc) + '"' : '') + '></figure>';
         html += '<div class="nm-body">' + paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
-        html += '<ul class="nm-points"' + (points.length ? '' : ' hidden') + '>'
-              + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+        html += '<div class="nm-points-box"' + (points.length ? '' : ' hidden') + '>'
+              + '<p class="nm-pbox-h"><span class="nm-pbox-mk" aria-hidden="true">📌</span>요약본</p>'
+              + '<ul class="nm-points">' + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>'
+              + '</div>';
         html += '<div class="nm-actions">'
               + (primary ? '<a class="nm-origin" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer">원문 기사 자세히 보기 ↗</a>' : '')
               + '<button type="button" class="nm-close-btn nm-share-img" style="background:#1688f0;color:#fff;border-color:#1688f0;" onclick="window.sg5ShareCurrentArticle && window.sg5ShareCurrentArticle(this)">'
@@ -58286,7 +58405,9 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v312-map.js?v=312" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <script src="js/sg5-v314-community.js?v=314" defer></script>
-<script src="js/sg5-v314-news-audio.js?v=337" defer></script>
+<script src="js/sg5-v314-news-audio.js?v=365" defer></script>
+<!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
+<script src="js/sg5-v365-news-tools.js?v=365" defer></script>
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
 <script src="js/sg5-v323-subbar.js?v=323.1" defer></script>
 <script src="js/sg5-v364-follow.js?v=364" defer></script>
@@ -58306,7 +58427,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <!-- v338→v350 · 오늘의 재개발 만화 — 신문 지면 도입부 카드 · 전용 뷰어(4·6·8·10컷 세로 스크롤) · 1분 재개발 상식 연계 · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=356.1" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=364.2" defer></script>
 <script src="js/sg5-v338-comic.js?v=356.1" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>

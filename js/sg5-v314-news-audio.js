@@ -70,25 +70,22 @@
     (D.head || D.documentElement).appendChild(css);
   }
   css.textContent = [
-    /* 닫기(✕) 왼쪽의 작은 헤드폰 — 기사 상세 모달 */
-    '#newsModalCard .nm-audio-btn{position:absolute;top:12px;right:52px;z-index:6;width:32px;height:32px;',
-    '  display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(60,50,30,.22);border-radius:50%;',
-    '  background:rgba(255,255,255,.6);color:#4a4438;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s,transform .12s}',
-    '#newsModalCard .nm-audio-btn:active{transform:scale(.93)}',
-    '#newsModalCard .nm-audio-btn.is-on{background:#1688f0;border-color:#1688f0;color:#fff;box-shadow:0 4px 12px -6px rgba(22,136,240,.9)}',
-    '#newsModalCard .nm-audio-btn svg.nm-audio-ico{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    /* v365 · 메타 줄 맨 앞의 🔊 — 재생 중에는 파란 바탕 + 파형, 일시정지 때는 연한 바탕 */
+    '#newsModalCard .nm-tool-speak.is-on{background:#1688f0;color:#fff}',
+    '#newsModalCard .nm-tool-speak.is-on .nm-tool-ico{display:none}',
+    '#newsModalCard .nm-tool-speak.is-on .nm-audio-waves{display:flex}',
+    '#newsModalCard .nm-tool-speak.is-paused{background:rgba(22,136,240,.12);color:#0B5CD6}',
+    '#newsModalCard .nm-tool-speak.is-paused .nm-tool-ico{display:none}',
+    '#newsModalCard .nm-tool-speak.is-paused .nm-audio-waves{display:flex;opacity:.6}',
     '#newsModalCard .nm-audio-waves{display:none;align-items:flex-end;gap:2px;height:14px}',
-    '#newsModalCard .nm-audio-btn.is-on .nm-audio-ico{display:none}',
-    '#newsModalCard .nm-audio-btn.is-on .nm-audio-waves{display:flex}',
-    '#newsModalCard .nm-audio-btn.is-paused .nm-audio-waves{display:flex;opacity:.55}',
     '#newsModalCard .nm-audio-waves i{display:block;width:2.5px;border-radius:2px;background:currentColor;height:5px;',
     '  animation:sg5NmWave .9s ease-in-out infinite}',
     '#newsModalCard .nm-audio-waves i:nth-child(2){animation-delay:.18s}',
     '#newsModalCard .nm-audio-waves i:nth-child(3){animation-delay:.36s}',
-    '#newsModalCard .nm-audio-btn.is-paused .nm-audio-waves i{animation-play-state:paused}',
+    '#newsModalCard .nm-tool-speak.is-paused .nm-audio-waves i{animation-play-state:paused}',
     '@keyframes sg5NmWave{0%,100%{height:5px}50%{height:14px}}',
     /* 한 줄 미니 컨트롤 — 얇고 방해되지 않게 */
-    '#newsModalCard .nm-audio-mini{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:30px;margin:30px 0 6px;padding:0 6px;',
+    '#newsModalCard .nm-audio-mini{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:30px;margin:0 0 6px;padding:0 6px;',
     '  border-radius:10px;background:rgba(22,136,240,.07);border:1px solid rgba(22,136,240,.16)}',
     '#newsModalCard .nm-audio-mini[hidden]{display:none}',
     '#newsModalCard .nm-mini-btn{flex:0 0 auto;width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;',
@@ -110,8 +107,6 @@
     '#newsModalCard .nm-mini-rate:active{transform:scale(.94)}',
     ':root[data-theme="dark"] #newsModalCard .nm-mini-rate{color:#8FC3FF;border-color:rgba(143,195,255,.36)}',
     ':root[data-theme="dark"] #newsModalCard .nm-mini-rate.is-fast{background:rgba(90,160,255,.22);border-color:rgba(143,195,255,.52)}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#E6EEF8}',
-    ':root[data-theme="dark"] #newsModalCard .nm-audio-btn.is-on{background:#1688f0;border-color:#1688f0;color:#fff}',
     ':root[data-theme="dark"] #newsModalCard .nm-audio-mini{background:rgba(90,160,255,.12);border-color:rgba(90,160,255,.24)}',
     ':root[data-theme="dark"] #newsModalCard .nm-mini-btn{color:#8FC3FF}',
     ':root[data-theme="dark"] #newsModalCard .nm-mini-count{color:#9FB3CA}',
@@ -459,17 +454,15 @@
     }, GAP_MS);
   }
 
+  /* v365 · 듣기 버튼은 기사 메타 줄의 [🔊] — 지금 읽는 기사 슬라이드의 버튼 하나 */
+  function headBtn() {
+    if (S.idx < 0) return null;
+    return D.querySelector('#newsFlipStage .nm-slide[data-nm-idx="' + S.idx + '"] .nm-tool-speak');
+  }
+
   function paint(state) {
     var total = list().length;
-    var head = $('newsAudioHead');
     var mini = $('newsAudioMini');
-    if (head) {
-      var on = S.playing || S.paused;
-      head.classList.toggle('is-on', !!S.playing);
-      head.classList.toggle('is-paused', !S.playing && !!S.paused);
-      head.setAttribute('aria-pressed', S.playing ? 'true' : 'false');
-      head.setAttribute('aria-label', S.playing ? '듣기 일시정지' : (S.paused ? '이어 듣기' : '이 기사 듣기'));
-    }
     if (mini) mini.hidden = !(S.playing || S.paused);
     var playBtn = $('newsAudioPlay');
     if (playBtn) {
@@ -504,9 +497,15 @@
   function markListBtns() {
     var btns = D.querySelectorAll('[data-news-listen]');
     for (var i = 0; i < btns.length; i++) {
-      var on = S.playing && Number(btns[i].getAttribute('data-news-listen')) === S.idx;
+      var idx = Number(btns[i].getAttribute('data-news-listen'));
+      var on = S.playing && idx === S.idx;
+      var paused = S.paused && idx === S.idx;
       btns[i].classList.toggle('is-on', on);
-      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[i].classList.toggle('is-paused', paused && !on);
+      btns[i].setAttribute('aria-pressed', (on || paused) ? 'true' : 'false');
+      if (btns[i].classList.contains('nm-tool-speak')) {
+        btns[i].setAttribute('aria-label', on ? '듣기 일시정지' : (paused ? '이어 듣기' : '이 기사 듣기'));
+      }
     }
   }
 
@@ -783,11 +782,6 @@
   }
 
   function bind() {
-    var head = $('newsAudioHead');
-    if (head) {
-      if (!head.querySelector('svg')) head.innerHTML = headphoneSvg(17) + '<span class="nm-audio-waves" aria-hidden="true"><i></i><i></i><i></i></span>';
-      head.addEventListener('click', function (e) { e.preventDefault(); toggleHead(); });
-    }
     var play = $('newsAudioPlay');
     if (play) play.addEventListener('click', function (e) { e.preventDefault(); if (S.playing) pausePlayback(); else resumePlayback(); });
     var next = $('newsAudioNext');
@@ -813,7 +807,9 @@
       var idx = Number(b.getAttribute('data-news-listen'));
       if (!isFinite(idx)) return;
       unlockAudio();
-      if (S.idx === idx && (S.playing || S.paused)) { stopAudio(); return; }
+      /* v365 · 같은 기사면 재생→일시정지, 일시정지→이어 듣기 (정지는 미니 바의 ■) */
+      if (S.idx === idx && S.playing) { pausePlayback(); return; }
+      if (S.idx === idx && S.paused) { resumePlayback(); return; }
       playAt(idx, false);
     }, true);
     D.addEventListener('keydown', function (e) {
@@ -861,7 +857,7 @@
         mode: S.mode, engine: S.lastEngine, total: list().length, chunks: S.idx >= 0 ? chunksFor(S.idx).length : 0,
         rate: S.rate, audioRate: audio ? audio.playbackRate : null,
         audioPitch: audio ? (audio.preservesPitch !== false) : null,
-        head: (function () { var h = $('newsAudioHead'); return h ? h.className : ''; })(),
+        head: (function () { var h = headBtn(); return h ? h.className : ''; })(),
         /* v319 · 제목 단독 청크 수·한 템포 상태 */
         titleChunks: S.idx >= 0 ? (S.titleN[S.idx] || 0) : 0,
         gapMs: GAP_MS, gapActive: !!S.gapTimer, heldGap: !!S.heldGap
