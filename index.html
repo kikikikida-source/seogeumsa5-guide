@@ -38836,8 +38836,9 @@ var MYE_LUNAR_BITS = [
     '조합설립': 'jo', '추진위': 'chu', '구역지정': 'ji' };
   var STAGE_LBL = { '착공': '착공', '관리처분': '관리처분', '사업시행': '사업시행', '심의': '건축·심의',
     '조합설립': '조합설립', '추진위': '추진위·모집', '구역지정': '구역지정' };
-  var TYPE_ORDER = ['전체', '정비사업', '가로주택', '소규모정비', '지역주택조합', '관리지역'];
-  var TYPE_LBL = { '전체': '전체', '정비사업': '정비사업 3종', '가로주택': '가로주택',
+  /* v363 · 지도와 같은 유형 칩 — 재개발·재건축을 따로 (정비사업 값은 옛 링크 호환용) */
+  var TYPE_ORDER = ['전체', '재개발', '재건축', '가로주택', '소규모정비', '지역주택조합', '관리지역'];
+  var TYPE_LBL = { '전체': '전체', '재개발': '재개발', '재건축': '재건축', '정비사업': '정비사업 3종', '가로주택': '가로주택',
     '소규모정비': '소규모정비', '지역주택조합': '지역주택조합', '관리지역': '관리지역' };
   var GMAIN = ['금정구', '부산진구', '연제구', '동래구', '해운대구'];
   var CATS = [['all', '전체'], ['gov', '정비사업·공공'], ['you', '유튜버·민간특강'], ['life', '평생학습'], ['pri', '민간·학원']];
@@ -42013,7 +42014,7 @@ var MYE_LUNAR_BITS = [
     var W = 340, H = 44, ml = 8, mr = 8;
     var pw = W - ml - mr;
     function X(t) { return ml + (t - t0) / (t1 - t0) * pw; }
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" role="img" aria-label="사업 단계 연표">';
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="height:auto;display:block" role="img" aria-label="사업 단계 연표">';
     svg += '<line x1="' + ml + '" y1="24" x2="' + (W - mr) + '" y2="24" stroke="#CBD8E8" stroke-width="2" stroke-linecap="round"/>';
     ph.forEach(function (p, i) {
       var x = X(p.d.getTime());
@@ -42050,7 +42051,7 @@ var MYE_LUNAR_BITS = [
     function X(t) { return ml + (t - tMin) / (tMax - tMin) * pw; }
     function Y(v) { return mt + ph - (v / vmax) * ph; }
 
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" role="img" aria-label="대지 평당가와 거래량 추이">';
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="height:auto;display:block" role="img" aria-label="대지 평당가와 거래량 추이">';
     [0, vmax / 2, vmax].forEach(function (v) {
       svg += '<line x1="' + ml + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + Y(v).toFixed(1) + '" stroke="#E7EDF6" stroke-width="1" stroke-dasharray="2 3"/>';
       svg += '<text x="' + (ml - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="7.2" font-weight="800" fill="#8C9AAE">' + wonShort(v) + '</text>';
