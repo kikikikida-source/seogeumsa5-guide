@@ -7605,7 +7605,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v356.4';
+      window.SG5_BUILD_VERSION = 'v356.5';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27948,7 +27948,7 @@ window.SG5Share = (function () {
         m.innerHTML =
           '<div class="sg5is-bg"></div>' +
           '<div class="sg5is-win" style="width:min(500px,94vw);">' +
-            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
+            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
             '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요!</p>' +
             '<div class="sg5is-body" style="display:flex;flex-direction:column;gap:14px;"></div>' +
             '<div class="sg5is-acts" style="flex-wrap:wrap;gap:6px;" id="sg5BundleActs"></div>' +
