@@ -23,6 +23,16 @@
      · 25분 localStorage 캐시(sg5.wxmap.v1) · 실패하면 캐시 → 오류 안내+다시 시도
    ───────────────────────────────────────────────────────────────────────────
    [공유] window.sg5WxMap
+   ───────────────────────────────────────────────────────────────────────────
+   [v364.2 · 2026-12-14] 사용자 요청(스크린샷 2장)
+     · "아래 글은 다 지우고 해당 이미지를 오른쪽 아래에 삽입해줘"
+     · 날씨 지도 맨 아래 흰 띠 글(`자료 Open-Meteo · 18:45 기준 · 백령·울릉/독도는
+       자리를 줄여 표시` · `서금사5구역`)를 **화면·공유 PNG 모두**에서 걷어냈다.
+     · 그 오른쪽 아래 자리에 전용 앱 아이콘 `새 아파트 단지 5`(/icons/apk-tower.png)를
+       지도 좌표(1000×1786) 기준 x 874 · y 1662 · 100 으로 넣었다 — 제주 아래 바다 위,
+       도시 라벨과 겹치지 않는 자리. 화면은 SVG(그림자 필터), PNG 는 캔버스 같은 값.
+   ───────────────────────────────────────────────────────────────────────────
+   [공유] window.sg5WxMap
      · images()        → Promise<[{dataUrl, blob, name, label}]> 오늘 오전·오후 2장
      · imageOf(day, p) → 한 장(현재 보기) — 카드의 공유 버튼
      · shareSet(items) → 전용 앱 shareImages / navigator.share({files}) / 미리보기 시트
@@ -63,6 +73,13 @@
      아래(또는 옆)에 붙인다. */
   var ICON = 168;
   var ICON_H = ICON / 2;
+  /* v364.2 — 지도 오른쪽 아래 앱 아이콘 배지(`새 아파트 단지 5`).
+     요청: "아래 글은 다 지우고 해당 이미지를 오른쪽 아래에 삽입해줘".
+     좌표는 **도시 좌표와 같은 땅 좌표계**(1000 × 1696, 위 90 은 화면·PNG 가 따로 더한다)
+     기준 오른쪽 아래 — 제주 아래 바다 위, 울산·부산·제주 라벨과 겹치지 않는 자리다.
+     화면 SVG 와 공유 PNG 가 같은 값. */
+  var LOGO_SRC = '/icons/apk-tower.png';
+  var LOGO = { s: 100, x: 866, y: 1566 };
   /* v353 — 아이콘 위쪽 여유 하늘. 카드 위에 뜨는 `현재/오전/오후` 알약 자리와
      키워진 아이콘이 부딪히지 않도록 지도 위에 90 만큼 하늘을 더 둔다(모든 카드 폭 공통). */
   var TOPY = 90;
@@ -403,7 +420,11 @@
     out.push('<svg class="wxm-svg" viewBox="0 0 ' + Math.round(G.W * sc) + ' ' + Math.round(VH * sc)
       + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전국 날씨 지도">');
     out.push('<defs><linearGradient id="wxmSky" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0" class="wxm-sky-a"/><stop offset="1" class="wxm-sky-b"/></linearGradient></defs>');
+      + '<stop offset="0" class="wxm-sky-a"/><stop offset="1" class="wxm-sky-b"/></linearGradient>'
+      /* v364.2 — 아이콘 배지 그림자(바다 위에서 은은하게 떠 보이게) */
+      + '<filter id="wxmLogoSh" x="-30%" y="-30%" width="160%" height="160%">'
+      + '<feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0A2A46" flood-opacity=".30"/>'
+      + '</filter></defs>');
     out.push('<rect x="0" y="0" width="' + Math.round(G.W * sc) + '" height="' + Math.round(VH * sc) + '" fill="url(#wxmSky)"/>');
     out.push('<g class="wxm-land" transform="translate(0 ' + (TOPY * sc) + ') scale(' + sc + ')">');
     G.prov.forEach(function (p) { out.push('<path d="' + p.d + '"/>'); });
@@ -434,6 +455,11 @@
       out.push('</g>');
     });
     out.push('</g>');
+    /* v364.2 — 오른쪽 아래 앱 아이콘 배지(예전 `서금사5구역` 글자 자리) */
+    out.push('<g transform="translate(0 ' + (TOPY * sc) + ') scale(' + sc + ')" filter="url(#wxmLogoSh)">'
+      + '<image class="wxm-logo" href="' + LOGO_SRC + '" x="' + LOGO.x + '" y="' + LOGO.y
+      + '" width="' + LOGO.s + '" height="' + LOGO.s + '" preserveAspectRatio="xMidYMid meet"/>'
+      + '</g>');
     out.push('</svg>');
     return out.join('');
   }
@@ -529,9 +555,6 @@
     + '.wxm-lab .nm{font-size:37px;font-weight:700;letter-spacing:-.9px}'
     + '.wxm-lab .tp{font-size:40px;font-weight:800;letter-spacing:-1.1px}'
     + '.wxm-lab .tp.day{font-size:30px;font-weight:800}'
-    + '.wxm-ft{display:flex;align-items:center;gap:6px;padding:7px 12px 9px;'
-    + 'font-size:10px;font-weight:600;color:var(--wxm-mu);letter-spacing:-.01em;line-height:1.4}'
-    + '.wxm-ft .sp{flex:1}'
     + '.wxm-note{padding:16px 14px 18px;font-size:11.5px;line-height:1.55;color:var(--wxm-ink2);font-weight:600}'
     + '.wxm-note b{font-weight:800}'
     + '.wxm-retry{margin-top:9px;border:0;background:var(--wxm-blue);color:#fff;font:inherit;font-size:12px;'
@@ -550,7 +573,6 @@
        지도 좌표 150 아래로 유지한다. */
     + '.wxm-segs{left:6px;top:6px;padding:2px}'
     + '.wxm-seg{font-size:10.5px;padding:4px 7px;border-radius:7px}'
-    + '.wxm-ft{font-size:9.5px}'
     /* v356 — 아주 좁은 카드(아주 크게 360px 등)에서는 '펼치기' 글자와 제목을 빼고
        🌦 + 오늘 기온 + 화살표만 한 줄로 — 기온이 두 줄로 쪼개지지 않게. */
     + '.wxm-cta .wxm-cta-l{display:none}'
@@ -629,18 +651,11 @@
             + ' aria-selected="' + (S.period === k ? 'true' : 'false') + '" data-wxm-p="' + k + '">' + t + '</button>';
         }).join('')
         + '</div>' + mapSVG(1) + '</div>';
-      h += '<div class="wxm-ft"><span>' + footText() + '</span></div>';
+      /* v364.2 — 지도 아래 흰 띠(출처·기준·안내 글)는 요청대로 걷어냈다 */
     }
     return h + '</div></div>';
   }
 
-  function footText() {
-    var day = dayAt(S.day);
-    var when = day && day.d ? (dateMD(day.d) + ' ' + weekdayOf(day.d)) : '';
-    var p = S.day !== 0 ? '하루' : (S.period === 'cur' ? '현재' : S.period === 'am' ? '오전 9시' : '오후 3시');
-    var src = S.stale ? '저장해 둔 예보' : 'Open-Meteo';
-    return esc(when + ' · ' + p + ' · ' + src);
-  }
   function weekdayOf(iso) {
     var p = String(iso || '').split('-');
     if (p.length < 3) return '';
@@ -919,19 +934,48 @@
       drawLabel(ctx, c, g, lay, v, 1, pal);
     });
     ctx.restore();
+    /* v364.2 — 지도 오른쪽 아래 앱 아이콘 배지 */
+    drawLogo(ctx, scale, top, crop);
     return Hh;
   }
 
+  /* v364.2 — 앱 아이콘(`새 아파트 단지 5`)을 화면 SVG 와 같은 자리·같은 크기로 캔버스에.
+     PNG 자체가 둥근 모서리를 가진 알파 이미지라, 그림자를 알파에 따라 입히면
+     화면 SVG(feDropShadow)와 같은 결이 된다. */
+  var LOGO_IMG = null, LOGO_TRIED = false;
+  function loadLogo() {
+    if (LOGO_IMG) return Promise.resolve(LOGO_IMG);
+    return new Promise(function (res) {
+      if (LOGO_TRIED || !W.Image) return res(null);
+      var im = new W.Image();
+      im.onload = function () { LOGO_IMG = im; LOGO_TRIED = true; res(im); };
+      im.onerror = function () { LOGO_TRIED = true; res(null); };
+      im.src = LOGO_SRC;
+    });
+  }
+  function drawLogo(ctx, scale, top, crop) {
+    if (!LOGO_IMG) return;
+    var s = LOGO.s * scale;
+    var x = LOGO.x * scale;
+    var y = top + (LOGO.y + TOPY - crop) * scale;   /* 도시와 같은 땅 좌표 + 위쪽 하늘 90 */
+    ctx.save();
+    ctx.shadowColor = 'rgba(10,42,70,.30)';
+    ctx.shadowBlur = s * 0.12;
+    ctx.shadowOffsetY = s * 0.035;
+    ctx.drawImage(LOGO_IMG, x, y, s, s);
+    ctx.restore();
+  }
+
   function pngOf(dayIdx, period) {
-    return withFonts().then(function () {
+    return Promise.all([withFonts(), loadLogo()]).then(function () {
       return new Promise(function (resolve) {
         var G = GEO;
         var Wd = 1080, scale = Wd / G.W;
         var pad = 44;
-        var headH = 150, footH = 92, cropTop = 118 + TOPY;   /* v353 — 아이콘이 커지고 위로 올라가
+        var headH = 150, cropTop = 118 + TOPY;   /* v353 — 아이콘이 커지고 위로 올라가
                                                          위쪽 하늘을 덜 잘라낸다(13px 잘림 방지) */
         var mapH = Math.round((G.H + TOPY - cropTop) * scale);
-        var Ht = headH + mapH + footH;
+        var Ht = headH + mapH;                   /* v364.2 — 지도 아래 흰 띠(발)는 걷어냈다 */
         var cv = D.createElement('canvas');
         cv.width = Wd; cv.height = Ht;
         var ctx = cv.getContext('2d');
@@ -953,10 +997,11 @@
         var dLab = (dIso ? dIso.replace(/-/g, '. ') : '') + ' (' + weekdayOf(dIso) + ')';
         ctx.fillText(dLab, Wd - pad, 76);
 
-        /* 기간 알약 */
+        /* 기간 알약 — 사용자 요청(v364.2): 알약 `오전`/`오후` 옆에 또 `오전`/`오후`를 쓰지 않고
+           `9시` / `3시` 만 남긴다(`[오전] 9시`). */
         var tag = dayIdx === 0 ? (period === 'cur' ? '현재' : period === 'am' ? '오전' : '오후') : '하루 예보';
         var tagSub = dayIdx === 0
-          ? (period === 'cur' ? (S.ts ? clockOf(S.ts) + ' 기준' : '지금') : (period === 'am' ? '오전 9시' : '오후 3시'))
+          ? (period === 'cur' ? (S.ts ? clockOf(S.ts) + ' 기준' : '지금') : (period === 'am' ? '9시' : '3시'))
           : '최저 · 최고';
         ctx.font = '800 30px ' + FONT;
         var tw = ctx.measureText(tag).width;
@@ -971,23 +1016,7 @@
         ctx.fillRect(0, headH - 1, Wd, 1);
 
         /* 지도 */
-        var usedH = drawMap(ctx, dayIdx, period, headH, Wd, PAL, scale, cropTop);
-
-        /* 발 — 출처·기준·안내 */
-        var fy = headH + usedH;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, fy, Wd, footH);
-        ctx.fillStyle = '#E2EAF3';
-        ctx.fillRect(0, fy, Wd, 1);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#6B7A8C';
-        ctx.font = '600 23px ' + FONT;
-        ctx.fillText('자료 Open-Meteo' + (S.ts && dayIdx === 0 ? ' · ' + clockOf(S.ts) + ' 기준' : '')
-          + ' · 백령·울릉/독도는 자리를 줄여 표시', pad, fy + 46);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#2B5F87';
-        ctx.font = '800 23px ' + FONT;
-        ctx.fillText('서금사5구역', Wd - pad, fy + 46);
+        drawMap(ctx, dayIdx, period, headH, Wd, PAL, scale, cropTop);
 
         var name = '서금사5-전국날씨-' + (dIso || todayISO()).replace(/-/g, '')
           + (dayIdx === 0 ? '-' + (period === 'cur' ? '현재' : period === 'am' ? '오전' : '오후') : '') + '.png';
