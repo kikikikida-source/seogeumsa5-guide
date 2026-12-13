@@ -232,6 +232,8 @@ function prepTtsText(text) {
   s = s.replace(/[\u300E\u300F\u300C\u300D\u3010\u3011\[\](){}]/g, ' ');
   s = s.replace(/\u2026|\.{2,}/g, '. ');                                /* 말줄임 */
   s = s.replace(/\u00B7|\u2022/g, ', ');                                /* 가운뎃점 → 쉼 */
+  s = s.replace(/\u2192|\u21D2/g, '에서 ');                              /* 9.5→10% → 9.5에서 10퍼센트 */
+  s = s.replace(/(\d)\s*[~\u223C\u301C]\s*(\d)/g, '$1에서 $2');            /* 14~18일 → 14에서 18일 */
   s = s.replace(/\u33A1/g, '제곱미터');
   s = s.replace(/\u33A5/g, '세제곱미터');
   s = s.replace(/\u338F/g, '킬로그램');
