@@ -1,4 +1,15 @@
 /* ============================================================================
+   v337 (2026-12-13) — 무료 Edge Neural 아나운서 + 긴 호흡 묶음
+
+   · 비용 0원: Gemini TTS(과금)를 부르지 않는다. 서버 `/api/tts` 는
+     Edge Neural ko-KR-SunHiNeural(한국어 여성 아나운서)만 1순위로 쓰고,
+     실패해도 Google 번역 여성 음성으로만 내려간다.
+   · 묶음 길이 165자 → 380자(문장 끝 기준). 문장 중간에서 숨이 끊기던
+     문제를 줄이고, 첫 묶음(제목) 재생 중 다음 묶음·다음 기사를 미리 받는다.
+   · loadChunk 는 audio/mpeg 바이너리도 JSON(audioBase64)도 Blob URL 로
+     통일해 <audio> 로 재생한다. 한 번 실패하면 같은 묶음을 캐시 없이 한 번
+     더 받아 보고, 그래도 안 될 때만 기기 음성으로 내려간다.
+
    v319 (2026-12-12) — 제목 뒤 한 템포(0.7초) 쉬고 본문
 
    · 예전(v318)은 제목과 본문을 한 문자열로 합친 뒤 165자 단위로 잘라서,
@@ -33,8 +44,9 @@
      컨트롤(일시정지 · 다음 기사 · 전체 · 정지)만 슬림하게 내려온다.
    · 지면 목록: 머리줄 옆 작은 🎧 전체 듣기 + 기사 카드마다 작은 🎧.
    · 소리: 기기 음성(speechSynthesis)에 기대지 않는다. 서버 `/api/tts`
-     (persona: anchor · engine: 'edge' — ko-KR-SunHiNeural 여성 아나운서 1순위,
-     Edge 가 막힐 때만 Google 번역 폴백)가 돌려준 MP3 를 <audio> 로 재생한다.
+     (persona: anchor · engine: 'auto' — Edge Neural ko-KR-SunHiNeural
+     여성 아나운서 1순위, 실패 시 Google 여성 음성 폴백)가 돌려준 MP3 를
+     <audio> 로 재생한다.
      APK 웹뷰에서도 그대로 소리가 난다.
    · 긴 기사는 165자 안팎 문장 묶음(chunk)으로 나눠 첫 묶음부터 바로 재생하고,
      다음 묶음·다음 기사는 미리 받아 두어 끊김 없이 26건을 이어 읽는다.
@@ -46,7 +58,7 @@
   window.__sg5NewsAudio = 1;
 
   var D = document, W = window;
-  var MAX_CHUNK = 165;
+  var MAX_CHUNK = 380;
   /* v319 · 제목 청크가 끝난 뒤 본문 첫 묶음까지의 한 템포(ms) */
   var GAP_MS = 700;
 
@@ -133,6 +145,7 @@
     urls: {},           /* "idx|k" → objectURL/dataURL */
     order: [],          /* 캐시에서 오래된 것부터 버리기 위한 키 순서 */
     pending: {},        /* "idx|k" → Promise */
+    retried: {},        /* v337 · 한 번 다시 받아 본 묶음(무한 재시도 방지) */
     chunks: {},         /* idx → [문장 묶음] */
     titleN: {},         /* v319 · idx → 제목 청크 수 (이 뒤에 한 템포) */
     gapTimer: null,     /* v319 · 제목↔본문 한 템포 타이머 */
@@ -276,50 +289,75 @@
     return url;
   }
 
-  function loadChunk(idx, k) {
-    var key = cacheKey(idx, k);
-    if (S.urls[key]) return Promise.resolve(S.urls[key]);
-    if (S.pending[key]) return S.pending[key];
+  /* 응답이 MP3 바이너리든 JSON(base64)이든 Blob URL 하나로 통일한다 */
+  function readChunkResponse(r) {
+    if (!r.ok) throw new Error('tts_http_' + r.status);
+    var ct = String(r.headers.get('content-type') || '').toLowerCase();
+    if (ct.indexOf('audio/') === 0) {
+      return r.blob().then(function (bl) {
+        return { url: W.URL.createObjectURL(bl), engine: r.headers.get('x-tts-engine') || 'edge-neural' };
+      });
+    }
+    return r.json().then(function (d) {
+      if (!d || !d.audioBase64) throw new Error('tts_empty');
+      var bin = W.atob(d.audioBase64), n = bin.length, u8 = new Uint8Array(n);
+      for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+      var bl = new W.Blob([u8], { type: d.mimeType || 'audio/mpeg' });
+      return { url: W.URL.createObjectURL(bl), engine: d.engine || 'json' };
+    });
+  }
+
+  function fetchChunk(idx, k, bust) {
     var arr = chunksFor(idx);
     var text = arr[k];
     if (!text) return Promise.resolve(null);
 
     var ctrl = ('AbortController' in W) ? new AbortController() : null;
-    /* v319 · Edge 1차 실패 뒤 200ms 쉬고 한 번 더 시도하므로, 그 왕복을
-       중간에 끊지 않도록 요청 상한을 14초 → 20초로 늘렸다(서버 maxDuration 30초) */
+    /* Edge 가 첫 시도에 실패하면 서버가 200ms 쉬고 한 번 더 부른다 — 그 왕복을
+       중간에 끊지 않도록 상한을 20초로 둔다(서버 maxDuration 30초) */
     var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 20000);
-    var p = fetch('/api/tts', {
+    var q = bust ? ('?r=' + Date.now()) : '';
+    return fetch('/api/tts' + q, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctrl ? ctrl.signal : undefined,
-      body: JSON.stringify({ persona: 'anchor', text: text, engine: 'edge' })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('tts_http_' + r.status);
-      var ct = String(r.headers.get('content-type') || '').toLowerCase();
-      /* v317 · Edge Neural 은 MP3 원본(audio/mpeg)을 그대로 준다.
-         Edge 가 막힌 경우에만 예전처럼 JSON(base64) 폴백이 온다. */
-      if (ct.indexOf('audio/') === 0) {
-        return r.blob().then(function (bl) {
-          return { url: W.URL.createObjectURL(bl), engine: r.headers.get('x-tts-engine') || 'edge-neural' };
-        });
-      }
-      return r.json().then(function (d) {
-        if (!d || !d.audioBase64) throw new Error('tts_empty');
-        return {
-          url: 'data:' + (d.mimeType || 'audio/mpeg') + ';base64,' + d.audioBase64,
-          engine: d.engine || 'json'
-        };
-      });
-    }).then(function (res) {
+      body: JSON.stringify({ persona: 'anchor', text: text, engine: 'auto' })
+    }).then(readChunkResponse).then(function (res) {
       clearTimeout(guard);
-      delete S.pending[key];
       if (!res || !res.url) throw new Error('tts_empty');
       S.lastEngine = res.engine;
-      return remember(key, res.url);
+      return res.url;
     })['catch'](function () {
       clearTimeout(guard);
-      delete S.pending[key];
       return null;
+    });
+  }
+
+  function loadChunk(idx, k) {
+    var key = cacheKey(idx, k);
+    if (S.urls[key]) return Promise.resolve(S.urls[key]);
+    if (S.pending[key]) return S.pending[key];
+    var p = fetchChunk(idx, k, false).then(function (url) {
+      delete S.pending[key];
+      if (!url) return null;
+      return remember(key, url);
+    });
+    S.pending[key] = p;
+    return p;
+  }
+
+  /* 한 번 실패한 묶음은 캐시를 비우고 다시 한 번 받아 본다 */
+  function reloadChunk(idx, k) {
+    var key = cacheKey(idx, k);
+    if (S.retried[key]) return Promise.resolve(null);
+    S.retried[key] = 1;
+    var p = fetchChunk(idx, k, true).then(function (url) {
+      delete S.pending[key];
+      if (!url) return null;
+      var old = S.urls[key];
+      delete S.urls[key];
+      if (old && old.indexOf('blob:') === 0) { try { W.URL.revokeObjectURL(old); } catch (e) {} }
+      return remember(key, url);
     });
     S.pending[key] = p;
     return p;
@@ -362,8 +400,8 @@
     audio.addEventListener('playing', applyRate);
     audio.addEventListener('error', function () {
       if (!S.playing || S.mode !== 'audio') return;
-      /* 오디오 자체가 안 열리면 그 기사만 기기 음성으로 */
-      playDeviceArticle(S.idx, S.token);
+      /* v337 · 바로 기기 음성으로 떨어지지 않고 같은 묶음을 한 번 더 받아 본다 */
+      retryOrDevice(S.idx, S.chunkAt, S.token);
     });
     applyRate();
     return audio;
@@ -482,6 +520,43 @@
     setTimeout(function () { S.suppressSync = false; }, 700);
   }
 
+  function playPayload(url, idx, k, my) {
+    if (my !== S.token || !S.playing) return;
+    S.mode = 'audio';
+    var a = ensureAudio();
+    try { a.pause(); } catch (e) {}
+    a.volume = 1;
+    a.src = url;
+    applyRate();                    /* v318 · 새 오디오는 시작부터 이 배속으로 */
+    var p = a.play();
+    if (p && p.then) {
+      p.then(function () {
+        if (my !== S.token) return;
+        paint('playing');
+        markTiming('start', idx, k);
+        prefetch(idx, k + 1);
+      })['catch'](function () {
+        if (my !== S.token) return;
+        retryOrDevice(idx, k, my);
+      });
+    } else {
+      paint('playing');
+      markTiming('start', idx, k);
+      prefetch(idx, k + 1);
+    }
+  }
+
+  /* v337 · 한 번 실패한 묶음은 캐시 없이 한 번 더 받아 재생, 그래도 안 되면 기기 음성 */
+  function retryOrDevice(idx, k, my) {
+    if (my !== S.token || !S.playing) return;
+    paint('loading');
+    reloadChunk(idx, k).then(function (url) {
+      if (my !== S.token || !S.playing) return;
+      if (!url) { playDeviceArticle(idx, my); return; }
+      playPayload(url, idx, k, my);
+    });
+  }
+
   function playChunk(my) {
     if (my !== S.token || !S.playing) return;
     var idx = S.idx, arr = chunksFor(idx), k = S.chunkAt;
@@ -489,29 +564,8 @@
     paint('loading');
     loadChunk(idx, k).then(function (url) {
       if (my !== S.token || !S.playing) return;
-      if (!url) { playDeviceArticle(idx, my); return; }
-      S.mode = 'audio';
-      var a = ensureAudio();
-      try { a.pause(); } catch (e) {}
-      a.volume = 1;
-      a.src = url;
-      applyRate();                    /* v318 · 새 오디오는 시작부터 이 배속으로 */
-      var p = a.play();
-      if (p && p.then) {
-        p.then(function () {
-          if (my !== S.token) return;
-          paint('playing');
-          markTiming('start', idx, k);
-          prefetch(idx, k + 1);
-        })['catch'](function () {
-          if (my !== S.token) return;
-          playDeviceArticle(idx, my);
-        });
-      } else {
-        paint('playing');
-        markTiming('start', idx, k);
-        prefetch(idx, k + 1);
-      }
+      if (!url) { retryOrDevice(idx, k, my); return; }
+      playPayload(url, idx, k, my);
     });
   }
 

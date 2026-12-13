@@ -219,6 +219,41 @@ function escapeXml(s) {
     .replace(/'/g, '&apos;');
 }
 
+/* ── v337 · 아나운서용 텍스트 전처리 ─────────────────────────────────────
+   뉴스 본문에는 따옴표·괄호·이모지·가운뎃점·단위 기호가 섞여 있어 그대로
+   읽히면 기계적으로 끊긴다. Edge Neural 이 문장을 매끄럽게 이어 읽도록
+   기호를 말로 풀거나 지우고, 문장 사이에만 숨을 넣는다(숫자 소수점 보존). */
+function prepTtsText(text) {
+  let s = String(text || '');
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ');   /* 이모지 */
+  s = s.replace(/[\u200B-\u200D\uFEFF]/g, '');                          /* 보이지 않는 문자 */
+  s = s.replace(/[#*_`>|~^]/g, ' ');
+  s = s.replace(/[\u201C\u201D\u2018\u2019"']/g, '');                    /* 따옴표 */
+  s = s.replace(/[\u300E\u300F\u300C\u300D\u3010\u3011\[\](){}]/g, ' ');
+  s = s.replace(/\u2026|\.{2,}/g, '. ');                                /* 말줄임 */
+  s = s.replace(/\u00B7|\u2022/g, ', ');                                /* 가운뎃점 → 쉼 */
+  s = s.replace(/\u33A1/g, '제곱미터');
+  s = s.replace(/\u33A5/g, '세제곱미터');
+  s = s.replace(/\u338F/g, '킬로그램');
+  s = s.replace(/\u339E/g, '킬로미터');
+  s = s.replace(/[%\uFF05]/g, ' 퍼센트');
+  s = s.replace(/\u00A0/g, ' ');
+  s = s.replace(/([.!?])(?![0-9])\s*/g, '$1 ');                          /* 문장 끝 뒤 한 칸(소수점은 보존) */
+  s = s.replace(/(?<![0-9])\s*,\s*/g, ', ');
+  s = s.replace(/[ \t]+/g, ' ').replace(/\s*\n+\s*/g, '\n').trim();
+  return s;
+}
+
+/* 문장 단위로 나눠 문장 사이에만 220ms 숨을 넣는다 — 아나운서의 호흡 */
+function ssmlBody(text) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const sents = clean.split(/(?<=[.!?\u3002\uFF1F\uFF01])\s+/).filter((x) => x && x.trim());
+  return sents
+    .map((s, i) => escapeXml(s.trim()) + (i < sents.length - 1 ? '<break time="220ms"/>' : ''))
+    .join('');
+}
+
 function encodeWsFrame(opcode, payloadBuf) {
   const len = payloadBuf.length;
   const mask = crypto.randomBytes(4);
@@ -324,7 +359,8 @@ async function synthesizeEdgeNeural(text, personaId, totalTimeout = 9000) {
     mong: { voice: 'ko-KR-SunHiNeural', rate: '+8%', pitch: '+10Hz' },
     /* v317 · 오늘의 신문 아나운서 — 조선일보 뉴스 여성 아나운서 톤.
        SunHiNeural + 아주 살짝 빠른 또박또박한 방송 속도. */
-    anchor: { voice: 'ko-KR-SunHiNeural', rate: '+2%', pitch: '+0Hz' },
+    /* v337 · 무료 Edge Neural 아나운서 — 살짝 천천히, 차분한 뉴스 템포 */
+    anchor: { voice: 'ko-KR-SunHiNeural', rate: '-3%', pitch: '+0Hz' },
     anchor_m: { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '+0%', pitch: '-2Hz' }
   };
   const cfg = EDGE_MAP[personaId] || EDGE_MAP.seo;
@@ -408,7 +444,7 @@ async function synthesizeEdgeNeural(text, personaId, totalTimeout = 9000) {
         const ssml =
           `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='ko-KR'>` +
           `<voice name='${cfg.voice}'>` +
-          `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${escapeXml(text)}</prosody>` +
+          `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${ssmlBody(text)}</prosody>` +
           `</voice></speak>`;
         const ssmlMsg =
           `X-RequestId:${reqId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}\r\nPath:ssml\r\n\r\n${ssml}`;
@@ -481,7 +517,6 @@ async function synthesizeEdgeFirst(text, personaId) {
   if (edgeOk(second)) return { ...second, attempt: 2 };
   return null;
 }
-
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -490,175 +525,72 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const apiKey = process.env.GEMINI_API_KEY;
-
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const personaId = String(body.persona || 'seo');
-    /* v316 · engine:'google' — 오늘의 신문처럼 26건을 이어 읽을 때 한 목소리로
-       끊김 없이(빠르게) 들려주도록 Google 여성 음성을 먼저 쓴다. */
     const prefer = String(body.engine || 'auto');
-    const text = String(body.text || '').trim().slice(0, 700);
+    const text = prepTtsText(body.text || '').slice(0, 900);
     if (!text) return res.status(400).json({ error: 'Empty text' });
 
-    const GEMINI_PERSONAS = {
-      seo: {
-        voice: 'Kore',
-        dir: '12년 경력의 따뜻하고 노련한 한국인 재개발 상담 실장처럼, 기계적이지 않게 자연스러운 호흡과 억양을 살려 다정하고 또렷하게 말하세요:'
-      },
-      yeonhwa: {
-        voice: 'Aoede',
-        dir: '마음을 어루만져 주는 따뜻하고 섬세한 한국인 명리 상담가처럼, 부드럽고 차분한 숨결과 온기를 담아 말하세요:'
-      },
-      han: {
-        voice: 'Charon',
-        dir: '차분하고 중후한 한국인 경제·세무 교수처럼, 신뢰감 있고 여유 있는 목소리로 알기 쉽게 말하세요:'
-      },
-      mong: {
-        voice: 'Leda',
-        dir: '밝고 에너지 넘치는 친근한 한국인 AI 비서처럼, 경쾌하고 상냥한 억양으로 말하세요:'
-      },
-      /* v314 아나운서 — 딱딱한 낭독이 아니라 실제 뉴스 읽기. 차분하게 처읽지 않고,
-         보통 문장은 짧게, 앞 문장과 뒤 문장 사이를 자연스럽게 잇습니다. */
-      anchor: {
-        voice: 'Kore',
-        dir: '대한민국 지상파 종합뉴스의 메인 여성 아나운서처럼, 차분하고 또박또박하며 신뢰감 있는 목소리로 읽으세요. 지문을 낭독하는 듯한 딱딱한 말투가 아니라, 시청자에게 뉴스를 직접 전하는 자연스러운 억양과 호흡을 살리세요:'
-      },
-      anchor_m: {
-        voice: 'Charon',
-        dir: '대한민국 지상파 종합뉴스의 메인 남성 아나운서처럼, 차분하고 중저음의 신뢰감 있는 목소리로 읽으세요. 지문을 낭독하는 듯한 딱딱한 말투가 아니라, 시청자에게 뉴스를 직접 전하는 자연스러운 억양과 호흡을 살리세요:'
-      }
-    };
-
-    /* 2순위 엔진은 Gemini 와 동시에 출발시킨다 — Gemini 가 늦거나 막혀도
-       기다리는 시간 없이 곧바로 소리가 난다. */
+    /* ── v337 · 무료 엔진만 쓴다 ──────────────────────────────────────
+       Gemini TTS(2.5 flash preview)는 과금 대상이라 부르지 않는다.
+       1순위 Edge Neural ko-KR-SunHiNeural(한국어 여성 아나운서),
+       실패하면 Google 번역 한국어 여성 음성. 둘 다 여성 음성이다.
+       응답 헤더/JSON 의 engine 으로 실제 사용된 엔진을 확인할 수 있다. */
     const googleP = synthesizeGoogleTranslate(text).catch(() => null);
 
-    /* ── v317 · Edge Neural 1순위 (오늘의 신문 아나운서) ───────────────
-       `engine:'edge'` 또는 아나운서 요청은 ko-KR-SunHiNeural 을 먼저 부르고,
-       성공하면 MP3 원본을 그대로 돌려준다(audio/mpeg · x-tts-engine: edge-neural).
-       Edge 가 막힐 때만 Google 번역/Gemini 로 내려간다. */
-    const edgeFirst = prefer === 'edge' || personaId === 'anchor' || personaId === 'anchor_m';
-    if (edgeFirst) {
-      const edge = await synthesizeEdgeFirst(text, personaId);
-      if (edge) {
-        res.setHeader('Content-Type', 'audio/mpeg');
-        res.setHeader('Content-Length', String(edge.buf.length));
-        res.setHeader('x-tts-engine', 'edge-neural');
-        res.setHeader('x-tts-voice', edge.voice);
-        res.setHeader('x-tts-attempt', String(edge.attempt));
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        return res.status(200).end(edge.buf);
-      }
-      const gEdge = await googleP;
-      if (gEdge && gEdge.buf && gEdge.buf.length > 1500) {
-        res.setHeader('x-tts-engine', 'google-translate');
-        return res.status(200).json({
-          audioBase64: gEdge.buf.toString('base64'),
-          mimeType: gEdge.mimeType,
-          voice: gEdge.voice,
-          engine: 'google-translate',
-          edgeFailed: true
-        });
-      }
-    }
+    const sendAudio = (r, engine, extra) => {
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', String(r.buf.length));
+      res.setHeader('x-tts-engine', engine);
+      res.setHeader('x-tts-voice', r.voice);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.status(200).end(r.buf);
+    };
 
     if (prefer === 'google') {
-      const g0 = await googleP;
-      if (g0 && g0.buf && g0.buf.length > 1500) {
+      const g = await googleP;
+      if (g && g.buf && g.buf.length > 1500) {
         res.setHeader('x-tts-engine', 'google-translate');
+        res.setHeader('x-tts-voice', g.voice);
         return res.status(200).json({
-          audioBase64: g0.buf.toString('base64'),
-          mimeType: g0.mimeType,
-          voice: g0.voice,
+          audioBase64: g.buf.toString('base64'),
+          mimeType: g.mimeType,
+          voice: g.voice,
           engine: 'google-translate'
         });
       }
+      return res.status(502).json({ error: 'TTS_UNAVAILABLE' });
     }
 
-    if (apiKey && prefer !== 'google') {
-      const cfg = GEMINI_PERSONAS[personaId] || GEMINI_PERSONAS.seo;
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6000);
-      try {
-        const upstream = await fetch(endpoint, {
-          method: 'POST',
-          signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${cfg.dir}\n"${text}"` }] }],
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: cfg.voice }
-                }
-              }
-            }
-          })
-        });
-        clearTimeout(timer);
-        if (upstream.ok) {
-          const json = await upstream.json();
-          const part = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-          if (part && part.data) {
-            const mime = String(part.mimeType || '');
-            const rawBuf = Buffer.from(part.data, 'base64');
-            let outBuf = rawBuf;
-            let outMime = mime || 'audio/wav';
-            if (!mime || /L16|pcm/i.test(mime)) {
-              const rateMatch = mime.match(/rate=(\d+)/i);
-              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-              const wavHeader = Buffer.alloc(44);
-              wavHeader.write('RIFF', 0);
-              wavHeader.writeUInt32LE(36 + rawBuf.length, 4);
-              wavHeader.write('WAVE', 8);
-              wavHeader.write('fmt ', 12);
-              wavHeader.writeUInt32LE(16, 16);
-              wavHeader.writeUInt16LE(1, 20);
-              wavHeader.writeUInt16LE(1, 22);
-              wavHeader.writeUInt32LE(sampleRate, 24);
-              wavHeader.writeUInt32LE(sampleRate * 2, 28);
-              wavHeader.writeUInt16LE(2, 32);
-              wavHeader.writeUInt16LE(16, 34);
-              wavHeader.write('data', 36);
-              wavHeader.writeUInt32LE(rawBuf.length, 40);
-              outBuf = Buffer.concat([wavHeader, rawBuf]);
-              outMime = 'audio/wav';
-            }
-            return res.status(200).json({
-              audioBase64: outBuf.toString('base64'),
-              mimeType: outMime,
-              voice: cfg.voice,
-              engine: 'gemini-tts'
-            });
-          }
-        }
-      } catch {
-        clearTimeout(timer);
-      }
-    }
-
-    const google = await googleP;
-    if (google && google.buf && google.buf.length > 1500) {
-      res.setHeader('x-tts-engine', 'google-translate');
+    /* 1순위 — Edge Neural(무료). 두 번 시도해도 안 되면 Google 여성 음성.
+       뉴스 아나운서(anchor)는 MP3 바이너리로 바로 주고, 채팅 음성처럼
+       기존에 JSON(audioBase64)을 기대하는 화면은 JSON 으로 돌려준다. */
+    const edge = await synthesizeEdgeFirst(text, personaId);
+    if (edge) {
+      const wantsBinary = personaId === 'anchor' || personaId === 'anchor_m';
+      if (wantsBinary) return sendAudio(edge, 'edge-neural');
+      res.setHeader('x-tts-engine', 'edge-neural');
+      res.setHeader('x-tts-voice', edge.voice);
       return res.status(200).json({
-        audioBase64: google.buf.toString('base64'),
-        mimeType: google.mimeType,
-        voice: google.voice,
-        engine: 'google-translate'
+        audioBase64: edge.buf.toString('base64'),
+        mimeType: edge.mimeType,
+        voice: edge.voice,
+        engine: 'edge-neural'
       });
     }
 
-    const edge = await synthesizeEdgeNeural(text, personaId);
-    if (edge && edge.buf && edge.buf.length > 1500) {
-      res.setHeader('Content-Type', 'audio/mpeg');
-      res.setHeader('Content-Length', String(edge.buf.length));
-      res.setHeader('x-tts-engine', 'edge-neural');
-      res.setHeader('x-tts-voice', edge.voice);
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-      return res.status(200).end(edge.buf);
+    const g = await googleP;
+    if (g && g.buf && g.buf.length > 1500) {
+      res.setHeader('x-tts-engine', 'google-translate');
+      res.setHeader('x-tts-voice', g.voice);
+      return res.status(200).json({
+        audioBase64: g.buf.toString('base64'),
+        mimeType: g.mimeType,
+        voice: g.voice,
+        engine: 'google-translate',
+        edgeFailed: true
+      });
     }
 
     return res.status(502).json({ error: 'TTS_UNAVAILABLE' });
