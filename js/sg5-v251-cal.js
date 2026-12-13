@@ -1,5 +1,6 @@
 /* ============================================================================
    서금사5구역 안내 — v251 ③ 애플 iOS 캘린더 (월간) + 내 일정 + 휴대폰 달력 연동
+   v338 — 명절·공휴일·절기·음력 표시 · 라벨형/바형 칸 · 관심구역 일정
    - #scheduleCal 안에서 기존 타임라인(scTl)은 '목록'으로 그대로 쓰고,
      기본 화면을 애플 캘린더식 월간 그리드로 바꾼다.
    - 카테고리: 전체 · 총회/간담회 · 인가/공고 · 주변 입주 · 내 일정
@@ -126,6 +127,13 @@
     var day = Math.round((t - best.st) / 86400000) + 1;
     if (day < 1 || day > 30) return '';
     return (best.s[2] ? '윤' : '') + best.s[1] + '.' + day;
+  }
+  function lunarLong(y, m, d) {
+    var t = lunarLabel(y, m, d);
+    if (!t) return '';
+    var mk = t.replace('윤', '');
+    var p = mk.split('.');
+    return (t.indexOf('윤') === 0 ? '윤' : '') + p[0] + '월 ' + p[1] + '일';
   }
   function annOn(key) {
     var a = ANN[key];
@@ -342,7 +350,7 @@
     var slu = lunarLabel(sy, sm, sd);
     out += '<div class="ica-day">'
       + '<p class="ica-daytitle">' + sm + '월 ' + sd + '일 (' + WEEK[dow(sy, sm, sd)] + ')'
-      + (slu ? ' <small class="ica-slunar">음력 ' + slu + '</small>' : '')
+      + (slu ? ' <small class="ica-slunar">음력 ' + lunarLong(sy, sm, sd) + '</small>' : '')
       + ' <small>' + (dayList.length ? dayList.length + '건' : '일정 없음') + '</small>'
       + '<button type="button" class="ica-dayadd" data-ica-add="' + skey + '">+ 추가</button></p>';
     if (shol || sanns.length) {
@@ -778,7 +786,7 @@
 
 /* ── v338 · 명절·공휴일 칸 · 라벨형/바형 · 관심구역 ────────────────────── */
 #scheduleCal .ica-cell{align-items:stretch;justify-content:flex-start;text-align:center;
-  padding:3px 1px 4px;gap:1.5px;min-height:58px;border-radius:9px}
+  padding:3px 1px 4px;gap:1.5px;min-height:58px;border-radius:9px;overflow:hidden;min-width:0}
 #scheduleCal .ica-cell .n{display:block;margin:0 auto;width:23px;height:22px;line-height:22px;
   font-size:12.5px;font-weight:700;border-radius:999px;letter-spacing:-.02em}
 #scheduleCal .ica-cell .n{width:23px;height:22px;border-radius:999px}
@@ -791,9 +799,9 @@
 :root[data-theme="dark"] #scheduleCal .ica-cell.is-hol{background:rgba(255,69,58,.13)}
 #scheduleCal .ica-cell.is-today .n{background:var(--ica-red);color:#fff;font-weight:800}
 #scheduleCal .ica-cell.is-sel:not(.is-today) .n{background:rgba(0,122,255,.13);color:var(--ica-blue);font-weight:800}
-#scheduleCal .ica-lb{display:block;max-width:100%;margin:0 auto;padding:1px 2px;border-radius:4px;
-  font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
+#scheduleCal .ica-lb{display:block;box-sizing:border-box;width:100%;margin:0;padding:1px 2px;border-radius:4px;
+  font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.22;
+  white-space:normal;word-break:break-all;overflow:hidden;max-height:2.44em}
 #scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#D70015}
 #scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#1B7F3B}
 :root[data-theme="dark"] #scheduleCal .ica-lb.hol{background:rgba(255,69,58,.24);color:#FF9E98}
@@ -811,7 +819,7 @@
 #scheduleCal.ica-narrow .ica-cell{min-height:52px;padding:2px .5px 3px}
 #scheduleCal.ica-narrow .ica-cell .n{font-size:11.5px;width:21px;height:20px;line-height:20px}
 #scheduleCal.ica-narrow .ica-cell .lu{font-size:7px}
-#scheduleCal.ica-narrow .ica-lb{font-size:7px;padding:1px 1px}
+#scheduleCal.ica-narrow .ica-lb{font-size:6.5px;padding:1px 1px;max-height:2.4em}
 #scheduleCal.ica-narrow .ica-it b{font-size:7.5px;line-height:1.18}
 #scheduleCal.ica-narrow .ica-it i{width:2px}
 #scheduleCal .ica-zrow{display:flex;flex-wrap:wrap;gap:5px;padding:0 2px 9px}
