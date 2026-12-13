@@ -557,9 +557,11 @@ body.sg5cc-lock{overflow:hidden}
       if (!b || !b.daily || !b.daily[0]) return null;
       if (String(b.daily[0].date || '').slice(0, 10) !== todayISO()) return null;
       return {
-        code: b.cur && b.cur.code != null ? b.cur.code : b.daily[0].code,
+        /* 그날의 대표 날씨(daily)를 쓴다 — '지금 하늘'은 몇 시간이면 바뀌지만,
+           단톡방에 보내는 '오늘 날씨'는 하루 전체의 날씨여야 한다. */
+        code: b.daily[0].code,
         tmax: b.daily[0].tmax, tmin: b.daily[0].tmin, pop: b.daily[0].pop,
-        cur: b.cur ? b.cur.temp : null,
+        cur: null,
         pm10: b.air ? b.air.pm10 : null
       };
     } catch (e) { return null; }
@@ -571,9 +573,9 @@ body.sg5cc-lock{overflow:hidden}
       if (!b || !b.daily || !b.daily[0]) return null;
       if (String(b.daily[0].date || '').slice(0, 10) !== todayISO()) return null;
       return {
-        code: b.cur && b.cur.code != null ? b.cur.code : b.daily[0].code,
+        code: b.daily[0].code,
         tmax: b.daily[0].tmax, tmin: b.daily[0].tmin, pop: b.daily[0].pop,
-        cur: b.cur ? b.cur.temp : null,
+        cur: null,
         pm10: b.air ? b.air.pm10 : null
       };
     } catch (e) { return null; }
@@ -600,7 +602,7 @@ body.sg5cc-lock{overflow:hidden}
       var dy = j.daily, cur = j.current || {};
       var air = arr[1] && arr[1].current ? arr[1].current : {};
       var out = {
-        code: cur.weather_code != null ? cur.weather_code : (dy.weather_code || [])[0],
+        code: (dy.weather_code || [])[0],
         tmax: (dy.temperature_2m_max || [])[0],
         tmin: (dy.temperature_2m_min || [])[0],
         pop: (dy.precipitation_probability_max || [])[0],
@@ -610,6 +612,47 @@ body.sg5cc-lock{overflow:hidden}
       if (String((dy.time || [])[0] || '').slice(0, 10) !== todayISO()) return null;
       return out;
     }, function () { return null; });
+  }
+
+  /* 지면이 오늘 자인가 — 지면 날짜와 날씨 카드는 함께 그려지므로,
+     날짜가 오늘이면 그 카드의 날씨도 오늘 것이다. */
+  function paperIsToday() {
+    var el = D.querySelector('#newsPaperRoot .np-date span');
+    var t = el ? String(el.textContent || '') : '';
+    var m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if (!m) return false;
+    return (m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]))) === todayISO();
+  }
+  /* 지면 상단 날씨 카드 그대로 — 사용자가 신문에서 보는 값과 같은 문구 */
+  function wxLineFromPaper() {
+    try {
+      var card = D.querySelector('#newsPaperRoot .np-wcard');
+      if (!card || !paperIsToday()) return '';
+      var temp = String((card.querySelector('.np-wtemp') || {}).textContent || '').trim();
+      var condRaw = String((card.querySelector('.np-wcond') || {}).textContent || '').trim();
+      var cond = condRaw.indexOf('·') >= 0 ? condRaw.split('·').pop().trim() : condRaw;
+      if (!cond) return '';
+      var pm = '', rain = '';
+      Array.prototype.forEach.call(card.querySelectorAll('.np-badge'), function (b) {
+        var t = String(b.textContent || '').trim();
+        if (!pm && /^미세먼지\s/.test(t)) pm = t;
+        if (!rain && /\d+\s*%/.test(t)) rain = t.replace(/\s*빗방울\s*/, ' ').replace(/\s+/g, ' ').trim();
+      });
+      var bits = [cond + (temp ? ' ' + temp : '')];
+      if (pm) bits.push(pm);
+      if (rain && !/비|눈|소나기|이슬비|천둥/.test(cond)) bits.push(rain);
+      return wxIconText(cond) + ' 오늘 서동 날씨: ' + bits.join(' · ');
+    } catch (e) { return ''; }
+  }
+  function wxIconText(cond) {
+    if (/천둥/.test(cond)) return '⛈️';
+    if (/눈/.test(cond)) return '🌨️';
+    if (/비|소나기|이슬비/.test(cond)) return '🌧️';
+    if (/안개/.test(cond)) return '🌫️';
+    if (/흐림|구름\s*많/.test(cond)) return '☁️';
+    if (/구름/.test(cond)) return '🌤️';
+    if (/맑/.test(cond)) return '☀️';
+    return '🌤️';
   }
 
   function wxLine(o) {
@@ -632,6 +675,10 @@ body.sg5cc-lock{overflow:hidden}
   function weatherLine() {
     var now = Date.now();
     if (S.wx && now - S.wxTs < 10 * 60 * 1000) return Promise.resolve(S.wx);
+    /* ① 지면 상단 날씨 카드(오늘 지면일 때) — 신문에서 보는 값 그대로 */
+    var paper = wxLineFromPaper();
+    if (paper) { S.wx = paper; S.wxTs = now; return Promise.resolve(paper); }
+    /* ② 사이트 날씨 모듈이 받아 둔 오늘 값 → ③ 저장된 캐시 */
     var memo = wxObjFromModule() || wxObjFromCache();
     if (memo) { S.wx = wxLine(memo); S.wxTs = now; if (S.wx) return Promise.resolve(S.wx); }
     if (S.wxFetching) return Promise.resolve('');
