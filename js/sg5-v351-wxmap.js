@@ -6,6 +6,10 @@
         뉴스기사, 만화 공유할때 같이 공유할 수 있으면 좋을 것 같애."
    ───────────────────────────────────────────────────────────────────────────
    [화면]  오늘의 신문 상단(지면 머리·부제 아래, 만화 카드 위)에 지도 카드
+     · v356 — 평소에는 **접힘**: 한 줄 요약(`🌦 오늘 전국날씨 · 서울 1°/6° · 부산 9°/11°`
+       + `펼치기 ▾` + 오른쪽 작은 공유 버튼)만 보여 지면이 길어지지 않는다.
+       줄을 누르면 지도·7일 예보가 부드럽게 펼쳐지고(`aria-expanded`, `접기 ▴`).
+       접힌 상태에서도 데이터 로드와 share PNG(images())는 그대로 돈다.
      · 요일 탭 7개(오늘~+6일) · 오늘은 `현재 | 오전 | 오후` 세그먼트
      · 지도: GADM 2013 시도 경계(공개 데이터)를 메르카토르로 투영한 경로
        (js/sg5-v351-wxmap-geo.js) · 17개 거점 도시 아이콘+기온
@@ -96,6 +100,7 @@
     err: '',
     day: 0,
     period: 'am',        /* 오전 기본 — 단톡방 아침 공유 */
+    open: false,         /* v356 — 평소 접힘. 누를 때만 펼친다 */
     sig: ''
   };
 
@@ -461,13 +466,34 @@
     + '--wxm-coast:#3A6B95;--wxm-ink:#EAF4FF;--wxm-ink2:#B7D3EA;--wxm-halo:rgba(4,14,24,.8);'
     + '--wxm-card:#12161B;--wxm-line:#26313C;--wxm-mu:#8FA1B4;box-shadow:none}'
     + '.wxm *{box-sizing:border-box}'
-    + '.wxm-hd{display:flex;align-items:center;gap:8px;padding:11px 12px 7px}'
+    + '.wxm-hd{display:flex;align-items:center;gap:3px;padding:6px 7px}'
+    /* v356 — 한 줄 요약 헤더(접힘). 줄 전체를 누르면 펼쳐진다. */
+    + '.wxm-sum{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;'
+    + 'font:inherit;color:inherit;text-align:left;cursor:pointer;padding:5px 3px;border-radius:10px;'
+    + '-webkit-tap-highlight-color:transparent}'
+    + '.wxm-sum:active{background:rgba(120,145,170,.13)}'
+    + '.wxm-ico{flex:0 0 auto;font-size:13px;line-height:1;letter-spacing:0}'
+    + '.wxm-st{min-width:0;flex:1 1 auto;display:flex;align-items:baseline;gap:3px;overflow:hidden}'
+    + '.wxm-st b{flex:0 0 auto;font-size:11.5px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}'
+    + '.wxm-st em{min-width:0;font-style:normal;font-size:10px;font-weight:700;color:var(--wxm-ink2);'
+    + 'letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
+    + 'font-variant-numeric:tabular-nums}'
+    + '.wxm-cta{flex:0 0 auto;display:flex;align-items:center;gap:2px;white-space:nowrap;'
+    + 'font-size:10px;font-weight:800;letter-spacing:-.02em;color:var(--wxm-blue)}'
+    + '.wxm-cv{font-style:normal;font-size:9px;line-height:1;display:inline-block;'
+    + 'transition:transform .24s cubic-bezier(.22,.9,.24,1)}'
+    + '.wxm.is-open .wxm-cv{transform:rotate(180deg)}'
+    + '.wxm-body{display:grid;grid-template-rows:0fr;opacity:0;'
+    + 'transition:grid-template-rows .30s cubic-bezier(.22,.9,.24,1),opacity .16s ease}'
+    + '.wxm.is-open .wxm-body{grid-template-rows:1fr;opacity:1;'
+    + 'transition:grid-template-rows .30s cubic-bezier(.22,.9,.24,1),opacity .22s ease .05s}'
+    + '.wxm-in{overflow:hidden;min-height:0}'
     + '.wxm-tt{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px;'
     + 'min-width:0;white-space:nowrap}'
     + '.wxm-tt em{font-style:normal;font-size:10px;font-weight:700;color:var(--wxm-mu);letter-spacing:-.01em}'
-    + '.wxm-sh{margin-left:auto;flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:.5px solid var(--wxm-line);'
+    + '.wxm-sh{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:.5px solid var(--wxm-line);'
     + 'background:transparent;color:var(--wxm-ink2);display:grid;place-items:center;cursor:pointer;padding:0}'
-    + '.wxm-sh svg{width:15px;height:15px}'
+    + '.wxm-sh svg{width:14px;height:14px}'
     + '.wxm-sh:active{transform:scale(.94)}'
     + '.wxm-segs{position:absolute;left:8px;top:8px;z-index:2;display:flex;gap:2px;padding:2px;border-radius:10px;'
     + 'background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(10,44,76,.20)}'
@@ -517,12 +543,18 @@
     + '.wxm-day .dm{display:none}.wxm-day .dd{display:inline;font-size:8.5px;letter-spacing:-.02em}'
     + '.wxm-day b{font-size:11px}'
     + '.wxm-tt{font-size:14px}.wxm-tt em{font-size:9.5px}'
+    + '.wxm-st b{font-size:11.5px}.wxm-st em{font-size:10px}'
+    + '.wxm-cta{font-size:9.5px}'
     /* v353 — 좁은 카드에서는 지도가 작아져 알약이 지도 위를 더 많이 덮는다
        (아주 크게 360px 에서 백령·서울 아이콘을 가림). 알약을 줄여 지도 차지 면적을
        지도 좌표 150 아래로 유지한다. */
     + '.wxm-segs{left:6px;top:6px;padding:2px}'
     + '.wxm-seg{font-size:10.5px;padding:4px 7px;border-radius:7px}'
     + '.wxm-ft{font-size:9.5px}'
+    /* v356 — 아주 좁은 카드에서는 펼치기 글자를 빼고 화살표만 */
+    + '.wxm-cta .wxm-cta-l{display:none}'
+    + '.wxm-st{flex-wrap:wrap;row-gap:0}'
+    + '.wxm-st em{white-space:normal;overflow:visible}'
     + '}'
     + '.wxm-skel{padding:10px 14px 16px}'
     + '.wxm-skel i{display:block;height:12px;border-radius:6px;background:rgba(120,145,170,.18);margin:8px 0}'
@@ -546,14 +578,41 @@
     return h + '</div>';
   }
 
+  /* v356 — 접힌 줄에 쓸 한 줄 요약: `서울 1°/6° · 부산 9°/11°` (오늘 일 최저/최고) */
+  function summaryText() {
+    if (!S.data) return '';
+    var out = [];
+    [['seoul', '서울'], ['busan', '부산']].forEach(function (x) {
+      var c = S.data[x[0]];
+      var day = c && c.days && c.days[0];
+      if (!day) return;
+      var lo = day.tmin == null ? '—' : Math.round(day.tmin) + '°';
+      var hi = day.tmax == null ? '—' : Math.round(day.tmax) + '°';
+      if (day.tmin == null && day.tmax == null) return;
+      out.push(x[1] + ' ' + lo + '/' + hi);
+    });
+    return out.join(' · ');
+  }
+
   function cardHTML() {
     if (!GEO) return '';
-    var h = '<div class="wxm-hd"><div class="wxm-tt">전국날씨<em>거점 17곳</em></div>'
+    var sum = summaryText();
+    var sumTxt = sum ? ('· ' + sum) : (S.loading ? '불러오는 중…' : '지금은 받지 못했어요');
+    /* v356 — 헤더는 한 줄(아이콘 · 제목 · 오늘 기온 · 펼치기/접기) + 오른쪽 작은 공유 버튼 */
+    var h = '<div class="wxm-hd">'
+      + '<button type="button" class="wxm-sum" data-wxm-toggle aria-expanded="' + (S.open ? 'true' : 'false')
+      + '" aria-controls="wxmBody" aria-label="전국날씨 지도 ' + (S.open ? '접기' : '펼치기') + '">'
+      + '<span class="wxm-ico" aria-hidden="true">🌦</span>'
+      + '<span class="wxm-st"><b>오늘 전국날씨</b><em>' + esc(sumTxt) + '</em></span>'
+      + '<span class="wxm-cta"><span class="wxm-cta-l">' + (S.open ? '접기' : '펼치기') + '</span>'
+      + '<i class="wxm-cv" aria-hidden="true">▾</i></span>'
+      + '</button>'
       + '<button type="button" class="wxm-sh" data-wxm-share aria-label="이 지도 이미지로 공유" title="이 지도 이미지로 공유">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M12 3.2v10.6"/><path d="M8.4 6.8 12 3.2l3.6 3.6"/><path d="M5 13v5.6a2.2 2.2 0 0 0 2.2 2.2h9.6A2.2 2.2 0 0 0 19 18.6V13"/></svg>'
-      + '</button></div>'
-      + daysHTML();
+      + '</button></div>';
+    h += '<div class="wxm-body" id="wxmBody"><div class="wxm-in">';
+    h += daysHTML();
     if (S.loading && !S.data) {
       h += '<div class="wxm-skel"><i style="width:46%"></i><i style="width:78%"></i><i style="width:64%"></i>'
         + '<i style="height:150px"></i><i style="width:60%"></i></div>';
@@ -571,7 +630,7 @@
         + '</div>' + mapSVG(1) + '</div>';
       h += '<div class="wxm-ft"><span>' + footText() + '</span></div>';
     }
-    return h;
+    return h + '</div></div>';
   }
 
   function footText() {
@@ -602,15 +661,30 @@
     return CARD;
   }
 
+  /* v356 — 펼침/접힘은 다시 그리지 않고 클래스만 바꾼다(지도 SVG 재파싱·깜빡임 없음).
+     데이터가 늦게 와서 innerHTML 이 갈리면 render() 가 이 함수로 상태를 다시 입힌다. */
+  function applyOpen(el) {
+    el = el || ensureCard();
+    el.classList.toggle('is-open', !!S.open);
+    var tg = el.querySelector('[data-wxm-toggle]');
+    if (tg) {
+      tg.setAttribute('aria-expanded', S.open ? 'true' : 'false');
+      tg.setAttribute('aria-label', '전국날씨 지도 ' + (S.open ? '접기' : '펼치기'));
+      var lab = tg.querySelector('.wxm-cta-l');
+      if (lab) lab.textContent = S.open ? '접기' : '펼치기';
+    }
+  }
+
   function render() {
     var root = D.getElementById('newsPaperRoot');
     if (!root) return;
     var el = ensureCard();
     var html = cardHTML();
     if (!html) return;
-    if (el.__html === html) { mount(); return; }
+    if (el.__html === html) { applyOpen(el); mount(); return; }
     el.__html = html;
     el.innerHTML = html;
+    applyOpen(el);
     mount();
   }
 
@@ -653,6 +727,11 @@
     if (!t || !t.closest) return;
     var card = D.getElementById('sg5WxMapCard');
     if (!card || !card.contains(t)) return;
+    if (t.closest('[data-wxm-toggle]')) {
+      S.open = !S.open;
+      applyOpen(card);
+      return;
+    }
     var db = t.closest('[data-wxm-day]');
     if (db) {
       S.day = Number(db.getAttribute('data-wxm-day')) || 0;

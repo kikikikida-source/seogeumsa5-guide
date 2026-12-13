@@ -7929,7 +7929,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v355.2';
+      window.SG5_BUILD_VERSION = 'v356';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -28545,7 +28545,7 @@ window.SG5Share = (function () {
         m.innerHTML =
           '<div class="sg5is-bg"></div>' +
           '<div class="sg5is-win" style="width:min(500px,94vw);">' +
-            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
+            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
             '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요!</p>' +
             '<div class="sg5is-body" style="display:flex;flex-direction:column;gap:14px;"></div>' +
             '<div class="sg5is-acts" style="flex-wrap:wrap;gap:6px;" id="sg5BundleActs"></div>' +
@@ -28560,6 +28560,12 @@ window.SG5Share = (function () {
             cap.textContent = '🌦 ' + (r.label || '전국날씨');
             cap.style.cssText = 'font-size:11.5px;font-weight:800;color:#0b5fbd;padding:2px 4px 6px;letter-spacing:-.01em;';
             wrap.appendChild(cap);
+          } else if (r.kind === 'comic') {
+            /* v356 — 맨 마지막 장은 오늘의 재개발 만화 */
+            var capc = document.createElement('div');
+            capc.textContent = '🎨 ' + (r.label || '오늘의 재개발 만화') + (r.ep ? ' · ' + r.ep + '화' : '') + (r.title ? ' · ' + r.title : '');
+            capc.style.cssText = 'font-size:11.5px;font-weight:800;color:#b45309;padding:2px 4px 6px;letter-spacing:-.01em;';
+            wrap.appendChild(capc);
           }
           var img = document.createElement('img');
           img.src = r.dataUrl;
@@ -28568,7 +28574,9 @@ window.SG5Share = (function () {
           var dl = document.createElement('a');
           dl.href = r.dataUrl;
           dl.download = r.name || ('서금사5-신문-' + dateStr + '-' + (idx + 1) + '.png');
-          dl.textContent = r.kind === 'weather' ? '전국날씨 이미지 저장' : ((idx + 1) + '번 이미지 저장');
+          dl.textContent = r.kind === 'weather' ? '전국날씨 이미지 저장'
+            : r.kind === 'comic' ? '오늘의 재개발 만화 저장'
+            : ((idx + 1) + '번 이미지 저장');
           dl.style.cssText = 'display:block;text-align:center;margin-top:6px;font-size:12px;font-weight:700;color:#0b5fbd;text-decoration:none;';
           wrap.appendChild(dl);
           body.appendChild(wrap);
@@ -28989,15 +28997,31 @@ window.SG5Share = (function () {
           })(b);
         }
 
-        /* v351 — 오늘 전국날씨 지도 PNG 도 함께 보낸다(앞쪽 2장: 오전·오후) */
+        /* v351 — 오늘 전국날씨 지도 PNG 도 함께 보낸다(앞쪽 2장: 오전·오후)
+           v356 — 그리고 맨 마지막 장으로 오늘의 재개발 만화 1장 */
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
-        Promise.all([chain, wxP]).then(function (both) {
+        var comicP = (window.sg5Comic && typeof window.sg5Comic.image === 'function')
+          ? window.sg5Comic.image().catch(function () { return null; })
+          : Promise.resolve(null);
+        Promise.all([chain, wxP, comicP]).then(function (both) {
           if (btn) btn.disabled = false;
           var wx = both[1] || [];
-          var all = wx.concat(results);
-          if (st) st.textContent = '전체 ' + all.length + '장' + (wx.length ? ' (전국날씨 ' + wx.length + '장 포함)' : '')
+          var comic = both[2] || null;
+          /* 카톡·앱 이미지 묶음 한도(30장) — 날씨와 마지막 만화가 잘리지 않도록 기사 수를 줄인다 */
+          var room = 30 - wx.length - (comic ? 1 : 0);
+          var arts = results;
+          var dropped = 0;
+          if (room < 1) room = 1;
+          if (arts.length > room) { dropped = arts.length - room; arts = arts.slice(0, room); }
+          var all = wx.concat(arts);
+          if (comic) all.push(comic);
+          if (st) st.textContent = '전체 ' + all.length + '장'
+            + (wx.length ? ' (전국날씨 ' + wx.length + '장' : '')
+            + (comic ? (wx.length ? ' · 만화 ' : ' (만화 ') + '1장' : '')
+            + (wx.length || comic ? ' 포함)' : '')
+            + (dropped ? ' · 기사 ' + dropped + '건은 30장 한도로 생략' : '')
             + ' 완성! 아래 버튼을 눌러 카톡으로 보내세요.';
           showBundleModal(all, dateStr);
         }, function () {
@@ -58650,8 +58674,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <!-- v338→v350 · 오늘의 재개발 만화 — 신문 지면 도입부 카드 · 전용 뷰어(4·6·8·10컷 세로 스크롤) · 1분 재개발 상식 연계 · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=355" defer></script>
-<script src="js/sg5-v338-comic.js?v=350" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=356" defer></script>
+<script src="js/sg5-v338-comic.js?v=356" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->

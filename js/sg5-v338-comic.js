@@ -814,6 +814,25 @@ body.sg5cc-lock{overflow:hidden}
       return r.blob();
     });
   }
+
+  /* v356 — 오늘의 신문 카톡 공유 묶음의 **맨 마지막 장**으로 들어갈 최신 화 1장.
+     (요청: "카톡공유시 만화도 같이 보냈으면 하고 공유시 마지막장으로")
+     데이터가 아직 없으면 한 번 받아 오고, 실패하면 null — 신문 공유는 그대로 진행된다. */
+  function latestItem() {
+    return (S.items && S.items.length) ? S.items[0] : null;
+  }
+  function latestImage() {
+    var p = latestItem() ? Promise.resolve(latestItem()) : loadComics().then(latestItem);
+    return p.then(function (item) {
+      if (!item || !item.image) return null;
+      return imgBlob(item).then(function (blob) {
+        return blobToDataUrl(blob).then(function (data) {
+          return { dataUrl: data, blob: blob, name: fileName(item), kind: 'comic',
+                   label: '오늘의 재개발 만화', ep: item.ep || 0, title: item.title || '' };
+        });
+      });
+    })['catch'](function () { return null; });
+  }
   function blobToDataUrl(blob) {
     return new Promise(function (res, rej) {
       var fr = new FileReader();
@@ -1356,6 +1375,7 @@ body.sg5cc-lock{overflow:hidden}
   W.sg5Comic = {
     open: open, close: close,
     text: shareText, weather: weatherLine, weatherLines: weatherLines,
+    image: latestImage, latest: latestItem,
     mount: mountCard, linkLessons: addLessonChips, openLesson: openLesson, lessonBox: toggleLessonBox,
     episodes: function () { return (S.items || []).slice(); }
   };
