@@ -134,7 +134,8 @@
 
   /* ── 4) 전환 ──────────────────────────────────────────────────────────── */
   var live = 0;          /* 지금 돌고 있는 View Transition */
-  var pending = 0;
+  var pending = 0;       /* 전환 중 */
+  var pendingTab = '';   /* 전환 중인 목적 탭 — 같은 탭을 두 번 부르는 중복 호출 판별 */
   var seq = 0;           /* 호출 순서 — 늦게 도착한 콜백이 최신 화면을 덮지 않게 */
 
   function clearPaneAnims(pane) {
@@ -157,24 +158,34 @@
     var my = ++seq;
     var dir = rank(tab) >= rank(cur) ? 'fwd' : 'back';
 
-    if (!cur || cur === tab || !nextEl || D.hidden || pending) {
-      /* 전환이 아직 도는 중에 또 부르면(타일 점프·딥링크·연타) — 지금 전환은 그대로 두고
-         (skipTransition 은 콘솔 오류로 남는다) 이 호출을 바로 적용한다. 늦게 도착한 이전
-         콜백은 순번을 확인해 그냥 물러난다 — 최신 화면을 덮지 않는다. */
+    if (pending) {
+      /* 탭 한 번에 rvShowTab 이 두 번 오는 경우가 있다(v270·v292 가 같은 탭을 한 번 더
+         부른다). 그 중복 호출을 '새 요청'으로 보면 방금 시작한 스냅샷 전환이 통째로
+         취소된다(실측: 라이브에서 update 5ms → 전환이 사라지고 즉시 교체).
+         같은 탭이면 그냥 무시하고, 다른 탭이면 지금 전환을 접고 새로 적용한다. */
+      if (tab === pendingTab) return true;
       reset();
+      return prev.call(W, tab, opts, apply);
+    }
+    if (!cur || cur === tab || !nextEl || D.hidden) {
       return prev.call(W, tab, opts, apply);
     }
 
     pending = 1;
+    pendingTab = tab;
     D.documentElement.classList.add('v352-vt', 'v352-' + dir);
     W.__sg5v352VT = dir;                     /* v333 이 팬 밀기를 쉬게 */
 
     var vt = null;
+    var rec = { tab: tab, dir: dir, start: Math.round(now()), update: 0, ready: 0, done: 0, stale: 0 };
+    W.SG5V352.last = rec;
     try {
       vt = D.startViewTransition(function () {
         /* 이전 화면 스냅샷은 이미 떠 있다 — 지금부터 사용자는 '정지한 내 화면'을 본다 */
-        if (my !== seq) return;              /* 더 새로운 요청이 이미 화면을 바꿨다 */
+        if (my !== seq) { rec.stale = 1; return; }   /* 더 새로운 요청이 이미 화면을 바꿨다 */
+        var u0 = now();
         try { r = prev.call(W, tab, opts, apply); } catch (e) { r = null; }
+        rec.update = Math.round(now() - u0);
         /* 전환 애니메이션이 도는 320ms 동안에는 다른 모듈의 '전체 훑기'가 깨어나면 안 된다.
            v332 의 조용한 창은 '화면이 바뀐 뒤 480ms'라, 우리 스냅샷 전환이 끝나기 전에
            닫혀 버리고 무거운 훑기(실측: 배치 484ms·내비 측정 208ms)가 애니메이션 위에서
@@ -194,8 +205,10 @@
     }
 
     live = vt;
+    try { vt.ready.then(function () { rec.ready = Math.round(now()) - rec.start; }); } catch (e) {}
     var fin = function () {
       if (live !== vt) return;               /* 이미 다음 전환이 주인이다 */
+      rec.done = Math.round(now()) - rec.start;
       reset();
       safe('clean', function () {
         clearPaneAnims($('pane-' + tab));
@@ -212,6 +225,7 @@
   /* pending·클래스·공개 플래그를 한 번에 되돌린다 */
   function reset() {
     pending = 0;
+    pendingTab = '';
     live = 0;
     W.__sg5v352VT = '';
     D.documentElement.classList.remove('v352-vt', 'v352-fwd', 'v352-back');
