@@ -1163,7 +1163,12 @@
     if (!VIEW_SAVED && HOST.clientWidth && HOST.clientWidth < 318) S.view = 'bar';
     render();
     if (ZONE_SEL.length) ensureZoneData();
-    window.addEventListener('resize', function () { render(); });
+    /* 좁은 폭으로 바뀔 때만 다시 그린다 — 폰 주소창이 접힐 때 오는 resize 에서
+       달력이 통째로 다시 그려지면 스크롤이 튀기 때문(v341) */
+    window.addEventListener('resize', function () {
+      var narrow = (HOST.clientWidth || 400) < 318;
+      if (narrow !== HOST.classList.contains('ica-narrow')) render();
+    });
 
     /* 사이트 일정이 늦게 붙으면 다시 그린다 */
     var tries = 0;
