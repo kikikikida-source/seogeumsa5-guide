@@ -21,7 +21,9 @@
 화면은 SVG(`<image>` + `feDropShadow`), 공유 PNG는 캔버스(`drawImage` + `shadowBlur`)로 **같은 값**을 쓴다.
 오프라인 공유에서도 아이콘이 뜨도록 `sw.js` PRECACHE 에 `/icons/apk-tower.png` 를 넣었다.
 
-## 검증 (라이브 = seogeumsa5-guide.vercel.app, v365.1)
+## 검증 (라이브 = seogeumsa5-guide.vercel.app)
+
+배포 직후 v365.1 로 확인하고, 같은 날 병행 배포된 v366.0 에서 **한 번 더 재확인**했다(값 동일, 콘솔 오류 0).
 
 - 카드(DOM 측정, 402px 뷰포트 → 카드 306×634): `.wxm-ft` **없음**, 아이콘 30×30 이 카드 기준
   x 264 · y 593(오른쪽 12px · 아래 11px), 제주 라벨(x 30~73)과 겹치지 않음, 가로 넘침 없음(sw = iw = 402).
