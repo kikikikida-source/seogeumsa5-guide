@@ -291,6 +291,13 @@ html[data-theme="dark"] .a120-sw.is-on { background: #2C3540; }
 .a120-sw.is-on i { transform: scale(1.18); box-shadow: 0 0 0 3px rgba(10,132,255,.18); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw) 22%, transparent); }
 
 .a120-lu-wrap { margin: 8px -14px 0; }
+/* v364 · 이 표는 왼쪽 고정 열이 있어 가장자리 페이드(마스크)가 오히려 고정 열을
+   반투명하게 만들어 뒤 열 글자가 비쳐 보인다 — 이 레일에서는 페이드를 끈다. */
+#a120LuRail.sg5-fadex, #a120LuRail.sg5-fadex.sg5-fx-mid, #a120LuRail.sg5-fadex.sg5-fx-end {
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+/* 고정 열이 92%쯤 반투명으로 남아(등장 모션 잔여) 뒤 열 글자가 비쳐 보이던 것 — 항상 불투명. */
+.a120-lu-labels { opacity: 1 !important; }
 .a120-lu-rail {
   display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden;
   padding: 0 14px 2px; gap: 0; scroll-padding-left: 106px;
