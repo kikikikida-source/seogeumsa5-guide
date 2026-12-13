@@ -313,17 +313,22 @@
   /* ── 아이콘 ─────────────────────────────────────────────────
      v251 날씨 모달과 같은 모양(44 상자)을 쓴다 — 사이트 안에서 그림이 통일된다. */
   var IC_SUN_RAYS = 'M19 4.6v3.2M19 30.2v3.2M4.6 19h3.2M30.2 19h3.2M8.8 8.8l2.3 2.3M26.9 26.9l2.3 2.3M29.2 8.8l-2.3 2.3M11.1 26.9l-2.3 2.3';
-  /* v353 — 그림마다 44 상자 안에서 차지하는 크기가 달랐다(해 31, 구름 18).
-     아이콘을 2배로 키우면서 종류끼리 크기가 맞도록 각 그림의 실제 범위를 재서
-     공통 상자(IFILL)에 꽉 채운다. 화면 SVG·공유 PNG 가 같은 변환을 쓴다. */
+  /* v353 — 그림마다 44 상자 안에서 차지하는 크기가 달랐다(해 31, 구름 18). 아이콘을 2배로
+     키우면서 종류끼리 크기가 맞도록 각 그림의 실제 범위를 재어 공통 상자(IFILL)에 꽉 채운다.
+     화면 SVG·공유 PNG 가 같은 변환을 쓴다.
+     v355 — 구름 모양을 새로 그렸다. v353 은 구름을 39 상자에 꽉 채워 바닥이 깎인 네모 덩어리
+     처럼 보였다. 지금 구름은 가로:세로 1.45:1 로 눕히고, 양 끝이 둥글고 봉우리 3개가 자연스럽게
+     솟은 실루엣이며, 원호(A)로만 그려 봉우리가 완전히 둥글다. 흐림·해+구름·비·눈·안개·번개가
+     모두 같은 구름 한 벌을 쓰고, 위에서 아래로 흐르는 그라데이션과 왼쪽 위 하이라이트로
+     은은한 입체감을 준다. */
   var IB = {
-    sun:     [3.0, 3.0, 35.0, 35.0],
-    part:    [2.0, 1.0, 34.2, 37.4],
-    cloud:   [11.2, 13.8, 29.8, 33.6],
-    fog:     [10.0, 9.9, 34.2, 40.8],
-    rain:    [10.0, 9.8, 31.4, 42.8],
-    snow:    [10.0, 9.8, 31.4, 38.8],
-    thunder: [11.4, 9.8, 31.2, 41.0]
+    sun:     [3.55, 3.55, 34.45, 34.45],
+    part:    [2.55, 1.55, 46.45, 35.54],
+    cloud:   [4.95, 9.49, 38.68, 33.10],
+    fog:     [4.25, 5.79, 39.38, 39.18],
+    rain:    [4.10, 5.64, 39.53, 39.13],
+    snow:    [4.25, 5.79, 39.38, 39.38],
+    thunder: [4.95, 6.49, 38.68, 41.10]
   };
   var IFILL = 39;
   function iconXf(fam) {
@@ -333,35 +338,44 @@
     var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     return { s: s, tx: 22 - cx * s, ty: 22 - cy * s };
   }
-  var IC_CLOUD = 'M13.6 32.4h14.9a6.1 6.1 0 0 0 .5-12.2A8.9 8.9 0 0 0 12 18.6a6.9 6.9 0 0 0 1.6 13.8Z';
-  var IC_DROP1 = 'M24 25.6c0 0 5.4 6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3.6 5.4-9.6 5.4-9.6Z';
-  var IC_DROP2 = 'M16.5 26c0 0 3.7 4.2 3.7 6.7a3.7 3.7 0 0 1-7.4 0c0-2.5 3.7-6.7 3.7-6.7Z';
-  var IC_BOLT = 'M25.4 21 17.6 32h5.6l-1.6 8.2 8-11.6h-5.5l1.3-7.6Z';
+  /* 구름 — 왼끝 원호 · 왼 봉우리 · 가운데 봉우리 · 오른끝 원호 · 바닥 원호 2개 */
+  var IC_CLOUD = 'M15.05 30.98A5.80 5.80 0 1 1 10.77 20.82A5.80 5.80 0 0 1 17.19 16.45A8.40 8.40 0 1 1 33.04 21.80A5.20 5.20 0 1 1 30.15 31.36A4.80 4.80 0 0 1 22.78 30.22A4.80 4.80 0 0 1 15.05 30.98Z';
+  /* 비 3줄 · 눈 3줄 · 안개 2줄 · 번개 — 올린 구름(위로 3) 아래에 붙는다 */
+  var IC_DROP = 'M14.60 30.98L12.40 37.78M21.60 30.98L19.40 37.78M28.60 30.98L26.40 37.78';
+  var IC_FLAKE = 'M21.60 30.58V38.18M17.40 32.98L25.80 36.78M25.80 32.98L17.40 36.78';
+  var IC_FOG = 'M11.60 33.78H32.00M15.20 37.98H28.40';
+  var IC_BOLT = 'M28.40 26.40L22.60 35.00H26.20L24.20 40.60L29.80 32.00H26.20Z';
+  /* 구름 하이라이트 — 왼쪽 위에서 은은하게 번지는 흰 빛(입체감). 화면·PNG 같은 값. */
+  var HL = [8.0, 15.0, 22.0];
+  var CLOUD_TOP = 9.99, CLOUD_BOT = 32.60;      /* 그라데이션 세로 범위 */
+  var PART_T = [11.8, 5.8], PART_S = 0.88;      /* 해+구름에서 구름 자리·크기 */
+  var CLOUD_UP = -3;                             /* 비·눈·안개·번개에서 구름을 올리는 양 */
 
   function iconSVG(code, size, uid) {
     var fam = famOf(code);
-    var g1 = 'wxms' + uid, g2 = 'wxmc' + uid, g3 = 'wxmr' + uid;
+    var g1 = 'wxms' + uid, g2 = 'wxmc' + uid, g3 = 'wxmr' + uid, g4 = 'wxmh' + uid;
     var defs = '<defs>'
       + '<linearGradient id="' + g1 + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD75E"/><stop offset="1" stop-color="#FFA51F"/></linearGradient>'
-      + '<linearGradient id="' + g2 + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#AEC3D7"/></linearGradient>'
+      + '<linearGradient id="' + g2 + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F2F7FC"/><stop offset="1" stop-color="#B2C7D9"/></linearGradient>'
       + '<linearGradient id="' + g3 + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD9FF"/><stop offset="1" stop-color="#2E9BE6"/></linearGradient>'
+      + '<radialGradient id="' + g4 + '" gradientUnits="userSpaceOnUse" cx="' + HL[0] + '" cy="' + HL[1] + '" r="' + HL[2] + '">'
+      + '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
       + '</defs>';
     var sun = '<circle cx="19" cy="19" r="7.4" fill="url(#' + g1 + ')"/>'
       + '<path d="' + IC_SUN_RAYS + '" fill="none" stroke="url(#' + g1 + ')" stroke-width="2.1" stroke-linecap="round"/>';
-    var cloud = '<path d="' + IC_CLOUD + '" fill="url(#' + g2 + ')" stroke="#8FAAC2" stroke-opacity=".55" stroke-width="1"/>';
-    var cloudUp = '<g transform="translate(0,-4)">' + cloud + '</g>';
-    var drop = '<g stroke="url(#' + g3 + ')" stroke-width="2.7" stroke-linecap="round">'
-      + '<path d="M14.4 33.4l-2.6 8.4M22 33.4l-2.6 8.4M29.6 33.4l-2.6 8.4"/></g>';
-    var flake = '<g stroke="#EAF6FF" stroke-width="2" stroke-linecap="round">'
-      + '<path d="M24 26v12M19.5 28.8l9 6.4M28.5 28.8l-9 6.4"/></g>';
+    var cloud = '<path d="' + IC_CLOUD + '" fill="url(#' + g2 + ')"/>'
+      + '<path d="' + IC_CLOUD + '" fill="url(#' + g4 + ')"/>'
+      + '<path d="' + IC_CLOUD + '" fill="none" stroke="#8FAAC2" stroke-opacity=".55" stroke-width="1"/>';
+    var cloudUp = '<g transform="translate(0,' + CLOUD_UP + ')">' + cloud + '</g>';
+    var drop = '<path d="' + IC_DROP + '" fill="none" stroke="url(#' + g3 + ')" stroke-width="2.7" stroke-linecap="round"/>';
+    var flake = '<path d="' + IC_FLAKE + '" fill="none" stroke="#E8F4FE" stroke-width="2.4" stroke-linecap="round"/>';
+    var fog = '<path d="' + IC_FOG + '" fill="none" stroke="#D7E6F2" stroke-width="2.4" stroke-linecap="round"/>';
     var bolt = '<path d="' + IC_BOLT + '" fill="#FFD60A"/>';
-    var fog = '<g stroke="#D7E6F2" stroke-width="2.2" stroke-linecap="round">'
-      + '<path d="M11 34h22M14 39h16"/></g>';
     var body;
     if (fam === 'sun') body = sun;
     else if (fam === 'part') {
       body = '<g transform="translate(-1,-2)">' + sun + '</g>'
-        + '<g transform="translate(7,7) scale(.9)">' + cloud + '</g>';
+        + '<g transform="translate(' + PART_T[0] + ',' + PART_T[1] + ') scale(' + PART_S + ')">' + cloud + '</g>';
     }
     else if (fam === 'cloud') body = cloud;
     else if (fam === 'fog') body = cloudUp + fog;
@@ -678,7 +692,7 @@
     land: '#FFFDF7', coast: '#B7D2E6', ink: '#0E3251', ink2: '#2B5F87',
     blue: '#1688F0', mu: '#7D8B9C', white: '#FFFFFF', halo: 'rgba(255,255,255,.8)'
   };
-  var IC_COL = { sunA: '#FFD75E', sunB: '#FFA51F', cloudA: '#FFFFFF', cloudB: '#AEC3D7', dropA: '#8FD9FF', dropB: '#2E9BE6' };
+  var IC_COL = { sunA: '#FFD75E', sunB: '#FFA51F', cloudA: '#FFFFFF', cloudM: '#F2F7FC', cloudB: '#B2C7D9', dropA: '#8FD9FF', dropB: '#2E9BE6' };
 
   function drawIcon(ctx, code, cx, cy, size) {
     var k = size / 44;
@@ -701,43 +715,42 @@
         .forEach(function (p) { ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); });
       ctx.stroke();
     }
+    /* 화면 SVG 와 같은 구름 — 채움 그라데이션 → 하이라이트 → 테두리 순서 */
     function cloud() {
-      var g = ctx.createLinearGradient(0, 12, 0, 33);
-      g.addColorStop(0, IC_COL.cloudA); g.addColorStop(1, IC_COL.cloudB);
-      ctx.fillStyle = g;
-      ctx.fill(new Path2D(IC_CLOUD));
+      var p = new Path2D(IC_CLOUD);
+      var g = ctx.createLinearGradient(0, CLOUD_TOP, 0, CLOUD_BOT);
+      g.addColorStop(0, IC_COL.cloudA); g.addColorStop(.62, IC_COL.cloudM); g.addColorStop(1, IC_COL.cloudB);
+      ctx.fillStyle = g; ctx.fill(p);
+      var h = ctx.createRadialGradient(HL[0], HL[1], 0, HL[0], HL[1], HL[2]);
+      h.addColorStop(0, 'rgba(255,255,255,.9)');
+      h.addColorStop(.55, 'rgba(255,255,255,.35)');
+      h.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = h; ctx.fill(p);
+      ctx.strokeStyle = 'rgba(143,170,194,.55)'; ctx.lineWidth = 1; ctx.stroke(p);
     }
-    ctx.translate(0, 0);
+    function cloudUp() { ctx.save(); ctx.translate(0, CLOUD_UP); cloud(); ctx.restore(); }
     if (fam === 'sun') sun();
     else if (fam === 'part') {
       ctx.save(); ctx.translate(-1, -2); sun(); ctx.restore();
-      ctx.save(); ctx.translate(7, 7); ctx.scale(.9, .9); cloud(); ctx.restore();
+      ctx.save(); ctx.translate(PART_T[0], PART_T[1]); ctx.scale(PART_S, PART_S); cloud(); ctx.restore();
     }
     else if (fam === 'cloud') cloud();
     else if (fam === 'fog') {
-      ctx.translate(0, -4); cloud(); ctx.translate(0, 4);
-      ctx.strokeStyle = '#D7E6F2'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(11, 34); ctx.lineTo(33, 34); ctx.moveTo(14, 39); ctx.lineTo(30, 39); ctx.stroke();
+      cloudUp();
+      ctx.strokeStyle = '#D7E6F2'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.stroke(new Path2D(IC_FOG));
     } else if (fam === 'rain') {
-      ctx.translate(0, -4); cloud(); ctx.translate(0, 4);
-      var g2 = ctx.createLinearGradient(0, 32, 0, 42);
+      cloudUp();
+      var g2 = ctx.createLinearGradient(0, 30, 0, 38);
       g2.addColorStop(0, IC_COL.dropA); g2.addColorStop(1, IC_COL.dropB);
       ctx.strokeStyle = g2; ctx.lineWidth = 2.7; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(14.4, 33.4); ctx.lineTo(11.8, 41.8);
-      ctx.moveTo(22, 33.4); ctx.lineTo(19.4, 41.8);
-      ctx.moveTo(29.6, 33.4); ctx.lineTo(27, 41.8);
-      ctx.stroke();
+      ctx.stroke(new Path2D(IC_DROP));
     } else if (fam === 'snow') {
-      ctx.translate(0, -4); cloud(); ctx.translate(0, 4);
-      ctx.strokeStyle = '#EAF6FF'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(24, 26); ctx.lineTo(24, 38);
-      ctx.moveTo(19.5, 28.8); ctx.lineTo(28.5, 35.2);
-      ctx.moveTo(28.5, 28.8); ctx.lineTo(19.5, 35.2);
-      ctx.stroke();
+      cloudUp();
+      ctx.strokeStyle = '#E8F4FE'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.stroke(new Path2D(IC_FLAKE));
     } else {
-      ctx.translate(0, -4); cloud(); ctx.translate(0, 4);
+      cloudUp();
       ctx.fillStyle = '#FFD60A'; ctx.fill(new Path2D(IC_BOLT));
     }
     ctx.restore();
