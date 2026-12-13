@@ -498,6 +498,7 @@
   }
 
   function resetPatch() {
+    if (patchEls) patchEls = new WeakMap();
     if (patchSeen) patchSeen = new WeakSet();
     patchPos = (typeof WeakMap === 'function') ? new WeakMap() : null;
     patchDone = (typeof WeakSet === 'function') ? new WeakSet() : null;
@@ -542,13 +543,27 @@
 
   /* 화면에 그려진 회색 글씨만, 기준(4.5:1 · 큰 글씨 3:1)에 닿을 때까지 조금씩 진하게.
      한 번에 다 훑으면 프레임이 끊기므로 budgetMs 만큼만 하고, 다음 유휴에 이어서 한다. */
+  /* v354 — 패스마다 root.querySelectorAll(수천 개)을 다시 만들던 것(한 번에 282ms).
+     같은 DOM(노드 수가 같으면)이면 목록을 그대로 다시 쓴다. */
+  var patchEls = (typeof WeakMap === 'function') ? new WeakMap() : null;
+  function textElsOf(root) {
+    if (!patchEls) return root.querySelectorAll(TEXT_SEL);
+    var n = root.getElementsByTagName('*').length;
+    var c = patchEls.get(root);
+    if (c && c.n === n && (Date.now() - c.at) < 8000) return c.list;
+    var list = root.querySelectorAll(TEXT_SEL);
+    patchEls.set(root, { n: n, list: list, at: Date.now() });
+    return list;
+  }
   function patchContrast(root, budgetMs) {
     /* v332 — 전환 창 안에서는 전체 훑기를 미룬다(창이 닫힌 뒤 프레임 예산으로 한 번) */
     if (window.__sg5v332Hold && window.__sg5v332Hold(patchContrast, this, arguments)) return 0;
+    /* v354 — 스크롤·전환·숨김 중이면 멎은 뒤로 */
+    if (window.SG5Sched && window.SG5Sched.busy()) { window.SG5Sched.after('v330patch', function () { patchContrast(root, budgetMs); }); return 0; }
     if (!root) return 0;
     if (patchDone && patchDone.has(root)) return 0;
     var t0 = (W.performance && performance.now) ? performance.now() : Date.now();
-    var els = root.querySelectorAll(TEXT_SEL);
+    var els = textElsOf(root);
     var startIdx = patchPos ? (patchPos.get(root) || 0) : 0;
     var n = 0, i = startIdx;
     for (; i < els.length; i++) {

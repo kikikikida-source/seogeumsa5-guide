@@ -32,6 +32,33 @@
   var W = window, D = document;
   var DETACH_DELAY = 2600;     /* 부팅(모듈들이 DOM 을 만드는 구간) 뒤에 덜어낸다 */
   var REDETACH_MS = 900;       /* 탭을 떠난 뒤 이만큼 지나면 다시 덜어낸다 */
+  /* v354 — '직전에 보던 탭' 하나는 떼지 않고 웜 상태로 둔다.
+     예전에는 모든 비활성 탭을 떼어 두어, 홈↔사랑방을 오갈 때마다 9,000개 노드를
+     한꺼번에 다시 붙였다(실측 4배속 300~500ms 단일 Long Task). 오가는 탭 하나만
+     남겨 두면 그 왕복이 0ms 가 되고, 나머지 세 탭은 그대로 떼어 둔다.
+     ?nowarm=1 로 끌 수 있다(A/B 측정용). */
+  var WARM_PREV = true;
+  try { if (/[?&]nowarm=1/.test(location.search)) WARM_PREV = false; } catch (e) {}
+  var lastId = '';             /* 직전에 보고 있던 탭 */
+  var seenId = '';             /* 지금 보고 있는 탭(관찰값) */
+  /* 전환 경로가 여러 겹이라, 탭 속성 변화만 보고 '직전 탭'을 기억한다 */
+  function noteActive() {
+    var p = D.querySelector('.rv-pane.is-active');
+    var cur = (p && p.id) || ('pane-' + (D.body.getAttribute('data-rv-tab') || ''));
+    if (!cur || cur === 'pane-') return;
+    if (seenId && cur !== seenId) lastId = seenId;
+    seenId = cur;
+  }
+  function watchActive() {
+    if (!window.MutationObserver) return;
+    try {
+      noteActive();
+      /* 탭이 바뀌면 '떼어내기'도 이 자리에서 예약한다 — 전환 경로(sg5PaneSwap)를
+         거치지 않는 이동(프로그램 호출·딥링크)에서도 비활성 탭이 그대로 남지 않게 */
+      new MutationObserver(function () { noteActive(); try { scheduleDetach(); } catch (e) {} })
+        .observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+    } catch (e) {}
+  }
   var st = {};                 /* paneId → { frag, saved } */
   var idMap = new Map();       /* id → element (지금 떼어 둔 것만) */
   var idPane = new Map();      /* id → paneId */
@@ -110,6 +137,7 @@
     }
     if (!frag.childNodes.length) { stat.why = 'onlystyles'; return false; }
     st[id] = { frag: frag, saved: saved };
+    fragGen++;
     register(id, frag);
     stat.detaches++;
     stat.lastDetach = why || '';
@@ -122,16 +150,20 @@
     var pane = paneEl(id);
     if (!pane) return false;
     mounting++;
+    var mt0 = (W.performance && performance.now) ? performance.now() : Date.now();
     try {
       pane.appendChild(s.frag);              /* 노드를 그대로 되돌려 놓는다(리스너 유지) */
       unregister(id);
       st[id] = null;
+      fragGen++;
       restoreScroll(s.saved);
       /* 섹션 등장 클래스 — showTab 이 하는 일을 붙일 때도 해 준다 */
       var secs = pane.querySelectorAll('.section');
       for (var i = 0; i < secs.length; i++) secs[i].classList.add('in');
     } catch (e) {} finally { mounting--; }
-    stat.mounts.push((why || '') + ':' + id);
+    var mt = ((W.performance && performance.now) ? performance.now() : Date.now()) - mt0;
+    stat.mountMs = Math.round(mt);
+    stat.mounts.push((why || '') + ':' + id + ':' + Math.round(mt) + 'ms');
     if (stat.mounts.length > 40) stat.mounts.shift();
     /* 후속 모듈 깨우기 */
     afterMount(pane);
@@ -171,8 +203,13 @@
     if (mounting) return;
     if (W.SG5Perf && W.SG5Perf.newsOpen && W.SG5Perf.newsOpen()) { stat.skip = 'news'; return; }
     stat.skip = '';
+    var act = activePane() ? activePane().id : '';
+    noteActive();
+    var warm = (WARM_PREV && lastId && lastId !== act) ? lastId : '';
+    stat.warm = warm || '';
     panes().forEach(function (p) {
       if (p === except || p.classList.contains('is-active')) return;
+      if (warm && p.id === warm) return;                  /* 직전 탭 — 웜 상태 유지 */
       if (p.querySelector(':focus')) { stat.skip = 'focus'; return; }
       if (hasOpenInside(p)) { stat.skip = 'openin:' + p.id; return; }
       if (!detach(p.id, 'idle')) stat.skip = stat.skip || 'nodetach:' + p.id;
@@ -202,18 +239,34 @@
     }
     return null;
   }
+  /* v354 — 떼어 둔 조각이 없는 동안, 그리고 최근에 한 번도 못 찾은 선택자는
+     조각을 뒤지지 않는다(전환 순간 이 래퍼가 문서 전체 querySelectorAll 비용의
+     405ms 를 만들었다). 조각이 붙었다 떨어지면(fragGen) 캐시는 저절로 무효가 된다. */
+  var fragGen = 1, missSel = new Map();
   function fragQuery(sel, all) {
     var out = [];
-    var keys = Object.keys(st);
-    for (var i = 0; i < keys.length; i++) {
-      var s = st[keys[i]];
+    var keys = Object.keys(st), any = false;
+    for (var i = 0; i < keys.length; i++) if (st[keys[i]] && st[keys[i]].frag) { any = true; break; }
+    if (!any) return out;
+    if (missSel.get(sel) === fragGen) return out;
+    for (var k = 0; k < keys.length; k++) {
+      var s = st[keys[k]];
       if (!s || !s.frag) continue;
       try {
         if (all) out.push.apply(out, s.frag.querySelectorAll(sel));
         else { var one = s.frag.querySelector(sel); if (one) { out.push(one); break; } }
       } catch (e) {}
     }
+    if (!out.length) {
+      if (missSel.size > 500) missSel.clear();
+      missSel.set(sel, fragGen);
+    }
     return out;
+  }
+  function anyDetached() {
+    var keys = Object.keys(st);
+    for (var i = 0; i < keys.length; i++) if (st[keys[i]] && st[keys[i]].frag) return true;
+    return false;
   }
   function patch() {
     if (patched) return;
@@ -234,6 +287,7 @@
     Document.prototype.querySelector = function (sel) {
       var el = nativeQS.call(this, sel);
       if (el || this !== D) return el;
+      if (!anyDetached()) return el;          /* v354 — 떼어 둔 탭이 없으면 바로 끝 */
       if (!heal(sel)) return el;
       var hits = fragQuery(sel, false);
       return hits.length ? hits[0] : el;
@@ -241,6 +295,7 @@
     Document.prototype.querySelectorAll = function (sel) {
       var list = nativeQSA.call(this, sel);
       if ((list && list.length) || this !== D) return list;
+      if (!anyDetached()) return list;        /* v354 — 떼어 둔 탭이 없으면 바로 끝 */
       if (!heal(sel)) return list;
       var hits = fragQuery(sel, true);
       return hits.length ? hits : list;
@@ -260,6 +315,8 @@
     if (typeof prev !== 'function' || prev.__v286lz) return false;
     W.sg5PaneSwap = function (tab, opts, apply) {
       var id = 'pane-' + tab;
+      var before = D.body.getAttribute('data-rv-tab') || '';
+      if (before && before !== tab) lastId = 'pane-' + before;    /* v354 — 웜으로 남길 탭 */
       if (st[id] && st[id].frag) mount(id, 'swap');
       var r = prev.call(W, tab, opts, apply);
       scheduleDetach();
@@ -332,6 +389,7 @@
   /* ── 5) 부팅 ───────────────────────────────────────────────────────────── */
   function start() {
     patch();
+    watchActive();
     wrapSwap();
     wrapTabApi();
     ['sg5JumpTo', 'rvJumpTo', 'rvGoSection', 'sg5JumpNow'].forEach(wrapNav);
@@ -377,6 +435,7 @@
     mountAll: function () { Object.keys(st).forEach(function (id) { if (st[id]) mount(id, 'all'); }); },
     hold: function (on) { hold = on ? 1 : 0; },
     detached: function () { return panes().filter(function (p) { return !!(st[p.id] && st[p.id].frag); }).map(function (p) { return p.id; }); },
+    warm: function () { return WARM_PREV ? lastId : ''; },
     nodes: function () { return D.querySelectorAll('body *').length; },
     stats: function () { return { detaches: stat.detaches, heal: stat.heal, mounts: stat.mounts.slice(-12), lastDetach: stat.lastDetach, skip: stat.skip, why: stat.why }; }
   };

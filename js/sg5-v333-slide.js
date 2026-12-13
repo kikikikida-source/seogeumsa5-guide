@@ -157,7 +157,12 @@
 
   var lastPane = null, lastTab = '', lastSY = 0, cur = null;
 
-  D.addEventListener('scroll', function () { lastSY = W.pageYOffset || 0; }, { passive: true, capture: true });
+  /* v354 — 스크롤마다 pageYOffset 을 직접 읽으면 그 순간 배치를 다시 계산한다.
+     v276 이 프레임당 한 번 읽어 둔 값(SG5Perf.y)을 그대로 쓴다. */
+  D.addEventListener('scroll', function () {
+    var P = W.SG5Perf;
+    lastSY = (P && P.y) ? P.y() : (W.pageYOffset || 0);
+  }, { passive: true, capture: true });
 
   /* 남의 등장 모션 걷기 — transform/opacity 를 만지는 애니메이션만 */
   function cancelForeign(el) {

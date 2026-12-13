@@ -57,8 +57,15 @@
   function $(id) { return D.getElementById(id); }
   function activePane() { return D.querySelector('.rv-pane.is-active') || D.querySelector('.rv-panes'); }
 
-  /* 활성 화면에 실제로 걸린 zoom 배율 (조상 zoom 을 모두 곱한다) */
+  /* v354 — 배율(zoom)은 자주 바뀌지 않는다. 조상마다 getComputedStyle 을 부르면
+     그때마다 스타일 재계산이 일어나 탭 전환 한 번에 수백 ms 가 새어 나갔다(실측 806ms).
+     글자 크기·테마·탭이 바뀔 때만 다시 잰다. */
+  var zoomCache = null, zoomSig = '';
   function zoomOf(el) {
+    var pane = D.querySelector('.rv-pane.is-active');
+    var sig = (root.getAttribute('data-sg5-fs') || '') + '|' + (root.getAttribute('data-theme') || '') +
+              '|' + (pane ? pane.id : '') + '|' + D.body.getAttribute('data-rv-tab');
+    if (zoomCache && sig === zoomSig) return zoomCache;
     var z = 1, n = el, guard = 0;
     while (n && n.nodeType === 1 && guard++ < 12) {
       var cz = 1;
@@ -66,17 +73,26 @@
       if (cz && isFinite(cz) && cz > 0 && cz !== 1) z *= cz;
       n = n.parentElement;
     }
-    return z > 0 && isFinite(z) ? z : 1;
+    zoomCache = (z > 0 && isFinite(z)) ? z : 1;
+    zoomSig = sig;
+    return zoomCache;
   }
+  function dropZoom() { zoomCache = null; zoomSig = ''; }
 
   function px(v) { return (Math.round(v * 100) / 100) + 'px'; }
 
   /* 헤더 실제 높이 → 화면 픽셀 기준. zoom 안에서는 배율로 나눠 넣는다 */
-  function sync() {
-    /* v328 — 전환 중에는 재지 않는다. 이 함수는 getBoundingClientRect/zoomOf 로
-       문서 전체를 다시 배치한다(실측: 세그먼트 클릭 안에서 80ms + Layout 58ms).
-       창이 닫힌 뒤 한 번만 다시 재면 충분하다. */
-    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v323sync', sync); return; }
+  var syncAt = 0;
+  function sync(force) {
+    /* v354 — 전환·스크롤 중에는 재지 않는다. 창이 닫힌 뒤 한 번만. */
+    if (!force && window.SG5Sched && window.SG5Sched.win()) {
+      window.SG5Sched.after('v323sync', function () { sync(); });
+      return;
+    }
+    /* 같은 프레임에 여러 번 부르지 않는다(관찰자·스크롤·클릭이 겹칠 때) */
+    var t = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!force && t - syncAt < 40) return;
+    syncAt = t;
     var hd = $('rvHeader');
     if (!hd) return;
     var h = hd.getBoundingClientRect().height;
@@ -94,7 +110,7 @@
 
   /* 실제 좌표로 한 번 더 — 헤더 아래에 붙어 있어야 할 바가 벌어졌으면 그만큼 당긴다 */
   function heal() {
-    if (window.SG5V328 && window.SG5V328.busy()) return;   /* v328 — 전환 중 좌표 재기 금지 */
+    if (window.SG5Sched && window.SG5Sched.win()) return;   /* v354 — 전환 중 좌표 재기 금지 */
     var hd = $('rvHeader'), pane = D.querySelector('.rv-pane.is-active');
     if (!hd || !pane) return;
     var nav = pane.querySelector('.v250-nav');
@@ -114,17 +130,18 @@
   }
 
   var raf = 0;            /* scroll 프레임 예약 */
-  var settleT = 0, lateT = 0;
   function kick() {
-    clearTimeout(settleT); clearTimeout(lateT);
-    settleT = setTimeout(function () { sync(); }, 650);
-    lateT = setTimeout(function () { sync(); }, 1600);
     if (raf) return;
     raf = requestAnimationFrame(function () {
       raf = 0;
+      /* v354 — 전환이나 스크롤 다발 중이면 한 번만 미루고 끝낸다 */
+      if (window.SG5Sched && window.SG5Sched.win()) {
+        window.SG5Sched.after('v323kick', function () { sync(); heal(); capToggle(); });
+        return;
+      }
       sync();
-      try { heal(); } catch (e) {}
       try { capToggle(); } catch (e2) {}
+      try { heal(); } catch (e) {}
     });
   }
 
@@ -133,7 +150,7 @@
      붙기 전(맨 위)에는 큰 제목·카드를 덮지 않도록 끈다. */
   var capOn = null;
   function capToggle() {
-    if (window.SG5V328 && window.SG5V328.busy()) return;   /* v328 — 전환 중 좌표 재기 금지 */
+    if (window.SG5Sched && window.SG5Sched.win()) return;   /* v354 — 전환 중 좌표 재기 금지 */
     var hd = $('rvHeader'), pane = D.querySelector('.rv-pane.is-active');
     if (!hd || !pane) return;
     var nav = pane.querySelector('.v250-nav');
@@ -145,14 +162,20 @@
     nav.classList.toggle('sg5-subbar-cap', on);
   }
 
-  /* 붙는 순간(스크롤 시작·헤더 축소)에 한 프레임도 놓치지 않도록 잠깐 프레임을 따라간다 */
-  var chaseUntil = 0;
+  /* 붙는 순간(스크롤 시작·헤더 축소)에 한 프레임도 놓치지 않도록 몇 프레임만 따라간다.
+     v354 — 예전에는 500ms 동안 매 프레임 sync(문서 전체 재배치)를 불렀다(실측 806ms).
+     이제 최대 6프레임, 전환 중이면 아예 하지 않는다. */
+  var chaseUntil = 0, chaseRaf = 0;
   function chase(ms) {
-    chaseUntil = Math.max(chaseUntil, Date.now() + (ms || 500));
+    if (window.SG5Sched && window.SG5Sched.win()) { window.SG5Sched.after('v323chase', function () { sync(); }); return; }
+    chaseUntil = Math.min(Date.now() + (ms || 500), Date.now() + 260);
+    var n = 0;
+    if (chaseRaf) return;
     (function loop() {
-      if (Date.now() > chaseUntil) return;
+      chaseRaf = 0;
+      if (Date.now() > chaseUntil || n++ > 6) return;
       sync();
-      requestAnimationFrame(loop);
+      chaseRaf = requestAnimationFrame(loop);
     })();
   }
 
@@ -172,13 +195,15 @@
     if (panes && window.ResizeObserver) {
       try { new ResizeObserver(function () { kick(); }).observe(panes); } catch (e3) {}
     }
-    /* 글자 크기(data-sg5-fs)·테마·탭 상태가 바뀌면 배율과 높이가 함께 바뀐다 */
+    /* 글자 크기(data-sg5-fs)·테마·유리 상태가 바뀌면 배율과 높이가 함께 바뀐다 */
     if (window.MutationObserver) {
       try {
-        new MutationObserver(function () { injectCss(); sync(); chase(360); })
+        new MutationObserver(function () { dropZoom(); injectCss(); sync(); })
           .observe(root, { attributes: true, attributeFilter: ['data-sg5-fs', 'data-theme', 'data-sg5-glass'] });
-        new MutationObserver(function () { sync(); chase(420); })
-          .observe(D.body, { attributes: true, attributeFilter: ['class', 'data-rv-tab'] });
+        /* v354 — body 의 class 변화(전환·스크롤 상태 클래스까지)마다 전체 재배치를 하던 것.
+           탭이 바뀔 때만, 그리고 창이 닫힌 뒤 한 번만. */
+        new MutationObserver(function () { dropZoom(); sync(); })
+          .observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
       } catch (e4) {}
     }
     window.addEventListener('scroll', kick, { passive: true });

@@ -661,7 +661,14 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
     /* v245 가 붙인 레일(.a120-rail) + 앱의 다른 가로 레일까지 */
     var RAIL_SEL = '.a120-rail, .ap-rail, ol.dtl, #phCards, .v185-pick, #zcChips,' +
       ' [class*="rail"], [class*="cards"], [class*="strip"], [class*="carousel"]';
+    var lastSig = '';
     function scan() {
+      /* v354 — 전환·스크롤 중에는 멎은 뒤 한 번. 같은 화면·같은 DOM 이면 다시 훑지 않는다. */
+      if (window.SG5Sched && window.SG5Sched.busy()) { window.SG5Sched.after('a246rails', scan); return; }
+      var p0 = document.querySelector('.rv-pane.is-active');
+      var sig = p0 ? (p0.id + ':' + p0.getElementsByTagName('*').length) : '';
+      if (sig && sig === lastSig) return;
+      lastSig = sig;
       var scope = document.querySelector('.rv-pane.is-active') || document;
       var nodes = scope.querySelectorAll(RAIL_SEL);
       for (var i = 0; i < nodes.length && i < 40; i++) {
@@ -680,7 +687,7 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
     scan();
     [700, 1800, 3600, 7000].forEach(function (ms) { setTimeout(function () { safe('depth', scan); }, ms); });
     if ('MutationObserver' in window) {
-      new MutationObserver(function () { setTimeout(function () { safe('depth', scan); }, 420); })
+      new MutationObserver(function () { lastSig = ''; setTimeout(function () { safe('depth', scan); }, 420); })
         .observe(document.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
     }
     document.addEventListener('click', function (e) {
@@ -729,8 +736,10 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
     if (!el) return;
     /* v273 — 전환 중에는 섹션 100여 개를 다시 재지 않는다 */
     if (window.SG5Smooth && SG5Smooth.pause(chapterPaint)) return;
+    /* v354 — 전환 창이 열려 있으면 창이 닫힌 뒤 한 번(알약 위치만 다시 잡는다) */
+    if (window.SG5Sched && window.SG5Sched.win()) { window.SG5Sched.after('chapter', chapterKick); return; }
     var tab = curTab();
-    if (tab !== CHAPTER.pane || !CHAPTER.list.length || Date.now() - CHAPTER.cacheAt > 1200) chapterMeasure();
+    if (tab !== CHAPTER.pane || !CHAPTER.list.length || Date.now() - CHAPTER.cacheAt > 2600) chapterMeasure();
     var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
     /* v276 — 헤더 높이·탭바 위치는 매 프레임 재지 않는다(120ms 캐시). */
     var nowT = Date.now();

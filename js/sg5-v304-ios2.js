@@ -1280,11 +1280,22 @@
   /* ═══════════════════════════════════════════════════════════════════════
      ⑱ 부트
      ═══════════════════════════════════════════════════════════════════════ */
-  function runAll() {
-    /* v328 — 전환 중에는 미룬다. 라이브 trace: 세그먼트 한 번에 이 함수가 208ms(1배속)를
+  /* v354 — 같은 화면·같은 DOM 이면 다시 훑지 않는다(탭 클릭·관찰자·5초 폴링이
+     겹쳐 같은 12,000노드를 몇 번씩 재던 것). 활성 화면이 바뀌거나 노드 수가 달라졌을 때만. */
+  var lastSig = '';
+  function domSig() {
+    var p = D.querySelector('.rv-pane.is-active');
+    if (!p) return '';
+    return p.id + ':' + p.getElementsByTagName('*').length;
+  }
+  function runAll(force) {
+    /* v328·v354 — 전환 중에는 미룬다. 라이브 trace: 세그먼트 한 번에 이 함수가 208ms(1배속)를
        화면이 바뀌는 순간에 썼다(클릭 320ms 뒤). 창이 닫힌 뒤로 미루고, 항목은
        프레임 사이로 나눠서 돌린다. */
-    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v304run', runAll); return; }
+    if (window.SG5Sched && window.SG5Sched.busy()) { window.SG5Sched.after('v304run', function () { runAll(force); }); return; }
+    var sg = domSig();
+    if (!force && sg && sg === lastSig) return;
+    lastSig = sg;
     var tasks = [
       function () { safe('bxChips', bxDressChips); },
       function () { safe('bxDist', bxDist); },
@@ -1306,6 +1317,7 @@
       function () { safe('rail', railFix); },
       function () { safe('mix', mixLabels); }
     ];
+    if (window.SG5Sched && window.SG5Sched.sweep) { window.SG5Sched.sweep('v304run', tasks); return; }
     if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v304run', tasks); return; }
     tasks.forEach(function (f) { f(); });
   }
@@ -1320,23 +1332,31 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    /* 탭·세부탭이 바뀌면 다시 (패널이 그때 DOM에 붙는다) */
-    new MutationObserver(function () { setTimeout(runAll, 220); setTimeout(runAll, 760); })
-      .observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+    /* 탭·세부탭이 바뀌면 다시 (패널이 그때 DOM에 붙는다) — 창이 닫힌 뒤 한 번 */
+    new MutationObserver(function () {
+      lastSig = '';
+      if (window.SG5Sched && window.SG5Sched.after('v304run', runAll, 120)) return;
+      setTimeout(function () { runAll(true); }, 220);
+    }).observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
 
     D.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('.rv-tab,.rv-subtab,[data-subtab],[data-nav-action]') : null;
       if (!t) return;
-      setTimeout(runAll, 320);
-      setTimeout(runAll, 900);
+      lastSig = '';
+      if (window.SG5Sched && window.SG5Sched.after('v304run', runAll, 160)) return;
+      setTimeout(function () { runAll(true); }, 360);
     }, { passive: true, capture: true });
 
+    /* v354 — 화면 안 자식이 바뀔 때마다 300ms 타이머를 새로 걸던 것.
+       붙는 중(지연 마운트·카드 갱신)에는 조용히 있다가, 멎은 뒤 한 번만. */
     var panes = $('rvPanes');
     if (panes) {
       var t = 0;
       new MutationObserver(function () {
+        lastSig = '';
+        if (window.SG5Sched && window.SG5Sched.after('v304run', runAll, 280)) return;
         clearTimeout(t);
-        t = setTimeout(runAll, 300);
+        t = setTimeout(function () { runAll(true); }, 500);
       }).observe(panes, { childList: true, subtree: true });
     }
 

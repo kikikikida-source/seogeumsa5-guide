@@ -337,9 +337,19 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
     '#anQuickVp', '#anQuickDots', '.a246-chips', '.nw-rail', '.xh-rail'
   ].join(',');
 
+  var lastSig = '';
+  function scanSig() {
+    var p = D.querySelector('.rv-pane.is-active');
+    return p ? (p.id + ':' + p.getElementsByTagName('*').length) : '';
+  }
   function scan() {
     /* v297 — 전환 창이 열려 있으면 미룬다(레이아웃 훑기가 모션과 겹치지 않게) */
     if (window.SG5V297 && SG5V297.busy()) { SG5V297.defer(scan); return; }
+    /* v354 — 전환·스크롤 중이면 멎은 뒤 한 번. 같은 화면·같은 DOM 이면 다시 훑지 않는다. */
+    if (window.SG5Sched && window.SG5Sched.busy()) { window.SG5Sched.after('iceScan', scan); return; }
+    var sg = scanSig();
+    if (sg && sg === lastSig) return;
+    lastSig = sg;
     var scope = D.querySelector('.rv-pane.is-active') || D;
     var nodes = [];
     try { nodes = Array.prototype.slice.call(scope.querySelectorAll(CAND)); } catch (e) { return; }
@@ -452,7 +462,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
     [500, 1200, 2200, 4000, 7000].forEach(function (ms) { setTimeout(function () { try { scan(); } catch (e) {} }, ms); });
     if ('MutationObserver' in window) {
       try {
-        new MutationObserver(function () { setTimeout(function () { try { scan(); } catch (e) {} }, 420); })
+        new MutationObserver(function () { lastSig = ''; setTimeout(function () { try { scan(); } catch (e) {} }, 420); })
           .observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
       } catch (e) {}
     }

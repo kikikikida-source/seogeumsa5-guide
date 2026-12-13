@@ -767,7 +767,14 @@
           }
         }
         box.__sg5fit = fit;
+        var deferPlace = function () {
+          if (window.__v302placeD) return;
+          window.__v302placeD = 1;
+          window.SG5Sched.after('v302place', function () { window.__v302placeD = 0; placeAllSegs(); }, 80);
+        };
         function place() {
+          /* v354 — 전환 창 안에서는 세그먼트 폭을 재지 않는다(창이 닫힌 뒤 한 번) */
+          if (window.SG5Sched && window.SG5Sched.win()) { deferPlace(); return; }
           fit();
           var a = activeBtn();
           if (!a || !a.offsetWidth) { ind.style.width = '0px'; return; }
