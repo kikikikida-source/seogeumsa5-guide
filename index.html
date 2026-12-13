@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v335';
+      window.SG5_BUILD_VERSION = 'v336';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -28967,7 +28967,9 @@ window.SG5Share = (function () {
       var nm = {
         idx: -1, open: false, syncing: false, sig: '', w: 0,
         timer: null, hintTimer: null, settleTimer: null, raf: 0,
-        downX: 0, downY: 0, pid: null, imgs: []
+        downX: 0, downY: 0, pid: null, imgs: [],
+        /* v336 — 열린 시각. 여는 탭의 '유령 클릭'이 스크림에 떨어져 곧바로 닫히던 것을 막는다 */
+        openTs: 0
       };
 
       function nmId(id) { return document.getElementById(id); }
@@ -29298,6 +29300,8 @@ window.SG5Share = (function () {
         nm.settleTimer = null;
         nm.syncing = false;
         nm.open = true;
+        /* v336 — 열린 시각을 남긴다(닫기 방어 창) */
+        nm.openTs = Date.now();
         nmEnsureSlides(target);
         lastFocusEl = document.activeElement;
         /* 보이게 만든 뒤 폭을 재고, 첫 페인트 전에 목표 기사 위치로 옮긴다 (열 때 흔들리지 않게) */
@@ -29318,9 +29322,16 @@ window.SG5Share = (function () {
         }
       }
 
-      function closeNewsModal() {
+      function closeNewsModal(force) {
         var modal = nmId('newsModal');
         if (!modal || !modal.classList.contains('open')) return;
+        /* v336 — 기사 카드를 누른 손가락의 뒤따라온 합성 click 이, 오른쪽에서 밀려 들어오는
+           카드 대신 아직 빈 스크림에 떨어져 '바깥을 눌렀다'로 오인되던 문제.
+           방금(500ms 안) 열린 모달은 그 클릭으로 닫지 않는다. ✕·뒤로가기·스크림 직접 터치는 그대로. */
+        if (!force && Date.now() - (nm.openTs || 0) < 500) {
+          if (window.console && console.debug) console.debug('[v336] 열린 직후의 닫기 요청을 무시했습니다');
+          return;
+        }
         /* v274 — 닫히는 동안에도 문서를 다시 재지 않는다 */
         if (window.SG5Smooth) SG5Smooth.quiet(460);
         clearTimeout(nm.timer);
@@ -58544,6 +58555,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v332-quiet.js?v=332" defer></script>
 <!-- v333 · 네이버 뉴스식 부드러운 좌우 슬라이드 전환 — 탭·서브탭·안쪽 화면이 오른쪽에서 밀려 들어오고 오른쪽으로 밀려 나간다 -->
 <script src="js/sg5-v333-slide.js?v=333" defer></script>
+<!-- v336 · 여는 탭의 '유령 클릭'이 방금 연 화면(오른쪽에서 밀려 들어오는 카드)의 스크림에 떨어져 곧바로 닫히던 문제 — 오늘의 신문이 '클릭하면 튕기던' 원인 -->
+<script src="js/sg5-v336-ghostclick.js?v=336" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">
