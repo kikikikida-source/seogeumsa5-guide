@@ -486,8 +486,8 @@
         if (r.width >= 44 && r.height >= 44) return;
         if (hasOwnAfter(e)) {
           /* ::after 를 이미 쓰는 버튼은 상자 자체를 44px까지 (2~3px 차이) */
-          if (r.height < 44) e.style.minHeight = '44px';
-          if (r.width < 44) e.style.minWidth = '44px';
+          if (r.height < 44) e.style.minHeight = '46px';
+          if (r.width < 44) e.style.minWidth = '46px';
           return;
         }
         e.classList.add('sg5-h44');
