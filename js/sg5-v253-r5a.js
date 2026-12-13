@@ -133,7 +133,12 @@
     '.sg5d-band{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(31,163,74,.28);border:1px solid rgba(31,163,74,.5)}',
     '.sg5d-med{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--v5-sub,#54657c);opacity:.55;border-radius:2px}',
     '.sg5d-dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--v5-brand,#1688F0);border:2px solid var(--v5-bg,#ffffff);box-shadow:0 1px 4px rgba(0,0,0,.2)}',
-    '.sg5d-scale{display:flex;justify-content:space-between;margin-top:5px;font-size:.53rem;font-weight:800;color:var(--v5-sub,#54657c);font-variant-numeric:tabular-nums}',
+    '/* v364 · 눈금은 트랙의 실제 비율 위치에 — space-between 이면 300% 글자 중심이 */',
+    '/* 트랙 75%보다 왼쪽으로 밀려 288.9% 점이 300% 위에 놓인 것처럼 보였다 */',
+    '.sg5d-scale{position:relative;height:13px;margin-top:5px;font-size:.53rem;font-weight:800;color:var(--v5-sub,#54657c);font-variant-numeric:tabular-nums}',
+    '.sg5d-scale span{position:absolute;top:0;white-space:nowrap}',
+    '.sg5d-tick{position:absolute;top:-3px;bottom:-3px;width:1px;border-radius:1px;background:rgba(84,101,124,.42);pointer-events:none}',
+    'html[data-theme="dark"] .sg5d-tick{background:rgba(196,212,232,.4)}',
     '.sg5d-key{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:.55rem;font-weight:800;color:var(--v5-sub,#54657c)}',
     '.sg5d-key span{display:inline-flex;align-items:center;gap:4px}',
     '.sg5d-key i{width:9px;height:9px;border-radius:3px;display:inline-block}',
@@ -584,14 +589,15 @@
   DENS.ground = Math.round(DENS.area * DENS.rr / 100);   /* 지상 연면적 ≈ 560,145㎡ */
 
   function densFigSvg() {
-    /* 땅 1㎡(정사각형 한 칸) 위에 지상 2.89칸 — 비율을 실제로 지킨 그림 */
+    /* 땅 1㎡(정사각형 한 칸) 위에 지상 2.89칸 — 비율을 실제로 지킨 그림
+       v364 — 제목 두 줄과 파란 블록 사이를 16px 비우고, 그림 위 여백도 조금 더 준다 */
     var s = 62;                       /* 1㎡ = 62px */
-    var top = 34, baseY = top + s * 2.89;
+    var top = 54, baseY = top + s * 2.89;
     var H = Math.ceil(baseY + s + 54);
     return '<svg class="sg5d-fig" viewBox="0 0 330 ' + H + '" role="img"'
       + ' aria-label="땅 1제곱미터 위에 지상 연면적 2.89제곱미터가 올라갑니다.">'
-      + '<text class="tx" x="16" y="22">지상 연면적 ' + n0(DENS.ground) + '㎡</text>'
-      + '<text class="ts" x="16" y="33">= 193,895㎡ × 288.91%</text>'
+      + '<text class="tx" x="16" y="21">지상 연면적 ' + n0(DENS.ground) + '㎡</text>'
+      + '<text class="ts" x="16" y="34">= 193,895㎡ × 288.91%</text>'
       + '<rect class="stack" x="16" y="' + top + '" width="' + s + '" height="' + (s * 2.89).toFixed(1) + '" rx="5"/>'
       + '<line class="fl" x1="16" y1="' + (top + s * 0.96).toFixed(1) + '" x2="' + (16 + s) + '" y2="' + (top + s * 0.96).toFixed(1) + '"/>'
       + '<line class="fl" x1="16" y1="' + (top + s * 1.93).toFixed(1) + '" x2="' + (16 + s) + '" y2="' + (top + s * 1.93).toFixed(1) + '"/>'
@@ -605,15 +611,32 @@
       + '</svg>';
   }
 
+  /* v364 · 눈금 라벨을 트랙의 실제 비율 위치에 놓는다 — 첫 칸은 왼쪽 정렬,
+     마지막 칸은 오른쪽 정렬, 사이 칸은 가운데 정렬(translateX(-50%)). */
+  function scaleRow(vals) {
+    var n = vals.length - 1;
+    return '<div class="sg5d-scale">' + vals.map(function (v, i) {
+      var pct = n ? (i / n * 100) : 0;
+      var shift = i === 0 ? 'translateX(0)' : (i === n ? 'translateX(-100%)' : 'translateX(-50%)');
+      return '<span style="left:' + pct.toFixed(2) + '%;transform:' + shift + ';">' + v + '</span>';
+    }).join('') + '</div>';
+  }
+  function tickMarks(n) {
+    var h = '';
+    for (var i = 1; i < n; i++) h += '<i class="sg5d-tick" style="left:' + (i / n * 100).toFixed(2) + '%"></i>';
+    return h;
+  }
+
   function densAxis(kind) {
     if (kind === 'rr') {
       var p = Math.max(0, Math.min(100, DENS.rr / 400 * 100));
       var m = Math.max(0, Math.min(100, DENS.rrMed / 400 * 100));
       return '<div class="sg5d-ax">'
         + '<div class="sg5d-ax-h"><span>용적률</span><b>' + DENS.rr.toFixed(2) + '%</b></div>'
-        + '<div class="sg5d-track"><i class="sg5d-med" style="left:' + m.toFixed(1) + '%"></i>'
+        + '<div class="sg5d-track">' + tickMarks(4)
+        + '<i class="sg5d-med" style="left:' + m.toFixed(1) + '%"></i>'
         + '<i class="sg5d-dot" style="left:' + p.toFixed(1) + '%"></i></div>'
-        + '<div class="sg5d-scale"><span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>400%</span></div>'
+        + scaleRow(['0%', '100%', '200%', '300%', '400%'])
         + '<div class="sg5d-key"><span><i style="background:var(--v5-brand);border-radius:50%"></i>우리 구역</span>'
         + '<span><i style="background:var(--v5-sub);width:2px;border-radius:1px"></i>부산 중앙값 ' + DENS.rrMed.toFixed(1) + '%</span></div>'
         + '</div>';
@@ -623,9 +646,10 @@
     var mm = Math.max(0, Math.min(100, DENS.bcMed));
     return '<div class="sg5d-ax">'
       + '<div class="sg5d-ax-h"><span>건폐율</span><b>' + DENS.bcLow.toFixed(2) + '~' + DENS.bcHigh.toFixed(2) + '%</b></div>'
-      + '<div class="sg5d-track"><i class="sg5d-band" style="left:' + lo.toFixed(1) + '%;width:' + Math.max(1, hi - lo).toFixed(1) + '%"></i>'
+      + '<div class="sg5d-track">' + tickMarks(4)
+      + '<i class="sg5d-band" style="left:' + lo.toFixed(1) + '%;width:' + Math.max(1, hi - lo).toFixed(1) + '%"></i>'
       + '<i class="sg5d-med" style="left:' + mm.toFixed(1) + '%"></i></div>'
-      + '<div class="sg5d-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>'
+      + scaleRow(['0%', '25%', '50%', '75%', '100%'])
       + '<div class="sg5d-key"><span><i style="background:rgba(31,163,74,.5)"></i>우리 구역(BL별)</span>'
       + '<span><i style="background:var(--v5-sub);width:2px;border-radius:1px"></i>부산 중앙값 ' + DENS.bcMed.toFixed(2) + '%</span></div>'
       + '</div>';

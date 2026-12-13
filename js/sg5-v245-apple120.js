@@ -293,7 +293,7 @@ html[data-theme="dark"] .a120-sw.is-on { background: #2C3540; }
 .a120-lu-wrap { margin: 8px -14px 0; }
 .a120-lu-rail {
   display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden;
-  padding: 0 14px 2px; gap: 0; scroll-padding-left: 92px;
+  padding: 0 14px 2px; gap: 0; scroll-padding-left: 106px;
 }
 .a120-lu-sum {
   margin: 9px 0 0; min-height: 18px; font-size: .66rem; font-weight: 800;
@@ -309,11 +309,16 @@ html[data-theme="dark"] .a120-lu-sum { color: var(--a120-blue-2); }
 .a120-lu-col.is-sel { background: rgba(10,132,255,.06); background: color-mix(in srgb, var(--a120-blue) 6%, transparent); }
 html[data-theme="dark"] .a120-lu-col.is-sel { background: rgba(10,132,255,.12); }
 .a120-lu-labels {
-  position: sticky; left: 0; z-index: 3; flex: 0 0 92px; min-width: 92px;
+  position: sticky; left: 0; z-index: 4; flex: 0 0 92px; min-width: 92px;
   background: var(--a120-tile);
-  box-shadow: 1px 0 0 var(--a120-hair);
+  /* v364 · 사용자 제보 — 레일 왼쪽 여백(14px)까지 같은 색으로 덮어야
+     스크롤된 앞 타입 글자가 왼쪽 틈으로 비쳐 보이지 않는다. */
+  box-shadow: -14px 0 0 var(--a120-tile), 1px 0 0 var(--a120-hair),
+    10px 0 16px -10px rgba(15, 23, 42, .22);
 }
-html[data-theme="dark"] .a120-lu-labels { background: #1B2129; }
+html[data-theme="dark"] .a120-lu-labels { background: #1B2129;
+  box-shadow: -14px 0 0 #1B2129, 1px 0 0 var(--a120-hair),
+    10px 0 16px -10px rgba(0, 0, 0, .55); }
 .a120-lu-h {
   height: 46px; display: flex; flex-direction: column; justify-content: flex-end;
   padding: 0 6px 6px 0;
@@ -1086,7 +1091,13 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
       }
       if (sumEl) sumEl.textContent = sumText(TYPES[i]);
       if (scroll && rail && cols[i]) {
-        var left = cols[i].getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft - 92;
+        /* v364 · 사용자 제보 — 고정 라벨 열(92px)이 레일 왼쪽 여백(14px)에 붙어 있어
+           예전 보정(-92)으로는 고른 열의 앞글자가 라벨 밑으로 14px 파고들었다.
+           라벨 폭 + 여백만큼 빼서 고른 열이 라벨 바로 오른쪽에 서게 한다. */
+        var labEl = rail.querySelector('.a120-lu-labels');
+        var padL = parseFloat(getComputedStyle(rail).paddingLeft) || 14;
+        var stickyW = (labEl ? labEl.offsetWidth : 92) + padL;
+        var left = cols[i].getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft - stickyW;
         try { rail.scrollTo({ left: Math.max(0, left), behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) {}
       }
     }

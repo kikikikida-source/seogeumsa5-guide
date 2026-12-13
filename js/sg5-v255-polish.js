@@ -52,7 +52,10 @@ html:root body .rv-pane .section > .section-desc{ margin: 0 0 var(--v255-s4); }
 html:root body .rv-pane .section :is(.an-stat,.bz-card,.sc-card,.dtl-card,.faq-item,.np-item,.gallery-card,.rg-card,.v4-poll-card,.v2-fact,.sm-kpi-card,.dl-chart-card,.dl-apt-card){
   border-radius: var(--v255-r1);
 }
-html:root body .rv-pane .section :is(.dl-tx,.bx-row,.sc-card,.faq-item){ padding: var(--v255-s3); }
+/* v364 · .bx-row 는 카드가 아니라 카드를 감싸는 li다 — 여기에 padding을 주면
+   카드가 12px씩 안으로 들어가고 그 아래·위에 빈 띠가 생겨, 절대 배치한
+   원문(↗)·담기(☆/＋비교) 버튼이 카드 밖 허공에 떠 버린다(사용자 제보). */
+html:root body .rv-pane .section :is(.dl-tx,.sc-card,.faq-item){ padding: var(--v255-s3); }
 /* 목록 행 사이 — 6·10·14 대신 8·12 */
 html:root body .rv-pane :is(.dl-feed,.bx-rows,.sc-list,.faq-list,.asl-list){ gap: var(--v255-s2); }
 html:root body .rv-pane :is(.dl-meta,.bx-kpis,.an-stat-grid,.v252-tiles){ gap: var(--v255-s2); }

@@ -1,6 +1,8 @@
 /* ============================================================================
    서금사5구역 안내 — v251 ③ 애플 iOS 캘린더 (월간) + 내 일정 + 휴대폰 달력 연동
    v338 — 명절·공휴일·절기·음력 표시 · 라벨형/바형 칸 · 관심구역 일정
+   v364 — 평일 24절기·잡절 라벨은 달력에서 뺀다(공휴일·명절 전야만 남김).
+          오늘·고른 날 표시를 삼성 캘린더처럼 숫자 배지 + 얇은 테두리로 간소화.
    - #scheduleCal 안에서 기존 타임라인(scTl)은 '목록'으로 그대로 쓰고,
      기본 화면을 애플 캘린더식 월간 그리드로 바꾼다.
    - 카테고리: 전체 · 총회/간담회 · 인가/공고 · 주변 입주 · 내 일정
@@ -135,9 +137,14 @@
     var p = mk.split('.');
     return (t.indexOf('윤') === 0 ? '윤' : '') + p[0] + '월 ' + p[1] + '일';
   }
+  /* v364 · 사용자 요청 — 삼성 캘린더처럼 공휴일·명절만 보이게 한다.
+     평일 24절기(대설·동지…)와 잡절(초복·칠석·정월대보름…)은 달력에 적지 않고,
+     명절 전야만 초록 라벨로 남긴다(자료 자체는 지우지 않고 여기서 걸러 쓴다). */
+  var ANN_KEEP = { '크리스마스 이브': 1, '섣달 그믐날': 1 };
   function annOn(key) {
     var a = ANN[key];
-    return a ? String(a).split('·') : [];
+    if (!a) return [];
+    return String(a).split('·').filter(function (t) { return ANN_KEEP[t]; });
   }
   function cellTitleOf(e) {
     if (e.cat === 'interest') return (e.zone ? e.zone + ' ' : '') + (e.stage || e.title);
@@ -377,10 +384,10 @@
       }).map(function (c) {
         return '<span><i style="background:' + CAT[c].color + '"></i>' + CAT[c].name + '</span>';
       }).join('')
-      + '<span><i class="ica-sw-hol"></i>공휴일</span><span><i class="ica-sw-ann"></i>절기·기념일</span>'
+      + '<span><i class="ica-sw-hol"></i>공휴일</span><span><i class="ica-sw-ann"></i>명절 전야</span>'
       + '</div>';
     out += '<p class="ica-hint">공휴일·명절은 날짜 숫자를 빨간색으로, 이름은 붉은 라벨로 표시합니다(2025~2027년, 한국천문연구원 월력요항 기준). '
-      + '절기·기념일은 초록 라벨, 일요일 칸에는 음력 날짜를 적었습니다. 날짜를 누르면 아래에 하루 일정이 나옵니다.</p>';
+      + '명절 전야(크리스마스 이브·섣달 그믐날)는 초록 라벨, 일요일 칸에는 음력 날짜를 적었습니다. 날짜를 누르면 아래에 하루 일정이 나옵니다.</p>';
     return out;
   }
 
@@ -836,6 +843,25 @@
 #scheduleCal .ica-zadd{border-style:dashed}
 #scheduleCal .ica-zadd:active,#scheduleCal .ica-zchip:active{transform:scale(.96)}
 #scheduleCal .ica-zrow+.ica-wk{padding-top:0}
+
+/* ══ v364 · 오늘·고른 날 표시 간소화 (삼성 캘린더 참고) ══════════════════════
+   사용자 요청 — "당일날 표시도 저렇게 간소화해서 표시해줘"
+   예전: 숫자를 감싸는 큰 빨간 원 + 파란 링 + 칸 전체 파란 배경(자리차지).
+   지금: 오늘 숫자만 진한 둥근 사각 배지(흰 글씨), 칸은 얇은 1.5px 테두리.
+        고른 날도 배경 채우기 없이 테두리만 — 아래 일정 글자를 가리지 않는다. */
+#scheduleCal .ica-cell.is-today .n,
+#scheduleCal .ica-cell.is-today.is-sel .n{background:#111318;color:#fff;font-weight:800;
+  border-radius:7px;box-shadow:none}
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-today .n,
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-today.is-sel .n{background:#F2F3F7;color:#0B0E13}
+#scheduleCal .ica-cell.is-sel:not(.is-today) .n{background:transparent;font-weight:800}
+#scheduleCal .ica-cell.is-sel{background:transparent}
+#scheduleCal .ica-cell.is-today,
+#scheduleCal .ica-cell.is-sel{box-shadow:inset 0 0 0 1.5px rgba(60,60,67,.5)}
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-today,
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-sel{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.42)}
+#scheduleCal .ica-cell.is-sel:not(.is-today){box-shadow:inset 0 0 0 1.5px rgba(0,122,255,.5)}
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-sel:not(.is-today){box-shadow:inset 0 0 0 1.5px rgba(90,170,255,.55)}
 
 /* 관심구역 시트 */
 .ica-zlist{margin-top:10px;border-top:.5px solid rgba(60,60,67,.12);max-height:46vh;overflow-y:auto;

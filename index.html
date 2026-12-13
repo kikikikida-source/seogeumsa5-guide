@@ -3458,7 +3458,7 @@
       appearance: none;
       width: 100%;
       height: 28px;
-      margin-top: 2px;
+      margin-top: 12px;
       background: transparent;
       cursor: pointer;
       display: block;
@@ -3492,7 +3492,57 @@
       border-radius: 50%;
       background: #fff8e6;
       border: 3px solid #0284C7;
+      transform: translateY(0);
     }
+
+    /* ── v364 · 슬라이더 손잡이 통일 ─────────────────────────────────────
+       사용자 제보: 손잡이가 반투명해 뒤 파란 바가 비치고 2중 레이어처럼 보이며,
+       트랙과 세로 정렬도 어긋난다(전역 유리 손잡이 26px · margin-top -10.5px).
+       사이트의 모든 range 손잡이를 완전 불투명 흰 원 22px + 1px 테두리 + 그림자 하나로. */
+    html:root body input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px !important;
+      height: 22px !important;
+      margin-top: -7.5px !important;
+      border-radius: 50% !important;
+      border: 1px solid rgba(15, 23, 42, 0.16) !important;
+      background: #ffffff !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2) !important;
+      transition: none !important;
+    }
+    html:root body input[type="range"]::-moz-range-thumb {
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50% !important;
+      border: 1px solid rgba(15, 23, 42, 0.16) !important;
+      background: #ffffff !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2) !important;
+    }
+    html[data-theme="dark"] body input[type="range"]::-webkit-slider-thumb {
+      background: #F4F6FA !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+    }
+    html[data-theme="dark"] body input[type="range"]::-moz-range-thumb {
+      background: #F4F6FA !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+    }
+    /* 누를 때 커지던 돋보기 손잡이도 같은 손잡이로 (이중 레이어 방지) */
+    html:root body input[type="range"].is-lens::-webkit-slider-thumb,
+    html:root body input[type="range"].sg5-range.is-lens::-webkit-slider-thumb {
+      width: 22px !important;
+      height: 22px !important;
+      margin-top: -7.5px !important;
+      border: 1px solid rgba(15, 23, 42, 0.16) !important;
+      background: #ffffff !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2) !important;
+    }
+    /* 손잡이 위 말풍선이 제목과 부딪히던 문제 — 이 카드는 바로 위에 '연 710만 원'이
+       크게 적혀 있어 말풍선이 겹치기만 한다. 이 슬라이더에서는 말풍선을 쓰지 않는다. */
+    .v2-assume .sg5-rng-tip { display: none !important; }
+    .v2-assume input[type="range"].v2-range { margin-top: 8px; }
 
     .v2-assume-ticks {
       display: flex;
@@ -7607,7 +7657,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v363.0';
+      window.SG5_BUILD_VERSION = 'v364.0';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -15230,6 +15280,25 @@ body > .arc-modal-backdrop:not(.open) { display: none !important; }
 .bx-mine-tag { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; font-style: normal; font-size: 0.56rem; font-weight: 900; background: var(--bx-s1); color: #FFFFFF; }
 :root[data-theme="dark"] .bx-mine-tag { color: #0B1220; }
 .bx-empty { padding: 16px 10px; text-align: center; font-size: 0.72rem; color: var(--muted); }
+
+/* ── v364 · 구역 목록 카드 — 원문(↗)·담기(☆·＋비교)를 카드 안 한 줄에 ──────────
+   사용자 제보: 카드 아래에 텅 빈 공간이 생기고 ↗ · ＋비교가 허공에 뜬다.
+   원인은 카드를 감싼 li(.bx-row)에 12px padding이 붙어 카드가 안으로 밀리고,
+   절대 배치한 버튼이 그 빈 띠에 떨어진 것 — padding을 걷어내고
+   세 버튼을 카드 마지막 줄(`통합 지도에서 보기 ›`) 오른쪽 끝에 나란히 앉힌다. */
+#bxRows .bx-row { padding: 0; }
+#bxRows .bx-row-a { padding: 8px 10px; }
+#bxRows .bx-row .bx-row-ext {
+  position: absolute; top: auto; right: 8px; bottom: 6px; width: 18px; height: 18px;
+  display: grid; place-items: center; font-size: 0.6rem; line-height: 1;
+  border-radius: 50%; background: var(--card-tint); border: 1px solid var(--border-soft);
+  color: var(--muted); text-decoration: none; z-index: 3;
+}
+#bxRows .bx-row .v255star {
+  position: absolute; top: auto; bottom: 2px; right: 30px; transform: none;
+  width: 26px; height: 26px; display: grid; place-items: center; font-size: 0.92rem;
+}
+#bxRows .bx-row .sg5-cmp-add { position: absolute; top: auto; right: 60px; bottom: 6px; z-index: 3; }
 
 .bx-foot { margin: 10px 0 0; font-size: 0.63rem; line-height: 1.55; color: var(--muted); word-break: keep-all; }
 .bx-foot a { color: var(--gold-deep); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
@@ -58159,7 +58228,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
-<script src="js/sg5-v245-apple120.js?v=245" defer></script>
+<script src="js/sg5-v245-apple120.js?v=364" defer></script>
 <script src="js/sg5-v246-apple-motion.js?v=344" defer></script>
 <script src="js/sg5-v247-searchdock.js?v=247.2" defer></script>
 <script src="js/sg5-v248-motion.js?v=322" defer></script>
@@ -58174,13 +58243,13 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v361-calapp.js?v=361.1" defer></script>
-<script src="js/sg5-v251-cal.js?v=347" defer></script>
+<script src="js/sg5-v251-cal.js?v=364" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
 <script src="js/sg5-v252-feat.js?v=344" defer></script>
-<script src="js/sg5-v253-r5a.js?v=363" defer></script>
+<script src="js/sg5-v253-r5a.js?v=364" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
-<script src="js/sg5-v255-polish.js?v=257" defer></script>
+<script src="js/sg5-v255-polish.js?v=364" defer></script>
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
 <script src="js/sg5-v255-info.js?v=257" defer></script>
 <script src="js/sg5-v255-feat.js?v=257" defer></script>
@@ -58215,6 +58284,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v314-news-audio.js?v=337" defer></script>
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
 <script src="js/sg5-v323-subbar.js?v=323.1" defer></script>
+<script src="js/sg5-v364-follow.js?v=364" defer></script>
 <!-- v328 · 네이버 카페 수준 전환 — 전환 창으로 전체 훑기를 창 뒤로(프레임당 6ms) · 페이드 스루 걷기(글자 겹침 0) · 헤더 높이 고정 -->
 <script src="js/sg5-v328-smooth.js?v=328" defer></script>
 <!-- v329 · 쾌적한 사용환경 1차 — 홈 3중 중복 정리 · 세금/이주비/비교 계산기 한 카드로 · 긴 쟁점·권리 카드 기본 접힘 · 자투리 기호 -->
