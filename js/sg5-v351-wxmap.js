@@ -551,10 +551,11 @@
     + '.wxm-segs{left:6px;top:6px;padding:2px}'
     + '.wxm-seg{font-size:10.5px;padding:4px 7px;border-radius:7px}'
     + '.wxm-ft{font-size:9.5px}'
-    /* v356 — 아주 좁은 카드에서는 펼치기 글자를 빼고 화살표만 */
+    /* v356 — 아주 좁은 카드(아주 크게 360px 등)에서는 '펼치기' 글자와 제목을 빼고
+       🌦 + 오늘 기온 + 화살표만 한 줄로 — 기온이 두 줄로 쪼개지지 않게. */
     + '.wxm-cta .wxm-cta-l{display:none}'
-    + '.wxm-st{flex-wrap:wrap;row-gap:0}'
-    + '.wxm-st em{white-space:normal;overflow:visible}'
+    + '.wxm-st b{display:none}'
+    + '.wxm-st em .wxm-dot{display:none}'
     + '}'
     + '.wxm-skel{padding:10px 14px 16px}'
     + '.wxm-skel i{display:block;height:12px;border-radius:6px;background:rgba(120,145,170,.18);margin:8px 0}'
@@ -597,13 +598,13 @@
   function cardHTML() {
     if (!GEO) return '';
     var sum = summaryText();
-    var sumTxt = sum ? ('· ' + sum) : (S.loading ? '불러오는 중…' : '지금은 받지 못했어요');
+    var sumTxt = sum || (S.loading ? '불러오는 중…' : '지금은 받지 못했어요');
     /* v356 — 헤더는 한 줄(아이콘 · 제목 · 오늘 기온 · 펼치기/접기) + 오른쪽 작은 공유 버튼 */
     var h = '<div class="wxm-hd">'
       + '<button type="button" class="wxm-sum" data-wxm-toggle aria-expanded="' + (S.open ? 'true' : 'false')
       + '" aria-controls="wxmBody" aria-label="전국날씨 지도 ' + (S.open ? '접기' : '펼치기') + '">'
       + '<span class="wxm-ico" aria-hidden="true">🌦</span>'
-      + '<span class="wxm-st"><b>오늘 전국날씨</b><em>' + esc(sumTxt) + '</em></span>'
+      + '<span class="wxm-st"><b>오늘 전국날씨</b><em>' + (sum ? '<span class="wxm-dot">· </span>' : '') + esc(sumTxt) + '</em></span>'
       + '<span class="wxm-cta"><span class="wxm-cta-l">' + (S.open ? '접기' : '펼치기') + '</span>'
       + '<i class="wxm-cv" aria-hidden="true">▾</i></span>'
       + '</button>'
