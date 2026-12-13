@@ -1323,17 +1323,38 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
       if (note) note.innerHTML = '내 서류 D-Day <b>' + (Array.isArray(mine) ? mine.length : 0) + '건</b>도 함께 담깁니다. ' +
         '일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 같은 UID라 중복으로 들어가지 않습니다.';
     }
+    function upcomingEvents() {
+      var out = [];
+      try {
+        var ev = (window.sg5Calendar && window.sg5Calendar.events) || [];
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        ev.forEach(function (x) {
+          if (!x || !x.y || !x.p || x.p === 'half' || x.p === 'none') return;
+          if (new Date(x.y, x.m - 1, x.d || 1) < today) return;
+          out.push(x);
+        });
+      } catch (e) {}
+      return out;
+    }
+    /* v361 — 전용 앱(APK)은 blob: 내려받기를 막는다. 앱 안에서는 .ics 대신
+       달력 앱·구글 캘린더·문구 복사 시트로 잇고, 거짓 '저장했습니다' 토스트를 띄우지 않는다. */
+    function appCalendarSheet() {
+      if (!(window.SG5CalApp && window.SG5CalApp.isApp())) return false;
+      return !!window.SG5CalApp.open({ events: upcomingEvents() });
+    }
     card.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null;
       if (!t) return;
       if (t.closest('#a246CalSave')) {
         var text = combinedIcs();
         if (!/BEGIN:VEVENT/.test(text)) { toast('담을 일정이 없습니다.'); return; }
+        if (appCalendarSheet()) return;
         if (downloadIcs(name, text)) toast('캘린더 파일을 저장했습니다. 열어서 추가하세요.');
         else toast('파일을 저장하지 못했습니다. 브라우저를 바꿔 보세요.');
         return;
       }
       if (t.closest('#a246CalShare')) {
+        if (appCalendarSheet()) return;
         var txt2 = combinedIcs();
         var f = null;
         try { f = new File([txt2], name, { type: 'text/calendar' }); } catch (err) { f = null; }

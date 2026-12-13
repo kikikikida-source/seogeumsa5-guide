@@ -7607,7 +7607,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v360.0';
+      window.SG5_BUILD_VERSION = 'v361.0';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -55244,6 +55244,8 @@ body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; use
         var id = icsBtn.getAttribute('data-cal-ics');
         var ev = EVENTS.filter(function (x) { return x.id === id; })[0];
         if (!ev) return;
+        /* v361 — 전용 앱(APK)은 blob: 내려받기를 막는다. 앱 안에서는 달력 앱·구글 캘린더·문구 복사로 잇는다 */
+        if (window.SG5CalApp && window.SG5CalApp.isApp() && window.SG5CalApp.open({ events: [ev] })) return;
         download(fileSlug(ev), icsWrap([ev], ev.title));
         toast('캘린더 파일을 저장했습니다. 열어서 일정을 추가하세요.');
         return;
@@ -55267,6 +55269,7 @@ body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; use
         var dated = EVENTS.filter(function (x) { return matchFilter(x) && x.y && x.p !== 'half' && !isPast(x); })
           .sort(function (a, b) { return sortKey(a) - sortKey(b); });
         if (!dated.length) { toast('저장할 일정이 없습니다.'); return; }
+        if (window.SG5CalApp && window.SG5CalApp.isApp() && window.SG5CalApp.open({ events: dated })) return;
         download('seogeumsa5-주요일정-모두저장.ics', icsWrap(dated, '서금사5 주요 일정 · 주변 입주물량'));
         toast(dated.length + '건을 캘린더 파일로 저장했습니다.');
       }
@@ -58125,6 +58128,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v304-ios2.js?v=326" defer></script>
 <script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
+<script src="js/sg5-v361-calapp.js?v=361" defer></script>
 <script src="js/sg5-v251-cal.js?v=347" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>

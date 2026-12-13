@@ -613,6 +613,10 @@
   }
 
   function addToPhone(ev) {
+    /* v361 — 전용 앱(APK)은 blob: 내려받기를 막고 네이티브 토스트만 띄운다.
+       그래서 앱 안에서는 .ics 를 부르지 않고 달력 앱·구글 캘린더·문구 복사 시트로 잇는다.
+       (거짓 '저장했습니다' 토스트를 띄우지 않는다) */
+    if (window.SG5CalApp && window.SG5CalApp.isApp() && window.SG5CalApp.open({ events: [ev] })) return;
     var text = icsOf(ev), name = fileName(ev);
     try {
       var file = new File([text], name, { type: 'text/calendar' });
