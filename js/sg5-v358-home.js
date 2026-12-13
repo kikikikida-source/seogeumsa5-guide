@@ -122,6 +122,7 @@
     '.sg5ms-s{margin:0 0 10px;font-size:.74rem;line-height:1.5;color:var(--muted,#6b7684);word-break:keep-all;}',
     '#sg5MySheet .rv-sheet-card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}',
     '#sg5MySheet .section{padding-top:0;}',
+    '#sg5MySheet .an-my-cta{display:none !important;}',
     '.sg5ms-more{display:block;width:100%;margin:10px 0 0;padding:9px;border:0;border-radius:12px;',
     'background:rgba(15,42,74,.05);color:var(--ink,#333d4b);font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;}',
 
