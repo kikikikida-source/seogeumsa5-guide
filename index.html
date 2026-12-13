@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v334.1';
+      window.SG5_BUILD_VERSION = 'v335';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -57682,7 +57682,9 @@ html:root[data-theme="dark"] .rv-tabbar {
    - js/sg5-subway-geo.js: OpenStreetMap 부산 도시철도 노선 관계의 실제 선로 형상 +
      실제 지하철 출입구(railway=subway_entrance, ref 번호)를 미리 받아 둔 정적 파일.
      → 실행 중 외부 API 호출 없이 즉시 그린다.
-   - 선로는 Catmull-Rom 보간으로 다듬은 좌표(빌드 시 계산)라 역 사이가 각지지 않는다.
+   - 선로 좌표는 v335에 `scripts/clean_subway_geo.py`로 미리 다듬어 둔다:
+     OSM way 조각을 이어 붙이며 생긴 되짚기·스파이크(뒤로 튀는 꼬리)를 걷어내고
+     역 위치를 기준점으로 이동평균을 걸어 모서리를 둥글린다. 그래서 이음매가 각지지 않는다.
    - 역 점은 선로 위로 스냅한 좌표를 쓴다. 환승역은 흰 알약 + 호선 색 점 2개.
    - 출입구 번호(노란 배지)는 확대 16 이상에서 화면 안 것만.
    - 지도 레이어 시트의 `지하철 노선` 스위치(기본 ON)와 100% 연동한다. */
@@ -58444,7 +58446,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 }
 </style>
 
-<script src="js/sg5-subway-geo.js?v=197" defer></script>
+<script src="js/sg5-subway-geo.js?v=335" defer></script>
 <script src="js/sg5-v184.js?v=227" defer></script>
 <script src="js/sg5-v185.js?v=191" defer></script>
 <script src="js/sg5-v186.js?v=191" defer></script>
