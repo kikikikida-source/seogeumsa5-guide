@@ -1032,8 +1032,8 @@
       haptic('save');
       var all = ddayItems().filter(function (o) { return !!o.date; });
       if (!all.length) { msg('먼저 일정을 담아 주세요.', true); return; }
-      icsDownload(all, '서금사5구역-D-Day');
-      msg('캘린더 파일을 내려받았습니다. 열어서 추가하세요.');
+      var r223 = icsDownload(all, '서금사5구역-D-Day');
+      if (r223 !== 'sheet') msg('캘린더 파일을 내려받았습니다. 열어서 추가하세요.');
     });
 
     paint();
@@ -1111,6 +1111,9 @@
     return lines.map(icsFold).join('\r\n');
   }
   function icsDownload(items, name) {
+    /* v361 — 전용 앱(APK)은 blob: 내려받기를 막는다. 앱 안에서는 달력 앱·구글 캘린더·문구 복사로 잇는다 */
+    if (window.SG5CalApp && window.SG5CalApp.isApp()
+      && window.SG5CalApp.open({ events: (items || []).slice() })) return 'sheet';
     try {
       var stamp = icsStamp();
       var head = [

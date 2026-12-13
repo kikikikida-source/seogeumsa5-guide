@@ -47,10 +47,19 @@
   }
 
   /* ── 일정 → 앱·구글 캘린더용 값 ────────────────────────────── */
+  function dateParts(ev) {
+    var s = String(ev.date || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      return { y: +s.slice(0, 4), m: +s.slice(5, 7), d: +s.slice(8, 10), fromString: true };
+    }
+    return { y: +ev.y, m: +ev.m || 1, d: +ev.d || 1, fromString: false };
+  }
+  function titleOf(ev) { return plain(ev.title || ev.label); }
   function specOf(ev) {
-    var y = +ev.y, m = +ev.m, d = +ev.d || 1;
-    var sp = { title: plain(ev.title) || '일정', place: plain(ev.place), desc: plain(ev.desc), allDay: true };
-    if (ev.p === 'day' && ev.start) {
+    var dt = dateParts(ev), y = dt.y, m = dt.m, d = dt.d;
+    var sp = { title: titleOf(ev) || '일정', place: plain(ev.place), desc: plain(ev.desc || ev.note), allDay: true };
+    var dayLike = (ev.p === 'day' || dt.fromString || ev.p === 'half');
+    if (dayLike && ev.start) {
       var a = String(ev.start).split(':'), b = String(ev.end || ev.start).split(':');
       var h1 = +a[0] || 0, n1 = +a[1] || 0, h2 = +b[0] || 0, n2 = +b[1] || 0;
       sp.allDay = false;
@@ -60,7 +69,7 @@
       sp.gcal = ymd(y, m, d) + 'T' + pad(h1) + pad(n1) + '00/' + ymd(y, m, d) + 'T' + pad(h2) + pad(n2) + '00';
       sp.when = y + '. ' + pad(m) + '. ' + pad(d) + '. (' + WEEK[new Date(y, m - 1, d).getDay()] + ') '
         + a[0] + ':' + (a[1] || '00') + (ev.end ? '~' + b[0] + ':' + (b[1] || '00') : '');
-    } else if (ev.p === 'day') {
+    } else if (dayLike) {
       sp.sMs = new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
       sp.eMs = sp.sMs + 86400000;
       sp.gcal = ymd(y, m, d) + '/' + nextDay(y, m, d);
@@ -247,17 +256,24 @@
   }
 
   /* 월 단위(날짜 미정) 일정은 그 달 마지막 날로 놓아, 확정 날짜 일정이 먼저 오게 한다 */
+  function todayMs() {
+    var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime();
+  }
   function keyOf(ev) {
-    var y = +ev.y, m = +ev.m || 1, d = +ev.d || 1;
-    if (ev.p !== 'day') d = new Date(y, m, 0).getDate();
+    var dt = dateParts(ev), y = dt.y, m = dt.m, d = dt.d;
+    if (!dt.fromString && ev.p !== 'day') d = new Date(y, m, 0).getDate();
     return new Date(y, m - 1, d).getTime();
   }
 
   /* events: 사이트 공통 일정 배열. 여러 건이면 가장 가까운 일정을 시트 머리에 쓴다. */
   function open(opts) {
-    var list = ((opts && opts.events) || []).filter(function (e) { return e && e.title && e.y; });
+    var list = ((opts && opts.events) || []).filter(function (e) { return e && titleOf(e) && (e.y || e.date); });
     if (!list.length) return false;
-    list = list.slice().sort(function (a, b) { return keyOf(a) - keyOf(b); });
+    list = list.slice().sort(function (a, b) {
+      var pa = keyOf(a) < todayMs(), pb = keyOf(b) < todayMs();
+      if (pa !== pb) return pa ? 1 : -1;      /* 지난 일정은 뒤로 */
+      return keyOf(a) - keyOf(b);
+    });
     var main = list[0], sp = specOf(main);
 
     style();

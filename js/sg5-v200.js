@@ -1414,7 +1414,12 @@
     ];
     return head.map(icsFold).join('\r\n') + '\r\n' + events.map(function (e) { return icsOne(e, stamp); }).join('\r\n') + '\r\nEND:VCALENDAR\r\n';
   }
-  function downloadIcs(name, text) {
+  function downloadIcs(name, text, items) {
+    /* v361 — 전용 앱(APK)은 blob: 내려받기를 막는다. 앱 안에서는 달력 앱·구글 캘린더·문구 복사로 잇는다 */
+    if (window.SG5CalApp && window.SG5CalApp.isApp()
+      && window.SG5CalApp.open({ events: (items || []).map(function (o) {
+        return { title: o.label + ' 제출 마감', date: o.date, desc: '서금사5구역 조합원 서류 제출 마감 · 날짜는 조합 공고·통지서로 다시 확인하세요.' };
+      }) })) return;
     try {
       var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -1425,8 +1430,8 @@
       toast('캘린더 파일(' + name + ')을 저장했습니다.');
     } catch (e) { toast('파일을 저장하지 못했습니다. 브라우저를 바꿔 보세요.', 'err'); }
   }
-  function icsDownloadOne(o) { downloadIcs('서금사5-서류-' + o.label.replace(/[\\/:*?"<>|\s]+/g, '') + '-' + o.date + '.ics', icsWrap([o], '서금사5구역 내 서류')); }
-  function icsDownloadAll(list) { downloadIcs('서금사5-내서류-DDay-' + compact() + '.ics', icsWrap(list, '서금사5구역 내 서류 D-Day')); }
+  function icsDownloadOne(o) { downloadIcs('서금사5-서류-' + o.label.replace(/[\\/:*?"<>|\s]+/g, '') + '-' + o.date + '.ics', icsWrap([o], '서금사5구역 내 서류'), [o]); }
+  function icsDownloadAll(list) { downloadIcs('서금사5-내서류-DDay-' + compact() + '.ics', icsWrap(list, '서금사5구역 내 서류 D-Day'), list); }
 
   /* ═══════════════════════════════════════════════════════════════════════
      5) 스켈레톤 로딩 확장

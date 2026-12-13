@@ -501,6 +501,15 @@
         }
         if (e.target.closest && e.target.closest('#sg5McIcs')) {
           if (!isYmd(MOVE.date)) { toast('이사 예정일을 먼저 넣어 주세요.'); return; }
+          /* v361 — 전용 앱(APK)은 blob: 내려받기를 막는다. 앱 안에서는 달력 앱·구글 캘린더·문구 복사로 잇는다 */
+          if (window.SG5CalApp && window.SG5CalApp.isApp()) {
+            var rows0 = moveDates(MOVE.date, MOVE.tenant) || [];
+            var evs0 = rows0.filter(function (r) { return !(MOVE.tenant === 'no' && r.k === '명도 통지'); })
+              .map(function (r) {
+                return { title: '이사 준비 · ' + r.k, date: r.date, desc: String(r.note || '').replace(/<[^>]+>/g, '') };
+              });
+            if (window.SG5CalApp.open({ events: evs0 })) return;
+          }
           var txt = moveIcs(MOVE.date, MOVE.tenant);
           var ok = download('seogeumsa5-이사준비-' + MOVE.date + '.ics', txt);
           if (ok) { haptic(12); toast('이사 준비 5개 일정을 .ics로 저장했습니다. 열어서 달력에 추가하세요.'); }
