@@ -320,7 +320,7 @@ body.sg5cc-lock{overflow:hidden}
   /* ── 데이터 ─────────────────────────────────────────────────────── */
   /* v366.3 — 만화 이미지(상단 배너 포함)가 바뀌면 이 값을 올린다.
      Stale-While-Revalidate 캐시에 옛 이미지가 남아 있지 않도록 주소에 붙인다. */
-  var IMG_VER = '366.3';
+  var IMG_VER = '367.2';
   function withImgVer(u) {
     if (!u) return u;
     return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + IMG_VER;
