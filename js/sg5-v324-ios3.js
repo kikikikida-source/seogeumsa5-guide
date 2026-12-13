@@ -144,9 +144,8 @@
     'html:root[data-theme="dark"] body #share .qr-zoom button{background:rgba(255,255,255,.12);color:#F2F2F7;}',
 
     /* ══ #34 0·개수 표현 통일 — 단위 없는 숫자에 단위 ════════════════ */
-    'html:root body #v252School .v252-count b em.u{font-style:normal;font-size:11px;font-weight:700;color:var(--v324-gray);margin-left:1px;letter-spacing:0;}',
-    'html:root body #v252School .v252-tile b em{font-variant-numeric:tabular-nums;}',
-
+    /* (v344) #v252School '걸어서 몇 분' 섹션이 상단 도보 카드와 중복이라 사라져,
+       그 카드 전용이던 두 규칙(.v252-count em.u · .v252-tile em)은 함께 걷었다. */
     /* ══ #41 카드 → 상세 줌 모프(확장) — 같은 화면 다른 요소는 흐림 ══ */
     'html:root body section.section.sg5z-dim{opacity:.34 !important;transition:opacity .22s ease;}',
     'html:root body .sg5z-zooming{will-change:transform,opacity;}',

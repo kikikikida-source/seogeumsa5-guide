@@ -10,7 +10,7 @@
    B. 새 인포그래픽 3종
      ⑤ 공사비·사업 지연 인플레이션 시계        #delay 안
      ⑥ 보유 vs 전세 vs 신축 수익률 3단 스펙 바  #safetyMargin 뒤
-     ⑦ 학군·생활권 도보 노선도 타임라인         #walkCommute 안
+     ⑦ (v344 삭제) 학군·생활권 도보 노선도 타임라인  #walkCommute 안 — 상단 카드와 중복
    C. 실용 기능 3종
      ⑧ (v322 삭제) 내 분담금 시나리오 3슬롯 저장·비교
      ⑨ 주요 일정 .ics 원클릭 저장·공유          #scheduleCal 안
@@ -269,23 +269,6 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
 .a246-spec-bar i.g { background: var(--a246-green); }
 .a246-spec-bar i.a { background: var(--a246-amber); }
 
-/* ── ⑦ 도보 노선도 ───────────────────────────────────────────────── */
-.a246-line { list-style: none; margin: 10px 0 0; padding: 0 0 0 4px; position: relative; }
-.a246-line::before { content: ""; position: absolute; left: 15px; top: 12px; bottom: 14px; width: 3px; border-radius: 3px;
-  background: linear-gradient(180deg, #34c759 0%, #0a84ff 46%, #ff9f0a 100%); opacity: .55; }
-.a246-stop { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 0 8px 30px; }
-.a246-stop::before { content: ""; position: absolute; left: 9px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px;
-  border-radius: 50%; background: #fff; border: 3px solid var(--a246-blue); box-shadow: 0 0 0 3px rgba(10,132,255,.10); }
-html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
-.a246-stop.g-flat::before { border-color: var(--a246-green); box-shadow: 0 0 0 3px rgba(52,199,89,.12); }
-.a246-stop.g-up::before { border-color: var(--a246-amber); box-shadow: 0 0 0 3px rgba(255,159,10,.12); }
-.a246-stop.g-down::before { border-color: var(--a246-blue); box-shadow: 0 0 0 3px rgba(10,132,255,.12); }
-.a246-stop-b { min-width: 0; flex: 1 1 auto; }
-.a246-stop-b b { display: block; font-size: .8rem; font-weight: 900; letter-spacing: -.03em; }
-.a246-stop-b small { display: block; margin-top: 1px; font-size: .62rem; font-weight: 600; color: var(--a246-sub); word-break: keep-all; }
-.a246-stop-t { flex: 0 0 auto; text-align: right; }
-.a246-stop-t b { display: block; font-size: .92rem; font-weight: 900; letter-spacing: -.04em; }
-.a246-stop-t small { display: block; font-size: .58rem; font-weight: 800; color: var(--a246-sub); }
 .a246-pill-tag { display: inline-flex; align-items: center; gap: 3px; height: 19px; padding: 0 7px; border-radius: 999px;
   font-size: .57rem; font-weight: 900; background: var(--a246-soft); color: var(--a246-sub); }
 
@@ -1185,124 +1168,16 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
   }
 
   /* ═══════════════════════════════════════════════════════════════════
-     ⑦ 학군·생활권 도보 노선도 타임라인 (#walkCommute)
+     ⑦ (v344 삭제) 학군·생활권 도보 노선도 타임라인 — 상단 도보 카드(통학로 탭)와
+        서명초·동현중·서동역·금사역·온천장역·부산대역·명륜역 시간이 그대로 겹쳐
+        사용자 요청(2026-12-13 “중복되는 것들이라서 없애도 될 것 같애”)으로 뺐다.
+        옛 캐시 화면에 남아 있는 .a246-walkline 카드가 있으면 지운다.
      ═══════════════════════════════════════════════════════════════════ */
-  var WALK_FALLBACK = [
-    { n: '서명초등학교', m: '100m', t: '2분', s: '경계 바로 옆 · 평지', g: 'flat' },
-    { n: '4호선 서동역', m: '400m', t: '7분', s: '평지', g: 'flat' },
-    { n: '4호선 금사역', m: '1.2km', t: '18분', s: '완만', g: 'down' },
-    { n: '1호선 온천장역', m: '1.1km', t: '17분', s: '내리막', g: 'down' },
-    { n: '1호선 부산대역', m: '1.9km', t: '29분', s: '내리막', g: 'down' }
-  ];
-
-  var WALK_ORDER = ['서명초', '동현중', '서동역', '금사역', '온천장역', '부산대역', '명륜역'];
-
-  function cleanName(el) {
-    var out = '';
-    for (var i = 0; i < el.childNodes.length; i++) {
-      var n = el.childNodes[i];
-      if (n.nodeType === 3) out += n.nodeValue;
+  function dropWalkLine() {
+    var old = $$('.a246-walkline');
+    for (var i = 0; i < old.length; i++) {
+      if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
     }
-    out = out.replace(/\s+/g, ' ').trim();
-    return out || String(el.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function walkTiles() {
-    var out = [];
-    var tiles = $$('#walkCommute .wk-tile');
-    for (var i = 0; i < tiles.length; i++) {
-      var kEl = tiles[i].querySelector('.wk-tile-k');
-      var bEl = tiles[i].querySelector('b');
-      var sEl = tiles[i].querySelector('.wk-tile-s');
-      if (!kEl) continue;
-      var k = String(kEl.textContent || '').replace(/\s+/g, ' ').trim();
-      var dist = (sEl ? String(sEl.textContent || '') : '').replace(/\s+/g, ' ').trim();
-      var dm = dist.match(/^([\d.]+\s*k?m)/i);
-      out.push({ k: k, t: bEl ? String(bEl.textContent || '').trim() : '', d: dm ? dm[1].replace(/\s+/g, '') : '' });
-    }
-    return out;
-  }
-
-  function walkRows() {
-    var sec = $('walkCommute');
-    if (!sec) return WALK_FALLBACK;
-    var tiles = walkTiles();
-    var rows = $$('.wk-row', sec);
-    var out = [];
-    for (var i = 0; i < rows.length; i++) {
-      var nmEl = rows[i].querySelector('.wk-nm');
-      var tmEl = rows[i].querySelector('.wk-time');
-      var subEl = rows[i].querySelector('.wk-sub');
-      if (!nmEl || !tmEl) continue;
-      var nm = cleanName(nmEl);
-      var timeText = String(tmEl.textContent || '').replace(/\s+/g, ' ').trim();
-      var mm = timeText.match(/(\d+)\s*분/);
-      if (!nm || !mm) continue;
-      var smallEl = tmEl.querySelector('small');
-      var gradeTxt = smallEl ? String(smallEl.textContent || '').trim() : '';
-      var sub = subEl ? String(subEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
-      var full = timeText + ' ' + sub;
-      var grade = 'flat';
-      if (/내리막|완만/.test(full)) grade = 'down';
-      else if (/오르막|고갯길/.test(full)) grade = 'up';
-      /* 거리 — 요약 타일이 있으면 그 값을, 없으면 '1.2km' 처럼 문장 끝에 붙은 값만 */
-      var dist = '';
-      for (var t = 0; t < tiles.length; t++) {
-        if (tiles[t].k && (nm.indexOf(tiles[t].k.replace(/^[0-9]호선\s*/, '')) >= 0 || tiles[t].k.indexOf(nm) >= 0)) { dist = tiles[t].d; break; }
-      }
-      if (!dist) {
-        var dm = sub.match(/([\d.]+\s*k?m)(?=\s*[,·)~]|\s*$)/i);
-        if (dm) dist = dm[1].replace(/\s+/g, '');
-      }
-      var dup = false;
-      for (var k2 = 0; k2 < out.length; k2++) if (out[k2].n === nm) { dup = true; break; }
-      if (dup) continue;
-      out.push({
-        n: nm,
-        m: dist,
-        t: mm[1] + '분',
-        s: (dist ? dist + ' · ' : '') + (gradeTxt || '평지'),
-        g: grade,
-        gt: gradeTxt || (grade === 'down' ? '내리막' : grade === 'up' ? '오르막' : '평지'),
-        idx: (function () { for (var j = 0; j < WALK_ORDER.length; j++) if (nm.indexOf(WALK_ORDER[j]) >= 0) return j; return 99; })(),
-        min: Number(mm[1]) || 99
-      });
-    }
-    if (!out.length) return WALK_FALLBACK;
-    out.sort(function (a, b) {
-      if (a.min !== b.min) return a.min - b.min;
-      return a.idx - b.idx;
-    });
-    /* 대표 지점만 — 학교·역이 뒤섞여 늘어놓지 않는다 */
-    var picked = out.filter(function (r) { return r.idx < 99; });
-    if (picked.length < 3) picked = out;
-    return picked.slice(0, 7);
-  }
-
-  function buildWalkLine() {
-    var sec = $('walkCommute');
-    if (!sec) return false;
-    var card = sec.querySelector('.a246-card.a246-walkline');
-    if (!card) {
-      card = mkCard('a246-walkline');
-      card.setAttribute('data-a246-nohero', '1');
-      sec.appendChild(card);
-    }
-    function paint() {
-      var rows = walkRows();
-      card.innerHTML = headHtml('pin', '도보 노선도', '서명초에서 부산대까지, 한 줄로',
-        '구역 경계에서 출발한 최단 도보 시간입니다. 위에서 내려갈수록 멀어지고, 색은 경사를 뜻합니다.') +
-        '<ol class="a246-line">' + rows.map(function (r) {
-          return '<li class="a246-stop g-' + r.g + '">' +
-            '<span class="a246-stop-b"><b>' + esc(r.n) + '</b><small>' + esc(r.s) + '</small></span>' +
-            '<span class="a246-stop-t"><b>' + esc(r.t) + '</b><small>' + esc(r.gt || '') + '</small></span>' +
-            '</li>';
-        }).join('') + '</ol>' +
-        '<p class="a246-note">가장 가까운 <b>구역 경계</b> 기준입니다. 구역 중앙(557-16 부근)에서 출발하면 서동역 1.2km·18분, 서명초 0.3km·8분입니다. ' +
-        '오는 길은 대부분 오르막입니다.</p>';
-    }
-    paint();
-    whenSeen(sec, paint);
     return true;
   }
 
@@ -1584,7 +1459,7 @@ html[data-theme="dark"] .a246-stop::before { background: #1c1c1e; }
     once('depth', initRailDepth);
     once('delay', buildDelayClock);
     once('strat', buildStrategy);
-    once('walk', buildWalkLine);
+    once('walk', dropWalkLine);   /* v344 — 도보 노선도는 상단 카드와 중복이라 삭제(잔재 DOM만 정리) */
     once('scen', dropScenarios);   /* v322 — 3칸 비교 섹션은 삭제됨(잔재 DOM만 정리) */
     once('cal', buildIcsOneTap);
     once('docs', buildDocRing);

@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v343';
+      window.SG5_BUILD_VERSION = 'v344';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17717,6 +17717,37 @@ window.SG5Share = (function () {
     }
     #walkCommute .wk-bul b { color: var(--sky-ink-2); font-weight: 800; }
 
+    /* v344 — 삭제한 '걸어서 몇 분' 카드에만 있던 생활편의 3곳을 통학로 탭 끝 한 줄로 */
+    #walkCommute .wk-errand {
+      margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--sky-line);
+    }
+    #walkCommute .wk-errand-h {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px;
+    }
+    #walkCommute .wk-errand-h b {
+      font-size: 0.72rem; font-weight: 900; color: var(--sky-ink); letter-spacing: -0.02em;
+    }
+    #walkCommute .wk-errand-h span {
+      font-size: 0.6rem; font-weight: 700; color: var(--sky-ink-3); white-space: nowrap;
+    }
+    #walkCommute .wk-errand-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    #walkCommute .wk-errand-i {
+      min-width: 0; padding: 9px 10px 10px; border-radius: 12px;
+      background: var(--sky-card-2); border: 1px solid var(--sky-line);
+    }
+    #walkCommute .wk-errand-i em {
+      display: block; font-style: normal; font-size: 0.62rem; font-weight: 800;
+      color: var(--sky-ink-3); letter-spacing: -0.01em;
+    }
+    #walkCommute .wk-errand-i b {
+      display: block; margin: 2px 0 1px; font-size: 0.98rem; font-weight: 900;
+      letter-spacing: -0.04em; color: var(--sky-ink); font-variant-numeric: tabular-nums;
+    }
+    #walkCommute .wk-errand-i small {
+      display: block; font-size: 0.58rem; font-weight: 700; color: var(--sky-ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     #walkCommute .wk-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
     #walkCommute .wk-act .copy-btn { font-size: 0.72rem; padding: 9px 12px; }
     #walkCommute .wk-msg {
@@ -17885,6 +17916,14 @@ window.SG5Share = (function () {
       <li><b>부산외고</b>는 안락교차로·충렬대로 횡단보도와 교량 3곳을 지나 179번 → 54번으로 환승합니다.</li>
     </ul>
     <p class="wk-note">배정 학교는 통학구역에 따라 달라질 수 있습니다. 위 목록은 <b>도보 거리 기준</b>으로 가까운 학교입니다.</p>
+    <div class="wk-errand">
+      <div class="wk-errand-h"><b>장보는 길</b><span>구역 안(서동 557-16)에서 출발</span></div>
+      <div class="wk-errand-row">
+        <div class="wk-errand-i"><em>약국</em><b>4분</b><small>성경약국 0.3km</small></div>
+        <div class="wk-errand-i"><em>마트</em><b>7분</b><small>엘마트 0.5km</small></div>
+        <div class="wk-errand-i"><em>병원</em><b>11분</b><small>세운병원 0.7km</small></div>
+      </div>
+    </div>
   </div>
 
   <div class="wk-panel" id="wkCommute" role="tabpanel" aria-labelledby="wkTabCommute" hidden>
@@ -17940,7 +17979,7 @@ window.SG5Share = (function () {
     <span class="wk-msg" id="wkMsg" role="status" aria-live="polite"></span>
   </div>
 
-  <p class="wk-src">기준: 목적지와 가장 가까운 구역 경계 출발(브이월드 정비구역 경계 도형) · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30, 서1동 새마을금고) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전.</p>
+  <p class="wk-src">기준: 목적지와 가장 가까운 구역 경계 출발(브이월드 정비구역 경계 도형) · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30, 서1동 새마을금고) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전 · 생활편의(약국·마트·병원) 카카오맵 도보 경로(2026. 12. 9., 서동 557-16 출발).</p>
 </section>
 
 <script id="wkJs">
@@ -58491,7 +58530,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
 <script src="js/sg5-v245-apple120.js?v=245" defer></script>
-<script src="js/sg5-v246-apple-motion.js?v=322" defer></script>
+<script src="js/sg5-v246-apple-motion.js?v=344" defer></script>
 <script src="js/sg5-v247-searchdock.js?v=247.2" defer></script>
 <script src="js/sg5-v248-motion.js?v=322" defer></script>
 <script src="js/sg5-v248-infographic.js?v=248.2" defer></script>
@@ -58507,7 +58546,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v251-cal.js?v=341" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
-<script src="js/sg5-v252-feat.js?v=252.2" defer></script>
+<script src="js/sg5-v252-feat.js?v=344" defer></script>
 <script src="js/sg5-v253-r5a.js?v=331.1" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
 <script src="js/sg5-v255-polish.js?v=257" defer></script>

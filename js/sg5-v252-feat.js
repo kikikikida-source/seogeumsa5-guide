@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    v252 · ④ 직방·호갱노노식 추가 기능 4종 + 깔끔한 애플 인포그래픽
    ───────────────────────────────────────────────────────────────────────────
-    1) 🏫 배정 학군·통학로 & 생활편의 도보 인포그래픽  (#v252School · 홈)
+    1) (v344 삭제) 🏫 배정 학군·통학로 & 생활편의 도보 인포그래픽 (#v252School) — 상단 도보 카드와 중복
+       · 생활편의 3곳(약국·마트·병원)은 index.html 상단 카드 통학로 탭 '장보는 길'로 이동
     2) 📊 전세가율·실투자금·월세 수익률 계산기        (#v252Jeonse · 사업·계산)
     3) 💬 태그별 조합원 핵심 장단점 한줄평           (#v252Tags  · 홈)
     4) ⭐ 관심 평형·목표 분담금 고정 핀 + 달성 배지    (.v252-pinbar · 홈/사업 상단)
@@ -383,60 +384,18 @@ html[data-sg5-fs="xlarge"] body .v252-pinbar-line strong { font-size: .9rem !imp
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     1) 학군 · 통학로 · 생활편의
+     1) (v344 삭제) 학군 · 통학로 · 생활편의 — 상단 도보 카드(역·경사 | 통학로 |
+        출퇴근)의 통학로 탭과 학교 6곳 시간이 그대로 겹쳤다. 사용자 요청
+        (2026-12-13 “중복되는 것들이라서 없애도 될 것 같애”)으로 섹션을 뺐고,
+        이 섹션에만 있던 생활편의 3곳(약국·마트·병원)은 상단 카드 통학로 탭
+        아래 '장보는 길' 줄로 옮겼다(index.html). 학군 규모(초 3·중 2·도서관 4·
+        어린이집 7·유치원 6)는 단지 위치 카드의 학군 지도·요약 배지에 이미 있다.
+        옛 캐시 화면의 잔재 DOM 만 지운다.
      ══════════════════════════════════════════════════════════════════════ */
-  var SCHOOL_ROWS = [
-    ['서명초', 'e', 2, '100m · 평지'],
-    ['동현중', 'm', 6, '400m · 내리막'],
-    ['서동초', 'e', 7, '400m · 평지'],
-    ['내성고', 'h', 12, '700m · 완만'],
-    ['금정고', 'h', 14, '800m · 평지'],
-    ['금사중', 'm', 16, '1.0km · 오르막']
-  ];
-
-  function buildSchool() {
-    if ($('v252School')) return;
-    var host = $('walkCommute');
-    if (!host || !host.parentElement) return;
-
-    var max = 18;
-    var bars = SCHOOL_ROWS.map(function (r) {
-      var w = Math.max(8, Math.round(r[2] / max * 100));
-      return '<div class="v252-bar ' + r[1] + '">' +
-        '<span class="v252-bar-k"><i class="v252-dot ' + r[1] + '"></i>' + r[0] + '</span>' +
-        '<span class="v252-track" role="img" aria-label="' + r[0] + ' 도보 ' + r[2] + '분"><i style="--w:' + w + '%"></i></span>' +
-        '<b>' + r[2] + '분<em>' + esc(r[3].split(' · ')[0]) + '</em></b></div>';
-    }).join('');
-
-    var sec = D.createElement('section');
-    sec.className = 'section v252-sec';
-    sec.id = 'v252School';
-    sec.setAttribute('aria-labelledby', 'v252SchoolT');
-    sec.innerHTML =
-      '<div class="v252-hd">' +
-        '<span class="v252-kicker">🏫 배정 학군 · 통학로 · 생활편의</span>' +
-        '<h2 id="v252SchoolT">걸어서 몇 분 — 학교와 장보는 길</h2>' +
-        '<p class="v252-dek">목적지와 <b>가장 가까운 구역 경계</b>에서 출발한 도보 시간입니다. ' +
-        '생활편의 3곳은 구역 안 주소(<b>서동 557-16</b>)에서 카카오맵 도보 경로로 쟀습니다.</p>' +
-      '</div>' +
-      '<div class="v252-legend"><span><i class="v252-dot e"></i>초등</span><span><i class="v252-dot m"></i>중등</span><span><i class="v252-dot h"></i>고등</span></div>' +
-      '<div class="v252-bars">' + bars + '</div>' +
-      '<div class="v252-tiles">' +
-        '<div class="v252-tile"><span class="v252-tile-k"><i class="v252-dot f"></i>약국</span><b>4<em>분</em></b><span class="v252-tile-s">성경약국 · 0.3km</span></div>' +
-        '<div class="v252-tile"><span class="v252-tile-k"><i class="v252-dot f"></i>마트</span><b>7<em>분</em></b><span class="v252-tile-s">엘마트 · 0.5km</span></div>' +
-        '<div class="v252-tile"><span class="v252-tile-k"><i class="v252-dot f"></i>병원</span><b>11<em>분</em></b><span class="v252-tile-s">세운병원 · 0.7km</span></div>' +
-      '</div>' +
-      '<div class="v252-counts" role="group" aria-label="주변 학군 규모">' +
-        '<div class="v252-count"><b>3</b><span>초등학교</span></div>' +
-        '<div class="v252-count"><b>2</b><span>중학교</span></div>' +
-        '<div class="v252-count"><b>4</b><span>도서관</span></div>' +
-        '<div class="v252-count"><b>7</b><span>어린이집</span></div>' +
-        '<div class="v252-count"><b>6</b><span>유치원</span></div>' +
-      '</div>' +
-      '<p class="v252-src">도보: 카카오맵 도보 경로(2026.12.06) · 생활편의: 카카오맵 도보 경로(2026.12.09, 출발 서동 557-16) · ' +
-      '학군 규모: 부산시 정비사업 통합홈페이지 · 어린이집포털(2026.10.31). 배정 학교는 통학구역에 따라 달라질 수 있습니다.</p>';
-
-    host.insertAdjacentElement('afterend', sec);
+  function dropSchool() {
+    var old = $('v252School');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    return true;
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -871,7 +830,7 @@ html[data-sg5-fs="xlarge"] body .v252-pinbar-line strong { font-size: .9rem !imp
     try { injectCss(); } catch (e) {}
     try { buildPinBars(); } catch (e) {}
     try { buildTags(); } catch (e) {}
-    try { buildSchool(); } catch (e) {}
+    try { dropSchool(); } catch (e) {}
     try { buildJeonse(); } catch (e) {}
   }
 
