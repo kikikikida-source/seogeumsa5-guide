@@ -305,8 +305,8 @@
     if (!body || body.querySelector('.sg5-core-row')) return;
     var row = D.createElement('button');
     row.type = 'button';
-    row.className = 'sg5-core-row is-on';
-    row.setAttribute('aria-pressed', 'true');
+    row.className = 'sg5-core-row';
+    row.setAttribute('aria-pressed', 'false');
     row.innerHTML = '<span class="um-row-tx"><b>핵심만 보기</b><i>우리 구역 · 인접 3구역 · 역 · 학교</i></span><span class="um-sw" aria-hidden="true"></span>';
     row.addEventListener('click', function () {
       var on = !row.classList.contains('is-on');
@@ -331,7 +331,7 @@
       body.insertBefore(fsChips, lab.nextSibling);
     }
     try {
-      if (localStorage.getItem('sg5_map_core_v1') === '0') row.click();
+      if (localStorage.getItem('sg5_map_core_v1') === '1') row.click();
     } catch (e) {}
   }
 
@@ -343,8 +343,11 @@
     mapWired = true;
     buildCore();
 
-    var coreOn = true;
-    try { coreOn = localStorage.getItem('sg5_map_core_v1') !== '0'; } catch (e) {}
+    /* v363 · 사용자 요청 — 기본은 '핵심만 보기' 꺼짐. 이 스위치가 켜져 있으면 우리 구역·인접
+       3구역 말고는 이름표·점이 모두 숨겨져 문현3·가로주택·소규모·지주택 구역이 지도에 안 보였다.
+       직접 켜 둔 사람(localStorage '1')만 그대로 켜진 채로 둔다. */
+    var coreOn = false;
+    try { coreOn = localStorage.getItem('sg5_map_core_v1') === '1'; } catch (e) {}
     el.classList.toggle('sg5-core', coreOn);
 
     /* 학군 세부 레이어(어린이집·유치원·도서관·학원가)는 기본 접기 */
