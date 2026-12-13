@@ -7657,7 +7657,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v364.1';
+      window.SG5_BUILD_VERSION = 'v364.2';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -15288,6 +15288,11 @@ body > .arc-modal-backdrop:not(.open) { display: none !important; }
    세 버튼을 카드 마지막 줄(`통합 지도에서 보기 ›`) 오른쪽 끝에 나란히 앉힌다. */
 #bxRows .bx-row { padding: 0; }
 #bxRows .bx-row-a { padding: 8px 10px; }
+/* 360px '아주 크게'에서는 이름·배지가 한 줄에 다 못 들어가 카드가 화면 밖으로 밀렸다.
+   목록 열 폭을 컨테이너에 고정하고, 위 줄은 이름이 먼저 자리를 잡은 뒤 배지가 줄바꿈되게. */
+#bxRows { grid-template-columns: minmax(0, 1fr); }
+#bxRows .bx-row-top { flex-wrap: wrap; }
+#bxRows .bx-row-name { min-width: 7em; }
 #bxRows .bx-row .bx-row-ext {
   position: absolute; top: auto; right: 8px; bottom: 6px; width: 18px; height: 18px;
   display: grid; place-items: center; font-size: 0.6rem; line-height: 1;
