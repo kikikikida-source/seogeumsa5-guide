@@ -85,7 +85,7 @@
     '#newsModalCard .nm-tool-speak.is-paused .nm-audio-waves i{animation-play-state:paused}',
     '@keyframes sg5NmWave{0%,100%{height:5px}50%{height:14px}}',
     /* 한 줄 미니 컨트롤 — 얇고 방해되지 않게 */
-    '#newsModalCard .nm-audio-mini{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:30px;margin:0 0 6px;padding:0 6px;',
+    '#newsModalCard .nm-audio-mini{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:30px;margin:0 52px 6px 0;padding:0 6px;',
     '  border-radius:10px;background:rgba(22,136,240,.07);border:1px solid rgba(22,136,240,.16)}',
     '#newsModalCard .nm-audio-mini[hidden]{display:none}',
     '#newsModalCard .nm-mini-btn{flex:0 0 auto;width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;',
