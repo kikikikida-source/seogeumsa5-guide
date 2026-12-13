@@ -92,6 +92,10 @@
      누르는 순간(pointerdown) 붙여 두면 그 시간이 '누르고 있는 동안'으로 앞당겨진다. */
   var preMounted = '';
   D.addEventListener('pointerdown', function (e) {
+    /* 누르는 순간 우리 래퍼가 가장 바깥인지 먼저 확인한다 — 다른 모듈이 늦게 우리 위에
+       감싸 두면, 그 모듈의 후속 작업(유령·커버 계량 등)이 '이전 화면 스냅샷'보다 먼저
+       돌아 스냅샷이 수백 ms 늦어진다(실측: ready 653ms vs 빈 전환 69ms). */
+    if (!W.sg5PaneSwap || !W.sg5PaneSwap.__v352) safe('reguardTap', wrapSwap);
     var t = e.target;
     if (!t || !t.closest) return;
     var tab = '';
@@ -254,11 +258,11 @@
   [300, 900, 1600, 2800, 4200, 6000, 9000, 14000].forEach(function (ms) {
     setTimeout(function () { safe('late', function () { injectCss(); wrapSwap(); }); }, ms);
   });
-  /* 늦게 끼어든 래퍼 감시 — 30초까지 */
+  /* 늦게 끼어든 래퍼 감시 — 60초까지 촘촘히 */
   var guardT = setInterval(function () {
-    if (performance.now() > 30000) { clearInterval(guardT); return; }
+    if (performance.now() > 60000) { clearInterval(guardT); return; }
     if (!W.sg5PaneSwap || !W.sg5PaneSwap.__v352) safe('reguard', wrapSwap);
-  }, 1200);
+  }, 300);
 
   /* ── 5) 바깥 공개 ─────────────────────────────────────────────────────── */
   W.SG5V352 = {
