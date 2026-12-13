@@ -244,16 +244,14 @@ function prepTtsText(text) {
   return s;
 }
 
-/* 문장 단위로 나눠 문장 사이에만 220ms 숨을 넣는다 — 아나운서의 호흡.
-   <break> 는 <prosody> 안이 아니라 문장별 prosody 블록 "사이"에 둔다(SSML 규격). */
+/* Edge Neural 은 <break> 나 prosody 블록 여러 개를 SSML 오류로 처리해
+   연결을 닫는다(실측: 두 문장 이상이면 곧바로 폴백). 그래서 SSML 은
+   prosody 하나에 문장 부호를 살린 텍스트를 그대로 넣는다 — Neural 음성은
+   마침표·쉼표에서 스스로 호흡을 잡는다. */
 function ssmlInner(text, cfg) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return '';
-  const sents = clean.split(/(?<=[.!?\u3002\uFF1F\uFF01])\s+/).filter((x) => x && x.trim());
-  const pro = (s) => `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${escapeXml(s)}</prosody>`;
-  return sents
-    .map((s, i) => pro(s.trim()) + (i < sents.length - 1 ? '<break time="220ms"/>' : ''))
-    .join('');
+  return `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${escapeXml(clean)}</prosody>`;
 }
 
 function encodeWsFrame(opcode, payloadBuf) {
