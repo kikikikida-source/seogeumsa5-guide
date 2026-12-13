@@ -39,10 +39,33 @@
   var mount = D.getElementById('sun3dMount');
   if (!mount) return;
 
-  var P = window.__SG5_SUN3D;
-  if (!P) {
-    mount.innerHTML = '<p class="s3-fail">3D 일조량 화면을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p>';
-    return;
+  /* ══ v356 — 페이로드(699KB)는 첫 화면에 필요 없다 ══════════════════════
+     · 예전에는 <script src="js/sg5-v320-sun3d.js" defer> 로 처음부터 받아
+       DCL·파싱 시간을 키웠다. 이제 카드/껍데기만 만들고,
+       ⓐ 3D 를 누른 순간  ⓑ 첫 화면이 조용해진 뒤(유휴, 데이터 절약 모드 제외)
+       두 경우에만 받는다. 받는 동안은 이미 있는 로딩 스피너가 그대로 보인다. */
+  var PAYLOAD_SRC = '/js/sg5-v320-sun3d.js?v=356.2';
+  var payloadReq = null;
+  function loadPayload(cb) {
+    if (window.__SG5_SUN3D) { try { cb(true); } catch (e) {} return; }
+    if (payloadReq) { payloadReq.push(cb); return; }
+    payloadReq = [cb];
+    var done = false;
+    function fire(ok) {
+      if (done) return;
+      done = true;
+      var list = payloadReq || []; payloadReq = null;
+      for (var i = 0; i < list.length; i++) { try { list[i](ok); } catch (e) {} }
+    }
+    try {
+      var s = D.createElement('script');
+      s.src = PAYLOAD_SRC;
+      s.async = true;
+      s.onload = function () { fire(!!window.__SG5_SUN3D); };
+      s.onerror = function () { fire(false); };
+      (D.head || D.documentElement).appendChild(s);
+      setTimeout(function () { if (!window.__SG5_SUN3D) fire(false); }, 9000);
+    } catch (e) { fire(false); }
   }
 
   var reduce = function () {
@@ -210,9 +233,19 @@
     } catch (e) { fire(); }
   }
   /* 첫 화면이 준비된 뒤 조용할 때 받아 둔다 — 열 때 기다리지 않게 */
-  function preload() { loadThree(function () {}); }
+  function preload() {
+    loadThree(function () {});
+    /* v356 — 3D 페이로드도 '첫 화면이 조용해진 뒤'에만 미리 받아 둔다.
+       데이터 절약 모드·아주 느린 회선이면 열 때 받는다(카드 테두리는 그대로). */
+    try {
+      var c = navigator.connection || {};
+      if (c.saveData) return;
+      if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;
+    } catch (e) {}
+    loadPayload(function () {});
+  }
   if ('requestIdleCallback' in window) {
-    var idle = function () { try { requestIdleCallback(preload, { timeout: 4000 }); } catch (e) { setTimeout(preload, 1800); } };
+    var idle = function () { try { requestIdleCallback(preload, { timeout: 8000 }); } catch (e) { setTimeout(preload, 1800); } };
     if (D.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
   } else {
     setTimeout(preload, 2200);
@@ -225,6 +258,8 @@
   function ensureHost() {
     if (host && booted) return true;
     if (booting) return false;
+    var P = window.__SG5_SUN3D;
+    if (!P) return false;
     booting = true;
     host = D.createElement('div');
     host.id = 'sun3dHost';
@@ -332,6 +367,14 @@
     }
     var made = ensureHost();
     if (made && booted) { loadEl.classList.add('is-off'); setTimeout(afterBoot, 30); }
+    /* v356 — 페이로드가 아직 없으면 여기서 받는다(스피너가 보이는 동안) */
+    if (!window.__SG5_SUN3D) {
+      loadPayload(function (ok) {
+        if (my !== gen || !isFs) return;
+        if (!ok) { fail('3D 화면을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+        ensureHost();
+      });
+    }
     /* 엔진이 준비됐는데 로딩이 남아 있으면 풀어 준다(안전망) */
     setTimeout(function () { if (isFs && window.SUN3D) loadEl.classList.add('is-off'); }, 2600);
   }

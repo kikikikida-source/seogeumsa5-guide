@@ -1200,6 +1200,12 @@
     TERMS.sort(function (a, b) { return b.t.length - a.t.length; });
     TERM_RX = null;
   }
+  /* v356 — 용어사전 확장 데이터(556KB)를 나중에 받으므로, 받은 뒤 목록을 다시 만든다. */
+  window.sg5TermListRefresh = function () {
+    function go() { try { termList(); } catch (e) {} }
+    if (window.SG5Sched && window.SG5Sched.after) { if (!window.SG5Sched.after('v185terms', go, 60)) go(); }
+    else go();
+  };
 
   /* 1,147개를 한 번에 찾는 단일 정규식 — 노드마다 용어 1,147개를 돌지 않는다. */
   var TERM_RX = null;

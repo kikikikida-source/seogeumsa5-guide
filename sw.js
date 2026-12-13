@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v356.1';
+const VERSION = 'v356.2';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -21,7 +21,6 @@ const PRECACHE = [
   '/apple-touch-icon.png',
   '/og-image.jpg',
   '/og-cover.png',
-  '/js/sg5-glossary-extra.js',
   '/js/sg5-subway-geo.js',
   '/js/sg5-v199.js',
   '/js/sg5-v200.js',
@@ -49,9 +48,8 @@ const PRECACHE = [
   '/js/sg5-v241-touch.js',
   '/js/sg5-v249-hotfix.js',
   '/js/sg5-v250-polish.js',
-  '/js/sg5-v320-sun3d.js',
   '/js/sg5-v320-sun3d-mount.js',
-  '/assets/three.min.js',
+  '/js/sg5-v356-lite.js',
   '/assets/sun3d-ios-hero.jpg',
   '/js/sg5-v302-ios.js',
   '/js/sg5-v304-ios2.js',

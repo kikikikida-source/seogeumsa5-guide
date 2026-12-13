@@ -315,6 +315,21 @@
       return tabs[0] || null;
     }
 
+    /* v356 — 전환·마운트 순간에는 탭 상태 클래스가 여러 번 바뀌고, 그때마다 place() 가
+       문서 전체 배치를 다시 쟀다(실측 CPU 4배: 탭 전환 한 번에 place 누적 237~782ms).
+       물방울은 프레임당 한 번만 자리를 잡아도 똑같이 보인다 → 프레임 하나로 모은다.
+       instant(즉시 배치)는 그대로 바로 한다(전환 시작 위치). */
+    var placeRaf = 0, placeArg = null;
+    function placeSoon(t) {
+      placeArg = t || null;
+      if (placeRaf) return;
+      placeRaf = requestAnimationFrame(function () {
+        placeRaf = 0;
+        var a = placeArg; placeArg = null;
+        place(false, a);
+      });
+    }
+
     function place(instant, tab) {
       /* v332 — 전환 중 탭 물방울 위치 재기(강제 배치)는 미룬다 */
       if (window.__sg5v332Hold && window.__sg5v332Hold(place, this, arguments)) return;
@@ -365,12 +380,12 @@
         var t = active();
         if (!t) return;
         if (t !== activeTab) stretch();
-        place();
+        placeSoon();
       });
       tabs.forEach(function (t) { mo.observe(t, { attributes: true, attributeFilter: ['class', 'aria-current'] }); });
     }
     bar.addEventListener('click', function () { setTimeout(function () { place(); }, 0); }, { passive: true });
-    W.addEventListener('resize', function () { place(true); }, { passive: true });
+    W.addEventListener('resize', function () { placeSoon(); }, { passive: true });
     W.addEventListener('orientationchange', function () { setTimeout(function () { place(true); }, 260); });
     if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(function () { place(true); });
 
