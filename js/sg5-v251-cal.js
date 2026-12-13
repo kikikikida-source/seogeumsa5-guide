@@ -811,7 +811,7 @@
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #scheduleCal .ica-it.more{gap:0}
 #scheduleCal .ica-it.more b{color:var(--ica-ink3);font-weight:800;-webkit-line-clamp:1;text-align:left}
-#scheduleCal .ica-bs{display:flex;flex-direction:column;gap:2px;width:100%;padding:0 1.5px;margin-top:.5px}
+#scheduleCal .ica-bs{display:flex;flex-direction:column;gap:2px;width:100%;padding:0 1.5px;margin-top:3px}
 #scheduleCal .ica-bs i{display:block;height:2.5px;border-radius:2px}
 #scheduleCal .ica-cell.is-sel{background:rgba(0,122,255,.055)}
 #scheduleCal.ica-narrow .ica-cell{min-height:52px;padding:2px .5px 3px}
