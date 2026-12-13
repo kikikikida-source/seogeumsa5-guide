@@ -801,7 +801,7 @@
 #scheduleCal .ica-cell.is-sel:not(.is-today) .n{background:rgba(0,122,255,.13);color:var(--ica-blue);font-weight:800}
 #scheduleCal .ica-lb{display:block;box-sizing:border-box;width:100%;margin:0;padding:1px 2px;border-radius:4px;
   font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.22;
-  white-space:normal;word-break:break-all;overflow:hidden;max-height:2.44em}
+  white-space:normal;word-break:keep-all;overflow:hidden;max-height:2.5em}
 #scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#D70015}
 #scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#1B7F3B}
 :root[data-theme="dark"] #scheduleCal .ica-lb.hol{background:rgba(255,69,58,.24);color:#FF9E98}
