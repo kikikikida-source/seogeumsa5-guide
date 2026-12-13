@@ -318,6 +318,14 @@ body.sg5cc-lock{overflow:hidden}
   }
 
   /* ── 데이터 ─────────────────────────────────────────────────────── */
+  /* v366.3 — 만화 이미지(상단 배너 포함)가 바뀌면 이 값을 올린다.
+     Stale-While-Revalidate 캐시에 옛 이미지가 남아 있지 않도록 주소에 붙인다. */
+  var IMG_VER = '366.3';
+  function withImgVer(u) {
+    if (!u) return u;
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + IMG_VER;
+  }
+
   function normalize(json) {
     var arr = Array.isArray(json) ? json : (json && Array.isArray(json.items) ? json.items : []);
     arr = arr.filter(function (e) { return e && e.image; }).map(function (e) {
@@ -329,7 +337,7 @@ body.sg5cc-lock{overflow:hidden}
         date: String(e.date || ''),
         title: String(e.title || '').trim(),
         summary: String(e.summary || '').trim(),
-        image: String(e.image || '').replace(/^\.?\//, ''),
+        image: withImgVer(String(e.image || '').replace(/^\.?\//, '')),
         panels: pn,
         topic: String(e.topic || '').trim(),
         commonSenseId: String(e.commonSenseId || '').trim()

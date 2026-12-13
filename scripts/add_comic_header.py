@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-만화 상단 타이틀 배너 합성 — "만화로 보는 하루 1분 재개발 상식"
+만화 상단 타이틀 배너 합성 — "만화로 배우는 하루 1분 재개발 상식"
 
 data/comics.json 이 가리키는 만화 이미지(assets/comics/epNN-YYYY-MM-DD.png) 맨 위에
-assets/comics/comic-header-banner.png 를 폭에 맞춰 붙인다.
+assets/comics/comic-header-banner.png(1600×380 슬림형)를 폭에 맞춰 붙인다.
 사이트 뷰어 · 이미지 저장 · 카톡 공유 묶음 어디서 보든 같은 이미지 파일을 쓰므로
 한 번 합성해 두면 세 경로가 모두 배너를 갖는다.
 
