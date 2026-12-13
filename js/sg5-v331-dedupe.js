@@ -63,7 +63,10 @@
         · id 가 붙은 블록(값을 비추는 자리)은 건드리지 않는다.
         · 글자가 12자 이상이거나, 자식 요소가 있거나, 버튼일 때만 '중복 블록' 으로 본다.
      ─────────────────────────────────────────────────────────────────────── */
-  var SKIP_TAG = /^(LI|TR|TD|TH|OPTION|OPTGROUP|SCRIPT|STYLE|BR|HR|INPUT|SELECT|TEXTAREA|IFRAME|CANVAS|VIDEO|SOURCE|svg|use)$/i;
+  /* v362 · 그림(SVG) 속 도형은 데이터다 — 같은 태그·같은 글자라도 지우면 안 된다.
+     (2026-12-14 라이브 제보: 평형 벌집 100칸 중 93칸이 여기서 지워져 흰 카드가 됐다)
+     svg 안쪽은 통째로 건드리지 않고, 도형 태그도 중복 후보에서 뺀다. */
+  var SKIP_TAG = /^(LI|TR|TD|TH|OPTION|OPTGROUP|SCRIPT|STYLE|BR|HR|INPUT|SELECT|TEXTAREA|IFRAME|CANVAS|VIDEO|SOURCE|svg|use|path|polygon|polyline|rect|circle|ellipse|line|g|text|tspan|defs|clippath|image|lineargradient|radialgradient|stop|marker|pattern|mask|filter|title|desc)$/i;
 
   function textOf(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
 
@@ -71,6 +74,9 @@
     if (!a || !b) return false;
     if (a.tagName !== b.tagName) return false;
     if (SKIP_TAG.test(a.tagName)) return false;
+    /* svg 안쪽(도형·라벨·축)은 그림이라 중복 판정에서 뺀다 */
+    if (a.namespaceURI === 'http://www.w3.org/2000/svg') return false;
+    if (a.closest && a.closest('svg')) return false;
     if ((a.className || '').toString() !== (b.className || '').toString()) return false;
     if (a.hasAttribute('id') || b.hasAttribute('id')) return false;
     if (a.closest('table, select, dl')) return false;

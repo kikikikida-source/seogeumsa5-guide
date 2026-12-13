@@ -134,21 +134,29 @@
     '.v230-cap b{color:var(--v5-ink);font-weight:800}',
     '.v230-num{font-variant-numeric:tabular-nums}',
 
-    /* ④ 벌집 */
-    '.v230-honey{display:block;width:100%;max-width:400px;margin:8px auto 0;overflow:visible}',
-    '.v230-honey polygon{cursor:pointer;transition:opacity .18s ease,transform .18s ease;transform-box:fill-box;transform-origin:center}',
-    '.v230-honey polygon.is-dim{opacity:.22}',
-    '.v230-honey polygon.is-on{transform:scale(1.06)}',
-    '.v230-honey-empty{fill:none;stroke:var(--v5-line);stroke-dasharray:3 3}',
+    /* ④ 벌집 → v362 10×10 와플 + 가로 비율 바 */
+    '.v362-honey{margin:11px 0 0}',
+    '.v362-prop{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:var(--v5-soft,rgba(15,23,42,.05))}',
+    '.v362-prop i{display:block;height:100%;border-radius:2px;transition:opacity .2s ease}',
+    '.v362-prop i.is-dim{opacity:.22}',
+    '.v362-waffle{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:11px 0 0}',
+    '.v362-waffle i{display:block;aspect-ratio:1/1;border-radius:3px;background:var(--c);transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+    '.v362-waffle i.is-dim{opacity:.18}',
+    '.v362-waffle i.is-on{transform:scale(1.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}',
+    'html[data-theme="dark"] .v362-waffle i.is-on{box-shadow:inset 0 0 0 2px rgba(10,20,34,.85)}',
+    '.v362-waffle-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:9px 0 0;font-size:.55rem;font-weight:800;letter-spacing:-.01em;color:var(--v5-sub,#54657c)}',
+    '.v362-waffle-h span{font-variant-numeric:tabular-nums}',
     '.v230-legend{display:flex;flex-direction:column;gap:1px;margin-top:9px}',
-    '.v230-leg{display:flex;align-items:center;gap:7px;width:100%;border:0;background:none;font-family:inherit;text-align:left;padding:5px 4px;border-radius:9px;cursor:pointer;min-height:32px;-webkit-tap-highlight-color:transparent}',
-    '.v230-leg:active{background:var(--v5-soft)}',
+    '.v230-leg{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font-family:inherit;text-align:left;padding:0 4px;border-radius:10px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent;transition:background .16s ease,transform .16s ease}',
+    '.v230-leg:active{background:var(--v5-soft);transform:scale(.995)}',
     '.v230-leg.is-on{background:var(--v5-soft)}',
     '.v230-leg i{flex:0 0 auto;width:11px;height:11px;border-radius:3.5px}',
     '.v230-leg i.dash{background:none!important;border:2px dashed currentColor;border-radius:3px}',
-    '.v230-leg b{flex:0 0 auto;font-size:.72rem;font-weight:900;letter-spacing:-.03em;color:var(--v5-ink);min-width:62px}',
-    '.v230-leg .n{flex:0 0 auto;font-size:.68rem;font-weight:800;color:var(--v5-sub);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}',
-    '.v230-leg .p{flex:0 0 auto;font-size:.66rem;font-weight:900;color:var(--v5-brand);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}',
+    '.v230-leg b{flex:0 0 auto;font-size:.72rem;font-weight:900;letter-spacing:-.03em;color:var(--v5-ink);min-width:58px;white-space:nowrap}',
+    '.v230-leg .vb{flex:1 1 auto;min-width:24px;height:6px;border-radius:3px;background:var(--v5-soft,rgba(15,23,42,.06));overflow:hidden}',
+    '.v230-leg .vb u{display:block;height:100%;border-radius:3px;background:currentColor;text-decoration:none}',
+    '.v230-leg .n{flex:0 0 auto;font-size:.68rem;font-weight:800;color:var(--v5-sub);font-variant-numeric:tabular-nums;min-width:56px;text-align:right;white-space:nowrap}',
+    '.v230-leg .p{flex:0 0 auto;font-size:.66rem;font-weight:900;color:var(--v5-brand);font-variant-numeric:tabular-nums;min-width:42px;text-align:right;white-space:nowrap}',
     '.v230-leg .w{flex:1 1 auto;text-align:right;font-size:.58rem;font-weight:800;color:var(--v5-sub);white-space:nowrap}',
     '.v230-leg .w em{font-style:normal;color:var(--v5-green)}',
     '.v230-detail{margin-top:9px;padding:9px 11px;border-radius:12px;background:var(--v5-soft);font-size:.68rem;line-height:1.55;font-weight:700;color:var(--v5-sub);word-break:keep-all}',
@@ -314,52 +322,49 @@
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
-     2. ④ 평형 구성 벌집
+     2. ④ 평형 구성 — v362 가로 비율 바 + 10×10 와플
+     ─ 2026-12-14 사용자 제보: 벌집(svg polygon) 100칸 중 93칸이 사라져
+       흰 화면에 육각형 몇 개만 떠 있었다. 원인은 v331 중복 정리(sweepSiblings)가
+       같은 data-mix·같은 title 글자를 가진 polygon 을 '중복 형제' 로 보고
+       지운 것 — 그래서 평형마다 첫 칸 7개만 남았다.
+       → 검증이 쉬운 HTML 격자(칸 100개)로 바꾸고, 칸이 지워져도 바로 보이게 했다.
+       · 위: 100% 가로 비율 바   · 가운데: 10×10 와플(1칸 ≈ 38세대)
+       · 아래: 평형별 리스트(44px 터치 줄 + 비율 미니 바)
      ═══════════════════════════════════════════════════════════════════════ */
-  function hexPath(cx, cy, r) {
-    var p = [];
-    for (var i = 0; i < 6; i++) {
-      var a = Math.PI / 180 * (60 * i - 90);
-      p.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
-    }
-    return 'M' + p.join('L') + 'Z';
-  }
-
-  function honeySvg() {
-    var COLS = 10, ROWS = 10;
-    var r = 20.8, w = Math.sqrt(3) * r, rowH = 1.5 * r;
-    var offX = 6, offY = 6;
-    var W = w * COLS + w / 2 + offX * 2;
-    var H = rowH * (ROWS - 1) + 2 * r + offY * 2;
-
-    /* 평형별 칸 배정 — 위에서부터 차례로 채운다(면적 비교가 한눈에) */
-    var cells = [];
-    MIX.forEach(function (m) {
-      for (var i = 0; i < m.cells; i++) cells.push(m);
+  function honeyCells() {
+    var list = [];
+    MIX.forEach(function (m, gi) {
+      for (var i = 0; i < m.cells; i++) list.push({ m: m, gi: gi, i: i });
     });
-
-    var out = [];
-    for (var idx = 0; idx < cells.length; idx++) {
-      var m = cells[idx];
-      var row = Math.floor(idx / COLS), col = idx % COLS;
-      var cx = offX + col * w + w / 2 + (row % 2 ? w / 2 : 0);
-      var cy = offY + row * rowH + r;
-      var fill = m.color;
-      out.push('<polygon data-mix="' + m.key + '" points="' + hexPathD(cx, cy, r) + '" fill="' + fill + '"'
-        + (m.dash ? ' stroke="#8E7FF0" stroke-width="1.6" stroke-dasharray="4 3"' : ' stroke="rgba(0,0,0,.06)" stroke-width="1"')
-        + '><title>' + esc(m.label + ' ' + n0(m.hh) + '세대') + '</title></polygon>');
-    }
-    return '<svg class="v230-honey" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img"'
-      + ' aria-label="3,802세대 평형 구성 벌집. 1칸은 약 38세대, 모두 100칸.">' + out.join('') + '</svg>';
+    return list;
   }
-  /* polygon points (M…Z 대신 좌표만) */
-  function hexPathD(cx, cy, r) {
-    var p = [];
-    for (var i = 0; i < 6; i++) {
-      var a = Math.PI / 180 * (60 * i - 90);
-      p.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
-    }
-    return p.join(' ');
+
+  function honeyBar() {
+    return '<div class="v362-prop" role="img" aria-label="' + esc(honeyAria()) + '">'
+      + MIX.map(function (m) {
+        var pct = m.hh / MIX_TOTAL * 100;
+        return '<i data-mix="' + m.key + '" style="flex:' + pct.toFixed(2) + ';background:' + m.color + '"></i>';
+      }).join('')
+      + '</div>';
+  }
+
+  function honeyAria() {
+    return '3,802세대 평형 구성 비율. ' + MIX.map(function (m) {
+      return m.label + ' ' + (m.hh / MIX_TOTAL * 100).toFixed(1) + '퍼센트';
+    }).join(', ');
+  }
+
+  function honeyWaffle() {
+    var cells = honeyCells();
+    return '<div class="v362-waffle" id="v362Waffle" role="img"'
+      + ' aria-label="3,802세대 평형 구성 와플. 1칸은 약 38세대, 모두 100칸.">'
+      + cells.map(function (c) {
+        return '<i data-mix="' + c.m.key + '" style="--c:' + c.m.color + '"'
+          + ' title="' + esc(c.m.label + ' · ' + n0(c.m.hh) + '세대') + '"></i>';
+      }).join('')
+      + '</div>'
+      + '<div class="v362-waffle-h"><span>1칸 ≈ 38세대 · 모두 100칸</span><span>'
+      + n0(MIX_TOTAL) + '세대</span></div>';
   }
 
   var wishAgg = null;   /* /api/members?wish=1 결과 */
@@ -383,9 +388,11 @@
   function honeyHtml() {
     var legend = MIX.map(function (m) {
       var pct = m.hh / MIX_TOTAL * 100;
-      return '<button type="button" class="v230-leg" data-mix="' + m.key + '">'
+      return '<button type="button" class="v230-leg" data-mix="' + m.key + '"'
+        + ' aria-pressed="false" aria-label="' + esc(m.label + ' ' + n0(m.hh) + '세대, 전체 ' + pct.toFixed(1) + '퍼센트') + '">'
         + '<i class="' + (m.dash ? 'dash' : '') + '" style="background:' + m.color + ';color:' + m.color + '"></i>'
         + '<b>' + esc(m.label) + '</b>'
+        + '<span class="vb"><u style="width:' + Math.max(3, pct).toFixed(1) + '%;background:' + m.color + '"></u></span>'
         + '<span class="n">' + (m.key === 'small' ? '4+4세대' : n0(m.hh) + '세대') + '</span>'
         + '<span class="p">' + pct.toFixed(1) + '%</span>'
         + srcLabel(m)
@@ -397,7 +404,7 @@
     return '<div class="v230-card" id="sg5HoneycombBox">'
       + '<h3>' + ico('i-chart', 15) + '① 3,802세대는 어떻게 채워지나</h3>'
       + '<p class="v230-sub">1칸 ≈ 38세대 · 모두 100칸. 색이 넓을수록 그 평형이 많습니다.</p>'
-      + honeySvg()
+      + '<div class="v362-honey">' + honeyBar() + honeyWaffle() + '</div>'
       + '<div class="v230-legend">' + legend + '</div>'
       + '<div class="v230-detail" id="v230HoneyDetail"><b>84㎡가 57.4%</b> — 10세대 중 6세대가 84㎡입니다. 95T·103T는 각 4세대뿐입니다.</div>'
       + '<p class="v230-cap">근거 <b>금정구 고시 제2024-113호 8. 주택규모</b>(2024. 7. 29. 사업시행계획인가) · 합계 ' + n0(MIX_TOTAL) + '세대.'
@@ -413,10 +420,35 @@
     if (host.__bound) return;
     host.__bound = 1;
     var detail = $('v230HoneyDetail');
-    function pick(key, fromCell) {
+    var DEFAULT_DETAIL = (detail ? detail.innerHTML : '');
+    var curKey = '';
+    function paint(key) {
+      var cells = host.querySelectorAll('.v362-waffle i, .v362-prop i');
+      for (var j = 0; j < cells.length; j++) {
+        var on = !key || cells[j].getAttribute('data-mix') === key;
+        cells[j].classList.toggle('is-dim', !!key && !on);
+        cells[j].classList.toggle('is-on', !!key && on);
+      }
+      var legs = host.querySelectorAll('.v230-leg');
+      for (var k = 0; k < legs.length; k++) {
+        var sel = !!key && legs[k].getAttribute('data-mix') === key;
+        legs[k].classList.toggle('is-on', sel);
+        legs[k].setAttribute('aria-pressed', sel ? 'true' : 'false');
+      }
+    }
+    function pick(key) {
       var m = null;
       for (var i = 0; i < MIX.length; i++) if (MIX[i].key === key) m = MIX[i];
       if (!m) return;
+      /* 같은 칸·줄을 다시 누르면 전체로 돌아간다(어프던스) */
+      if (curKey === key) {
+        curKey = '';
+        paint('');
+        if (detail) detail.innerHTML = DEFAULT_DETAIL;
+        haptic();
+        return;
+      }
+      curKey = key;
       var pct = m.hh / MIX_TOTAL * 100;
       var w = wishOf(m.key);
       if (detail) {
@@ -425,22 +457,16 @@
           + (w ? ' · 희망 1순위 <b>' + w.pct.toFixed(0) + '%</b>(' + w.n + '명)' : '')
           + '<br>100칸 중 ' + m.cells + '칸 — 10세대 중 <b>' + (pct / 10).toFixed(1) + '세대</b>가 이 평형입니다.';
       }
-      var polys = host.querySelectorAll('.v230-honey polygon');
-      for (var j = 0; j < polys.length; j++) {
-        var on = polys[j].getAttribute('data-mix') === key;
-        polys[j].classList.toggle('is-dim', !on);
-        polys[j].classList.toggle('is-on', on);
-      }
-      var legs = host.querySelectorAll('.v230-leg');
-      for (var k = 0; k < legs.length; k++) legs[k].classList.toggle('is-on', legs[k].getAttribute('data-mix') === key);
+      paint(key);
       haptic();
     }
     host.addEventListener('click', function (e) {
       var leg = e.target.closest ? e.target.closest('.v230-leg') : null;
-      if (leg) { pick(leg.getAttribute('data-mix'), false); return; }
-      var poly = e.target.closest ? e.target.closest('polygon[data-mix]') : null;
-      if (poly) pick(poly.getAttribute('data-mix'), true);
+      if (leg) { pick(leg.getAttribute('data-mix')); return; }
+      var cell = e.target.closest ? e.target.closest('.v362-waffle i, .v362-prop i') : null;
+      if (cell) pick(cell.getAttribute('data-mix'));
     });
+    /* 키보드 — 리스트 줄은 버튼이라 Enter/Space 가 이미 동작한다 */
   }
 
   /* ═══════════════════════════════════════════════════════════════════════

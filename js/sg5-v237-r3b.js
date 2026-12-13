@@ -185,25 +185,41 @@
     '.v237-dm-top span{font-size:.62rem;font-weight:700;color:var(--sky-ink-3)}',
     '.v237-dm{margin-top:11px;display:grid;gap:11px}',
     '.v237-dmr{display:block}',
-    '.v237-dmr-h{display:flex;align-items:baseline;gap:6px}',
-    '.v237-dmr-h b{font-size:.68rem;font-weight:900;color:var(--sky-ink);letter-spacing:-.02em}',
-    '.v237-dmr-h em{margin-left:auto;font-style:normal;font-size:.58rem;font-weight:800;color:var(--sky-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}',
-    '.v237-dmr-bar{position:relative;height:9px;border-radius:99px;background:rgba(118,118,128,.18);margin-top:5px}',
-    '.v237-dmr-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:linear-gradient(90deg,#0EA5E9,#0369A1);display:block}',
-    '.v237-dmr-bar u{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#94A3B8;display:block}',
-    '.v237-dmr-f{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.56rem;font-weight:700;color:var(--sky-ink-3);flex-wrap:wrap}',
+    '.v237-dmr + .v237-dmr{margin-top:11px}',
+    '.v237-dmr-h{display:flex;align-items:center;gap:6px}',
+    '.v237-dmr-h b{font-size:.68rem;font-weight:900;color:var(--sky-ink);letter-spacing:-.02em;min-width:0}',
+    '.v237-dmr-h em{margin-left:auto;font-style:normal;font-size:.62rem;font-weight:900;color:var(--sky-ink);font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.v237-dmr-h .v237-chip{flex:0 0 auto;font-size:.5rem;font-weight:900;letter-spacing:-.01em;padding:2px 6px;border-radius:999px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);white-space:nowrap}',
+    '.v237-chip{display:inline-flex;align-items:center;gap:4px;font-size:.54rem;font-weight:900;letter-spacing:-.01em;padding:3px 8px;border-radius:999px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);white-space:nowrap}',
+    '.v237-dmr-chiprow{display:flex;margin:5px 0 0}',
+    '.v237-dmr-bar{position:relative;height:10px;border-radius:99px;background:rgba(118,118,128,.16);margin-top:6px;overflow:visible}',
+    '.v237-dmr-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#0369A1);display:block}',
+    '.v237-dmr-bar u{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:#8C9AAC;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.55)}',
+    'html[data-theme="dark"] .v237-dmr-bar u{background:#C3CEDB;box-shadow:0 0 0 2px rgba(10,20,34,.5)}',
+    '.v237-dmr.is-late .v237-dmr-bar i{background:linear-gradient(90deg,#FB923C,#DC2626)}',
+    '.v237-dmr.is-live .v237-dmr-bar i{background-image:linear-gradient(90deg,#0EA5E9,#0369A1),repeating-linear-gradient(115deg,rgba(255,255,255,.34) 0 3px,transparent 3px 7px);background-blend-mode:overlay}',
+    '.v237-dmr-f{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.55rem;font-weight:700;color:var(--sky-ink-3);flex-wrap:wrap}',
     '.v237-dmr-f b{color:var(--sky-ink-2);font-weight:800;font-variant-numeric:tabular-nums}',
-    '.v237-dmr-f .v237-x{padding:1px 6px;border-radius:99px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);font-weight:900}',
-    '.v237-dmr.is-late .v237-dmr-bar i{background:linear-gradient(90deg,#F97316,#DC2626)}',
+    '.v237-dmr-f .v237-med{min-width:72px}',
+    '.v237-dmr-f .v237-x{padding:1px 6px;border-radius:99px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);font-weight:900;font-variant-numeric:tabular-nums}',
     '.v237-dmr.is-late .v237-x{background:var(--danger-soft);color:var(--danger)}',
-    '.v237-legend{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:.56rem;font-weight:700;color:var(--sky-ink-3)}',
+    '.v237-dmr-f .v237-n{margin-left:auto;white-space:nowrap}',
+    '.v237-legend{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap;font-size:.56rem;font-weight:700;color:var(--sky-ink-3)}',
     '.v237-legend i{display:inline-block;width:14px;height:6px;border-radius:99px;margin-right:4px;vertical-align:middle}',
-    '.v237-legend .k-our{background:linear-gradient(90deg,#0EA5E9,#0369A1)}',
-    '.v237-legend .k-med{background:#94A3B8;width:3px;height:9px;border-radius:2px}',
-    '.v237-src{margin-top:9px;padding:9px 10px;border-radius:12px;background:var(--sky-card-2);font-size:.58rem;font-weight:600;color:var(--sky-ink-3);line-height:1.6;word-break:keep-all}',
-    '.v237-src b{color:var(--sky-ink-2);font-weight:800}',
-    '.v237-src ul{margin:5px 0 0;padding-left:15px}',
-    '.v237-src li{margin-top:2px}',
+    '.v237-legend .k-our{background:linear-gradient(90deg,#38BDF8,#0369A1)}',
+    '.v237-legend .k-med{background:#8C9AAC;width:2px;height:10px;border-radius:2px}',
+    '.v237-live-note{margin:9px 0 0;font-size:.56rem;font-weight:700;line-height:1.5;color:var(--sky-ink-3);word-break:keep-all}',
+    '.v237-live-note b{color:var(--sky-ink-2);font-weight:900}',
+    '.v237-src{margin-top:9px;border-radius:12px;background:var(--sky-card-2);border:1px solid var(--sky-line);overflow:hidden}',
+    '.v237-src > summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;margin:0;cursor:pointer;list-style:none;font-size:.6rem;font-weight:900;letter-spacing:-.01em;color:var(--sky-ink-2);-webkit-tap-highlight-color:transparent}',
+    '.v237-src > summary::-webkit-details-marker{display:none}',
+    '.v237-src > summary:active{background:rgba(118,118,128,.08)}',
+    '.v237-src > summary::after{content:"▾";flex:0 0 auto;font-size:.62rem;line-height:1;color:var(--sky-ink-3);transition:transform .2s ease}',
+    '.v237-src[open] > summary::after{transform:rotate(180deg)}',
+    '.v237-src-body{padding:0 12px 11px;font-size:.58rem;font-weight:600;color:var(--sky-ink-3);line-height:1.6;word-break:keep-all}',
+    '.v237-src-body b{color:var(--sky-ink-2);font-weight:800}',
+    '.v237-src-body ul{margin:5px 0 0;padding-left:15px}',
+    '.v237-src-body li{margin-top:3px}',
 
     /* ③ 상가 계산 */
     '.v237-store-banner{display:block;margin-top:4px;padding:9px 11px;border-radius:12px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);font-size:.64rem;font-weight:800;line-height:1.45;word-break:keep-all}',
@@ -649,13 +665,15 @@
       var mw = clamp(s.med / max * 100, 1, 100);
       var x = (r.m / s.med);
       return ''
-        + '<div class="v237-dmr' + (i === lateIdx ? ' is-late' : '') + '">'
-        + '  <div class="v237-dmr-h"><b>' + esc(s.k) + '</b><em>' + dmYr(r.m) + (s.live ? '째' : '') + '</em></div>'
+        + '<div class="v237-dmr' + (i === lateIdx ? ' is-late' : '') + (s.live ? ' is-live' : '') + '">'
+        + '  <div class="v237-dmr-h"><b>' + esc(s.k) + '</b>'
+        + '<em>' + dmYr(r.m) + (s.live ? '째' : '') + '</em></div>'
+        + (s.live ? '  <div class="v237-dmr-chiprow"><span class="v237-chip">사업시행계획 변경인가 진행 중</span></div>' : '')
         + '  <div class="v237-dmr-bar"><i style="width:' + w + '%"></i><u style="left:' + mw + '%"></u></div>'
         + '  <div class="v237-dmr-f">'
-        + '    <span>중앙값 <b>' + s.med.toFixed(1) + '개월</b></span>'
+        + '    <span class="v237-med">중앙값 <b>' + s.med.toFixed(1) + '개월</b></span>'
         + '    <span class="v237-x">×' + x.toFixed(1) + '</span>'
-        + '    <span>' + (s.live ? '진행 중 · 중앙값의 ' + x.toFixed(1) + '배 지점' : (i === lateIdx ? '여기서 가장 늦었습니다' : '표본 ' + s.n + '곳')) + '</span>'
+        + '    <span class="v237-n">' + (s.live ? '진행 중 · 아직 늘어납니다' : (i === lateIdx ? '여기서 가장 늦었습니다' : '표본 ' + s.n + '곳')) + '</span>'
         + '  </div>'
         + '</div>';
     }).join('');
@@ -679,21 +697,25 @@
       sec.innerHTML = ''
         + '<span class="section-kicker">' + ico('i-clock', 14) + '구간별로 보는 지연</span>'
         + '<h2 id="v237DmT">19년 중 어디서 늦었나</h2>'
-        + '<p class="section-desc">우리 구역 4구간을 <b>부산 정비구역 378곳의 같은 구간 중앙값</b>과 나란히 놓았습니다. 회색 눈금이 부산 중앙값입니다.</p>'
+        + '<p class="section-desc">우리 구역 4구간을 <b>부산 정비구역 378곳의 같은 구간 중앙값</b>과 나란히 놓았습니다. 회색 눈금이 부산 중앙값이고, 4번째 구간은 지금 <b>사업시행계획 변경인가</b>를 진행하는 중입니다.</p>'
         + '<div class="v237-card">'
         + '  <h3>' + ico('i-chart', 15) + '4구간 · 우리 vs 부산 중앙값</h3>'
         + '  <div class="v237-dm-top" id="v237DmTop"></div>'
         + '  <div class="v237-dm" id="v237DmRows"></div>'
+        + '  <p class="v237-live-note">4번째 구간은 <b>사업시행인가(2024-07-29) 뒤 사업시행계획 변경인가</b>를 거쳐 관리처분인가까지 가는 기간입니다. 인가 전까지 매일 늘어납니다.</p>'
         + '  <div class="v237-legend"><span><i class="k-our"></i>우리 구역</span><span><i class="k-med"></i>부산 378곳 중앙값</span><span>×N = 중앙값의 몇 배</span></div>'
         + '</div>'
-        + '<div class="v237-src">'
+        + '<details class="v237-src" id="v237SrcFold">'
+        + '  <summary>출처·산정 기준 보기</summary>'
+        + '  <div class="v237-src-body">'
         + '  <b>날짜 출처</b> · 부산광역시 정비사업 통합홈페이지 추진경과, 재개발닷컴(2026-12-08 확인), 금정구 고시 제2024-113호. '
         + '  세 곳이 <b>정비구역 2007-05-27 · 추진위 2011-11-03 · 조합설립 2018-06-25 · 사업시행 2024-07-29</b>로 같습니다.'
         + '  <ul>'
         + '    <li><b>2018-05-04 · 2022-06-08</b>은 각각 <b>추진위원회 변경승인</b>·<b>조합설립 변경인가</b>로, 최초 인가일과 다른 행입니다. 일부 자료가 이 변경 인가일을 “추진위·조합설립”으로 적어 6~7년 어긋나 보였습니다.</li>'
         + '    <li>중앙값은 <b>data/busan_zone_detail.json</b>(378곳)에서 두 단계 날짜가 모두 있는 구역만 모아 계산했습니다(표본 수 표시). 2026-12-08 재계산값이며, 4번째 구간은 아직 진행 중이라 매일 늘어납니다.</li>'
         + '  </ul>'
-        + '</div>';
+        + '  </div>'
+        + '</details>';
       place(sec, $('progress') || $('timeline') || $('delay'));
     }
     dmPaint();
