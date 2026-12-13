@@ -1,9 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   v338 · 오늘의 재개발 4컷 만화 — 코너 · 크게 보기 · 단톡방 공유
+   v338 → v350 · 오늘의 재개발 만화 — 코너 · 크게 보기(4·6·8·10컷) · 1분 상식 연계 · 공유
    ───────────────────────────────────────────────────────────────────────────
    [요청] 2026-12-13 사용자
      · "시큰둥 길쭉 고양이" 병맛 4컷 만화를 오늘의 신문과 함께 매일 단톡방에
-       보낼 수 있게 해 달라.  →  오늘의 재개발 4컷 만화
+       보낼 수 있게 해 달라.  →  오늘의 재개발 만화
+     · (같은 날) "1분 재개발 상식과 연계해도 좋을 듯 … 꼭 4컷으로만 구성할 이유는
+       없고 필요에 따라 6컷 8컷 10컷도 가능하면 좋겠어"
+       → ④ 이름에서 '4컷'을 떼고 회차마다 컷 수를 데이터로 받는다
+         ⑤ 세로로 긴 6·8·10컷도 폭에 맞춰 선명하게, 화면 안에서 스크롤해 읽는다
+         ⑥ '1분 재개발 상식' 카드 ↔ 만화를 서로 오가게 잇는다
      · 단톡방에 함께 공유할 때 오늘 날씨도 같이 들어갔으면 좋겠다.
    ───────────────────────────────────────────────────────────────────────────
    [구성]
@@ -18,9 +23,18 @@
    ───────────────────────────────────────────────────────────────────────────
    [데이터 계약 — 매일 07:00 자동 작업이 이 형식으로 채운다]
      data/comics.json = [ { "ep":1, "date":"YYYY-MM-DD", "title":"…",
-                            "summary":"…", "image":"assets/comics/epNN-YYYY-MM-DD.png" }, … ]
+                            "summary":"…", "image":"assets/comics/epNN-YYYY-MM-DD.png",
+                            "panels":4,                       ← 컷 수(선택, 없으면 4)
+                            "topic":"1분 상식 · 비례율",       ← 주제 배지(선택)
+                            "commonSenseId":"boryeoyul"      ← 연계 1분 상식 키(선택)
+                          }, … ]
      · 맨 앞이 최신 화. 사이트는 ep·date 내림차순으로 정렬해 0번을 '오늘의 만화'로,
        나머지를 이전 화로 보여 준다. (정렬이 뒤집혀 들어와도 안전)
+     · panels·topic·commonSenseId 는 모두 선택이다 — 예전(4컷 고정) 데이터도 그대로 뜬다.
+       panels 가 없으면 컷 수를 적지 않고, topic 이 없으면 주제 배지를 그리지 않는다
+       (모르는 것을 '4컷'으로 단정하지 않는다).
+     · commonSenseId 는 index.html SG5_LESSON_POOL 의 항목 `key` 와 맞춘다.
+       맞는 상식이 있으면 뷰어에 [관련 1분 상식] 단추가, 상식 카드에는 [만화로 보기] 단추가 붙는다.
      · data/*.json 은 서비스워커가 Network-First, 이미지는 Stale-While-Revalidate.
    ───────────────────────────────────────────────────────────────────────────
    [공유 경로]
@@ -116,7 +130,7 @@
 .sg5cc-card-b:focus-visible{outline:2px solid #1688F0;outline-offset:2px}
 .sg5cc-th{flex:0 0 auto;width:74px;height:74px;border-radius:13px;overflow:hidden;
   background:#fff;border:1px solid rgba(60,50,30,.12);display:block}
-.sg5cc-th img{width:100%;height:100%;object-fit:cover;display:block}
+.sg5cc-th img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .sg5cc-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .sg5cc-kick{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
   letter-spacing:.01em;color:#B4690E}
@@ -125,8 +139,13 @@
   letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .sg5cc-s{font-size:11.5px;line-height:1.45;color:#6B7280;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sg5cc-more{margin-top:2px;font-size:11px;font-weight:700;color:#0B72C4;display:inline-flex;align-items:center;gap:4px}
-.sg5cc-more em{font-style:normal;color:#C8D3DF}
+.sg5cc-more{margin-top:3px;font-size:11px;font-weight:700;color:#0B72C4;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
+.sg5cc-more .sg5cc-go{flex:0 0 auto;margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.sg5cc-more .sg5cc-go i{font-style:normal;color:#8FB6DC;font-weight:700}
+.sg5cc-more .sg5cc-tagchip{font-style:normal;flex:0 1 auto;max-width:64%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10px;font-weight:800;color:#8A5A00;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.28);
+  padding:1px 6px;border-radius:999px}
+:root[data-theme="dark"] .sg5cc-more .sg5cc-tagchip{color:#FBBF24;background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.3)}
 :root[data-theme] .sg5cc-card-b{background:linear-gradient(180deg,#FFFCF2 0%,#FFF6E1 100%);border-color:#F1E4C6}
 :root[data-theme="dark"] .sg5cc-card-b{background:linear-gradient(180deg,var(--sky-card-2,#10294E),var(--sky-card,#0C2040));border-color:var(--sky-line,rgba(56,189,248,.16))}
 :root[data-theme="dark"] .sg5cc-th{background:#0B1830;border-color:rgba(125,211,252,.2)}
@@ -158,9 +177,57 @@
 .sg5cc-sub{font-size:11.5px;font-weight:600;color:#7C8CA1}
 .sg5cc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:12px 14px 10px}
+/* 세로로 긴 6·8·10컷 — 한 화면에 억지로 줄이지 않는다. 폭에 맞춰(402px 이면 402px)
+   원본 비율 그대로 그리고, 길면 .sg5cc-scroll 안을 스크롤해 읽는다. */
 .sg5cc-stage{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:16px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;min-height:120px}
-.sg5cc-stage img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;background:#fff}
+  display:flex;align-items:flex-start;justify-content:center;min-height:120px}
+.sg5cc-stage img{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;
+  background:#fff;image-rendering:auto}
+.sg5cc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 2px 0}
+.sg5cc-tag{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#5A6B84;
+  background:rgba(118,118,128,.11);border-radius:999px;padding:3px 8px}
+.sg5cc-tag.topic{color:#8A5A00;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.26)}
+.sg5cc-rel{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:10px 12px;
+  border:1px solid #D7E7F8;border-radius:13px;background:#F3F9FF;color:#0B5FBD;
+  font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.sg5cc-rel:active{transform:scale(.99)}
+.sg5cc-rel .sg5cc-rel-k{flex:0 0 auto;font-size:10px;font-weight:800;color:#0B72C4;background:rgba(22,136,240,.12);
+  border-radius:999px;padding:2px 7px}
+.sg5cc-rel .sg5cc-rel-q{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+.sg5cc-rel .sg5cc-rel-a{flex:0 0 auto;color:#8FB6DC;font-weight:700;transition:transform .18s ease}
+.sg5cc-rel[aria-expanded="true"] .sg5cc-rel-a{transform:rotate(90deg)}
+.sg5cc-lbox{margin:8px 0 0}
+.sg5cc-lcard{border:1px solid rgba(15,23,42,.09);border-radius:14px;background:#fff;padding:12px 13px}
+.sg5cc-lhead{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#0B72C4}
+.sg5cc-lhead em{font-style:normal;color:#8FA9C6;font-weight:700}
+.sg5cc-lq{margin:6px 0 0;font-size:13.5px;font-weight:800;line-height:1.38;letter-spacing:-.02em;color:#0B1220}
+.sg5cc-la{margin:6px 0 0;font-size:12px;line-height:1.62;color:#3E4C61}
+.sg5cc-la b{font-weight:800;color:#0B1220}
+.sg5cc-lul{margin:7px 0 0;padding-left:15px;display:flex;flex-direction:column;gap:4px}
+.sg5cc-lul li{font-size:11.5px;line-height:1.55;color:#4A5A72}
+.sg5cc-lul b{font-weight:800;color:#0B1220}
+.sg5cc-lsrc{margin:8px 0 0;font-size:10.5px;line-height:1.45;color:#8A94A6}
+.sg5cc-lgo{margin-top:9px;display:inline-flex;align-items:center;gap:4px;border:1px solid #D7E7F8;border-radius:999px;
+  background:#F3F9FF;color:#0B5FBD;font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 11px;cursor:pointer}
+.sg5cc-lgo:active{transform:scale(.99)}
+:root[data-theme="dark"] .sg5cc-lcard{background:#0F1D30;border-color:rgba(125,211,252,.16)}
+:root[data-theme="dark"] .sg5cc-lq{color:#E8F2FB}
+:root[data-theme="dark"] .sg5cc-la,:root[data-theme="dark"] .sg5cc-lul li{color:#B9CCE0}
+:root[data-theme="dark"] .sg5cc-la b,:root[data-theme="dark"] .sg5cc-lul b{color:#F1F7FF}
+:root[data-theme="dark"] .sg5cc-lsrc{color:#8FA9C6}
+:root[data-theme="dark"] .sg5cc-lgo{background:#0F2440;border-color:rgba(125,211,252,.2);color:#9FD2FF}
+:root[data-theme="dark"] .sg5cc-tag{color:#A9BED6;background:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .sg5cc-tag.topic{color:#FBBF24;background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.28)}
+:root[data-theme="dark"] .sg5cc-rel{background:#0F2440;border-color:rgba(125,211,252,.2);color:#9FD2FF}
+:root[data-theme="dark"] .sg5cc-rel .sg5cc-rel-k{color:#7DD3FC;background:rgba(125,211,252,.14)}
+/* 상식 카드에 붙는 [만화로 보기] */
+.dl-btn.sg5cc-lbtn{background:#FFF8E8;border:1px solid #F1D9A6;color:#8A5A00;font-weight:800}
+.dl-btn.sg5cc-lbtn:active{transform:scale(.99)}
+:root[data-theme="dark"] .dl-btn.sg5cc-lbtn{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.32);color:#FBBF24}
+.sg5cc-hit{animation:sg5ccHit 1.6s ease both}
+@keyframes sg5ccHit{0%,100%{box-shadow:none}12%,50%{box-shadow:0 0 0 2px rgba(245,158,11,.75),0 6px 18px rgba(245,158,11,.22)}}
 .sg5cc-eptitle{margin:12px 2px 0;font-size:16.5px;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:#0B1220}
 .sg5cc-cap{margin:6px 2px 0;font-size:12.5px;line-height:1.6;color:#5A6B84}
 .sg5cc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 2px}
@@ -254,12 +321,18 @@ body.sg5cc-lock{overflow:hidden}
   function normalize(json) {
     var arr = Array.isArray(json) ? json : (json && Array.isArray(json.items) ? json.items : []);
     arr = arr.filter(function (e) { return e && e.image; }).map(function (e) {
+      /* panels — 컷 수. 없으면 0 으로 두고 화면에서 적지 않는다. 0·문자열도 안전하게 숫자로. */
+      var pn = parseInt(e.panels, 10);
+      if (!(pn > 0)) pn = 0;
       return {
         ep: Number(e.ep) || 0,
         date: String(e.date || ''),
         title: String(e.title || '').trim(),
         summary: String(e.summary || '').trim(),
-        image: String(e.image || '').replace(/^\.?\//, '')
+        image: String(e.image || '').replace(/^\.?\//, ''),
+        panels: pn,
+        topic: String(e.topic || '').trim(),
+        commonSenseId: String(e.commonSenseId || '').trim()
       };
     });
     arr.sort(function (a, b) {
@@ -267,6 +340,12 @@ body.sg5cc-lock{overflow:hidden}
       return String(b.date).localeCompare(String(a.date));
     });
     return arr;
+  }
+
+  /* 화면에 적는 컷 수 — panels 가 없으면 '만화'(4컷이라고 단정하지 않는다) */
+  function panelLabel(item) {
+    if (!item) return '';
+    return item.panels > 0 ? (item.panels + '컷') : '';
   }
 
   function loadComics() {
@@ -287,21 +366,220 @@ body.sg5cc-lock{overflow:hidden}
 
   function cur() { return (S.items && S.items[S.idx]) || null; }
 
+  /* ── 1분 재개발 상식 연계 ───────────────────────────────────────
+     만화의 commonSenseId ↔ 상식 카드의 key.
+       · 뷰어 아래 [1분 상식 질문] → 그 상식 카드로 이동
+       · 상식 카드 [만화로 보기] → 그 회차 뷰어를 연다                       */
+  function lessonPool() {
+    var p = W.SG5_LESSON_POOL;
+    return Array.isArray(p) ? p : [];
+  }
+  function findLesson(id) {
+    if (!id) return null;
+    var pool = lessonPool();
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i] && pool[i].key === id) return { item: pool[i], idx: i };
+    }
+    return null;
+  }
+  function comicForLessonKey(key) {
+    if (!key) return null;
+    var list = S.items || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].commonSenseId === key) return { item: list[i], idx: i };
+    }
+    return null;
+  }
+
+  /* 상식 카드에 [만화로 보기] 붙이기 — 오늘의 상식 3장 + 지난 상식 모아보기 모두 */
+  function addLessonChips() {
+    if (!S.items || !S.items.length) return;
+    var pool = lessonPool();
+    var todays = Array.isArray(W.SG5_LESSONS) ? W.SG5_LESSONS : [];
+    function put(container, key) {
+      if (!key) return;
+      var hit = comicForLessonKey(key);
+      if (!hit || !container) return;
+      var row = container.querySelector('.dl-share-row');
+      if (!row || row.querySelector('[data-sg5cc-comic]')) return;
+      var b = D.createElement('button');
+      b.type = 'button';
+      b.className = 'dl-btn sg5cc-lbtn';
+      b.setAttribute('data-sg5cc-comic', String(hit.idx));
+      b.textContent = '🖍 만화로 보기' + (hit.item.ep ? ' · 제' + hit.item.ep + '화' : '');
+      row.appendChild(b);
+    }
+    Array.prototype.forEach.call(D.querySelectorAll('#dlLessonCards .dl-card'), function (card) {
+      var btn = card.querySelector('[data-lesson]');
+      if (!btn) return;
+      var L = todays[Number(btn.getAttribute('data-lesson'))];
+      put(card, L && L.key);
+    });
+    Array.prototype.forEach.call(D.querySelectorAll('#dlArchList .dl-arch-item'), function (item) {
+      var btn = item.querySelector('[data-pool]');
+      if (!btn) return;
+      var L = pool[Number(btn.getAttribute('data-pool'))];
+      put(item, L && L.key);
+    });
+    /* 상식 구역이 통째로 다시 그려지면 지켜보던 노드도 바뀐다 — 그때마다 다시 붙인다 */
+    watchLessons();
+  }
+
+  /* 상식 목록은 다른 모듈이 그리고 다시 그린다 → 그 구역(#lesson)의 자식 변화를
+     지켜보며 칩을 다시 붙인다. #dlLessonCards 자체는 나중에 생기므로 #lesson 을 본다. */
+  function watchLessons() {
+    if (typeof W.MutationObserver !== 'function') return;
+    var sec = $('lesson');
+    if (!sec || sec.__sg5ccWatch) return;
+    var queued = false;
+    var mo = new W.MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; addLessonChips(); }, 60);
+    });
+    try { mo.observe(sec, { childList: true, subtree: true }); sec.__sg5ccWatch = mo; } catch (e) {}
+  }
+
+  /* 뷰어 안에서 바로 읽는 1분 상식 — 만화를 보다 말고 화면을 떠나지 않게.
+     내용은 index.html SG5_LESSON_POOL 에서 그대로 가져온다(우리 사이트 정적 자료). */
+  function toggleLessonBox(id) {
+    var lbox = $('sg5ComicLbox');
+    var rel = $('sg5ComicRel');
+    if (!lbox) return;
+    if (!lbox.hidden) {
+      lbox.hidden = true;
+      lbox.innerHTML = '';
+      if (rel) rel.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    var found = findLesson(id);
+    if (!found) return;
+    var L = found.item;
+    var ul = Array.isArray(L.points) ? L.points : [];
+    lbox.innerHTML =
+      '<article class="sg5cc-lcard">' +
+        '<div class="sg5cc-lhead"><span>1분 재개발 상식</span><em>' + esc(L.cat || '') + ' · 읽는 데 ' + esc(L.read || '1분') + '</em></div>' +
+        '<h3 class="sg5cc-lq">' + esc(L.q || '') + '</h3>' +
+        '<p class="sg5cc-la">' + (L.a || '') + '</p>' +
+        (ul.length ? '<ul class="sg5cc-lul">' + ul.map(function (p) {
+          return '<li>' + (String(p).indexOf('<b>') >= 0 ? p : esc(p)) + '</li>';
+        }).join('') + '</ul>' : '') +
+        '<p class="sg5cc-lsrc">' + esc(L.src || '') + '</p>' +
+        '<button type="button" class="sg5cc-lgo" data-sg5cc-goto-lesson="' + esc(id) + '">상식 코너에서 크게 보기 ›</button>' +
+      '</article>';
+    lbox.hidden = false;
+    if (rel) rel.setAttribute('aria-expanded', 'true');
+  }
+
+  /* 뷰어 → 상식 카드로. 오늘의 상식에 있으면 그 카드, 없으면 지난 상식 목록에서 펼친다.
+     사이트의 화면 이동(sg5JumpTo)은 목표 요소의 위를 헤더 아래로 맞추려고 4초 동안
+     따라다니므로, 목표에 임시 id 를 주고 그 요소로 이동시킨다(주소에는 남기지 않는다). */
+  function openLesson(id) {
+    if (!id) return;
+    close();
+    var todays = Array.isArray(W.SG5_LESSONS) ? W.SG5_LESSONS : [];
+    function findByDOM() {
+      var hit = null;
+      Array.prototype.forEach.call(D.querySelectorAll('#dlLessonCards .dl-card'), function (card) {
+        if (hit) return;
+        var b = card.querySelector('[data-lesson]');
+        if (!b) return;
+        var L = todays[Number(b.getAttribute('data-lesson'))];
+        if (L && L.key === id) hit = card;
+      });
+      if (hit) return hit;
+      var found = findLesson(id);
+      if (!found) return null;
+      Array.prototype.forEach.call(D.querySelectorAll('#dlArchList .dl-arch-item'), function (item) {
+        if (hit) return;
+        if (item.querySelector('[data-pool="' + found.idx + '"]')) hit = item;
+      });
+      return hit;
+    }
+    function go(el, opt) {
+      opt = opt || {};
+      try {
+        if (typeof W.sg5JumpTo === 'function') W.sg5JumpTo(opt.id || 'lesson', { href: false, flash: false });
+        else if (el) el.scrollIntoView({ block: 'center' });
+      } catch (e) {
+        if (el) { try { el.scrollIntoView({ block: 'center' }); } catch (e2) {} }
+      }
+    }
+    function flash(el) {
+      if (!el) return;
+      el.classList.add('sg5cc-hit');
+      setTimeout(function () { el.classList.remove('sg5cc-hit'); }, 1900);
+    }
+    /* 순서가 중요하다 —
+       ① 먼저 상식 구역으로 이동해 탭을 연다(탭이 처음 열리며 목록을 다시 그린다)
+       ② 새로 그려진 목록에서 목표를 찾아 ③ 직접 스크롤한다.
+       뷰어를 닫은 직후에는 사이트가 보던 화면으로 돌아가려 하므로,
+       구역이 실제로 보일 때까지 몇 번 더 이동을 시도한다. */
+    function visible(el) {
+      try { return !!(el && el.getClientRects().length); } catch (e) { return false; }
+    }
+    function jumpSection(cb, n) {
+      n = n || 0;
+      var sec = $('lesson');
+      if (!sec) return;
+      if (visible(sec)) { cb(); return; }
+      go(sec);
+      if (n < 5) setTimeout(function () {
+        if (visible(sec)) cb(); else jumpSection(cb, n + 1);
+      }, 380);
+      else cb();
+    }
+    setTimeout(function () {
+      jumpSection(function () {
+        setTimeout(function () {
+          window.__sg5UserScrollAt = Date.now();
+          addLessonChips();
+          var target = findByDOM();
+          if (!target) { flash($('lesson')); return; }
+          var ab = target.querySelector('.dl-arch-btn');
+          if (ab && ab.getAttribute('aria-expanded') !== 'true') ab.click();
+          function align() {
+            var list = target.closest ? target.closest('.dl-arch-list') : null;
+            if (list) {
+              try {
+                var r1 = target.getBoundingClientRect(), r2 = list.getBoundingClientRect();
+                list.scrollTop += (r1.top - r2.top) - Math.max(0, (list.clientHeight - r1.height) / 2);
+              } catch (e) {}
+            }
+            try {
+              var y = target.getBoundingClientRect().top + (W.pageYOffset || 0) - 64;
+              W.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
+              window.__sg5UserScrollAt = Date.now();
+            } catch (e) {}
+          }
+          flash(target);
+          setTimeout(align, 260);
+          setTimeout(align, 800);
+          setTimeout(align, 1500);
+        }, 420);
+      });
+    }, 280);
+  }
+
   /* ── ① 지면 안쪽 만화 카드 ─────────────────────────────────────── */
   function cardHTML(item) {
     var total = (S.items || []).length;
-    var badge = total > 1 ? (item.ep ? '제' + item.ep + '화' : '') + ' · 전체 ' + total + '화'
-      : (item.ep ? '제' + item.ep + '화' : '');
+    var parts = [];
+    if (item.ep) parts.push('제' + item.ep + '화');
+    if (panelLabel(item)) parts.push(panelLabel(item));
+    var badge = parts.join(' · ');
     return '' +
-      '<section class="sg5cc-card" id="sg5ComicCard" aria-label="오늘의 재개발 4컷 만화">' +
+      '<section class="sg5cc-card" id="sg5ComicCard" aria-label="오늘의 재개발 만화">' +
         '<button type="button" class="sg5cc-card-b" data-sg5cc-open="0" ' +
-          'aria-label="' + esc('오늘의 재개발 4컷 만화 — ' + (item.title || '') + ' 크게 보기') + '">' +
+          'aria-label="' + esc('오늘의 재개발 만화 — ' + (item.title || '') + ' 크게 보기') + '">' +
           '<span class="sg5cc-th"><img src="' + esc(item.image) + '" alt="" loading="lazy" decoding="async"></span>' +
           '<span class="sg5cc-tx">' +
-            '<span class="sg5cc-kick"><i aria-hidden="true"></i>오늘의 재개발 4컷 만화' + (badge ? ' · ' + esc(badge) : '') + '</span>' +
+            '<span class="sg5cc-kick"><i aria-hidden="true"></i>오늘의 재개발 만화' + (badge ? ' · ' + esc(badge) : '') + '</span>' +
             '<b class="sg5cc-h">' + esc(item.title || '오늘의 만화') + '</b>' +
             (item.summary ? '<span class="sg5cc-s">' + esc(item.summary) + '</span>' : '') +
-            '<span class="sg5cc-more">눌러서 크게 보기 <em>·</em> 단톡방 공유</span>' +
+            '<span class="sg5cc-more">' +
+              (item.topic ? '<em class="sg5cc-tagchip">' + esc(item.topic) + '</em>' : '') +
+              '<span class="sg5cc-go">크게 보기 <i>›</i></span></span>' +
           '</span>' +
         '</button>' +
       '</section>';
@@ -368,13 +646,13 @@ body.sg5cc-lock{overflow:hidden}
     el.id = 'sg5ComicModal';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', '오늘의 재개발 4컷 만화');
+    el.setAttribute('aria-label', '오늘의 재개발 만화');
     el.innerHTML =
       '<div class="sg5cc-win">' +
         '<header class="sg5cc-top">' +
           '<button type="button" class="sg5cc-x" data-sg5cc-close aria-label="닫기">' + ico('i-x') + '</button>' +
           '<div class="sg5cc-top-tx">' +
-            '<span class="sg5cc-ttl">오늘의 재개발 4컷 만화</span>' +
+            '<span class="sg5cc-ttl">오늘의 재개발 만화</span>' +
             '<span class="sg5cc-sub" id="sg5ComicMeta"></span>' +
           '</div>' +
         '</header>' +
@@ -382,6 +660,13 @@ body.sg5cc-lock{overflow:hidden}
           '<div class="sg5cc-stage"><img id="sg5ComicImg" alt=""></div>' +
           '<h2 class="sg5cc-eptitle" id="sg5ComicEp"></h2>' +
           '<p class="sg5cc-cap" id="sg5ComicCap"></p>' +
+          '<div class="sg5cc-tags" id="sg5ComicTags"></div>' +
+          '<button type="button" class="sg5cc-rel" id="sg5ComicRel" data-sg5cc-rel="" aria-expanded="false" hidden>' +
+            '<span class="sg5cc-rel-k">1분 상식</span>' +
+            '<span class="sg5cc-rel-q"></span>' +
+            '<span class="sg5cc-rel-a">›</span>' +
+          '</button>' +
+          '<div class="sg5cc-lbox" id="sg5ComicLbox" hidden></div>' +
           '<div class="sg5cc-nav">' +
             '<button type="button" class="sg5cc-nav-b" data-sg5cc-prev>‹ 이전 화</button>' +
             '<span class="sg5cc-nav-c" id="sg5ComicCount"></span>' +
@@ -420,12 +705,44 @@ body.sg5cc-lock{overflow:hidden}
     var ep = $('sg5ComicEp');
     var cap = $('sg5ComicCap');
     var cnt = $('sg5ComicCount');
-    if (meta) meta.textContent = (item.ep ? '제' + item.ep + '화' : '') + (item.date ? ' · ' + dateLabel(item.date) : '');
+    var tags = $('sg5ComicTags');
+    var rel = $('sg5ComicRel');
+    var pl = panelLabel(item);
+    if (meta) {
+      meta.textContent = [item.ep ? '제' + item.ep + '화' : '', pl, item.date ? dateLabel(item.date) : '']
+        .filter(Boolean).join(' · ');
+    }
     if (ep) ep.textContent = item.title || '';
     if (cap) cap.textContent = item.summary || '';
+    if (tags) {
+      var th = '';
+      if (pl) th += '<span class="sg5cc-tag">' + esc(pl) + '</span>';
+      if (item.topic) th += '<span class="sg5cc-tag topic">' + esc(item.topic) + '</span>';
+      tags.innerHTML = th;
+      tags.hidden = !th;
+    }
+    /* 연계 1분 상식 — commonSenseId 가 SG5_LESSON_POOL 의 key 와 맞을 때만 뜼다 */
+    if (rel) {
+      var found = findLesson(item.commonSenseId);
+      if (found) {
+        rel.hidden = false;
+        rel.setAttribute('data-sg5cc-rel', item.commonSenseId);
+        var qEl = rel.querySelector('.sg5cc-rel-q');
+        if (qEl) qEl.textContent = found.item.q || found.item.title || '관련 상식 보기';
+      } else {
+        rel.hidden = true;
+        rel.setAttribute('data-sg5cc-rel', '');
+      }
+    }
+    var lbox = $('sg5ComicLbox');
+    if (lbox) { lbox.hidden = true; lbox.innerHTML = ''; }
+    if (rel) rel.setAttribute('aria-expanded', 'false');
     if (img && img.getAttribute('data-src') !== item.image) {
       img.setAttribute('data-src', item.image);
-      img.setAttribute('alt', (item.ep ? '제' + item.ep + '화 ' : '') + (item.title || '') + ' — 4컷 만화');
+      img.setAttribute('alt', (item.ep ? '제' + item.ep + '화 ' : '') + (item.title || '') + (pl ? ' — ' + pl + ' 만화' : ' — 만화'));
+      /* 회차를 바꾸면 긴 그림의 스크롤을 맨 위로 되돌린다 */
+      var sc = el.querySelector('.sg5cc-scroll');
+      if (sc) try { sc.scrollTop = 0; } catch (e) {}
       img.src = item.image;
     }
     var total = (S.items || []).length;
@@ -444,6 +761,7 @@ body.sg5cc-lock{overflow:hidden}
       S.idx = Math.max(0, Math.min(S.items.length - 1, Number(idx) || 0));
       var el = ensureViewer();
       render();
+      addLessonChips();
       S.open = true;
       S.closing = false;
       S.openedAt = Date.now();
@@ -525,7 +843,7 @@ body.sg5cc-lock{overflow:hidden}
     status('만화 이미지를 준비하는 중…');
     imgBlob(item).then(function (blob) {
       var name = fileName(item);
-      var text = '서금사5구역 오늘의 재개발 4컷 만화 — ' + (item.ep ? '제' + item.ep + '화 ' : '') + (item.title || '');
+      var text = '서금사5구역 오늘의 재개발 만화 — ' + (item.ep ? '제' + item.ep + '화 ' : '') + (item.title || '');
       if (W.SG5Android && typeof W.SG5Android.shareImages === 'function') {
         return blobToDataUrl(blob).then(function (data) {
           W.SG5Android.shareImages(JSON.stringify([data]));
@@ -535,7 +853,7 @@ body.sg5cc-lock{overflow:hidden}
       var file = null;
       try { file = new File([blob], name, { type: blob.type || 'image/png' }); } catch (e) { file = null; }
       if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        return navigator.share({ files: [file], title: '서금사5구역 4컷 만화', text: text })
+        return navigator.share({ files: [file], title: '서금사5구역 재개발 만화', text: text })
           .then(function () { status('공유 창으로 보냈어요.'); },
             function (err) {
               if (err && err.name === 'AbortError') { status(''); return; }
@@ -556,7 +874,7 @@ body.sg5cc-lock{overflow:hidden}
     return blobToDataUrl(blob).then(function (data) {
       if (W.SG5Share && typeof W.SG5Share.preview === 'function') {
         status('아래 미리보기에서 [카톡으로 공유] 또는 [이미지 저장하기]를 눌러 주세요.');
-        W.SG5Share.preview({ dataUrl: data, blob: blob, name: name, shareTitle: '서금사5구역 재개발 4컷 만화' });
+        W.SG5Share.preview({ dataUrl: data, blob: blob, name: name, shareTitle: '서금사5구역 재개발 만화' });
         return 'preview';
       }
       if (downloadBlob(blob, name)) { status('이미지를 저장했어요. 카톡에서 사진으로 보내 주세요.'); return 'saved'; }
@@ -761,12 +1079,31 @@ body.sg5cc-lock{overflow:hidden}
     return out;
   }
 
+  /* ── 오늘 날씨 두 줄(서동 + 전국) ──────────────────────────────
+     v350 — 공유 문구에 오늘의 전국 날씨도 들어간다(js/sg5-v350-wxshare.js).
+     그 모듈이 없거나 값이 없으면 이 모듈의 서동 날씨 한 줄로 내려간다. */
+  function weatherLines() {
+    var m = W.sg5WxShare;
+    if (m && typeof m.lines === 'function') {
+      return m.lines().then(function (v) {
+        var b = (v && v.busan) || '', n = (v && v.national) || '';
+        if (b) return [b, n];
+        return weatherLine().then(function (b2) { return [b2 || '', n]; });
+      }, function () {
+        return weatherLine().then(function (b) { return [b || '', '']; });
+      });
+    }
+    return weatherLine().then(function (b) { return [b || '', '']; });
+  }
+
   function shareText() {
-    return weatherLine().then(function (wx) {
+    return weatherLines().then(function (wx2) {
+      var wx = wx2 && wx2[0], nat = wx2 && wx2[1];
       var item = cur();
       var lines = [];
       lines.push('📰 [서금사5구역 오늘의 신문] ' + newsDateLabel());
       if (wx) { lines.push(''); lines.push(wx); }
+      if (nat) { if (!wx) lines.push(''); lines.push(nat); }
       var hs = headlines(5);
       if (hs.length) {
         lines.push('');
@@ -780,8 +1117,10 @@ body.sg5cc-lock{overflow:hidden}
       }
       if (item) {
         lines.push('');
-        lines.push('🖍 오늘의 재개발 4컷 만화 — ' + (item.ep ? '제' + item.ep + '화' : '') + ' 「' + (item.title || '') + '」');
+        lines.push('🖍 오늘의 재개발 만화 — ' + (item.ep ? '제' + item.ep + '화' : '') +
+          (item.panels ? ' (' + item.panels + '컷)' : '') + ' 「' + (item.title || '') + '」');
         if (item.summary) lines.push(item.summary);
+        if (item.topic) lines.push('· ' + item.topic);
       }
       lines.push('');
       lines.push('👉 신문·만화 함께 보기');
@@ -804,7 +1143,7 @@ body.sg5cc-lock{overflow:hidden}
         '<div class="sg5cc-sheet-h"><b>단톡방에 보낼 문구</b>' +
           '<button type="button" class="sg5cc-sheet-x" data-sg5cc-sheet-close aria-label="닫기">' + ico('i-x') + '</button>' +
         '</div>' +
-        '<p class="hint">오늘 헤드라인·날씨·만화가 한 번에 들어갑니다. 문구는 고쳐서 보내도 됩니다.</p>' +
+        '<p class="hint">오늘 헤드라인·서동 날씨·전국 날씨·만화가 한 번에 들어갑니다. 문구는 고쳐서 보내도 됩니다.</p>' +
         '<textarea class="sg5cc-ta" id="sg5ComicTa" aria-label="공유할 문구" spellcheck="false"></textarea>' +
         '<div class="sg5cc-sheet-acts">' +
           '<button type="button" class="sg5cc-btn" data-sg5cc-copy>' + ico('i-copy') + '복사</button>' +
@@ -873,7 +1212,7 @@ body.sg5cc-lock{overflow:hidden}
     var text = ta ? ta.value : '';
     if (!text) return;
     if (navigator.share) {
-      navigator.share({ title: '서금사5구역 오늘의 신문 · 4컷 만화', text: text }).then(function () {
+      navigator.share({ title: '서금사5구역 오늘의 신문 · 만화', text: text }).then(function () {
         sheetMsg('공유 창으로 보냈어요.');
       }, function (err) {
         if (err && err.name === 'AbortError') { sheetMsg(''); return; }
@@ -895,6 +1234,18 @@ body.sg5cc-lock{overflow:hidden}
       return;
     }
     if (t.closest('[data-sg5cc-close]')) { close(); return; }
+    if (t.closest('[data-sg5cc-rel]')) {
+      var rb = t.closest('[data-sg5cc-rel]');
+      toggleLessonBox(rb.getAttribute('data-sg5cc-rel') || '');
+      return;
+    }
+    if (t.closest('[data-sg5cc-goto-lesson]')) {
+      var gb = t.closest('[data-sg5cc-goto-lesson]');
+      openLesson(gb.getAttribute('data-sg5cc-goto-lesson') || '');
+      return;
+    }
+    var lb = t.closest('[data-sg5cc-comic]');
+    if (lb) { e.preventDefault(); open(Number(lb.getAttribute('data-sg5cc-comic')) || 0); return; }
     if (t.closest('[data-sg5cc-prev]')) { if (S.idx < (S.items || []).length - 1) { S.idx++; render(); } return; }
     if (t.closest('[data-sg5cc-next]')) { if (S.idx > 0) { S.idx--; render(); } return; }
     var sb = t.closest('[data-sg5cc-share-img]'); if (sb) { shareImage(sb); return; }
@@ -924,7 +1275,8 @@ body.sg5cc-lock{overflow:hidden}
   function init() {
     injectCSS();
     watchPaper();
-    loadComics().then(function () { mountCard(); });
+    watchLessons();
+    loadComics().then(function () { mountCard(); addLessonChips(); });
     /* 지면이 다시 그려져도 카드가 사라지지 않게 */
     if (typeof W.renderNewspaperScrap === 'function' && !W.renderNewspaperScrap.__sg5ccWrapped) {
       var orig = W.renderNewspaperScrap;
@@ -938,17 +1290,23 @@ body.sg5cc-lock{overflow:hidden}
     }
     /* 신문 데이터가 늦거나 비어 있어도 카드는 자리를 잡는다 */
     setTimeout(function () { if (!$('sg5ComicCard') && S.items && S.items.length) mountCard(); }, 3500);
-    /* 지면이 늦게(07:45 갱신분 등) 다시 그려지는 경우까지 — 몇 초간은 한 번 더 확인 */
-    [1200, 3000, 6000, 9000].forEach(function (ms) {
-      setTimeout(function () { if (S.items && S.items.length) mountCard(); }, ms);
-    });
+    /* 지면·상식 목록이 늦게(07:45 갱신분 등) 그려지는 경우까지 — 30초 동안 몇 번 더 확인.
+       둘 다 '이미 있으면 아무 일도 안 하는' 함수라 여러 번 불러도 안전하다. */
+    /* 상식 목록·지면은 탭이 처음 열릴 때 통째로 다시 그려져 우리가 붙인 칩이 지워진다.
+       첫 1분 동안 2초마다 (이미 있으면 아무 일도 안 하는) 복구를 돌린다. */
+    var heal = 0;
+    var healTimer = setInterval(function () {
+      heal++;
+      if (S.items && S.items.length) { mountCard(); addLessonChips(); }
+      if (heal >= 30) clearInterval(healTimer);
+    }, 2000);
     deepLink();
   }
 
   W.sg5Comic = {
     open: open, close: close,
-    text: shareText, weather: weatherLine,
-    mount: mountCard,
+    text: shareText, weather: weatherLine, weatherLines: weatherLines,
+    mount: mountCard, linkLessons: addLessonChips, openLesson: openLesson, lessonBox: toggleLessonBox,
     episodes: function () { return (S.items || []).slice(); }
   };
 

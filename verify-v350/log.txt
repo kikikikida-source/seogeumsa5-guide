@@ -1,0 +1,75 @@
+CARD {"card": true, "inPaper": true, "kick": "오늘의 재개발 만화 · 제2화 · 6컷", "title": "추가분담금, 얼마라고?!", "tag": "1분 상식 · 추가분담금", "thumbW": 1024, "paperKids": ["np-masthead", "np-subhead", "sg5cc-card"], "episodes": [{"ep": 2, "panels": 6, "topic": "1분 상식 · 추가분담금", "img": "assets/comics/ep02-2026-12-13.png"}, {"ep": 1, "panels": 4, "topic": "1분 상식 · 비례율", "img": "assets/comics/ep01-2026-12-13.png"}], "wxshare": true}
+VIEWER {"open": true, "meta": "제2화 · 6컷 · 2026. 12. 13.", "ep": "추가분담금, 얼마라고?!", "tags": ["6컷", "1분 상식 · 추가분담금"], "imgNat": [1024, 1536], "imgBox": [372, 558], "scrollH": [798, 631, 402, 402], "rel": {"hidden": false, "q": "조합원 분양가가 일반분양가보다 얼마나 저렴한가요?", "id": "chugabundam"}, "count": "1 / 2"}
+SHEET_OPEN True
+SHEET_TEXT>>>
+📰 [서금사5구역 오늘의 신문] 2026. 12. 13 (일)
+
+🌧️ 오늘 서동 날씨: 이슬비 6°~12°
+🌏 오늘 전국 날씨: 서울 0°~6° 구름 조금 · 인천 -1°~5° 구름 조금 · 대전 0°~5° 이슬비 · 대구 4°~7° 이슬비
+   · 광주 3°~8° 이슬비 · 부산 6°~12° 이슬비 · 제주 9°~13° 비
+
+▸ 오늘의 헤드라인
+• [경제] ‘AI 자금 조달’ 우려에 주저앉은 코스피…오라클·마이크론 실적 발표
+• [경제] 내년 국민연금 보험료 9.5→10%…월 300만원 직장인 15만원
+• [경제] 일자리 증가율 3년째 0%대…20대 일자리 13만개 소멸
+• [경제] 법인 코인 투자 미뤄지자…가상자산 사업자 1년 반 새 14곳 폐업
+• [경제] 제조물책임법 개정안 법사위 통과…車·제약·조선 ‘수용’, 가전 ‘반대’
+(전체 26건)
+
+🖍 오늘의 재개발 만화 — 제2화 (6컷) 「추가분담금, 얼마라고?!」
+통지서 받고 놀란 그 돈. 내 분양가에서 권리가액을 뺀 차액이고, 증액 내역·비례율 산정·이의신청 기한을 확인해야 해요.
+· 1분 상식 · 추가분담금
+
+👉 신문·만화 함께 보기
+https://seogeumsa5-guide.vercel.app/?view=comic
+<<<
+LESSON_BOX {"hidden": false, "q": "조합원 분양가가 일반분양가보다 얼마나 저렴한가요?", "points": 3, "src": "근거: 정비사업 관리처분 실무", "aria": "true"}
+LESSON_JUMP {"disp": "block", "tab": "lounge", "y": 1502, "hit": "dl-arch-item is-open sg5cc-hit", "viewTop": 217, "secTop": -1195, "modalOpen": false}
+LESSON_CHIPS {"n": 2, "texts": ["🖍 만화로 보기 · 제1화", "🖍 만화로 보기 · 제2화"], "idx": "1"}
+CHIP_TO_VIEWER {"open": true, "meta": "제2화 · 6컷 · 2026. 12. 13.", "ep": "추가분담금, 얼마라고?!"}
+EP1 {"meta": "제1화 · 4컷 · 2026. 12. 13.", "imgNat": [1080, 1080], "nextDisabled": false, "prevDisabled": true}
+NEWS_COPY>>>
+📰 [서금사5구역 오늘의 신문] 2026. 12. 13 (일)
+
+🌧️ 오늘 서동 날씨: 이슬비 6°~12°
+🌏 오늘 전국 날씨: 서울 0°~6° 구름 조금 · 인천 -1°~5° 구름 조금 · 대전 0°~5° 이슬비 · 대구 4°~7° 이슬비
+   · 광주 3°~8° 이슬비 · 부산 6°~12° 이슬비 · 제주 9°~13° 비
+
+▸ 경제
+• ‘AI 자금 조달’ 우려에 주저앉은 코스피…오라클·마이크론 실적 발표
+• 내년 국민연금 보험료 9.5→10%…월 300만원 직장인 15만원
+• 일자리 증가율 3년째 0%대…20대 일자리 13만개 소멸
+• 법인 코인 투자 미뤄지자…가상자산 사업자 1년 반 새 14곳 폐업
+• 제조물책임법 개정안 법사위 통과…車·제약·조선 ‘수용’, 가전 ‘반대’
+• ‘부익부’ 심화…상위 20%가 전체 순자산 65.5% 차지
+• 정부 “고위험 시스템부터 양자내성암호로”…금융·결제 우선 권고
+
+▸ 산업
+• 방산업계도 ODM 한다…무기 먼저 만들어 軍에 제안하는 방식 확산
+• 수입 여드름 치료제 독점 깨졌다…K제약사 아젤라산 시장 격돌
+• 中은 임상 세계 1위인데…한국은 2·3상 10위권 밖
+• 현대차·기아, 인도 진출 30년 만에 첫 연간 90만대 돌파
+• ‘네카라쿠배’ 지고 ‘삼전닉스’ 뜬다…직장인 이직 선호 역전
+• 장원영 입은 그 니트…무신사 라이브 4시간에 3억8000만원
+• 해킹 사고로 IPO 철회·연기…기업 자금조달 변수 된 사이버보안
+
+▸ 부동산·사회
+• 현금 부자도 등 돌린 경매…래미안대치팰리스, 실거래가보다 11억 싸게 낙찰
+• “공제 줄기 전에 팔자”…서울 20년 넘게 보유한 집 매도 역대 최다
+• 한강벨트마저 뚫렸다…강남3구發 집값 하락, 서울 전역 번지나
+• “건설경기 살아난다 누가 그래?”…이자도 못 갚는 건설사 4년 새 3배
+• 국토장관 “서울 주택시장 아직 안정 아냐…공급 속도 획기적으로”
+• 부동산이 가른 자산 격차…경기 84% 뛸 때 대구는 3%
+• “입주 7년째 땅문서 없어요”…등기 막힌 1280가구 대단지
+• 결혼 전 각자 소형주택 1채 있어도 청약 땐 ‘무주택’…결혼 페널티 완화
+
+▸ 국제
+• 시진핑, 베이징서 김정은 국빈방문 환영행사 이어 회담
+• 스페인 주거난·이민 문제에 우향우…8년 만에 정권교체 확실시
+• 미군 “호르무즈서 기뢰 부설하려던 이란 무인정 파괴”
+• 뉴욕유가, 중동 원유 수출 지속에 하락…WTI 0.82%↓
+
+👉 전체 26건·사진 보기: https://seogeumsa5-guide.vercel.app/#news
+<<<
+ERRORS []
+CONSOLE_ERR [["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 404 (File not found)"], ["error", "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"], ["error", "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"]]

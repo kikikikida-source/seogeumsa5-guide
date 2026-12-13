@@ -7925,7 +7925,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v349';
+      window.SG5_BUILD_VERSION = 'v350';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -28896,10 +28896,16 @@ window.SG5Share = (function () {
             return new File([r.blob], '서금사5-신문지면-' + dateStr + '-' + (idx + 1) + '.png', { type: 'image/png' });
           });
           if (files.length <= 10 && navigator.canShare && navigator.canShare({ files: files })) {
-            navigator.share({
+            /* v350 — 카톡 공유문에도 오늘 날씨(서동·전국)를 같이 적는다. 이미 있는 값만 쓴다. */
+            var wxNow = (window.sg5WxShare && window.sg5WxShare.linesSync)
+              ? window.sg5WxShare.linesSync() : { busan: '', national: '' };
+            var wxCap = [wxNow.busan, wxNow.national].filter(Boolean).join('\n');
+            var shareObj = {
               files: files,
               title: '서금사5구역 오늘의 신문 (' + dateLabel + ')'
-            }).then(function () {
+            };
+            if (wxCap) shareObj.text = wxCap;
+            navigator.share(shareObj).then(function () {
               if (st) st.textContent = '신문 지면 ' + files.length + '장(전체 ' + picked.length + '건)을 카톡으로 보냈습니다.';
             }, function (err) {
               if (err && err.name === 'AbortError') {
@@ -28975,7 +28981,21 @@ window.SG5Share = (function () {
       window.sg5CopyNewsText = function (btn) {
         var meta = NEWS_META || {};
         var secs = window._SG5_NEWS_ALL_SECTIONS || meta.sections || [];
+        var st = document.getElementById('newsShareStatus');
+        if (st) st.textContent = '공유 문구를 만드는 중…';
+        /* v350 — 오늘 서동 날씨 + 오늘 전국 날씨 두 줄을 넣는다(js/sg5-v350-wxshare.js).
+           값이 없으면 그 줄만 조용히 뺀다 — 어제 예보를 '오늘'로 보내지 않는다. */
+        var wxP = (window.sg5WxShare && typeof window.sg5WxShare.lines === 'function')
+          ? window.sg5WxShare.lines()
+          : Promise.resolve({ busan: '', national: '' });
+        wxP.catch(function () { return { busan: '', national: '' }; }).then(function (wx) {
         var lines = ['📰 [서금사5구역 오늘의 신문] ' + (meta.dateLabel || '')];
+        var wb = wx && wx.busan, wn = wx && wx.national;
+        if (wb || wn) {
+          lines.push('');
+          if (wb) lines.push(wb);
+          if (wn) lines.push(wn);
+        }
         secs.forEach(function (sec) {
           var items = sec && sec.items ? sec.items : [];
           if (!items.length) return;
@@ -28988,14 +29008,14 @@ window.SG5Share = (function () {
         lines.push('');
         lines.push('👉 전체 ' + (NEWS_ITEMS.length || '') + '건·사진 보기: https://seogeumsa5-guide.vercel.app/#news');
         var text = lines.join('\n');
-        var st = document.getElementById('newsShareStatus');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
-            if (st) st.textContent = '단톡방용 요약 텍스트를 복사했습니다. 카톡에 바로 붙여넣으세요!';
+            if (st) st.textContent = '단톡방용 요약 텍스트(오늘 전국 날씨 포함)를 복사했습니다. 카톡에 바로 붙여넣으세요!';
           }, function () {
             if (st) st.textContent = '복사에 실패했습니다. 다시 눌러 주세요.';
           });
         }
+        });
       };
 
       /* ── 기사 상세 모달 · 네이티브 가로 스냅 슬라이더 (v229) ─────────────
@@ -30264,7 +30284,7 @@ window.SG5Share = (function () {
       /* ── 1분 상식 카드 ────────────────────────────────────────── */
       var SG5_LESSON_POOL = [
         {
-          cat: '분담금·세금', read: '1분',
+          cat: '분담금·세금', read: '1분', key: 'boryeoyul',
           q: '관리처분인가가 늦어지면 분담금은 오르나요?',
           a: '자동으로 오르지도, 내리지도 않습니다. 분담금은 <b>분양가 − 권리가액</b>이고, 권리가액은 <b>종전자산 감정가 × 비례율</b>입니다. 우리 구역은 종전자산 감정평가 통지와 분양신청을 마쳤으니 감정가는 이미 정해졌습니다. 남은 변수는 비례율, 즉 <b>(총수입 − 총사업비) ÷ 종전자산 총액</b>입니다.',
           points: ['공사비·이자·철거비가 늘면 총사업비가 커져 비례율이 내려가고, 권리가액이 줄어 분담금이 늘어납니다.', '반대로 일반분양가가 오르면 총수입이 늘어 상쇄됩니다.', '확인할 것: ① 사업비 증액 내역 ② 일반분양 계획·분양가 ③ 비례율 산정 근거(관리처분계획안)'],
@@ -30426,7 +30446,7 @@ window.SG5Share = (function () {
           share: '[재개발 상식] 아파트 특화설계, 다 좋을까?\n\n· 일반분양가로 회수 못 하면 공사비 부담이 조합원 몫으로 돌아옴\n· 입주 후 월 관리비(수영장·스카이라운지 등)도 고려 필요'
         },
         {
-          cat: '분담금·세금', read: '1분',
+          cat: '분담금·세금', read: '1분', key: 'chugabundam',
           q: '조합원 분양가가 일반분양가보다 얼마나 저렴한가요?',
           a: '보통 같은 평형 기준 <b>일반분양가의 약 70~85% 수준</b>으로 책정되며, 여기에 발코니 확장 무상이나 가전 옵션 혜택이 조합원에게 주어지는 경우가 많습니다.',
           points: ['조합원 분양가가 낮을수록 좋지만, 너무 낮추면 일반분양 몫이 부족해지거나 비례율 계산에 영향을 줍니다.', '결국 중요한 것은 분양가 숫자 하나가 아니라 <b>분양가 − 권리가액 = 실제 내야 할 분담금</b>입니다.', '주변 신축 시세와 조합원 총투자금(감정가+분담금)을 비교하면 안전마진을 알 수 있습니다.'],
@@ -32367,6 +32387,8 @@ window.SG5Share = (function () {
       window.SG5_FORTUNE_CONFIG = SG5_FORTUNE_CONFIG;
       window.SG5_NEIGHBOR_TODAY = SG5_NEIGHBOR_TODAY;
       window.SG5_LESSONS = SG5_LESSONS;
+      /* v350 — 만화(commonSenseId)가 이 목록의 key 로 상식을 찾아 연결한다 */
+      window.SG5_LESSON_POOL = SG5_LESSON_POOL;
       window.SG5_ZODIAC = FT_ZODIAC;
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -58597,8 +58619,9 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v333-slide.js?v=333" defer></script>
 <!-- v336 · 여는 탭의 '유령 클릭'이 방금 연 화면(오른쪽에서 밀려 들어오는 카드)의 스크림에 떨어져 곧바로 닫히던 문제 — 오늘의 신문이 '클릭하면 튕기던' 원인 -->
 <script src="js/sg5-v336-ghostclick.js?v=336" defer></script>
-<!-- v338 · 오늘의 재개발 4컷 만화 — 신문 지면 도입부 카드 · 전용 뷰어(이전/다음 화) · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
-<script src="js/sg5-v338-comic.js?v=349" defer></script>
+<!-- v338→v350 · 오늘의 재개발 만화 — 신문 지면 도입부 카드 · 전용 뷰어(4·6·8·10컷 세로 스크롤) · 1분 재개발 상식 연계 · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
+<script src="js/sg5-v350-wxshare.js?v=350" defer></script>
+<script src="js/sg5-v338-comic.js?v=350" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
