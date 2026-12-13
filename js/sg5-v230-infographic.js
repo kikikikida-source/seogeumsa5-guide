@@ -857,7 +857,7 @@
       + '<div class="a4-sm">2026. 12. 31. · 최종 총공사비·일정 회신 예정</div>'
       + '<u style="margin-top:.7em">지금 단계</u>'
       + '<div class="a4-step">' + stepSvg() + '</div>'
-      + '<div class="a4-sm"><b>4 / 8 · 사업시행인가</b> (2024. 7. 29. 고시)</div>'
+      + '<div class="a4-sm"><b>4 / 8 · 사업시행인가</b> (2024. 7. 29. 고시) → <b>사업시행계획 변경인가 진행 중</b></div>'
       + '</div>'
       + '</div>'
 

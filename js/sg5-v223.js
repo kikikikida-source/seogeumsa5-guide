@@ -906,7 +906,7 @@
       + '  </div>'
       + '  <div class="v223-list" id="v223DdList"></div>'
       + '  <p class="v223-src" id="v223DdSrc">관리처분 인가 예상은 부산 378곳 실제 통과기간 분포(2026.09.30 기준)로 계산한 범위이며 확정 일정이 아닙니다.'
-      + (est.lo ? ' 지금은 사업시행인가 후 ' + est.ours.toFixed(1) + '개월째 · 예상 ' + isoOf(est.lo).slice(0, 7).replace('-', '.') + '~' + isoOf(est.hi).slice(0, 7).replace('-', '.') : '') + '</p>'
+      + (est.lo ? ' 지금은 사업시행인가 후 ' + est.ours.toFixed(1) + '개월째(변경인가 절차 진행 중) · 예상 ' + isoOf(est.lo).slice(0, 7).replace('-', '.') + '~' + isoOf(est.hi).slice(0, 7).replace('-', '.') : '') + '</p>'
       + '</div>'
       + '<div class="v223-card">'
       + '  <p class="v223-lbl">' + ico('i-doc', 14) + '내 일정 담기 <em>이 기기에만 저장</em></p>'

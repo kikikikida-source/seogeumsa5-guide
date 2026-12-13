@@ -542,13 +542,14 @@
       var cls = i < done ? 'on' : (i === cur ? 'cur' : '');
       svg += '<circle class="seg ' + cls + '" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + segLen.toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + rot.toFixed(2) + ' 66 66)"></circle>';
     }
+    var dline = /개월/.test(curSub) ? (months + '개월째') : curSub.replace(/^현재 · /, '');
     var solo = el('div', 'sg5-prog-solo');
     solo.innerHTML =
       '<div class="sg5-prog-ring"><svg viewBox="0 0 132 132">' + svg + '</svg>' +
       '<div class="c"><b>' + (cur + 1) + '<small>/' + N + '</small></b><span>현재</span></div></div>' +
       '<div class="sg5-prog-side">' +
       '<span class="n">' + escapeHtml(nm) + '</span>' +
-      '<span class="d">' + months + '개월째 · 다음 단계 ' + escapeHtml(next || '—') + '</span>' +
+      '<span class="d">' + escapeHtml(dline) + ' · 다음 단계 ' + escapeHtml(next || '—') + '</span>' +
       '<span class="chips"><i>' + (cur + 1) + '단계 진행</i><i class="f">' + (N - cur - 1) + '단계 남음</i></span>' +
       '</div>';
     var old = body.querySelector('.ig3-steps');

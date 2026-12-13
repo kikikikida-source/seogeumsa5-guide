@@ -323,7 +323,8 @@
     var st = readStage();
     stEl.innerHTML = st.cur + '<i>/' + st.all + '</i>';
     var months = txt($('anDelayMonths')) || '28';
-    stL.textContent = st.name + ' 후 ' + months + '개월째';
+    stL.textContent = '사업시행계획 변경인가 진행 중';
+    stL.title = st.name + ' 후 ' + months + '개월째';
   }
 
   function newsItems() {
@@ -415,7 +416,7 @@
         '<button type="button" class="sg5sc-t" data-go="progress" aria-label="사업 진행 단계 — 사업 현황 열기">' +
           '<span class="sg5sc-pill is-ok">진행 중</span>' +
           '<b class="sg5sc-d" id="sg5scStage">4<i>/8</i></b>' +
-          '<span class="sg5sc-l" id="sg5scStageL">사업시행인가 후 28개월째</span>' +
+          '<span class="sg5sc-l" id="sg5scStageL">사업시행계획 변경인가 진행 중</span>' +
         '</button>' +
       '</div>' +
 
