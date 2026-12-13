@@ -70,7 +70,7 @@
     ulleung:     { ix:  -31.1, iy:  -86.4, lx:   48.0, ly:   44.7, a: 'end' },   /* 울릉/독도 */
     jeonju:      { ix:  -80.5, iy:  -90.6, lx:  -80.5, ly:   40.5, a: 'middle' },   /* 전주 */
     daejeon:     { ix:   40.0, iy:  -34.0, lx:   40.0, ly:   91.1, a: 'middle' },   /* 대전 */
-    daegu:       { ix:   -6.3, iy:  -66.6, lx:   -6.3, ly:   64.5, a: 'middle' },   /* 대구 */
+    daegu:       { ix:   -6.3, iy:  -58.0, lx:   -6.3, ly:   73.0, a: 'middle' },   /* 대구 */
     ulsan:       { ix:   13.9, iy: -123.4, lx:   13.9, ly:    7.6, a: 'middle' },   /* 울산 */
     gwangju:     { ix:   37.3, iy:  -48.4, lx:   37.3, ly:   82.7, a: 'middle' },   /* 광주 */
     mokpo:       { ix:  -32.6, iy:  -85.5, lx:  -32.6, ly:   45.5, a: 'middle' },   /* 목포 */
