@@ -320,11 +320,11 @@ html[data-theme="dark"] .a120-lu-col.is-sel { background: rgba(10,132,255,.12); 
   background: var(--a120-tile);
   /* v364 · 사용자 제보 — 레일 왼쪽 여백(14px)까지 같은 색으로 덮어야
      스크롤된 앞 타입 글자가 왼쪽 틈으로 비쳐 보이지 않는다. */
-  box-shadow: -14px 0 0 var(--a120-tile), 1px 0 0 var(--a120-hair),
+  box-shadow: -34px 0 0 var(--a120-tile), 1px 0 0 var(--a120-hair),
     10px 0 16px -10px rgba(15, 23, 42, .22);
 }
 html[data-theme="dark"] .a120-lu-labels { background: #1B2129;
-  box-shadow: -14px 0 0 #1B2129, 1px 0 0 var(--a120-hair),
+  box-shadow: -34px 0 0 #1B2129, 1px 0 0 var(--a120-hair),
     10px 0 16px -10px rgba(0, 0, 0, .55); }
 .a120-lu-h {
   height: 46px; display: flex; flex-direction: column; justify-content: flex-end;
