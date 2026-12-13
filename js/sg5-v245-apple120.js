@@ -1097,7 +1097,13 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
         var labEl = rail.querySelector('.a120-lu-labels');
         var padL = parseFloat(getComputedStyle(rail).paddingLeft) || 14;
         var stickyW = (labEl ? labEl.offsetWidth : 92) + padL;
-        var left = cols[i].getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft - stickyW;
+        /* 글자 크기 '아주 크게'에서는 조상에 zoom(1.13·1.26)이 걸린다. 그때 rect는 화면 px,
+           scrollLeft 는 레이아웃 px 라 그대로 빼면 배율만큼 어긋나 고른 열이 라벨 밑으로
+           들어간다. rect 폭 ÷ offsetWidth 로 실제 배율을 재서 레이아웃 px 로 되돌린다. */
+        var rc = rail.getBoundingClientRect();
+        var zf = (rail.offsetWidth && rc.width) ? (rc.width / rail.offsetWidth) : 1;
+        if (!(zf > 0.2 && zf < 5)) zf = 1;
+        var left = (cols[i].getBoundingClientRect().left - rc.left) / zf + rail.scrollLeft - stickyW;
         try { rail.scrollTo({ left: Math.max(0, left), behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) {}
       }
     }
