@@ -102,35 +102,58 @@ html:root body .v256-link:active{ transform: scale(.985); }
 .v256w-kpi b{ display: block; margin-top: 2px; font-size: .92rem; font-weight: 900; letter-spacing: -.04em; color: var(--v5-ink,#0f172a); font-variant-numeric: tabular-nums; }
 .v256w-kpi b small{ font-size: .56rem; font-weight: 800; color: var(--v5-sub,#54657c); margin-left: 1px; }
 
-/* ── ⑥ 37곳 코호트 ──────────────────────────────────────────────────── */
-.v256c-strip{ display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 6px; margin-top: 12px; }
-.v256c-cell{ position: relative; height: 30px; border-radius: 8px; border: 0; padding: 0; cursor: pointer; font: inherit;
-  color: #fff; font-size: .5rem; font-weight: 900; letter-spacing: -.02em; overflow: hidden;
-  -webkit-tap-highlight-color: transparent; transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
-.v256c-cell:active{ transform: scale(.94); }
-/* 우리 칸 = 진한 실선 테두리(흰 간격을 두고) · 선택한 칸 = 점선 */
-.v256c-cell.is-ours{ box-shadow: 0 0 0 2px var(--v5-bg,#fff), 0 0 0 4px var(--v5-ink,#0f172a); z-index: 2; }
-.v256c-cell.is-ours.is-on{ box-shadow: 0 0 0 2px var(--v5-bg,#fff), 0 0 0 4px var(--v5-ink,#0f172a); }
-.v256c-cell.is-on{ outline: 2px dashed var(--v5-brand,#1688F0); outline-offset: 3px; z-index: 1; }
-.v362c-bar{ display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0 0; background: var(--v5-soft,#f6f9fd); }
-.v362c-bar i{ display: block; height: 100%; border-radius: 2px; }
-.v362c-lead{ display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; margin: 7px 0 0; }
-.v362c-lead span{ display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.v362c-lead i{ width: 8px; height: 8px; border-radius: 2.5px; display: inline-block; }
-.v362c-lead b{ font-variant-numeric: tabular-nums; }
-.v362c-note{ display: flex; align-items: flex-start; gap: 5px; margin: 8px 0 0; font-size: .56rem; font-weight: 700; line-height: 1.5;
-  color: var(--v5-sub,#54657c); letter-spacing: -.01em; word-break: keep-all; }
-.v362c-note b{ color: var(--v5-ink,#0f172a); font-weight: 800; }
-.v256c-legend{ display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 11px; font-size: .55rem; font-weight: 800; color: var(--v5-sub,#54657c); }
-.v256c-legend span{ display: inline-flex; align-items: center; gap: 4px; }
-.v256c-legend i{ width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
-.v256c-legend b{ color: var(--v5-ink,#0f172a); font-weight: 900; font-variant-numeric: tabular-nums; }
-.v256c-key{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 7px; font-size: .54rem; font-weight: 800; color: var(--v5-sub,#54657c); }
-.v256c-key span{ display: inline-flex; align-items: center; gap: 5px; }
-.v256c-key u{ display: inline-block; width: 15px; height: 10px; border-radius: 3px; background: var(--v5-soft,#eef3fa); text-decoration: none; }
-.v256c-key u.k-ours{ width: 12px; height: 9px; box-shadow: 0 0 0 2px var(--v5-ink,#0f172a); }
-.v256c-key u.k-sel{ outline: 2px dashed var(--v5-brand,#1688F0); outline-offset: 1px; }
-.v362c-lead .tot{ margin-left: auto; font-size: .57rem; font-weight: 800; color: var(--v5-sub,#54657c); }
+/* ── ⑥ 37곳 코호트 (v367) ─────────────────────────────────────────────
+   예전: 조합설립 날짜 순으로 37칸을 8열에 흩뿌려 단계가 뒤섞여 보였고,
+        같은 범례가 위·아래 두 번 나왔다.
+   지금: ① 위에 비례 바 1개 ② 아래에 단계별 미니 그룹 4개(설립인가 → 착공)
+        단계 안은 조합설립 날짜 순. 색은 iOS 시스템 톤의 얕은 그라데이션. */
+.v367c-sub{ margin: 4px 0 0; font-size: .6rem; font-weight: 700; line-height: 1.55;
+  color: var(--v5-sub,#54657c); letter-spacing: -.015em; word-break: keep-all; }
+.v367c-sub b{ color: var(--v5-ink,#0f172a); font-weight: 900; }
+.v367c-bar{ display: flex; gap: 3px; height: 8px; margin: 11px 0 0; }
+.v367c-bar i{ display: block; min-width: 6px; height: 100%; border-radius: 4px;
+  background-image: linear-gradient(180deg, var(--c1), var(--c2)); }
+.v367c-g{ margin-top: 11px; }
+.v367c-gh{ display: flex; align-items: center; gap: 6px; margin: 0 0 6px; min-height: 15px; }
+.v367c-gh .dot{ width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+  background-image: linear-gradient(180deg, var(--c1), var(--c2)); }
+.v367c-gh .nm{ font-size: .6rem; font-weight: 800; letter-spacing: -.02em; color: var(--v5-ink,#0f172a); white-space: nowrap; }
+.v367c-gh .ct{ font-size: .52rem; font-weight: 800; letter-spacing: -.01em; color: var(--v5-sub,#54657c); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v367c-gh .here{ display: inline-flex; align-items: center; height: 15px; padding: 0 6px; border-radius: 999px;
+  font-size: .46rem; font-weight: 900; letter-spacing: -.01em; color: #0A6BCB;
+  background: rgba(22,136,240,.1); border: 1px solid rgba(22,136,240,.22); white-space: nowrap; }
+.v367c-grid{ display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; }
+.v367c-cell{ position: relative; height: 24px; border-radius: 7px; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: .46rem; font-weight: 900; letter-spacing: -.02em; color: #fff;
+  background-image: linear-gradient(180deg, var(--c1), var(--c2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 1.5px rgba(16,24,40,.1);
+  -webkit-tap-highlight-color: transparent; overflow: visible;
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
+.v367c-cell:active{ transform: scale(.93); }
+.v367c-cell.is-ours{ box-shadow: 0 0 0 1.5px var(--v5-bg,#fff), 0 0 0 3.5px var(--v5-ink,#0f172a), inset 0 1px 0 rgba(255,255,255,.3); z-index: 2; }
+.v367c-cell.is-on{ box-shadow: 0 0 0 1.5px var(--v5-bg,#fff), 0 0 0 3px var(--v5-brand,#1688F0), inset 0 1px 0 rgba(255,255,255,.3); z-index: 3; }
+.v367c-cell.is-ours.is-on{ box-shadow: 0 0 0 1.5px var(--v5-bg,#fff), 0 0 0 3.5px var(--v5-ink,#0f172a), 0 0 0 6px rgba(22,136,240,.32); }
+.v367c-key{ display: flex; align-items: center; gap: 12px; margin-top: 11px; font-size: .52rem; font-weight: 800;
+  letter-spacing: -.01em; color: var(--v5-sub,#54657c); }
+.v367c-key span{ display: inline-flex; align-items: center; gap: 6px; }
+.v367c-key u{ display: inline-block; width: 11px; height: 9px; border-radius: 3px; background: var(--v5-soft,#eef3fa); text-decoration: none; }
+.v367c-key u.k-ours{ box-shadow: 0 0 0 1.5px var(--v5-ink,#0f172a); }
+.v367c-key u.k-on{ box-shadow: 0 0 0 1.5px var(--v5-brand,#1688F0); }
+.v256c-pick .v367c-tag{ display: inline-flex; align-items: center; height: 15px; padding: 0 6px; margin-left: 5px;
+  border-radius: 999px; font-size: .46rem; font-weight: 900; letter-spacing: -.01em; font-style: normal; }
+.v256c-pick .v367c-tag.ahead{ color: #0A6BCB; background: rgba(22,136,240,.1); border: 1px solid rgba(22,136,240,.2); }
+.v256c-pick .v367c-tag.behind{ color: #8A6612; background: rgba(240,180,41,.16); border: 1px solid rgba(240,180,41,.28); }
+.v256c-pick .v367c-tag.same{ color: #1B7A48; background: rgba(56,199,118,.14); border: 1px solid rgba(56,199,118,.26); }
+/* 단계 색 — iOS 시스템 톤(라이트: 조금 깊게 · 다크: 조금 밝게) */
+.v367c-bar i.s0, .v367c-gh .dot.s0, .v367c-cell.s0{ --c1: #F0B02C; --c2: #DE9A18; }
+.v367c-bar i.s1, .v367c-gh .dot.s1, .v367c-cell.s1{ --c1: #8280EC; --c2: #6A66DC; }
+.v367c-bar i.s2, .v367c-gh .dot.s2, .v367c-cell.s2{ --c1: #4C9BF5; --c2: #2084E6; }
+.v367c-bar i.s3, .v367c-gh .dot.s3, .v367c-cell.s3{ --c1: #45C983; --c2: #2AAE68; }
+html[data-theme="dark"] .v367c-bar i.s0, html[data-theme="dark"] .v367c-gh .dot.s0, html[data-theme="dark"] .v367c-cell.s0{ --c1: #E0A63F; --c2: #C68A26; }
+html[data-theme="dark"] .v367c-bar i.s1, html[data-theme="dark"] .v367c-gh .dot.s1, html[data-theme="dark"] .v367c-cell.s1{ --c1: #918DF0; --c2: #7A76E2; }
+html[data-theme="dark"] .v367c-bar i.s2, html[data-theme="dark"] .v367c-gh .dot.s2, html[data-theme="dark"] .v367c-cell.s2{ --c1: #5AA6F7; --c2: #358FE8; }
+html[data-theme="dark"] .v367c-bar i.s3, html[data-theme="dark"] .v367c-gh .dot.s3, html[data-theme="dark"] .v367c-cell.s3{ --c1: #4FD08D; --c2: #33B772; }
+html[data-theme="dark"] .v367c-cell{ box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 1.5px rgba(0,0,0,.35); }
 .v256c-pick{ margin-top: 10px; padding: 9px 10px; border-radius: 12px; background: var(--v5-soft,#f6f9fd); border: 1px solid var(--v5-line, rgba(15,23,42,.1));
   font-size: .62rem; font-weight: 700; line-height: 1.5; color: var(--v5-sub,#54657c); min-height: 40px; word-break: keep-all; }
 .v256c-pick b{ color: var(--v5-ink,#0f172a); font-weight: 900; }
@@ -181,12 +204,13 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
   .v256w{ flex-direction: column; align-items: stretch; gap: 12px; }
   .v256w-donut{ align-self: center; width: 112px; height: 112px; }
   .v256w-donut svg{ width: 112px; height: 112px; }
-  .v256c-strip{ grid-template-columns: repeat(6, minmax(0,1fr)); }
+  .v367c-grid{ grid-template-columns: repeat(6, minmax(0,1fr)); gap: 3px; }
+  .v367c-cell{ height: 22px; }
   .v256m-head, .v256m-row{ grid-template-columns: 34px repeat(5, minmax(0,1fr)); gap: 3px; }
   .v256m-cell{ height: 27px; font-size: .46rem; }
 }
 @media (prefers-reduced-motion: reduce){
-  .v256w-donut .arc, .v256c-cell, .v256m-cell{ transition: none !important; }
+  .v256w-donut .arc, .v367c-cell, .v256m-cell{ transition: none !important; }
 }
 `;
 
@@ -336,14 +360,8 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
      ⑥ 2022년에 함께 출발한 37곳 — #sg5Cohort
      ─ data/busan_zone_detail.json 378곳에서 '조합설립' 단계 날짜가 2022년인 곳
      ═══════════════════════════════════════════════════════════════════════ */
-  /* v362 — 자료 표기 '조합설립' · '조합설립인가' 를 한 단계로 묶고(중복 라벨 제거),
-     4단계를 서로 다른 계열 색으로 벌렸다. 예전엔 파랑 3종 + 초록이라 구분이 안 됐다. */
-  var STAGE_COLOR = {
-    '착공': '#1FA34A',
-    '사업시행인가': '#1688F0',
-    '건축심의': '#7B6BD6',
-    '조합설립인가': '#C0871A'
-  };
+  /* v362 — 자료 표기 '조합설립' · '조합설립인가' 를 한 단계로 묶었다.
+     v367 — 색은 CSS(.v367c-cell.s0~s3)로 옮기고, 그리는 순서를 단계 순으로 바꿨다. */
   var STAGE_ORDER = ['조합설립인가', '건축심의', '사업시행인가', '착공'];
   var STAGE_ALIAS = { '조합설립': '조합설립인가', '조합설립인가': '조합설립인가' };
   function stageOf(z) { return STAGE_ALIAS[z[2]] || z[2]; }
@@ -396,61 +414,83 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
     return c;
   }
 
+  /* v367 — 표시 순서: 단계(설립인가 → 착공) 먼저, 같은 단계 안은 조합설립 날짜 순.
+     데이터 배열(COHORT)은 그대로 두고 그릴 때만 정렬한다. */
+  var OURS_STAGE = '사업시행인가';
+  function cohortGroups() {
+    var g = STAGE_ORDER.map(function (k) { return { k: k, items: [] }; });
+    COHORT.map(function (z, i) { return { z: z, i: i }; })
+      .sort(function (a, b) {
+        var sa = STAGE_ORDER.indexOf(stageOf(a.z)), sb = STAGE_ORDER.indexOf(stageOf(b.z));
+        if (sa !== sb) return sa - sb;
+        return a.z[1] < b.z[1] ? -1 : (a.z[1] > b.z[1] ? 1 : 0);
+      })
+      .forEach(function (o) { g[STAGE_ORDER.indexOf(stageOf(o.z))].items.push(o); });
+    return g;
+  }
+  var COH_PICK_IDLE = '단계 순서대로 놓았습니다. 칸을 누르면 구역 이름·설립일·지금 단계가 보이고, <b>우리 칸</b>은 진한 테두리입니다.';
+
   function buildCohort() {
     var sec = $('sg5Cohort');
+    var cnt = cohortCount();
+    var groups = cohortGroups();
     if (!sec) {
-      var cnt = cohortCount();
       sec = newSection('sg5Cohort', '사업 현황 · 동기',
         '2022년에 함께 출발한 37곳 — 우리는 지금 <b>14곳</b>과 같은 단계',
-        '같은 해(2022) 조합설립인가를 받은 부산 <b>37곳</b>이 지금 어디에 있는지 37칸으로 놓았습니다. 자료 표기 <b>조합설립·조합설립인가</b>는 한 단계로 묶었고, <b>우리 칸은 진한 실선</b>, 누른 칸은 <b>점선</b>입니다.',
+        '같은 해(2022) 조합설립인가를 받은 부산 <b>37곳</b>을 <b>지금 단계 순서</b>(조합설립인가 → 건축심의 → 사업시행인가 → 착공)로 묶어 놓았습니다. <b>우리 칸은 진한 테두리</b>, 누른 칸은 <b>파란 테두리</b>입니다.',
         'i-clock');
-      var lead = STAGE_ORDER.map(function (k) {
-        return '<span><i style="background:' + STAGE_COLOR[k] + '"></i>' + esc(k) + ' <b>' + cnt[k] + '</b></span>';
-      }).join('');
+    } else if (!sec.querySelector('.v367c-grid')) {
+      /* 예전 판(날짜 순 8열 · 범례 중복) 카드가 남아 있으면 지우고 다시 그린다 */
+      var old = sec.querySelector('.v256-card');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+    if (!sec.querySelector('.v367c-grid')) {
       sec.innerHTML += '<div class="sg5c-card v256-card">'
         + '<div class="sg5c-eb">사업 · 코호트</div>'
         + '<h3>' + ico('i-clock', 15) + '같은 해 출발한 37곳의 지금</h3>'
-        + '<p class="sg5c-lead v362c-lead">' + lead + '<span class="tot">총 37곳</span></p>'
-        + '<div class="v362c-bar" aria-hidden="true">'
-        + STAGE_ORDER.map(function (k) {
-          return '<i style="flex:' + cnt[k] + ';background:' + STAGE_COLOR[k] + '"></i>';
+        + '<p class="v367c-sub">2022년 <b>조합설립(변경인가 포함)</b> 기준 동기 <b>37곳</b>입니다. 우리 구역은 변경인가 <b>2022-06-08</b>(최초 2018-06-25)로 이 동기에 들어갑니다.</p>'
+        + '<div class="v367c-bar" aria-hidden="true">'
+        + STAGE_ORDER.map(function (k, j) {
+          return '<i class="s' + j + '" style="flex:' + cnt[k] + '"></i>';
         }).join('')
         + '</div>'
-        + '<p class="v362c-note"><span aria-hidden="true">ⓘ</span>'
-        + '<span>2022년 <b>조합설립(변경인가 포함)</b> 기준 동기입니다. 우리 구역은 <b>최초 인가 2018-06-25</b> · 2022-06-08은 변경인가라, 같은 칸(조합설립)끼리 맞춰 놓았습니다.</span></p>'
-        + '<div class="v256c-strip" id="v256cStrip" role="group" aria-label="2022년 조합설립인가 37곳의 현재 단계">'
-        + COHORT.map(function (z, i) {
-          var ours = z[0] === OURS_NAME;
-          var st = stageOf(z);
-          return '<button type="button" class="v256c-cell' + (ours ? ' is-ours' : '') + '" data-v256c="' + i + '"'
-            + ' style="background:' + (STAGE_COLOR[st] || '#C9D6E4') + (st === '조합설립인가' ? ';color:#3A2A00' : '') + '"'
-            + ' aria-label="' + esc(z[0] + ' · ' + z[1] + ' 조합설립 · 지금 ' + st + (ours ? ' · 우리 구역' : '')) + '">'
-            + (ours ? '우리' : '') + '</button>';
+        + '<div id="v256cStrip" role="group" aria-label="2022년 조합설립인가 37곳의 지금 단계 — 단계 순서">'
+        + groups.map(function (g, j) {
+          var here = g.k === OURS_STAGE;
+          return '<div class="v367c-g">'
+            + '<div class="v367c-gh"><i class="dot s' + j + '"></i>'
+            + '<b class="nm">' + esc(g.k) + '</b>'
+            + '<span class="ct">' + g.items.length + '곳</span>'
+            + (here ? '<span class="here">우리 여기</span>' : '') + '</div>'
+            + '<div class="v367c-grid">'
+            + g.items.map(function (o) {
+              var z = o.z, ours = z[0] === OURS_NAME;
+              return '<button type="button" class="v367c-cell s' + j + (ours ? ' is-ours' : '') + '"'
+                + ' data-v256c="' + o.i + '" data-stage="' + esc(g.k) + '" aria-pressed="false"'
+                + ' aria-label="' + esc(z[0] + ' · 조합설립 ' + z[1] + ' · 지금 ' + g.k + (ours ? ' · 우리 구역' : '')) + '">'
+                + (ours ? '우리' : '') + '</button>';
+            }).join('')
+            + '</div>'
+            + '</div>';
         }).join('')
         + '</div>'
-        + '<div class="v256c-legend">'
-        + STAGE_ORDER.map(function (k) {
-          return '<span><i style="background:' + STAGE_COLOR[k] + '"></i>' + esc(k) + ' <b>' + cnt[k] + '</b></span>';
-        }).join('')
-        + '</div>'
-        + '<div class="v256c-key"><span><u class="k-ours"></u>우리 구역</span><span><u class="k-sel"></u>누른 칸</span></div>'
-        + '<div class="v256c-pick" id="v256cPick" aria-live="polite">칸을 누르면 구역 이름과 날짜가 보입니다. <b>우리 칸</b>은 진한 실선 테두리입니다.</div>'
+        + '<div class="v367c-key"><span><u class="k-ours"></u>우리 구역</span><span><u class="k-on"></u>누른 칸</span></div>'
+        + '<div class="v256c-pick" id="v256cPick" aria-live="polite">' + COH_PICK_IDLE + '</div>'
         + '<div class="v256c-cmp">'
         + '  <div><u>우리 구간</u><b>' + COH.oursMonths.toFixed(1) + '<small>개월</small></b></div>'
         + '  <div><u>부산 ' + COH.n + '곳 중앙값</u><b>' + COH.medMonths.toFixed(1) + '<small>개월</small></b></div>'
         + '  <div class="wide"><u>우리보다 오래 걸린 곳</u><b>' + COH.slowerPct.toFixed(1) + '% · 빠른 곳 ' + (100 - COH.slowerPct).toFixed(1) + '%</b></div>'
         + '</div>'
         + '<p class="sg5c-foot"><i class="sg5c-date">' + ico('i-calendar', 9) + '부산 정비사업 공개자료 · 2026-09-30</i>'
-        + '37칸은 <b>data/busan_zone_detail.json</b>(부산 정비구역 378곳)에서 조합설립 단계 날짜가 2022년인 곳을 그대로 옮긴 것입니다(자료 표기 조합설립·조합설립인가를 4단계 중 한 칸으로 묶었습니다). '
-        + '기간은 두 단계 날짜가 모두 있는 <b>' + COH.n + '곳</b>으로 계산했습니다. '
-        + '우리 구역의 <b>2022-06-08은 조합설립 변경인가</b>이고 최초 인가는 2018-06-25입니다 — 이 카드는 같은 자료의 같은 칸(조합설립)끼리 비교한 값입니다.</p>'
+        + '37곳은 <b>data/busan_zone_detail.json</b>(부산 정비구역 378곳)에서 조합설립 단계 날짜가 2022년인 곳을 그대로 옮긴 것이고, 자료 표기 <b>조합설립·조합설립인가</b>는 4단계 가운데 한 칸으로 묶었습니다. '
+        + '기간은 두 단계 날짜가 모두 있는 <b>' + COH.n + '곳</b>으로 계산했습니다.</p>'
         + '</div>';
     }
     place(sec, $('sg5DelayMap'));
     (function () {
       var strip = $('v256cStrip');
-      if (strip && !strip.__v256b) {
-        strip.__v256b = 1;
+      if (strip && !strip.__v367b) {
+        strip.__v367b = 1;
         strip.addEventListener('click', function (e) {
           var b = e.target.closest ? e.target.closest('[data-v256c]') : null;
           if (!b) return;
@@ -458,16 +498,24 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
           var i = Number(b.getAttribute('data-v256c'));
           var z = COHORT[i];
           if (!z) return;
-          var all = strip.querySelectorAll('.v256c-cell');
+          var all = strip.querySelectorAll('.v367c-cell');
           var wasOn = b.classList.contains('is-on');
-          for (var k = 0; k < all.length; k++) all[k].classList.toggle('is-on', !wasOn && all[k] === b);
-          var box = $('v256cPick');
-          if (box) {
-            box.innerHTML = wasOn
-              ? '칸을 누르면 구역 이름과 날짜가 보입니다. <b>우리 칸</b>은 진한 실선 테두리입니다.'
-              : '<b>' + esc(z[0]) + '</b>' + (z[0] === OURS_NAME ? ' <em>우리 구역</em>' : '')
-                + '<br>조합설립 <b>' + esc(z[1]) + '</b> · 지금 <em>' + esc(stageOf(z)) + '</em>';
+          for (var k = 0; k < all.length; k++) {
+            var on = !wasOn && all[k] === b;
+            all[k].classList.toggle('is-on', on);
+            all[k].setAttribute('aria-pressed', on ? 'true' : 'false');
           }
+          var box = $('v256cPick');
+          if (!box) return;
+          if (wasOn) { box.innerHTML = COH_PICK_IDLE; return; }
+          var st = stageOf(z);
+          var si = STAGE_ORDER.indexOf(st), oi = STAGE_ORDER.indexOf(OURS_STAGE);
+          var tag = si === oi
+            ? '<em class="v367c-tag same">우리와 같은 단계</em>'
+            : (si > oi ? '<em class="v367c-tag ahead">우리보다 앞선 단계</em>'
+                       : '<em class="v367c-tag behind">우리보다 뒤처진 단계</em>');
+          box.innerHTML = '<b>' + esc(z[0]) + '</b>' + (z[0] === OURS_NAME ? ' <em>우리 구역</em>' : '') + tag
+            + '<br>조합설립 <b>' + esc(z[1]) + '</b> · 지금 <em>' + esc(st) + '</em>';
         });
       }
     })();
