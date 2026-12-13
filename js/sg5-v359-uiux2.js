@@ -86,7 +86,10 @@
     '.sg5-h44{position:relative;}',
     '.sg5-h44::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);',
     '  width:max(100%,44px);height:max(100%,44px);}',
-    '.sg5cm-fab{bottom:calc(var(--rv-tabbar-h,64px) + 16px)!important;}',
+    '.sg5cm-fab{bottom:calc(var(--rv-tabbar-h,64px) + 16px)!important;width:50px!important;height:50px!important;',
+    '  padding:0!important;border-radius:50%!important;justify-content:center!important;font-size:0!important;}',
+    '.sg5cm-fab span{font-size:24px!important;margin:0!important;}',
+    'body.sg5-fab-quiet .sg5cm-fab{opacity:0!important;transform:translateY(8px) scale(.94)!important;pointer-events:none!important;}',
     '#pane-lounge{padding-bottom:calc(var(--rv-tabbar-h,64px) + 84px);}',
     /* 약도 버튼 줄 — 하단 유리 탭바에 마지막 줄이 깔리지 않게 */
     '#location .loc-facts{padding-bottom:8px;}',
@@ -506,6 +509,16 @@
     if (!booted) {
       booted = true;
       watchTheme();
+      /* 커뮤니티 — 스크롤 중에는 글쓰기 버튼을 잠시 숨겨 글자를 가리지 않게 */
+      var qT = 0, lastY = scrollY;
+      addEventListener('scroll', function () {
+        if (D.body.getAttribute('data-rv-tab') !== 'lounge') return;
+        var y = scrollY, dy = y - lastY;
+        lastY = y;
+        if (dy > 6) D.body.classList.add('sg5-fab-quiet');
+        clearTimeout(qT);
+        qT = setTimeout(function () { D.body.classList.remove('sg5-fab-quiet'); }, 380);
+      }, { passive: true });
       setTimeout(function () { try { snapScreen(); } catch (e) {} try { hitAreas(); } catch (e) {} }, 600);
       D.addEventListener('sg5:rg-ready', function () { setTimeout(function () { wireMap(); }, 60); });
       D.addEventListener('click', function (e) {
