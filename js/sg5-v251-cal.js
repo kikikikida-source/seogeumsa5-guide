@@ -22,9 +22,10 @@
     notice: { name: '인가·공고', color: '#0A84FF' },
     meeting: { name: '총회·간담회', color: '#FF9500' },
     supply: { name: '주변 입주', color: '#30B0C7' },
-    mine: { name: '내 일정', color: '#34C759' }
+    mine: { name: '내 일정', color: '#34C759' },
+    interest: { name: '관심구역', color: '#AF52DE' }
   };
-  var CHIPS = [
+  var BASE_CHIPS = [
     ['all', '전체'], ['meeting', '총회·간담회'], ['notice', '인가·공고'],
     ['supply', '주변 입주'], ['mine', '내 일정']
   ];
@@ -32,12 +33,19 @@
   var today = new Date();
   var T = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() };
 
+  var VIEW_KEY = 'sg5.cal.view.v1';
+  var VIEW_SAVED = false;
   var S = {
     filter: 'all',
     y: T.y, m: T.m,
     sel: fmt(T.y, T.m, T.d),
-    mode: 'month'
+    mode: 'month',
+    view: 'label'            /* 라벨형 / 바형 */
   };
+  try {
+    var _v = localStorage.getItem(VIEW_KEY);
+    if (_v === 'label' || _v === 'bar') { S.view = _v; VIEW_SAVED = true; }
+  } catch (e) {}
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fmt(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
@@ -48,6 +56,399 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function $(sel, root) { return (root || HOST).querySelector(sel); }
+
+  /* ── 공휴일·명절·절기·음력 (2025~2027) ────────────────────────────
+     공휴일 : 한국천문연구원 월력요항 기준. 2026. 4. 30. 개정(대통령령 제36290호)으로
+              노동절(5.1)·제헌절(7.17)이 공휴일이 되어 2026·2027년에 넣었다.
+     절기·잡절 : 같은 월력요항의 24절기·삼복·명절 날짜를 그대로 옮겼다.
+     음력 : LUNA 는 음력 1일의 양력 날짜(월, 윤달 여부) 목록이다 — 날짜 차이로 음력 일을 센다. */
+  var HOL = {
+    '2025-01-01':'새해첫날', '2025-01-27':'임시공휴일', '2025-01-28':'설날 연휴', '2025-01-29':'설날', '2025-01-30':'설날 연휴', '2025-03-01':'삼일절',
+    '2025-03-03':'대체공휴일', '2025-05-05':'어린이날·부처님오신날', '2025-05-06':'대체공휴일', '2025-06-03':'대통령선거', '2025-06-06':'현충일', '2025-08-15':'광복절',
+    '2025-10-03':'개천절', '2025-10-05':'추석 연휴', '2025-10-06':'추석', '2025-10-07':'추석 연휴', '2025-10-08':'대체공휴일', '2025-10-09':'한글날',
+    '2025-12-25':'크리스마스', '2026-01-01':'새해첫날', '2026-02-16':'설날 연휴', '2026-02-17':'설날', '2026-02-18':'설날 연휴', '2026-03-01':'삼일절',
+    '2026-03-02':'대체공휴일', '2026-05-01':'노동절', '2026-05-05':'어린이날', '2026-05-24':'부처님오신날', '2026-05-25':'대체공휴일', '2026-06-03':'전국동시지방선거',
+    '2026-06-06':'현충일', '2026-07-17':'제헌절', '2026-08-15':'광복절', '2026-08-17':'대체공휴일', '2026-09-24':'추석 연휴', '2026-09-25':'추석',
+    '2026-09-26':'추석 연휴', '2026-10-03':'개천절', '2026-10-05':'대체공휴일', '2026-10-09':'한글날', '2026-12-25':'크리스마스', '2027-01-01':'새해첫날',
+    '2027-02-06':'설날 연휴', '2027-02-07':'설날', '2027-02-08':'설날 연휴', '2027-02-09':'대체공휴일', '2027-03-01':'삼일절', '2027-05-01':'노동절',
+    '2027-05-03':'대체공휴일', '2027-05-05':'어린이날', '2027-05-13':'부처님오신날', '2027-06-06':'현충일', '2027-07-17':'제헌절', '2027-07-19':'대체공휴일',
+    '2027-08-15':'광복절', '2027-08-16':'대체공휴일', '2027-09-14':'추석 연휴', '2027-09-15':'추석', '2027-09-16':'추석 연휴', '2027-10-03':'개천절',
+    '2027-10-04':'대체공휴일', '2027-10-09':'한글날', '2027-10-11':'대체공휴일', '2027-12-25':'크리스마스', '2027-12-27':'대체공휴일'
+  };
+  var HOLF = {
+    '2025-03-03':'삼일절 대체공휴일', '2025-05-06':'부처님오신날 대체공휴일', '2025-10-08':'추석 대체공휴일', '2026-03-02':'삼일절 대체공휴일', '2026-05-25':'부처님오신날 대체공휴일', '2026-08-17':'광복절 대체공휴일',
+    '2026-10-05':'개천절 대체공휴일', '2027-02-09':'설날 대체공휴일', '2027-05-03':'노동절 대체공휴일', '2027-07-19':'제헌절 대체공휴일', '2027-08-16':'광복절 대체공휴일', '2027-10-04':'개천절 대체공휴일',
+    '2027-10-11':'한글날 대체공휴일', '2027-12-27':'크리스마스 대체공휴일'
+  };
+  var ANN = {
+    '2025-01-05':'소한', '2025-01-20':'대한', '2025-02-03':'입춘', '2025-02-12':'정월대보름', '2025-02-18':'우수', '2025-03-05':'경칩',
+    '2025-03-20':'춘분', '2025-04-04':'청명', '2025-04-05':'한식', '2025-04-20':'곡우', '2025-05-21':'소만', '2025-05-31':'단오',
+    '2025-06-05':'망종', '2025-06-21':'하지', '2025-07-07':'소서', '2025-07-20':'초복', '2025-07-22':'대서', '2025-07-30':'중복',
+    '2025-08-07':'입추', '2025-08-09':'말복', '2025-08-23':'처서', '2025-08-29':'칠석', '2025-09-07':'백로', '2025-09-23':'추분',
+    '2025-10-23':'상강', '2025-11-07':'입동', '2025-11-22':'소설', '2025-12-07':'대설', '2025-12-22':'동지', '2025-12-24':'크리스마스 이브',
+    '2025-12-31':'섣달 그믐날', '2026-01-05':'소한', '2026-01-20':'대한', '2026-02-04':'입춘', '2026-02-19':'우수', '2026-03-03':'정월대보름',
+    '2026-03-05':'경칩', '2026-03-20':'춘분', '2026-04-05':'청명', '2026-04-06':'한식', '2026-04-20':'곡우', '2026-05-21':'소만',
+    '2026-06-19':'단오', '2026-06-21':'하지', '2026-07-07':'소서', '2026-07-15':'초복', '2026-07-23':'대서', '2026-07-25':'중복',
+    '2026-08-07':'입추', '2026-08-14':'말복', '2026-08-19':'칠석', '2026-08-23':'처서', '2026-09-07':'백로', '2026-09-23':'추분',
+    '2026-10-08':'한로', '2026-10-23':'상강', '2026-11-07':'입동', '2026-11-22':'소설', '2026-12-07':'대설', '2026-12-22':'동지',
+    '2026-12-24':'크리스마스 이브', '2026-12-31':'섣달 그믐날', '2027-01-05':'소한', '2027-01-20':'대한', '2027-02-04':'입춘', '2027-02-19':'우수',
+    '2027-02-21':'정월대보름', '2027-03-06':'경칩', '2027-03-21':'춘분', '2027-04-05':'청명', '2027-04-06':'한식', '2027-04-20':'곡우',
+    '2027-05-06':'입하', '2027-05-21':'소만', '2027-06-09':'단오', '2027-06-21':'하지', '2027-07-07':'소서', '2027-07-20':'초복',
+    '2027-07-23':'대서', '2027-07-30':'중복', '2027-08-08':'칠석', '2027-08-09':'말복', '2027-08-23':'처서', '2027-09-08':'백로',
+    '2027-09-23':'추분', '2027-10-08':'한로', '2027-10-24':'상강', '2027-11-08':'입동', '2027-11-22':'소설', '2027-12-07':'대설',
+    '2027-12-22':'동지', '2027-12-24':'크리스마스 이브', '2027-12-31':'섣달 그믐날'
+  };
+  var LUNA = [
+    ['2023-12-13',11,0], ['2024-01-11',12,0], ['2024-02-10',1,0], ['2024-03-10',2,0], ['2024-04-09',3,0], ['2024-05-08',4,0],
+    ['2024-06-06',5,0], ['2024-07-06',6,0], ['2024-08-04',7,0], ['2024-09-03',8,0], ['2024-10-03',9,0], ['2024-11-01',10,0],
+    ['2024-12-01',11,0], ['2024-12-31',12,0], ['2025-01-29',1,0], ['2025-02-28',2,0], ['2025-03-29',3,0], ['2025-04-28',4,0],
+    ['2025-05-27',5,0], ['2025-06-25',6,0], ['2025-07-25',6,1], ['2025-08-23',7,0], ['2025-09-22',8,0], ['2025-10-21',9,0],
+    ['2025-11-20',10,0], ['2025-12-20',11,0], ['2026-01-19',12,0], ['2026-02-17',1,0], ['2026-03-19',2,0], ['2026-04-17',3,0],
+    ['2026-05-17',4,0], ['2026-06-15',5,0], ['2026-07-14',6,0], ['2026-08-13',7,0], ['2026-09-11',8,0], ['2026-10-11',9,0],
+    ['2026-11-09',10,0], ['2026-12-09',11,0], ['2027-01-08',12,0], ['2027-02-07',1,0], ['2027-03-08',2,0], ['2027-04-07',3,0],
+    ['2027-05-06',4,0], ['2027-06-05',5,0], ['2027-07-04',6,0], ['2027-08-02',7,0], ['2027-09-01',8,0], ['2027-09-30',9,0],
+    ['2027-10-29',10,0], ['2027-11-28',11,0], ['2027-12-28',12,0], ['2028-01-27',1,0], ['2028-02-25',2,0], ['2028-03-26',3,0],
+    ['2028-04-25',4,0], ['2028-05-24',5,0], ['2028-06-23',5,1], ['2028-07-22',6,0], ['2028-08-20',7,0], ['2028-09-19',8,0],
+    ['2028-10-18',9,0], ['2028-11-16',10,0], ['2028-12-16',11,0], ['2029-01-15',12,0], ['2029-02-13',1,0], ['2029-03-15',2,0],
+    ['2029-04-14',3,0], ['2029-05-13',4,0], ['2029-06-12',5,0], ['2029-07-12',6,0], ['2029-08-10',7,0], ['2029-09-08',8,0],
+    ['2029-10-08',9,0], ['2029-11-06',10,0], ['2029-12-05',11,0]
+  ];
+
+  /* ── 공휴일·음력·관심구역 ────────────────────────────────────── */
+  function lunarLabel(y, m, d) {
+    var t = new Date(y, m - 1, d).getTime();
+    var best = null;
+    for (var i = 0; i < LUNA.length; i++) {
+      var s = LUNA[i], st = new Date(+s[0].slice(0, 4), +s[0].slice(5, 7) - 1, +s[0].slice(8, 10)).getTime();
+      if (st <= t) best = { s: s, st: st }; else break;
+    }
+    if (!best) return '';
+    var day = Math.round((t - best.st) / 86400000) + 1;
+    if (day < 1 || day > 30) return '';
+    return (best.s[2] ? '윤' : '') + best.s[1] + '.' + day;
+  }
+  function annOn(key) {
+    var a = ANN[key];
+    return a ? String(a).split('·') : [];
+  }
+  function cellTitleOf(e) {
+    if (e.cat === 'interest') return (e.zone ? e.zone + ' ' : '') + (e.stage || e.title);
+    if (e.cat === 'mine' && e.start) return e.start + ' ' + e.title;
+    return e.title;
+  }
+
+  /* ── 관심구역 저장소 ───────────────────────────────────────── */
+  var ZKEY = 'sg5.interest.zones.v1';
+  var ZONE_SEL = loadZones();
+  var ZONE_DATA = null, ZONE_MAP = {}, ZONE_ST = 0, ZONE_WAIT = [];
+  var PSTAGE = {
+    '예정구역지정': '예정구역', '정비계획 수립 및 정비구역 지정': '구역지정',
+    '추진위원회 구성': '추진위', '조합설립인가': '조합설립', '사업시행계획인가': '사업시행',
+    '관리처분계획': '관리처분', '착공': '착공', '준공': '준공', '해제': '해제'
+  };
+  /* 사이트의 <b>부산 전체 분양 캘린더</b>에 '예정'으로 올라 있는 달 단위 일정만 옮겼다(날짜 지어내지 않음) */
+  var ZPLAN = {
+    '반여4|해운대구': { y: 2026, m: 12, t: '분양 예정 · e편한세상 센텀 리버루체 536세대' },
+    '서대신4|서구': { y: 2026, m: 12, t: '분양 예정 · 대신 해모로 클래시움 542세대' },
+    '금곡2-1|북구': { y: 2026, m: 12, t: '분양 예정 · 금곡2-1구역 313세대' },
+    '시민공원주변재정비촉진3구역|부산진구': { y: 2027, m: 1, t: '분양 예정 · 시민공원 3구역 3,545세대' },
+    '시민공원주변재정비촉진4구역|부산진구': { y: 2027, m: 1, t: '분양 예정 · 시민공원 4구역 840세대' },
+    '가야1|부산진구': { y: 2027, m: 1, t: '분양 예정 · 더 다이너스티 가야 1,943세대' },
+    '시민공원주변재정비촉진1구역|부산진구': { y: 2028, m: 1, t: '분양 예정 · 시민공원 1구역 1,874세대' }
+  };
+  /* 처음 여는 사람이 바로 쓸 수 있게 — 부산에서 이름이 자주 오가는 구역 */
+  var ZPICK = [
+    '서금사재정비촉진5구역|금정구', '서금사재정비촉진6구역|금정구', '서금사재정비촉진A구역|금정구',
+    '부곡2|금정구', '시민공원주변재정비촉진1구역|부산진구', '시민공원주변재정비촉진3구역|부산진구',
+    '시민공원주변재정비촉진4구역|부산진구', '반여4|해운대구', '서대신4|서구', '연산12|연제구',
+    '부전1|부산진구', '문현3|남구', '가야1|부산진구', '금곡2-1|북구'
+  ];
+
+  function loadZones() {
+    try {
+      var a = JSON.parse(localStorage.getItem(ZKEY) || '[]');
+      return Array.isArray(a) ? a.filter(function (x) { return x && x.k; }).slice(0, 6) : [];
+    } catch (e) { return []; }
+  }
+  function saveZones() { try { localStorage.setItem(ZKEY, JSON.stringify(ZONE_SEL)); } catch (e) {} }
+  function zoneShort(n) {
+    return String(n || '')
+      .replace(/^시민공원주변재정비촉진/, '촉진').replace(/^서금사재정비촉진/, '서금사')
+      .replace(/재정비촉진/, '촉진').replace(/구역$/, '');
+  }
+  function zoneHas(k) {
+    for (var i = 0; i < ZONE_SEL.length; i++) if (ZONE_SEL[i].k === k) return true;
+    return false;
+  }
+  function ensureZoneData(cb) {
+    if (typeof cb === 'function') ZONE_WAIT.push(cb);
+    if (ZONE_DATA || ZONE_ST === 1 || ZONE_ST === -1) { flushZoneWait(); return; }
+    ZONE_ST = 1;
+    try {
+      fetch('/data/busan_zone_detail.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          ZONE_DATA = (d && d.zones) || [];
+          ZONE_DATA.forEach(function (z) { ZONE_MAP[z.n + '|' + (z.g || '')] = z; });
+          ZONE_ST = 0;
+          flushZoneWait();
+          render();
+          repaintZoneList();
+        })
+        .catch(function () { ZONE_ST = -1; flushZoneWait(); });
+    } catch (e) { ZONE_ST = -1; flushZoneWait(); }
+  }
+  function flushZoneWait() {
+    var w = ZONE_WAIT; ZONE_WAIT = [];
+    w.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+
+  function zoneEvents() {
+    if (!ZONE_SEL.length || !ZONE_DATA) return [];
+    var out = [];
+    ZONE_SEL.forEach(function (z) {
+      var zz = ZONE_MAP[z.k];
+      if (!zz) return;
+      (zz.steps || []).forEach(function (s) {
+        var raw = String(s[1] || '').trim();
+        if (!raw) return;
+        var p = raw.split(/[.\-\/]/).map(function (x) { return parseInt(x, 10); });
+        if (p.length < 3 || !p[0] || !p[1] || !p[2]) return;
+        var stage = PSTAGE[s[0]] || s[0];
+        out.push({
+          id: 'z-' + z.k + '-' + s[0] + '-' + raw, cat: 'interest', kind: 'zone', p: 'day',
+          y: p[0], m: p[1], d: p[2], title: stage, stage: stage, zone: zoneShort(zz.n), zoneKey: z.k,
+          when: p[0] + '. ' + p[1] + '. ' + p[2] + '.',
+          desc: zz.n + ' · ' + s[0] + '. 부산시 정비사업 통합홈페이지·브이월드 구역 자료에 적힌 날짜입니다.',
+          place: zz.g,
+          src: { t: '부산 정비구역 자료(브이월드) · ' + (zz.d || ''), u: '' }
+        });
+      });
+      var zp = ZPLAN[z.k];
+      if (zp) {
+        out.push({
+          id: 'zp-' + z.k + '-' + zp.y + '-' + zp.m, cat: 'interest', kind: 'zone', p: 'month',
+          y: zp.y, m: zp.m, d: 1, title: zp.t, stage: '분양 예정', zone: zoneShort(zz.n), zoneKey: z.k,
+          when: zp.y + '. ' + zp.m + '. (예정)', desc: zz.n + ' · ' + zp.t + '. 사이트 분양 캘린더에 예정으로 올라 있는 달 단위 일정이라 날짜는 아직 정해지지 않았습니다.',
+          place: zz.g
+        });
+      }
+    });
+    return out;
+  }
+
+  function chipList() {
+    var c = BASE_CHIPS.slice();
+    if (ZONE_SEL.length) c.push(['interest', '관심구역']);
+    return c;
+  }
+
+  function zonesRowHtml() {
+    var h = '<div class="ica-zrow">';
+    ZONE_SEL.forEach(function (z) {
+      h += '<button type="button" class="ica-zchip" data-ica-zrm="' + esc(z.k) + '" aria-label="' + esc(z.n) + ' 관심구역 해제">'
+        + '<b>★</b>' + esc(zoneShort(z.n)) + '<em>×</em></button>';
+    });
+    h += '<button type="button" class="ica-zadd" data-ica-zadd>＋ 관심구역</button></div>';
+    return h;
+  }
+
+  function monthHtml() {
+    var y = S.y, m = S.m;
+    var first = dow(y, m, 1), last = daysIn(y, m);
+    var rows = Math.ceil((first + last) / 7);
+    var py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
+    var prevLast = daysIn(py, pm);
+    var ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+    var evs = allEvents();
+    var labelMode = S.view !== 'bar';
+    var cells = '';
+
+    for (var i = 0; i < rows * 7; i++) {
+      var dayNum = i - first + 1;
+      if (dayNum < 1) {
+        var od = prevLast + dayNum, odw = dow(py, pm, od);
+        cells += '<div class="ica-cell is-out' + (odw === 0 ? ' is-sun' : '') + '" aria-hidden="true">'
+          + '<span class="n">' + od + '</span>'
+          + (odw === 0 ? '<span class="lu">' + lunarLabel(py, pm, od) + '</span>' : '') + '</div>';
+        continue;
+      }
+      if (dayNum > last) {
+        var nd = dayNum - last, ndw = dow(ny, nm, nd);
+        cells += '<div class="ica-cell is-out' + (ndw === 0 ? ' is-sun' : '') + '" aria-hidden="true">'
+          + '<span class="n">' + nd + '</span>'
+          + (ndw === 0 ? '<span class="lu">' + lunarLabel(ny, nm, nd) + '</span>' : '') + '</div>';
+        continue;
+      }
+      var key = fmt(y, m, dayNum), dw = dow(y, m, dayNum);
+      var hol = HOL[key] || '', anns = annOn(key);
+      var list = evs.filter(function (e) {
+        return inCat(e) && e.p === 'day' && e.y === y && e.m === m && e.d === dayNum;
+      }).sort(function (a, b) { return (a.start || '99:99').localeCompare(b.start || '99:99'); });
+      var cls = 'ica-cell' + (dw === 0 ? ' is-sun' : '') + (dw === 6 ? ' is-sat' : '')
+        + (hol ? ' is-hol' : '')
+        + (key === fmt(T.y, T.m, T.d) ? ' is-today' : '') + (key === S.sel ? ' is-sel' : '');
+
+      var body = '<span class="n">' + dayNum + '</span>';
+      if (dw === 0) body += '<span class="lu">' + lunarLabel(y, m, dayNum) + '</span>';
+      if (hol) body += '<span class="ica-lb hol">' + esc(hol) + '</span>';
+      if (anns.length) body += '<span class="ica-lb ann">' + esc(anns.slice(0, hol ? 1 : 2).join(' · ')) + '</span>';
+
+      if (list.length) {
+        if (labelMode) {
+          var MAXI = 2;
+          body += list.slice(0, MAXI).map(function (e) {
+            return '<span class="ica-it"><i style="background:' + (CAT[e.cat] ? CAT[e.cat].color : '#8A909B') + '"></i><b>'
+              + esc(cellTitleOf(e)) + '</b></span>';
+          }).join('');
+          if (list.length > MAXI) body += '<span class="ica-it more"><b>+' + (list.length - MAXI) + '</b></span>';
+        } else {
+          body += '<span class="ica-bs">' + list.slice(0, 4).map(function (e) {
+            return '<i style="background:' + (CAT[e.cat] ? CAT[e.cat].color : '#8A909B') + '"></i>';
+          }).join('') + '</span>';
+        }
+      }
+      cells += '<button type="button" class="' + cls + '" data-ica-day="' + key + '" aria-label="'
+        + m + '월 ' + dayNum + '일' + (hol ? ', ' + esc(hol) : '') + (list.length ? ', 일정 ' + list.length + '건' : '')
+        + '">' + body + '</button>';
+    }
+
+    var out = '<div class="ica-h">'
+      + '<div class="ica-title">' + y + '년 ' + m + '월<small>' + (m === T.m && y === T.y ? '이번 달' : '') + '</small></div>'
+      + '<div class="ica-nav">'
+      + '<button type="button" data-ica-prev aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
+      + '<button type="button" class="ica-today" data-ica-today>오늘</button>'
+      + '<button type="button" data-ica-next aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+      + '</div></div>';
+
+    out += '<div class="ica-catbar" role="group" aria-label="일정 분류">';
+    chipList().forEach(function (c) {
+      out += '<button type="button" class="ica-cat" data-ica-filter="' + c[0] + '" aria-pressed="' + (S.filter === c[0]) + '">'
+        + (c[0] === 'all' ? '' : '<i style="background:' + CAT[c[0]].color + '"></i>') + c[1] + '</button>';
+    });
+    out += '</div>';
+
+    out += zonesRowHtml();
+
+    out += '<div class="ica-wk" aria-hidden="true">' + WEEK.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
+    out += '<div class="ica-grid" role="grid" aria-label="' + y + '년 ' + m + '월 달력">' + cells + '</div>';
+
+    /* 선택한 날 */
+    var p = S.sel.split('-');
+    var sy = +p[0], sm = +p[1], sd = +p[2];
+    var skey = fmt(sy, sm, sd);
+    var dayList = eventsOn(sy, sm, sd);
+    var shol = HOLF[skey] || HOL[skey] || '';
+    var sanns = annOn(skey);
+    var slu = lunarLabel(sy, sm, sd);
+    out += '<div class="ica-day">'
+      + '<p class="ica-daytitle">' + sm + '월 ' + sd + '일 (' + WEEK[dow(sy, sm, sd)] + ')'
+      + (slu ? ' <small class="ica-slunar">음력 ' + slu + '</small>' : '')
+      + ' <small>' + (dayList.length ? dayList.length + '건' : '일정 없음') + '</small>'
+      + '<button type="button" class="ica-dayadd" data-ica-add="' + skey + '">+ 추가</button></p>';
+    if (shol || sanns.length) {
+      out += '<p class="ica-dlbls">' + (shol ? '<span class="ica-lb hol">' + esc(shol) + '</span>' : '')
+        + sanns.map(function (a) { return '<span class="ica-lb ann">' + esc(a) + '</span>'; }).join('') + '</p>';
+    }
+    if (dayList.length) {
+      out += dayList.map(function (e) { return evRow(e); }).join('');
+    } else {
+      out += '<p class="ica-empty">이 날은 등록된 일정이 없습니다.<br>‘일정 추가’로 내 일정을 적어 두면 휴대폰 달력에도 넣을 수 있어요.</p>';
+    }
+    out += '</div>';
+
+    var ml = monthLong(y, m);
+    if (ml.length) {
+      out += '<div class="ica-day"><p class="ica-daytitle">이 달의 일정 <small>날짜 미정 · 월 단위</small></p>'
+        + ml.sort(function (a, b) { return (a.kind === 'supply' ? 1 : 0) - (b.kind === 'supply' ? 1 : 0); })
+          .map(function (e) { return evRow(e, true); }).join('') + '</div>';
+    }
+
+    out += '<div class="ica-legend">'
+      + ['notice', 'meeting', 'supply', 'mine', 'interest'].filter(function (c) {
+        return c !== 'interest' || ZONE_SEL.length;
+      }).map(function (c) {
+        return '<span><i style="background:' + CAT[c].color + '"></i>' + CAT[c].name + '</span>';
+      }).join('')
+      + '<span><i class="ica-sw-hol"></i>공휴일</span><span><i class="ica-sw-ann"></i>절기·기념일</span>'
+      + '</div>';
+    out += '<p class="ica-hint">공휴일·명절은 날짜 숫자를 빨간색으로, 칸은 옅은 붉은색으로 표시합니다(2025~2027년, 한국천문연구원 월력요항 기준). '
+      + '절기·기념일은 초록 라벨, 일요일 칸에는 음력 날짜를 적었습니다. 날짜를 누르면 아래에 하루 일정이 나옵니다.</p>';
+    return out;
+  }
+
+  /* ── 관심구역 시트 ─────────────────────────────────────────── */
+  var zoneQuery = '';
+
+  function zoneListHtml() {
+    if (!ZONE_DATA) {
+      return '<p class="ica-zempty">' + (ZONE_ST === -1 ? '구역 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '구역 자료를 불러오는 중…') + '</p>';
+    }
+    var q = zoneQuery.replace(/\s+/g, '');
+    var rows = ZONE_DATA.filter(function (z) {
+      if (!q) return true;
+      return (String(z.n) + String(z.g || '')).replace(/\s+/g, '').indexOf(q) >= 0;
+    });
+    if (!q) {
+      var order = {};
+      ZPICK.forEach(function (k, i) { order[k] = i; });
+      ZONE_SEL.forEach(function (z, i) { order[z.k] = -10 + i; });
+      rows = rows.filter(function (z) { return order[z.n + '|' + (z.g || '')] !== undefined; })
+        .sort(function (a, b) { return order[a.n + '|' + (a.g || '')] - order[b.n + '|' + (b.g || '')]; });
+    } else {
+      rows = rows.slice(0, 40);
+    }
+    if (!rows.length) return '<p class="ica-zempty">‘' + esc(zoneQuery) + '’에 맞는 구역이 없습니다.</p>';
+    return rows.map(function (z) {
+      var k = z.n + '|' + (z.g || '');
+      var cnt = (z.steps || []).filter(function (s) { return s && s[1]; }).length;
+      var on = zoneHas(k);
+      return '<button type="button" class="ica-zrow2' + (on ? ' on' : '') + '" data-ica-ztoggle="' + esc(k) + '" aria-pressed="' + on + '">'
+        + '<span class="zt"><b>' + esc(z.n) + '</b><span>' + esc(z.g || '부산') + ' · ' + esc(z.st || '단계 미상')
+        + (cnt ? ' · 일정 ' + cnt + '건' : ' · 날짜 확인된 일정 없음') + '</span></span>'
+        + '<em>' + (on ? '★' : '☆') + '</em></button>';
+    }).join('');
+  }
+
+  function openZoneSheet() {
+    zoneQuery = '';
+    openSheet('<h3>관심구역</h3>'
+      + '<p class="sub">등록한 구역의 사업 단계 날짜가 캘린더에 보라색으로 표시됩니다.</p>'
+      + '<input id="icaZq" type="search" placeholder="구역 이름 (예: 반여4, 촉진3, 서금사6)" value="">'
+      + '<div class="ica-zlist" id="icaZlist">' + zoneListHtml() + '</div>'
+      + '<p class="ica-znote">공고·고시로 <b>날짜가 확인된 사업 단계</b>만 넣습니다. 날짜가 비어 있는 단계는 넣지 않습니다. '
+      + '구역 자료는 부산시 정비사업 통합홈페이지·브이월드(2026. 12. 5. 기준)입니다.</p>'
+      + '<div class="acts"><button type="button" class="cancel" data-ica-close>닫기</button></div>');
+    ensureZoneData(function () { repaintZoneList(); });
+    var q = D.getElementById('icaZq');
+    if (q) {
+      q.addEventListener('input', function () {
+        zoneQuery = q.value || '';
+        repaintZoneList();
+      });
+    }
+  }
+  function repaintZoneList() {
+    var box = D.getElementById('icaZlist');
+    if (!box) return;
+    box.innerHTML = zoneListHtml();
+  }
+  function toggleZone(k) {
+    if (zoneHas(k)) {
+      ZONE_SEL = ZONE_SEL.filter(function (x) { return x.k !== k; });
+      saveZones();
+      if (!ZONE_SEL.length && S.filter === 'interest') S.filter = 'all';
+      render(); repaintZoneList();
+      toast('관심구역에서 뺐습니다.');
+      return;
+    }
+    if (ZONE_SEL.length >= 6) { toast('관심구역은 6곳까지 등록할 수 있습니다.'); return; }
+    var i = k.lastIndexOf('|');
+    ZONE_SEL.push({ k: k, n: k.slice(0, i), g: k.slice(i + 1) });
+    saveZones();
+    ensureZoneData();
+    render(); repaintZoneList();
+    toast(zoneShort(k.slice(0, i)) + ' 관심구역 등록 · 보라색 일정으로 표시합니다.');
+  }
 
   /* ── 내 일정 저장소 ─────────────────────────────────────────── */
   function loadMine() {
@@ -84,7 +485,7 @@
     });
   }
 
-  function allEvents() { return siteEvents().concat(mineAsEvents()); }
+  function allEvents() { return siteEvents().concat(mineAsEvents()).concat(zoneEvents()); }
   function inCat(ev) { return S.filter === 'all' || ev.cat === S.filter; }
 
   function eventsOn(y, m, d) {
@@ -374,6 +775,85 @@
   text-align:center;line-height:1.4;opacity:0;pointer-events:none;transition:.26s;z-index:2147483200;
   box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .ica-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* ── v338 · 명절·공휴일 칸 · 라벨형/바형 · 관심구역 ────────────────────── */
+#scheduleCal .ica-cell{align-items:stretch;justify-content:flex-start;text-align:center;
+  padding:3px 1px 4px;gap:1.5px;min-height:58px;border-radius:9px}
+#scheduleCal .ica-cell .n{display:block;margin:0 auto;width:23px;height:22px;line-height:22px;
+  font-size:12.5px;font-weight:700;border-radius:999px;letter-spacing:-.02em}
+#scheduleCal .ica-cell .n{width:23px;height:22px;border-radius:999px}
+#scheduleCal .ica-cell .lu{display:block;margin-top:-1px;font-size:7.5px;font-weight:700;
+  color:var(--ica-ink3);letter-spacing:-.01em;line-height:1.15}
+#scheduleCal .ica-cell.is-sun .n{color:#FF3B30}
+#scheduleCal .ica-cell.is-sat .n{color:#0A84FF}
+#scheduleCal .ica-cell.is-hol .n{color:#FF3B30}
+#scheduleCal .ica-cell.is-hol{background:rgba(255,59,48,.05)}
+:root[data-theme="dark"] #scheduleCal .ica-cell.is-hol{background:rgba(255,69,58,.13)}
+#scheduleCal .ica-cell.is-today .n{background:var(--ica-red);color:#fff;font-weight:800}
+#scheduleCal .ica-cell.is-sel:not(.is-today) .n{background:rgba(0,122,255,.13);color:var(--ica-blue);font-weight:800}
+#scheduleCal .ica-lb{display:block;max-width:100%;margin:0 auto;padding:1px 2px;border-radius:4px;
+  font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#D70015}
+#scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#1B7F3B}
+:root[data-theme="dark"] #scheduleCal .ica-lb.hol{background:rgba(255,69,58,.24);color:#FF9E98}
+:root[data-theme="dark"] #scheduleCal .ica-lb.ann{background:rgba(48,209,88,.24);color:#8FE9A7}
+#scheduleCal .ica-it{display:flex;align-items:stretch;gap:2.5px;min-width:0;width:100%;text-align:left}
+#scheduleCal .ica-it i{flex:none;width:2.5px;min-height:8px;border-radius:2px;display:block}
+#scheduleCal .ica-it b{flex:1 1 auto;min-width:0;font-size:8px;font-weight:700;line-height:1.2;
+  letter-spacing:-.03em;color:var(--ica-ink);word-break:keep-all;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#scheduleCal .ica-it.more{gap:0}
+#scheduleCal .ica-it.more b{color:var(--ica-ink3);font-weight:800;-webkit-line-clamp:1;text-align:left}
+#scheduleCal .ica-bs{display:flex;flex-direction:column;gap:2px;width:100%;padding:0 1.5px;margin-top:.5px}
+#scheduleCal .ica-bs i{display:block;height:2.5px;border-radius:2px}
+#scheduleCal .ica-cell.is-sel{background:rgba(0,122,255,.055)}
+#scheduleCal.ica-narrow .ica-cell{min-height:52px;padding:2px .5px 3px}
+#scheduleCal.ica-narrow .ica-cell .n{font-size:11.5px;width:21px;height:20px;line-height:20px}
+#scheduleCal.ica-narrow .ica-cell .lu{font-size:7px}
+#scheduleCal.ica-narrow .ica-lb{font-size:7px;padding:1px 1px}
+#scheduleCal.ica-narrow .ica-it b{font-size:7.5px;line-height:1.18}
+#scheduleCal.ica-narrow .ica-it i{width:2px}
+#scheduleCal .ica-zrow{display:flex;flex-wrap:wrap;gap:5px;padding:0 2px 9px}
+#scheduleCal .ica-zchip,#scheduleCal .ica-zadd{flex:0 0 auto;border:.5px solid var(--ica-hair);
+  background:transparent;font:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;
+  padding:5px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+  color:var(--ica-ink2)}
+#scheduleCal .ica-zchip{border-color:rgba(175,82,222,.45);background:rgba(175,82,222,.10);color:#8E44AD}
+:root[data-theme="dark"] #scheduleCal .ica-zchip{background:rgba(191,90,242,.18);color:#D8A6F2}
+#scheduleCal .ica-zchip b{font-weight:900;color:inherit}
+#scheduleCal .ica-zchip em{font-style:normal;font-weight:800;opacity:.6;margin-left:1px}
+#scheduleCal .ica-zadd{border-style:dashed}
+#scheduleCal .ica-zadd:active,#scheduleCal .ica-zchip:active{transform:scale(.96)}
+#scheduleCal .ica-zrow+.ica-wk{padding-top:0}
+
+/* 관심구역 시트 */
+.ica-zlist{margin-top:10px;border-top:.5px solid rgba(60,60,67,.12);max-height:46vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+:root[data-theme="dark"] .ica-zlist{border-top-color:rgba(255,255,255,.14)}
+.ica-zrow2{display:flex;align-items:center;gap:9px;width:100%;border:0;border-bottom:.5px solid rgba(60,60,67,.10);
+  background:transparent;padding:10px 3px;font:inherit;text-align:left;cursor:pointer;color:inherit;
+  -webkit-tap-highlight-color:transparent}
+:root[data-theme="dark"] .ica-zrow2{border-bottom-color:rgba(255,255,255,.10)}
+.ica-zrow2:active{background:rgba(120,120,128,.10)}
+.ica-zrow2 .zt{flex:1 1 auto;min-width:0}
+.ica-zrow2 .zt b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ica-zrow2 .zt span{display:block;margin-top:1px;font-size:10.5px;font-weight:600;color:#8A909B;letter-spacing:-.01em}
+.ica-zrow2 em{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:14px;font-weight:900;color:#C7C7CC;background:rgba(118,118,128,.10)}
+.ica-zrow2.on .zt b{color:#8E44AD}
+:root[data-theme="dark"] .ica-zrow2.on .zt b{color:#D8A6F2}
+.ica-zrow2.on em{background:#AF52DE;color:#fff}
+.ica-znote{margin:9px 1px 0;font-size:10.5px;line-height:1.55;color:#8A909B;letter-spacing:-.01em;word-break:keep-all}
+.ica-zempty{padding:16px 4px;text-align:center;font-size:11.5px;font-weight:600;color:#8A909B}
+#scheduleCal .ica-dlbls{display:flex;flex-wrap:wrap;gap:4px;margin:-3px 2px 9px}
+#scheduleCal .ica-dlbls .ica-lb{font-size:10px;padding:2px 6px;margin:0;max-width:none}
+#scheduleCal .ica-daytitle .ica-slunar{color:var(--ica-ink3);font-weight:700;font-size:10.5px}
+#scheduleCal .ica-legend .ica-sw-hol{background:rgba(255,59,48,.5)}
+#scheduleCal .ica-legend .ica-sw-ann{background:rgba(52,199,89,.55)}
+#scheduleCal.ica-bars .ica-cell{min-height:50px}
+#scheduleCal #scIosBar .ica-seg button{padding:6px 10px}
 `;
 
   function style() {
@@ -388,7 +868,8 @@
   function barHtml() {
     return '<div id="scIosBar">'
       + '<div class="ica-seg" role="tablist" aria-label="일정 보기 방식">'
-      + '<button type="button" role="tab" data-ica-mode="month" aria-selected="' + (S.mode === 'month') + '">월간</button>'
+      + '<button type="button" role="tab" data-ica-mode="label" aria-selected="' + (S.mode === 'month' && S.view !== 'bar') + '">라벨</button>'
+      + '<button type="button" role="tab" data-ica-mode="bar" aria-selected="' + (S.mode === 'month' && S.view === 'bar') + '">바</button>'
       + '<button type="button" role="tab" data-ica-mode="list" aria-selected="' + (S.mode === 'list') + '">목록</button>'
       + '</div>'
       + '<button type="button" class="ica-add" data-ica-add>'
@@ -397,96 +878,13 @@
       + '</div>';
   }
 
-  function monthHtml() {
-    var y = S.y, m = S.m;
-    var first = dow(y, m, 1), last = daysIn(y, m);
-    var rows = Math.ceil((first + last) / 7);
-    var py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
-    var prevLast = daysIn(py, pm);
-    var evs = allEvents();
-
-    var cells = '';
-    for (var i = 0; i < rows * 7; i++) {
-      var dayNum = i - first + 1;
-      if (dayNum < 1) {
-        cells += '<div class="ica-cell is-out" aria-hidden="true"><span class="n">' + (prevLast + dayNum) + '</span></div>';
-        continue;
-      }
-      if (dayNum > last) {
-        cells += '<div class="ica-cell is-out" aria-hidden="true"><span class="n">' + (dayNum - last) + '</span></div>';
-        continue;
-      }
-      var list = evs.filter(function (e) {
-        return inCat(e) && e.p === 'day' && e.y === y && e.m === m && e.d === dayNum;
-      });
-      var cats = [];
-      ['notice', 'meeting', 'supply', 'mine'].forEach(function (c) {
-        if (list.some(function (e) { return e.cat === c; })) cats.push(c);
-      });
-      var key = fmt(y, m, dayNum);
-      var cls = 'ica-cell' + (key === fmt(T.y, T.m, T.d) ? ' is-today' : '') + (key === S.sel ? ' is-sel' : '');
-      cells += '<button type="button" class="' + cls + '" data-ica-day="' + key + '" aria-label="' + m + '월 ' + dayNum + '일'
-        + (list.length ? ', 일정 ' + list.length + '건' : '') + '">'
-        + '<span class="n">' + dayNum + '</span>'
-        + '<span class="ica-dots">' + cats.slice(0, 3).map(function (c) {
-          return '<i style="background:' + CAT[c].color + '"></i>';
-        }).join('') + '</span></button>';
-    }
-
-    var out = '<div class="ica-h">'
-      + '<div class="ica-title">' + y + '년 ' + m + '월<small>' + (m === T.m && y === T.y ? '이번 달' : '') + '</small></div>'
-      + '<div class="ica-nav">'
-      + '<button type="button" data-ica-prev aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
-      + '<button type="button" class="ica-today" data-ica-today>오늘</button>'
-      + '<button type="button" data-ica-next aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
-      + '</div></div>';
-
-    out += '<div class="ica-catbar" role="group" aria-label="일정 분류">';
-    CHIPS.forEach(function (c) {
-      out += '<button type="button" class="ica-cat" data-ica-filter="' + c[0] + '" aria-pressed="' + (S.filter === c[0]) + '">'
-        + (c[0] === 'all' ? '' : '<i style="background:' + CAT[c[0]].color + '"></i>') + c[1] + '</button>';
-    });
-    out += '</div>';
-
-    out += '<div class="ica-wk" aria-hidden="true">' + WEEK.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
-    out += '<div class="ica-grid" role="grid" aria-label="' + y + '년 ' + m + '월 달력">' + cells + '</div>';
-
-    /* 선택한 날 */
-    var p = S.sel.split('-');
-    var sy = +p[0], sm = +p[1], sd = +p[2];
-    var dayList = eventsOn(sy, sm, sd);
-    out += '<div class="ica-day">'
-      + '<p class="ica-daytitle">' + sm + '월 ' + sd + '일 (' + WEEK[dow(sy, sm, sd)] + ') '
-      + '<small>' + (dayList.length ? dayList.length + '건' : '일정 없음') + '</small>'
-      + '<button type="button" class="ica-dayadd" data-ica-add="' + fmt(sy, sm, sd) + '">+ 추가</button></p>';
-    if (dayList.length) {
-      out += dayList.map(function (e) { return evRow(e); }).join('');
-    } else {
-      out += '<p class="ica-empty">이 날은 등록된 일정이 없습니다.<br>‘일정 추가’로 내 일정을 적어 두면 휴대폰 달력에도 넣을 수 있어요.</p>';
-    }
-    out += '</div>';
-
-    var ml = monthLong(y, m);
-    if (ml.length) {
-      out += '<div class="ica-day"><p class="ica-daytitle">이 달의 일정 <small>날짜 미정 · 월 단위</small></p>'
-        + ml.sort(function (a, b) { return (a.kind === 'supply' ? 1 : 0) - (b.kind === 'supply' ? 1 : 0); })
-          .map(function (e) { return evRow(e, true); }).join('') + '</div>';
-    }
-
-    out += '<div class="ica-legend">'
-      + ['notice', 'meeting', 'supply', 'mine'].map(function (c) {
-        return '<span><i style="background:' + CAT[c].color + '"></i>' + CAT[c].name + '</span>';
-      }).join('') + '</div>';
-    out += '<p class="ica-hint">점은 그날 일정의 분류입니다. 날짜를 누르면 아래에 하루 일정이 나오고, 카드의 <b>휴대폰</b> 버튼으로 .ics 파일이나 구글 캘린더에 넣을 수 있습니다.</p>';
-    return out;
-  }
-
   function evRow(e, monthLong) {
     var color = CAT[e.cat] ? CAT[e.cat].color : '#8A909B';
     var sub = [];
+    if (e.cat === 'interest') sub.push(e.zone || '관심구역');
     if (e.start) sub.push(e.start + (e.end ? '~' + e.end : ''));
     if (e.place) sub.push(e.place);
-    if (monthLong) sub.push(e.when);
+    if (monthLong || (e.cat === 'interest' && e.when)) sub.push(e.when);
     else if (!sub.length && e.cat === 'supply') sub.push('입주 예정');
     return '<div class="ica-ev" data-ica-ev="' + esc(e.id) + '">'
       + '<i class="bar" style="background:' + color + '"></i>'
@@ -499,11 +897,20 @@
   function render() {
     var box = $('#scIosCal');
     if (!box) return;
-    box.innerHTML = monthHtml();
-    HOST.classList.toggle('ica-month', S.mode === 'month');
-    HOST.classList.toggle('ica-list', S.mode === 'list');
+    HOST.classList.toggle('ica-narrow', (HOST.clientWidth || 400) < 318);
     var tl = $('#scTl');
     if (tl) tl.hidden = false;
+    if (S.mode === 'list') {
+      box.innerHTML = '';
+      HOST.classList.add('ica-list');
+      HOST.classList.remove('ica-month');
+      HOST.classList.remove('ica-bars');
+      return;
+    }
+    box.innerHTML = monthHtml();
+    HOST.classList.add('ica-month');
+    HOST.classList.remove('ica-list');
+    HOST.classList.toggle('ica-bars', S.view === 'bar');
   }
 
   /* ── 시트 ──────────────────────────────────────────────────── */
@@ -528,6 +935,8 @@
         if (ev) addToPhone(ev);
         return;
       }
+      var zt = e.target.closest('[data-ica-ztoggle]');
+      if (zt) { toggleZone(zt.getAttribute('data-ica-ztoggle')); return; }
       if (e.target.closest('[data-ica-edit]')) {
         var id = e.target.getAttribute('data-ica-edit');
         openAdd(null, id);
@@ -665,12 +1074,23 @@
 
       var mode = t.closest('[data-ica-mode]');
       if (mode) {
-        S.mode = mode.getAttribute('data-ica-mode');
+        var mv = mode.getAttribute('data-ica-mode');
+        if (mv === 'list') S.mode = 'list';
+        else { S.mode = 'month'; S.view = (mv === 'bar') ? 'bar' : 'label'; }
+        try { localStorage.setItem(VIEW_KEY, S.view); } catch (e) {}
         var btns = HOST.querySelectorAll('[data-ica-mode]');
-        for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-selected', String(btns[i] === mode));
+        for (var i = 0; i < btns.length; i++) {
+          var bv = btns[i].getAttribute('data-ica-mode');
+          var on = (bv === 'list') ? (S.mode === 'list') : (S.mode === 'month' && bv === S.view);
+          btns[i].setAttribute('aria-selected', String(on));
+        }
         render();
         return;
       }
+      var zadd = t.closest('[data-ica-zadd]');
+      if (zadd) { openZoneSheet(); return; }
+      var zrm = t.closest('[data-ica-zrm]');
+      if (zrm) { toggleZone(zrm.getAttribute('data-ica-zrm')); return; }
       var f = t.closest('[data-ica-filter]');
       if (f) {
         S.filter = f.getAttribute('data-ica-filter');
@@ -732,7 +1152,10 @@
     else HOST.appendChild(box);
 
     bind();
+    if (!VIEW_SAVED && HOST.clientWidth && HOST.clientWidth < 318) S.view = 'bar';
     render();
+    if (ZONE_SEL.length) ensureZoneData();
+    window.addEventListener('resize', function () { render(); });
 
     /* 사이트 일정이 늦게 붙으면 다시 그린다 */
     var tries = 0;
