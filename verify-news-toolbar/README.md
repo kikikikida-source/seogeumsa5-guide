@@ -62,6 +62,7 @@ engine: 'edge-neural'`, 미니 컨트롤 표시, 일시정지 시 `paused: true`
 - `live-12-360-popover.png` — 360 가가 시트
 - `live-13-360-xlarge.png` — 360 '아주 크게'
 - `live-14-360-small.png` — 360 '작게'
+- `live-15-final-390.png` — 사용자가 보낸 그 기사(조선일보, 코스피) 자리의 최종 모습
 - `local-*.png` — 같은 항목을 로컬 서버(v365)에서 먼저 확인한 기록
 
 ## 다시 재는 방법
@@ -72,7 +73,14 @@ python3 verify-news-toolbar/local-check.py
 # 라이브
 python3 verify-news-toolbar/live-check.py
 python3 verify-news-toolbar/extra-check.py    # 360 시트·아주 크게·작게
+python3 verify-news-toolbar/final-check.py    # 기사 26장 전수 점검
 ```
+
+## 기사 26장 전수 점검 (live-15)
+
+`#newsFlipStage` 슬라이드 26장 모두에 `[🔊][가가][↗]` 와 `📌 요약본` 머리줄이 붙고,
+요약 불릿이 없는 4건은 박스째 숨김(hidden), `이미지로 공유` 버튼 26장 그대로, 상단 🎧 0,
+콘솔 오류 0.
 
 ## 남은 것
 
