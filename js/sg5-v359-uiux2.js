@@ -367,6 +367,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var SIZES = [11, 12, 13, 15, 17, 22];
   var seen = null;
+  var colored = [];
   function rootPx() {
     var px = parseFloat(getComputedStyle(D.documentElement).fontSize) || 16;
     return px > 0 ? px : 16;
@@ -414,6 +415,7 @@
         /* 무채색 회색 + 살짝 푸른 회색(사이트의 muted 계열)만 두 단계로 */
         if ((chroma <= 14 || (chroma <= 46 && b >= r && b >= g)) && lum > 74 && lum < 205) {
           e.style.color = lum < 134 ? '#6B7684' : '#8E8E93';
+          colored.push(e);
           n++;
         }
       }
@@ -493,10 +495,12 @@
     if (themeSeen || !W.MutationObserver) return;
     themeSeen = 1;
     new MutationObserver(function () {
+      /* 테마가 바뀌면 라이트 기준으로 넣어 둔 회색을 걷어 내고 그 테마 값으로 다시 맞춘다 */
+      colored.forEach(function (el) { try { el.style.removeProperty('color'); } catch (e) {} });
+      colored = [];
       seen = null;
-      setTimeout(function () {
-        try { snapScreen(); } catch (e) {}
-      }, 40);
+      setTimeout(function () { try { snapScreen(); } catch (e) {} }, 40);
+      setTimeout(function () { try { snapScreen(); } catch (e) {} }, 520);
     }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
