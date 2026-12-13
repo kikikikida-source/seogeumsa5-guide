@@ -53,27 +53,30 @@
     { id: 'jeju',        n: '제주',    lat: 33.4996, lon: 126.5312 }
   ];
 
-  /* 아이콘·글자 자리 — 지도 좌표계(1000 폭) 기준. 아이콘 중심 (ix,iy),
-     글자 시작점 (lx,ly), 글자 정렬 a. 겹치는 곳(서울/수원, 대전/청주, 부산/울산)은
-     좌우로 비켜 세운다. */
-  var LAY = {
-    baengnyeong: { ix: 32, iy: -6,  lx: 32,  ly: 44, a: 'start' },
-    seoul:       { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    chuncheon:   { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    gangneung:   { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    suwon:       { ix: 6,  iy: 2,   lx: -30, ly: 40, a: 'end' },
-    cheongju:    { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    andong:      { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    ulleung:     { ix: -26, iy: -6, lx: -26, ly: 44, a: 'end' },
-    jeonju:      { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    daejeon:     { ix: -8, iy: 4,   lx: -34, ly: 42, a: 'end' },
-    daegu:       { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    ulsan:       { ix: 14, iy: -4,  lx: 36,  ly: 44, a: 'start' },
-    gwangju:     { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    mokpo:       { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    yeosu:       { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' },
-    busan:       { ix: 14, iy: -4,  lx: 36,  ly: 44, a: 'start' },
-    jeju:        { ix: 0,  iy: -46, lx: 0,   ly: 34, a: 'middle' }
+  /* v353 — 날씨 아이콘 2배(84 → 168). 아이콘 중심 (ix,iy), 글자 기준점 (lx,ly),
+     글자 정렬 a. 아이콘이 커진 만큼 17곳을 겹치지 않게 펼쳐 두었다(값은 1000 폭
+     좌표계의 도시 좌표 기준 오프셋). 아이콘은 도시 자리 위에 두고, 라벨은 아이콘
+     아래(또는 옆)에 붙인다. */
+  var ICON = 168;
+  var ICON_H = ICON / 2;
+  var LAY = W.__SG5_WXMAP_LAY || {
+    baengnyeong: { ix:   40.8, iy:  -87.6, lx:   40.8, ly:   43.4, a: 'middle' },   /* 백령 */
+    seoul:       { ix:    5.3, iy: -191.8, lx:    5.3, ly:  -60.7, a: 'middle' },   /* 서울 */
+    chuncheon:   { ix:   15.9, iy:  -89.2, lx:   15.9, ly:   41.9, a: 'middle' },   /* 춘천 */
+    gangneung:   { ix:   -0.7, iy:  -90.2, lx:   -0.7, ly:   40.9, a: 'middle' },   /* 강릉 */
+    suwon:       { ix:  -38.1, iy:  -51.4, lx:  -38.1, ly:   79.7, a: 'middle' },   /* 수원 */
+    cheongju:    { ix:   32.4, iy: -182.7, lx:   32.4, ly:  -51.6, a: 'middle' },   /* 청주 */
+    andong:      { ix:   -0.4, iy:  -97.0, lx:   -0.4, ly:   34.1, a: 'middle' },   /* 안동 */
+    ulleung:     { ix:  -31.1, iy:  -86.4, lx:   48.0, ly:   44.7, a: 'end' },   /* 울릉/독도 */
+    jeonju:      { ix:  -80.5, iy:  -90.6, lx:  -80.5, ly:   40.5, a: 'middle' },   /* 전주 */
+    daejeon:     { ix:   40.0, iy:  -34.0, lx:   40.0, ly:   91.1, a: 'middle' },   /* 대전 */
+    daegu:       { ix:   -6.3, iy:  -66.6, lx:   -6.3, ly:   64.5, a: 'middle' },   /* 대구 */
+    ulsan:       { ix:   13.9, iy: -123.4, lx:   13.9, ly:    7.6, a: 'middle' },   /* 울산 */
+    gwangju:     { ix:   37.3, iy:  -48.4, lx:   37.3, ly:   82.7, a: 'middle' },   /* 광주 */
+    mokpo:       { ix:  -32.6, iy:  -85.5, lx:  -32.6, ly:   45.5, a: 'middle' },   /* 목포 */
+    yeosu:       { ix:   28.8, iy:  -86.5, lx:   28.8, ly:   44.6, a: 'middle' },   /* 여수 */
+    busan:       { ix:   -1.9, iy:    8.0, lx:   -1.9, ly:  132.8, a: 'middle' },   /* 부산 */
+    jeju:        { ix:    0.1, iy:  -91.4, lx:    0.1, ly:   39.7, a: 'middle' },   /* 제주 */
   };
 
   var WG = ['일', '월', '화', '수', '목', '금', '토'];
@@ -307,6 +310,26 @@
   /* ── 아이콘 ─────────────────────────────────────────────────
      v251 날씨 모달과 같은 모양(44 상자)을 쓴다 — 사이트 안에서 그림이 통일된다. */
   var IC_SUN_RAYS = 'M19 4.6v3.2M19 30.2v3.2M4.6 19h3.2M30.2 19h3.2M8.8 8.8l2.3 2.3M26.9 26.9l2.3 2.3M29.2 8.8l-2.3 2.3M11.1 26.9l-2.3 2.3';
+  /* v353 — 그림마다 44 상자 안에서 차지하는 크기가 달랐다(해 31, 구름 18).
+     아이콘을 2배로 키우면서 종류끼리 크기가 맞도록 각 그림의 실제 범위를 재서
+     공통 상자(IFILL)에 꽉 채운다. 화면 SVG·공유 PNG 가 같은 변환을 쓴다. */
+  var IB = {
+    sun:     [3.0, 3.0, 35.0, 35.0],
+    part:    [2.0, 1.0, 34.2, 37.4],
+    cloud:   [11.2, 13.8, 29.8, 33.6],
+    fog:     [10.0, 9.9, 34.2, 40.8],
+    rain:    [10.0, 9.8, 31.4, 42.8],
+    snow:    [10.0, 9.8, 31.4, 38.8],
+    thunder: [11.4, 9.8, 31.2, 41.0]
+  };
+  var IFILL = 39;
+  function iconXf(fam) {
+    var b = IB[fam] || IB.cloud;
+    var w = b[2] - b[0], h = b[3] - b[1];
+    var s = IFILL / Math.max(w, h);
+    var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    return { s: s, tx: 22 - cx * s, ty: 22 - cy * s };
+  }
   var IC_CLOUD = 'M13.6 32.4h14.9a6.1 6.1 0 0 0 .5-12.2A8.9 8.9 0 0 0 12 18.6a6.9 6.9 0 0 0 1.6 13.8Z';
   var IC_DROP1 = 'M24 25.6c0 0 5.4 6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3.6 5.4-9.6 5.4-9.6Z';
   var IC_DROP2 = 'M16.5 26c0 0 3.7 4.2 3.7 6.7a3.7 3.7 0 0 1-7.4 0c0-2.5 3.7-6.7 3.7-6.7Z';
@@ -342,6 +365,9 @@
     else if (fam === 'rain') body = cloudUp + drop;
     else if (fam === 'snow') body = cloudUp + flake;
     else body = cloudUp + bolt;
+    var X = iconXf(fam);
+    body = '<g transform="translate(' + X.tx.toFixed(2) + ' ' + X.ty.toFixed(2) + ') scale('
+      + X.s.toFixed(4) + ')">' + body + '</g>';
     return '<svg class="wxm-ic" viewBox="0 0 44 44" width="' + size + '" height="' + size
       + '" aria-hidden="true" focusable="false">' + defs + body + '</svg>';
   }
@@ -377,8 +403,8 @@
       var lay = LAY[c.id] || { ix: 0, iy: -46, lx: 0, ly: 34, a: 'middle' };
       var v = valueOf(c.id, S.day, S.day === 0 ? S.period : 'day');
       out.push('<g class="wxm-city" data-wxm-city="' + c.id + '">');
-      out.push('<g transform="translate(' + (g.x + lay.ix - 28) + ',' + (g.y + lay.iy - 28) + ')">'
-        + iconSVG(v && v.c, 84, c.id) + '</g>');
+      out.push('<g transform="translate(' + (g.x + lay.ix - ICON_H) + ',' + (g.y + lay.iy - ICON_H) + ')">'
+        + iconSVG(v && v.c, ICON, c.id) + '</g>');
       out.push('<text class="wxm-lab" x="' + (g.x + lay.lx) + '" y="' + (g.y + lay.ly) + '" text-anchor="' + lay.a + '">'
         + '<tspan class="nm">' + esc(c.n) + '</tspan>'
         + tempTspan(v) + '</text>');
@@ -468,7 +494,8 @@
     + 'font-weight:800;padding:8px 14px;border-radius:9px;cursor:pointer}'
     + '.wxm{container-type:inline-size}'
     + '@container (max-width:250px){'
-    + '.wxm-lab .nm{font-size:46px}.wxm-lab .tp{font-size:50px}.wxm-lab .tp.day{font-size:37px}'
+    /* v353 — 아이콘이 2배가 되면서 라벨을 키우면 겹친다. 좁은 카드에서도 라벨 크기는
+       그대로 두고(지도가 작아지는 만큼 함께 작아진다) 날짜 표기만 바꾼다. */
     + '.wxm-day .dm{display:none}.wxm-day .dd{display:inline;font-size:8.5px;letter-spacing:-.02em}'
     + '.wxm-day b{font-size:11px}'
     + '.wxm-tt{font-size:14px}.wxm-tt em{font-size:9.5px}'
@@ -651,6 +678,9 @@
     ctx.translate(cx - size / 2, cy - size / 2);
     ctx.scale(k, k);
     var fam = famOf(code);
+    var XF = iconXf(fam);
+    ctx.translate(XF.tx, XF.ty);
+    ctx.scale(XF.s, XF.s);
     function sun() {
       var g = ctx.createLinearGradient(0, 12, 0, 26);
       g.addColorStop(0, IC_COL.sunA); g.addColorStop(1, IC_COL.sunB);
@@ -783,7 +813,7 @@
       if (!g) return;
       var lay = LAY[c.id] || { ix: 0, iy: -46, lx: 0, ly: 34, a: 'middle' };
       var v = valueOf(c.id, dayIdx, dayIdx === 0 ? period : 'day');
-      drawIcon(ctx, v && v.c, g.x + lay.ix, g.y + lay.iy, 84);
+      drawIcon(ctx, v && v.c, g.x + lay.ix, g.y + lay.iy, ICON);
       drawLabel(ctx, c, g, lay, v, 1, pal);
     });
     ctx.restore();
@@ -796,7 +826,8 @@
         var G = GEO;
         var Wd = 1080, scale = Wd / G.W;
         var pad = 44;
-        var headH = 150, footH = 92, cropTop = 150;
+        var headH = 150, footH = 92, cropTop = 118;   /* v353 — 아이콘이 커지고 위로 올라가
+                                                         위쪽 하늘을 덜 잘라낸다(13px 잘림 방지) */
         var mapH = Math.round((G.H - cropTop) * scale);
         var Ht = headH + mapH + footH;
         var cv = D.createElement('canvas');
