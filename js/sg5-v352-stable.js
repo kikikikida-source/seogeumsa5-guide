@@ -141,6 +141,8 @@
   var pending = 0;       /* 전환 중 */
   var pendingTab = '';   /* 전환 중인 목적 탭 — 같은 탭을 두 번 부르는 중복 호출 판별 */
   var seq = 0;           /* 호출 순서 — 늦게 도착한 콜백이 최신 화면을 덮지 않게 */
+  var log = [];          /* 진단용 — 최근 탭 전환 경로 20건 */
+  function note(o) { if (log.length > 20) log.shift(); log.push(o); }
 
   function clearPaneAnims(pane) {
     if (!pane || !pane.getAnimations) return;
@@ -163,6 +165,7 @@
     var dir = rank(tab) >= rank(cur) ? 'fwd' : 'back';
 
     if (pending) {
+      note({ t: Math.round(now()), tab: tab, path: 'pending-dup', same: tab === pendingTab });
       /* 탭 한 번에 rvShowTab 이 두 번 오는 경우가 있다(v270·v292 가 같은 탭을 한 번 더
          부른다). 그 중복 호출을 '새 요청'으로 보면 방금 시작한 스냅샷 전환이 통째로
          취소된다(실측: 라이브에서 update 5ms → 전환이 사라지고 즉시 교체).
@@ -172,8 +175,10 @@
       return prev.call(W, tab, opts, apply);
     }
     if (!cur || cur === tab || !nextEl || D.hidden) {
+      note({ t: Math.round(now()), tab: tab, path: 'direct', cur: cur });
       return prev.call(W, tab, opts, apply);
     }
+    note({ t: Math.round(now()), tab: tab, path: 'vt', cur: cur });
 
     pending = 1;
     pendingTab = tab;
@@ -188,7 +193,7 @@
         /* 이전 화면 스냅샷은 이미 떠 있다 — 지금부터 사용자는 '정지한 내 화면'을 본다 */
         if (my !== seq) { rec.stale = 1; return; }   /* 더 새로운 요청이 이미 화면을 바꿨다 */
         var u0 = now();
-        try { r = prev.call(W, tab, opts, apply); } catch (e) { r = null; }
+        try { r = prev.call(W, tab, opts, apply); } catch (e) { r = null; rec.err = String(e && e.message || e); }
         rec.update = Math.round(now() - u0);
         /* 전환 애니메이션이 도는 320ms 동안에는 다른 모듈의 '전체 훑기'가 깨어나면 안 된다.
            v332 의 조용한 창은 '화면이 바뀐 뒤 480ms'라, 우리 스냅샷 전환이 끝나기 전에
@@ -271,6 +276,7 @@
     t: { fwd: T_FWD, back: T_BACK },
     busy: function () { return !!pending; },
     premounted: function () { return preMounted; },
+    log: function () { return log.slice(-12); },
     last: null
   };
 })();
