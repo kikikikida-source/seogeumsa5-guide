@@ -606,7 +606,8 @@ body.sg5cc-lock{overflow:hidden}
     /* 이미 제자리에 있으면 손대지 않는다 — MutationObserver 가 다시 부르는 것을
        여기서 멈춘다(자기 변경으로 자기를 깨우는 고리 방지). */
     if (old && old.parentNode === slot.parent &&
-        (slot.inPaper ? old.previousElementSibling === slot.parent.querySelector('.np-subhead')
+        (slot.inPaper ? (old.previousElementSibling === slot.parent.querySelector('.np-subhead')
+                         || old.previousElementSibling === $('sg5WxMapCard'))
                       : true)) return;
     var tmp = D.createElement('div');
     tmp.innerHTML = cardHTML(item);
@@ -835,20 +836,45 @@ body.sg5cc-lock{overflow:hidden}
     } catch (e) { return false; }
   }
 
-  /* ── 공유: 이미지 ──────────────────────────────────────────────── */
+  /* ── 공유: 이미지 ────────────────────────────────────────────────
+     v351 — 만화 그림과 함께 오늘 전국날씨 지도(오전·오후)도 보낸다.
+     보내는 순서: 만화 → 전국날씨 오전 → 오후 (한 번의 공유 창에 여러 장) */
+  function wxImages() {
+    return (W.sg5WxMap && typeof W.sg5WxMap.images === 'function')
+      ? W.sg5WxMap.images().catch(function () { return []; })
+      : Promise.resolve([]);
+  }
+  function comicShareItems(item) {
+    return imgBlob(item).then(function (blob) {
+      return blobToDataUrl(blob).then(function (data) {
+        return wxImages().then(function (wx) {
+          return [{ dataUrl: data, blob: blob, name: fileName(item), label: '오늘의 재개발 만화' }].concat(wx || []);
+        });
+      });
+    });
+  }
   function shareImage(btn) {
     var item = cur();
     if (!item) return;
     if (btn) btn.disabled = true;
     status('만화 이미지를 준비하는 중…');
-    imgBlob(item).then(function (blob) {
-      var name = fileName(item);
+    comicShareItems(item).then(function (items) {
+      if (!items.length) throw new Error('img');
+      if (W.sg5WxMap && typeof W.sg5WxMap.shareSet === 'function') {
+        return W.sg5WxMap.shareSet(items, '서금사5구역 재개발 만화').then(function (r) {
+          if (r === 'app') status('카카오톡 공유 창을 열었어요.' + (items.length > 1 ? ' 전국날씨 지도도 함께 들어갑니다.' : ''));
+          else if (r === 'web') status('공유 창으로 보냈어요.');
+          else if (r === 'preview') status('아래 미리보기에서 [저장]을 눌러 주세요.');
+          else if (r === 'cancel') status('');
+        });
+      }
+      /* 예전 경로 — sg5WxMap 이 없을 때 */
+      var blob = items[0].blob, name = items[0].name;
       var text = '서금사5구역 오늘의 재개발 만화 — ' + (item.ep ? '제' + item.ep + '화 ' : '') + (item.title || '');
       if (W.SG5Android && typeof W.SG5Android.shareImages === 'function') {
-        return blobToDataUrl(blob).then(function (data) {
-          W.SG5Android.shareImages(JSON.stringify([data]));
-          status('카카오톡 공유 창을 열었어요.');
-        });
+        W.SG5Android.shareImages(JSON.stringify(items.map(function (x) { return x.dataUrl; })));
+        status('카카오톡 공유 창을 열었어요.');
+        return;
       }
       var file = null;
       try { file = new File([blob], name, { type: blob.type || 'image/png' }); } catch (e) { file = null; }
@@ -1149,6 +1175,9 @@ body.sg5cc-lock{overflow:hidden}
           '<button type="button" class="sg5cc-btn" data-sg5cc-copy>' + ico('i-copy') + '복사</button>' +
           '<button type="button" class="sg5cc-btn kk" data-sg5cc-send>' + ico('i-kakao') + '카톡·문자로 보내기</button>' +
         '</div>' +
+        '<div class="sg5cc-sheet-acts" style="margin-top:6px">' +
+          '<button type="button" class="sg5cc-btn" data-sg5cc-img>' + ico('i-camera') + '만화 + 전국날씨 이미지로 보내기</button>' +
+        '</div>' +
         '<p class="sg5cc-sheet-msg" id="sg5ComicSheetMsg" role="status" aria-live="polite"></p>' +
       '</div>';
     D.body.appendChild(el);
@@ -1156,6 +1185,7 @@ body.sg5cc-lock{overflow:hidden}
       if (e.target === el || e.target.closest('[data-sg5cc-sheet-close]')) { closeSheet(); return; }
       if (e.target.closest('[data-sg5cc-copy]')) { copyText(); return; }
       if (e.target.closest('[data-sg5cc-send]')) { sendText(); return; }
+      if (e.target.closest('[data-sg5cc-img]')) { sendImages(); return; }
     });
     return el;
   }
@@ -1207,6 +1237,26 @@ body.sg5cc-lock{overflow:hidden}
       navigator.clipboard.writeText(text).then(done, fail);
     } else fail();
   }
+  /* 만화 그림 + 오늘 전국날씨 지도를 한 번에 */
+  function sendImages() {
+    var item = cur();
+    if (!item) return;
+    sheetMsg('이미지를 준비하는 중…');
+    comicShareItems(item).then(function (items) {
+      if (!items.length) throw new Error('img');
+      if (W.sg5WxMap && typeof W.sg5WxMap.shareSet === 'function') {
+        return W.sg5WxMap.shareSet(items, '서금사5구역 오늘의 신문 · 만화').then(function (r) {
+          if (r === 'app' || r === 'web') sheetMsg('만화 ' + ' + 전국날씨 ' + (items.length - 1) + '장을 공유 창으로 보냈어요.');
+          else if (r === 'preview') sheetMsg('아래 미리보기에서 [저장]을 눌러 주세요.');
+          else sheetMsg('');
+        });
+      }
+      sheetMsg('이 브라우저에서는 이미지 공유가 안 돼요. [복사]로 문구를 보내 주세요.');
+    }, function () {
+      sheetMsg('이미지를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    });
+  }
+
   function sendText() {
     var ta = $('sg5ComicTa');
     var text = ta ? ta.value : '';
