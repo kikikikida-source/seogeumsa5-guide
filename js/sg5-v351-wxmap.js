@@ -951,7 +951,8 @@
         + '<button type="button" class="sg5is-x" data-wx-close="1" aria-label="닫기">✕</button></div>'
         + '<div class="sg5is-body">' + body + '</div>'
         + '<div class="sg5is-acts">'
-        + '<button type="button" class="sg5is-btn primary" data-wx-saveall>전체 ' + items.length + '장 저장하기</button>'
+        + '<button type="button" class="sg5is-btn primary" data-wx-saveall>'
+        + (items.length > 1 ? '전체 ' + items.length + '장 저장하기' : '이미지 저장하기') + '</button>'
         + '<button type="button" class="sg5is-btn ghost" data-wx-close="1">닫기</button>'
         + '</div></div>';
       D.body.appendChild(m);
