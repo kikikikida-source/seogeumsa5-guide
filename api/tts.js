@@ -244,13 +244,15 @@ function prepTtsText(text) {
   return s;
 }
 
-/* 문장 단위로 나눠 문장 사이에만 220ms 숨을 넣는다 — 아나운서의 호흡 */
-function ssmlBody(text) {
+/* 문장 단위로 나눠 문장 사이에만 220ms 숨을 넣는다 — 아나운서의 호흡.
+   <break> 는 <prosody> 안이 아니라 문장별 prosody 블록 "사이"에 둔다(SSML 규격). */
+function ssmlInner(text, cfg) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return '';
   const sents = clean.split(/(?<=[.!?\u3002\uFF1F\uFF01])\s+/).filter((x) => x && x.trim());
+  const pro = (s) => `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${escapeXml(s)}</prosody>`;
   return sents
-    .map((s, i) => escapeXml(s.trim()) + (i < sents.length - 1 ? '<break time="220ms"/>' : ''))
+    .map((s, i) => pro(s.trim()) + (i < sents.length - 1 ? '<break time="220ms"/>' : ''))
     .join('');
 }
 
@@ -444,7 +446,7 @@ async function synthesizeEdgeNeural(text, personaId, totalTimeout = 9000) {
         const ssml =
           `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='ko-KR'>` +
           `<voice name='${cfg.voice}'>` +
-          `<prosody pitch='${cfg.pitch}' rate='${cfg.rate}'>${ssmlBody(text)}</prosody>` +
+          ssmlInner(text, cfg) +
           `</voice></speak>`;
         const ssmlMsg =
           `X-RequestId:${reqId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}\r\nPath:ssml\r\n\r\n${ssml}`;
