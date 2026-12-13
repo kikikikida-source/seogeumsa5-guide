@@ -1086,7 +1086,10 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
       metric = on ? (on.getAttribute('data-metric') || '') : '';
     }
     var saleP = sec.querySelector('.ig-line.sale'), jeonP = sec.querySelector('.ig-line.jeonse'), wolP = sec.querySelector('.ig-line.wolse');
-    var sig = [metric, saleP && saleP.getAttribute('d'), jeonP && jeonP.getAttribute('d'), wolP && wolP.getAttribute('d')].join('#');
+    /* v369 — 캡션에 쓰는 수치도 서명에 넣는다. renderDaily() 가 칩(#dlMonthCount·#dlMonthAvg·#dlMonthMax)을
+       실제 값으로 바꿔도 그래프 경로가 그대로면 조기 반환해 11-26 정적 폴백 캡션이 그대로 남아 있었다. */
+    var capCnt = txt('dlMonthCount'), capAvg = txt('dlMonthAvg'), capMax = txt('dlMonthMax');
+    var sig = [metric, capCnt, capAvg, capMax, saleP && saleP.getAttribute('d'), jeonP && jeonP.getAttribute('d'), wolP && wolP.getAttribute('d')].join('#');
     if (c.getAttribute('data-sig') === sig && b.innerHTML && !/읽는 중/.test(b.innerHTML)) return true;
     var map = svgEl ? axisMap(svgEl) : null;
     function series(p) {
@@ -1131,7 +1134,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
       }
     }
     h += '</div>';
-    var cnt = txt('dlMonthCount'), avg = txt('dlMonthAvg'), mx = txt('dlMonthMax');
+    var cnt = capCnt, avg = capAvg, mx = capMax;
     if (cnt) h += '<p class="ig3-src">이번 달 금정구 매매 <b>' + esc(cnt) + '건</b> · 평균 <b>' + esc(avg) + '</b> · 최고 <b>' + esc(mx) + '</b></p>';
     h += '<p class="ig3-src">값은 실거래 그래프의 <b>마지막 두 구간</b>을 비교한 것입니다. 전월 대비는 그래프 표본 간격(1년·6개월)에 따릅니다.</p>';
     b.innerHTML = h;
