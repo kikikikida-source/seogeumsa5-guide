@@ -315,7 +315,7 @@
     var ctrl = ('AbortController' in W) ? new AbortController() : null;
     /* Edge 가 첫 시도에 실패하면 서버가 200ms 쉬고 한 번 더 부른다 — 그 왕복을
        중간에 끊지 않도록 상한을 20초로 둔다(서버 maxDuration 30초) */
-    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 20000);
+    var guard = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 24000);
     var q = bust ? ('?r=' + Date.now()) : '';
     return fetch('/api/tts' + q, {
       method: 'POST',

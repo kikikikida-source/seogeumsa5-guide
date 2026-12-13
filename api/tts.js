@@ -498,8 +498,10 @@ async function synthesizeEdgeNeural(text, personaId, totalTimeout = 9000) {
    Google 폴백으로 떨어져 목소리가 잠깐 바뀌었다. engine:'edge' 요청은
    200ms 쉬고 Edge 를 한 번 더 부른 뒤, 그래도 안 되면 폴백으로 내려간다.
    두 시도 합계 상한 11.7초(5.0s + 0.2s + 6.5s) — 함수 maxDuration 30초 안에서 안전. */
-const EDGE_FIRST_TIMEOUT = 5000;
-const EDGE_RETRY_TIMEOUT = 6500;
+/* v337 · 380자 묶음은 Edge 합성이 5초 안팎까지 걸린다 — 5초에서 끊으면
+   꼭 필요한 첫 시도를 버리고 재시도로 떨어져 오히려 느려진다. */
+const EDGE_FIRST_TIMEOUT = 9000;
+const EDGE_RETRY_TIMEOUT = 9000;
 const EDGE_RETRY_GAP_MS = 200;
 const EDGE_MIN_BYTES = 1500;
 
