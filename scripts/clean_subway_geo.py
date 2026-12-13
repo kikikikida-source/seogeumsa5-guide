@@ -18,6 +18,9 @@ OSM route relation 의 way 조각을 이어 붙인 원본 좌표에는
 
 사용: python3 scripts/clean_subway_geo.py [--write]
       (--write 없이 실행하면 검사 결과만 출력)
+
+주의: 스파이크가 남아 있는 **원본 스냅샷**에 한 번만 돌린다.
+      이미 정리된 파일에 다시 --write 하면 곡선이 한 번 더 깎여 조금씩 둥그러진다.
 """
 import json
 import math
