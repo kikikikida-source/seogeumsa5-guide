@@ -360,17 +360,32 @@
     }
 
     el.classList.add('sg5-minor-off');
-    var syncMinor = function () {
-      ['care', 'kiga', 'lib', 'aca'].forEach(function (k) {
+    var MINOR = ['care', 'kiga', 'lib', 'aca'];
+    var pref = {};
+    try { pref = JSON.parse(localStorage.getItem('sg5_map_minor_v1') || '{}') || {}; } catch (e) { pref = {}; }
+    var syncMinor = function (save) {
+      MINOR.forEach(function (k) {
         var b = D.querySelector('[data-um-layer="' + k + '"]');
         var on = b && b.getAttribute('aria-pressed') === 'true';
         el.classList.toggle('sg5-show-' + k, !!on);
+        pref[k] = !!on;
       });
+      if (save) { try { localStorage.setItem('sg5_map_minor_v1', JSON.stringify(pref)); } catch (e) {} }
     };
-    syncMinor();
+    /* 처음에는 스위치도 '꺼짐'으로 맞춰 화면과 상태를 일치시킨다 (한 번 고른 뒤에는 그 선택을 따른다) */
+    MINOR.forEach(function (k) {
+      var b = D.querySelector('[data-um-layer="' + k + '"]');
+      if (!b) return;
+      if (b.getAttribute('data-sg5minor') === '1') return;
+      b.setAttribute('data-sg5minor', '1');
+      if (pref[k] === true) return;
+      b.setAttribute('aria-pressed', 'false');
+      b.classList.remove('is-on');
+    });
+    syncMinor(false);
     D.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-um-layer]') : null;
-      if (b) setTimeout(syncMinor, 30);
+      if (b && MINOR.indexOf(b.getAttribute('data-um-layer')) >= 0) setTimeout(function () { syncMinor(true); }, 40);
     }, true);
     tagCore();
     mapZoomState();
