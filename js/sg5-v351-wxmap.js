@@ -59,6 +59,9 @@
      아래(또는 옆)에 붙인다. */
   var ICON = 168;
   var ICON_H = ICON / 2;
+  /* v353 — 아이콘 위쪽 여유 하늘. 카드 위에 뜨는 `현재/오전/오후` 알약 자리와
+     키워진 아이콘이 부딪히지 않도록 지도 위에 90 만큼 하늘을 더 둔다(모든 카드 폭 공통). */
+  var TOPY = 90;
   var LAY = W.__SG5_WXMAP_LAY || {
     baengnyeong: { ix:   40.8, iy:  -87.6, lx:   40.8, ly:   43.4, a: 'middle' },   /* 백령 */
     seoul:       { ix:    5.3, iy: -191.8, lx:    5.3, ly:  -60.7, a: 'middle' },   /* 서울 */
@@ -377,16 +380,17 @@
     var G = GEO;
     var sc = scale || 1;
     var out = [];
-    out.push('<svg class="wxm-svg" viewBox="0 0 ' + Math.round(G.W * sc) + ' ' + Math.round(G.H * sc)
+    var VH = G.H + TOPY;
+    out.push('<svg class="wxm-svg" viewBox="0 0 ' + Math.round(G.W * sc) + ' ' + Math.round(VH * sc)
       + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전국 날씨 지도">');
     out.push('<defs><linearGradient id="wxmSky" x1="0" y1="0" x2="0" y2="1">'
       + '<stop offset="0" class="wxm-sky-a"/><stop offset="1" class="wxm-sky-b"/></linearGradient></defs>');
-    out.push('<rect x="0" y="0" width="' + Math.round(G.W * sc) + '" height="' + Math.round(G.H * sc) + '" fill="url(#wxmSky)"/>');
-    out.push('<g class="wxm-land" transform="scale(' + sc + ')">');
+    out.push('<rect x="0" y="0" width="' + Math.round(G.W * sc) + '" height="' + Math.round(VH * sc) + '" fill="url(#wxmSky)"/>');
+    out.push('<g class="wxm-land" transform="translate(0 ' + (TOPY * sc) + ') scale(' + sc + ')">');
     G.prov.forEach(function (p) { out.push('<path d="' + p.d + '"/>'); });
     out.push('</g>');
     /* 가장자리 섬 — 자리를 줄여 찍은 점 */
-    out.push('<g transform="scale(' + sc + ')">');
+    out.push('<g transform="translate(0 ' + (TOPY * sc) + ') scale(' + sc + ')">');
     ['baengnyeong', 'ulleung'].forEach(function (id) {
       var c = geoCity(id);
       if (!c) return;
@@ -396,7 +400,7 @@
     out.push('</g>');
 
     /* 도시 — 아이콘 + 이름·기온 */
-    out.push('<g transform="scale(' + sc + ')">');
+    out.push('<g transform="translate(0 ' + (TOPY * sc) + ') scale(' + sc + ')">');
     CITIES.forEach(function (c, idx) {
       var g = geoCity(c.id);
       if (!g) return;
@@ -787,7 +791,7 @@
   function drawMap(ctx, dayIdx, period, top, Wd, pal, scale, cropTop) {
     var G = GEO;
     var crop = cropTop || 0;          /* 카드 위 알약 자리로 비워 둔 하늘은 그림에서 덜어낸다 */
-    var Hh = (G.H - crop) * scale;
+    var Hh = (G.H + TOPY - crop) * scale;
     /* 하늘 */
     var sg = ctx.createLinearGradient(0, top, 0, top + Hh);
     sg.addColorStop(0, pal.skyA); sg.addColorStop(1, pal.skyB);
@@ -797,6 +801,7 @@
     ctx.save();
     ctx.translate(0, top - crop * scale);
     ctx.scale(scale, scale);
+    ctx.translate(0, TOPY);
     ctx.fillStyle = pal.land;
     ctx.strokeStyle = pal.coast;
     ctx.lineWidth = 1.15;
@@ -830,9 +835,9 @@
         var G = GEO;
         var Wd = 1080, scale = Wd / G.W;
         var pad = 44;
-        var headH = 150, footH = 92, cropTop = 118;   /* v353 — 아이콘이 커지고 위로 올라가
+        var headH = 150, footH = 92, cropTop = 118 + TOPY;   /* v353 — 아이콘이 커지고 위로 올라가
                                                          위쪽 하늘을 덜 잘라낸다(13px 잘림 방지) */
-        var mapH = Math.round((G.H - cropTop) * scale);
+        var mapH = Math.round((G.H + TOPY - cropTop) * scale);
         var Ht = headH + mapH + footH;
         var cv = D.createElement('canvas');
         cv.width = Wd; cv.height = Ht;
