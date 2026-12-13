@@ -28,9 +28,11 @@
   var CSS = [
     /* 지나가는 구간 표시 — 크기는 그대로, 색만 은은하게 (레이아웃 흔들림 없음) */
     'html:root body .rv-pane > .rv-subtabs .rv-subtab.is-here{',
-    '  background:rgba(10,132,255,.10); border-color:rgba(10,132,255,.38); color:#0B69C7; }',
+    '  background:rgba(10,132,255,.16); border-color:rgba(10,132,255,.55); color:#0A5FBF;',
+    '  box-shadow:inset 0 -2px 0 rgba(10,132,255,.85); }',
     'html[data-theme="dark"] body .rv-pane > .rv-subtabs .rv-subtab.is-here{',
-    '  background:rgba(76,155,255,.18); border-color:rgba(76,155,255,.42); color:#9CC8FF; }',
+    '  background:rgba(76,155,255,.22); border-color:rgba(76,155,255,.55); color:#A8D2FF;',
+    '  box-shadow:inset 0 -2px 0 rgba(76,155,255,.9); }',
     /* 지금 고른 탭(전체)은 파란 알약 그대로 — is-here 가 덮지 않게 */
     'html:root body .rv-pane > .rv-subtabs .rv-subtab.is-active{',
     '  background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 100%);',
