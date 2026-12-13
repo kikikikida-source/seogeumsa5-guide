@@ -835,6 +835,10 @@
       if (!e.textContent || !e.textContent.trim()) continue;
       if (e.closest('svg,script,style,textarea,input,select')) continue;
       if (e.closest('#sun3d,#sg5XmasSnow,.sg5-snow,#sg5WideRail,.rv-tabbar')) continue;
+      /* v342 — 달력 칸 라벨(.ica-lb)·음력·일정 글자는 칸 폭에 맞춰 7~8px 로 쓰는 글자다.
+         11px 로 올리면 칸을 넘쳐 '크리스마스 이브'가 '크리스마스'로 잘리고,
+         새로고침 직후와 날짜를 누른 뒤 렌더가 달라 보이던 원인이었다. */
+      if (e.closest('#scheduleCal .ica-grid')) continue;
       if (e.classList.contains('sg5-min11')) continue;
       var fs = parseFloat(getComputedStyle(e).fontSize) || 0;
       if (fs > 0 && fs < 10.95) { e.classList.add('sg5-min11'); e.style.setProperty('font-size', '11px', 'important'); n++; }

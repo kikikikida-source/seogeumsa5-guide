@@ -379,7 +379,7 @@
       }).join('')
       + '<span><i class="ica-sw-hol"></i>공휴일</span><span><i class="ica-sw-ann"></i>절기·기념일</span>'
       + '</div>';
-    out += '<p class="ica-hint">공휴일·명절은 날짜 숫자를 빨간색으로, 칸은 옅은 붉은색으로 표시합니다(2025~2027년, 한국천문연구원 월력요항 기준). '
+    out += '<p class="ica-hint">공휴일·명절은 날짜 숫자를 빨간색으로, 이름은 붉은 라벨로 표시합니다(2025~2027년, 한국천문연구원 월력요항 기준). '
       + '절기·기념일은 초록 라벨, 일요일 칸에는 음력 날짜를 적었습니다. 날짜를 누르면 아래에 하루 일정이 나옵니다.</p>';
     return out;
   }
@@ -795,13 +795,11 @@
 #scheduleCal .ica-cell.is-sun .n{color:#FF3B30}
 #scheduleCal .ica-cell.is-sat .n{color:#0A84FF}
 #scheduleCal .ica-cell.is-hol .n{color:#FF3B30}
-#scheduleCal .ica-cell.is-hol{background:rgba(255,59,48,.05)}
-:root[data-theme="dark"] #scheduleCal .ica-cell.is-hol{background:rgba(255,69,58,.13)}
 #scheduleCal .ica-cell.is-today .n{background:var(--ica-red);color:#fff;font-weight:800}
 #scheduleCal .ica-cell.is-sel:not(.is-today) .n{background:rgba(0,122,255,.13);color:var(--ica-blue);font-weight:800}
-#scheduleCal .ica-lb{display:block;box-sizing:border-box;width:100%;margin:0;padding:1px 2px;border-radius:4px;
-  font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.22;
-  white-space:normal;word-break:keep-all;overflow:hidden;max-height:2.5em}
+#scheduleCal .ica-lb{display:block;box-sizing:border-box;width:100%;margin:0;padding:1px 1px;border-radius:4px;
+  font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+  white-space:normal;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;overflow:visible}
 #scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#D70015}
 #scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#1B7F3B}
 :root[data-theme="dark"] #scheduleCal .ica-lb.hol{background:rgba(255,69,58,.24);color:#FF9E98}
@@ -819,7 +817,7 @@
 #scheduleCal.ica-narrow .ica-cell{min-height:52px;padding:2px .5px 3px}
 #scheduleCal.ica-narrow .ica-cell .n{font-size:11.5px;width:21px;height:20px;line-height:20px}
 #scheduleCal.ica-narrow .ica-cell .lu{font-size:7px}
-#scheduleCal.ica-narrow .ica-lb{font-size:6.5px;padding:1px 1px;max-height:2.4em}
+#scheduleCal.ica-narrow .ica-lb{font-size:6.5px;padding:1px 0}
 #scheduleCal.ica-narrow .ica-it b{font-size:7.5px;line-height:1.18}
 #scheduleCal.ica-narrow .ica-it i{width:2px}
 #scheduleCal .ica-zrow{display:flex;flex-wrap:wrap;gap:5px;padding:0 2px 9px}
