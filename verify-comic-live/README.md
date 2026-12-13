@@ -13,7 +13,9 @@
 | 공유 | ① 만화 이미지 공유 ② 이미지 저장 ③ 신문+만화+날씨 함께 공유 |
 
 - 소스: `js/sg5-v338-comic.js` (CSS·마크업 모두 이 파일에서 주입), `data/comics.json`, `assets/comics/`
-- 카드는 `renderNewspaperScrap()` 을 감싸 지면이 다시 그려져도 스스로 다시 붙습니다(중복 0).
+- 카드는 `#newsPaperRoot` 의 자식 변화를 지켜보며(MutationObserver) 지면이 다시 그려져도 스스로 다시 붙습니다(중복 0).
+  · v338~v348 은 `renderNewspaperScrap()` 을 감싸는 방식이었는데, `loadNewspaperScrap()` 이 같은 스크립트 안의
+    지역 함수를 부르기 때문에 감싼 함수가 불리지 않아 **오늘 아침 지면 갱신 뒤 카드가 사라진 채로 남았습니다**(v349에서 고침).
 
 ## 매일 07:00 자동 작업과의 계약
 
@@ -79,6 +81,18 @@ https://seogeumsa5-guide.vercel.app/?view=comic
 | `live-deeplink.png` | `?view=comic` 진입 |
 | `live-downloaded.png` | 저장된 PNG(실물) |
 | `local/` | 배포 전 로컬 스모크 — 360px·3회차 넘기기·지면 재렌더·키보드 접근성 포함 |
+
+## v349 — 만화 카드가 사라지던 문제 (2026-12-13)
+
+- 증상: 사용자 제보 "만화가 안보여" — 지면은 정상(26건)인데 `#sg5ComicCard` 가 DOM 에 없음.
+- 원인: 지면이 두 번 그려짐(초기 렌더 → `/api/extra-news` → Apps Script 최신 지면). 두 번째 렌더가
+  `root.innerHTML` 을 새로 만들면서 카드를 지웠고, 카드를 다시 붙이던 경로(감싼 `window.renderNewspaperScrap`)는
+  내부 호출이라 실행되지 않았다. 라이브 계측: 카드 +8.1초 삽입 → -8.4초 삭제 → 이후 재삽입 없음.
+- 수정: `mountCard()` 가 매번 들어갈 자리를 다시 정하고(#newsPaperRoot `.np-subhead` 아래 → 없으면 `#news`),
+  `#newsPaperRoot`·`#news` 의 childList 를 MutationObserver 로 지켜 카드가 없으면 다시 붙인다(자기 변경으로
+  자기를 깨우는 고리는 '이미 제자리면 반환'으로 막음). 렌더 함수 감싸기는 그대로 둠.
+- 라이브 검증(v349, 402×874 라이트·다크, 홈 › 오늘의 신문 경로와 `#news` 딥링크): 카드 있음·지면 내부·
+  썸네일 1080·중복 1·뷰어 열림(1/1)·콘솔 오류 0건·가로 넘침 0.
 
 ## 남은 확인(실기기)
 
