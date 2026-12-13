@@ -1155,16 +1155,38 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
       });
     }
     paint();
+    /* v356.3 — fitVals 는 값마다 scrollWidth 를 재며 글자 크기를 0.5px 씩 줄이는 루프(최대 26회×값 개수)라
+       문서 배치를 다시 잰다. 그런데 아래 옵저버가 <html class> 변화마다 이를 불러, 화면 전환(v352 가
+       v352-vt 클래스를 붙였다 뗀다)마다 700~1,090ms 를 썼다(실측 CDP Profiler, market 첫 방문).
+       → 프레임 하나로 모아 한 번만, 전환 창이 열려 있으면 닫힌 뒤로 미룬다(보이는 결과는 같다). */
+    var fitRaf = 0;
+    function fitSoon() {
+      if (fitRaf) return;
+      fitRaf = requestAnimationFrame(function () {
+        fitRaf = 0;
+        if (window.SG5Sched && SG5Sched.busy()) { SG5Sched.after('v239fit', fitVals, 60); return; }
+        try { fitVals(); } catch (e) {}
+      });
+    }
+    var paintRaf = 0;
+    function paintSoon() {
+      if (paintRaf) return;
+      paintRaf = requestAnimationFrame(function () {
+        paintRaf = 0;
+        if (window.SG5Sched && SG5Sched.busy()) { SG5Sched.after('v239paint', paint, 120); return; }
+        try { paint(); } catch (e) {}
+      });
+    }
     whenVisible(sec, paint);
-    window.addEventListener('resize', function () { try { fitVals(); } catch (e) {} }, { passive: true });
+    window.addEventListener('resize', function () { fitSoon(); }, { passive: true });
     if ('MutationObserver' in window && !window.__pdFsMo) {
       window.__pdFsMo = 1;
-      new MutationObserver(function () { try { fitVals(); } catch (e) {} })
+      new MutationObserver(fitSoon)
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bighand', 'data-theme', 'class'] });
     }
     if ('MutationObserver' in window && !list.__ig2mo) {
       list.__ig2mo = 1;
-      new MutationObserver(function () { paint(); }).observe(list, { childList: true });
+      new MutationObserver(paintSoon).observe(list, { childList: true });
     }
     host.__paint = paint;
     return true;
