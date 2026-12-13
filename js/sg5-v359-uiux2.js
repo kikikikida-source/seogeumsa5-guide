@@ -53,6 +53,11 @@
     /* 핵심만 보기 — 우리 구역·인접 3구역·역·학교만 남긴다 */
     '#rgMap.sg5-core .um-zlab-wrap:not(.sg5-keep){display:none!important;}',
     '#rgMap.sg5-core .um-zpin-wrap:not(.sg5-keep){display:none!important;}',
+    /* 기본 접힘 — 어린이집·유치원·도서관·학원가는 레이어 스위치를 켜야 보인다 */
+    '#rgMap.sg5-minor-off:not(.sg5-show-care) .rg-pin-sch.lv-care,',
+    '#rgMap.sg5-minor-off:not(.sg5-show-kiga) .rg-pin-sch.lv-kiga,',
+    '#rgMap.sg5-minor-off:not(.sg5-show-lib) .rg-pin-sch.lv-lib,',
+    '#rgMap.sg5-minor-off:not(.sg5-show-aca) .rg-pin-clu{display:none!important;}',
     '.sg5-core-row{display:flex;align-items:center;gap:10px;padding:12px 6px 12px;margin:0 0 2px;',
     '  border-bottom:1px solid rgba(120,140,170,.14);cursor:pointer;font-family:inherit;text-align:left;width:100%;',
     '  background:none;border-left:0;border-right:0;border-top:0;color:inherit;}',
@@ -354,6 +359,19 @@
       }, true);
     }
 
+    el.classList.add('sg5-minor-off');
+    var syncMinor = function () {
+      ['care', 'kiga', 'lib', 'aca'].forEach(function (k) {
+        var b = D.querySelector('[data-um-layer="' + k + '"]');
+        var on = b && b.getAttribute('aria-pressed') === 'true';
+        el.classList.toggle('sg5-show-' + k, !!on);
+      });
+    };
+    syncMinor();
+    D.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-um-layer]') : null;
+      if (b) setTimeout(syncMinor, 30);
+    }, true);
     tagCore();
     mapZoomState();
     if (m.on) {
