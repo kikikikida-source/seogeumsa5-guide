@@ -114,7 +114,7 @@ html:root body .v256-link:active{ transform: scale(.985); }
 .v367c-bar i{ display: block; min-width: 6px; height: 100%; border-radius: 4px;
   background-image: linear-gradient(180deg, var(--c1), var(--c2)); }
 .v367c-g{ margin-top: 11px; }
-.v367c-gh{ display: flex; align-items: center; gap: 6px; margin: 0 0 6px; min-height: 15px; }
+.v367c-gh{ display: flex; align-items: center; gap: 6px; margin: 0 0 5px; min-height: 15px; }
 .v367c-gh .dot{ width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
   background-image: linear-gradient(180deg, var(--c1), var(--c2)); }
 .v367c-gh .nm{ font-size: .6rem; font-weight: 800; letter-spacing: -.02em; color: var(--v5-ink,#0f172a); white-space: nowrap; }
@@ -123,7 +123,7 @@ html:root body .v256-link:active{ transform: scale(.985); }
   font-size: .46rem; font-weight: 900; letter-spacing: -.01em; color: #0A6BCB;
   background: rgba(22,136,240,.1); border: 1px solid rgba(22,136,240,.22); white-space: nowrap; }
 .v367c-grid{ display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; }
-.v367c-cell{ position: relative; height: 24px; border-radius: 7px; border: 0; padding: 0; cursor: pointer;
+.v367c-cell{ position: relative; height: 22px; border-radius: 6px; border: 0; padding: 0; cursor: pointer;
   font: inherit; font-size: .46rem; font-weight: 900; letter-spacing: -.02em; color: #fff;
   background-image: linear-gradient(180deg, var(--c1), var(--c2));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 1.5px rgba(16,24,40,.1);
