@@ -7605,7 +7605,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v356.3';
+      window.SG5_BUILD_VERSION = 'v356.4';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27964,7 +27964,7 @@ window.SG5Share = (function () {
             cap.style.cssText = 'font-size:11.5px;font-weight:800;color:#0b5fbd;padding:2px 4px 6px;letter-spacing:-.01em;';
             wrap.appendChild(cap);
           } else if (r.kind === 'comic') {
-            /* v356 — 맨 마지막 장은 오늘의 재개발 만화 */
+            /* v356 — 오늘의 재개발 만화 (v356.4 — 만화 다음이 전국날씨, 맨 마지막) */
             var capc = document.createElement('div');
             capc.textContent = '🎨 ' + (r.label || '오늘의 재개발 만화') + (r.ep ? ' · ' + r.ep + '화' : '') + (r.title ? ' · ' + r.title : '');
             capc.style.cssText = 'font-size:11.5px;font-weight:800;color:#b45309;padding:2px 4px 6px;letter-spacing:-.01em;';
@@ -28320,14 +28320,14 @@ window.SG5Share = (function () {
         var dateLabel = meta.dateLabel || '';
         var dateStr = meta.date || (window.SG5Share ? window.SG5Share.stamp() : 'today');
 
-        /* v351 — 4분할 지면 앞에 오늘 전국날씨 지도 2장을 함께 */
+        /* v351 — 4분할 지면에 오늘 전국날씨 지도 2장을 함께 (v356.4 — 지면 뒤, 맨 마지막) */
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
         Promise.all([Promise.all(pages.map(function (grp, idx) {
           return renderGridSheet(grp, dateLabel, idx + 1, pages.length);
         })), wxP]).then(function (out) {
-          var results = (out[1] || []).concat(out[0]);
+          var results = (out[0] || []).concat(out[1] || []);   /* 지면 → 전국날씨(맨 마지막) */
           if (btn) btn.disabled = false;
           var files = results.map(function (r, idx) {
             return new File([r.blob], r.name || ('서금사5-신문지면-' + dateStr + '-' + (idx + 1) + '.png'), { type: 'image/png' });
@@ -28400,8 +28400,10 @@ window.SG5Share = (function () {
           })(b);
         }
 
-        /* v351 — 오늘 전국날씨 지도 PNG 도 함께 보낸다(앞쪽 2장: 오전·오후)
-           v356 — 그리고 맨 마지막 장으로 오늘의 재개발 만화 1장 */
+        /* v351 — 오늘 전국날씨 지도 PNG 도 함께 보낸다(오전·오후 2장)
+           v356 — 그리고 오늘의 재개발 만화 1장
+           v356.4 — 보내는 순서를 신문 지면 → 만화 → 전국날씨(맨 마지막)로 바꾼다
+             (2026-12-13 사용자: "신문 함께 공유할때 날씨는 맨마지막으로 가도록 해줘") */
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
@@ -28418,8 +28420,10 @@ window.SG5Share = (function () {
           var dropped = 0;
           if (room < 1) room = 1;
           if (arts.length > room) { dropped = arts.length - room; arts = arts.slice(0, room); }
-          var all = wx.concat(arts);
+          /* 순서: 신문 지면(1~N번) → 오늘의 만화 → 전국날씨 오전·오후(맨 마지막) */
+          var all = arts.slice();
           if (comic) all.push(comic);
+          all = all.concat(wx);
           if (st) st.textContent = '전체 ' + all.length + '장'
             + (wx.length ? ' (전국날씨 ' + wx.length + '장' : '')
             + (comic ? (wx.length ? ' · 만화 ' : ' (만화 ') + '1장' : '')
