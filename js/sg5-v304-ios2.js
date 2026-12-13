@@ -919,7 +919,9 @@
     /* 이주비 기간 — 3칩 + 스테퍼(±6개월) */
     var mchips = $('mlcMonthChips');
     var mrange = $('mlcMonthsRange');
-    if (mchips && mrange && !mchips.parentNode.querySelector('.mlc-stepline')) {
+    /* v354 — 예전 가드는 '지금 부모'만 봐서, 한 번 감싼 뒤에도 다시 감쌌다
+       (훑기가 돌 때마다 .mlc-stepline 이 한 겹씩 더 — 실측 10겹). 자기 자신을 기준으로 본다. */
+    if (mchips && mrange && !(mchips.closest && mchips.closest('.mlc-stepline'))) {
       var line = el('div', 'mlc-stepline');
       mchips.parentNode.insertBefore(line, mchips.nextSibling);
       line.appendChild(mchips);

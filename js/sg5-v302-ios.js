@@ -761,6 +761,8 @@
           return btns.filter(function (b) { return b.matches(g.active) || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; })[0];
         }
         function fit() {
+          /* v354 — 전환 창 안에서는 폭을 재지 않는다(창이 닫힌 뒤 placeAllSegs 한 번) */
+          if (window.SG5Sched && window.SG5Sched.win()) { try { deferPlace(); } catch (e) {} return; }
           if (box.classList.contains('sg5-seg-fill') || box.classList.contains('rv-subtabs')) {
             box.classList.remove('is-scroll');
             if (box.scrollWidth > box.clientWidth + 2) box.classList.add('is-scroll');
