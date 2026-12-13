@@ -7605,7 +7605,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v357.0';
+      window.SG5_BUILD_VERSION = 'v358.0';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -14167,6 +14167,60 @@ body > .arc-modal-backdrop:not(.open) { display: none !important; }
     }
     .an-quick-edit-btn:hover { background: rgba(49, 130, 246, 0.14); color: #3182f6; }
     .an-quick-edit-btn:active { transform: scale(0.96); }
+    /* v358 — 머리 오른쪽: 작은 편집 + 전체 33개 보기 */
+    .an-quick-head-r { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .an-quick-edit-btn.is-ghost {
+      padding: 5px 9px; background: transparent; color: var(--an-muted, #6b7684);
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.34); font-weight: 700;
+    }
+    .an-quick-all-btn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px;
+      min-height: 32px; padding: 5px 10px; border-radius: 10px; border: 0;
+      background: rgba(49, 130, 246, 0.1); color: #1b64da;
+      font-family: inherit; font-size: 0.76rem; font-weight: 800; letter-spacing: -0.02em;
+      cursor: pointer; transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .an-quick-all-btn:active { transform: scale(0.96); }
+    :root[data-theme="dark"] .an-quick-all-btn { background: rgba(95, 176, 255, 0.16); color: #9ecbff; }
+    :root[data-theme="dark"] .an-quick-edit-btn.is-ghost { color: #cbd5e1; background: transparent; }
+
+    /* v358 — 전체 메뉴 바텀시트 */
+    .sg5am-card { padding: 14px 0 calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .sg5am-h {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 2px 54px 10px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .sg5am-h h2 { margin: 0; font-size: 1.02rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink, #191f28); }
+    .sg5am-h h2 span { font-size: 0.78rem; font-weight: 700; color: var(--muted, #6b7684); margin-left: 4px; }
+    .sg5am-h p { margin: 3px 0 0; font-size: 0.72rem; line-height: 1.4; color: var(--muted, #6b7684); word-break: keep-all; }
+    .sg5am-edit {
+      flex: 0 0 auto; min-height: 32px; padding: 6px 11px; border-radius: 10px; border: 0;
+      background: rgba(100, 116, 139, 0.12); color: var(--ink, #333d4b);
+      font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .sg5am-edit:active { transform: scale(0.97); }
+    .sg5am-body {
+      max-height: min(72vh, 620px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain; touch-action: pan-y; padding: 4px 12px 6px;
+    }
+    .sg5am-g { padding: 10px 0 4px; }
+    .sg5am-g h3 {
+      margin: 0 0 8px 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: -0.01em;
+      color: var(--muted, #6b7684);
+    }
+    .sg5am-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; }
+    .sg5am-it {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 7px 2px; border-radius: 14px; text-decoration: none;
+      color: var(--ink, #191f28); -webkit-tap-highlight-color: transparent;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .sg5am-it:active { background: rgba(49, 130, 246, 0.1); transform: scale(0.96); }
+    .sg5am-it b {
+      font-size: 0.71rem; font-weight: 700; line-height: 1.2; text-align: center;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    @media (max-width: 360px) { .sg5am-it b { font-size: 0.66rem; } }
     :root[data-theme="dark"] .an-quick-edit-btn {
       background: rgba(148, 163, 184, 0.18); color: #e2e8f0;
     }
@@ -16718,9 +16772,12 @@ window.SG5Share = (function () {
       <div class="an-quick-head">
         <div class="an-quick-head-l">
           <span class="an-quick-head-t">자주 쓰는 메뉴</span>
-          <span class="an-quick-head-sub" id="anQuickCount">24개</span>
+          <span class="an-quick-head-sub" id="anQuickCount">12개</span>
         </div>
-        <button type="button" class="an-quick-edit-btn" id="sg5QuickEditBtn">편집</button>
+        <div class="an-quick-head-r">
+          <button type="button" class="an-quick-edit-btn is-ghost" id="sg5QuickEditBtn" aria-label="자주 쓰는 메뉴 편집">편집</button>
+          <button type="button" class="an-quick-all-btn" id="sg5QuickAllBtn" aria-haspopup="dialog">전체 33개 <span aria-hidden="true">›</span></button>
+        </div>
       </div>
       <div class="an-quick-vp" id="anQuickVp">
         <div class="an-quick-page" role="group" aria-label="1페이지 핵심 메뉴 8개">
@@ -22991,8 +23048,8 @@ window.SG5Share = (function () {
           </div>
         </div>
         <div class="rv-subtabs" role="tablist" aria-label="사랑방·쉼터 세부 화면">
-          <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="lng-all" data-all="1">전체</button>
-          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="lng-qa">Q&amp;A·의견</button>
+          <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="lng-all" data-all="1">전체</button>
+          <button class="rv-subtab is-active" type="button" role="tab" aria-selected="true" data-subtab="lng-qa">Q&amp;A·의견</button>
           <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="lng-fun">출석·퀴즈·사주</button>
         </div>
 
@@ -39458,31 +39515,43 @@ var MYE_LUNAR_BITS = [
       /* v237 · 고도화 R3 2차 (편집에서 추가) */
       { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' }
     ];
-    /* 4페이지 × 8개 — 테마별로 묶었습니다 (나머지는 [편집]에서 추가) */
-    var PAGE_THEMES = ['매일 핵심', '내 돈·사업 분석', '시세·자료·총회', '소통·쉼터·공유'];
+    /* v358 · 자주 쓰는 메뉴 — 33개 5페이지 → 핵심 12개 1페이지(4×3)
+       나머지 21개는 머리 오른쪽 '전체 33개 ›' 시트에서 카테고리별로 찾는다(편집 가능 그대로). */
+    var PAGE_SIZE = 12;
+    var PAGE_THEMES = ['핵심 12'];
     var DEFAULT_IDS = [
-      /* 1p 매일 핵심 */
+      'news','daily','progress','notice',
+      'calc','rightValueCalc','taxDiagnosis','moveLoanCalc',
+      'sg5QaBox','attendance','archive','lounge'
+    ];
+    /* 전체 메뉴 시트가 보여 주는 33개 — v357까지 홈 바로가기에 들어 있던 기본 목록 */
+    var ALL_MENU_IDS = [
       'notice','daily','news','progress','locationSite','busanRank','busanEdu','share',
-      /* 2p 내 돈·사업 분석 */
       'calc','rightValueCalc','taxDiagnosis','taxCalc','moveLoanCalc','fundPlan','safetyMargin','delay','design',
-      /* 3p 시세·자료·총회 */
       'asilNationalBox','busanPreSaleCal','market','busanRdev','bigdata','archive','v4poll','v4pollBoard',
-      /* 4p 소통·쉼터·공유 */
       'brief','sg5QaBox','comments','lounge','loungeDirections','loungeHealthQuiz','attendance','fortune'
+    ];
+    /* 전체 33개 시트의 카테고리 — CATALOG 에 없는 id 가 생기면 '그 밖에'로 모아 보여 준다 */
+    var ALL_GROUPS = [
+      { k: '매일 보는 소식', ids: ['notice','news','daily','market','busanRdev','neighbor','busanRank','busanPreSaleCal','bigdata','asilNationalBox'] },
+      { k: '내 돈 · 사업', ids: ['calc','rightValueCalc','taxDiagnosis','taxCalc','moveLoanCalc','fundPlan','safetyMargin','delay','design','progress','timeline','facts','rights','action','docTimeline','zoneCompare','resolution','sg5LeaseTimeline','sg5JointOwnerCalc','sg5DdayCalendar','sg5PaymentLedger','sg5MoveLoanBlockCheck','sg5StoreOwnerCalc','lesson'] },
+      { k: '자료 · 총회', ids: ['archive','vault','v4poll','v4pollBoard','v4meeting','faq','glossary','busanEdu'] },
+      { k: '소통 · 지도 · 쉼터', ids: ['comments','sg5QaBox','lounge','loungeDirections','loungeHealthQuiz','attendance','fortune','locationSite','locationBusan','share','brief'] },
+      { k: '내 정보', ids: ['mypage','memberAdmin'] }
     ];
     var MAP = {};
     CATALOG.forEach(function (it) { MAP[it.id] = it; });
 
     function loadOrder() {
       try {
-        /* v157 — 4페이지 테마 배치를 한 번 적용합니다. 이전에 손으로 맞춘 순서는 백업해 둡니다. */
-        if (localStorage.getItem('sg5_quick_ver') !== 'v157b') {
+        /* v358 — 33개 5페이지를 핵심 12개 1페이지로 바꿉니다. 손으로 맞춘 예전 순서는 백업해 둡니다. */
+        if (localStorage.getItem('sg5_quick_ver') !== 'v358') {
           try {
             var prev = localStorage.getItem(STORAGE_KEY);
-            if (prev) localStorage.setItem(STORAGE_KEY + '_bak_v156', prev);
-            localStorage.removeItem(STORAGE_KEY);
+            if (prev) localStorage.setItem(STORAGE_KEY + '_bak_v358', prev);
           } catch (e0) {}
-          try { localStorage.setItem('sg5_quick_ver', 'v157b'); } catch (e1) {}
+          try { localStorage.setItem('sg5_quick_ver', 'v358'); } catch (e1) {}
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e2) {}
           return DEFAULT_IDS.filter(function (id) { return !!MAP[id]; });
         }
         var raw = localStorage.getItem(STORAGE_KEY);
@@ -39525,6 +39594,8 @@ var MYE_LUNAR_BITS = [
       total = Math.max(1, pages.length);
       i = Math.max(0, Math.min(total - 1, i));
       cur = i;
+      var nav = root.querySelector('.an-quick-nav');
+      if (nav) nav.style.display = total > 1 ? '' : 'none';
       var dots = dotsWrap ? dotsWrap.querySelectorAll('.an-qdot') : [];
       for (var pk = 0; pk < pages.length; pk++) pages[pk].classList.toggle('is-cur', pk === i);
       for (var k = 0; k < dots.length; k++) {
@@ -39557,8 +39628,8 @@ var MYE_LUNAR_BITS = [
       var ids = loadOrder();
       if (countEl) countEl.textContent = ids.length + '개';
       var pagesHtml = [];
-      for (var p = 0; p < ids.length; p += 8) {
-        var chunk = ids.slice(p, p + 8);
+      for (var p = 0; p < ids.length; p += PAGE_SIZE) {
+        var chunk = ids.slice(p, p + PAGE_SIZE);
         var itemsHtml = chunk.map(function (id) {
           var it = MAP[id];
           if (!it) return '';
@@ -39582,10 +39653,10 @@ var MYE_LUNAR_BITS = [
           }
           return '<a class="an-q" ' + attrs + '><span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span><b' + cls + '>' + it.label + '</b></a>';
         }).join('');
-        pagesHtml.push('<div class="an-quick-page" role="group" aria-label="' + (Math.floor(p / 8) + 1) + '페이지 메뉴">' + itemsHtml + '</div>');
+        pagesHtml.push('<div class="an-quick-page" role="group" aria-label="' + (Math.floor(p / PAGE_SIZE) + 1) + '페이지 메뉴">' + itemsHtml + '</div>');
       }
       vp.innerHTML = pagesHtml.join('');
-      total = Math.max(1, Math.ceil(ids.length / 8));
+      total = Math.max(1, Math.ceil(ids.length / PAGE_SIZE));
       if (dotsWrap) {
         var dHtml = [];
         for (var d = 0; d < total; d++) {
@@ -39604,6 +39675,100 @@ var MYE_LUNAR_BITS = [
     }
     window.sg5QuickRender = renderQuick;
     renderQuick();
+
+    /* ══ v358 · '전체 33개' 메뉴 시트 ═════════════════════════════════════
+       핵심 12개 밖의 메뉴도 손가락 한 번으로 — 카테고리별로 정돈해 보여 준다.
+       (편집 모달은 그대로: 숨겨진 메뉴 22개도 거기서 추가할 수 있다) */
+    function sheetHref(it) {
+      if (it.action === 'notice') return 'href="#anNotice" onclick="window.sg5OpenNoticeModal && window.sg5OpenNoticeModal(); return false;"';
+      if (it.action === 'rank') return 'href="#sg5RankBar" onclick="window.sg5OpenRankModal && window.sg5OpenRankModal(); return false;"';
+      if (it.action === 'mypage') return 'href="#mypage" onclick="window.sg5OpenMyPage && window.sg5OpenMyPage(); return false;"';
+      if (it.action === 'memberAdmin') return 'href="#memberAdmin" onclick="window.sg5OpenMemberAdmin && window.sg5OpenMemberAdmin(); return false;"';
+      if (it.action === 'brief') return 'href="#brief" onclick="if (window.sg5OpenBrief) { window.sg5OpenBrief(); } return false;"';
+      if (it.action === 'share') return 'href="#rvShareSheet" onclick="if (window.rvOpenShare) { window.rvOpenShare(); } return false;"';
+      return 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
+    }
+
+    function buildAllMenuSheet() {
+      var m = document.getElementById('sg5AllMenuSheet');
+      if (m) return m;
+      var used = {};
+      var groups = [];
+      ALL_GROUPS.forEach(function (g) {
+        var ids = g.ids.filter(function (id) {
+          if (!MAP[id] || used[id] || ALL_MENU_IDS.indexOf(id) === -1) return false;
+          used[id] = 1;
+          return true;
+        });
+        if (ids.length) groups.push({ k: g.k, ids: ids });
+      });
+      var rest = ALL_MENU_IDS.filter(function (id) { return MAP[id] && !used[id]; });
+      if (rest.length) groups.push({ k: '그 밖에', ids: rest });
+
+      var wrap = document.createElement('div');
+      wrap.className = 'rv-sheet sg5am';
+      wrap.id = 'sg5AllMenuSheet';
+      wrap.hidden = true;
+      wrap.innerHTML = '<div class="rv-sheet-bg" data-am-close></div>' +
+        '<div class="rv-sheet-card sg5am-card" role="dialog" aria-modal="true" aria-labelledby="sg5AmT">' +
+          '<div class="rv-sheet-grab" aria-hidden="true"></div>' +
+          '<button class="rv-sheet-x" type="button" data-am-close aria-label="닫기">✕</button>' +
+          '<div class="sg5am-h">' +
+            '<div><h2 id="sg5AmT">전체 메뉴 <span>' + ALL_MENU_IDS.length + '개</span></h2>' +
+            '<p>카테고리에서 고르면 바로 그 화면으로 갑니다.</p></div>' +
+            '<button type="button" class="sg5am-edit" id="sg5AmEdit">편집</button>' +
+          '</div>' +
+          '<div class="sg5am-body">' +
+            groups.map(function (g) {
+              return '<div class="sg5am-g"><h3>' + g.k + '</h3><div class="sg5am-grid">' +
+                g.ids.map(function (id) {
+                  var it = MAP[id];
+                  return '<a class="sg5am-it" ' + sheetHref(it) + '>' +
+                    '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>' +
+                    '<b' + (it.longCls ? ' class="an-q-l"' : '') + '>' + it.label + '</b></a>';
+                }).join('') +
+              '</div></div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+
+      wrap.addEventListener('click', function (e) {
+        if (e.target.closest('[data-am-close]')) { closeAllMenu(); return; }
+        if (e.target.closest('#sg5AmEdit')) { closeAllMenu(); openEditModal(); return; }
+        if (e.target.closest('.sg5am-it')) closeAllMenu();
+      });
+      return wrap;
+    }
+
+    function openAllMenu() {
+      var m = buildAllMenuSheet();
+      m.hidden = false;
+      document.body.classList.add('rv-sheet-open');
+      var card = m.querySelector('.sg5am-body');
+      if (card) card.scrollTop = 0;
+      try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+    }
+    function closeAllMenu() {
+      var m = document.getElementById('sg5AllMenuSheet');
+      if (!m) return;
+      m.hidden = true;
+      document.body.classList.remove('rv-sheet-open');
+    }
+    window.sg5OpenAllMenu = openAllMenu;
+    window.sg5CloseAllMenu = closeAllMenu;
+
+    var allBtn = document.getElementById('sg5QuickAllBtn');
+    if (allBtn) {
+      var allCnt = allBtn.querySelector('span[aria-hidden]');
+      allBtn.innerHTML = '전체 ' + ALL_MENU_IDS.length + '개 <span aria-hidden="true">›</span>';
+      allBtn.addEventListener('click', openAllMenu);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var m = document.getElementById('sg5AllMenuSheet');
+      if (m && !m.hidden) closeAllMenu();
+    });
 
     /* ══ v313 · 8개 한 페이지 '정확한' 안착 (#16291) ════════════════════
        사용자 제보: "가로로 밀면 8개씩 딱 안 넘어가고 어중간한 위치에 걸쳐 멈춘다".
@@ -39772,11 +39937,11 @@ var MYE_LUNAR_BITS = [
     function renderActive() {
       var html = [];
       var dragId = (drag && drag.active) ? drag.id : null;
-      for (var p = 0; p < draftIds.length; p += 8) {
-        var pgNum = Math.floor(p / 8) + 1;
+      for (var p = 0; p < draftIds.length; p += PAGE_SIZE) {
+        var pgNum = Math.floor(p / PAGE_SIZE) + 1;
         html.push('<div class="sg5-qe-pg-div"><span class="sg5-qe-pg-pill" data-pg="' + pgNum + '">' + pgNum + '페이지' + (PAGE_THEMES[pgNum - 1] ? ' · ' + PAGE_THEMES[pgNum - 1] : '') + '</span></div>');
         html.push('<div class="sg5-qe-grid" data-pg="' + pgNum + '">');
-        draftIds.slice(p, p + 8).forEach(function (id, j) {
+        draftIds.slice(p, p + PAGE_SIZE).forEach(function (id, j) {
           var idx = p + j;
           var it = MAP[id];
           if (!it) return;
@@ -53398,7 +53563,7 @@ html.sg5-december-xmas #rvHeader {
    * ------------------------------------------------------------------ */
   var SHEETS = [
     'pdfModal', 'newsModal', 'sg5AptModal', 'dlModal', 'cmtPhotoModal', 'attModal', 'attZoom',
-    'attFormSheet', 'sg5QuickEditModal', 'sg5NoticeModal', 'sg5RankModal', 'sg5AiChatModal',
+    'attFormSheet', 'sg5QuickEditModal', 'sg5AllMenuSheet', 'sg5MySheet', 'sg5NoticeModal', 'sg5RankModal', 'sg5AiChatModal',
     'sg5DirZoomModal', 'sg5AuthModal', 'sg5MyPageModal', 'sg5MemberAdminModal', 'sg5SettingsBackdrop',
     'sg5NotiModal', 'ownApplyModal', 'ownAdminModal', 'sensModal', 'myeCapModal',
     'arcUploadModal', 'arcAdminModal', 'pwaModal', 'lightbox', 'rvShareSheet'
@@ -58017,6 +58182,7 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
 <script src="js/sg5-v352-stable.js?v=352.3" defer></script>
+<script src="js/sg5-v358-home.js?v=358" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">
