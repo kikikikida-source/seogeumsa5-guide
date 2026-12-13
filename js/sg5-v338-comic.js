@@ -307,22 +307,57 @@ body.sg5cc-lock{overflow:hidden}
       '</section>';
   }
 
+  /* 카드가 들어갈 자리 — 지면 안(.np-subhead 바로 아래)이 우선, 지면이 아직
+     없으면 #news 안. 두 자리 중 어디로 갈지 매번 다시 정한다(지면이 나중에
+     그려지면 #news 에 있던 카드를 지면 안으로 옮긴다). */
+  function cardSlot() {
+    var paper = $('newsPaperRoot');
+    var sub = paper && paper.querySelector('.np-subhead');
+    if (sub && sub.parentNode) return { parent: sub.parentNode, before: sub.nextSibling, inPaper: true };
+    var sec = $('news');
+    if (sec) return { parent: sec, before: $('newsRefreshNote'), inPaper: false };
+    return null;
+  }
+
   function mountCard() {
     if (!S.items || !S.items.length) return;
     var item = S.items[0];
+    var slot = cardSlot();
+    if (!slot) return;
     var old = $('sg5ComicCard');
+    /* 이미 제자리에 있으면 손대지 않는다 — MutationObserver 가 다시 부르는 것을
+       여기서 멈춘다(자기 변경으로 자기를 깨우는 고리 방지). */
+    if (old && old.parentNode === slot.parent &&
+        (slot.inPaper ? old.previousElementSibling === slot.parent.querySelector('.np-subhead')
+                      : true)) return;
     var tmp = D.createElement('div');
     tmp.innerHTML = cardHTML(item);
     var node = tmp.firstChild;
-    var paper = $('newsPaperRoot');
-    var sub = paper && paper.querySelector('.np-subhead');
-    if (old && old.parentNode) { old.parentNode.replaceChild(node, old); return; }
-    if (sub && sub.parentNode) { sub.parentNode.insertBefore(node, sub.nextSibling); return; }
-    var sec = $('news');
-    if (sec) {
-      var note = $('newsRefreshNote');
-      sec.insertBefore(node, note || null);
-    }
+    if (!node) return;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    slot.parent.insertBefore(node, slot.before || null);
+  }
+
+  /* 지면은 누가 그리든(loadNewspaperScrap·다른 모듈·딥링크) 통째로 다시 그려지면서
+     카드를 지운다. renderNewspaperScrap 을 감싸는 것만으로는 그 모듈 안에서 부르는
+     지역 함수 호출을 잡지 못해(v347 실측) 카드가 사라진 채로 남았다.
+     그래서 #newsPaperRoot 의 자식 변화를 직접 지켜보고, 카드가 없으면 다시 붙인다. */
+  function watchPaper() {
+    var root = $('newsPaperRoot');
+    if (!root || root.__sg5ccWatch) return;
+    if (typeof W.MutationObserver !== 'function') return;
+    var queued = false;
+    var mo = new W.MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; mountCard(); }, 0);
+    });
+    try {
+      mo.observe(root, { childList: true });
+      var sec = $('news');
+      if (sec) mo.observe(sec, { childList: true });
+    } catch (e) { return; }
+    root.__sg5ccWatch = mo;
   }
 
   /* ── ② 뷰어 ─────────────────────────────────────────────────────── */
@@ -888,6 +923,7 @@ body.sg5cc-lock{overflow:hidden}
 
   function init() {
     injectCSS();
+    watchPaper();
     loadComics().then(function () { mountCard(); });
     /* 지면이 다시 그려져도 카드가 사라지지 않게 */
     if (typeof W.renderNewspaperScrap === 'function' && !W.renderNewspaperScrap.__sg5ccWrapped) {
@@ -902,6 +938,10 @@ body.sg5cc-lock{overflow:hidden}
     }
     /* 신문 데이터가 늦거나 비어 있어도 카드는 자리를 잡는다 */
     setTimeout(function () { if (!$('sg5ComicCard') && S.items && S.items.length) mountCard(); }, 3500);
+    /* 지면이 늦게(07:45 갱신분 등) 다시 그려지는 경우까지 — 몇 초간은 한 번 더 확인 */
+    [1200, 3000, 6000, 9000].forEach(function (ms) {
+      setTimeout(function () { if (S.items && S.items.length) mountCard(); }, ms);
+    });
     deepLink();
   }
 
