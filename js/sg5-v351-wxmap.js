@@ -499,7 +499,11 @@
     + '.wxm-day .dm{display:none}.wxm-day .dd{display:inline;font-size:8.5px;letter-spacing:-.02em}'
     + '.wxm-day b{font-size:11px}'
     + '.wxm-tt{font-size:14px}.wxm-tt em{font-size:9.5px}'
-    + '.wxm-seg{font-size:11px;padding:4px 8px}'
+    /* v353 — 좁은 카드에서는 지도가 작아져 알약이 지도 위를 더 많이 덮는다
+       (아주 크게 360px 에서 백령·서울 아이콘을 가림). 알약을 줄여 지도 차지 면적을
+       지도 좌표 150 아래로 유지한다. */
+    + '.wxm-segs{left:6px;top:6px;padding:2px}'
+    + '.wxm-seg{font-size:10.5px;padding:4px 7px;border-radius:7px}'
     + '.wxm-ft{font-size:9.5px}'
     + '}'
     + '.wxm-skel{padding:10px 14px 16px}'
