@@ -277,12 +277,21 @@
   }
 
   function layerOff(keys) {
+    var left = 0;
     keys.forEach(function (k) {
       var b = D.querySelector('[data-um-layer="' + k + '"]');
-      if (b && b.getAttribute('aria-pressed') === 'true') {
+      if (!b) { left++; return; }
+      if (b.getAttribute('aria-pressed') === 'true') {
         try { b.click(); } catch (e) {}
+        if (b.getAttribute('aria-pressed') === 'true') left++;
       }
     });
+    return left;
+  }
+  function layerOffLoop(keys, tries) {
+    tries = tries || 0;
+    var left = layerOff(keys);
+    if (left && tries < 20) setTimeout(function () { layerOffLoop(keys, tries + 1); }, 500);
   }
 
   function addCoreRow() {
@@ -336,7 +345,7 @@
     var user = '0';
     try { user = localStorage.getItem('sg5_map_layers_user_v1') || '0'; } catch (e) {}
     if (user !== '1') {
-      setTimeout(function () { layerOff(['care', 'kiga', 'lib', 'aca']); }, 900);
+      setTimeout(function () { layerOffLoop(['care', 'kiga', 'lib', 'aca']); }, 700);
       D.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('.um-fly-i')) {
           try { localStorage.setItem('sg5_map_layers_user_v1', '1'); } catch (er) {}
