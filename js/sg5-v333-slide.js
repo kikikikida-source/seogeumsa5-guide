@@ -212,6 +212,11 @@
   }
 
   function slidePane(old, next, prevTab, tab) {
+    /* v352 — 탭 전환은 브라우저 스냅샷(View Transition)이 맡는다.
+       여기서 팬(화면 전체, 수천 px)을 transform 으로 밀면 합성 레이어가 너무 커져
+       프레임이 5~20fps 로 떨어졌다(실측). 안쪽 화면(기사·공지·설정 카드)의 push/pop 은
+       그대로 v333 이 맡고, 탭 전환만 v352 에 넘긴다. */
+    if (window.__sg5v352) return;
     if (cur) safe('panePrev', finishPane);
     var dir = rank(tab) >= rank(prevTab) ? 1 : -1;
     var syB = lastSY, syA = (W.pageYOffset || 0);
