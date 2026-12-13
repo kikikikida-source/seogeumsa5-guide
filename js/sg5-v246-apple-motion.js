@@ -739,6 +739,13 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
     /* v354 — 전환 창이 열려 있으면 창이 닫힌 뒤 한 번(알약 위치만 다시 잡는다) */
     if (window.SG5Sched && window.SG5Sched.win()) { window.SG5Sched.after('chapter', chapterKick); return; }
     var tab = curTab();
+    /* v354 — 알약은 스크롤 300 아래에서만 보인다. 맨 위에서는 100여 개 섹션을 재지 않는다
+       (새 화면에 붙은 직후의 측정은 배치를 통째로 다시 계산해 실측 724ms 였다). */
+    var stEarly = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
+    if (stEarly <= 300 && (!CHAPTER.list.length || tab !== CHAPTER.pane)) {
+      if (el.classList.contains('on')) el.classList.remove('on');
+      return;
+    }
     if (tab !== CHAPTER.pane || !CHAPTER.list.length || Date.now() - CHAPTER.cacheAt > 2600) chapterMeasure();
     var st = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || document.documentElement.scrollTop || 0);
     /* v276 — 헤더 높이·탭바 위치는 매 프레임 재지 않는다(120ms 캐시). */

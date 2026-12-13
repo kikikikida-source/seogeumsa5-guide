@@ -38,6 +38,16 @@
        (12,000노드 화면에서 184ms 실측). 창이 닫힌 뒤 한 번 돌면 충분하다. */
     if (window.__sg5v332Hold && window.__sg5v332Hold(heal, this, arguments)) return;
     var touched = false;
+    /* v354 — 이 함수의 목적은 '투명하게 굳은 화면 되살리기'다. 투명하지 않으면
+       팬 전체(9,000노드)의 getAnimations() 를 부를 이유가 없다(실측 688ms).
+       먼저 opacity 한 값만 보고, 실제로 굳었을 때만 애니메이션을 훑는다. */
+    var opNow = 1;
+    try { opNow = parseFloat(getComputedStyle(p).opacity); } catch (e) { opNow = 1; }
+    if (isFinite(opNow) && opNow >= 0.5) {
+      /* 0.82→1 페이드 인(v332) 중에도 잠깐 0.98 아래로 내려간다 — '굳은 화면'은 0 에 가깝다 */
+      if (p.classList.contains('v311-show')) p.classList.remove('v311-show');
+      return false;
+    }
     try {
       var list = p.getAnimations ? p.getAnimations() : [];
       for (var i = 0; i < list.length; i++) {
@@ -62,15 +72,24 @@
     return touched;
   }
 
-  D.addEventListener('sg5:tabdone', function () { setTimeout(function () { heal('tabdone'); }, 0); });
+  /* v354 — heal 은 '투명하게 굳은 화면'을 되살리는 안전망이다. 급할 일이 아니므로
+     전환이 끝나고 손이 멎은 뒤(유휴)에만 본다. 예전에는 탭 속성이 바뀔 때마다,
+     그리고 700ms 마다 활성 팬(9,000노드)에 getComputedStyle 을 걸어
+     스타일 재계산을 통째로 다시 했다(실측 688~860ms — 전환에서 가장 비싼 한 덩어리). */
+  function healIdle(where) {
+    var run = function () {
+      try { if (D.visibilityState === 'hidden') return; if (window.SG5Sched && window.SG5Sched.busy()) return; heal(where); } catch (e) {}
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 400);
+  }
+  D.addEventListener('sg5:tabdone', function () { setTimeout(function () { healIdle('tabdone'); }, 700); });
   try {
-    new MutationObserver(function () { heal('tab'); })
+    new MutationObserver(function () { setTimeout(function () { healIdle('tab'); }, 800); })
       .observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
   } catch (e) {}
-  /* 마지막 안전망 — 활성 화면이 투명하게 굳어 있으면 되살린다 */
-  setInterval(function () {
-    try { if (D.visibilityState === 'hidden') return; heal('tick'); } catch (e) {}
-  }, 700);
+  /* 마지막 안전망 */
+  setInterval(function () { healIdle('tick'); }, 3000);
 
   /* ② 태그 카드 '일조' → 3D 단지투어 */
   D.addEventListener('click', function (e) {
