@@ -403,7 +403,7 @@
 
     return '<div class="v230-card" id="sg5HoneycombBox">'
       + '<h3>' + ico('i-chart', 15) + '① 3,802세대는 어떻게 채워지나</h3>'
-      + '<p class="v230-sub">1칸 ≈ 38세대 · 모두 100칸. 색이 넓을수록 그 평형이 많습니다.</p>'
+      + '<p class="v230-sub">색이 넓을수록 그 평형이 많습니다. 칸을 누르면 그 평형만 남깁니다.</p>'
       + '<div class="v362-honey">' + honeyBar() + honeyWaffle() + '</div>'
       + '<div class="v230-legend">' + legend + '</div>'
       + '<div class="v230-detail" id="v230HoneyDetail"><b>84㎡가 57.4%</b> — 10세대 중 6세대가 84㎡입니다. 95T·103T는 각 4세대뿐입니다.</div>'
