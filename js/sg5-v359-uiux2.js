@@ -517,6 +517,10 @@
       root.querySelectorAll('button, a[href], [role="button"]').forEach(function (e) {
         if (e.classList.contains('sg5-h44')) return;
         if (e.hasAttribute('data-sg5h44skip')) return;
+        /* v376 — 페이지 점·좌우 화살표는 ::after 로 이미 손가락 영역(점 22×34 · 화살표 44×44)을
+           두고 있다. 상자 자체를 46px 로 키우면 점이 지름 46px 거대한 원이 되어 버려서
+           (자주 쓰는 메뉴 5페이지에서 실제 발생) 여기서는 건너뛴다. */
+        if (e.classList.contains('an-qdot') || e.classList.contains('an-qarrow') || e.classList.contains('ap-dot')) return;
         var r = e.getBoundingClientRect();
         if (!r.width || !r.height) return;
         if (r.top > innerHeight + 40 || r.bottom < -40) return;
