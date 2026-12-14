@@ -4,7 +4,7 @@
    설계: benchmarking/2026-12-08-upgrade-r3.md 의 ②⑦⑥⑨③
      ② 안건 영향 시뮬레이터   #sg5AgendaImpact    설계변경안 5항목 → 내 세대 환산 · 가결/부결
      ⑦ 향·층 일조 가이드      #sg5SunlightGuide   부산 위도(35.23°) 해의 길 · 향별 겨울 일조 · 층별 손익
-     ⑥ 단계별 지연 지도       #sg5DelayMap        4구간 우리 vs 부산 378곳 중앙값 · 배수
+     ⑥ 단계별 지연 지도       #sg5DelayMap        4구간 우리 vs 부산 378곳 평균값 · 배수
      ⑨ 유리 농도 슬라이더     설정 › 유리 질감    --sg5-glass-alpha / --sg5-glass-tint (Liquid Glass 2)
      ③ 상가 조합원 계산·판정  #sg5StoreOwnerCalc  상가(근생) 4단계 계산 + 아파트 전환 3문항 판정
    · 새 api/*.js 파일은 만들지 않는다(Vercel Hobby 함수 12개 제한).
@@ -200,14 +200,14 @@
     '.v237-dmr.is-live .v237-dmr-bar i{background-image:linear-gradient(90deg,#0EA5E9,#0369A1),repeating-linear-gradient(115deg,rgba(255,255,255,.34) 0 3px,transparent 3px 7px);background-blend-mode:overlay}',
     '.v237-dmr-f{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.55rem;font-weight:700;color:var(--sky-ink-3);flex-wrap:wrap}',
     '.v237-dmr-f b{color:var(--sky-ink-2);font-weight:800;font-variant-numeric:tabular-nums}',
-    '.v237-dmr-f .v237-med{min-width:72px}',
+    '.v237-dmr-f .v237-avg{min-width:72px}',
     '.v237-dmr-f .v237-x{padding:1px 6px;border-radius:99px;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);font-weight:900;font-variant-numeric:tabular-nums}',
     '.v237-dmr.is-late .v237-x{background:var(--danger-soft);color:var(--danger)}',
     '.v237-dmr-f .v237-n{margin-left:auto;white-space:nowrap}',
     '.v237-legend{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap;font-size:.56rem;font-weight:700;color:var(--sky-ink-3)}',
     '.v237-legend i{display:inline-block;width:14px;height:6px;border-radius:99px;margin-right:4px;vertical-align:middle}',
     '.v237-legend .k-our{background:linear-gradient(90deg,#38BDF8,#0369A1)}',
-    '.v237-legend .k-med{background:#8C9AAC;width:2px;height:10px;border-radius:2px}',
+    '.v237-legend .k-avg{background:#8C9AAC;width:2px;height:10px;border-radius:2px}',
     '.v237-live-note{margin:9px 0 0;font-size:.56rem;font-weight:700;line-height:1.5;color:var(--sky-ink-3);word-break:keep-all}',
     '.v237-live-note b{color:var(--sky-ink-2);font-weight:900}',
     '.v237-src{margin-top:9px;border-radius:12px;background:var(--sky-card-2);border:1px solid var(--sky-line);overflow:hidden}',
@@ -629,11 +629,17 @@
        최초 인가일과 6~7년 어긋납니다 → 지도에는 최초 인가일을 쓰고 화면에 그 이유를 적었습니다.
      ═══════════════════════════════════════════════════════════════════════ */
   var DM_MS = 2629800000; /* 평균 한 달(30.4375일) */
+  /* v375 (2026-12-14 사용자 요청 "중앙값이라는 표현보다는 평균값이 더 좋네") —
+     비교 기준을 중앙값에서 **산술 평균값**으로 바꿨다. 글자만 바꾸면 화면 숫자가 자료와
+     어긋나므로 data/busan_zone_detail.json 378곳에서 구간별 평균을 다시 계산했다.
+     (scripts/recompute-delay-mean.py 로 재현·재계산한다)
+       표본 규칙 = 두 단계 날짜가 모두 있고 뒤 단계가 더 늦은 구역만.
+       avg = 그 표본의 산술 평균 개월 수 · n = 표본 수. */
   var DM_STAGES = [
-    { k: '정비구역 지정 → 추진위 승인', a: '2007-05-27', b: '2011-11-03', med: 6.4, n: 126 },
-    { k: '추진위 승인 → 조합설립인가', a: '2011-11-03', b: '2018-06-25', med: 25.4, n: 122 },
-    { k: '조합설립인가 → 사업시행인가', a: '2018-06-25', b: '2024-07-29', med: 30.0, n: 66 },
-    { k: '사업시행인가 → 관리처분인가', a: '2024-07-29', b: '', med: 13.8, n: 22, live: 1 }
+    { k: '정비구역 지정 → 추진위 승인', a: '2007-05-27', b: '2011-11-03', avg: 45.0, n: 130 },
+    { k: '추진위 승인 → 조합설립인가', a: '2011-11-03', b: '2018-06-25', avg: 86.0, n: 125 },
+    { k: '조합설립인가 → 사업시행인가', a: '2018-06-25', b: '2024-07-29', avg: 38.0, n: 67 },
+    { k: '사업시행인가 → 관리처분인가', a: '2024-07-29', b: '', avg: 17.9, n: 22, live: 1 }
   ];
   function dmDate(s) {
     var p = String(s).split('-');
@@ -658,12 +664,12 @@
       return { s: s, m: m };
     });
     var lateIdx = 0;
-    rows.forEach(function (r, i) { if (r.m - r.s.med > rows[lateIdx].m - rows[lateIdx].s.med) lateIdx = i; });
+    rows.forEach(function (r, i) { if (r.m - r.s.avg > rows[lateIdx].m - rows[lateIdx].s.avg) lateIdx = i; });
     box.innerHTML = rows.map(function (r, i) {
       var s = r.s;
       var w = clamp(r.m / max * 100, 4, 100);
-      var mw = clamp(s.med / max * 100, 1, 100);
-      var x = (r.m / s.med);
+      var mw = clamp(s.avg / max * 100, 1, 100);
+      var x = (r.m / s.avg);
       return ''
         + '<div class="v237-dmr' + (i === lateIdx ? ' is-late' : '') + (s.live ? ' is-live' : '') + '">'
         + '  <div class="v237-dmr-h"><b>' + esc(s.k) + '</b>'
@@ -671,7 +677,7 @@
         + (s.live ? '  <div class="v237-dmr-chiprow"><span class="v237-chip">사업시행계획 변경인가 진행 중</span></div>' : '')
         + '  <div class="v237-dmr-bar"><i style="width:' + w + '%"></i><u style="left:' + mw + '%"></u></div>'
         + '  <div class="v237-dmr-f">'
-        + '    <span class="v237-med">중앙값 <b>' + s.med.toFixed(1) + '개월</b></span>'
+        + '    <span class="v237-avg">평균값 <b>' + s.avg.toFixed(1) + '개월</b></span>'
         + '    <span class="v237-x">×' + x.toFixed(1) + '</span>'
         + '    <span class="v237-n">' + (s.live ? '진행 중 · 아직 늘어납니다' : (i === lateIdx ? '여기서 가장 늦었습니다' : '표본 ' + s.n + '곳')) + '</span>'
         + '  </div>'
@@ -697,13 +703,13 @@
       sec.innerHTML = ''
         + '<span class="section-kicker">' + ico('i-clock', 14) + '구간별로 보는 지연</span>'
         + '<h2 id="v237DmT">19년 중 어디서 늦었나</h2>'
-        + '<p class="section-desc">우리 구역 4구간을 <b>부산 정비구역 378곳의 같은 구간 중앙값</b>과 나란히 놓았습니다. 회색 눈금이 부산 중앙값이고, 4번째 구간은 지금 <b>사업시행계획 변경인가</b>를 진행하는 중입니다.</p>'
+        + '<p class="section-desc">우리 구역 4구간을 <b>부산 정비구역 378곳의 같은 구간 평균값</b>과 나란히 놓았습니다. 회색 눈금이 부산 평균값이고, 4번째 구간은 지금 <b>사업시행계획 변경인가</b>를 진행하는 중입니다.</p>'
         + '<div class="v237-card">'
-        + '  <h3>' + ico('i-chart', 15) + '4구간 · 우리 vs 부산 중앙값</h3>'
+        + '  <h3>' + ico('i-chart', 15) + '4구간 · 우리 vs 부산 평균값</h3>'
         + '  <div class="v237-dm-top" id="v237DmTop"></div>'
         + '  <div class="v237-dm" id="v237DmRows"></div>'
         + '  <p class="v237-live-note">4번째 구간은 <b>사업시행인가(2024-07-29) 뒤 사업시행계획 변경인가</b>를 거쳐 관리처분인가까지 가는 기간입니다. 인가 전까지 매일 늘어납니다.</p>'
-        + '  <div class="v237-legend"><span><i class="k-our"></i>우리 구역</span><span><i class="k-med"></i>부산 378곳 중앙값</span><span>×N = 중앙값의 몇 배</span></div>'
+        + '  <div class="v237-legend"><span><i class="k-our"></i>우리 구역</span><span><i class="k-avg"></i>부산 378곳 평균값</span><span>×N = 평균값의 몇 배</span></div>'
         + '</div>'
         + '<details class="v237-src" id="v237SrcFold">'
         + '  <summary>출처·산정 기준 보기</summary>'
@@ -712,7 +718,7 @@
         + '  세 곳이 <b>정비구역 2007-05-27 · 추진위 2011-11-03 · 조합설립 2018-06-25 · 사업시행 2024-07-29</b>로 같습니다.'
         + '  <ul>'
         + '    <li><b>2018-05-04 · 2022-06-08</b>은 각각 <b>추진위원회 변경승인</b>·<b>조합설립 변경인가</b>로, 최초 인가일과 다른 행입니다. 일부 자료가 이 변경 인가일을 “추진위·조합설립”으로 적어 6~7년 어긋나 보였습니다.</li>'
-        + '    <li>중앙값은 <b>부산 정비구역 상세자료 378곳</b>에서 두 단계 날짜가 모두 있는 구역만 모아 계산했습니다(표본 수 표시). 2026-12-08 재계산값이며, 4번째 구간은 아직 진행 중이라 매일 늘어납니다.</li>'
+        + '    <li>평균값은 <b>부산 정비구역 상세자료 378곳</b>에서 두 단계 날짜가 모두 있는 구역만 모아 <b>산술 평균</b>으로 계산했습니다(표본 수 표시). 2026-12-14 재계산값이며, 4번째 구간은 아직 진행 중이라 매일 늘어납니다. 평균은 오래 걸린 구역(20년 넘게 걸린 곳)의 영향으로 위로 치우칩니다.</li>'
         + '  </ul>'
         + '  </div>'
         + '</details>';
@@ -1168,7 +1174,7 @@
     version: V,
     agenda: function () { return { ok: AG.ok, items: AG_ITEMS.length }; },
     sun: SUN,
-    delay: function () { return DM_STAGES.map(function (s) { return { k: s.k, a: s.a, b: s.b, med: s.med, n: s.n }; }); },
+    delay: function () { return DM_STAGES.map(function (s) { return { k: s.k, a: s.a, b: s.b, avg: s.avg, n: s.n }; }); },
     store: function () { return { right: stRight(), gap: stGap(), verdict: stVerdict().v }; },
     glass: function () { return { v: GL.v, contrast: GL.contrast, attr: document.documentElement.getAttribute('data-sg5-glass') }; }
   };
