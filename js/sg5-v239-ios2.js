@@ -104,6 +104,9 @@ html[data-theme="dark"] .ig2-eyebrow { color: #64d2ff; }
 .ig2-dek { margin: 3px 0 0; font-size: .69rem; font-weight: 600; letter-spacing: -.01em; color: var(--i2-sub); line-height: 1.4; word-break: keep-all; }
 .ig2-note { margin: 11px 0 0; font-size: .64rem; line-height: 1.55; color: var(--i2-sub); font-weight: 500; word-break: keep-all; }
 .ig2-note b { color: var(--i2-ink); font-weight: 800; }
+/* v373 · 도보 카드의 시간 기준을 한눈에 — 7분(경계)과 18분(중앙)이 같은 줄에서 설명된다 */
+.ig2-note.ig2-note-basis { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(14, 165, 233, .08); color: var(--i2-ink); font-size: .66rem; font-weight: 700; }
+.ig2-note.ig2-note-basis em { flex: 0 0 auto; font-style: normal; font-size: .58rem; font-weight: 900; letter-spacing: -.02em; padding: 1px 6px; border-radius: 999px; background: rgba(14, 165, 233, .16); color: #0369a1; }
 .ig2-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--i2-line); font-size: .7rem; }
 .ig2-kv:first-child { border-top: 0; }
 .ig2-kv span { color: var(--i2-sub); font-weight: 600; min-width: 0; }
@@ -1358,7 +1361,7 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
             + '</div>';
         }).join('')
         + '</div>'
-        + '<p class="ig2-note">가장 가까운 구역 경계에서 출발한 최단 시간입니다. 구역 안 위치에 따라 달라집니다(중앙에서 서동역 18분).</p>';
+        + '<p class="ig2-note ig2-note-basis"><em>기준</em><span>가장 가까운 <b>구역 경계</b>에서 출발한 최단 시간입니다. 구역 안 위치에 따라 달라져, 중앙(557-16)에서 출발하면 <b>서동역 18분</b>·서명초 8분입니다.</span></p>';
     }
     paint();
     whenVisible(sec, paint);

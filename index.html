@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v373.1';
+      window.SG5_BUILD_VERSION = 'v373.2';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17321,10 +17321,6 @@ window.SG5Share = (function () {
       color: var(--sky-ink); line-height: 1.2;
     }
     #walkCommute .wk-tile-s { display: block; font-size: 0.64rem; font-weight: 700; color: var(--sky-ink-3); }
-    /* v373 · 시간의 기준(경계 최단)을 카드 맨 위에 한 줄로 — 타일과 각주 사이 숫자 차이를 없앤다 */
-    #walkCommute .wk-basis { margin: 2px 0 10px; font-size: 0.7rem; font-weight: 600; line-height: 1.5; color: var(--sky-ink-3); }
-    #walkCommute .wk-basis b { color: var(--sky-ink-1, #0F295C); font-weight: 800; }
-    :root[data-theme="dark"] #walkCommute .wk-basis b { color: #DCE8F6; }
 
     #walkCommute .wk-tabs {
       display: flex; gap: 6px; margin: 0 0 6px; padding: 2px 0 4px;
@@ -17492,11 +17488,10 @@ window.SG5Share = (function () {
 <section class="section wk-sec" id="walkCommute" aria-labelledby="wkTitle">
   <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>도보 · 경사 · 통학 · 출퇴근</span>
   <h2 id="wkTitle">역·학교까지 걸어서 몇 분</h2>
-  <p class="wk-basis">가까운 <b>구역 경계</b>에서 출발한 최단 시간입니다. 구역 중앙(557-16)에서는 서동역 <b>18분</b>·서명초 8분입니다.</p>
 
   <div class="wk-sum">
-    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>7분</b><span class="wk-tile-s">400m · 평지 · 경계</span></div>
-    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>17분</b><span class="wk-tile-s">1.1km · 내리막 · 경계</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>7분</b><span class="wk-tile-s">400m · 평지</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>17분</b><span class="wk-tile-s">1.1km · 내리막</span></div>
     <div class="wk-tile"><span class="wk-tile-k">서명초등학교</span><b>2분</b><span class="wk-tile-s">100m · 경계 바로 옆</span></div>
     <div class="wk-tile"><span class="wk-tile-k">서면역</span><b>38분</b><span class="wk-tile-s">189번 + 1호선</span></div>
   </div>
