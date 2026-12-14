@@ -1,0 +1,242 @@
+[
+ {
+  "tag": "initial",
+  "y": 0,
+  "pane": "pane-home",
+  "tab": "home",
+  "tabs": [
+   "홈*/page",
+   "지도/-",
+   "사업/-",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-지도",
+  "y": 2121,
+  "pane": "pane-home",
+  "tab": "home",
+  "tabs": [
+   "홈/-",
+   "지도*/page",
+   "사업/-",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-홈",
+  "y": 2121,
+  "pane": "pane-home",
+  "tab": "home",
+  "tabs": [
+   "홈*/page",
+   "지도/-",
+   "사업/-",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-소통",
+  "y": 172,
+  "pane": "pane-lounge",
+  "tab": "lounge",
+  "tabs": [
+   "홈/-",
+   "지도/-",
+   "사업/-",
+   "시세/-",
+   "소통*/page"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-사업",
+  "y": 0,
+  "pane": "pane-biz",
+  "tab": "biz",
+  "tabs": [
+   "홈/-",
+   "지도/-",
+   "사업*/page",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-홈",
+  "y": 1287,
+  "pane": "pane-home",
+  "tab": "home",
+  "tabs": [
+   "홈*/page",
+   "지도/-",
+   "사업/-",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-시세",
+  "y": 0,
+  "pane": "pane-market",
+  "tab": "market",
+  "tabs": [
+   "홈/-",
+   "지도/-",
+   "사업/-",
+   "시세*/page",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "tab-홈",
+  "y": 1287,
+  "pane": "pane-home",
+  "tab": "home",
+  "tabs": [
+   "홈*/page",
+   "지도/-",
+   "사업/-",
+   "시세/-",
+   "소통/-"
+  ],
+  "mapOpen": false
+ },
+ {
+  "tag": "pager-1-0",
+  "hits": [
+   {
+    "tag": "SPAN",
+    "cls": "sg5-a120c",
+    "txt": "1 / 0",
+    "y": 5259,
+    "h": 18
+   }
+  ]
+ },
+ {
+  "tag": "internal-labels",
+  "hits": [
+   {
+    "t": "도 함께 담깁니다. 일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 같은 UID라 중복으로 들어가지 않습니다.",
+    "cls": "a246-note",
+    "y": 2576
+   },
+   {
+    "t": "Apple 스펙",
+    "cls": "ig3-eyebrow sg5-min11",
+    "y": 3791
+   },
+   {
+    "t": "data/busan_zone_detail.json",
+    "cls": "sg5-min11",
+    "y": 6693
+   },
+   {
+    "t": "산식",
+    "cls": "",
+    "y": 7836
+   },
+   {
+    "t": "산식 —",
+    "cls": "a246-note",
+    "y": 8587
+   },
+   {
+    "t": "data/busan_zone_detail.json",
+    "cls": "sg5-min11",
+    "y": 10618
+   },
+   {
+    "t": "data/busan_zone_detail.json",
+    "cls": "sg5-min11",
+    "y": 11200
+   },
+   {
+    "t": "data/busan_zone_detail.json",
+    "cls": "sg5-min11",
+    "y": 15081
+   },
+   {
+    "t": "산식 —",
+    "cls": "a248-note",
+    "y": 7190
+   },
+   {
+    "t": "어떻게 계산하나요? (권리가액 · 분담금 · 지연비용 산식)",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "산식이 맞는지 3줄로 검산",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "검산은 산식 확인이며 확정 판단이 아닙니다. 감정평가·비례율은 관리처분계획(안)과 조합 통지가 기준입니다.",
+    "cls": "v234-fixed sg5-min11",
+    "y": 7190
+   },
+   {
+    "t": "어떻게 계산했나요? (산식과 가정)",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "어떻게 계산했나요? (안전마진 산식과 자료)",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "1) 예상 안전마진 (시세차익) 산식",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "/* ============================================================\n       확장 기능: 화면 밝기 / 공사비·지연 시뮬레이터 / 1+1·청산 비교\n         ",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "/* ============================================================\n       일일 유입 4종 + 쉼터 운세 (라이브 · Apps Script 매일 자동 갱신 연동)\n",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "/* ============================================================\n       재개발닷컴형 홈 허브 — 검색 · 바로가기 · 실시간 피드\n       기존 섹션·기능은",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "/* ══════════════════════════════════════════════════════════════\n   부산 정비사업 현황 + 부동산 강의 목록\n   ═════════════════════════",
+    "cls": "",
+    "y": 7190
+   },
+   {
+    "t": "/* ============================================================================\n   서금사5구역 안내 — 주요 일정 · 주변 입주물량 캘린더 (v170",
+    "cls": "",
+    "y": 7190
+   }
+  ],
+  "n": 20
+ },
+ {
+  "tag": "console-total",
+  "n": 1,
+  "items": [
+   [
+    "console:warning",
+    "GoTrueClient@sb-wfpzgrcoutqtcrglxxfx-auth-token:1 (2.120.0) 2026-12-13T23:49:58.018Z Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key."
+   ]
+  ]
+ }
+]
