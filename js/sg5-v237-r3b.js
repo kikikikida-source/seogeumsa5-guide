@@ -663,6 +663,11 @@
       if (m > max) max = m;
       return { s: s, m: m };
     });
+    /* v3751 — 평균값이 우리 구간보다 긴 구간(추진위 승인→조합설립)은 눈금이 막대 끝에
+       붙어 "막대 끝"처럼 보였다. 기준선까지 눈금 범위에 넣고 5% 여유를 두어
+       회색 눈금이 늘 막대 안쪽에 서게 한다. */
+    rows.forEach(function (r) { if (r.s.avg > max) max = r.s.avg; });
+    max = max * 1.05;
     var lateIdx = 0;
     rows.forEach(function (r, i) { if (r.m - r.s.avg > rows[lateIdx].m - rows[lateIdx].s.avg) lateIdx = i; });
     box.innerHTML = rows.map(function (r, i) {
