@@ -1295,7 +1295,7 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
         '<button type="button" class="a246-btn" id="a246CalSave">📅 캘린더에 담기</button>' +
         '<button type="button" class="a246-btn ghost" id="a246CalShare">공유</button>' +
         '</div>' +
-        '<p class="a246-note" id="a246CalNote">일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 중복으로 들어가지 않습니다(같은 UID).</p>';
+        '<p class="a246-note" id="a246CalNote">일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 중복으로 들어가지 않습니다.</p>';
       var tools = sec.querySelector('.sc-tools');
       if (tools) insertAfter(tools, card);
       else sec.appendChild(card);
@@ -1321,7 +1321,7 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
       var mine = lsGet('sg5_dday_v1', []);
       var note = card.querySelector('#a246CalNote');
       if (note) note.innerHTML = '내 서류 D-Day <b>' + (Array.isArray(mine) ? mine.length : 0) + '건</b>도 함께 담깁니다. ' +
-        '일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 같은 UID라 중복으로 들어가지 않습니다.';
+        '일정이 바뀌면 다시 담아 주세요. 이미 담은 일정은 또 담겨도 중복으로 들어가지 않습니다.';
     }
     function upcomingEvents() {
       var out = [];

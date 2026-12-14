@@ -574,7 +574,8 @@
      3. ⑤ 땅 1㎡에 지상 2.89㎡ — #sg5Density
      ═══════════════════════════════════════════════════════════════════════ */
   var DENS = {
-    area: 193895,            /* data/busan_zone_detail.json — 구역면적 */
+    area: 193895,            /* 부산 정비구역 상세자료 속성 — 구역면적 */
+    areaGosi: 194548.10,     /* 금정구 고시 제2024-113호 — 정비구역 면적 */
     rr: 288.91,              /* 용적률(%) */
     bcLow: 13.39, bcHigh: 21.37,
     dong: 26, ug: 7, fl: 49,
@@ -665,7 +666,7 @@
       + '<p class="sg5c-lead">땅 1㎡에 지상 <b>2.89㎡</b>가 올라갑니다.</p>'
       + '<div class="sg5c-big"><b>2.89</b><u>㎡</u><em>땅 1㎡당 지상 연면적</em></div>'
       + '<div class="sg5d-kpi">'
-      + '<div class="sg5d-k"><u>구역면적</u><b>' + n0(DENS.area) + '<small>㎡</small></b></div>'
+      + '<div class="sg5d-k"><u>구역면적(상세자료)</u><b>' + n0(DENS.area) + '<small>㎡</small></b></div>'
       + '<div class="sg5d-k"><u>지상 연면적(계산)</u><b>' + n0(DENS.ground) + '<small>㎡</small></b></div>'
       + '<div class="sg5d-k"><u>용적률</u><b>' + DENS.rr.toFixed(2) + '<small>%</small></b></div>'
       + '<div class="sg5d-k"><u>건폐율(BL별)</u><b>' + DENS.bcLow.toFixed(1) + '~' + DENS.bcHigh.toFixed(1) + '<small>%</small></b></div>'
@@ -675,13 +676,16 @@
       + densAxis('bc')
       + '<ul class="sg5d-facts">'
       + '<li><span>규모</span><b>' + DENS.dong + '개동 · 지하 ' + DENS.ug + '층 · 지상 ' + DENS.fl + '층</b></li>'
-      + '<li><span>상한용적률(JSON 표기)</span><b>' + esc(DENS.upper) + '</b></li>'
+      + '<li><span>상한용적률(자료 표기)</span><b>' + esc(DENS.upper) + '</b></li>'
       + '<li><span>부산 용적률 ' + DENS.rrN + '곳</span><b>중앙값 ' + DENS.rrMed.toFixed(2) + '% · 상위 ' + ((DENS.rrAbove + 1) / DENS.rrN * 100).toFixed(1) + '%</b></li>'
       + '<li><span>부산 건폐율 ' + DENS.bcN + '곳</span><b>중앙값 ' + DENS.bcMed.toFixed(2) + '%</b></li>'
+      + '<li><span>고시 정비구역 면적</span><b>194,548.10㎡ · 금정구 고시 제2024-113호</b></li>'
       + '</ul>'
       + '<p class="sg5c-foot"><i class="sg5c-date">' + ico('i-calendar', 9) + '기준일 ' + DENS.asof + '</i>'
-      + '구역면적·용적률·건폐율 <b>data/busan_zone_detail.json</b>(브이월드) · 지상 연면적은 <b>계산값</b>(193,895 × 288.91%)입니다. '
-      + '지하를 포함한 gfa 781,588㎡는 쓰지 않았습니다. 상한용적률은 BL별 표기 그대로 옮겼습니다.</p>'
+      + '구역면적·용적률·건폐율은 <b>부산 정비구역 상세자료(브이월드)</b> · 지상 연면적은 <b>계산값</b>(193,895 × 288.91%)입니다. '
+      + '고시(2024-113호) 정비구역 면적은 <b>194,548.10㎡</b>로, 여기서 쓰는 상세자료 값(193,895㎡)과 0.3% 차이가 있고, '
+      + '고시 용적률(288.91%)은 고시 면적 기준이라 이 카드의 연면적은 <b>약 2,000㎡ 작게</b> 나옵니다. '
+      + '지하를 포함한 전체 연면적 781,588㎡는 쓰지 않았습니다. 상한용적률은 BL별 표기 그대로 옮겼습니다.</p>'
       + '</div>';
   }
 

@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v372';
+      window.SG5_BUILD_VERSION = 'v373';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -17321,6 +17321,10 @@ window.SG5Share = (function () {
       color: var(--sky-ink); line-height: 1.2;
     }
     #walkCommute .wk-tile-s { display: block; font-size: 0.64rem; font-weight: 700; color: var(--sky-ink-3); }
+    /* v373 · 시간의 기준(경계 최단)을 카드 맨 위에 한 줄로 — 타일과 각주 사이 숫자 차이를 없앤다 */
+    #walkCommute .wk-basis { margin: 2px 0 10px; font-size: 0.7rem; font-weight: 600; line-height: 1.5; color: var(--sky-ink-3); }
+    #walkCommute .wk-basis b { color: var(--sky-ink-1, #0F295C); font-weight: 800; }
+    :root[data-theme="dark"] #walkCommute .wk-basis b { color: #DCE8F6; }
 
     #walkCommute .wk-tabs {
       display: flex; gap: 6px; margin: 0 0 6px; padding: 2px 0 4px;
@@ -17488,10 +17492,11 @@ window.SG5Share = (function () {
 <section class="section wk-sec" id="walkCommute" aria-labelledby="wkTitle">
   <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>도보 · 경사 · 통학 · 출퇴근</span>
   <h2 id="wkTitle">역·학교까지 걸어서 몇 분</h2>
+  <p class="wk-basis">가까운 <b>구역 경계</b>에서 출발한 최단 시간입니다. 구역 중앙(557-16)에서는 서동역 <b>18분</b>·서명초 8분입니다.</p>
 
   <div class="wk-sum">
-    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>7분</b><span class="wk-tile-s">400m · 평지</span></div>
-    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>17분</b><span class="wk-tile-s">1.1km · 내리막</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">4호선 서동역</span><b>7분</b><span class="wk-tile-s">400m · 평지 · 경계</span></div>
+    <div class="wk-tile"><span class="wk-tile-k">1호선 온천장역</span><b>17분</b><span class="wk-tile-s">1.1km · 내리막 · 경계</span></div>
     <div class="wk-tile"><span class="wk-tile-k">서명초등학교</span><b>2분</b><span class="wk-tile-s">100m · 경계 바로 옆</span></div>
     <div class="wk-tile"><span class="wk-tile-k">서면역</span><b>38분</b><span class="wk-tile-s">189번 + 1호선</span></div>
   </div>
@@ -27132,7 +27137,9 @@ window.SG5Share = (function () {
 
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
     <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
-      <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+      <!-- v373 · 닫기 × 와 듣기 미니 컨트롤을 시트 맨 위 고정 머리줄에 둔다.
+           (예전에는 × 가 본문 위에 떠 있어 스크롤하면 글자를 덮었다) -->
+      <div class="nm-topbar" id="newsTopbar">
       <!-- v365 · 상단 우측 헤드폰은 걷어냈다 — 듣기·글자 크기·공유는 기사 메타 줄 오른쪽 [🔊][가가][↗] -->
       <!-- v316 · 재생 중에만 내려오는 한 줄 미니 컨트롤 -->
       <div class="nm-audio-mini" id="newsAudioMini" hidden>
@@ -27144,6 +27151,8 @@ window.SG5Share = (function () {
         <button type="button" class="nm-mini-toggle nm-mini-rate" id="newsAudioRate" aria-label="재생 배속 1.0× — 누르면 다음 배속" title="누를 때마다 1.0× → 1.25× → 1.5× → 1.75× → 2.0×">1.0×</button>
         <button type="button" class="nm-mini-toggle" id="newsAudioCont" aria-label="전체 이어 듣기" aria-pressed="false">전체</button>
         <button type="button" class="nm-mini-btn nm-mini-stop" id="newsAudioStop" aria-label="듣기 정지"><span aria-hidden="true">■</span></button>
+      </div>
+      <button type="button" class="news-modal-close" onclick="closeNewsModal()" aria-label="기사 상세 닫기"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
       </div>
       <!-- v229 — 기사 전체를 가로 scroll-snap 슬라이드로 한 번만 렌더링한다 (JS 가 넘기는 동안 DOM 을 건드리지 않는다) -->
       <div class="nm-flip-stage" id="newsFlipStage"></div>
@@ -35024,6 +35033,22 @@ var MYE_LUNAR_BITS = [
          (아이폰도 탭을 바꾸면 새 화면을 그 자리에 바로 보여 줍니다.) */
       function sg5ScrollInstant(y) {
         y = Math.max(0, Math.round(Number(y) || 0));
+        /* v373 · 지도 전체화면처럼 html{overflow:hidden} 으로 스크롤을 잠근 동안에는
+           scrollTo 가 먹지 않는다. 잠금이 풀린 뒤 다시 맞춰, 탭을 눌렀는데도
+           화면이 옛 위치에 남는 일을 없앤다. */
+        try {
+          var de0 = document.documentElement;
+          if (de0.style.overflow === 'hidden') {
+            var tries0 = 0;
+            (function redo() {
+              if (++tries0 > 40) return;
+              if (de0.style.overflow === 'hidden') { setTimeout(redo, 40); return; }
+              try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+              catch (e0) { try { window.scrollTo(0, y); } catch (e1) {} }
+            })();
+            return;
+          }
+        } catch (e0) {}
         try {
           window.scrollTo({ top: y, left: 0, behavior: 'instant' });
         } catch (e) {
@@ -35140,11 +35165,12 @@ var MYE_LUNAR_BITS = [
         var secs = document.getElementById('pane-' + tab).querySelectorAll('.section');
         for (var k = 0; k < secs.length; k++) secs[k].classList.add('in');
         if (opts.scroll !== false) {
-          /* opts.scroll === true 는 "맨 위로" (검색 등), 옵션이 없으면 그 탭의 기억 위치로 */
-          var restoreY = 0;
-          if (opts.scroll !== true && prevTab && prevTab !== tab && SG5_SCROLL[tab]) restoreY = SG5_SCROLL[tab];
-          sg5ScrollInstant(restoreY);
-          if (!restoreY) sg5SaveScroll(tab, 0);
+          /* v373 · 탭을 바꾸면 늘 그 화면 맨 위에서 연다.
+             (예전에는 탭마다 마지막 위치를 기억해 되돌아갔는데, 지도 탭을 다녀오면
+              홈이 2,047px 중간에서 열리는 등 '엉뚱한 데서 시작' 제보가 있었다.
+              같은 탭 안에서 모달·시트를 닫을 때는 opts.scroll === false 라 위치가 그대로다.) */
+          sg5ScrollInstant(0);
+          sg5SaveScroll(tab, 0);
         }
         if (opts.keepHash !== true) clearHashForTab(tab);
         try { sessionStorage.setItem('sg5_rv_tab', tab); } catch (e) {}
@@ -35326,20 +35352,17 @@ var MYE_LUNAR_BITS = [
             else allTabs[ti].removeAttribute('aria-current');
           }
           if (act === 'map') {
-            showTab('home', { scroll: false });
-            for (var tj = 0; tj < allTabs.length; tj++) {
-              var onMap = allTabs[tj] === navActionBtn;
-              allTabs[tj].classList.toggle('is-active', onMap);
-              if (onMap) allTabs[tj].setAttribute('aria-current', 'page');
-              else allTabs[tj].removeAttribute('aria-current');
-            }
+            /* v373 · 지도 탭은 v312 통합 전체화면 지도가 맡는다.
+               예전에는 여기서 홈 화면을 #location 까지 스크롤해 두었는데, 지도를 닫으면
+               홈이 그 중간(2,047px)에 남아 '홈을 눌렀는데 홈 처음이 아닌' 원인이었다.
+               지도는 화면 전체로 열리므로 뒤 화면은 홈 맨 위에 그대로 두고,
+               탭 활성 표시(지도)는 v312 가 지도가 열린 동안만 켠다. */
+            if (typeof window.sg5OpenMap === 'function') { window.sg5OpenMap(); return; }
             var locEl = document.getElementById('location');
-            if (locEl) {
-              /* v241 · 지도 탭은 탭을 누른 그 프레임에 곧바로 착지한다.
-                 (즉시 이동 + 착지 보정 — sg5JumpNow 주석 참고) */
-              sg5JumpNow(locEl);
+            if (locEl && typeof window.SG5_MAPFS === 'object' && window.SG5_MAPFS.enter) {
+              showTab('home', { scroll: false });
+              window.SG5_MAPFS.enter();
             }
-            if (window.SG5Nav) { try { window.SG5Nav.anchorJump('location'); } catch (e) {} }
           } else if (act === 'search') {
             showTab('home', { scroll: true });
             for (var tk = 0; tk < allTabs.length; tk++) {
@@ -35369,11 +35392,9 @@ var MYE_LUNAR_BITS = [
         if (tabBtn) {
           e.preventDefault();
           var tabName = tabBtn.getAttribute('data-tab');
+          /* v373 · 소통 탭은 맨 위에서 연다. (예전에는 #comments 로 172~207px 내려가
+             제목과 `사랑방 ↔ 자료·투표` 전환이 잘린 채 열렸다) */
           showTab(tabName);
-          if (tabName === 'lounge') {
-            var cs = document.getElementById('comments');
-            if (cs) sg5JumpNow(cs);
-          }
           return;
         }
         var go = e.target.closest('[data-go]');
@@ -39630,7 +39651,7 @@ var MYE_LUNAR_BITS = [
   function beLoad(urls, i) {
     i = i || 0;
     if (i >= urls.length) {
-      beSync('서버 목록을 받지 못해 <b>내장 기본 목록</b>(' + BE.length + '건)을 보여 주고 있습니다.', false);
+      beSync('새 목록을 받지 못해 <b>기본 목록</b>(' + BE.length + '건)으로 보여 드리고 있습니다.', false);
       return;
     }
     var url = urls[i] + (urls[i].indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
@@ -39639,13 +39660,13 @@ var MYE_LUNAR_BITS = [
       return r.json();
     }).then(function (json) {
       if (!beApply(json)) throw new Error('empty');
-      beSync('서버 목록 <b>' + BE.length + '건</b>을 불러왔습니다 · 매일 07:45 자동 갱신', true);
+      beSync('새 소식 <b>' + BE.length + '건</b>을 받았습니다 · 매일 07:45 자동 갱신', true);
     }).catch(function () { beLoad(urls, i + 1); });
   }
 
   if (beList) {
     if (location.protocol === 'file:') {
-      beSync('파일로 연 화면이라 <b>내장 기본 목록</b>(' + BE.length + '건)을 보여 줍니다.', false);
+      beSync('파일로 연 화면이라 <b>기본 목록</b>(' + BE.length + '건)으로 보여 드립니다.', false);
     } else {
       var beUrls = [];
       if (window.SG5_EDU_API) beUrls.push(window.SG5_EDU_API);
@@ -49387,7 +49408,8 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     var ITEMS = [
       {
         tag: '서금사13', tone: 'hot',
-        title: '정비구역 지정(안) 공람 12/7 마감',
+        /* v373 · 12.07 마감된 공람 — 오늘 기준으로 "마감" 이 드러나게 */
+        title: '정비구역 지정(안) 공람 ' + (Date.now() >= new Date('2026-12-08T00:00:00+09:00').getTime() ? '마감 (12/7)' : '12/7 마감'),
         meta: '금정구 공고 제2026-1416호 · 2026.11.04 게시',
         body: '서금사13 재개발사업 정비계획 결정 및 정비구역 지정(안) 공람이 <b>2026.11.04 ~ 12.07</b> ' + (Date.now() >= new Date('2026-12-08T00:00:00+09:00').getTime() ? '마감됐습니다' : '진행됩니다') + '(서동 141번지 일원). 공람 도서는 금정구청 건축과에 비치되어 있고, 의견 제출 방법은 공고문으로 확인해야 합니다.',
         href: 'https://www.busan.go.kr/news/gosiboard/view?articlNo=2&curPage=2&dataNo=113195'
@@ -50889,11 +50911,12 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     var KAP = 'https://kadeora.app/apt/';
     var KREG = 'https://kadeora.app/apt/region/%EB%B6%80%EC%82%B0';
 
-    /* ── 지금 청약 중 · 발표 대기 (2026.12.07 확인) ── */
+    /* ── 지금 청약 중 · 발표 대기 (2026.12.14 확인) ── */
     var live = [
       { gu: '기장', name: '일광 THE S', loc: '기장군 일광읍 이천리 345-1 일원',
         size: '1,968세대(일반 1,443)', when: '특공 12.7 · 1순위 12.8 · 2순위 12.9 · 발표 12.15 · 계약 12.28~30',
         price: '9억 7,000만~41억', move: '2029.07', tag: '접수 중 (~12.9)', tone: 'soon',
+        until: '2026-12-09', pastTag: '접수 마감 · 발표 12.15',
         src: '청약홈 공고', link: AH + '2026000588&pblancNo=2026000588' },
       { gu: '부산진', name: '부산연지자이2차 잔여세대', loc: '부산진구 연지동 초연로 11',
         size: '45호(39㎡ 20 · 59㎡ 25)', when: '접수 7.23~12.23 · 발표·계약 12.23 · 유주택자도 신청',
@@ -50914,6 +50937,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       { gu: '연제', name: '연산역 수자인 센트리오', loc: '연제구 연산동 580-4 일원',
         size: '139세대', when: '접수 11.30~12.2 마감 · 발표 12.8(화) · 서류 12.9~13 · 계약 12.21~23',
         price: '6억 5,357만~9억 1,562만', move: '2029.12', tag: '발표 대기 · 12.8', tone: 'soon', wait: true,
+        until: '2026-12-08', pastTag: '발표 완료 · 계약 12.21~23',
         src: '청약홈 공고', link: AH + '2026000510&pblancNo=2026000510' }
     ];
 
@@ -51122,6 +51146,19 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       { gu: '금정', name: '래미안장전', sub: '금정 장전동', info: '1,938세대 · 2017.09', by: '삼성물산', link: 'https://www.raemian.co.kr' }
     ];
 
+    /* v373 · 지난 일정은 '마감'으로 — 오늘 날짜와 견줘 표기를 바로잡는다.
+       (12.9에 끝난 접수가 12.14에도 '접수 중'으로 남아 있었다) */
+    var TODAY_ISO = (function () {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    })();
+    live.forEach(function (o) {
+      if (o.until && o.until < TODAY_ISO) {
+        if (o.pastTag) o.tag = o.pastTag;
+        o.tone = 'done';
+      }
+    });
+
     function tone(t) { return t === 'soon' ? 'is-soon' : (t === 'plan' ? 'is-plan' : 'is-done'); }
 
     /* 일정 문구는 ' · '에서만 줄을 바꾸고, 날짜·기간은 쪼개지 않게 */
@@ -51152,7 +51189,7 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     var liveSorted = live.slice().sort(function (a, b) { return (a.wait ? 1 : 0) - (b.wait ? 1 : 0); });
 
     var html = '<div class="sg5ps-sec" data-sec="live">' +
-      '<div class="sg5ps-sec-h"><b>지금 청약 중·발표 대기 <em id="psLiveN">' + live.length + '</em></b><span>접수 기간 안에만 신청</span></div>' +
+      '<div class="sg5ps-sec-h"><b>지금 청약 중·발표 대기 <em id="psLiveN">' + live.length + '</em></b><span>' + TODAY_ISO.replace(/-/g, '.') + ' 확인 · 접수 기간 안에만 신청</span></div>' +
       liveSorted.map(function (o) { return card(o, 'live'); }).join('') +
     '</div>';
 
@@ -54364,6 +54401,36 @@ html.sg5-december-xmas #rvHeader {
   padding: 14px 10px calc(12px + env(safe-area-inset-bottom, 0px));
 }
 #newsModalCard .news-modal-close { z-index: 6; }
+/* v373 · 시트 맨 위 고정 머리줄 — 닫기 × 가 본문 글자 위에 떠서 덮지 않도록.
+   머리줄은 스크롤과 무관하게 제자리에 있고, 기사 본문(무대)은 그 아래에서 시작한다. */
+#newsModalCard .nm-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 0 4px;
+  position: relative;
+  z-index: 6;
+  background: linear-gradient(180deg, #fdfaf0 0%, #fbf7ec 100%);
+}
+#newsModalCard .nm-topbar .news-modal-close {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+}
+#newsModalCard .nm-topbar .nm-audio-mini {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 8px 0 0 !important;
+}
+:root[data-theme] #newsModalCard .nm-topbar {
+  background: linear-gradient(180deg, #fdfaf0 0%, #fbf7ec 100%);
+}
 #newsModalCard:focus, #newsModalCard:focus-visible { outline: none; }
 #newsModalCard::before { flex: 0 0 auto; }
 @media (max-width: 719px) {

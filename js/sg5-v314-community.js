@@ -1081,19 +1081,9 @@
       var id = decodeURIComponent(m[1]);
       first.then(function () { if (findPost(id)) openPost(id, { push: false }); });
     }
-    /* 하단 `커뮤니티` 탭을 누르면 커뮤니티 글이 바로 보이게 (맨 위에서 시작할 때만) */
-    var loungeTab = D.querySelector('.rv-tab[data-tab="lounge"]');
-    if (loungeTab) {
-      loungeTab.addEventListener('click', function () {
-        setTimeout(function () {
-          if (D.body.getAttribute('data-rv-tab') !== 'lounge') return;
-          if ((W.scrollY || W.pageYOffset || 0) > 90) return;
-          var sec = $('comments');
-          if (!sec || sec.offsetParent === null) return;
-          try { sec.scrollIntoView({ block: 'start' }); } catch (e) { sec.scrollIntoView(); }
-        }, 280);
-      });
-    }
+    /* v373 · 하단 `소통` 탭은 화면 맨 위에서 연다.
+       예전에는 누를 때마다 #comments 까지 스크롤해(약 200px) 화면 제목과
+       `사랑방 ↔ 자료·투표` 전환이 잘린 채 열렸다. 커뮤니티 글은 바로 아래에서 시작한다. */
     /* 홈 실시간 피드가 커뮤니티 글을 쓸 수 있게 */
     W.sg5CommunityTop = function () { return allPosts().slice().sort(function (a, b) { return (parseDate(b.created_at) || 0) - (parseDate(a.created_at) || 0); }); };
     W.sg5CommunityAgo = timeAgo;

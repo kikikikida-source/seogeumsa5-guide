@@ -749,7 +749,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     var sec = $('rgSummary'); if (!sec) return true;
     if (sec.querySelector('.ig3-spec-card')) return true;
     var anchor = sec.querySelector('.rg-judge');
-    var c = cardShell('ig3-spec-card', 'i-buildings', 'Apple 스펙', '고시에 적힌 건축 계획',
+    var c = cardShell('ig3-spec-card', 'i-buildings', '사업 개요', '고시에 적힌 건축 계획',
       '금정구 고시 제2024-113호 7. 건축계획 값을 그대로 옮겼습니다.');
     var b = body(c);
     var specs = [
@@ -979,7 +979,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (!groups.length) return true;
     var c = sec.querySelector('.ig3-newscat');
     if (!c) {
-      c = cardShell('ig3-newscat', 'i-news', 'Apple News', '오늘 지면의 카테고리 비중',
+      c = cardShell('ig3-newscat', 'i-news', '오늘의 신문', '오늘 지면의 카테고리 비중',
         '카테고리를 누르면 그 면만 남습니다. 다시 누르면 전체로 돌아옵니다.');
       paper.parentNode.insertBefore(c, paper);
     }
@@ -1171,7 +1171,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (!anchor) return true;
     var c = sec.querySelector('.ig3-files-card');
     if (!c) {
-      c = cardShell('ig3-files-card', 'i-folder', 'iOS 파일', '원문 파일',
+      c = cardShell('ig3-files-card', 'i-folder', '고시·원문 파일', '원문 파일',
         '누르면 앱 안의 PDF 리더로 바로 열립니다.');
       var b0 = body(c);
       b0.innerHTML = '<div class="ig3-files">' + keys.map(function (k) { return fileRow(k, docs[k]); }).join('') + '</div>'

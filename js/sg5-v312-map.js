@@ -159,7 +159,8 @@
     else sec.insertBefore(box, sec.firstChild);
     D.getElementById('sg5MapEntryCard').addEventListener('click', function (e) {
       e.preventDefault();
-      openMap();
+      /* v373 · 이 카드에서 들어온 길은 그 카드로 돌아온다(홈 위) */
+      openMap({ keep: 1 });
     });
   }
 
@@ -171,18 +172,54 @@
     // 지도 모듈이 늦게 뜨면 몇 번 더 시도
     if (!D.querySelector('.um-card')) setTimeout(ensureUnified, 260);
   }
-  function openMap() {
+
+  /* ── v373 · 하단 탭 활성 표시를 '실제 화면'과 맞춘다 ─────────────────────
+     지도는 탭 패널이 아니라 화면 전체를 덮는 별도 화면이다. 예전에는 지도가 열려 있는데
+     활성 패널은 pane-home 이고, 지도를 닫아도 탭은 `지도` 활성 그대로 남아
+     '지금 내가 어디에 있는지' 표시가 거짓이 됐다.
+     → 지도가 열린 동안에만 `지도` 를 켜고, 닫히면 돌아온 탭(보통 홈)을 다시 켠다. */
+  function setTabActive(key) {
     var tabs = D.querySelectorAll('.rv-tab');
     for (var i = 0; i < tabs.length; i++) {
-      var isMap = tabs[i].getAttribute('data-nav-action') === 'map';
-      tabs[i].classList.toggle('is-active', isMap);
-      if (isMap) tabs[i].setAttribute('aria-current', 'page');
+      var isMapBtn = tabs[i].getAttribute('data-nav-action') === 'map';
+      var on = key === 'map' ? isMapBtn : (!isMapBtn && tabs[i].getAttribute('data-tab') === key);
+      tabs[i].classList.toggle('is-active', on);
+      if (on) tabs[i].setAttribute('aria-current', 'page');
       else tabs[i].removeAttribute('aria-current');
     }
+  }
+  W.sg5MapTabActive = setTabActive;
+
+  /* 지도(.um-card)가 전체화면이 되고 풀리는 순간을 그대로 지켜본다 —
+     ✕ · ESC · 뒤로가기 어느 길로 닫아도 탭 표시가 함께 돌아온다. */
+  function watchFs() {
+    var card = D.querySelector('.um-card');
+    if (!card || card.__v373fs) return;
+    card.__v373fs = 1;
+    var last = card.classList.contains('is-fs');
+    try {
+      new MutationObserver(function () {
+        var now = card.classList.contains('is-fs');
+        if (now === last) return;
+        last = now;
+        if (now) setTabActive('map');
+        else setTabActive(D.body.getAttribute('data-rv-tab') || 'home');
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+
+  function openMap(opts) {
+    opts = opts || {};
     try { if (typeof W.rvShowTab === 'function') W.rvShowTab('home', { scroll: false }); } catch (e) {}
+    /* 뒤 화면은 늘 홈 맨 위 — 지도를 닫았을 때 홈 중간에서 시작하지 않는다.
+       (#location 진입 카드처럼 '그 자리'로 가는 길은 opts.keep 로 위치를 살린다) */
+    if (!opts.keep) { try { if (typeof W.sg5ScrollInstant === 'function') W.sg5ScrollInstant(0); } catch (e) {} }
+    setTabActive('map');
     ensureUnified();
+    watchFs();
     setTimeout(function () {
       if (W.SG5_MAPFS && W.SG5_MAPFS.enter) { try { W.SG5_MAPFS.enter(); } catch (e) {} }
+      setTabActive('map');
     }, 40);
   }
   W.sg5OpenMap = openMap;
@@ -202,6 +239,8 @@
     }
     if (W.SG5_MAPFS && W.SG5_MAPFS.isOn && W.SG5_MAPFS.isOn()) {
       try { W.SG5_MAPFS.exit(); } catch (err) {}
+      /* 지도를 닫은 뒤에도 탭 표시는 방금 누른 탭 하나만 */
+      try { setTabActive(tab.getAttribute('data-tab') || 'home'); } catch (e2) {}
     }
   }, true);
 
@@ -213,7 +252,7 @@
     if (typeof orig !== 'function' || orig.__v312) return;
     var f = function (id, opts) {
       var r = orig.apply(this, arguments);
-      if (id === 'location') setTimeout(openMap, 30);
+      if (id === 'location') setTimeout(function () { openMap({ keep: 1 }); }, 30);
       return r;
     };
     f.__v312 = 1;
@@ -227,6 +266,7 @@
   /* ── 5) 부팅 ───────────────────────────────────────────────────────── */
   function boot() {
     buildEntry();
+    watchFs();
     /* 첫 화면에서 지도 카드가 크기를 잃지 않게 한 번 재어 둔다(숨김 상태) */
     setTimeout(function () {
       var m = W.SG5_RG && W.SG5_RG.map;
@@ -236,4 +276,6 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(buildEntry, 1500);
+  setTimeout(watchFs, 1800);
+  setTimeout(watchFs, 3600);
 })();

@@ -481,6 +481,15 @@
       nav.insertBefore(c, nav.firstChild);
       function upd() {
         var all = dots.querySelectorAll('.a120-dot');
+        /* v373 · 넘길 면이 한 장뿐이면(점 0~1개) 카운터를 그리지 않는다.
+           라인업 비교 카드처럼 페이저가 없는 카드에서 점이 비어 있어
+           '1 / 0' 이라는 잘못된 카운터가 생겼다. */
+        if (all.length < 2) {
+          c.hidden = true;
+          if (c.textContent) c.textContent = '';
+          return;
+        }
+        c.hidden = false;
         var on = dots.querySelector('.a120-dot.is-on');
         var idx = on ? Array.prototype.indexOf.call(all, on) + 1 : 1;
         var txt = idx + ' / ' + all.length;
