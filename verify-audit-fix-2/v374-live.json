@@ -1,0 +1,286 @@
+{
+ "390-light": {
+  "header": {
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px rgb(238, 241, 245)",
+   "shadow": "none",
+   "h": 66,
+   "title": {
+    "t": "서금사5구역",
+    "color": "rgb(25, 31, 40)",
+    "size": "17px",
+    "r": {
+     "w": 85,
+     "h": 22,
+     "x": 16,
+     "y": 21
+    }
+   },
+   "chip": {
+    "t": "로그인",
+    "color": "rgb(78, 89, 104)",
+    "bg": "rgb(242, 244, 246)",
+    "r": {
+     "w": 46,
+     "h": 22,
+     "x": 107,
+     "y": 21
+    }
+   },
+   "icons": [
+    {
+     "w": 40,
+     "h": 40,
+     "x": 208,
+     "y": 12
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 250,
+     "y": 12
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 292,
+     "y": 12
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 334,
+     "y": 12
+    }
+   ],
+   "iconColor": "rgb(51, 61, 75)",
+   "svg": {
+    "w": 22,
+    "color": "rgb(51, 61, 75)"
+   },
+   "contrastIcon": 11,
+   "largeTitle": "none",
+   "docW": 390,
+   "scrollW": 390,
+   "firstCardY": 70
+  },
+  "theme": "light",
+  "docH": 3969,
+  "map": {
+   "active": "map",
+   "umCls": "um-card is-busan is-fs",
+   "umVisible": true,
+   "y": 0
+  },
+  "search": {
+   "formVisible": true,
+   "formY": 709,
+   "dimOn": true,
+   "dimOpacity": "1"
+  },
+  "calc": {
+   "docH": 5936,
+   "paneH": 5301,
+   "chips": 21,
+   "chipLabels": [
+    "감정가·대지지분 간편 역산기",
+    "내 분담금 계산하기",
+    "내 돈 계산 · 민감도",
+    "상가·근생 계산",
+    "받은 서류 스스로 확인",
+    "숫자를 그림으로"
+   ],
+   "vis": [
+    "sg5c2-pick",
+    "calc"
+   ],
+   "pickFade": true,
+   "a120nav": 0
+  },
+  "bizStatus": 13024,
+  "foot": {
+   "label": "출처·산정 기준▾",
+   "closedH": 46,
+   "openH": 254,
+   "sec": "scheduleCal",
+   "body": "출처 · 시공사 회신 공문(2026. 10. 28.) · 금정구 고시 제2024-113호 · 청약홈 입주자모집공고 · 한국부동산원 입주예정물량정",
+   "n": 30
+  }
+ },
+ "360-light": {
+  "header": {
+   "bg": "rgb(255, 255, 255)",
+   "border": "1px rgb(238, 241, 245)",
+   "shadow": "none",
+   "h": 66,
+   "title": {
+    "t": "서금사5구역",
+    "color": "rgb(25, 31, 40)",
+    "size": "16.5px",
+    "r": {
+     "w": 80,
+     "h": 22,
+     "x": 16,
+     "y": 22
+    }
+   },
+   "chip": {
+    "t": "로그인",
+    "color": "rgb(78, 89, 104)",
+    "bg": "rgb(242, 244, 246)",
+    "r": {
+     "w": 46,
+     "h": 22,
+     "x": 101,
+     "y": 22
+    }
+   },
+   "icons": [
+    {
+     "w": 40,
+     "h": 40,
+     "x": 184,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 224,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 264,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 304,
+     "y": 13
+    }
+   ],
+   "iconColor": "rgb(51, 61, 75)",
+   "svg": {
+    "w": 21,
+    "color": "rgb(51, 61, 75)"
+   },
+   "contrastIcon": 11,
+   "largeTitle": "none",
+   "docW": 360,
+   "scrollW": 360,
+   "firstCardY": 70
+  },
+  "theme": "light",
+  "docH": 4019,
+  "map": {
+   "active": "map",
+   "umCls": "um-card is-busan is-fs",
+   "umVisible": true,
+   "y": 0
+  },
+  "search": {
+   "formVisible": true,
+   "formY": 665,
+   "dimOn": true,
+   "dimOpacity": "1"
+  },
+  "calc": {
+   "docH": 9573,
+   "paneH": 5417,
+   "chips": 21,
+   "chipLabels": [
+    "감정가·대지지분 간편 역산기",
+    "내 분담금 계산하기",
+    "내 돈 계산 · 민감도",
+    "상가·근생 계산",
+    "받은 서류 스스로 확인",
+    "숫자를 그림으로"
+   ],
+   "vis": [
+    "sg5c2-pick",
+    "calc"
+   ],
+   "pickFade": true,
+   "a120nav": 0
+  },
+  "bizStatus": 16668,
+  "foot": {
+   "label": "출처·산정 기준▾",
+   "closedH": 46,
+   "openH": 159,
+   "sec": "sg5Succession",
+   "body": "기준 2026-12-09근거 · 도시정비법 §39(조합원 지위 양도 제한·상속·배우자/직계존비속 증여 예외), 사이트 FAQ(상속 취득세 특례 ",
+   "n": 35
+  }
+ },
+ "390-dark": {
+  "header": {
+   "bg": "rgb(18, 22, 28)",
+   "border": "1px rgb(35, 42, 51)",
+   "shadow": "none",
+   "h": 66,
+   "title": {
+    "t": "서금사5구역",
+    "color": "rgb(242, 244, 246)",
+    "size": "17px",
+    "r": {
+     "w": 85,
+     "h": 22,
+     "x": 16,
+     "y": 21
+    }
+   },
+   "chip": {
+    "t": "로그인",
+    "color": "rgb(199, 208, 218)",
+    "bg": "rgb(35, 43, 52)",
+    "r": {
+     "w": 46,
+     "h": 22,
+     "x": 107,
+     "y": 21
+    }
+   },
+   "icons": [
+    {
+     "w": 40,
+     "h": 40,
+     "x": 208,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 250,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 292,
+     "y": 13
+    },
+    {
+     "w": 40,
+     "h": 40,
+     "x": 334,
+     "y": 13
+    }
+   ],
+   "iconColor": "rgb(51, 61, 75)",
+   "svg": {
+    "w": 22,
+    "color": "rgb(201, 209, 219)"
+   },
+   "contrastIcon": 1.7,
+   "largeTitle": "none",
+   "docW": 390,
+   "scrollW": 390,
+   "firstCardY": 70
+  },
+  "theme": "dark",
+  "docH": 3969
+ }
+}

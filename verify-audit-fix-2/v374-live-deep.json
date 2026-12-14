@@ -1,0 +1,124 @@
+{
+ "version": "v374",
+ "news": {
+  "listen": 29,
+  "list": 26,
+  "slidesFilled": 3,
+  "slides": 26,
+  "dom": 14224,
+  "fadex": 5
+ },
+ "news_open": {
+  "now": "1",
+  "total": "26",
+  "title": "급락 코스피 반등 모색…SK하닉 자사주 종료·빅테크 실적 변수",
+  "speak": 3,
+  "listen": 29
+ },
+ "news_turned": {
+  "now": "3",
+  "title": "상위 20% 가구 순자산 점유율 65.5%, 집계 이래 최고",
+  "filled": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "speak": 5
+ },
+ "article_x": {
+  "close": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "overlap": false
+ },
+ "dday": [],
+ "foot": {
+  "n": 33,
+  "labels": [
+   "자세히 보기",
+   "출처·산정 기준"
+  ],
+  "secs": [
+   "scheduleCal",
+   "sg5DdayCalendar",
+   "rgSummary",
+   "sg5Density",
+   "delay",
+   "sg5DelayMap",
+   "sg5Cohort",
+   "sg5SiteConditions",
+   "mgmtWhen",
+   "remainFlow",
+   "timeline",
+   "sg5MyYears",
+   "design",
+   "sg5WhoOwns"
+  ]
+ },
+ "calc": {
+  "docH": 5936,
+  "paneH": 5301,
+  "chips": 21,
+  "fade": true,
+  "vis": [
+   "sg5c2-pick",
+   "calc"
+  ]
+ },
+ "calc_pick": {
+  "vis": [
+   "sg5c2-pick",
+   "sg5StoreOwnerCalc"
+  ],
+  "svgs": 9,
+  "w": 358,
+  "h": 788,
+  "docH": 1487
+ },
+ "calc_tabs": [
+  {
+   "tab": "분담금",
+   "pane": "sg5calc-pay",
+   "docH": 1487,
+   "h": 852
+  },
+  {
+   "tab": "세금",
+   "pane": "sg5calc-tax",
+   "docH": 1310,
+   "h": 671
+  },
+  {
+   "tab": "이주비",
+   "pane": "sg5calc-loan",
+   "docH": 1310,
+   "h": 671
+  },
+  {
+   "tab": "안전마진·기타",
+   "pane": "sg5calc-misc",
+   "docH": 3785,
+   "h": 3150
+  }
+ ],
+ "regress": {
+  "homeY": 0,
+  "active": "home",
+  "zeroPager": 0,
+  "docH": 5046
+ },
+ "regress2": {
+  "homeY": 0,
+  "docH": 3969
+ },
+ "errors": [
+  "console:error:Failed to load resource: the server responded with a status of 502 ()",
+  "console:error:Failed to load resource: the server responded with a status of 502 ()",
+  "console:error:Failed to load resource: the server responded with a status of 502 ()"
+ ]
+}
