@@ -1314,10 +1314,17 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
           if (!next || d < next.d) next = { d: d, t: x.title, m: x.m, dd: x.d };
         });
       } catch (e) {}
-      var dd = next ? Math.round((next.d - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000) : null;
+      /* v374 — D-Day 숫자(D-17)는 사업 탭 위 'D-Day 링' 카드 한 곳에서만 보여 준다.
+         여기 캘린더 카드는 '언제'를 적고 같은 숫자를 또 쓰지 않는다. */
+      var now = new Date();
+      var when = '';
+      if (next) {
+        var yLbl = next.d.getFullYear() !== now.getFullYear() ? next.d.getFullYear() + '.' : '';
+        when = yLbl + next.m + (next.dd ? '.' + next.dd : '월');
+      }
       var b = card.querySelector('#a246CalNext'), s = card.querySelector('#a246CalSub');
-      if (b) b.textContent = next ? (dd === 0 ? 'D-DAY' : 'D-' + dd) : '—';
-      if (s) s.textContent = next ? (next.d.getFullYear() + '. ' + pad2(next.m) + (next.dd ? '. ' + pad2(next.dd) : '') + ' · ' + next.t) : '예정된 일정을 불러오지 못했습니다';
+      if (b) b.textContent = next ? when : '—';
+      if (s) s.textContent = next ? (next.t || '') : '예정된 일정을 불러오지 못했습니다';
       var mine = lsGet('sg5_dday_v1', []);
       var note = card.querySelector('#a246CalNote');
       if (note) note.innerHTML = '내 서류 D-Day <b>' + (Array.isArray(mine) ? mine.length : 0) + '건</b>도 함께 담깁니다. ' +

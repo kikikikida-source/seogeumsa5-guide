@@ -1,0 +1,710 @@
+{
+ "header": {
+  "bg": "rgb(255, 255, 255)",
+  "borderBottom": "1px rgb(238, 241, 245)",
+  "shadow": "none",
+  "h": 66,
+  "top": 0,
+  "title": {
+   "text": "서금사5구역",
+   "color": "rgb(25, 31, 40)",
+   "size": "17px",
+   "r": {
+    "w": 85,
+    "h": 22,
+    "x": 16,
+    "y": 21
+   }
+  },
+  "chip": {
+   "text": "로그인",
+   "color": "rgb(78, 89, 104)",
+   "bg": "rgb(242, 244, 246)",
+   "size": "11px",
+   "r": {
+    "w": 46,
+    "h": 22,
+    "x": 107,
+    "y": 21
+   }
+  },
+  "icons": [
+   {
+    "r": {
+     "w": 40,
+     "h": 40,
+     "x": 208,
+     "y": 12
+    },
+    "color": "rgb(51, 61, 75)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "svg": {
+     "w": 22,
+     "h": 22,
+     "color": "rgb(51, 61, 75)",
+     "stroke": "rgb(51, 61, 75)"
+    }
+   },
+   {
+    "r": {
+     "w": 40,
+     "h": 40,
+     "x": 250,
+     "y": 12
+    },
+    "color": "rgb(51, 61, 75)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "svg": {
+     "w": 22,
+     "h": 22,
+     "color": "rgb(51, 61, 75)",
+     "stroke": "rgb(51, 61, 75)"
+    }
+   },
+   {
+    "r": {
+     "w": 40,
+     "h": 40,
+     "x": 292,
+     "y": 12
+    },
+    "color": "rgb(51, 61, 75)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "svg": {
+     "w": 22,
+     "h": 22,
+     "color": "rgb(51, 61, 75)",
+     "stroke": "rgb(51, 61, 75)"
+    }
+   },
+   {
+    "r": {
+     "w": 40,
+     "h": 40,
+     "x": 334,
+     "y": 12
+    },
+    "color": "rgb(51, 61, 75)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "svg": {
+     "w": 22,
+     "h": 22,
+     "color": "rgb(51, 61, 75)",
+     "stroke": "rgb(51, 61, 75)"
+    }
+   }
+  ],
+  "largeTitle": "none",
+  "crumb": "none",
+  "docW": 390,
+  "scrollW": 390
+ },
+ "biz": {
+  "dday": [
+   {
+    "t": "D-17",
+    "sec": "sg5HomeTop",
+    "cls": "sg5sc-d",
+    "pcls": "sg5sc-t"
+   },
+   {
+    "t": "D-17",
+    "sec": "apNumbers",
+    "cls": "ap-num",
+    "pcls": "ap-card"
+   },
+   {
+    "t": "D-17",
+    "sec": "sg5DdayCalendar",
+    "cls": "",
+    "pcls": "v223-it-dd"
+   },
+   {
+    "t": "D-77",
+    "sec": "sg5DdayCalendar",
+    "cls": "",
+    "pcls": "v223-it-dd"
+   },
+   {
+    "t": "D-121",
+    "sec": "sg5DdayCalendar",
+    "cls": "",
+    "pcls": "v223-it-dd"
+   },
+   {
+    "t": "D-198",
+    "sec": "sg5DdayCalendar",
+    "cls": "",
+    "pcls": "v223-it-dd"
+   },
+   {
+    "t": "D-198",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-260",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-321",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-351",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-474",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-504",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-519",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   },
+   {
+    "t": "D-564",
+    "sec": "sg5LeaseTimeline",
+    "cls": "v223-bdg blue sg5-min11",
+    "pcls": "v223-tl-h"
+   }
+  ],
+  "statsText": "12.31다음 일정 · 시공사 공사비 검토 회신 마감다음 일정9곳주변 입주 예정 · 2026. 12 ~ 2028. 10주변 입주4,706세대확인된 공고·부동산원 ",
+  "calNext": "12.31",
+  "calSub": "시공사 공사비 검토 회신 마감"
+ },
+ "calc": {
+  "groups": {
+   "pay": {
+    "chips": [
+     {
+      "k": "rightValueCalc",
+      "t": "감정가·대지지분 간편 역산기",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "calc",
+      "t": "내 분담금 계산하기",
+      "on": true,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5Tornado",
+      "t": "내 돈 계산 · 민감도",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5StoreOwnerCalc",
+      "t": "상가·근생 계산",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5NoticeVerify",
+      "t": "받은 서류 스스로 확인",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "infoGraphic",
+      "t": "숫자를 그림으로",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5V230Info",
+      "t": "사업을 그림으로",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5V234Info",
+      "t": "조합 전체의 돈",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "liquidationVsSale",
+      "t": "분양 vs 현금청산",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "a246Strategy",
+      "t": "보유 · 전세 · 신축",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "v252Jeonse",
+      "t": "전세 끼고 사면 내 돈은…",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "v200Joint",
+      "t": "공동명의 시뮬레이터",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5JointOwnerCalc",
+      "t": "공동명의 설계표",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "a248Report",
+      "t": "내 계산 1장 리포트",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "wishSim",
+      "t": "희망평형 1 · 2 ·…",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "movePrep",
+      "t": "이주 준비 10단계",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5TempHome",
+      "t": "내 돈 계산 · 살 곳",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "maintFee",
+      "t": "입주 후 예상 관리비",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5PaymentLedger",
+      "t": "내가 낸 돈 · 영수증",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5IncomeMatrix",
+      "t": "내 돈 계산 · 소득",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5TenantComp",
+      "t": "내 돈 계산 · 세입자",
+      "on": false,
+      "w": 0,
+      "h": 0
+     }
+    ],
+    "sections": 22,
+    "visible": 0,
+    "visIds": [],
+    "paneH": 0
+   },
+   "tax": {
+    "chips": [
+     {
+      "k": "i0",
+      "t": "입주권 취득세 · 양도세…",
+      "on": true,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5Succession",
+      "t": "권리·팩트 · 지위 승계",
+      "on": false,
+      "w": 0,
+      "h": 0
+     }
+    ],
+    "sections": 3,
+    "visible": 0,
+    "visIds": [],
+    "paneH": 0
+   },
+   "loan": {
+    "chips": [
+     {
+      "k": "i0",
+      "t": "이주비 · 단계별 자금계획",
+      "on": true,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5MoveLoanBlockCheck",
+      "t": "이주비 · 사전 점검",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "loanDsrCalc",
+      "t": "잔금대출 · DSR",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "v200Lease",
+      "t": "임대차 · 명도",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5MoveCountdown",
+      "t": "이주 준비 · 날짜 역산",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5LeaseTimeline",
+      "t": "임대차 · 명도 타임라인",
+      "on": false,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5LeaseLog",
+      "t": "명도 협의 · 기록",
+      "on": false,
+      "w": 0,
+      "h": 0
+     }
+    ],
+    "sections": 8,
+    "visible": 0,
+    "visIds": [],
+    "paneH": 0
+   },
+   "misc": {
+    "chips": [
+     {
+      "k": "i0",
+      "t": "계산기",
+      "on": true,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "k": "sg5BusanSupport",
+      "t": "부산시 · 정비사업 지원금",
+      "on": false,
+      "w": 0,
+      "h": 0
+     }
+    ],
+    "sections": 3,
+    "visible": 0,
+    "visIds": [],
+    "paneH": 0
+   }
+  },
+  "docH": 13024
+ },
+ "docH_biz_status": 13024,
+ "calc_open": "rv-subtab v265-press sg5-h44 is-active",
+ "docH_calc_pay": 5936,
+ "calc_after_open": {
+  "visible": 2,
+  "total": 22,
+  "visIds": [
+   "sg5c2-pick",
+   "calc"
+  ],
+  "tabs": [
+   {
+    "t": "분담금",
+    "on": true,
+    "h": 44
+   },
+   {
+    "t": "세금",
+    "on": false,
+    "h": 44
+   },
+   {
+    "t": "이주비",
+    "on": false,
+    "h": 44
+   },
+   {
+    "t": "안전마진·기타",
+    "on": false,
+    "h": 44
+   }
+  ]
+ },
+ "calc_tabs_click": [
+  {
+   "tab": "분담금",
+   "pane": "sg5calc-pay",
+   "docH": 5936,
+   "paneH": 5301,
+   "visible": 2,
+   "total": 22
+  },
+  {
+   "tab": "세금",
+   "pane": "sg5calc-tax",
+   "docH": 1310,
+   "paneH": 671,
+   "visible": 2,
+   "total": 3
+  },
+  {
+   "tab": "이주비",
+   "pane": "sg5calc-loan",
+   "docH": 1310,
+   "paneH": 671,
+   "visible": 2,
+   "total": 8
+  },
+  {
+   "tab": "안전마진·기타",
+   "pane": "sg5calc-misc",
+   "docH": 3785,
+   "paneH": 3150,
+   "visible": 2,
+   "total": 3
+  }
+ ],
+ "calc_chip_click": {
+  "n": 21,
+  "clicked": "내 분담금 계산하기",
+  "on": true,
+  "visible": 2,
+  "visId": [
+   "sg5c2-pick",
+   "calc"
+  ],
+  "docH": 5936,
+  "before": 5936
+ },
+ "calc_pager": {
+  "a120nav": 0,
+  "pagerText": ""
+ },
+ "calc_chip3": {
+  "chip": "상가·근생 계산",
+  "on": true,
+  "visId": [
+   "sg5c2-pick",
+   "sg5StoreOwnerCalc"
+  ],
+  "svgs": 9,
+  "tables": 0,
+  "w0": 358,
+  "h": 558,
+  "docH": 1257
+ },
+ "foot": {
+  "n": 34,
+  "first": {
+   "label": "자세히 보기▾",
+   "open": false,
+   "h": 0,
+   "sec": "walkCommute"
+  },
+  "secs": [
+   "walkCommute",
+   "scheduleCal",
+   "sg5DdayCalendar",
+   "rgSummary",
+   "sg5Density",
+   "delay",
+   "sg5DelayMap",
+   "sg5Cohort",
+   "sg5SiteConditions",
+   "mgmtWhen",
+   "remainFlow",
+   "timeline"
+  ]
+ },
+ "foot_pick": null,
+ "foot_open_h": 0,
+ "fade": {
+  "n": 1,
+  "end": 0,
+  "pickHas": true,
+  "pickVar": "40px",
+  "sample": [
+   "sg5c2-pick ice-rail sg5-fadex sg5-fx-mid"
+  ]
+ },
+ "touch44": {
+  "count": 15,
+  "sample": [
+   "로그인 46x22",
+   "rv-util 40x40",
+   "rv-util 40x40",
+   "3 40x40",
+   "rv-util 40x40",
+   "내 돈 계산 68x36",
+   "사업 현황 65x36",
+   "권리·팩트 66x36",
+   "목차 53x44",
+   "저장·적용 75x40"
+  ]
+ },
+ "news_before": {
+  "listen": 29,
+  "speak": 3,
+  "npList": 26,
+  "slides": 26,
+  "filled": 3,
+  "listenNodes": 3,
+  "dom": 21780
+ },
+ "news_open": {
+  "listen": 29,
+  "speak": 3,
+  "slides": 26,
+  "filled": 3,
+  "filledIdx": [
+   0,
+   1,
+   2
+  ],
+  "idxNow": "1",
+  "total": "26",
+  "title": "급락 코스피 반등 모색…SK하닉 자사주 종료·빅테크 실적 변수",
+  "dom": 21780
+ },
+ "news_turned": {
+  "listen": 32,
+  "filledIdx": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "idxNow": "3",
+  "title": "상위 20% 가구 순자산 점유율 65.5%, 집계 이래 최고",
+  "scrollLeft": 740
+ },
+ "news_far": {
+  "idxNow": "10",
+  "filledIdx": [
+   5,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "title": "삼성전자, 토종 AI 반도체 리벨리온에 3000억원 지분 투자 검토"
+ },
+ "search": {
+  "clicked": true
+ },
+ "search_dim": {
+  "exists": true,
+  "on": false,
+  "op": "0"
+ },
+ "regress": {
+  "homeY": 0,
+  "activeHome": "home",
+  "paneHome": "block",
+  "zeroPager": 0
+ },
+ "map": {
+  "active": null,
+  "y": 0,
+  "overlay": false
+ },
+ "article_x": {
+  "close": {
+   "x": 336,
+   "y": 41,
+   "w": 44,
+   "h": 44
+  },
+  "title": {
+   "x": 24,
+   "y": 129,
+   "w": 342,
+   "h": 53
+  },
+  "overlap": false
+ },
+ "walk": {
+  "sumTiles": 0,
+  "hasChips": true,
+  "seoDongCount": 9,
+  "h": 0
+ },
+ "dom": {
+  "home": 13859,
+  "biz": 23011,
+  "market": 23011,
+  "lounge": 25964
+ },
+ "errors": [
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+  "console:error:Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)",
+  "console:error:Failed to load resource: the server responded with a status of 404 (File not found)"
+ ],
+ "docH_home": 2661
+}

@@ -1,0 +1,305 @@
+{
+ "header": {
+  "hh": 129,
+  "top": 0,
+  "title": [
+   16,
+   14,
+   89,
+   46
+  ],
+  "chip": [
+   16,
+   66,
+   53,
+   46
+  ],
+  "icons": [
+   {
+    "w": 46,
+    "h": 46,
+    "x": 178,
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "w": 46,
+    "h": 46,
+    "x": 228,
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "w": 46,
+    "h": 46,
+    "x": 278,
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(255, 255, 255)"
+   },
+   {
+    "w": 46,
+    "h": 46,
+    "x": 328,
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(255, 255, 255)"
+   }
+  ],
+  "svg": [
+   18,
+   18
+  ],
+  "svgColor": "rgb(3, 105, 161)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "borderBottom": "1px",
+  "lt": {
+   "y": 129,
+   "h": 50,
+   "txt": "홈",
+   "display": "block"
+  },
+  "inlineH": "129px"
+ },
+ "home-top": {
+  "firstY": 804,
+  "docH": 4070
+ },
+ "calc-tabs": [
+  {
+   "t": "분담금",
+   "sel": "true",
+   "w": 86,
+   "h": 40
+  },
+  {
+   "t": "세금",
+   "sel": "false",
+   "w": 86,
+   "h": 40
+  },
+  {
+   "t": "이주비",
+   "sel": "false",
+   "w": 86,
+   "h": 40
+  },
+  {
+   "t": "안전마진·기타",
+   "sel": "false",
+   "w": 86,
+   "h": 40
+  }
+ ],
+ "pane-pay": {
+  "docH": 19730,
+  "paneH": 19038,
+  "n": 21,
+  "secs": [
+   {
+    "id": "rightValueCalc",
+    "h": 1445,
+    "hidden": false
+   },
+   {
+    "id": "calc",
+    "h": 5237,
+    "hidden": false
+   },
+   {
+    "id": "sg5Tornado",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5StoreOwnerCalc",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5NoticeVerify",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "infoGraphic",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5V230Info",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5V234Info",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "liquidationVsSale",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "a246Strategy",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "v252Jeonse",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "v200Joint",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5JointOwnerCalc",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "a248Report",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "wishSim",
+    "h": 917,
+    "hidden": false
+   },
+   {
+    "id": "movePrep",
+    "h": 1106,
+    "hidden": false
+   },
+   {
+    "id": "sg5TempHome",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "maintFee",
+    "h": 1111,
+    "hidden": false
+   },
+   {
+    "id": "sg5PaymentLedger",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5IncomeMatrix",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5TenantComp",
+    "h": 558,
+    "hidden": false
+   }
+  ]
+ },
+ "pane-tax": {
+  "docH": 3355,
+  "paneH": 2663,
+  "n": 2,
+  "secs": [
+   {
+    "id": "v329-merge",
+    "h": 1855,
+    "hidden": false
+   },
+   {
+    "id": "sg5Succession",
+    "h": 790,
+    "hidden": false
+   }
+  ]
+ },
+ "pane-loan": {
+  "docH": 10789,
+  "paneH": 10097,
+  "n": 7,
+  "secs": [
+   {
+    "id": "v329-merge",
+    "h": 3881,
+    "hidden": false
+   },
+   {
+    "id": "sg5MoveLoanBlockCheck",
+    "h": 1318,
+    "hidden": false
+   },
+   {
+    "id": "loanDsrCalc",
+    "h": 1543,
+    "hidden": false
+   },
+   {
+    "id": "v200Lease",
+    "h": 1593,
+    "hidden": false
+   },
+   {
+    "id": "sg5MoveCountdown",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5LeaseTimeline",
+    "h": 558,
+    "hidden": false
+   },
+   {
+    "id": "sg5LeaseLog",
+    "h": 558,
+    "hidden": false
+   }
+  ]
+ },
+ "pane-misc": {
+  "docH": 4504,
+  "paneH": 3812,
+  "n": 2,
+  "secs": [
+   {
+    "id": "v329-merge",
+    "h": 3158,
+    "hidden": false
+   },
+   {
+    "id": "sg5BusanSupport",
+    "h": 558,
+    "hidden": false
+   }
+  ]
+ },
+ "console": {
+  "n": 10,
+  "last": [
+   [
+    "console:error",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ],
+   [
+    "console:error",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ],
+   [
+    "console:error",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ],
+   [
+    "console:error",
+    "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+   ],
+   [
+    "console:error",
+    "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+   ]
+  ]
+ }
+}
