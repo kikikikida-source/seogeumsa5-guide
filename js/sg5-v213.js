@@ -1597,8 +1597,12 @@
     }, true);
   }
 
+  /* v3741 — '#archive .dtl-card'(고시·공문 가로 레일 카드)는 뺐다.
+     카드가 스와이프 호스트가 되면 .sg5sw-host{touch-action:pan-y} 때문에 레일의
+     가로 스크롤이 막히고 카드만 왼쪽으로 밀려 나가 빈 공간·잘림이 생겼다(2026-12-14 제보).
+     레일 카드는 가로 끌기를 레일에 그대로 넘긴다. */
   var SW_SEL = [
-    '#archive .arc-card', '#archive .pdf-doc-card', '#archive .dtl-card',
+    '#archive .arc-card', '#archive .pdf-doc-card',
     '.an-notice .an-row', '#newsPaperRoot .np-item'
   ].join(',');
 

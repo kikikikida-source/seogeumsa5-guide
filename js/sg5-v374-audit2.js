@@ -397,7 +397,10 @@
     var dim = D.createElement('div');
     dim.id = 'sg5SearchDim';
     dim.setAttribute('aria-hidden', 'true');
-    D.body.appendChild(dim);
+    /* v3741 — 딤은 검색 폼과 '같은 스태킹 컨텍스트'에 둔다.
+       body 직계에 두면 #rvApp{z-index:1} 안의 검색창(61)·헤더(80)보다 위로 올라와
+       검색창·결과 카드를 덮고 터치를 가로챘다. 폼의 부모에 넣고 z-index 60(폼 61)으로 둔다. */
+    (form.parentNode || D.body).appendChild(dim);
     function sync() {
       var vis = false;
       try {
