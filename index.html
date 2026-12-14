@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v376';
+      window.SG5_BUILD_VERSION = 'v3761';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -14199,6 +14199,11 @@ html:root[data-theme] .ap-dot {
 html:root[data-theme] .an-qdot { width: 6px !important; height: 6px !important; }
 html:root[data-theme] .an-qdot.is-on { width: 18px !important; height: 6px !important; }
 html:root[data-theme] .an-qarrow { width: 28px !important; height: 28px !important; }
+/* 이름이 긴 메뉴는 좁은 화면에서 잘리지 않고 두 줄로 — 360px 실측(취득·양도세 계산 등) */
+html:root[data-theme] .an-quick .an-q b,
+html:root[data-theme] .sg5am .sg5am-it b {
+  white-space: normal; line-height: 1.15; word-break: keep-all; text-align: center;
+}
 /* 전체 메뉴 시트 — 꾹 누르기 편집을 위해 길게 누를 때 글자 선택·콜아웃을 막는다 */
 html:root[data-theme] .sg5am-it {
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
