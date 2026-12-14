@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v373';
+      window.SG5_BUILD_VERSION = 'v373.1';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -35165,12 +35165,16 @@ var MYE_LUNAR_BITS = [
         var secs = document.getElementById('pane-' + tab).querySelectorAll('.section');
         for (var k = 0; k < secs.length; k++) secs[k].classList.add('in');
         if (opts.scroll !== false) {
-          /* v373 · 탭을 바꾸면 늘 그 화면 맨 위에서 연다.
+          /* v373 · 탭을 **바꿀 때**는 그 화면 맨 위에서 연다.
              (예전에는 탭마다 마지막 위치를 기억해 되돌아갔는데, 지도 탭을 다녀오면
-              홈이 2,047px 중간에서 열리는 등 '엉뚱한 데서 시작' 제보가 있었다.
-              같은 탭 안에서 모달·시트를 닫을 때는 opts.scroll === false 라 위치가 그대로다.) */
-          sg5ScrollInstant(0);
-          sg5SaveScroll(tab, 0);
+              홈이 2,047px 중간에서 열리는 등 '엉뚱한 데서 시작' 제보가 있었다.)
+             같은 탭을 다시 여는 호출(목차·세그먼트 복원 등)은 화면을 욺기지 않는다 —
+             안에서 모달·시트를 닫았을 때 보던 자리에 그대로 있어야 한다. */
+          var sameTabApply = !!(prevTab && prevTab === tab);
+          if (!sameTabApply || opts.scroll === true) {
+            sg5ScrollInstant(0);
+            sg5SaveScroll(tab, 0);
+          }
         }
         if (opts.keepHash !== true) clearHashForTab(tab);
         try { sessionStorage.setItem('sg5_rv_tab', tab); } catch (e) {}
@@ -35394,7 +35398,10 @@ var MYE_LUNAR_BITS = [
           var tabName = tabBtn.getAttribute('data-tab');
           /* v373 · 소통 탭은 맨 위에서 연다. (예전에는 #comments 로 172~207px 내려가
              제목과 `사랑방 ↔ 자료·투표` 전환이 잘린 채 열렸다) */
+          var wasTab = document.body.getAttribute('data-rv-tab');
           showTab(tabName);
+          /* 이미 그 탭에 있을 때 하단 탭을 한 번 더 누르면 맨 위로 (아이폰과 같은 동작) */
+          if (tabBtn.closest('.rv-tabbar') && wasTab === tabName) sg5ScrollInstant(0);
           return;
         }
         var go = e.target.closest('[data-go]');
