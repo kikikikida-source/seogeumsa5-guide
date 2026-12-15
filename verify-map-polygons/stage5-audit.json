@@ -1,0 +1,695 @@
+[
+ {
+  "zone": "용호4",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   143
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20241120"
+  ],
+  "shp_area_m2": 55172,
+  "simplified_area_m2": 55073,
+  "published_area": 55048,
+  "ratio": 1.0023,
+  "vertices": 15,
+  "why": "대표좌표가 구역 내부 + 면적 0.2% 차"
+ },
+ {
+  "zone": "용호7",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   142
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20241120"
+  ],
+  "shp_area_m2": 58770,
+  "simplified_area_m2": 58675,
+  "published_area": 58712,
+  "ratio": 1.001,
+  "vertices": 7,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "사직4",
+  "kind": "재개발",
+  "gu": "동래구",
+  "conf": "B",
+  "features": [
+   128
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   null
+  ],
+  "shp_area_m2": 96152,
+  "simplified_area_m2": 96428,
+  "published_area": 96089,
+  "ratio": 1.0007,
+  "vertices": 12,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "가야4",
+  "kind": "재개발",
+  "gu": "부산진구",
+  "conf": "B",
+  "features": [
+   82
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20240313"
+  ],
+  "shp_area_m2": 107236,
+  "simplified_area_m2": 107304,
+  "published_area": 107147,
+  "ratio": 1.0008,
+  "vertices": 30,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "연지3",
+  "kind": "재개발",
+  "gu": "부산진구",
+  "conf": "B",
+  "features": [
+   79
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20240207"
+  ],
+  "shp_area_m2": 31953,
+  "simplified_area_m2": 31626,
+  "published_area": 31926,
+  "ratio": 1.0008,
+  "vertices": 14,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "광안5",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   300
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20241218"
+  ],
+  "shp_area_m2": 109444,
+  "simplified_area_m2": 109687,
+  "published_area": 109387,
+  "ratio": 1.0005,
+  "vertices": 15,
+  "why": "대표좌표가 구역 내부 + 면적 0.05% 차"
+ },
+ {
+  "zone": "광안7",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   297
+  ],
+  "feature_names": [
+   "부산광역시 고시 제2026-104호"
+  ],
+  "notice_dates": [
+   "20260325"
+  ],
+  "shp_area_m2": 92004,
+  "simplified_area_m2": 91959,
+  "published_area": 91891.9,
+  "ratio": 1.0012,
+  "vertices": 33,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차(2026-03-25 고시)"
+ },
+ {
+  "zone": "망미5",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   302
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250312"
+  ],
+  "shp_area_m2": 103787,
+  "simplified_area_m2": 103824,
+  "published_area": 103695,
+  "ratio": 1.0009,
+  "vertices": 38,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "연산7",
+  "kind": "재개발",
+  "gu": "연제구",
+  "conf": "B",
+  "features": [
+   269
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20240117"
+  ],
+  "shp_area_m2": 75877,
+  "simplified_area_m2": 75893,
+  "published_area": 75713,
+  "ratio": 1.0022,
+  "vertices": 19,
+  "why": "대표좌표가 구역 내부 + 면적 0.2% 차"
+ },
+ {
+  "zone": "연산8",
+  "kind": "재개발",
+  "gu": "연제구",
+  "conf": "B",
+  "features": [
+   270
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20240117"
+  ],
+  "shp_area_m2": 24769,
+  "simplified_area_m2": 24485,
+  "published_area": 24747,
+  "ratio": 1.0009,
+  "vertices": 9,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "용호1",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   140
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250618"
+  ],
+  "shp_area_m2": 158258,
+  "simplified_area_m2": 158300,
+  "published_area": 158332,
+  "ratio": 0.9995,
+  "vertices": 66,
+  "why": "대표좌표가 구역 내부 + 면적 0.05% 차"
+ },
+ {
+  "zone": "용호12",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   161
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250730"
+  ],
+  "shp_area_m2": 27015,
+  "simplified_area_m2": 26805,
+  "published_area": 26970,
+  "ratio": 1.0017,
+  "vertices": 10,
+  "why": "대표좌표가 구역 내부 + 면적 0.2% 차"
+ },
+ {
+  "zone": "용호A",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   148
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20251210"
+  ],
+  "shp_area_m2": 45154,
+  "simplified_area_m2": 45074,
+  "published_area": 45000,
+  "ratio": 1.0034,
+  "vertices": 22,
+  "why": "대표좌표가 구역 내부 + 면적 0.3% 차"
+ },
+ {
+  "zone": "수정2",
+  "kind": "재개발",
+  "gu": "동구",
+  "conf": "B",
+  "features": [
+   26
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250625"
+  ],
+  "shp_area_m2": 28323,
+  "simplified_area_m2": 28175,
+  "published_area": 28316,
+  "ratio": 1.0003,
+  "vertices": 15,
+  "why": "대표좌표가 구역 내부 + 면적 0.03% 차"
+ },
+ {
+  "zone": "수정3",
+  "kind": "재개발",
+  "gu": "동구",
+  "conf": "B",
+  "features": [
+   33
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260121"
+  ],
+  "shp_area_m2": 29802,
+  "simplified_area_m2": 29692,
+  "published_area": 29817,
+  "ratio": 0.9995,
+  "vertices": 22,
+  "why": "대표좌표가 구역 내부 + 면적 0.05% 차"
+ },
+ {
+  "zone": "덕천1",
+  "kind": "재개발",
+  "gu": "북구",
+  "conf": "B",
+  "features": [
+   172
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20251119"
+  ],
+  "shp_area_m2": 28316,
+  "simplified_area_m2": 28413,
+  "published_area": 28000,
+  "ratio": 1.0113,
+  "vertices": 20,
+  "why": "대표좌표가 구역 내부 + 면적 1.1% 차"
+ },
+ {
+  "zone": "덕천3",
+  "kind": "재개발",
+  "gu": "북구",
+  "conf": "B",
+  "features": [
+   192
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20251029"
+  ],
+  "shp_area_m2": 80320,
+  "simplified_area_m2": 79923,
+  "published_area": 80254,
+  "ratio": 1.0008,
+  "vertices": 12,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "만덕1",
+  "kind": "재개발",
+  "gu": "북구",
+  "conf": "B",
+  "features": [
+   170
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260708"
+  ],
+  "shp_area_m2": 36824,
+  "simplified_area_m2": 36403,
+  "published_area": 36895,
+  "ratio": 0.9981,
+  "vertices": 20,
+  "why": "대표좌표가 구역 내부 + 면적 0.2% 차"
+ },
+ {
+  "zone": "만덕2",
+  "kind": "재개발",
+  "gu": "북구",
+  "conf": "B",
+  "features": [
+   173
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260422"
+  ],
+  "shp_area_m2": 49440,
+  "simplified_area_m2": 49350,
+  "published_area": 49398,
+  "ratio": 1.0009,
+  "vertices": 11,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "당리5",
+  "kind": "재개발",
+  "gu": "사하구",
+  "conf": "B",
+  "features": [
+   225
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20260708"
+  ],
+  "shp_area_m2": 22415,
+  "simplified_area_m2": 22515,
+  "published_area": 23000,
+  "ratio": 0.9746,
+  "vertices": 21,
+  "why": "대표좌표가 구역 내부 + 면적 2.5% 차"
+ },
+ {
+  "zone": "망미7",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   305
+  ],
+  "feature_names": [
+   "정비구역"
+  ],
+  "notice_dates": [
+   "20240327"
+  ],
+  "shp_area_m2": 68396,
+  "simplified_area_m2": 68167,
+  "published_area": 68386.6,
+  "ratio": 1.0001,
+  "vertices": 26,
+  "why": "대표좌표가 구역 내부 + 면적 0.01% 차"
+ },
+ {
+  "zone": "수영2",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   296
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260729"
+  ],
+  "shp_area_m2": 38179,
+  "simplified_area_m2": 37895,
+  "published_area": 38171.2,
+  "ratio": 1.0002,
+  "vertices": 10,
+  "why": "대표좌표가 구역 내부 + 면적 0.02% 차"
+ },
+ {
+  "zone": "연산12",
+  "kind": "재개발",
+  "gu": "연제구",
+  "conf": "B",
+  "features": [
+   279
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250604"
+  ],
+  "shp_area_m2": 125863,
+  "simplified_area_m2": 125705,
+  "published_area": 125753,
+  "ratio": 1.0009,
+  "vertices": 27,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "광안6",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "B",
+  "features": [
+   295
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260729"
+  ],
+  "shp_area_m2": 109472,
+  "simplified_area_m2": 109657,
+  "published_area": 109470,
+  "ratio": 1.0,
+  "vertices": 18,
+  "why": "대표좌표가 구역 내부 + 면적 0.002% 차"
+ },
+ {
+  "zone": "중동6",
+  "kind": "재개발",
+  "gu": "해운대구",
+  "conf": "A",
+  "features": [
+   193
+  ],
+  "feature_names": [
+   "중동6재개발사업 정비구역"
+  ],
+  "notice_dates": [
+   "20261111"
+  ],
+  "shp_area_m2": 13338,
+  "simplified_area_m2": 13329,
+  "published_area": 13335,
+  "ratio": 1.0002,
+  "vertices": 9,
+  "why": "이름 일치 + 면적 0.02% 차"
+ },
+ {
+  "zone": "망미6",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "A",
+  "features": [
+   293
+  ],
+  "feature_names": [
+   "망미6재개발"
+  ],
+  "notice_dates": [
+   "20261111"
+  ],
+  "shp_area_m2": 144188,
+  "simplified_area_m2": 144018,
+  "published_area": 143789,
+  "ratio": 1.0028,
+  "vertices": 28,
+  "why": "이름 일치 + 면적 0.3% 차"
+ },
+ {
+  "zone": "신평1",
+  "kind": "재개발",
+  "gu": "사하구",
+  "conf": "A",
+  "features": [
+   221
+  ],
+  "feature_names": [
+   "신평1 재개발사업 정비구역"
+  ],
+  "notice_dates": [
+   "20261111"
+  ],
+  "shp_area_m2": 106832,
+  "simplified_area_m2": 106536,
+  "published_area": 107810,
+  "ratio": 0.9909,
+  "vertices": 61,
+  "why": "이름 일치 + 면적 0.9% 차"
+ },
+ {
+  "zone": "하단4",
+  "kind": "재개발",
+  "gu": "사하구",
+  "conf": "A",
+  "features": [
+   220
+  ],
+  "feature_names": [
+   "하단4 재개발사업 정비구역"
+  ],
+  "notice_dates": [
+   "20261111"
+  ],
+  "shp_area_m2": 41960,
+  "simplified_area_m2": 41838,
+  "published_area": 41960,
+  "ratio": 1.0,
+  "vertices": 27,
+  "why": "이름 일치 + 면적 일치"
+ },
+ {
+  "zone": "대연9",
+  "kind": "재개발",
+  "gu": "남구",
+  "conf": "B",
+  "features": [
+   160
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260708"
+  ],
+  "shp_area_m2": 53370,
+  "simplified_area_m2": 53244,
+  "published_area": 52630,
+  "ratio": 1.0141,
+  "vertices": 17,
+  "why": "대표좌표가 구역 내부 + 면적 1.4% 차"
+ },
+ {
+  "zone": "거제4",
+  "kind": "재건축",
+  "gu": "연제구",
+  "conf": "B",
+  "features": [
+   277
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20260401"
+  ],
+  "shp_area_m2": 32442,
+  "simplified_area_m2": 32481,
+  "published_area": 32414,
+  "ratio": 1.0009,
+  "vertices": 13,
+  "why": "대표좌표가 구역 내부 + 면적 0.1% 차"
+ },
+ {
+  "zone": "금사1",
+  "kind": "재개발",
+  "gu": "금정구",
+  "conf": "C",
+  "features": [
+   248
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250730"
+  ],
+  "shp_area_m2": 128563,
+  "simplified_area_m2": 129029,
+  "published_area": null,
+  "ratio": null,
+  "vertices": 14,
+  "why": "면적 미공표 · 대표좌표가 구역 내부(깊이 61m)이고 이 구역을 가리키는 점이 하나뿐"
+ },
+ {
+  "zone": "광안4",
+  "kind": "재개발",
+  "gu": "수영구",
+  "conf": "C",
+  "features": [
+   299
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20231220"
+  ],
+  "shp_area_m2": 49799,
+  "simplified_area_m2": 49697,
+  "published_area": null,
+  "ratio": null,
+  "vertices": 7,
+  "why": "면적 미공표 · 대표좌표 구역 내부(82m) + 대표지번(광안동 92-3) 필지가 경계 안"
+ },
+ {
+  "zone": "개금주공1단지",
+  "kind": "재건축",
+  "gu": "부산진구",
+  "conf": "C",
+  "features": [
+   73
+  ],
+  "feature_names": [
+   ""
+  ],
+  "notice_dates": [
+   "20250430"
+  ],
+  "shp_area_m2": 17187,
+  "simplified_area_m2": 17124,
+  "published_area": null,
+  "ratio": null,
+  "vertices": 15,
+  "why": "면적 미공표 · 대표좌표 구역 내부(66m) + 대표지번(개금동 53-1) 필지가 경계 안"
+ }
+]
