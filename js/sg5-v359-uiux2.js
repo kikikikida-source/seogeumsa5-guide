@@ -257,6 +257,15 @@
     } catch (e) { W.__SG5CORE = { err: String(e) }; }
   })();
 
+  /* v381 — 구역 상세 자료(window.SG5_ZD)가 index.html 인라인에서 빠져
+     /data/busan_zone_detail.json 으로 늦게 온다. 도착하면 핵심 구역 목록을
+     다시 계산해 지도 이름표 우선순위를 그대로 지킨다. */
+  try {
+    W.addEventListener('sg5:zd-ready', function () {
+      try { buildCore(); tagCore(); } catch (e) {}
+    });
+  } catch (e) {}
+
   function dist2(a, b) {
     var dy = a[0] - b[0], dx = (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180);
     return dy * dy + dx * dx;

@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v380f';
+const VERSION = 'v3810';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -94,7 +94,13 @@ const PRECACHE = [
   '/data/busan_zone_detail.json',
   '/js/redev-zones-data.js',
   /* v374 · UI/UX 2차 배치 — 헤더 5안·계산기 한 장 보기·각주 접힘 모듈 */
-  '/js/sg5-v374-audit2.js'
+  '/js/sg5-v374-audit2.js',
+  /* v381 · 경량화 — index.html 인라인에서 옮긴 화면 스타일·부산 378곳 경계 자료 */
+  '/css/sg5-main.css',
+  '/js/sg5-bzones-data.js',
+  /* v381 · 사업 현황 슬림화 · 전 탭 44px 터치 */
+  '/js/sg5-v381-bizfold.js',
+  '/js/sg5-v381-touch.js'
 ];
 
 self.addEventListener('install', (event) => {
