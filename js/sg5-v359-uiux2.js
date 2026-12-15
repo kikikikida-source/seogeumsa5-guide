@@ -242,6 +242,21 @@
   var CORE = ['서금사재정비촉진5구역'];
   var mapWired = false;
 
+  /* v380 · '핵심만 보기'가 켜진 채 저장된 기기(예전 버전에서 스위치를 눌렀던 폰)는
+     빌드 버전마다 한 번 강제로 끈다. 지도에 우리 구역 말고 다른 구역명·진행상황이
+     하나도 안 보이던 문제. 이 마이그레이션 뒤에 사용자가 직접 켜면 그대로 저장된다.
+     UI가 만들어지기 전(모듈 로드 시점)에 실행해야 스위치가 저장값을 다시 켜지 않는다. */
+  (function migrateCoreOnce() {
+    try {
+      var BUILD = W.SG5_BUILD_VERSION || 'v380';
+      if (localStorage.getItem('sg5_map_core_mig') !== BUILD) {
+        localStorage.setItem('sg5_map_core_v1', '0');
+        localStorage.setItem('sg5_map_core_mig', BUILD);
+      }
+      W.__SG5CORE = { build: BUILD, v: localStorage.getItem('sg5_map_core_v1'), mig: localStorage.getItem('sg5_map_core_mig') };
+    } catch (e) { W.__SG5CORE = { err: String(e) }; }
+  })();
+
   function dist2(a, b) {
     var dy = a[0] - b[0], dx = (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180);
     return dy * dy + dx * dx;
@@ -349,15 +364,6 @@
        3구역 말고는 이름표·점이 모두 숨겨져 문현3·가로주택·소규모·지주택 구역이 지도에 안 보였다.
        v380 · 이전 버전에서 스위치가 켜진 채 저장된 기기(localStorage '1')는 한 번만 강제로 끈다.
        (지도에 구역명·진행상황이 우리 구역만 보이던 문제) 이후에 사용자가 직접 켜면 그대로 저장된다. */
-    try {
-      W.__SG5CORE.flag = localStorage.getItem('sg5_map_core_reset_v380');
-      W.__SG5CORE.v0 = localStorage.getItem('sg5_map_core_v1');
-      if (localStorage.getItem('sg5_map_core_reset_v380') !== '1') {
-        localStorage.setItem('sg5_map_core_v1', '0');
-        localStorage.setItem('sg5_map_core_reset_v380', '1');
-      }
-      W.__SG5CORE.v1 = localStorage.getItem('sg5_map_core_v1');
-    } catch (e) { W.__SG5CORE.err = String(e); }
     var coreOn = false;
     try { coreOn = localStorage.getItem('sg5_map_core_v1') === '1'; } catch (e) {}
     el.classList.toggle('sg5-core', coreOn);
