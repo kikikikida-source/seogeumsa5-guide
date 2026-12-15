@@ -345,10 +345,22 @@
 
     /* v363 · 사용자 요청 — 기본은 '핵심만 보기' 꺼짐. 이 스위치가 켜져 있으면 우리 구역·인접
        3구역 말고는 이름표·점이 모두 숨겨져 문현3·가로주택·소규모·지주택 구역이 지도에 안 보였다.
-       직접 켜 둔 사람(localStorage '1')만 그대로 켜진 채로 둔다. */
+       v380 · 이전 버전에서 스위치가 켜진 채 저장된 기기(localStorage '1')는 한 번만 강제로 끈다.
+       (지도에 구역명·진행상황이 우리 구역만 보이던 문제) 이후에 사용자가 직접 켜면 그대로 저장된다. */
+    try {
+      if (localStorage.getItem('sg5_map_core_reset_v380') !== '1') {
+        localStorage.setItem('sg5_map_core_v1', '0');
+        localStorage.setItem('sg5_map_core_reset_v380', '1');
+      }
+    } catch (e) {}
     var coreOn = false;
     try { coreOn = localStorage.getItem('sg5_map_core_v1') === '1'; } catch (e) {}
     el.classList.toggle('sg5-core', coreOn);
+    var coreRow = D.querySelector('.sg5-core-row');
+    if (coreRow) {
+      coreRow.classList.toggle('is-on', coreOn);
+      coreRow.setAttribute('aria-pressed', coreOn ? 'true' : 'false');
+    }
 
     /* 학군 세부 레이어(어린이집·유치원·도서관·학원가)는 기본 접기 */
     var user = '0';
