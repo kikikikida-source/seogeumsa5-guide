@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v3810';
+const VERSION = 'v3811';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -100,7 +100,10 @@ const PRECACHE = [
   '/js/sg5-bzones-data.js',
   /* v381 · 사업 현황 슬림화 · 전 탭 44px 터치 */
   '/js/sg5-v381-bizfold.js',
-  '/js/sg5-v381-touch.js'
+  '/js/sg5-v381-touch.js',
+  /* v381 — 지도 바탕(leaflet)도 함께 받아 둔다(오프라인 지도) */
+  '/assets/leaflet.js',
+  '/assets/leaflet.css'
 ];
 
 self.addEventListener('install', (event) => {
@@ -135,7 +138,8 @@ async function networkFirst(request) {
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
-    const cached = (await cache.match(request)) || (await cache.match(OFFLINE_URL)) || (await cache.match('/'));
+    const cached = (await cache.match(request, { ignoreSearch: true })) || (await cache.match(request))
+      || (await cache.match(OFFLINE_URL)) || (await cache.match('/'));
     if (cached) return cached;
     return new Response(
       '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연결 안 됨</title></head><body style="font-family:sans-serif;background:#0f172a;color:#f1f5f9;padding:28px;line-height:1.7"><h1 style="font-size:1.2rem">인터넷 연결을 확인해 주세요</h1><p>잠시 후 다시 열어 주시면 최신 내용으로 보입니다.</p></body></html>',
@@ -153,7 +157,7 @@ async function networkFirstData(request) {
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
-    const cached = await cache.match(request);
+    const cached = (await cache.match(request, { ignoreSearch: true })) || (await cache.match(request));
     if (cached) return cached;
     return new Response('{"items":[]}', {
       status: 503,
@@ -164,7 +168,9 @@ async function networkFirstData(request) {
 
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  /* v381 — 같은 파일을 index.html 은 `?v=3810` 으로 부른다. 프리캐시는 쿼리 없는 이름으로
+     담겨 있어 그대로 match 하면 오프라인에서 전부 실패했다 → 쿼리를 무시하고 찾는다. */
+  const cached = (await cache.match(request, { ignoreSearch: true })) || (await cache.match(request));
   const network = fetch(request)
     .then((res) => {
       if (res && res.ok) cache.put(request, res.clone()).catch(() => {});
