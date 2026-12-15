@@ -334,16 +334,83 @@
     return el;
   }
 
+  /* v383 · 배너가 서브탭 바(.v250-nav · .sg5-uni · .rv-subtabs)를 덮지 않게 —
+     머리말과 서브탭 바 사이에 들어갈 자리가 있으면 그 틈에, 없으면 바 아래로 내린다.
+     (예전: 머리말 아래 7px 고정 → 시세·자료처럼 바가 바로 붙는 화면에서 칩이 가렸다) */
+  function barGap() {
+    var out = { top: 1e9, bottom: 0 };
+    var pane = document.querySelector('.rv-pane.is-active') || document.getElementById('pane-home');
+    var nodes = [];
+    if (pane) {
+      var nav = pane.querySelector('.v250-nav');
+      if (nav) nodes.push(nav);
+      var subs = pane.querySelector('.rv-subtabs');
+      if (subs) nodes.push(subs);
+      var uni = pane.querySelector('.sg5-uni');
+      if (uni) nodes.push(uni);
+    }
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var cs = window.getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var r = n.getBoundingClientRect();
+      if (r.height < 4) continue;
+      if (r.top < out.top) out.top = r.top;
+      if (r.bottom > out.bottom) out.bottom = r.bottom;
+    }
+    if (out.top === 1e9) out.top = 0;
+    return out;
+  }
+
   function placeBanner() {
     if (!BN.el) return;
     var hdr = $('rvHeader');
-    var top = 58;
+    var hdrB = 58;
     if (hdr) {
       var r = hdr.getBoundingClientRect();
-      if (r.height > 0) top = Math.round(r.bottom) + 7;
+      if (r.height > 0) hdrB = Math.round(r.bottom);
     }
-    BN.el.style.top = Math.max(52, Math.min(top, 140)) + 'px';
+    var h = BN.el.offsetHeight || 50;
+    var gap = barGap();
+    var top;
+    if (gap.top > hdrB + h + 6) {
+      /* 머리말과 서브탭 바 사이에 들어간다 — 바를 가리지 않는 가장 위 자리 */
+      top = hdrB + 7;
+    } else if (gap.bottom > hdrB) {
+      /* 틈이 좁다 — 서브탭 바 바로 아래로 */
+      top = gap.bottom + 7;
+    } else {
+      top = hdrB + 7;
+    }
+    BN.el.style.top = Math.max(52, Math.min(Math.round(top), 300)) + 'px';
   }
+
+  /* 스크롤·탭 전환으로 서브탭 바가 붙었다 떨어졌다 해도 계속 바 아래를 따라간다 */
+  var bnRaf = 0;
+  function followBanner() {
+    if (!BN.el || !BN.kind) return;
+    if (bnRaf) return;
+    bnRaf = window.requestAnimationFrame(function () { bnRaf = 0; placeBanner(); });
+  }
+  function wrapNav() {
+    if (!BN.follow) {
+      BN.follow = 1;
+      window.addEventListener('scroll', followBanner, { passive: true });
+      window.addEventListener('resize', followBanner, { passive: true });
+    }
+    ['rvShowTab', 'rvShowSub'].forEach(function (name) {
+      var f = window[name];
+      if (typeof f !== 'function' || f.__v383bn) return;
+      var wrapped = function () {
+        var out = f.apply(this, arguments);
+        try { if (BN.kind) { placeBanner(); setTimeout(placeBanner, 160); setTimeout(placeBanner, 420); } } catch (e) {}
+        return out;
+      };
+      wrapped.__v383bn = 1;
+      try { window[name] = wrapped; } catch (e) {}
+    });
+  }
+  wrapNav();
 
   function showBanner(kind) {
     var el = bnEl();
@@ -370,6 +437,14 @@
       if (act) act.hidden = false;
     }
     placeBanner();
+    /* 다른 모듈이 머리말·서브탭 바 높이를 늦게 잡아도 제자리를 다시 찾는다 */
+    [120, 400, 900, 1800, 3000].forEach(function (ms) { setTimeout(placeBanner, ms); });
+    clearInterval(BN.poll);
+    var tries = 0;
+    BN.poll = setInterval(function () {
+      placeBanner();
+      if (++tries > 14 || !BN.kind) clearInterval(BN.poll);
+    }, 600);
     BN.placed = true;
     void el.offsetWidth;
     el.classList.add('is-on');
@@ -380,6 +455,7 @@
 
   function hideBanner(userClosed) {
     if (!BN.el) return;
+    clearInterval(BN.poll);
     BN.el.classList.remove('is-on');
     BN.kind = '';
     if (userClosed) {
@@ -429,6 +505,7 @@
   }
 
   function initBanner() {
+    wrapNav();
     /* 오프라인 / 다시 연결 */
     function onOffline() { showBanner('offline'); }
     function onOnline() {

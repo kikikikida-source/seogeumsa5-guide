@@ -379,7 +379,7 @@
      · 기존 [data-subtab] 버튼은 DOM에 남겨 둔다 → rvShowSub·sg5JumpTo·해시가 그대로 돈다
      ══════════════════════════════════════════════════════════════════════ */
   var UNI = [
-    { k: 'lounge-all', t: '사랑방', tab: 'lounge', sub: 'lng-all' },
+    { k: 'lounge-sarang', t: '사랑방', tab: 'lounge', sub: 'lng-sarang' },
     { k: 'lounge-qa', t: 'Q&amp;A', tab: 'lounge', sub: 'lng-qa' },
     { k: 'lounge-fun', t: '출석/퀴즈', tab: 'lounge', sub: 'lng-fun' },
     { k: 'docs-archive', t: '자료실', tab: 'docs', sub: 'docs-archive' },
@@ -428,9 +428,10 @@
   function activeUniKey(pane, tab) {
     var act = qsa('.rv-subpane.is-active', pane);
     if (tab === 'lounge') {
-      if (act.length > 1) return 'lounge-all';
-      var id = act[0] ? act[0].id : '';
-      return id === 'lng-fun' ? 'lounge-fun' : 'lounge-qa';
+      var id = act[0] ? act[0].id : 'lng-sarang';
+      if (id === 'lng-fun') return 'lounge-fun';
+      if (id === 'lng-qa') return 'lounge-qa';
+      return 'lounge-sarang';
     }
     return act[0] ? act[0].id : 'docs-archive';
   }
@@ -475,7 +476,7 @@
     var pane = $('pane-lounge');
     if (pane && pane.getAttribute('aria-label') !== '소통') pane.setAttribute('aria-label', '소통');
     var docs = $('pane-docs');
-    if (docs && docs.getAttribute('aria-label') !== '소통 · 자료·투표') docs.setAttribute('aria-label', '소통 · 자료·투표');
+    if (docs && docs.getAttribute('aria-label') !== '소통 · 자료실·투표') docs.setAttribute('aria-label', '소통 · 자료실·투표');
   }
 
   /* 화면 안내 문구 — 없어진 `자료·투표` 탭 대신 새 이름으로 */
@@ -486,7 +487,7 @@
     for (var i = 0; i < spans.length; i++) {
       var s = spans[i];
       if (/자료·투표/.test(s.textContent || '') && !s.classList.contains('rv-free-badge')) {
-        s.textContent = '공식 공고·고시·자료는 위 ‘자료실 · 투표’에 따로 모았습니다. 아래 글은 조합의 공식 입장이 아닙니다.';
+        s.textContent = '공식 공고·고시·자료와 투표는 위 ‘자료실’·‘투표’ 탭에서 바로 보실 수 있습니다. 아래 글은 조합의 공식 입장이 아닙니다.';
       }
     }
   }

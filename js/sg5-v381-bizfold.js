@@ -107,6 +107,8 @@
     sec.classList.toggle('sg5f-open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.querySelector('span').textContent = open ? '접기' : (rule.label || '상세 보기');
+    /* v383 · 카드 하나를 접었다 펴도 맨 위 '전체 펼치기/접기' 라벨이 실제 상태를 따라간다 */
+    try { if (sec.parentNode && sec.parentNode.id === 'biz-status') syncAll(sec.parentNode); } catch (e) {}
     if (open) {
       try { W.dispatchEvent(new CustomEvent('sg5:fold-open', { detail: { section: rule.id } })); } catch (e) {}
     }

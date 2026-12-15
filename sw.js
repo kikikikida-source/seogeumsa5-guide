@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v382';
+const VERSION = 'v383';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -104,6 +104,8 @@ const PRECACHE = [
   /* v382 · 시세 '전체' = 오늘 요약 한 장 · 남은 44px 터치 보강 */
   '/js/sg5-v382-mktsum.js',
   '/js/sg5-v382-touch2.js',
+  /* v383 · UI/UX 6대 관점 — 소통 첫 진입 사랑방 · 배너가 서브탭 바를 덮지 않게 · 뉴스 맥락 줄 */
+  '/js/sg5-v383-uiux6.js',
   /* v381 — 지도 바탕(leaflet)도 함께 받아 둔다(오프라인 지도) */
   '/assets/leaflet.js',
   '/assets/leaflet.css'
