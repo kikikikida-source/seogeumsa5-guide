@@ -4,6 +4,8 @@
        (assets/sun3d-ios-hero-window.webp · 1440×648 · WebP 56KB)로 교체했다.
        PNG 원본 1.9MB → 56KB(-97%). 카드 아트 밴드(166px)에 맞춰 2.22:1 로 미리
        잘라 두어 object-fit:cover 로도 잘리는 느낌이 없고, 라이트/다크 모두 확인했다.
+     · 새 사진은 밝은 실내 컷이라 다크 모드의 기존 감광(brightness .80·베일 .26/.44)에서
+       회색으로 가라앉았다 → brightness .92 · 베일 .14/.04/.30 으로만 완만하게 낮췄다.
    ────────────────────────────────────────────────────────────────────────────
    v317 (2026-12-12) — 사용자 요청(캡처 지시)
      · 카드 일러스트를 직접 그린 SVG → iOS 감성 3D 단지 사진(assets/sun3d-ios-hero-window.webp).
@@ -493,8 +495,8 @@
 .s3c-hero{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 44%}
 .s3c-art-veil{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 34%,rgba(14,22,34,.10) 100%)}
-:root[data-theme="dark"] .s3c-hero{filter:brightness(.80) saturate(.92) contrast(1.03)}
-:root[data-theme="dark"] .s3c-art-veil{background:linear-gradient(180deg,rgba(6,10,18,.26) 0%,rgba(6,10,18,.10) 38%,rgba(6,10,18,.44) 100%)}
+:root[data-theme="dark"] .s3c-hero{filter:brightness(.92) saturate(.98) contrast(1.02)}
+:root[data-theme="dark"] .s3c-art-veil{background:linear-gradient(180deg,rgba(6,10,18,.14) 0%,rgba(6,10,18,.04) 38%,rgba(6,10,18,.30) 100%)}
 /* v317 — 섹션 머리 오른쪽 위 카톡 공유(아이콘만) */
 .s3-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .s3-head-share{flex:none;width:42px;height:42px;margin:-6px -2px -6px 0;border:0;border-radius:50%;
