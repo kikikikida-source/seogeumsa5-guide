@@ -1,6 +1,12 @@
 /* ============================================================================
+   v386 (2026-12-15) — 사용자 선택(3안)
+     · 진입 카드 사진을 iOS 감성 통창 거실 겨울 햇살 컷
+       (assets/sun3d-ios-hero-window.webp · 1440×648 · WebP 56KB)로 교체했다.
+       PNG 원본 1.9MB → 56KB(-97%). 카드 아트 밴드(166px)에 맞춰 2.22:1 로 미리
+       잘라 두어 object-fit:cover 로도 잘리는 느낌이 없고, 라이트/다크 모두 확인했다.
+   ────────────────────────────────────────────────────────────────────────────
    v317 (2026-12-12) — 사용자 요청(캡처 지시)
-     · 카드 일러스트를 직접 그린 SVG → iOS 감성 3D 단지 사진(assets/sun3d-ios-hero.jpg).
+     · 카드 일러스트를 직접 그린 SVG → iOS 감성 3D 단지 사진(assets/sun3d-ios-hero-window.webp).
      · 카드 위 '3D 단지투어' 배지와 아래 3칸 숫자(동지 남중고도·겨울 낮 길이·26개동)를 걷었다.
      · 노란 카톡 공유 버튼을 카드에서 섹션 머리(`일조 · 3D 체감`) 오른쪽 위로 옮기고,
        글자 없이 말풍선 아이콘만 남겼다(38~44px 터치 영역, aria-label="카카오톡 공유").
@@ -83,7 +89,7 @@
      배지·3칸 숫자는 사용자 요청으로 걷었다(공유는 섹션 머리로 이동). */
   card.innerHTML =
     '<div class="s3c-art">'
-    + '<img class="s3c-hero" src="assets/sun3d-ios-hero.jpg" alt="" loading="lazy" decoding="async">'
+    + '<img class="s3c-hero" src="assets/sun3d-ios-hero-window.webp" alt="" loading="lazy" decoding="async">'
     + '<span class="s3c-art-veil" aria-hidden="true"></span>'
     + '</div>'
     + '<div class="s3c-body">'
