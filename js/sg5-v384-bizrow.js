@@ -98,7 +98,7 @@
     var hEl = row.querySelector('.sg5row-h');
     var k = secKick(sec), t = secTitle(sec);
     if (kEl) {
-      kEl.textContent = k;
+      if (kEl.textContent !== k) kEl.textContent = k;
       kEl.style.display = k ? '' : 'none';
     }
     if (hEl && hEl.textContent !== t) hEl.textContent = t;
@@ -157,8 +157,26 @@
   function boot() { pass(); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
   else boot();
-  /* v381 이 접힘을 표시하는 시점(500~10000ms 재시도)을 따라간다 */
-  [400, 900, 1600, 2600, 4200, 7000, 10500].forEach(function (ms) { setTimeout(pass, ms); });
+  /* v381 이 접힘(.sg5f)을 붙이는 시점은 페이지가 무거우면 10초까지 늦어진다.
+     그 사이에 사업 화면을 열면 옛 카드 상자(234px)가 보였다가 행으로 튀었다 —
+     붙는 순간 바로 행을 만들도록 pane 을 지켜보고, 첫 15초는 촘촘히 한 번 더 훑는다. */
+  var pane0 = D.getElementById('biz-status');
+  if (pane0 && W.MutationObserver && !pane0.__sg5rowMo) {
+    pane0.__sg5rowMo = 1;
+    try {
+      var mo = 0;
+      new MutationObserver(function () {
+        clearTimeout(mo);
+        mo = setTimeout(pass, 90);
+      }).observe(pane0, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+  [400, 900, 1600, 2600, 4200, 7000].forEach(function (ms) { setTimeout(pass, ms); });
+  var ticks = 0;
+  var iv = setInterval(function () {
+    pass();
+    if (++ticks > 60 || (pane0 && pane0.querySelectorAll(':scope > .sg5f .sg5row').length >= 13)) clearInterval(iv);
+  }, 250);
   W.addEventListener('sg5:fold-open', function () {
     var pane = D.getElementById('biz-status');
     if (!pane) return;

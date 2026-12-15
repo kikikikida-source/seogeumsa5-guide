@@ -180,6 +180,9 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', pass);
   else pass();
   [500, 1200, 2400, 4200, 7000].forEach(function (ms) { setTimeout(pass, ms); });
+  /* 4탭·칩 줄은 다른 모듈이 늦게 만든다 — 첫 15초는 촘촘히 보고, 그 뒤로는 탭 클릭 때만 */
+  var ticks = 0;
+  var iv = setInterval(function () { pass(); if (++ticks > 40) clearInterval(iv); }, 400);
   /* 탭·서브탭을 옮겨 계산기 화면이 보일 때 폭 계산이 가능해진다 */
   D.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('.rv-tab, .rv-subtab, .sg5calc-tabs button') : null;
