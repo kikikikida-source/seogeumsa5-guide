@@ -8,6 +8,8 @@
 //            · q=단지명 필터(아실 응답 안에서만 거름)
 //            · list=1 이면 해당 시도의 시/구/군 목록만 반환
 
+import bzGeo from '../lib/bz-geo-core.js';
+
 const ASIL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 const ASIL_REFERER = 'https://asil.kr/app/ranking.jsp';
 
@@ -291,6 +293,12 @@ async function handleAsil(req, res) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+
+  /* mode=geo — 브이월드 공간데이터 읽기 전용 프록시(공개 주소 /api/bz-geo, vercel.json 리라이트).
+     서버리스 함수 12개 제한 때문에 별도 함수 대신 이 함수로 합쳤습니다. */
+  if (String((req.query && req.query.mode) || '') === 'geo') {
+    return bzGeo(req, res);
+  }
 
   if (String((req.query && req.query.mode) || '') === 'asil') {
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');

@@ -3,9 +3,14 @@
     "icn1"
   ],
   "functions": {
-    "api/tts.js": { "maxDuration": 30 },
-    "api/bz-geo.js": { "maxDuration": 20 }
+    "api/tts.js": { "maxDuration": 30 }
   },
+  "rewrites": [
+    {
+      "source": "/api/bz-geo",
+      "destination": "/api/busan-ranking?mode=geo"
+    }
+  ],
   "headers": [
     {
       "source": "/feeds/(.*).ics",
