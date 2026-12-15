@@ -78,7 +78,7 @@
     b.type = 'button';
     b.className = 'sg5nx';
     b.innerHTML = '<span class="sg5nx-t"><span class="sg5nx-k">부산 정비사업 · 구역 비교</span>'
-      + '<span class="sg5nx-h">385 곳 현황 · 구역 1:1 비교</span></span>'
+      + '<span class="sg5nx-h">385곳 현황 · 구역 1:1 비교</span></span>'
       + '<span class="sg5nx-b">열기 ›</span>';
     b.addEventListener('click', goSale);
     news.appendChild(b);
