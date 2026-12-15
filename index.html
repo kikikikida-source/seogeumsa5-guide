@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v3861";
+      window.SG5_BUILD_VERSION = "v387";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -1227,7 +1227,7 @@ window.SG5Share = (function () {
             <button class="um-fly-i is-on" type="button" data-um-layer="aca" aria-pressed="true" style="--c:#EA580C"><i></i><span>학원가</span><em>4</em></button>
           </div>
           <div class="um-panel" id="umPanel" hidden>
-            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 102</span></div>
+            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 118</span></div>
             <div class="um-lgd" role="group" aria-label="유형별 지도 기호">
               <span><i class="um-lg"></i>재개발·재건축</span>
               <span><i class="um-lg um-lg-ga"></i>가로주택</span>
@@ -4512,7 +4512,7 @@ window.SG5Share = (function () {
         </div>
 
         <div class="bx-kpis">
-          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 102 · 점 283</small></div>
+          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 118 · 점 267</small></div>
           <div class="bx-kpi"><span>정비사업 3종</span><b>167<em>구역</em></b><small>재개발 109 · 재건축 49 · 촉진 9</small></div>
           <div class="bx-kpi"><span>가로주택정비</span><b>61<em>구역</em></b><small>심의 25 · 사업시행 12 · 착공 5</small></div>
           <div class="bx-kpi"><span>소규모정비</span><b>59<em>구역</em></b><small>재건축 53 · 재개발 6</small></div>
@@ -4524,14 +4524,14 @@ window.SG5Share = (function () {
           <div class="bx-chart-h"><b>유형별 · 경계 확보 현황</b><span>합계 385곳</span></div>
           <div class="bx-tbl" role="table" aria-label="유형별 구역 수와 경계 확보 현황">
             <div class="bx-tbl-h" role="row"><span role="columnheader">유형</span><span role="columnheader">구역</span><span role="columnheader">경계</span><span role="columnheader">점</span><span role="columnheader">계획세대</span></div>
-            <div class="bx-tbl-r" role="row"><span role="cell">재개발</span><span role="cell">109</span><span role="cell">58</span><span role="cell">51</span><span role="cell">135,426</span></div>
-            <div class="bx-tbl-r" role="row"><span role="cell">재건축</span><span role="cell">49</span><span role="cell">35</span><span role="cell">14</span><span role="cell">30,295</span></div>
+            <div class="bx-tbl-r" role="row"><span role="cell">재개발</span><span role="cell">109</span><span role="cell">69</span><span role="cell">40</span><span role="cell">135,426</span></div>
+            <div class="bx-tbl-r" role="row"><span role="cell">재건축</span><span role="cell">49</span><span role="cell">40</span><span role="cell">9</span><span role="cell">30,295</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">재정비촉진</span><span role="cell">9</span><span role="cell">9</span><span role="cell">0</span><span role="cell">21,258</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">가로주택</span><span role="cell">61</span><span role="cell">0</span><span role="cell">61</span><span role="cell">15,584</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">소규모정비</span><span role="cell">59</span><span role="cell">0</span><span role="cell">59</span><span role="cell">9,702</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">지역주택조합</span><span role="cell">97</span><span role="cell">0</span><span role="cell">97</span><span role="cell">49,641</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">관리지역</span><span role="cell">1</span><span role="cell">0</span><span role="cell">1</span><span role="cell">—</span></div>
-            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">102</span><span role="cell">283</span><span role="cell">261,906</span></div>
+            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">118</span><span role="cell">267</span><span role="cell">261,906</span></div>
           </div>
         </div>
 
@@ -22369,7 +22369,49 @@ var MYE_LUNAR_BITS = [
 
 <script src="assets/leaflet.js"></script>
 <!-- v381 · 부산 정비구역 378곳 경계 자료(216KB)를 index.html 에서 분리 -->
-<script src="js/sg5-bzones-data.js?v=3810"></script>
+<script src="js/sg5-bzones-data.js?v=3870"></script>
+<script>
+/* v387 · '유형별 · 경계 확보 현황' 표와 KPI 카드를 SG5_BUSAN_ZONES 실제 값에서 다시 계산한다.
+   v379 에서 경계를 17곳 더한 뒤에도 표가 '경계 102곳'으로 굳어 있던 문제(정적 숫자)를 없앤다.
+   데이터가 바뀌면 표가 따라오고, 스크립트가 돌지 못해도 아래 HTML 값은 실제 값(118·267)으로 맞춰 두었다. */
+(function () {
+  var Z = window.SG5_BUSAN_ZONES || [];
+  var tbl = document.querySelector('.bx-tbl');
+  if (!Z.length || !tbl) return;
+  var ROWS = [['재개발', ['재개발']], ['재건축', ['재건축']], ['재정비촉진', ['촉진구역']],
+    ['가로주택', ['가로주택']], ['소규모정비', ['소규모재건축', '소규모재개발']],
+    ['지역주택조합', ['지역주택조합']], ['관리지역', ['관리지역']]];
+  function num(v) { return parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10) || 0; }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  var stat = {}, tot = { n: 0, poly: 0, pt: 0, hh: 0 };
+  ROWS.forEach(function (r) { stat[r[0]] = { n: 0, poly: 0, pt: 0, hh: 0 }; });
+  Z.forEach(function (z) {
+    var key = null;
+    for (var i = 0; i < ROWS.length; i++) { if (ROWS[i][1].indexOf(z.k) >= 0) { key = ROWS[i][0]; break; } }
+    if (!key) return;
+    var s = stat[key];
+    s.n++; s.hh += num(z.hh);
+    tot.n++; tot.hh += num(z.hh);
+    if (z.poly) { s.poly++; tot.poly++; } else { s.pt++; tot.pt++; }
+  });
+  Array.prototype.forEach.call(tbl.querySelectorAll('.bx-tbl-r'), function (row) {
+    var cells = row.querySelectorAll('[role=cell]');
+    if (cells.length < 5) return;
+    var label = (cells[0].textContent || '').trim();
+    var s = label === '합계' ? tot : stat[label];
+    if (!s) return;
+    cells[1].textContent = fmt(s.n);
+    cells[2].textContent = fmt(s.poly);
+    cells[3].textContent = fmt(s.pt);
+    cells[4].textContent = s.hh ? fmt(s.hh) : '—';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.bx-kpi small'), function (el) {
+    if ((el.textContent || '').indexOf('경계') >= 0) el.textContent = '경계 ' + fmt(tot.poly) + ' · 점 ' + fmt(tot.pt);
+  });
+  var um = document.getElementById('umCount');
+  if (um && tot.n) um.textContent = fmt(tot.n) + '곳 · 경계 ' + fmt(tot.poly);
+})();
+</script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    부산 정비사업 현황 + 부동산 강의 목록

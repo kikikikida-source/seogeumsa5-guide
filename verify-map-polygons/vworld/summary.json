@@ -1,0 +1,19 @@
+{
+ "bbox": "128.60,34.90,129.55,35.50",
+ "proxy": "https://seogeumsa5-guide.vercel.app/api/bz-geo",
+ "layers": {
+  "lt_c_ud602": {
+   "features": 253,
+   "numberMatched": 253
+  },
+  "lt_c_ud501": {
+   "features": 25,
+   "numberMatched": 25
+  },
+  "lt_c_ud601": {
+   "features": 83,
+   "numberMatched": 83
+  }
+ },
+ "collectedAt": "2026-12-15T17:32:13+0900"
+}
