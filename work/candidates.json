@@ -1,0 +1,4024 @@
+{
+ "rows": [
+  {
+   "i": 6,
+   "n": "범천1-1",
+   "k": "재개발",
+   "g": "부산진구",
+   "st": "착공",
+   "area": null,
+   "la": 35.146717,
+   "ln": 129.061216,
+   "pr": "dong",
+   "d": "범천동 850-1번지",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.662",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 20769,
+     "alias": "도시환경정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": null
+    },
+    {
+     "fid": "lt_c_ud602.663",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 19.8,
+     "farea": 13375,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "범천1-2 재개발정비구역",
+     "dyear": "2020",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "n": "대평1",
+   "k": "재개발",
+   "g": "영도구",
+   "st": "사업시행",
+   "area": null,
+   "la": 35.091182,
+   "ln": 129.035928,
+   "pr": "parcel",
+   "d": "대평동 1가 1번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.644",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 22477,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2007",
+     "ratio": null
+    },
+    {
+     "fid": "lt_c_ud602.648",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 94.2,
+     "farea": 217,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "(정비기반시설-도로)",
+     "dyear": "2007",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "n": "용호4",
+   "k": "재개발",
+   "g": "남구",
+   "st": "조합설립",
+   "area": 55048,
+   "la": 35.113932,
+   "ln": 129.114086,
+   "pr": "parcel",
+   "d": "부산광역시 남구 용호동 527-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.699",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 106.5,
+     "farea": 68447,
+     "alias": "주택재개발",
+     "uname": "정비구역",
+     "remark": "주택재개발",
+     "dyear": "2016",
+     "ratio": 1.243
+    }
+   ]
+  },
+  {
+   "i": 42,
+   "n": "좌천범일통합2지구",
+   "k": "재개발",
+   "g": "동구",
+   "st": "조합설립",
+   "area": null,
+   "la": 35.140118,
+   "ln": 129.056058,
+   "pr": "dong",
+   "d": "범일동 68-119번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.224",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 48.9,
+     "farea": 46359,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": null
+    },
+    {
+     "fid": "lt_c_ud602.637",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 197.8,
+     "farea": 86788,
+     "alias": "주거환경개선정비구역",
+     "uname": "정비구역",
+     "remark": "주거환경개선정비구역",
+     "dyear": "2017",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 43,
+   "n": "명서1",
+   "k": "재개발",
+   "g": "동래구",
+   "st": "조합설립",
+   "area": null,
+   "la": 35.206237,
+   "ln": 129.079232,
+   "pr": "dong",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.681",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 72.2,
+     "farea": 31580,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "명륜4재개발",
+     "dyear": "2018",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "n": "가야4",
+   "k": "재개발",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 107147,
+   "la": 35.14972,
+   "ln": 129.025786,
+   "pr": "parcel",
+   "d": "부산 부산진구 가야동 648",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.660",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 173.6,
+     "farea": 119495,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "아파트지구에서 정비구역으로 변경<도시계획과-2004(2012.2.23)",
+     "dyear": "1992",
+     "ratio": 1.115
+    }
+   ]
+  },
+  {
+   "i": 54,
+   "n": "범천5",
+   "k": "재개발",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": null,
+   "la": 35.148066,
+   "ln": 129.051826,
+   "pr": "dong",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.659",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 49.2,
+     "farea": 1046,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2007",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "n": "연지3",
+   "k": "재개발",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 31926,
+   "la": 35.17356,
+   "ln": 129.05291,
+   "pr": "parcel",
+   "d": "부산 부산진구 연지동 274-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.96",
+     "layer": "lt_c_ud501",
+     "inside": true,
+     "dist": 8.9,
+     "farea": 131614,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "연지2 재개발 정비구역",
+     "dyear": "2022",
+     "ratio": 4.122
+    },
+    {
+     "fid": "lt_c_ud602.667",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 220.8,
+     "farea": 863,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2018",
+     "ratio": 0.027
+    }
+   ]
+  },
+  {
+   "i": 82,
+   "n": "수정2",
+   "k": "재개발",
+   "g": "동구",
+   "st": "추진위",
+   "area": 28316,
+   "la": 35.125325,
+   "ln": 129.039274,
+   "pr": "parcel",
+   "d": "부산광역시 동구 수정동 1043-40",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.636",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 100.5,
+     "farea": 21802,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "주택재개발정비구역",
+     "dyear": "2021",
+     "ratio": 0.77
+    },
+    {
+     "fid": "lt_c_ud602.639",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 141.1,
+     "farea": 71488,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "주거환경개선정비구역",
+     "dyear": "2008",
+     "ratio": 2.525
+    },
+    {
+     "fid": "lt_c_ud602.642",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 159.9,
+     "farea": 16030,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2007",
+     "ratio": 0.566
+    },
+    {
+     "fid": "lt_c_ud601.226",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 185.0,
+     "farea": 360088,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 12.717
+    },
+    {
+     "fid": "lt_c_ud602.627",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 233.2,
+     "farea": 80522,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "주거환경개선정비구역",
+     "dyear": "2008",
+     "ratio": 2.844
+    }
+   ]
+  },
+  {
+   "i": 83,
+   "n": "수정3",
+   "k": "재개발",
+   "g": "동구",
+   "st": "추진위",
+   "area": 29817,
+   "la": 35.125333,
+   "ln": 129.041721,
+   "pr": "parcel",
+   "d": "부산광역시 동구 수정동 1011-51",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.642",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 104.0,
+     "farea": 16030,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2007",
+     "ratio": 0.538
+    },
+    {
+     "fid": "lt_c_ud601.226",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 104.5,
+     "farea": 360088,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 12.077
+    },
+    {
+     "fid": "lt_c_ud602.636",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 218.2,
+     "farea": 21802,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "주택재개발정비구역",
+     "dyear": "2021",
+     "ratio": 0.731
+    }
+   ]
+  },
+  {
+   "i": 87,
+   "n": "덕천1",
+   "k": "재개발",
+   "g": "북구",
+   "st": "추진위",
+   "area": 28000,
+   "la": 35.214031,
+   "ln": 129.01299,
+   "pr": "parcel",
+   "d": "부산광역시 북구 덕천동 339-7",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.719",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 90.9,
+     "farea": 24807,
+     "alias": "덕천2-1주택재건축정비구역",
+     "uname": "정비구역",
+     "remark": "덕천2-1주택재건축정비구역",
+     "dyear": "2008",
+     "ratio": 0.886
+    },
+    {
+     "fid": "lt_c_ud602.723",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 124.2,
+     "farea": 28918,
+     "alias": "덕천2주택재건축정비구역",
+     "uname": "정비구역",
+     "remark": "덕천2주택재건축정비구역",
+     "dyear": "2017",
+     "ratio": 1.033
+    }
+   ]
+  },
+  {
+   "i": 88,
+   "n": "덕천3",
+   "k": "재개발",
+   "g": "북구",
+   "st": "추진위",
+   "area": 80254,
+   "la": 35.21043,
+   "ln": 129.013151,
+   "pr": "parcel",
+   "d": "부산 북구 덕천동 419-30",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.719",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 188.2,
+     "farea": 24807,
+     "alias": "덕천2-1주택재건축정비구역",
+     "uname": "정비구역",
+     "remark": "덕천2-1주택재건축정비구역",
+     "dyear": "2008",
+     "ratio": 0.309
+    },
+    {
+     "fid": "lt_c_ud602.723",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 265.6,
+     "farea": 28918,
+     "alias": "덕천2주택재건축정비구역",
+     "uname": "정비구역",
+     "remark": "덕천2주택재건축정비구역",
+     "dyear": "2017",
+     "ratio": 0.36
+    }
+   ]
+  },
+  {
+   "i": 89,
+   "n": "만덕1",
+   "k": "재개발",
+   "g": "북구",
+   "st": "추진위",
+   "area": 36895,
+   "la": 35.213637,
+   "ln": 129.028869,
+   "pr": "parcel",
+   "d": "부산 북구 만덕동 642-16",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.259",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 181.4,
+     "farea": 12747,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2004",
+     "ratio": 0.345
+    },
+    {
+     "fid": "lt_c_ud601.255",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 287.8,
+     "farea": 98323,
+     "alias": "주거환경개선지구",
+     "uname": "주거환경개선지구",
+     "remark": "주거환경개선지구",
+     "dyear": "2019",
+     "ratio": 2.665
+    }
+   ]
+  },
+  {
+   "i": 93,
+   "n": "당리5",
+   "k": "재개발",
+   "g": "사하구",
+   "st": "추진위",
+   "area": 23000,
+   "la": 35.105688,
+   "ln": 128.975354,
+   "pr": "parcel",
+   "d": "부산 사하구 당리동 142",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.767",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 114.1,
+     "farea": 30190,
+     "alias": "정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2013",
+     "ratio": 1.313
+    }
+   ]
+  },
+  {
+   "i": 94,
+   "n": "망미7",
+   "k": "재개발",
+   "g": "수영구",
+   "st": "추진위",
+   "area": 68386.6,
+   "la": 35.175035,
+   "ln": 129.105462,
+   "pr": "parcel",
+   "d": "부산광역시 수영구 망미동 445-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.120",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 234.2,
+     "farea": 68586,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "망미1주택재개발정비구역-건축과",
+     "dyear": "2015",
+     "ratio": 1.003
+    }
+   ]
+  },
+  {
+   "i": 97,
+   "n": "연산12",
+   "k": "재개발",
+   "g": "연제구",
+   "st": "조합설립",
+   "area": 125753,
+   "la": 35.179753,
+   "ln": 129.086493,
+   "pr": "parcel",
+   "d": "부산 연제구 연산동 657-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.793",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 190.3,
+     "farea": 50984,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "연산4 주택재건축",
+     "dyear": "2017",
+     "ratio": 0.405
+    }
+   ]
+  },
+  {
+   "i": 103,
+   "n": "중동6",
+   "k": "재개발",
+   "g": "해운대구",
+   "st": "구역지정",
+   "area": 13335,
+   "la": 35.162286,
+   "ln": 129.178707,
+   "pr": "parcel",
+   "d": "중동 1520-8번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.750",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 34.3,
+     "farea": 204794,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2014",
+     "ratio": 15.358
+    },
+    {
+     "fid": "lt_c_ud602.738",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 152.3,
+     "farea": 40861,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "(자세한사항은 별도문의 : 건축과)",
+     "dyear": "2007",
+     "ratio": 3.064
+    }
+   ]
+  },
+  {
+   "i": 105,
+   "n": "신평1",
+   "k": "재개발",
+   "g": "사하구",
+   "st": "구역지정",
+   "area": 107810,
+   "la": 35.09158,
+   "ln": 128.976875,
+   "pr": "parcel",
+   "d": "신평동 111-213번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.268",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 105.5,
+     "farea": 1294,
+     "alias": "정비기반시설(도로)",
+     "uname": "주거환경개선지구기타",
+     "remark": null,
+     "dyear": "2013",
+     "ratio": 0.012
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "n": "하단4",
+   "k": "재개발",
+   "g": "사하구",
+   "st": "구역지정",
+   "area": 41960,
+   "la": 35.106799,
+   "ln": 128.969169,
+   "pr": "parcel",
+   "d": "하단동 533-6번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.757",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 170.8,
+     "farea": 15,
+     "alias": "도-1",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2018",
+     "ratio": 0.0
+    },
+    {
+     "fid": "lt_c_ud602.770",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 239.2,
+     "farea": 81,
+     "alias": "도-2",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2018",
+     "ratio": 0.002
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "n": "전포3",
+   "k": "재개발",
+   "g": "부산진구",
+   "st": "구역지정",
+   "area": 93358,
+   "la": 35.15991,
+   "ln": 129.06971,
+   "pr": "parcel",
+   "d": "전포동 191-7번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.237",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 121.8,
+     "farea": 5427,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법←",
+     "dyear": "2005",
+     "ratio": 0.058
+    },
+    {
+     "fid": "lt_c_ud602.669",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 231.1,
+     "farea": 688,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2012",
+     "ratio": 0.007
+    },
+    {
+     "fid": "lt_c_ud501.111",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 231.1,
+     "farea": 103646,
+     "alias": "전포2-1",
+     "uname": "재개발구역",
+     "remark": "전포2-1(도시재개발법→도시및주거환경정비법)",
+     "dyear": "2021",
+     "ratio": 1.11
+    },
+    {
+     "fid": "lt_c_ud601.231",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 239.3,
+     "farea": 5699,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법←",
+     "dyear": "1994",
+     "ratio": 0.061
+    },
+    {
+     "fid": "lt_c_ud601.164",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 240.3,
+     "farea": 7713,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법←",
+     "dyear": "0000",
+     "ratio": 0.083
+    }
+   ]
+  },
+  {
+   "i": 108,
+   "n": "주례2-2",
+   "k": "재개발",
+   "g": "사상구",
+   "st": "구역지정",
+   "area": 51089,
+   "la": 35.152615,
+   "ln": 128.99886,
+   "pr": "parcel",
+   "d": "주례동 899번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.806",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 60.1,
+     "farea": 43972,
+     "alias": "주례2 재개발 정비구역",
+     "uname": "정비구역",
+     "remark": "주례2 재개발 정비구역",
+     "dyear": "2022",
+     "ratio": 0.861
+    },
+    {
+     "fid": "lt_c_ud602.811",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 282.7,
+     "farea": 10897,
+     "alias": "주례1도시환경정비구역",
+     "uname": "정비구역",
+     "remark": "주례1도시환경정비구역",
+     "dyear": "2007",
+     "ratio": 0.213
+    }
+   ]
+  },
+  {
+   "i": 109,
+   "n": "대연9",
+   "k": "재개발",
+   "g": "남구",
+   "st": "추진위",
+   "area": 52630,
+   "la": 35.13957,
+   "ln": 129.082623,
+   "pr": "parcel",
+   "d": "대연동 1576-1번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.692",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 154.3,
+     "farea": 164663,
+     "alias": "대연2주택재개발 정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2022",
+     "ratio": 3.129
+    },
+    {
+     "fid": "lt_c_ud602.696",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 179.3,
+     "farea": 17797,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": 0.338
+    }
+   ]
+  },
+  {
+   "i": 110,
+   "n": "사직1-6",
+   "k": "재건축",
+   "g": "동래구",
+   "st": "착공",
+   "area": null,
+   "la": 35.20193,
+   "ln": 129.059152,
+   "pr": "parcel",
+   "d": "사직동 630번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.672",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 333782,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "사직1주택재건축",
+     "dyear": "2022",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "n": "사직1-5",
+   "k": "재건축",
+   "g": "동래구",
+   "st": "관리처분",
+   "area": null,
+   "la": 35.200795,
+   "ln": 129.059112,
+   "pr": "parcel",
+   "d": "사직동 16-1번지",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.672",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 333782,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "사직1주택재건축",
+     "dyear": "2022",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 148,
+   "n": "동삼1",
+   "k": "재건축",
+   "g": "영도구",
+   "st": "조합설립",
+   "area": null,
+   "la": 35.070865,
+   "ln": 129.074489,
+   "pr": "dong",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.98",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 174.1,
+     "farea": 65344,
+     "alias": "동삼2주택 재개발 정비구역",
+     "uname": "재개발구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 152,
+   "n": "온천3",
+   "k": "재건축",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 122684,
+   "la": 35.208329,
+   "ln": 129.075353,
+   "pr": "parcel",
+   "d": "부산 동래구 온천동 707",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.689",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 245.4,
+     "farea": 232859,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천2주택재개발",
+     "dyear": "2018",
+     "ratio": 1.898
+    }
+   ]
+  },
+  {
+   "i": 154,
+   "n": "동대신1",
+   "k": "재건축",
+   "g": "서구",
+   "st": "추진위",
+   "area": null,
+   "la": 35.112721,
+   "ln": 129.018631,
+   "pr": "parcel",
+   "d": "동대신동2가 313번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.219",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 273.2,
+     "farea": 56464,
+     "alias": "주거환경개선지구",
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 157,
+   "n": "대우마리나3차",
+   "k": "재건축",
+   "g": "해운대구",
+   "st": "추진위",
+   "area": 36760,
+   "la": 35.162536,
+   "ln": 129.144253,
+   "pr": "parcel",
+   "d": "부산 해운대구 우동 977",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.748",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 117.2,
+     "farea": 63687,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "주택재개발정비구역(상세내용은 별도문의:건축과",
+     "dyear": "2013",
+     "ratio": 1.733
+    },
+    {
+     "fid": "lt_c_ud501.110",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 244.2,
+     "farea": 68478,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": null,
+     "dyear": "1999",
+     "ratio": 1.863
+    }
+   ]
+  },
+  {
+   "i": 168,
+   "n": "온천제2공영아파트 일원",
+   "k": "가로주택",
+   "g": "동래구",
+   "st": "착공",
+   "area": 9020.0,
+   "la": 35.2011476,
+   "ln": 129.0675195,
+   "pr": "parcel",
+   "d": "온천동 1370-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.677",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 70.3,
+     "farea": 12604,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": 1.397
+    },
+    {
+     "fid": "lt_c_ud602.684",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 248.4,
+     "farea": 55730,
+     "alias": "사직1주택재개발",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2007",
+     "ratio": 6.178
+    }
+   ]
+  },
+  {
+   "i": 175,
+   "n": "대연역",
+   "k": "가로주택",
+   "g": "남구",
+   "st": "사업시행",
+   "area": 8214.0,
+   "la": 35.1345149,
+   "ln": 129.0964617,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.708",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 151.2,
+     "farea": 45793,
+     "alias": "주택재개발",
+     "uname": "정비구역",
+     "remark": "주택재개발",
+     "dyear": "2007",
+     "ratio": 5.575
+    }
+   ]
+  },
+  {
+   "i": 176,
+   "n": "낙민1",
+   "k": "가로주택",
+   "g": "동래구",
+   "st": "사업시행",
+   "area": 8784.0,
+   "la": 35.1971526,
+   "ln": 129.0949626,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.673",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 226.0,
+     "farea": 701,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "근린생활시설용지",
+     "dyear": "2008",
+     "ratio": 0.08
+    },
+    {
+     "fid": "lt_c_ud602.674",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 237.6,
+     "farea": 35843,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "공동주택용지",
+     "dyear": "2008",
+     "ratio": 4.08
+    }
+   ]
+  },
+  {
+   "i": 178,
+   "n": "온천동 공작아파트 일원",
+   "k": "가로주택",
+   "g": "동래구",
+   "st": "사업시행",
+   "area": 5422.0,
+   "la": 35.2014053,
+   "ln": 129.0682616,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.677",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 115.3,
+     "farea": 12604,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": 2.325
+    },
+    {
+     "fid": "lt_c_ud602.684",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 262.6,
+     "farea": 55730,
+     "alias": "사직1주택재개발",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2007",
+     "ratio": 10.278
+    }
+   ]
+  },
+  {
+   "i": 179,
+   "n": "양정산정",
+   "k": "가로주택",
+   "g": "부산진구",
+   "st": "사업시행",
+   "area": 2417.2,
+   "la": 35.1751913,
+   "ln": 129.0761364,
+   "pr": "parcel",
+   "d": "부산진구 양정동 138-12번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.107",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 49.5,
+     "farea": 127000,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "양정1(도시재개발법→도시및주거환경정비법)",
+     "dyear": "2021",
+     "ratio": 52.54
+    },
+    {
+     "fid": "lt_c_ud602.665",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 152.2,
+     "farea": 61,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2015",
+     "ratio": 0.025
+    },
+    {
+     "fid": "lt_c_ud501.97",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 266.2,
+     "farea": 66818,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "양정2(도시재개발법→도시및주거환경정비법)",
+     "dyear": "2007",
+     "ratio": 27.643
+    }
+   ]
+  },
+  {
+   "i": 180,
+   "n": "덕천동 365-26번지 일원",
+   "k": "가로주택",
+   "g": "북구",
+   "st": "사업시행",
+   "area": 6143.7,
+   "la": 35.2156365,
+   "ln": 129.0195493,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.726",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 160.0,
+     "farea": 16062,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2019",
+     "ratio": 2.614
+    },
+    {
+     "fid": "lt_c_ud602.723",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 275.3,
+     "farea": 28918,
+     "alias": "덕천2주택재건축정비구역",
+     "uname": "정비구역",
+     "remark": "덕천2주택재건축정비구역",
+     "dyear": "2017",
+     "ratio": 4.707
+    }
+   ]
+  },
+  {
+   "i": 181,
+   "n": "정남아파트 주변",
+   "k": "가로주택",
+   "g": "북구",
+   "st": "사업시행",
+   "area": 4682.6,
+   "la": 35.2154513,
+   "ln": 129.0220044,
+   "pr": "parcel",
+   "d": "덕천동 365-6",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.726",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 245.8,
+     "farea": 16062,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2019",
+     "ratio": 3.43
+    }
+   ]
+  },
+  {
+   "i": 182,
+   "n": "광안동 373블럭",
+   "k": "가로주택",
+   "g": "수영구",
+   "st": "사업시행",
+   "area": 9302.0,
+   "la": 35.152944,
+   "ln": 129.1130305,
+   "pr": "parcel",
+   "d": "수영구 광안동 373번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.803",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 192.8,
+     "farea": 65811,
+     "alias": "광안2주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2011",
+     "ratio": 7.075
+    },
+    {
+     "fid": "lt_c_ud602.801",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 265.6,
+     "farea": 45450,
+     "alias": "광안1주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2020",
+     "ratio": 4.886
+    }
+   ]
+  },
+  {
+   "i": 183,
+   "n": "남일,흥아아파트",
+   "k": "가로주택",
+   "g": "연제구",
+   "st": "사업시행",
+   "area": 7716.0,
+   "la": 35.1909891,
+   "ln": 129.0797764,
+   "pr": "parcel",
+   "d": "연제구 연산동 1122-1번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.797",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 284.6,
+     "farea": 38069,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "거제1주택재개발",
+     "dyear": "2013",
+     "ratio": 4.934
+    }
+   ]
+  },
+  {
+   "i": 188,
+   "n": "좌천2구역",
+   "k": "가로주택",
+   "g": "동구",
+   "st": "심의",
+   "area": 8150.0,
+   "la": 35.1332646,
+   "ln": 129.0547451,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.633",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 60.1,
+     "farea": 113954,
+     "alias": "도시환경정비구역",
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2017",
+     "ratio": 13.982
+    },
+    {
+     "fid": "lt_c_ud602.630",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 116.1,
+     "farea": 2507,
+     "alias": "도시환경정비구역",
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2016",
+     "ratio": 0.308
+    },
+    {
+     "fid": "lt_c_ud602.635",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 199.7,
+     "farea": 4884,
+     "alias": "도시환경정비구역",
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2016",
+     "ratio": 0.599
+    }
+   ]
+  },
+  {
+   "i": 189,
+   "n": "초량1구역",
+   "k": "가로주택",
+   "g": "동구",
+   "st": "심의",
+   "area": 8706.0,
+   "la": 35.1222163,
+   "ln": 129.0424795,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.629",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 28.8,
+     "farea": 15574,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "초량1-3 도시환경정비구역",
+     "dyear": "2017",
+     "ratio": 1.789
+    },
+    {
+     "fid": "lt_c_ud602.642",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 207.0,
+     "farea": 16030,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "도시환경정비구역",
+     "dyear": "2007",
+     "ratio": 1.841
+    },
+    {
+     "fid": "lt_c_ud602.636",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 285.7,
+     "farea": 21802,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "주택재개발정비구역",
+     "dyear": "2021",
+     "ratio": 2.504
+    }
+   ]
+  },
+  {
+   "i": 192,
+   "n": "안락동 144",
+   "k": "가로주택",
+   "g": "동래구",
+   "st": "심의",
+   "area": 9684.0,
+   "la": 35.1937304,
+   "ln": 129.1067856,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.691",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 114.7,
+     "farea": 32871,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "안락3주택재건축",
+     "dyear": "2015",
+     "ratio": 3.394
+    }
+   ]
+  },
+  {
+   "i": 195,
+   "n": "럭키무지개",
+   "k": "가로주택",
+   "g": "부산진구",
+   "st": "심의",
+   "area": 9593.0,
+   "la": 35.1664161,
+   "ln": 129.0500804,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.106",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 261.0,
+     "farea": 26504,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "도시재개발법→도시및주거환경정비법",
+     "dyear": "2004",
+     "ratio": 2.763
+    }
+   ]
+  },
+  {
+   "i": 199,
+   "n": "괴정1",
+   "k": "가로주택",
+   "g": "사하구",
+   "st": "심의",
+   "area": 9364.0,
+   "la": 35.1048749,
+   "ln": 128.9977555,
+   "pr": "parcel",
+   "d": "괴정동 240-27",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.761",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 151.0,
+     "farea": 47584,
+     "alias": "괴정2재개발 정비구역",
+     "uname": "정비구역",
+     "remark": "괴정2재개발 정비구역",
+     "dyear": "2021",
+     "ratio": 5.082
+    }
+   ]
+  },
+  {
+   "i": 204,
+   "n": "남강맨션",
+   "k": "가로주택",
+   "g": "수영구",
+   "st": "심의",
+   "area": 1324.0,
+   "la": 35.1541428,
+   "ln": 129.1130175,
+   "pr": "parcel",
+   "d": "수영구 광안동 165-10번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.803",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 89.0,
+     "farea": 65811,
+     "alias": "광안2주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2011",
+     "ratio": 49.706
+    },
+    {
+     "fid": "lt_c_ud602.801",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 248.8,
+     "farea": 45450,
+     "alias": "광안1주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2020",
+     "ratio": 34.328
+    }
+   ]
+  },
+  {
+   "i": 208,
+   "n": "봉래동3가 137번지 일원",
+   "k": "가로주택",
+   "g": "영도구",
+   "st": "심의",
+   "area": 4638.7,
+   "la": 35.0946016,
+   "ln": 129.0447951,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.100",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 170.7,
+     "farea": 62436,
+     "alias": "遊??1二쇳?？ш?諛??鍮?뎄？？",
+     "uname": "재개발구역",
+     "remark": "二쇳?？ш?諛??？？遊??1援ъ?]",
+     "dyear": "2021",
+     "ratio": 13.46
+    },
+    {
+     "fid": "lt_c_ud602.649",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 184.5,
+     "farea": 188,
+     "alias": "？??湲곕?？??(？??)",
+     "uname": "정비구역기타",
+     "remark": "？??湲곕?？??(？??)",
+     "dyear": "2021",
+     "ratio": 0.041
+    },
+    {
+     "fid": "lt_c_ud602.647",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 294.5,
+     "farea": 51,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": null,
+     "dyear": "2015",
+     "ratio": 0.011
+    }
+   ]
+  },
+  {
+   "i": 214,
+   "n": "범천1",
+   "k": "가로주택",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 9158.96,
+   "la": 35.1436624,
+   "ln": 129.0580234,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.662",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 238.5,
+     "farea": 20769,
+     "alias": "도시환경정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": 2.268
+    }
+   ]
+  },
+  {
+   "i": 221,
+   "n": "새들맨션",
+   "k": "가로주택",
+   "g": "중구",
+   "st": "조합설립",
+   "area": 12142.05,
+   "la": 35.1048584,
+   "ln": 129.0296879,
+   "pr": "parcel",
+   "d": "대청동4가 79-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.208",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 37.3,
+     "farea": 98633,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 8.123
+    },
+    {
+     "fid": "lt_c_ud601.209",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 162.8,
+     "farea": 7588,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 0.625
+    },
+    {
+     "fid": "lt_c_ud601.207",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 183.1,
+     "farea": 12811,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 1.055
+    }
+   ]
+  },
+  {
+   "i": 222,
+   "n": "영주아파트 2블럭",
+   "k": "가로주택",
+   "g": "중구",
+   "st": "조합설립",
+   "area": 8894.1,
+   "la": 35.114116,
+   "ln": 129.032604,
+   "pr": "parcel",
+   "d": "부산광역시 중구 영주동 72-4",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.607",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 97.1,
+     "farea": 16515,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": 1.857
+    }
+   ]
+  },
+  {
+   "i": 223,
+   "n": "영주아파트3블럭",
+   "k": "가로주택",
+   "g": "중구",
+   "st": "조합설립",
+   "area": 8694.1,
+   "la": 35.1137697,
+   "ln": 129.033528,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.607",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 152.9,
+     "farea": 16515,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": 1.9
+    }
+   ]
+  },
+  {
+   "i": 224,
+   "n": "남천17블록",
+   "k": "가로주택",
+   "g": "수영구",
+   "st": "추진위",
+   "area": null,
+   "la": 35.1425324,
+   "ln": 129.1096018,
+   "pr": "parcel",
+   "d": "수영구 남천동 17-3번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.118",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 233.0,
+     "farea": 42425,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": null,
+     "dyear": "2008",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 225,
+   "n": "우암1",
+   "k": "가로주택",
+   "g": "남구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.1269045,
+   "ln": 129.0694591,
+   "pr": "parcel",
+   "d": "남구 우암동 189-92",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.697",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 67.8,
+     "farea": 20612,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "우암1 주거환경관리사업 정비구역",
+     "dyear": "2022",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 226,
+   "n": "우암2",
+   "k": "가로주택",
+   "g": "남구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.125644,
+   "ln": 129.0715003,
+   "pr": "parcel",
+   "d": "우암동 181-446",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.697",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 46.9,
+     "farea": 20612,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "우암1 주거환경관리사업 정비구역",
+     "dyear": "2022",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 234,
+   "n": "우암1주거환경관리",
+   "k": "소규모재건축",
+   "g": "남구",
+   "st": "사업시행",
+   "area": null,
+   "la": 35.125741,
+   "ln": 129.0700439,
+   "pr": "parcel",
+   "d": "남구 우암동 189-1104번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.697",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 20612,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "우암1 주거환경관리사업 정비구역",
+     "dyear": "2022",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 238,
+   "n": "양정산호아파트",
+   "k": "소규모재건축",
+   "g": "부산진구",
+   "st": "사업시행",
+   "area": 9682.4,
+   "la": 35.1743823,
+   "ln": 129.0739099,
+   "pr": "parcel",
+   "d": "부산진구 양정동 271-2번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.665",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 89.8,
+     "farea": 61,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2015",
+     "ratio": 0.006
+    },
+    {
+     "fid": "lt_c_ud501.107",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 110.3,
+     "farea": 127000,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "양정1(도시재개발법→도시및주거환경정비법)",
+     "dyear": "2021",
+     "ratio": 13.117
+    }
+   ]
+  },
+  {
+   "i": 239,
+   "n": "일동파크맨션(소규모)",
+   "k": "소규모재건축",
+   "g": "북구",
+   "st": "사업시행",
+   "area": 9016.0,
+   "la": 35.2157588,
+   "ln": 129.0208591,
+   "pr": "parcel",
+   "d": "북구 덕천동 365-11번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.726",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 199.5,
+     "farea": 16062,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2019",
+     "ratio": 1.782
+    }
+   ]
+  },
+  {
+   "i": 245,
+   "n": "성창아파트",
+   "k": "소규모재건축",
+   "g": "남구",
+   "st": "심의",
+   "area": 942.0,
+   "la": 35.1407747,
+   "ln": 129.0924753,
+   "pr": "parcel",
+   "d": "남구 대연동 384-10, -18",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.708",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 270.3,
+     "farea": 45793,
+     "alias": "주택재개발",
+     "uname": "정비구역",
+     "remark": "주택재개발",
+     "dyear": "2007",
+     "ratio": 48.612
+    }
+   ]
+  },
+  {
+   "i": 246,
+   "n": "크로바아파트",
+   "k": "소규모재건축",
+   "g": "남구",
+   "st": "심의",
+   "area": null,
+   "la": 35.1357105,
+   "ln": 129.0898446,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.708",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 292.5,
+     "farea": 45793,
+     "alias": "주택재개발",
+     "uname": "정비구역",
+     "remark": "주택재개발",
+     "dyear": "2007",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 252,
+   "n": "협진신태양 소규모재건축(괴정)",
+   "k": "소규모재건축",
+   "g": "사하구",
+   "st": "심의",
+   "area": 6070.0,
+   "la": 35.1063758,
+   "ln": 128.9985488,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.761",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 47584,
+     "alias": "괴정2재개발 정비구역",
+     "uname": "정비구역",
+     "remark": "괴정2재개발 정비구역",
+     "dyear": "2021",
+     "ratio": 7.839
+    }
+   ]
+  },
+  {
+   "i": 257,
+   "n": "월성아파트",
+   "k": "소규모재건축",
+   "g": "연제구",
+   "st": "심의",
+   "area": 2248.0,
+   "la": 35.1814649,
+   "ln": 129.0770972,
+   "pr": "parcel",
+   "d": "연산동 1359-7",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.798",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 188.5,
+     "farea": 15658,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2015",
+     "ratio": 6.965
+    }
+   ]
+  },
+  {
+   "i": 266,
+   "n": "신낙민3",
+   "k": "소규모재개발",
+   "g": "동래구",
+   "st": "조합설립",
+   "area": 4833.0,
+   "la": 35.1976139,
+   "ln": 129.0938218,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.673",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 181.2,
+     "farea": 701,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "근린생활시설용지",
+     "dyear": "2008",
+     "ratio": 0.145
+    },
+    {
+     "fid": "lt_c_ud602.674",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 183.2,
+     "farea": 35843,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "공동주택용지",
+     "dyear": "2008",
+     "ratio": 7.416
+    }
+   ]
+  },
+  {
+   "i": 269,
+   "n": "구포대진아파트",
+   "k": "소규모재건축",
+   "g": "북구",
+   "st": "조합설립",
+   "area": 7551.0,
+   "la": 35.2014324,
+   "ln": 129.0033771,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.718",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 73.0,
+     "farea": 34323,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "구포3주택재개발정비구역",
+     "dyear": "2004",
+     "ratio": 4.546
+    }
+   ]
+  },
+  {
+   "i": 273,
+   "n": "동원맨션",
+   "k": "소규모재건축",
+   "g": "수영구",
+   "st": "조합설립",
+   "area": null,
+   "la": 35.1525882,
+   "ln": 129.1112109,
+   "pr": "parcel",
+   "d": "",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.801",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 126.1,
+     "farea": 45450,
+     "alias": "광안1주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2020",
+     "ratio": null
+    },
+    {
+     "fid": "lt_c_ud602.803",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 232.1,
+     "farea": 65811,
+     "alias": "광안2주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2011",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 283,
+   "n": "부곡1",
+   "k": "소규모재건축",
+   "g": "금정구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.2174626,
+   "ln": 129.0940238,
+   "pr": "parcel",
+   "d": "금정구 부곡동 737-144번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.784",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 29856,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 284,
+   "n": "감전1",
+   "k": "소규모재건축",
+   "g": "사상구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.1575827,
+   "ln": 128.986347,
+   "pr": "parcel",
+   "d": "사상구 감전동 105-11번지",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.809",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 28912,
+     "alias": "감전1 주거환경관리 정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 285,
+   "n": "남부민1",
+   "k": "소규모재건축",
+   "g": "서구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.0918328,
+   "ln": 129.0185655,
+   "pr": "parcel",
+   "d": "서구 남부민동 22번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.220",
+     "layer": "lt_c_ud601",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 13266,
+     "alias": "주거환경개선지구",
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2024",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 286,
+   "n": "신선1",
+   "k": "소규모재건축",
+   "g": "영도구",
+   "st": "구역지정",
+   "area": null,
+   "la": 35.088775,
+   "ln": 129.0483006,
+   "pr": "parcel",
+   "d": "영도구 신선동1가 266-17번지 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.646",
+     "layer": "lt_c_ud602",
+     "inside": true,
+     "dist": 0.0,
+     "farea": 18525,
+     "alias": "주거환경관리사업정비구역",
+     "uname": "정비구역",
+     "remark": "부산광역시 고시 제2016-415호",
+     "dyear": "2016",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 288,
+   "n": "휴먼파크장전",
+   "k": "지역주택조합",
+   "g": "금정구",
+   "st": "착공",
+   "area": 10550.0,
+   "la": 35.224651,
+   "ln": 129.0832045,
+   "pr": "parcel",
+   "d": "장전동 618-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.782",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 119.6,
+     "farea": 220468,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "장전1주택재개발정비구역",
+     "dyear": "2009",
+     "ratio": 20.897
+    },
+    {
+     "fid": "lt_c_ud602.779",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 160.8,
+     "farea": 25697,
+     "alias": "온천4주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "온천4주택재개발정비구역",
+     "dyear": "2020",
+     "ratio": 2.436
+    },
+    {
+     "fid": "lt_c_ud602.780",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 225.2,
+     "farea": 91396,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "장전3주택재개발정비구역",
+     "dyear": "2007",
+     "ratio": 8.663
+    }
+   ]
+  },
+  {
+   "i": 291,
+   "n": "온천장",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "착공",
+   "area": 6038.0,
+   "la": 35.2225611,
+   "ln": 129.0836892,
+   "pr": "parcel",
+   "d": "온천동 147-52",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.114",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 117.3,
+     "farea": 23663,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": null,
+     "dyear": "2014",
+     "ratio": 3.919
+    },
+    {
+     "fid": "lt_c_ud602.685",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 241.8,
+     "farea": 195530,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천4재개발정비구역",
+     "dyear": "2021",
+     "ratio": 32.383
+    }
+   ]
+  },
+  {
+   "i": 295,
+   "n": "당리승학",
+   "k": "지역주택조합",
+   "g": "사하구",
+   "st": "착공",
+   "area": 34269.0,
+   "la": 35.1079544,
+   "ln": 128.9775647,
+   "pr": "parcel",
+   "d": "당리동 54",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.767",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 227.9,
+     "farea": 30190,
+     "alias": "정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2013",
+     "ratio": 0.881
+    }
+   ]
+  },
+  {
+   "i": 298,
+   "n": "전포5",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "사업시행",
+   "area": 29999.0,
+   "la": 35.1491622,
+   "ln": 129.0684534,
+   "pr": "parcel",
+   "d": "전포동 504-103",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.232",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 236.2,
+     "farea": 47485,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "문현2주거환경개선정비구역",
+     "dyear": "2021",
+     "ratio": 1.583
+    }
+   ]
+  },
+  {
+   "i": 300,
+   "n": "거제2",
+   "k": "지역주택조합",
+   "g": "연제구",
+   "st": "사업시행",
+   "area": null,
+   "la": 35.1901449,
+   "ln": 129.069085,
+   "pr": "parcel",
+   "d": "거제동 1054",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.794",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 134.4,
+     "farea": 237135,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2019",
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "i": 301,
+   "n": "청학",
+   "k": "지역주택조합",
+   "g": "영도구",
+   "st": "사업시행",
+   "area": 20443.0,
+   "la": 35.0956355,
+   "ln": 129.0572,
+   "pr": "parcel",
+   "d": "청학동 270-140",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.227",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 69.5,
+     "farea": 9154,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 0.448
+    },
+    {
+     "fid": "lt_c_ud601.228",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 79.6,
+     "farea": 15240,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "1999",
+     "ratio": 0.745
+    },
+    {
+     "fid": "lt_c_ud501.101",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 133.2,
+     "farea": 21865,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "자세한사항별도확인:건축과",
+     "dyear": "2004",
+     "ratio": 1.07
+    },
+    {
+     "fid": "lt_c_ud602.645",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 226.4,
+     "farea": 880,
+     "alias": "정비기반시설(도로)",
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2007",
+     "ratio": 0.043
+    }
+   ]
+  },
+  {
+   "i": 303,
+   "n": "두실",
+   "k": "지역주택조합",
+   "g": "금정구",
+   "st": "조합설립",
+   "area": 36257.0,
+   "la": 35.2569652,
+   "ln": 129.0931714,
+   "pr": "parcel",
+   "d": "구서동 154",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.775",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 124.6,
+     "farea": 14566,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": 0.402
+    }
+   ]
+  },
+  {
+   "i": 304,
+   "n": "리버파크장전",
+   "k": "지역주택조합",
+   "g": "금정구",
+   "st": "조합설립",
+   "area": 5442.0,
+   "la": 35.2245466,
+   "ln": 129.0845636,
+   "pr": "parcel",
+   "d": "장전동 610-26",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.780",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 102.4,
+     "farea": 91396,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "장전3주택재개발정비구역",
+     "dyear": "2007",
+     "ratio": 16.795
+    },
+    {
+     "fid": "lt_c_ud602.782",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 232.4,
+     "farea": 220468,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "장전1주택재개발정비구역",
+     "dyear": "2009",
+     "ratio": 40.512
+    },
+    {
+     "fid": "lt_c_ud602.779",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 279.4,
+     "farea": 25697,
+     "alias": "온천4주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "온천4주택재개발정비구역",
+     "dyear": "2020",
+     "ratio": 4.722
+    }
+   ]
+  },
+  {
+   "i": 308,
+   "n": "용호동",
+   "k": "지역주택조합",
+   "g": "남구",
+   "st": "조합설립",
+   "area": 23526.0,
+   "la": 35.1125989,
+   "ln": 129.1146207,
+   "pr": "parcel",
+   "d": "용호동 525-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.699",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 79.9,
+     "farea": 68447,
+     "alias": "주택재개발",
+     "uname": "정비구역",
+     "remark": "주택재개발",
+     "dyear": "2016",
+     "ratio": 2.909
+    }
+   ]
+  },
+  {
+   "i": 309,
+   "n": "부산당감동",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 26941.0,
+   "la": 35.1709925,
+   "ln": 129.0330526,
+   "pr": "parcel",
+   "d": "당감동 782-49",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.112",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 75.5,
+     "farea": 107582,
+     "alias": "부암1주택재개발",
+     "uname": "재개발구역",
+     "remark": "부암1주택재개발",
+     "dyear": "2011",
+     "ratio": 3.993
+    }
+   ]
+  },
+  {
+   "i": 311,
+   "n": "서면애",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 14364.0,
+   "la": 35.1554183,
+   "ln": 129.0465676,
+   "pr": "parcel",
+   "d": "범천동 1080-8",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.230",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 130.8,
+     "farea": 3104,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법",
+     "dyear": "0000",
+     "ratio": 0.216
+    },
+    {
+     "fid": "lt_c_ud601.176",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 228.1,
+     "farea": 9600,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법←",
+     "dyear": "0000",
+     "ratio": 0.668
+    },
+    {
+     "fid": "lt_c_ud601.233",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 231.4,
+     "farea": 95548,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2003",
+     "ratio": 6.652
+    },
+    {
+     "fid": "lt_c_ud601.239",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 286.4,
+     "farea": 18960,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2025",
+     "ratio": 1.32
+    }
+   ]
+  },
+  {
+   "i": 312,
+   "n": "전포1동",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "조합설립",
+   "area": 43090.0,
+   "la": 35.1503551,
+   "ln": 129.071424,
+   "pr": "parcel",
+   "d": "전포동 330-836",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.232",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 102.0,
+     "farea": 47485,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "문현2주거환경개선정비구역",
+     "dyear": "2021",
+     "ratio": 1.102
+    }
+   ]
+  },
+  {
+   "i": 314,
+   "n": "괴정솔밭",
+   "k": "지역주택조합",
+   "g": "사하구",
+   "st": "조합설립",
+   "area": 24814.0,
+   "la": 35.1013817,
+   "ln": 128.998098,
+   "pr": "parcel",
+   "d": "괴정동 290-5",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.266",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 200.9,
+     "farea": 9366,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2005",
+     "ratio": 0.377
+    },
+    {
+     "fid": "lt_c_ud601.272",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 266.0,
+     "farea": 8138,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "괴정2지구",
+     "dyear": "1995",
+     "ratio": 0.328
+    }
+   ]
+  },
+  {
+   "i": 315,
+   "n": "장림",
+   "k": "지역주택조합",
+   "g": "사하구",
+   "st": "조합설립",
+   "area": 21120.0,
+   "la": 35.0783075,
+   "ln": 128.9663582,
+   "pr": "parcel",
+   "d": "장림동 853-21",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.269",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 126.8,
+     "farea": 40977,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "장림1지구",
+     "dyear": "1990",
+     "ratio": 1.94
+    },
+    {
+     "fid": "lt_c_ud601.270",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 165.2,
+     "farea": 30680,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "장림2지구",
+     "dyear": "1990",
+     "ratio": 1.453
+    }
+   ]
+  },
+  {
+   "i": 317,
+   "n": "암남동",
+   "k": "지역주택조합",
+   "g": "서구",
+   "st": "조합설립",
+   "area": 22433.0,
+   "la": 35.0830645,
+   "ln": 129.0147647,
+   "pr": "parcel",
+   "d": "암남동 2-26 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.221",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 129.4,
+     "farea": 69379,
+     "alias": "주거환경개선지구",
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2022",
+     "ratio": 3.093
+    },
+    {
+     "fid": "lt_c_ud601.218",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 281.8,
+     "farea": 28260,
+     "alias": "남부민3 주거환경개선 정비구역",
+     "uname": "주거환경개선지구",
+     "remark": "남부민3 주거환경개선 정비구역",
+     "dyear": "2013",
+     "ratio": 1.26
+    }
+   ]
+  },
+  {
+   "i": 321,
+   "n": "봉래",
+   "k": "지역주택조합",
+   "g": "영도구",
+   "st": "조합설립",
+   "area": 36100.0,
+   "la": 35.0940009,
+   "ln": 129.0510189,
+   "pr": "parcel",
+   "d": "봉래동5가 80-3",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.100",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 152.9,
+     "farea": 62436,
+     "alias": "遊??1二쇳?？ш?諛??鍮?뎄？？",
+     "uname": "재개발구역",
+     "remark": "二쇳?？ш?諛??？？遊??1援ъ?]",
+     "dyear": "2021",
+     "ratio": 1.73
+    }
+   ]
+  },
+  {
+   "i": 322,
+   "n": "청학1동",
+   "k": "지역주택조합",
+   "g": "영도구",
+   "st": "조합설립",
+   "area": 15810.0,
+   "la": 35.0950919,
+   "ln": 129.0589626,
+   "pr": "parcel",
+   "d": "청학동 279-6",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.227",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 201.4,
+     "farea": 9154,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "0000",
+     "ratio": 0.579
+    },
+    {
+     "fid": "lt_c_ud601.228",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 224.4,
+     "farea": 15240,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "1999",
+     "ratio": 0.964
+    }
+   ]
+  },
+  {
+   "i": 323,
+   "n": "동부산",
+   "k": "지역주택조합",
+   "g": "해운대구",
+   "st": "조합설립",
+   "area": 15355.0,
+   "la": 35.2309251,
+   "ln": 129.1526326,
+   "pr": "parcel",
+   "d": "반송동 357",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.263",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 70.6,
+     "farea": 166896,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "상세내용은 별도문의:건축과",
+     "dyear": "1999",
+     "ratio": 10.869
+    },
+    {
+     "fid": "lt_c_ud601.262",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 248.1,
+     "farea": 348160,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "상세내용은 별도문의:건축과",
+     "dyear": "2006",
+     "ratio": 22.674
+    }
+   ]
+  },
+  {
+   "i": 325,
+   "n": "두실역금샘",
+   "k": "지역주택조합",
+   "g": "금정구",
+   "st": "추진위",
+   "area": 29880.0,
+   "la": 35.2583416,
+   "ln": 129.0896581,
+   "pr": "parcel",
+   "d": "구서동 164-7",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.775",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 194.4,
+     "farea": 14566,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": 0.487
+    }
+   ]
+  },
+  {
+   "i": 333,
+   "n": "금정산",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 11157.0,
+   "la": 35.22316,
+   "ln": 129.0823977,
+   "pr": "parcel",
+   "d": "온천동 145-30",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.685",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 114.7,
+     "farea": 195530,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천4재개발정비구역",
+     "dyear": "2021",
+     "ratio": 17.525
+    },
+    {
+     "fid": "lt_c_ud501.114",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 159.0,
+     "farea": 23663,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": null,
+     "dyear": "2014",
+     "ratio": 2.121
+    }
+   ]
+  },
+  {
+   "i": 335,
+   "n": "사직동",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 14775.0,
+   "la": 35.1949301,
+   "ln": 129.0685476,
+   "pr": "parcel",
+   "d": "사직동 114-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.684",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 214.0,
+     "farea": 55730,
+     "alias": "사직1주택재개발",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2007",
+     "ratio": 3.772
+    }
+   ]
+  },
+  {
+   "i": 336,
+   "n": "사직메트로",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 5577.0,
+   "la": 35.1976938,
+   "ln": 129.0639629,
+   "pr": "parcel",
+   "d": "사직동 832",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.684",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 149.5,
+     "farea": 55730,
+     "alias": "사직1주택재개발",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2007",
+     "ratio": 9.993
+    }
+   ]
+  },
+  {
+   "i": 338,
+   "n": "사직온천동",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 29078.0,
+   "la": 35.2045931,
+   "ln": 129.0583403,
+   "pr": "parcel",
+   "d": "온천동 1637",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.672",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 158.1,
+     "farea": 333782,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "사직1주택재건축",
+     "dyear": "2022",
+     "ratio": 11.479
+    }
+   ]
+  },
+  {
+   "i": 339,
+   "n": "수안32,35",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 27074.0,
+   "la": 35.196203,
+   "ln": 129.085038,
+   "pr": "parcel",
+   "d": "부산광역시 동래구 수안동 32",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.680",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 273.0,
+     "farea": 57348,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": 2.118
+    }
+   ]
+  },
+  {
+   "i": 340,
+   "n": "온천2",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 20832.0,
+   "la": 35.2142403,
+   "ln": 129.069158,
+   "pr": "parcel",
+   "d": "온천동 1056-35",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.689",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 59.0,
+     "farea": 232859,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천2주택재개발",
+     "dyear": "2018",
+     "ratio": 11.178
+    },
+    {
+     "fid": "lt_c_ud602.688",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 281.8,
+     "farea": 191,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "하수도(구거)",
+     "dyear": "2019",
+     "ratio": 0.009
+    }
+   ]
+  },
+  {
+   "i": 342,
+   "n": "온천동미남역",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 5816.0,
+   "la": 35.2067002,
+   "ln": 129.0674297,
+   "pr": "parcel",
+   "d": "온천동 1294",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.689",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 269.6,
+     "farea": 232859,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천2주택재개발",
+     "dyear": "2018",
+     "ratio": 40.038
+    }
+   ]
+  },
+  {
+   "i": 344,
+   "n": "제2온천파크",
+   "k": "지역주택조합",
+   "g": "동래구",
+   "st": "추진위",
+   "area": 8716.0,
+   "la": 35.2168984,
+   "ln": 129.0754955,
+   "pr": "parcel",
+   "d": "온천동 312",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.685",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 189.3,
+     "farea": 195530,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "온천4재개발정비구역",
+     "dyear": "2021",
+     "ratio": 22.433
+    }
+   ]
+  },
+  {
+   "i": 345,
+   "n": "가야센트럴",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 16928.0,
+   "la": 35.1501681,
+   "ln": 129.0265111,
+   "pr": "parcel",
+   "d": "가야동 654-27",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.660",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 209.9,
+     "farea": 119495,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "아파트지구에서 정비구역으로 변경<도시계획과-2004(2012.2.23)",
+     "dyear": "1992",
+     "ratio": 7.059
+    }
+   ]
+  },
+  {
+   "i": 346,
+   "n": "가야역",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 3472.0,
+   "la": 35.1563265,
+   "ln": 129.0429474,
+   "pr": "parcel",
+   "d": "가야동 21",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.233",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 54.6,
+     "farea": 95548,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2003",
+     "ratio": 27.519
+    }
+   ]
+  },
+  {
+   "i": 350,
+   "n": "부산진가야",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 23716.0,
+   "la": 35.1491189,
+   "ln": 129.031587,
+   "pr": "parcel",
+   "d": "가야동 520",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.656",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 253.5,
+     "farea": 656,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2022",
+     "ratio": 0.028
+    },
+    {
+     "fid": "lt_c_ud602.657",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 253.5,
+     "farea": 34636,
+     "alias": "가야3 재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2022",
+     "ratio": 1.46
+    },
+    {
+     "fid": "lt_c_ud602.655",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 286.5,
+     "farea": 401,
+     "alias": null,
+     "uname": "정비구역기타",
+     "remark": "정비기반시설(도로)",
+     "dyear": "2022",
+     "ratio": 0.017
+    }
+   ]
+  },
+  {
+   "i": 351,
+   "n": "부일",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 16763.0,
+   "la": 35.1646143,
+   "ln": 129.0436484,
+   "pr": "parcel",
+   "d": "부암동 284-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.238",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 281.5,
+     "farea": 13896,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2026",
+     "ratio": 0.829
+    }
+   ]
+  },
+  {
+   "i": 352,
+   "n": "서면파크",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 25585.0,
+   "la": 35.1524296,
+   "ln": 129.0485117,
+   "pr": "parcel",
+   "d": "범천동 1146-10",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.239",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 213.6,
+     "farea": 18960,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2025",
+     "ratio": 0.741
+    },
+    {
+     "fid": "lt_c_ud601.176",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 276.7,
+     "farea": 9600,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법←",
+     "dyear": "0000",
+     "ratio": 0.375
+    },
+    {
+     "fid": "lt_c_ud601.230",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 279.5,
+     "farea": 3104,
+     "alias": null,
+     "uname": "주거환경개선지구",
+     "remark": "도시및주거환경정비법",
+     "dyear": "0000",
+     "ratio": 0.121
+    }
+   ]
+  },
+  {
+   "i": 353,
+   "n": "초읍새터",
+   "k": "지역주택조합",
+   "g": "부산진구",
+   "st": "추진위",
+   "area": 42621.0,
+   "la": 35.1815308,
+   "ln": 129.0531379,
+   "pr": "parcel",
+   "d": "초읍동 428-8",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.113",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 224.3,
+     "farea": 28531,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "초읍2(도시재개발법→도시및주거환경정비법)",
+     "dyear": "2020",
+     "ratio": 0.669
+    }
+   ]
+  },
+  {
+   "i": 354,
+   "n": "구포가람지역주택조합추진위원회",
+   "k": "지역주택조합",
+   "g": "북구",
+   "st": "추진위",
+   "area": 39237.0,
+   "la": 35.2053816,
+   "ln": 128.9994336,
+   "pr": "parcel",
+   "d": "구포동 1014-4",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.718",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 212.8,
+     "farea": 34323,
+     "alias": "주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": "구포3주택재개발정비구역",
+     "dyear": "2004",
+     "ratio": 0.875
+    }
+   ]
+  },
+  {
+   "i": 357,
+   "n": "덕천3동지역주택조합추진위원회",
+   "k": "지역주택조합",
+   "g": "북구",
+   "st": "추진위",
+   "area": 19296.0,
+   "la": 35.2109398,
+   "ln": 129.0212667,
+   "pr": "parcel",
+   "d": "덕천동 791-2",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.726",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 295.6,
+     "farea": 16062,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2019",
+     "ratio": 0.832
+    }
+   ]
+  },
+  {
+   "i": 360,
+   "n": "감전동",
+   "k": "지역주택조합",
+   "g": "사상구",
+   "st": "추진위",
+   "area": 31873.0,
+   "la": 35.158411,
+   "ln": 128.9885947,
+   "pr": "parcel",
+   "d": "감전동 114-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.809",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 94.6,
+     "farea": 28912,
+     "alias": "감전1 주거환경관리 정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": 0.907
+    }
+   ]
+  },
+  {
+   "i": 370,
+   "n": "서대신",
+   "k": "지역주택조합",
+   "g": "서구",
+   "st": "추진위",
+   "area": 15652.0,
+   "la": 35.1196921,
+   "ln": 129.0107302,
+   "pr": "parcel",
+   "d": "서대신동3가 31-7 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.622",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 87.0,
+     "farea": 20628,
+     "alias": "서대신2주택재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2016",
+     "ratio": 1.318
+    },
+    {
+     "fid": "lt_c_ud602.612",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 164.5,
+     "farea": 17960,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "서대신3 주택재개발",
+     "dyear": "2007",
+     "ratio": 1.147
+    },
+    {
+     "fid": "lt_c_ud602.617",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 294.7,
+     "farea": 45815,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "서대신1주택재개발정비구역",
+     "dyear": "2015",
+     "ratio": 2.927
+    }
+   ]
+  },
+  {
+   "i": 371,
+   "n": "서대신동",
+   "k": "지역주택조합",
+   "g": "서구",
+   "st": "추진위",
+   "area": 13550.0,
+   "la": 35.1116979,
+   "ln": 129.0086037,
+   "pr": "parcel",
+   "d": "서대신동3가 704-2 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.614",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 129.0,
+     "farea": 32503,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "서대신5 주택재개발",
+     "dyear": "2007",
+     "ratio": 2.399
+    },
+    {
+     "fid": "lt_c_ud602.617",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 270.5,
+     "farea": 45815,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "서대신1주택재개발정비구역",
+     "dyear": "2015",
+     "ratio": 3.381
+    },
+    {
+     "fid": "lt_c_ud602.620",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 281.4,
+     "farea": 43786,
+     "alias": "서대신6재개발정비구역",
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2020",
+     "ratio": 3.231
+    }
+   ]
+  },
+  {
+   "i": 373,
+   "n": "토성역",
+   "k": "지역주택조합",
+   "g": "서구",
+   "st": "추진위",
+   "area": 22633.0,
+   "la": 35.0980234,
+   "ln": 129.0175119,
+   "pr": "parcel",
+   "d": "아미동2가 75-102 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.222",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 116.7,
+     "farea": 51240,
+     "alias": "아미3 주거환경 개선구역",
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2024",
+     "ratio": 2.264
+    },
+    {
+     "fid": "lt_c_ud602.619",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 198.0,
+     "farea": 30631,
+     "alias": "아미1주거환경개선정비구역",
+     "uname": "정비구역",
+     "remark": "아미1주거환경개선정비구역",
+     "dyear": "2020",
+     "ratio": 1.353
+    }
+   ]
+  },
+  {
+   "i": 374,
+   "n": "해돋이",
+   "k": "지역주택조합",
+   "g": "서구",
+   "st": "추진위",
+   "area": 28978.0,
+   "la": 35.0875976,
+   "ln": 129.0228795,
+   "pr": "parcel",
+   "d": "남부민동 147-5 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud601.221",
+     "layer": "lt_c_ud601",
+     "inside": false,
+     "dist": 107.4,
+     "farea": 69379,
+     "alias": "주거환경개선지구",
+     "uname": "주거환경개선지구",
+     "remark": null,
+     "dyear": "2022",
+     "ratio": 2.394
+    }
+   ]
+  },
+  {
+   "i": 376,
+   "n": "망미일동지역주택조합추진위원회",
+   "k": "지역주택조합",
+   "g": "수영구",
+   "st": "추진위",
+   "area": 27858.0,
+   "la": 35.1724637,
+   "ln": 129.1015837,
+   "pr": "parcel",
+   "d": "망미동 820-1",
+   "cands": [
+    {
+     "fid": "lt_c_ud501.120",
+     "layer": "lt_c_ud501",
+     "inside": false,
+     "dist": 92.2,
+     "farea": 68586,
+     "alias": null,
+     "uname": "재개발구역",
+     "remark": "망미1주택재개발정비구역-건축과",
+     "dyear": "2015",
+     "ratio": 2.462
+    }
+   ]
+  },
+  {
+   "i": 378,
+   "n": "거제해맞이",
+   "k": "지역주택조합",
+   "g": "연제구",
+   "st": "추진위",
+   "area": 24466.0,
+   "la": 35.1778532,
+   "ln": 129.0869492,
+   "pr": "parcel",
+   "d": "연산동 665-5",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.793",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 234.7,
+     "farea": 50984,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": "연산4 주택재건축",
+     "dyear": "2017",
+     "ratio": 2.084
+    }
+   ]
+  },
+  {
+   "i": 384,
+   "n": "영주동 72-4 일원",
+   "k": "관리지역",
+   "g": "중구",
+   "st": "구역지정",
+   "area": 33401.1,
+   "la": 35.1140283,
+   "ln": 129.0320758,
+   "pr": "parcel",
+   "d": "중구 영주동 72-4 일원",
+   "cands": [
+    {
+     "fid": "lt_c_ud602.607",
+     "layer": "lt_c_ud602",
+     "inside": false,
+     "dist": 117.7,
+     "farea": 16515,
+     "alias": null,
+     "uname": "정비구역",
+     "remark": null,
+     "dyear": "2021",
+     "ratio": 0.494
+    }
+   ]
+  }
+ ],
+ "claimed": {
+  "lt_c_ud602.701": [
+   [
+    1,
+    0.992
+   ]
+  ],
+  "lt_c_ud602.710": [
+   [
+    2,
+    0.99
+   ]
+  ],
+  "lt_c_ud602.694": [
+   [
+    3,
+    0.991
+   ]
+  ],
+  "lt_c_ud602.641": [
+   [
+    4,
+    0.997
+   ]
+  ],
+  "lt_c_ud602.624": [
+   [
+    5,
+    0.99
+   ]
+  ],
+  "lt_c_ud501.116": [
+   [
+    7,
+    0.986
+   ]
+  ],
+  "lt_c_ud602.807": [
+   [
+    8,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.805": [
+   [
+    9,
+    0.994
+   ]
+  ],
+  "lt_c_ud602.765": [
+   [
+    10,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.623": [
+   [
+    11,
+    0.987
+   ]
+  ],
+  "lt_c_ud602.785": [
+   [
+    12,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.791": [
+   [
+    13,
+    0.987
+   ]
+  ],
+  "lt_c_ud602.740": [
+   [
+    14,
+    0.979
+   ]
+  ],
+  "lt_c_ud602.707": [
+   [
+    15,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.706": [
+   [
+    16,
+    0.99
+   ]
+  ],
+  "lt_c_ud602.695": [
+   [
+    17,
+    0.996
+   ]
+  ],
+  "lt_c_ud602.634": [
+   [
+    18,
+    0.989
+   ]
+  ],
+  "lt_c_ud602.631": [
+   [
+    19,
+    0.997
+   ]
+  ],
+  "lt_c_ud501.115": [
+   [
+    20,
+    0.992
+   ]
+  ],
+  "lt_c_ud501.102": [
+   [
+    21,
+    0.978
+   ]
+  ],
+  "lt_c_ud602.714": [
+   [
+    22,
+    0.976
+   ]
+  ],
+  "lt_c_ud602.759": [
+   [
+    23,
+    0.996
+   ]
+  ],
+  "lt_c_ud501.99": [
+   [
+    24,
+    0.992
+   ]
+  ],
+  "lt_c_ud602.743": [
+   [
+    25,
+    0.992
+   ]
+  ],
+  "lt_c_ud602.773": [
+   [
+    26,
+    0.994
+   ]
+  ],
+  "lt_c_ud602.693": [
+   [
+    27,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.709": [
+   [
+    28,
+    0.996
+   ]
+  ],
+  "lt_c_ud602.638": [
+   [
+    29,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.670": [
+   [
+    30,
+    0.916
+   ]
+  ],
+  "lt_c_ud501.105": [
+   [
+    31,
+    0.991
+   ]
+  ],
+  "lt_c_ud501.103": [
+   [
+    32,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.760": [
+   [
+    33,
+    0.99
+   ]
+  ],
+  "lt_c_ud602.756": [
+   [
+    34,
+    0.746
+   ]
+  ],
+  "lt_c_ud501.117": [
+   [
+    35,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.731": [
+   [
+    37,
+    0.994
+   ]
+  ],
+  "lt_c_ud602.769": [
+   [
+    57,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.609": [
+   [
+    62,
+    0.987
+   ]
+  ],
+  "lt_c_ud602.800": [
+   [
+    69,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.606": [
+   [
+    98,
+    0.979
+   ],
+   [
+    149,
+    0.985
+   ]
+  ],
+  "lt_c_ud602.678": [
+   [
+    111,
+    0.997
+   ]
+  ],
+  "lt_c_ud602.716": [
+   [
+    112,
+    0.985
+   ]
+  ],
+  "lt_c_ud602.745": [
+   [
+    113,
+    0.987
+   ]
+  ],
+  "lt_c_ud602.751": [
+   [
+    114,
+    0.99
+   ]
+  ],
+  "lt_c_ud602.682": [
+   [
+    115,
+    0.972
+   ]
+  ],
+  "lt_c_ud602.671": [
+   [
+    117,
+    0.991
+   ]
+  ],
+  "lt_c_ud602.720": [
+   [
+    118,
+    0.982
+   ]
+  ],
+  "lt_c_ud602.755": [
+   [
+    119,
+    0.998
+   ]
+  ],
+  "lt_c_ud602.643": [
+   [
+    120,
+    0.991
+   ]
+  ],
+  "lt_c_ud602.744": [
+   [
+    121,
+    0.99
+   ]
+  ],
+  "lt_c_ud602.778": [
+   [
+    122,
+    0.998
+   ]
+  ],
+  "lt_c_ud602.774": [
+   [
+    123,
+    0.992
+   ]
+  ],
+  "lt_c_ud602.776": [
+   [
+    124,
+    0.998
+   ]
+  ],
+  "lt_c_ud602.783": [
+   [
+    125,
+    0.982
+   ]
+  ],
+  "lt_c_ud602.661": [
+   [
+    126,
+    0.995
+   ]
+  ],
+  "lt_c_ud602.725": [
+   [
+    127,
+    0.827
+   ]
+  ],
+  "lt_c_ud602.758": [
+   [
+    128,
+    0.986
+   ]
+  ],
+  "lt_c_ud602.804": [
+   [
+    129,
+    0.647
+   ]
+  ],
+  "lt_c_ud602.730": [
+   [
+    130,
+    0.993
+   ]
+  ],
+  "lt_c_ud602.712": [
+   [
+    135,
+    0.997
+   ]
+  ],
+  "lt_c_ud602.762": [
+   [
+    138,
+    0.964
+   ]
+  ],
+  "lt_c_ud602.764": [
+   [
+    142,
+    0.921
+   ]
+  ],
+  "lt_c_ud602.787": [
+   [
+    143,
+    0.988
+   ]
+  ],
+  "lt_c_ud602.786": [
+   [
+    144,
+    0.989
+   ]
+  ],
+  "lt_c_ud602.799": [
+   [
+    146,
+    0.994
+   ]
+  ],
+  "lt_c_ud602.732": [
+   [
+    150,
+    0.994
+   ]
+  ]
+ }
+}

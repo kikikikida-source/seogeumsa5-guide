@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v390";
+      window.SG5_BUILD_VERSION = "v391";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -22596,7 +22596,7 @@ var MYE_LUNAR_BITS = [
     if (z.hh) rows.push('<dt>계획세대</dt><dd>' + esc(z.hh) + '세대</dd>');
     if (z.member) rows.push('<dt>조합원</dt><dd>' + esc(z.member) + '명</dd>');
     if (z.area) rows.push('<dt>구역면적</dt><dd>' + bxAreaTxt(z.area) + '</dd>');
-    var bndName = z.psrc === 'cad' ? '연속지적도 필지 경계' : '브이월드 경계 도형';
+    var bndName = z.psrc === 'cad' ? '연속지적도 필지 경계' : (z.psrc === 'bz' ? '브이월드 정비구역 경계' : '브이월드 경계 도형');
     var bt = z.poly ? bndName : (z.pr === 'none' ? '지번 미공개 · 지도 미표시'
       : (z.pr === 'parcel' ? '공개 경계 없음 · 지번 위치' : '공개 경계 없음 · 동 중심'));
     rows.push('<dt>경계</dt><dd class="' + (z.poly ? 'bx-dd-ok' : 'bx-dd-soft') + '">' + bt + '</dd>');
@@ -24781,7 +24781,7 @@ var MYE_LUNAR_BITS = [
     rows.push('<dt>단계</dt><dd>' + esc(z.stl || z.st) + '</dd>');
     if (z.hh) rows.push('<dt>계획세대</dt><dd>' + esc(z.hh) + '세대</dd>');
     if (z.area) rows.push('<dt>구역면적</dt><dd>' + (z.area >= 10000 ? (Math.round(z.area / 1000) / 10) + '만㎡' : Math.round(z.area).toLocaleString('ko-KR') + '㎡') + '</dd>');
-    rows.push('<dt>경계</dt><dd>' + (z.poly ? (z.psrc === 'cad' ? '연속지적도 필지 경계' : '브이월드 경계 도형') : '공개 경계 없음 · 지번 위치') + '</dd>');
+    rows.push('<dt>경계</dt><dd>' + (z.poly ? (z.psrc === 'cad' ? '연속지적도 필지 경계' : (z.psrc === 'bz' ? '브이월드 정비구역 경계' : '브이월드 경계 도형')) : '공개 경계 없음 · 지번 위치') + '</dd>');
     var link = z.u
       ? '<a href="https://dynamice.busan.go.kr' + esc(z.u) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-weight:900;color:#1D6CE0;text-decoration:none">부산시 통합홈페이지 자료 ↗</a>'
       : '';
@@ -26114,7 +26114,7 @@ window.SG5_ZD_LOAD = function () {
     /* v379.1 — 지도에 그린 경계(poly)를 상세 시트에도 그대로 보여 준다.
        상세 자료(rv)에는 경계값이 없어, 경계가 있는 구역도 '공개 경계 없음'으로 나오던 것을 바로잡음. */
     var d = d0;
-    if (z.poly) { d = {}; for (var _k in d0) { if (Object.prototype.hasOwnProperty.call(d0, _k)) d[_k] = d0[_k]; } d.poly = z.poly; if (z.pr) d.pr = z.pr; }
+    if (z.poly) { d = {}; for (var _k in d0) { if (Object.prototype.hasOwnProperty.call(d0, _k)) d[_k] = d0[_k]; } d.poly = z.poly; if (z.pr) d.pr = z.pr; if (z.psrc) d.psrc = z.psrc; }
     buildSheet();
     lastFocus = document.activeElement;
     $('jbKick').innerHTML = '<span>' + esc(d.g) + '</span>' + (d.d ? '<span>·</span><span>' + esc(d.d) + '</span>' : '');
@@ -26122,7 +26122,7 @@ window.SG5_ZD_LOAD = function () {
     $('jbBadges').innerHTML =
       '<span class="jb-bd-t' + (z.me ? ' is-mine' : '') + '">' + (z.me ? '우리 구역' : esc(d.tg)) + '</span>' +
       '<span class="jb-bd-s ' + stageCls(d.st) + '">' + esc(d.stl || d.st) + '</span>' +
-      (d.poly ? '<span class="jb-bd-t" style="background:rgba(13,148,136,.12);color:#0D9488">' + (d.psrc === 'cad' ? '필지 경계' : '경계 도형') + '</span>' : '');
+      (d.poly ? '<span class="jb-bd-t" style="background:rgba(13,148,136,.12);color:#0D9488">' + (d.psrc === 'cad' ? '필지 경계' : (d.psrc === 'bz' ? '정비구역 경계' : '경계 도형')) + '</span>' : '');
     $('jbBody').innerHTML = bodyHTML(d);
     $('jbBody').scrollTop = 0;
     sheet.hidden = false;

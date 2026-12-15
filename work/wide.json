@@ -1,0 +1,773 @@
+[
+ {
+  "n": "범천1-1",
+  "k": "재개발",
+  "g": "부산진구",
+  "area": null,
+  "d": "범천동 850-1번지",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.662",
+    "d": 0.0,
+    "farea": 20769,
+    "ratio": null,
+    "alias": "도시환경정비구역",
+    "dyear": "2005",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "대평1",
+  "k": "재개발",
+  "g": "영도구",
+  "area": null,
+  "d": "대평동 1가 1번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.644",
+    "d": 0.0,
+    "farea": 22477,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2007",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "용호4",
+  "k": "재개발",
+  "g": "남구",
+  "area": 55048,
+  "d": "부산광역시 남구 용호동 527-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.699",
+    "d": 106.5,
+    "farea": 68447,
+    "ratio": 1.243,
+    "alias": "주택재개발",
+    "dyear": "2016",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "용호7",
+  "k": "재개발",
+  "g": "남구",
+  "area": 58712,
+  "d": "부산 남구 용호동 385-15",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.699",
+    "d": 498.2,
+    "farea": 68447,
+    "ratio": 1.166,
+    "alias": "주택재개발",
+    "dyear": "2016",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "가야4",
+  "k": "재개발",
+  "g": "부산진구",
+  "area": 107147,
+  "d": "부산 부산진구 가야동 648",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.660",
+    "d": 173.6,
+    "farea": 119495,
+    "ratio": 1.115,
+    "alias": null,
+    "dyear": "1992",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "연지3",
+  "k": "재개발",
+  "g": "부산진구",
+  "area": 31926,
+  "d": "부산 부산진구 연지동 274-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud501.96",
+    "d": 8.9,
+    "farea": 131614,
+    "ratio": 4.122,
+    "alias": null,
+    "dyear": "2022",
+    "namehit": false,
+    "inside": true
+   },
+   {
+    "fid": "lt_c_ud501.106",
+    "d": 485.0,
+    "farea": 26504,
+    "ratio": 0.83,
+    "alias": null,
+    "dyear": "2004",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "덕천1",
+  "k": "재개발",
+  "g": "북구",
+  "area": 28000,
+  "d": "부산광역시 북구 덕천동 339-7",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.719",
+    "d": 90.9,
+    "farea": 24807,
+    "ratio": 0.886,
+    "alias": "덕천2-1주택재건축정비구역",
+    "dyear": "2008",
+    "namehit": false,
+    "inside": false
+   },
+   {
+    "fid": "lt_c_ud602.723",
+    "d": 124.2,
+    "farea": 28918,
+    "ratio": 1.033,
+    "alias": "덕천2주택재건축정비구역",
+    "dyear": "2017",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "망미7",
+  "k": "재개발",
+  "g": "수영구",
+  "area": 68386.6,
+  "d": "부산광역시 수영구 망미동 445-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud501.120",
+    "d": 234.2,
+    "farea": 68586,
+    "ratio": 1.003,
+    "alias": null,
+    "dyear": "2015",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "전포3",
+  "k": "재개발",
+  "g": "부산진구",
+  "area": 93358,
+  "d": "전포동 191-7번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud501.111",
+    "d": 231.1,
+    "farea": 103646,
+    "ratio": 1.11,
+    "alias": "전포2-1",
+    "dyear": "2021",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "주례2-2",
+  "k": "재개발",
+  "g": "사상구",
+  "area": 51089,
+  "d": "주례동 899번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.806",
+    "d": 60.1,
+    "farea": 43972,
+    "ratio": 0.861,
+    "alias": "주례2 재개발 정비구역",
+    "dyear": "2022",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "사직1-6",
+  "k": "재건축",
+  "g": "동래구",
+  "area": null,
+  "d": "사직동 630번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.672",
+    "d": 0.0,
+    "farea": 333782,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2022",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "사직1-5",
+  "k": "재건축",
+  "g": "동래구",
+  "area": null,
+  "d": "사직동 16-1번지",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.672",
+    "d": 0.0,
+    "farea": 333782,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2022",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "좌천2구역",
+  "k": "가로주택",
+  "g": "동구",
+  "area": 8150.0,
+  "d": "",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.625",
+    "d": 356.9,
+    "farea": 91737,
+    "ratio": 11.256,
+    "alias": "주거환경개선지구",
+    "dyear": "2021",
+    "namehit": true,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "초량1구역",
+  "k": "가로주택",
+  "g": "동구",
+  "area": 8706.0,
+  "d": "",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.629",
+    "d": 28.8,
+    "farea": 15574,
+    "ratio": 1.789,
+    "alias": null,
+    "dyear": "2017",
+    "namehit": true,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "괴정1",
+  "k": "가로주택",
+  "g": "사하구",
+  "area": 9364.0,
+  "d": "괴정동 240-27",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.266",
+    "d": 327.8,
+    "farea": 9366,
+    "ratio": 1.0,
+    "alias": null,
+    "dyear": "2005",
+    "namehit": false,
+    "inside": false
+   },
+   {
+    "fid": "lt_c_ud601.272",
+    "d": 426.4,
+    "farea": 8138,
+    "ratio": 0.869,
+    "alias": null,
+    "dyear": "1995",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "범천1",
+  "k": "가로주택",
+  "g": "부산진구",
+  "area": 9158.96,
+  "d": "",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.663",
+    "d": 374.1,
+    "farea": 13375,
+    "ratio": 1.46,
+    "alias": null,
+    "dyear": "2020",
+    "namehit": true,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "새들맨션",
+  "k": "가로주택",
+  "g": "중구",
+  "area": 12142.05,
+  "d": "대청동4가 79-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.207",
+    "d": 183.1,
+    "farea": 12811,
+    "ratio": 1.055,
+    "alias": null,
+    "dyear": "0000",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "우암1",
+  "k": "가로주택",
+  "g": "남구",
+  "area": null,
+  "d": "남구 우암동 189-92",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.697",
+    "d": 67.8,
+    "farea": 20612,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2022",
+    "namehit": true,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "우암1주거환경관리",
+  "k": "소규모재건축",
+  "g": "남구",
+  "area": null,
+  "d": "남구 우암동 189-1104번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.697",
+    "d": 0.0,
+    "farea": 20612,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2022",
+    "namehit": true,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "협진신태양 소규모재건축(괴정)",
+  "k": "소규모재건축",
+  "g": "사하구",
+  "area": 6070.0,
+  "d": "",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.761",
+    "d": 0.0,
+    "farea": 47584,
+    "ratio": 7.839,
+    "alias": "괴정2재개발 정비구역",
+    "dyear": "2021",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "부곡1",
+  "k": "소규모재건축",
+  "g": "금정구",
+  "area": null,
+  "d": "금정구 부곡동 737-144번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.784",
+    "d": 0.0,
+    "farea": 29856,
+    "ratio": null,
+    "alias": null,
+    "dyear": "2016",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "감전1",
+  "k": "소규모재건축",
+  "g": "사상구",
+  "area": null,
+  "d": "사상구 감전동 105-11번지",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.809",
+    "d": 0.0,
+    "farea": 28912,
+    "ratio": null,
+    "alias": "감전1 주거환경관리 정비구역",
+    "dyear": "2016",
+    "namehit": true,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "남부민1",
+  "k": "소규모재건축",
+  "g": "서구",
+  "area": null,
+  "d": "서구 남부민동 22번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.220",
+    "d": 0.0,
+    "farea": 13266,
+    "ratio": null,
+    "alias": "주거환경개선지구",
+    "dyear": "2024",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "신선1",
+  "k": "소규모재건축",
+  "g": "영도구",
+  "area": null,
+  "d": "영도구 신선동1가 266-17번지 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.646",
+    "d": 0.0,
+    "farea": 18525,
+    "ratio": null,
+    "alias": "주거환경관리사업정비구역",
+    "dyear": "2016",
+    "namehit": false,
+    "inside": true
+   }
+  ]
+ },
+ {
+  "n": "구포7구역",
+  "k": "지역주택조합",
+  "g": "북구",
+  "area": 31475.0,
+  "d": "구포동 999",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.718",
+    "d": 313.4,
+    "farea": 34323,
+    "ratio": 1.09,
+    "alias": "주택재개발정비구역",
+    "dyear": "2004",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "당리승학",
+  "k": "지역주택조합",
+  "g": "사하구",
+  "area": 34269.0,
+  "d": "당리동 54",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.767",
+    "d": 227.9,
+    "farea": 30190,
+    "ratio": 0.881,
+    "alias": "정비구역",
+    "dyear": "2013",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "청학",
+  "k": "지역주택조합",
+  "g": "영도구",
+  "area": 20443.0,
+  "d": "청학동 270-140",
+  "cands": [
+   {
+    "fid": "lt_c_ud501.101",
+    "d": 133.2,
+    "farea": 21865,
+    "ratio": 1.07,
+    "alias": null,
+    "dyear": "2004",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "용호동",
+  "k": "지역주택조합",
+  "g": "남구",
+  "area": 23526.0,
+  "d": "용호동 525-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.244",
+    "d": 408.0,
+    "farea": 28270,
+    "ratio": 1.202,
+    "alias": null,
+    "dyear": "2013",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "전포1동",
+  "k": "지역주택조합",
+  "g": "부산진구",
+  "area": 43090.0,
+  "d": "전포동 330-836",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.232",
+    "d": 102.0,
+    "farea": 47485,
+    "ratio": 1.102,
+    "alias": null,
+    "dyear": "2021",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "청학1동",
+  "k": "지역주택조합",
+  "g": "영도구",
+  "area": 15810.0,
+  "d": "청학동 279-6",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.228",
+    "d": 224.4,
+    "farea": 15240,
+    "ratio": 0.964,
+    "alias": null,
+    "dyear": "1999",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "온천2",
+  "k": "지역주택조합",
+  "g": "동래구",
+  "area": 20832.0,
+  "d": "온천동 1056-35",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.689",
+    "d": 59.0,
+    "farea": 232859,
+    "ratio": 11.178,
+    "alias": null,
+    "dyear": "2018",
+    "namehit": true,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "가야역",
+  "k": "지역주택조합",
+  "g": "부산진구",
+  "area": 3472.0,
+  "d": "가야동 21",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.230",
+    "d": 341.1,
+    "farea": 3104,
+    "ratio": 0.894,
+    "alias": null,
+    "dyear": "0000",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "부일",
+  "k": "지역주택조합",
+  "g": "부산진구",
+  "area": 16763.0,
+  "d": "부암동 284-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.238",
+    "d": 281.5,
+    "farea": 13896,
+    "ratio": 0.829,
+    "alias": null,
+    "dyear": "2026",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "구포가람지역주택조합추진위원회",
+  "k": "지역주택조합",
+  "g": "북구",
+  "area": 39237.0,
+  "d": "구포동 1014-4",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.718",
+    "d": 212.8,
+    "farea": 34323,
+    "ratio": 0.875,
+    "alias": "주택재개발정비구역",
+    "dyear": "2004",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "덕천3동지역주택조합추진위원회",
+  "k": "지역주택조합",
+  "g": "북구",
+  "area": 19296.0,
+  "d": "덕천동 791-2",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.726",
+    "d": 295.6,
+    "farea": 16062,
+    "ratio": 0.832,
+    "alias": null,
+    "dyear": "2019",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "감전동",
+  "k": "지역주택조합",
+  "g": "사상구",
+  "area": 31873.0,
+  "d": "감전동 114-1",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.809",
+    "d": 94.6,
+    "farea": 28912,
+    "ratio": 0.907,
+    "alias": "감전1 주거환경관리 정비구역",
+    "dyear": "2016",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "보금자리",
+  "k": "지역주택조합",
+  "g": "사상구",
+  "area": 15957.0,
+  "d": "괘법동 520-11",
+  "cands": [
+   {
+    "fid": "lt_c_ud601.275",
+    "d": 362.2,
+    "farea": 17592,
+    "ratio": 1.102,
+    "alias": null,
+    "dyear": "1999",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "주례감전",
+  "k": "지역주택조합",
+  "g": "사상구",
+  "area": 27459.0,
+  "d": "감전동 135-19",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.809",
+    "d": 492.0,
+    "farea": 28912,
+    "ratio": 1.053,
+    "alias": "감전1 주거환경관리 정비구역",
+    "dyear": "2016",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ },
+ {
+  "n": "서대신",
+  "k": "지역주택조합",
+  "g": "서구",
+  "area": 15652.0,
+  "d": "서대신동3가 31-7 일원",
+  "cands": [
+   {
+    "fid": "lt_c_ud602.612",
+    "d": 164.5,
+    "farea": 17960,
+    "ratio": 1.147,
+    "alias": null,
+    "dyear": "2007",
+    "namehit": false,
+    "inside": false
+   }
+  ]
+ }
+]
