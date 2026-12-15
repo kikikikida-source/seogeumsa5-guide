@@ -485,6 +485,8 @@
       if (e.target.closest('[data-mysheet-close]')) { closeMySheet(); return; }
       if (e.target.closest('[data-mysheet-onb]')) {
         closeMySheet();
+        /* v378 — 온보딩은 시트다. 시트를 여는 함수가 있으면 그걸 부른다. */
+        if (typeof window.sg5OnbReopen === 'function') { try { window.sg5OnbReopen(); } catch (er) {} return; }
         var onb = $('v185Onb');
         if (onb && onb.scrollIntoView) {
           onb.removeAttribute('hidden');
@@ -583,13 +585,16 @@
         }
       }
 
-      /* 온보딩과 더 보기는 인기 순위 바로 아래로 — 온보딩 → 더 보기 순서 */
+      /* 온보딩과 더 보기는 인기 순위 바로 아래로 — 온보딩 → 더 보기 순서
+         v378 — 온보딩은 홈 흐름이 아니라 body 에 붙는 첫 방문 시트다.
+         홈 안에 있을 때만(옛 방식) 순서를 손댄다. */
       var onb = $('v185Onb');
       var rank = $('sg5RankBar');
-      if (onb && rank && rank.parentNode === pane) {
+      var onbInPane = !!onb && onb.parentNode === pane;
+      if (onbInPane && rank && rank.parentNode === pane) {
         if (onb.previousElementSibling !== rank) pane.insertBefore(onb, rank.nextElementSibling);
         if (more && more.previousElementSibling !== onb) pane.insertBefore(more, onb.nextElementSibling);
-      } else if (more && onb && onb.parentNode === pane) {
+      } else if (more && onbInPane) {
         if (more.previousElementSibling !== onb) pane.insertBefore(more, onb.nextElementSibling);
       }
     } finally {

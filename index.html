@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = 'v3770';
+      window.SG5_BUILD_VERSION = 'v3780';
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -41096,7 +41096,13 @@ var MYE_LUNAR_BITS = [
       '<p class="rg-pop-n">' + sub + '</p></div>';
   }
   function rgSitePin() {
-    return '<div class="rg-holder"><div class="rg-pin rg-pin-site"><div class="rg-site"><b>' + RG_SITE.n + '</b><span>' + RG_SITE.s + '</span></div><i class="rg-pin-t"></i></div></div>';
+    /* v378 — 지도 한가운데를 계속 가리던 안내 라벨을 닫을 수 있게(× → 작은 파란 핀 '5').
+       핀을 누르면 다시 펴진다. 접힘 상태는 이 기기에 저장한다(js/sg5-v378-uiux4.js). */
+    return '<div class="rg-holder"><div class="rg-pin rg-pin-site">'
+      + '<div class="rg-site"><button type="button" class="rg-site-x" aria-label="5구역 안내 라벨 접기">✕</button>'
+      + '<b>' + RG_SITE.n + '</b><span>' + RG_SITE.s + '</span></div>'
+      + '<button type="button" class="rg-site-min" aria-label="서금사5구역 안내 라벨 펴기">5</button>'
+      + '<i class="rg-pin-t"></i></div></div>';
   }
   function rgIcon(html) {
     return L.divIcon({ className: 'rg-ico', html: html, iconSize: [0, 0], iconAnchor: [0, 0] });
@@ -49761,33 +49767,41 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
     });
   });
 
-  /* ── 1) 옆 동네 속보 & 우리 구역 D-Day 띠 ─────────── */
+  /* ── 1) 옆 동네 속보 & 우리 구역 다음 일정 띠 ─────────── */
   guard('ticker', function () {
     var bar = $('sg5TickerBar');
     if (!bar) return;
-    var delayEl = $('anDelayMonths');
-    var months = delayEl ? delayEl.textContent.trim() : '28';
+    var view = bar.querySelector('.sg5tk-view');
+    if (!view) return;
 
-    /* v310 — '우리 구역 · 사업시행인가 후 28개월' 항목은 뺰다(#16092).
-       이 띠에는 실제 속보·고시만 돌린다. */
+    /* v378 — 속보 신선도 게이트 (패키지 5)
+       마감일이 지난 일정이 '속보' 첫 줄에 남아 있으면 홈 첫인상이 늘 과거가 된다.
+       ① 마감(due)이 3일 넘게 지난 항목은 띠에서 내린다.
+       ② 우리 구역 '다음 확인일'(총회 의결 이행표)은 아직 유효한 일정이라 맨 앞.
+       ③ 그 뒤는 게시일(d)이 최신인 고시 순. */
+    var DAY = 86400000;
+    var today0 = new Date(); today0.setHours(0, 0, 0, 0);
+    var GRACE = 3;
+    function day(v) { var t = new Date(v + 'T00:00:00+09:00').getTime(); return isNaN(t) ? 0 : t; }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+
     var ITEMS = [
       {
-        tag: '서금사13', tone: 'hot',
-        /* v373 · 12.07 마감된 공람 — 오늘 기준으로 "마감" 이 드러나게 */
-        title: '정비구역 지정(안) 공람 ' + (Date.now() >= new Date('2026-12-08T00:00:00+09:00').getTime() ? '마감 (12/7)' : '12/7 마감'),
+        tag: '서금사13', tone: 'nb', d: '2026-11-04', due: '2026-12-07',
+        title: '정비구역 지정(안) 공람 마감 (12/7)',
         meta: '금정구 공고 제2026-1416호 · 2026.11.04 게시',
-        body: '서금사13 재개발사업 정비계획 결정 및 정비구역 지정(안) 공람이 <b>2026.11.04 ~ 12.07</b> ' + (Date.now() >= new Date('2026-12-08T00:00:00+09:00').getTime() ? '마감됐습니다' : '진행됩니다') + '(서동 141번지 일원). 공람 도서는 금정구청 건축과에 비치되어 있고, 의견 제출 방법은 공고문으로 확인해야 합니다.',
+        body: '서금사13 재개발사업 정비계획 결정 및 정비구역 지정(안) 공람이 <b>2026.11.04 ~ 12.07</b> 마감됐습니다(서동 141번지 일원). 공람 도서는 금정구청 건축과에 비치되어 있고, 의견 제출 방법은 공고문으로 확인해야 합니다.',
         href: 'https://www.busan.go.kr/news/gosiboard/view?articlNo=2&curPage=2&dataNo=113195'
       },
       {
-        tag: '동래 온천3', tone: 'nb',
+        tag: '동래 온천3', tone: 'nb', d: '2026-12-02',
         title: '재건축 정비계획·구역 변경 지정(12/2 고시)',
         meta: '부산광역시 고시 제2026-478호 · 2026.12.02',
         body: '동래구 온천동 707번지 일원 온천아파트지구(동래럭키)에 대한 정비계획 및 정비구역 변경 지정 고시입니다. 관계도서는 토지이음과 부산시 도시정비과·동래구 건축과에서 열람할 수 있습니다.',
         href: 'https://www.busan.go.kr/nbgosi/view?gosiGbn=N&sno=80552'
       },
       {
-        tag: '연제 남일·흥아', tone: 'nb',
+        tag: '연제 남일·흥아', tone: 'nb', d: '2026-12-02',
         title: '가로주택정비 사업시행계획변경인가(12/2 고시)',
         meta: '연제구 고시 제2026-112호 · 2026.12.02',
         body: '연산동 1122-1 일원 남일·흥아아파트 가로주택정비사업의 사업시행계획변경인가 고시입니다. 같은 날 조합설립변경인가(제2026-113호)도 함께 고시됐습니다.',
@@ -49795,8 +49809,43 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       }
     ];
 
-    var view = bar.querySelector('.sg5tk-view');
-    if (!view) return;
+    /* 우리 구역 '다음 확인일' — 총회 의결 이행표에 적힌 날짜·안건을 그대로 읽어 온다.
+       (표를 고치면 띠도 함께 따라온다) */
+    (function () {
+      var box = document.querySelector('#resolution .v215-res-next');
+      if (!box) return;
+      var b = box.querySelector('b'), sp = box.querySelector('span');
+      var m = (b ? b.textContent : '').match(/(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
+      if (!m) return;
+      var y = +m[1], mo = +m[2], da = +m[3];
+      var key = y + '-' + two(mo) + '-' + two(da);
+      var what = sp ? (sp.textContent || '').split('(')[0].replace(/[.\s]+$/, '').trim() : '';
+      if (!what) what = '시공사 공사비 검토 회신';
+      ITEMS.push({
+        tag: '우리 구역', tone: 'our', d: key, due: key,
+        title: mo + '/' + da + ' ' + what,
+        meta: '총회 의결 이행 · 다음 확인일 ' + y + '.' + two(mo) + '.' + two(da) + '.',
+        body: esc(sp ? sp.textContent : what) + '<br><br>근거·진행 상태는 <b>사업 현황 › 의결 이행표</b>에서 확인하세요.',
+        go: 'resolution', goLabel: '의결 이행표에서 보기'
+      });
+    })();
+
+    /* ① 마감 지난 일정 내리기 — 띠에 아무것도 남지 않으면 최신 1건은 남긴다 */
+    var live = ITEMS.filter(function (it) {
+      if (!it.due) return true;
+      return today0.getTime() - day(it.due) <= GRACE * DAY;
+    });
+    if (!live.length) live = ITEMS.slice(0, 1);
+
+    /* ②③ 아직 유효한 일정(가까운 순) → 지난 고시(최신 순) */
+    live.sort(function (a, b) {
+      var af = day(a.d) >= today0.getTime() ? 0 : 1;
+      var bf = day(b.d) >= today0.getTime() ? 0 : 1;
+      if (af !== bf) return af - bf;
+      return af === 0 ? day(a.d) - day(b.d) : day(b.d) - day(a.d);
+    });
+    ITEMS = live;
+
     view.innerHTML = ITEMS.map(function (it, i) {
       return '<span class="sg5tk-item' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '">'
         + '<span class="sg5tk-tag ' + it.tone + '">' + esc(it.tag) + '</span>'
@@ -58927,6 +58976,8 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
 <script src="js/sg5-v374-audit2.js?v=3741" defer></script>
 <!-- v377 · 분양권 및 신축 실거래가 매일 자동 갱신 모듈 -->
 <script src="js/sg5-v377-market.js?v=3770" defer></script>
+<!-- v378 · UI/UX 7대 고도화 1차 — 지도 제목 알약·안내 라벨 접기·저작권 문구 위치·지도 열린 동안 뒤 패널 정리 · 홈 44px 터치 · (속보 신선도 게이트는 위 ticker 코드) -->
+<script src="js/sg5-v378-uiux4.js?v=3780" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

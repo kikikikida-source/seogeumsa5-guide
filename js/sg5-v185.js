@@ -170,6 +170,25 @@
     '.v185-onb-foot .v185-btn{flex:1 1 auto}',
     '.v185-skip{border:0;background:transparent;color:var(--v5-sub);font-family:inherit;font-size:.68rem;font-weight:800;text-decoration:underline;padding:8px 4px;cursor:pointer}',
 
+    /* v378 — 온보딩은 홈 흐름이 아니라 '처음 방문 1회' 바텀시트.
+       홈 가운데 396px 를 차지해 재방문자 첫 화면을 밀어내던 카드를 여기로 옮겼다. */
+    '.v185-onb-sheet{position:fixed;left:0;right:0;bottom:0;z-index:3470;margin:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;',
+    '  padding:0 10px calc(var(--rv-tabbar-h,64px) + 20px + env(safe-area-inset-bottom,0px));pointer-events:none}',
+    '.v185-onb-sheet[hidden]{display:none !important}',
+    '.v185-onb-sheet::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(10,20,38,.16);pointer-events:none}',
+    'html[data-theme="dark"] .v185-onb-sheet::before{background:rgba(2,7,18,.34)}',
+    '.v185-onb-sheet .v185-onb{pointer-events:auto;margin:0 auto;max-width:520px;border-radius:20px;',
+    '  box-shadow:0 26px 50px -24px rgba(9,23,48,.62),0 0 0 1px rgba(255,255,255,.04);',
+    '  animation:sg5OnbUp .3s cubic-bezier(.22,.9,.28,1)}',
+    '.v185-onb-sheet .v185-btn{min-height:44px}',
+    '.v185-onb-sheet .v185-skip{min-height:44px;padding:10px 8px}',
+    '.v185-onb-hr{display:inline-flex;align-items:center;gap:2px}',
+    '.v185-onb-x{width:34px;height:34px;margin:-6px -6px -6px 0;display:grid;place-items:center;border:0;border-radius:50%;',
+    '  background:transparent;color:var(--v5-sub);font-family:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer}',
+    '.v185-onb-x:active{background:rgba(148,163,184,.18)}',
+    '@keyframes sg5OnbUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}',
+    '@media (prefers-reduced-motion: reduce){.v185-onb-sheet .v185-onb{animation:none}}',
+
     /* 내 카드 3개 */
     '.v185-cards{display:flex;flex-direction:column;gap:8px;margin-bottom:13px}',
     '.v185-mc{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;border-radius:15px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-ink);font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 14px -11px rgba(15,42,74,.6)}',
@@ -690,14 +709,26 @@
   function buildOnboard(pane) {
     if ($('v185Onb')) return;
     var sec = document.createElement('section');
-    sec.className = 'section v185';
+    /* v378 — 홈 흐름 안에 두지 않고 body 에 붙인 바텀시트로.
+       (.section 배경·여백을 물려받지 않도록 클래스에서 뺐다) */
+    sec.className = 'v185 v185-onb-sheet';
     sec.id = 'v185Onb';
     sec.setAttribute('data-group', 'home');
-    sec.style.scrollMarginTop = '80px';
+    sec.setAttribute('role', 'dialog');
     sec.setAttribute('aria-label', '처음 오신 분 3문항 안내');
-    pane.insertBefore(sec, pane.firstChild);
+    (document.body || document.documentElement).appendChild(sec);
     renderOnboard();
   }
+
+  /* 다른 화면(검색 결과 · 설정)에서 `처음 안내`로 들어오는 길 — 시트를 다시 연다 */
+  function reopenOnboard() {
+    LSdel(K.onb);
+    var st = onbState(); st.step = 0; onbSave(st);
+    renderOnboard();
+    var sec = $('v185Onb');
+    if (sec) sec.hidden = false;
+  }
+  window.sg5OnbReopen = function () { try { reopenOnboard(); } catch (e) {} };
 
   function renderOnboard() {
     var sec = $('v185Onb');
@@ -721,7 +752,9 @@
     var picked = step === 0 ? st.own : (step === 1 ? st.band : st.cur);
 
     sec.innerHTML = '<div class="v185-onb">'
-      + '<div class="v185-onb-top"><b>처음 오셨나요? 30초면 됩니다</b><span class="v185-onb-step">' + (step + 1) + ' / 3</span></div>'
+      + '<div class="v185-onb-top"><b>처음 오셨나요? 30초면 됩니다</b>'
+      + '<span class="v185-onb-hr"><span class="v185-onb-step">' + (step + 1) + ' / 3</span>'
+      + '<button type="button" class="v185-onb-x" id="v185OnbClose" aria-label="처음 안내 닫기">✕</button></span></div>'
       + '<div class="v185-dots">' + [0, 1, 2].map(function (i) { return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('') + '</div>'
       + '<p class="v185-onb-q">' + esc(q) + '</p>'
       + '<p class="v185-onb-d">' + esc(d) + '</p>'
@@ -1534,13 +1567,10 @@
       if (t.closest('#v185OnbPrev')) {
         var s2 = onbState(); s2.step = Math.max(0, (Number(s2.step) || 0) - 1); onbSave(s2); renderOnboard(); return;
       }
-      if (t.closest('#v185OnbSkip')) { var s3 = onbState(); s3.step = 0; onbSave(s3); onbFinish(true); return; }
+      if (t.closest('#v185OnbSkip') || t.closest('#v185OnbClose')) { var s3 = onbState(); s3.step = 0; onbSave(s3); onbFinish(true); return; }
       if (t.closest('#v185OnbAgain')) {
-        LSdel(K.onb);
         var c = $('v185MyCards'); if (c) c.hidden = true;
-        var o = onbState(); o.step = 0; onbSave(o);
-        renderOnboard();
-        var onb = $('v185Onb'); if (onb && onb.scrollIntoView) { try { onb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+        reopenOnboard();
         return;
       }
 
@@ -1570,6 +1600,19 @@
       }
       if (t.closest('#v185BhOff')) { applyBigHand(false); renderMyCards(); return; }
     }, false);
+  }
+
+  /* v378 — 검색·자주 쓰는 메뉴에서 `처음 안내`(id v185Onb)로 오는 길은
+     이제 홈 안의 카드가 아니라 시트다. 그 이동을 시트 열기로 바꾼다. */
+  function wrapOnbJump() {
+    var f = window.sg5JumpTo;
+    if (typeof f !== 'function' || f.__v378Onb) return;
+    var g = function (id, opts) {
+      if (id === 'v185Onb') { reopenOnboard(); return; }
+      return f.apply(this, arguments);
+    };
+    g.__v378Onb = 1;
+    window.sg5JumpTo = g;
   }
 
   function boot() {
@@ -1602,6 +1645,7 @@
       }, ms);
     });
     setTimeout(function () { try { markTerms(); } catch (e) {} }, 6000);
+    [300, 1200, 2600].forEach(function (ms) { setTimeout(function () { try { wrapOnbJump(); } catch (e) {} }, ms); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 90); });
