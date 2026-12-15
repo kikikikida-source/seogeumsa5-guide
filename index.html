@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=388">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=390">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v389";
+      window.SG5_BUILD_VERSION = "v390";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -2420,10 +2420,14 @@ window.SG5Share = (function () {
 
   <div class="basis-compare" id="simBasisCompare">공급면적 기준으로 보면 +3,400만 원 — 연면적 기준이 2,100만 원 더 큽니다.</div>
 
+  <!-- v390 · 긴 유의사항은 기본 접힘 — 바로 아래 비교 카드가 이어져 보이게 -->
+  <details class="sim-note-d">
+  <summary><span>계산 기준 · 유의사항 자세히 보기</span><i aria-hidden="true">▾</i></summary>
   <div class="note">
     ※ 추정 시뮬레이션입니다. <b>① 왜 34평이 아니라 약 55평인가</b> — 조합원 분양의 34평은 전용면적과 계단·복도 등 주거공용을 합한 <b>공급면적</b>입니다. 반면 실제 도급공사비는 지하주차장·전기·급배수 설비·커뮤니티 같은 <b>기타공용면적까지 포함한 연면적(계약면적)</b>을 기준으로 책정되므로, 공급면적에 약 1.62배를 적용한 <b>추정 연면적</b>으로 계산했습니다(84타입 34평 → 약 55평). 배수 1.62는 고시 제2024-113호의 총 연면적 781,587.67㎡(3,802세대 · 상가·커뮤니티·지하주차장 포함)와 평형 구성을 참고한 가정치입니다.<br />
     <b>② 이 값의 성격</b> — 고시 총 연면적을 3,802세대로 나눈 세대당 평균(약 62평)과도 크게 벗어나지 않지만, 실제 관리처분에서는 일반분양 수입과 비례율 변동이 함께 반영되므로 위 금액은 확정 분담금이 아닙니다. 지연 부담(연 약 710만 원/세대) 역시 이주비·공사비 금융비용 증가분을 세대에 균등 배분한 가정치이며, 최종 분담금은 <b>관리처분계획(안)과 개별 통지서</b>로 확정됩니다.
   </div>
+  </details>
 
   <details class="sim-area-table">
     <summary><span class="sat-title">평형별 면적 환산표 (공급면적 → 추정 연면적)</span></summary>
@@ -17238,7 +17242,7 @@ var MYE_LUNAR_BITS = [
         { id: 'pollRead', t: '총회 안건 해설', k: '총회 안건 해설 찬성 반대 정족수 가결 권리가액 영향', sub: '소통 · 총회' },
         { id: 'infoGraphic', t: '인포그래픽 3종', k: '인포그래픽 포지션 워터폴 공사비 민감도 게이지 385곳 상위', sub: '사업·계산 · 그림' },
         { id: 'v185Onb', t: '처음 안내 3문항', k: '처음 온보딩 3문항 소유 형태 종전자산 규모 궁금한 것 내 카드', sub: '홈 · 처음' },
-        { id: 'v185MyCards', t: '내 카드 3개', k: '내 카드 분담금 다음 일정 궁금한 것 맞춤', sub: '홈 · 내 화면' },
+        { id: 'v185MyCards', t: '처음 안내 다시 하기 · 초기화', k: '내 카드 조건 다시 설정 온보딩 초기화 분담금 다음 일정', sub: '홈 · 내 화면' },
         /* v198 · 배치 A — 분양 vs 현금청산 · 평형별 자산가치 · 서면결의/이의신청 양식 */
         { id: 'liquidationVsSale', t: '분양 vs 현금청산', k: '분양 현금청산 청산금 손익 비교 순자산 양도세 취득세 전세 시세 어느쪽 유리', sub: '사업·계산 · 계산기' },
         { id: 'typeAssetCompare', t: '평형별 입주 자산가치', k: '평형별 59 84 99 총투자금 취득원가 인근 신축 시세 래미안포레스티지 래미안장전 삼한골든뷰', sub: '사업·계산 · 계산기' },
@@ -24710,24 +24714,30 @@ var MYE_LUNAR_BITS = [
   function buildChips() {
     var K = $('umChipsK'), G = $('umChipsG'), S = $('umChipsS');
     if (!K || !G || !S) return;
+    /* v390 — 전체화면 필터 패널이 같은 칩을 옮겨 쓰므로, 화면에 보이는 글자 대신
+       값(키)을 칩에 남긴다. (글자 '기타 구·군 196'·'건축·심의 43' 으로는 값을 되돌릴 수 없다) */
+    function markChip(el, key, val) {
+      try { el.setAttribute(key, val); } catch (e) {}
+      return el;
+    }
     K.innerHTML = '';
     TYPE_ORDER.forEach(function (k) {
-      K.appendChild(chipEl((k === '전체' ? '전체' : TYPE_LBL[k]) + ' ' + countZ(k, UM.g, UM.s), UM.k === k, function () {
+      K.appendChild(markChip(chipEl((k === '전체' ? '전체' : TYPE_LBL[k]) + ' ' + countZ(k, UM.g, UM.s), UM.k === k, function () {
         UM.k = k; buildChips(); paintZones(true);
-      }));
+      }), 'data-fsk', k));
     });
     G.innerHTML = '';
     ['전체'].concat(GMAIN).concat(['기타']).forEach(function (g) {
       var lbl = g === '전체' ? '전체' : (g === '기타' ? '기타 구·군' : g);
-      G.appendChild(chipEl(lbl + ' ' + countZ(UM.k, g, UM.s), UM.g === g, function () {
+      G.appendChild(markChip(chipEl(lbl + ' ' + countZ(UM.k, g, UM.s), UM.g === g, function () {
         UM.g = g; buildChips(); paintZones(true);
-      }));
+      }), 'data-fsg', g));
     });
     S.innerHTML = '';
     ['전체'].concat(STAGE_KEYS).forEach(function (s) {
-      S.appendChild(chipEl((s === '전체' ? '전체' : STAGE_LBL[s]) + ' ' + countZ(UM.k, UM.g, s), UM.s === s, function () {
+      S.appendChild(markChip(chipEl((s === '전체' ? '전체' : STAGE_LBL[s]) + ' ' + countZ(UM.k, UM.g, s), UM.s === s, function () {
         UM.s = s; buildChips(); paintZones(false);
-      }));
+      }), 'data-fss', s));
     });
     try { document.dispatchEvent(new CustomEvent('sg5:chips')); } catch (e) {}
   }
@@ -36412,6 +36422,10 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v384-bizrow.js?v=3861" defer></script>
 <script src="js/sg5-v384-calc4.js?v=3861" defer></script>
 <script src="js/sg5-v384-market.js?v=3861" defer></script>
+<!-- v390 · UI/UX 6대 관점 2차 고도화 5건 — MY 시트 중복 카드 정리 · 내 조건 접힘+두 입력칸 양방향 연동 ·
+     다른 계산기 보기 문구 · 지도 닫으면 직전 탭 복귀 + 전체화면 유형·구·군·단계 필터 · 사업 현황 ▾ 통일 ·
+     시뮬레이터 유의사항 기본 접힘 -->
+<script src="js/sg5-v390-uiux7.js?v=3900" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">
