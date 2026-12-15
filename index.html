@@ -164,9 +164,9 @@
   <meta property="og:title" content="서금사5구역 조합원 정보소통공간 · 분담금·일정·시세 한눈에" />
   <meta property="og:description" content="2024.07 사업시행인가 후 사업시행계획 변경인가를 진행 중이고, 다음은 관리처분인가 단계입니다. 평형별 예상 분담금 계산 · 인근 단지 안전마진 · 매일 갱신되는 부산 정비사업 고시와 실거래 시세를 조합원 누구나 무료로 확인하세요." />
   <meta property="og:url" content="https://seogeumsa5-guide.vercel.app/" />
-  <meta property="og:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380" />
+  <meta property="og:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380e" />
   <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:secure_url" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380" />
+  <meta property="og:image:secure_url" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380e" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="서금사5구역 조합원 정보소통공간 — 3,802세대·26개동 계획 규모와 사업 단계, 분담금·3D·실거래가" />
@@ -174,7 +174,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="서금사5구역 조합원 정보소통공간 · 분담금·일정·시세 한눈에" />
   <meta name="twitter:description" content="사업시행계획 변경인가를 진행 중인 서금사5구역. 평형별 예상 분담금·안전마진·실거래 시세·부산 정비사업 고시를 매일 갱신합니다." />
-  <meta name="twitter:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380" />
+  <meta name="twitter:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380e" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"서금사5구역 조합원 소통공간","alternateName":["서금사5구역 조합원 소통공간","서금사5구역","서금사재정비촉진5구역","부산 서금사5구역 조합원 안내"],"url":"https://seogeumsa5-guide.vercel.app/","description":"부산 서금사5구역(서금사재정비촉진5구역) 3,802세대 조합원 소통공간. 사업 현황·분담금 계산기·실거래가·팩트체크 자료.","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"서금사5구역 조합원 소통공간"}}</script>
     <script type="application/ld+json">
   {
@@ -7770,7 +7770,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v380d";
+      window.SG5_BUILD_VERSION = "v380e";
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -27116,7 +27116,8 @@ window.SG5Share = (function () {
       }
 
       function init() {
-        if (!$('cmtList')) return;   /* v314 — 서금사5구역 커뮤니티로 개편, 옛 의견 DOM 없음 */
+        /* v314 — 옛 의견 DOM(#cmtList)은 없어졌지만 통계·조회수·좋아요는 그대로 쓴다.
+           v380e · 여기서 조기 반환하던 탓에 조회/좋아요/의견/공유가 모두 '-'로 멈춰 있었다. */
         try { setLiked(localStorage.getItem(LIKE_KEY) === '1'); } catch (e) {}
         var fi = $('cmtFile');
         if (fi) fi.addEventListener('change', function () { handlePhoto(this.files && this.files[0]); this.value = ''; });
