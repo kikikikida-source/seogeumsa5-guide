@@ -420,8 +420,15 @@ html:root[data-theme] .um-lgd{ border-radius:12px !important; }
   backdrop-filter:blur(20px) saturate(180%);
   padding:0 !important; overflow:hidden;
 }
+/* v382 — 구역 상세 팝업이 5구역 안내 라벨 위에 겹칠 때 라벨의 파란 글자가
+   유리 배경으로 비쳐 마지막 줄이 읽히지 않았다. 팝업은 불투명하게,
+   팝업 레이어는 마커(이름표)보다 위로 올린다. */
+#rgMap .leaflet-popup-pane{ z-index:760 !important; }
+#rgMap .leaflet-popup-content-wrapper{ background:rgba(255,255,255,.97) !important; }
+:root[data-theme="dark"] #rgMap .leaflet-popup-content-wrapper{ background:rgba(23,35,58,.98) !important; }
 #rgMap .leaflet-popup-content{ margin:0 !important; line-height:1.35; }
-#rgMap .leaflet-popup-tip{ background:var(--am-glass-solid) !important; box-shadow:0 1px 2px rgba(16,24,40,.16) !important; }
+#rgMap .leaflet-popup-tip{ background:rgba(255,255,255,.97) !important; box-shadow:0 1px 2px rgba(16,24,40,.16) !important; }
+:root[data-theme="dark"] #rgMap .leaflet-popup-tip{ background:rgba(23,35,58,.98) !important; }
 #rgMap a.leaflet-popup-close-button{ color:var(--am-ink-3) !important; padding:6px 4px 0 0 !important; }
 .rg-pop{ padding:9px 11px 10px; color:var(--am-ink) !important; }
 .rg-pop b{ color:var(--am-ink) !important; }

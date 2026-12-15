@@ -979,7 +979,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (!groups.length) return true;
     var c = sec.querySelector('.ig3-newscat');
     if (!c) {
-      c = cardShell('ig3-newscat', 'i-news', '오늘의 신문', '오늘 지면의 카테고리 비중',
+      c = cardShell('ig3-newscat', 'i-news', '오늘 지면', '카테고리 비중 한눈에',
         '카테고리를 누르면 그 면만 남습니다. 다시 누르면 전체로 돌아옵니다.');
       paper.parentNode.insertBefore(c, paper);
     }

@@ -239,7 +239,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=3812">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=3820">
   <script>
     (function () {
       try {
@@ -247,7 +247,19 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v3812";
+      window.SG5_BUILD_VERSION = "v382";
+
+      /* v382 — 경과 일수는 이 함수 하나로만 센다.
+         브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
+         (예전에는 한 곳은 Date.now() 의 경과 밀리초를 반올림해 +1일이 붙어
+           같은 카드에서 869일/870일이 동시에 보였다.) */
+      window.SG5DaysSince = function (y, m, d) {
+        try {
+          var nowK = new Date(Date.now() + 9 * 3600 * 1000);
+          var todayUTC = Date.UTC(nowK.getUTCFullYear(), nowK.getUTCMonth(), nowK.getUTCDate());
+          return Math.max(0, Math.round((todayUTC - Date.UTC(y, (m || 1) - 1, d || 1)) / 86400000));
+        } catch (e) { return 0; }
+      };
 
       /* v255 — 화면에 보이는 금액 문자열("9억 4,000만")을 만원 단위 숫자로 바꾼다.
          하드코딩 대신 데이터에서 최고가를 계산할 때 쓴다. */
@@ -4430,6 +4442,21 @@ window.SG5Share = (function () {
           <button class="rv-subtab" type="button" role="tab" aria-selected="false" data-subtab="mkt-sale">분양·빅데이터</button>
         </div>
 
+        <!-- v382 · '전체'는 세 서브패널을 이어 붙이지 않고, 오늘 요약 한 장만 보여 줍니다.
+             (예전엔 세 패널이 동시에 is-active 라 20,817~26,900px, 카드 25~32장이 이어졌습니다.) -->
+        <div class="rv-subpane" id="mkt-all" data-all-panel="1" role="tabpanel" aria-label="오늘의 시세 요약">
+          <section class="section mktA" id="mktAllSec" aria-label="오늘의 시세 요약">
+            <span class="section-kicker">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-summary"></use></svg>오늘의 시세 · 자동 요약
+            </span>
+            <h2>오늘 시세, 세 줄로 먼저 봅니다</h2>
+            <p class="section-desc">오늘 값을 한 장에 모았습니다.</p>
+            <div id="mktAllBody" aria-live="polite">
+              <p class="mktA-wait">요약을 불러오는 중입니다…</p>
+            </div>
+          </section>
+        </div>
+
         <div class="rv-subpane is-active" id="mkt-news" role="tabpanel" aria-label="오늘의 신문·속보">
     <section class="section news-section" id="news" aria-label="오늘의 신문" data-group="news">
 <!-- v312 · 사용자 요청(#16210)으로 `주간 3줄 요약 카톡 카드` 배너를 지웠습니다. -->
@@ -6669,11 +6696,11 @@ window.SG5Share = (function () {
         </div>
         <div class="hq-hero-pic is-idle" id="hqHeroPic" onclick="if(window.__hqTapJoy)window.__hqTapJoy()" title="눌러서 캐릭터 응원 보기">
           <div class="hq-rig" id="hqMascot" role="img" aria-label="의사 가운을 입은 캐릭터가 파란 O 팻말과 빨간 X 팻말을 들고 있는 그림">
-            <img class="hq-rig-body is-idle" src="assets/hq-rig-body-idle.png" alt="" loading="lazy" decoding="async" />
-            <img class="hq-rig-body is-happy" src="assets/hq-rig-body-happy.png" alt="" loading="lazy" decoding="async" />
-            <img class="hq-rig-body is-sad" src="assets/hq-rig-body-sad.png" alt="" loading="lazy" decoding="async" />
-            <img class="hq-rig-arm-l" src="assets/hq-rig-arm-l.png" alt="" loading="lazy" decoding="async" />
-            <img class="hq-rig-arm-r" src="assets/hq-rig-arm-r.png" alt="" loading="lazy" decoding="async" />
+            <img class="hq-rig-body is-idle" src="assets/hq-rig-body-idle.webp" onerror="this.onerror=null;this.src='assets/hq-rig-body-idle.png'" alt="" loading="lazy" decoding="async" />
+            <img class="hq-rig-body is-happy" src="assets/hq-rig-body-happy.webp" onerror="this.onerror=null;this.src='assets/hq-rig-body-happy.png'" alt="" loading="lazy" decoding="async" />
+            <img class="hq-rig-body is-sad" src="assets/hq-rig-body-sad.webp" onerror="this.onerror=null;this.src='assets/hq-rig-body-sad.png'" alt="" loading="lazy" decoding="async" />
+            <img class="hq-rig-arm-l" src="assets/hq-rig-arm-l.webp" onerror="this.onerror=null;this.src='assets/hq-rig-arm-l.png'" alt="" loading="lazy" decoding="async" />
+            <img class="hq-rig-arm-r" src="assets/hq-rig-arm-r.webp" onerror="this.onerror=null;this.src='assets/hq-rig-arm-r.png'" alt="" loading="lazy" decoding="async" />
             <svg class="hq-sad-tears" viewBox="0 0 100 100" aria-hidden="true">
               <defs>
                 <linearGradient id="hqTearGrad" x1="0" y1="0" x2="0" y2="1">
@@ -9373,7 +9400,9 @@ window.SG5Share = (function () {
       var restDays = 0;
       var today = kstToday();
 
-      days = Math.max(0, Math.round((today.utc - START_UTC) / 86400000));
+      /* v382 — 제목·리드문·그림 인덱스가 모두 이 값 하나를 쓴다(SG5DaysSince, KST 기준). */
+      days = (window.SG5DaysSince ? window.SG5DaysSince(2024, 7, 29) : Math.max(0, Math.round((today.utc - START_UTC) / 86400000)));
+      window.SG5_DELAY_DAYS = days;
       months = (today.y - 2024) * 12 + (today.m - 7);
       if (today.d < 29) months -= 1;
       if (months < 0) months = 0;
@@ -18435,7 +18464,15 @@ var MYE_LUNAR_BITS = [
           btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         var panels = pane.querySelectorAll('.rv-subpane');
-        for (var j = 0; j < panels.length; j++) panels[j].classList.toggle('is-active', showAll || panels[j].id === id);
+        /* v382 · data-all-panel 을 가진 서브패널이 있으면('전체' = 오늘 요약 한 장)
+           그 패널만 열고, 나머지 긴 본문은 각 서브탭을 눌렀을 때만 연다. */
+        var allPanel = pane.querySelector('.rv-subpane[data-all-panel]');
+        for (var j = 0; j < panels.length; j++) {
+          var on2 = allPanel
+            ? (showAll ? panels[j] === allPanel : panels[j].id === id)
+            : (showAll || panels[j].id === id);
+          panels[j].classList.toggle('is-active', on2);
+        }
         if (opts.scroll !== false) sg5ScrollInstant(0);
         /* 손으로 서브탭을 고르면, 주소에 남아 있던 옛 해시(#delay·#calc …)가
            화면을 원래 서브탭으로 되돌리지 않도록 해시를 지운다. */
@@ -19052,8 +19089,12 @@ var MYE_LUNAR_BITS = [
             if (!b) continue;
             var all = b.hasAttribute('data-all');
             var panels = panes[i].querySelectorAll('.rv-subpane');
+            var allPanel = panes[i].querySelector('.rv-subpane[data-all-panel]');
             for (var j = 0; j < panels.length; j++) {
-              panels[j].classList.toggle('is-active', all || panels[j].id === b.getAttribute('data-subtab'));
+              var on = allPanel
+                ? (all ? panels[j] === allPanel : panels[j].id === b.getAttribute('data-subtab'))
+                : (all || panels[j].id === b.getAttribute('data-subtab'));
+              panels[j].classList.toggle('is-active', on);
             }
           }
         })();
@@ -19929,6 +19970,12 @@ var MYE_LUNAR_BITS = [
 
     /* 캐릭터 표정 3종 — 평소 / 정답(웃음) / 오답(울음) */
     var MASCOT = {
+      idle: 'health-quiz-mascot-480.webp',
+      happy: 'assets/health-quiz-mascot-happy-480.webp',
+      sad: 'assets/health-quiz-mascot-sad-480.webp'
+    };
+    /* v382 — WebP 를 못 읽는 브라우저를 위한 예비 경로(같은 그림의 PNG) */
+    var MASCOT_FALLBACK = {
       idle: 'health-quiz-mascot-480.png',
       happy: 'assets/health-quiz-mascot-happy-480.png',
       sad: 'assets/health-quiz-mascot-sad-480.png'
@@ -21984,13 +22031,33 @@ var MYE_LUNAR_BITS = [
     }
 
     /* ---------- 캐릭터 표정 ---------- */
+    /* v382 — 예전에는 DOMContentLoaded 마다 표정 그림 2장(494KB)을 무조건 받았다.
+       홈 첫 화면에는 보이지도 않는 그림이라, 퀴즈 카드가 화면에 가까워졌을 때
+       브라우저가 한가한 시간(requestIdleCallback)에만 미리 받는다. */
     var preloaded = false;
     function preloadMascot() {
       if (preloaded) return;
       preloaded = true;
-      ['assets/hq-rig-body-happy.png', 'assets/hq-rig-body-sad.png'].forEach(function (src) {
-        try { var im = new Image(); im.src = src; } catch (e) {}
-      });
+      var run = function () {
+        ['assets/hq-rig-body-happy.webp', 'assets/hq-rig-body-sad.webp'].forEach(function (src) {
+          try { var im = new Image(); im.src = src; } catch (e) {}
+        });
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 });
+      else setTimeout(run, 2200);
+    }
+    /* 퀴즈 카드가 화면 400px 안으로 들어오면 그때 미리 받는다 */
+    function watchMascot() {
+      var card = $('loungeHealthQuiz');
+      if (!card || !window.IntersectionObserver) { preloadMascot(); return; }
+      try {
+        var io = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) {
+            if (es[i].isIntersecting) { preloadMascot(); io.disconnect(); break; }
+          }
+        }, { rootMargin: '400px 0px' });
+        io.observe(card);
+      } catch (e) { preloadMascot(); }
     }
 
     function setMascot(state) {
@@ -21999,7 +22066,11 @@ var MYE_LUNAR_BITS = [
       if (state !== 'happy' && state !== 'sad') state = 'idle';
       if (img.tagName === 'IMG') {
         var src = MASCOT[state];
-        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+        if (img.getAttribute('src') !== src) {
+          /* v382 — WebP 를 못 읽는 브라우저면 같은 그림의 PNG 로 한 번만 되돌린다 */
+          img.onerror = function () { this.onerror = null; if (MASCOT_FALLBACK[state]) this.src = MASCOT_FALLBACK[state]; };
+          img.setAttribute('src', src);
+        }
         img.setAttribute('alt', MASCOT_ALT[state]);
       } else {
         img.setAttribute('aria-label', MASCOT_ALT[state]);
@@ -22262,7 +22333,7 @@ var MYE_LUNAR_BITS = [
 
     function start() {
       if (!$('loungeHealthQuiz')) return;
-      preloadMascot();
+      watchMascot();
       render();
       bind();
       loadQuiz();
@@ -24324,7 +24395,9 @@ var MYE_LUNAR_BITS = [
       }).addTo(rgMap);
       rgSiteMk = L.marker(RG_SITE.ll, { icon: rgIcon(rgSitePin()), keyboard: false, title: RG_SITE.n, zIndexOffset: 600 })
         .bindPopup('<div class="rg-pop"><b>' + RG_SITE.n + '</b><dl><dt>위치</dt><dd>금정구 서동 557-16번지 일원</dd><dt>규모</dt><dd>28개동 3,802세대</dd><dt>단계</dt><dd>사업시행인가 · 관리처분 준비</dd></dl></div>',
-          { maxWidth: 200, className: 'rg-popup' });
+          /* v382 — 팝업이 5구역 안내 라벨(높이 38px) 위에 걸려 마지막 줄이 가렸다.
+             46px 위로 띄워 라벨과 겹치지 않게 한다. */
+          { maxWidth: 200, className: 'rg-popup', offset: [0, -46] });
       rgSiteMk.addTo(rgMap);
 
       rgBuildLayers();
@@ -36110,7 +36183,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v223.js?v=225" defer></script>
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=362" defer></script>
-<script src="js/sg5-v231-applemaps.js?v=231" defer></script>
+<script src="js/sg5-v231-applemaps.js?v=3820" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
 <script src="js/sg5-v233-ios.js?v=326" defer></script>
 <script src="js/sg5-v233-news.js?v=249" defer></script>
@@ -36119,12 +36192,12 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v237-r3b.js?v=3751" defer></script>
 <script src="js/sg5-v239-ios2.js?v=356.3" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
-<script src="js/sg5-v240-ios3.js?v=369" defer></script>
+<script src="js/sg5-v240-ios3.js?v=3820" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=296" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
-<script src="js/sg5-v245-apple120.js?v=366.1" defer></script>
+<script src="js/sg5-v245-apple120.js?v=3820" defer></script>
 <script src="js/sg5-v246-apple-motion.js?v=344" defer></script>
 <script src="js/sg5-v247-searchdock.js?v=247.2" defer></script>
 <script src="js/sg5-v248-motion.js?v=322" defer></script>
@@ -36134,7 +36207,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
 <script src="js/sg5-v356-lite.js?v=356.2" defer></script>
 <script src="js/sg5-v320-sun3d-mount.js?v=356.2" defer></script>
-<script src="js/sg5-v302-ios.js?v=347" defer></script>
+<script src="js/sg5-v302-ios.js?v=3820" defer></script>
 <script src="js/sg5-v304-ios2.js?v=326" defer></script>
 <script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
@@ -36143,7 +36216,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
 <script src="js/sg5-v252-feat.js?v=344" defer></script>
-<script src="js/sg5-v253-r5a.js?v=375" defer></script>
+<script src="js/sg5-v253-r5a.js?v=3820" defer></script>
 <script src="js/sg5-v254-r5b.js?v=254.2" defer></script>
 <script src="js/sg5-v255-polish.js?v=364" defer></script>
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
@@ -36220,6 +36293,8 @@ window.SG5_ZD_LOAD = function () {
 <!-- v381 · UI/UX·경량화 3차 — 사업 현황 슬림화(펼쳐보기) · 전 탭(사업·시세·소통) 44px 터치 · 소통 칩 360 맞춤 -->
 <script src="js/sg5-v381-bizfold.js?v=3810" defer></script>
 <script src="js/sg5-v381-touch.js?v=3810" defer></script>
+<script src="js/sg5-v382-mktsum.js?v=3820" defer></script>
+<script src="js/sg5-v382-touch2.js?v=3820" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

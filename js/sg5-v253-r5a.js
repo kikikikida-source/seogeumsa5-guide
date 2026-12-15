@@ -377,7 +377,14 @@
         dl.setAttribute('data-sg5spec', '1');
         dl.classList.add('sg5c-card');
         var d = 0;
-        try { d = Math.round((Date.now() - new Date(2024, 6, 29).getTime()) / 86400000); } catch (e) {}
+        try {
+          /* v382 — 제목(#v2DelayDays)과 같은 함수를 쓴다. 예전엔 Date.now() 경과 밀리초를
+             반올림해 하루가 더 붙었고(제목 869일 / 리드문 870일), 기기 시간대에 따라 값도 달라졌다. */
+          d = window.SG5DaysSince
+            ? window.SG5DaysSince(2024, 7, 29)
+            : Math.round((Date.now() - new Date(2024, 6, 29).getTime()) / 86400000);
+        } catch (e) {}
+        if (typeof window.SG5_DELAY_DAYS === 'number') d = window.SG5_DELAY_DAYS;
         var per = $('v2CostPer');
         var p = mk('p', 'sg5c-lead');
         p.innerHTML = '인가 후 <b>' + n0(d) + '일</b>'
@@ -397,7 +404,11 @@
      ═══════════════════════════════════════════════════════════════════════ */
   var FIGS = [
     { id: 'rgSummary', cat: '사업', t: '사업 요약', c: '사업시행계획 변경인가 · 무산 가능성 낮음', pick: 0 },
-    { id: 'delay', cat: '사업', t: '지연 경과', c: '인가 후 863일 · 세대당 1,647만 원' },
+    { id: 'delay', cat: '사업', t: '지연 경과', c: function () {
+        var d = typeof window.SG5_DELAY_DAYS === 'number' ? window.SG5_DELAY_DAYS : (window.SG5DaysSince ? window.SG5DaysSince(2024, 7, 29) : 0);
+        var per = document.getElementById('v2CostPer');
+        return '인가 후 ' + d.toLocaleString('ko-KR') + '일' + (per && per.textContent.trim() ? ' · 세대당 ' + per.textContent.trim() : '');
+      } },
     { id: 'progress', cat: '사업', t: '8단계 현황', c: '4단계에서 사업시행계획 변경인가 진행', pick: 0 },
     { id: 'sg5DelayMap', cat: '사업', t: '단계별 지연 지도', c: '4구간을 부산 평균값과 비교' },
     { id: 'sg5MyYears', cat: '사업', t: '내 나이로 보는 일정', c: '2027년·2034년을 내 나이로' },
@@ -439,7 +450,7 @@
     return '<li><button type="button" class="sg5ix-row" data-go="' + f.id + '">'
       + '<span class="sg5ix-n">' + (dot ? '<i style="background:' + (CAT_COLOR[f.cat] || '#1688F0') + '"></i>' : n) + '</span>'
       + '<span class="sg5ix-t">' + esc(f.t) + '</span>'
-      + '<span class="sg5ix-c2">' + esc(f.c) + '</span>'
+      + '<span class="sg5ix-c2">' + esc(typeof f.c === 'function' ? f.c() : f.c) + '</span>'
       + '<span class="chev" aria-hidden="true">›</span></button></li>';
   }
 

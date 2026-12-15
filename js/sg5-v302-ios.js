@@ -836,48 +836,85 @@
      ⑫ 15 — 11px 미만 캡션 올리기 (한 번만 훑는다)
      ═══════════════════════════════════════════════════════════════════════ */
   var FONT_SKIP = /(^|\s)(sg5-xmas|np-|ig3-ring|att-|cal-|v255-|v234-|map|sun3d|s3-|svg)/;
-  function fontFloor() {
-    var n = 0;
-    var all = D.querySelectorAll('.rv-panes *, .rv-header *');
-    for (var i = 0; i < all.length; i++) {
-      var e = all[i];
-      if (e.children.length) continue;
-      if (!e.textContent || !e.textContent.trim()) continue;
-      if (e.closest('svg,script,style,textarea,input,select')) continue;
-      if (e.closest('#sun3d,#sg5XmasSnow,.sg5-snow,#sg5WideRail,.rv-tabbar')) continue;
-      /* v342 — 달력 칸 라벨(.ica-lb)·음력·일정 글자는 칸 폭에 맞춰 7~8px 로 쓰는 글자다.
-         11px 로 올리면 칸을 넘쳐 '크리스마스 이브'가 '크리스마스'로 잘리고,
-         새로고침 직후와 날짜를 누른 뒤 렌더가 달라 보이던 원인이었다. */
-      if (e.closest('#scheduleCal .ica-grid')) continue;
-      if (e.classList.contains('sg5-min11')) continue;
-      var fs = parseFloat(getComputedStyle(e).fontSize) || 0;
-      if (fs > 0 && fs < 10.95) { e.classList.add('sg5-min11'); e.style.setProperty('font-size', '11px', 'important'); n++; }
-    }
-    return n;
+  /* v382 — 예전 이 함수는 '.rv-panes *'(탭 5개 전체, 약 9,000노드)를 한 번에 훑어
+     1회 550ms 안팎의 롱태스크를 만들었고, boot 에서 700·3000·9000ms 에 세 번 더 돌았다.
+     이제는 노드를 한가한 시간(requestIdleCallback)에 나눠 처리하고, 부를 때 범위(탭 하나)를 받는다. */
+  function fontFloorNode(e) {
+    if (e.children.length) return 0;
+    if (!e.textContent || !e.textContent.trim()) return 0;
+    if (e.closest('svg,script,style,textarea,input,select')) return 0;
+    if (e.closest('#sun3d,#sg5XmasSnow,.sg5-snow,#sg5WideRail,.rv-tabbar')) return 0;
+    /* v342 — 달력 칸 라벨(.ica-lb)·음력·일정 글자는 칸 폭에 맞춰 7~8px 로 쓰는 글자다.
+       11px 로 올리면 칸을 넘쳐 '크리스마스 이브'가 '크리스마스'로 잘리고,
+       새로고침 직후와 날짜를 누른 뒤 렌더가 달라 보이던 원인이었다. */
+    if (e.closest('#scheduleCal .ica-grid')) return 0;
+    if (e.classList.contains('sg5-min11')) return 0;
+    var fs = parseFloat(getComputedStyle(e).fontSize) || 0;
+    if (fs > 0 && fs < 10.95) { e.classList.add('sg5-min11'); e.style.setProperty('font-size', '11px', 'important'); return 1; }
+    return 0;
   }
+  function fontFloor() { return 0; }   /* 옛 호출 이름 유지(외부에서 부를 수 있음) */
 
   /* ═══════════════════════════════════════════════════════════════════════
      ⑬ 14 — 반경을 8/12/16/22/999 5단으로 (원형·표 내부는 그대로)
      ═══════════════════════════════════════════════════════════════════════ */
   var TOKENS = [8, 12, 16, 22];
   function nearest(v) { var b = TOKENS[0], d = 1e9; TOKENS.forEach(function (t) { var dd = Math.abs(t - v); if (dd < d) { d = dd; b = t; } }); return b; }
-  function radiusSweep() {
-    var all = D.querySelectorAll('.rv-panes *');
-    for (var i = 0; i < all.length; i++) {
-      var e = all[i];
-      if (e.tagName === 'TD' || e.tagName === 'TH' || e.tagName === 'TR' || e.tagName === 'TABLE') continue;
-      if (e.closest('svg')) continue;
-      if (e.closest('.ig-stack-bar')) continue;   /* v326 — 분양 비율 막대는 캡슐(999px) 고정, 8px 로 깎지 않는다 */
-      if (e.classList.contains('sg5-seg') || e.classList.contains('sg5-seg-ind')) continue;
-      var cs = getComputedStyle(e);
-      var br = cs.borderTopLeftRadius;
-      if (!br || br.indexOf('px') < 0) continue;
-      var v = parseFloat(br);
-      if (!((v >= 3 && v <= 26) || (v >= 90 && v <= 120))) continue;   /* 0·2·50%·999·28+ 제외 */
-      var t = (v >= 90) ? 999 : nearest(v);
-      if (Math.abs(t - v) < 0.5) continue;
-      e.style.setProperty('border-radius', t + 'px', 'important');
+  function radiusNode(e) {
+    if (e.tagName === 'TD' || e.tagName === 'TH' || e.tagName === 'TR' || e.tagName === 'TABLE') return 0;
+    if (e.closest('svg')) return 0;
+    if (e.closest('.ig-stack-bar')) return 0;   /* v326 — 분양 비율 막대는 캡슐(999px) 고정, 8px 로 깎지 않는다 */
+    if (e.classList.contains('sg5-seg') || e.classList.contains('sg5-seg-ind')) return 0;
+    var cs = getComputedStyle(e);
+    var br = cs.borderTopLeftRadius;
+    if (!br || br.indexOf('px') < 0) return 0;
+    var v = parseFloat(br);
+    if (!((v >= 3 && v <= 26) || (v >= 90 && v <= 120))) return 0;   /* 0·2·50%·999·28+ 제외 */
+    var t = (v >= 90) ? 999 : nearest(v);
+    if (Math.abs(t - v) < 0.5) return 0;
+    e.style.setProperty('border-radius', t + 'px', 'important');
+    return 1;
+  }
+  function radiusSweep() { return 0; }   /* 옛 호출 이름 유지 */
+
+  /* ── v382 · 한가한 시간에 나눠 하는 훑기 도우미 ─────────────────────── */
+  function idle(fn) {
+    if (!fn) return;
+    if (window.requestIdleCallback) { try { window.requestIdleCallback(function () { fn(); }, { timeout: 1500 }); return; } catch (e) {} }
+    setTimeout(fn, 60);
+  }
+  function activePane() {
+    var p = D.querySelector('.rv-pane.is-active');
+    return p || D.querySelector('.rv-panes');
+  }
+  function sweepNodes(root) {
+    var out = [];
+    try {
+      if (!root || root === D || (root.classList && root.classList.contains('rv-panes'))) {
+        out = [].slice.call(D.querySelectorAll('.rv-panes *, .rv-header *'));
+      } else {
+        out = [].slice.call(root.querySelectorAll('*'));
+      }
+    } catch (e) { out = []; }
+    return out;
+  }
+  function idleRun(list, step, done) {
+    var i = 0, N = list ? list.length : 0;
+    if (!N) { if (done) done(); return; }
+    function slice() {
+      var t0 = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+      var guard = 0;
+      while (i < N) {
+        try { step(list[i]); } catch (e) {}
+        i++; guard++;
+        if ((guard % 60) === 0) {
+          var t1 = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+          if (t1 - t0 > 8) break;   /* 이 프레임에는 여기까지 — 남은 노드는 다음 한가한 시간에 */
+        }
+      }
+      if (i < N) idle(slice); else if (done) done();
     }
+    idle(slice);
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -949,26 +986,57 @@
     if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v302run', tasks); return; }
     tasks.forEach(function (f) { f(); });
   }
-  function heavyPass() {
-    if (window.SG5V328 && window.SG5V328.busy()) { window.SG5V328.after('v302heavy', heavyPass); return; }
-    var tasks = [
-      function () { safe('font', fontFloor); },
-      function () { safe('radius', radiusSweep); },
-      function () { safe('units2', function () { fixUnits(D.querySelector('.rv-panes')); }); },
-      function () { safe('place', placeAllSegs); }
-    ];
-    if (window.SG5V328 && window.SG5V328.sweep) { window.SG5V328.sweep('v302heavy', tasks); return; }
-    tasks.forEach(function (f) { f(); });
+  var HERUN = { calls: 0, done: 0, nodes: 0, retry: 0 };
+  function heavyPass(root) {
+    /* 전환 창(busy)에는 화면을 만지지 않는다 — 예전처럼 타이머로 다시 줄을 선다.
+       (SG5V328.after 는 같은 라벨을 덮어쓰고 줄이 30개를 넘으면 버려서, 이 일이 영영 안 돌 수 있었다.) */
+    if (window.SG5V328 && window.SG5V328.busy()) {
+      HERUN.retry++;
+      clearTimeout(root && root.__v302t);
+      var wait = root || D.querySelector('.rv-panes');
+      wait.__v302t = setTimeout(function () { heavyPass(root); }, 240);
+      return;
+    }
+    var list = sweepNodes(root);
+    HERUN.calls++; HERUN.nodes = list.length;
+    /* 노드를 8ms 어치씩만 만지고 다음 한가한 시간에 이어서 한다 — 한 프레임을 통째로 막지 않는다 */
+    idleRun(list, fontFloorNode, function () {
+      idleRun(list, radiusNode, function () {
+        safe('units2', function () { fixUnits(root || D.querySelector('.rv-panes')); });
+        safe('place', placeAllSegs);
+        HERUN.done++;
+        if (root && root.setAttribute) root.setAttribute('data-v302sweep', String(list.length));
+      });
+    });
+  }
+  function exposeRun() {
+    try { window.__v302run = HERUN; } catch (e) {}
   }
 
   function boot() {
     injectCss();
     runAll();
-    setTimeout(heavyPass, 700);
+    /* v382 — 예전: heavyPass 를 700·3000·9000ms 에 '.rv-panes *' 전체에 돌려 회당 1,000ms 안팎
+       (fontFloor 559ms + radiusSweep 446ms) 메인 스레드를 막았다.
+       이제 지금 보고 있는 탭만, 브라우저가 한가한 시간에 8ms 씩 나눠 처리한다. */
+    exposeRun();
+    /* ① 지금 보이는 탭부터 — 한가한 시간에 8ms 씩 나눠서 */
+    idle(function () { heavyPass(activePane()); });
+    /* ② 늦게 그려지는 카드(실거래·신문·385곳)를 따라 한 번 더 — 이미 맞은 노드는 건너뛴다 */
+    [2200, 5000].forEach(function (ms) { setTimeout(function () { idle(function () { heavyPass(activePane()); }); }, ms); });
+    /* ③ 나머지 탭은 눈에 띄지 않는 시간에 한 번 (예전처럼 화면을 막지 않고 조각내어) */
+    setTimeout(function () { idle(function () { heavyPass(D.querySelector('.rv-panes')); }); }, 7000);
+    /* ④ 접힌 카드를 펼치거나 목록이 새로 열리면 그 탭만 다시 */
+    var sweepT = 0;
+    D.addEventListener('click', function (ev) {
+      var t2 = ev.target;
+      if (!t2 || !t2.closest) return;
+      if (!t2.closest('summary, button, [role="button"], .rv-subtab, .rv-tab')) return;
+      clearTimeout(sweepT);
+      sweepT = setTimeout(function () { idle(function () { heavyPass(activePane()); }); }, 480);
+    }, true);
     setTimeout(function () { runAll(); placeAllSegs(); }, 1600);
-    setTimeout(heavyPass, 3000);
     setTimeout(function () { runAll(); placeAllSegs(); }, 5200);
-    setTimeout(heavyPass, 9000);
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () {
@@ -983,6 +1051,8 @@
       boot.__t = setTimeout(function () {
         runAll();
         syncScrollEdge();
+        /* 새로 연 탭은 그 탭만 무거운 훑기를 한 번 받는다 */
+        idle(function () { heavyPass(activePane()); });
       }, 160);
     }).observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
 
@@ -991,7 +1061,11 @@
       var t = 0;
       new MutationObserver(function () {
         clearTimeout(t);
-        t = setTimeout(function () { safe('rerun', runAll); }, 260);
+        t = setTimeout(function () {
+          safe('rerun', runAll);
+          /* 늦게 채워진 목록(실거래·뉴스·385곳)도 같은 탭 범위에서 다시 훑는다 */
+          idle(function () { heavyPass(activePane()); });
+        }, 260);
       }).observe(panes, { childList: true, subtree: true });
     }
   }
