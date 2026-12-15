@@ -62,7 +62,7 @@
   function paneOfTab(tab) { return $('pane-' + tab); }
   function curTab() { return document.body.getAttribute('data-rv-tab') || 'home'; }
   var TABS = ['home', 'biz', 'market', 'docs', 'lounge'];
-  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터' };
+  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통' };
 
   /* ── 섹션 제목 (v246 목차와 같은 결) ─────────────────────────────── */
   function cleanTitle(sec) {

@@ -1247,7 +1247,7 @@
      11) Large Title 스크롤 축소 · 크로스페이드
      ══════════════════════════════════════════════════════════════════════════ */
   var TAB_NAME = {
-    home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터'
+    home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통'
   };
 
   function initLargeTitle() {

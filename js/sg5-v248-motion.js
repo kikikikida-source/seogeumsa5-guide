@@ -421,7 +421,7 @@ body.a248-spot .rv-pane.is-active section.section.a248-spot-on{ opacity: 1; }
      ② 끝까지 내리면 다음 탭 당겨 넘기기
      ═══════════════════════════════════════════════════════════════════ */
   var TABS = ['home', 'biz', 'market', 'docs', 'lounge'];
-  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터' };
+  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통' };
   var PULL = { on: false, y0: 0, dy: 0, armed: false, busy: false, el: null, bar: null, lbl: null, ic: null };
   var PULL_TH = 82;
 

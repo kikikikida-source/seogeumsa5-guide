@@ -426,7 +426,7 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
         · 세로 스크롤은 그대로 브라우저(120Hz)에 맡긴다
      ═══════════════════════════════════════════════════════════════════ */
   var TABS = ['home', 'biz', 'market', 'docs', 'lounge'];
-  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터' };
+  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통' };
 
   function paneOf(tab) { return $('pane-' + tab); }
   function curTab() { return document.body.getAttribute('data-rv-tab') || 'home'; }

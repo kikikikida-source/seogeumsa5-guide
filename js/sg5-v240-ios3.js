@@ -1073,7 +1073,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (!meta) return true;
     var c = sec.querySelector('.ig3-spark-card');
     if (!c) {
-      c = cardShell('ig3-spark-card', 'i-trend', 'Apple Stocks', '오늘의 시황 미니 차트',
+      c = cardShell('ig3-spark-card', 'i-trend', '오늘의 시황', '최근 1년 실거래 흐름',
         '실거래 그래프의 최근 1년 값을 그대로 잘라 그렸습니다.');
       meta.parentNode.insertBefore(c, meta.nextSibling);
     }

@@ -820,7 +820,7 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
   /* ═══════════════════════════════════════════════════════════════════
      4) 스티키 히어로 + 프로그레스 필
      ═══════════════════════════════════════════════════════════════════ */
-  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터' };
+  var TABCAP = { home: '홈', biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통' };
   function initHeroProgress() {
     if ($('a120Hero')) return;
     var hero = document.createElement('div');

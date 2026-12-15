@@ -34,7 +34,7 @@
     docs: [['busanEdu', '강의'], ['archive', '자료실'], ['v4meeting', '회의록'], ['v4poll', '투표'], ['faq', 'FAQ']],
     lounge: [['sg5QaBox', 'Q&A'], ['attendance', '출석'], ['loungeHealthQuiz', '퀴즈'], ['fortune', '사주'], ['aiLounge', 'AI 사랑방']]
   };
-  var TAB_LABEL = { biz: '사업·계산', market: '시세·뉴스', docs: '자료·투표', lounge: '사랑방·쉼터' };
+  var TAB_LABEL = { biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통' };
 
   var CSS = `
 /* ── ① 여백·모서리·타이포 위계 ───────────────────────────────────────────── */
