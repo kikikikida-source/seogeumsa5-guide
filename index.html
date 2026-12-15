@@ -49879,10 +49879,15 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
       if (go) go.addEventListener('click', function () {
         closeModal('sg5TickerModal');
         var id = go.getAttribute('data-sg5v-go');
-        if (typeof window.sg5JumpTo === 'function') { window.sg5JumpTo(id); return; }
-        if (typeof window.rvGoSection === 'function') window.rvGoSection(id);
-        var el = $(id);
-        if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+        /* v378 — sg5JumpTo 가 탭·세부 탭·접힘을 모두 열고 그 자리로 갑니다
+           (띠의 '우리 구역 다음 확인일' → 자료·투표 › 의결 이행표) */
+        /* 모달이 닫히는 동안에는 탭 전환이 잠기므로, 닫힌 뒤에 이동한다 */
+        setTimeout(function () {
+          if (typeof window.sg5JumpTo === 'function') { window.sg5JumpTo(id); return; }
+          if (typeof window.rvGoSection === 'function') { window.rvGoSection(id); return; }
+          var el = $(id);
+          if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+        }, 420);
       });
     }
     bar.addEventListener('click', function () { openItem(ITEMS[cur]); });
