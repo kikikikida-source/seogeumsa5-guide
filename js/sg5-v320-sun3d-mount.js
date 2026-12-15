@@ -493,10 +493,13 @@
 :root[data-theme="dark"] .s3c{background:#1C1C1E;box-shadow:0 0 0 .5px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.5),0 16px 34px -20px rgba(0,0,0,.85)}
 .s3c-art{position:relative;height:166px;overflow:hidden;background:#dce9f6}
 .s3c-hero{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 44%}
-.s3c-art-veil{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 34%,rgba(14,22,34,.10) 100%)}
+/* v387 — 사진 위 하얀 베일 두 겹(.s3c-art-veil · .s3c-art::after)을 걷었다.
+   사용자: "화면이 왜이리 뿌옇게 보이지?" — 3안 실내 컷이 안개 낀 것처럼 보였다.
+   라이트 모드에서는 사진 원본의 명암·색감을 그대로 보여 준다. */
+.s3c-art-veil{position:absolute;inset:0;pointer-events:none;background:none}
 :root[data-theme="dark"] .s3c-hero{filter:brightness(.92) saturate(.98) contrast(1.02)}
-:root[data-theme="dark"] .s3c-art-veil{background:linear-gradient(180deg,rgba(6,10,18,.14) 0%,rgba(6,10,18,.04) 38%,rgba(6,10,18,.30) 100%)}
+/* 다크 모드의 야간 감광은 어둡지 않게 은은한 수준만 남긴다 */
+:root[data-theme="dark"] .s3c-art-veil{background:linear-gradient(180deg,rgba(6,10,18,.10) 0%,rgba(6,10,18,.02) 40%,rgba(6,10,18,.22) 100%)}
 /* v317 — 섹션 머리 오른쪽 위 카톡 공유(아이콘만) */
 .s3-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .s3-head-share{flex:none;width:42px;height:42px;margin:-6px -2px -6px 0;border:0;border-radius:50%;
@@ -507,8 +510,7 @@
 .s3-head-share:active{transform:scale(.93)}
 .s3-head-share svg{width:22px;height:22px;display:block}
 :root[data-theme="dark"] .s3-head-share{box-shadow:0 1px 2px rgba(0,0,0,.5),0 8px 18px -10px rgba(0,0,0,.8)}
-.s3c-art::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(12,18,28,.05) 100%)}
+.s3c-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:none}
 .s3c-art svg{display:block;width:100%;height:100%}
 .s3c-tag{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:5px;
   font-size:10.5px;font-weight:900;letter-spacing:-.015em;color:#124B8C;

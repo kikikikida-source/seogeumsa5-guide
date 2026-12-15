@@ -175,7 +175,7 @@
     'transition:opacity .3s ease;will-change:opacity,transform;}',
     '.sg5-liq-edge::after{content:"";position:absolute;inset:0;',
     'background:linear-gradient(to bottom,rgba(6,20,40,.4) 0%,rgba(6,20,40,.12) 55%,rgba(6,20,40,0) 100%);}',
-    ':root[data-theme="light"] .sg5-liq-edge::after{background:linear-gradient(to bottom,rgba(247,243,233,.55) 0%,rgba(247,243,233,.18) 55%,rgba(247,243,233,0) 100%);}',
+    ':root[data-theme="light"] .sg5-liq-edge::after{background:linear-gradient(to bottom,rgba(247,243,233,.20) 0%,rgba(247,243,233,.05) 55%,rgba(247,243,233,0) 100%);}',
 
     /* ── 7) 유리 돋보기 슬라이더 ──────────────────────────────────────── */
     'html:root input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;',
