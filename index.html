@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v395";
+      window.SG5_BUILD_VERSION = "v396";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -1244,7 +1244,7 @@ window.SG5Share = (function () {
               <button type="button" class="um-pbtn" id="umAll">전체 보기</button>
               <button type="button" class="um-pbtn" id="umPts" aria-pressed="true">점 표시</button>
             </div>
-            <p class="um-src">경계 출처 · 브이월드 공간정보 다운로드(2026.11 기준)</p>
+            <p class="um-src">경계 출처 · 브이월드 정비구역 경계 + 연속지적도 필지 합집합(2026.11 기준)</p>
           </div>
         </div>
         <div class="um-edu-badge" id="umEduSummaryBadge" hidden role="region" aria-label="서금사5 학군·상권 요약">
@@ -22373,7 +22373,7 @@ var MYE_LUNAR_BITS = [
 
 <script src="assets/leaflet.js"></script>
 <!-- v381 · 부산 정비구역 378곳 경계 자료(216KB)를 index.html 에서 분리 -->
-<script src="js/sg5-bzones-data.js?v=3950"></script>
+<script src="js/sg5-bzones-data.js?v=3960"></script>
 <script>
 /* v387 · '유형별 · 경계 확보 현황' 표와 KPI 카드를 SG5_BUSAN_ZONES 실제 값에서 다시 계산한다.
    v379 에서 경계를 17곳 더한 뒤에도 표가 '경계 102곳'으로 굳어 있던 문제(정적 숫자)를 없앤다.
@@ -26099,7 +26099,7 @@ window.SG5_ZD_LOAD = function () {
       '<p><b>출처</b> · ' + esc(d.src || '부산광역시 정비사업 통합홈페이지') + (d.u ? ' · 구역 추진경과(단계·날짜)' : '') +
       (d.rr || d.gfa || d.dev || d.mix ? ' · 구역현황(용적률·건폐율·연면적·시공사·평형)' : '') +
       (d.reg ? ' · 부산시 최초 등록 ' + esc(d.reg) + '(참고)' : '') + '</p>' +
-      '<p><b>경계</b> · ' + (d.poly ? '브이월드 공간정보 정비구역 경계' : '공개 경계 없음 — 대표지번 위치에 점으로 표시') +
+      '<p><b>경계</b> · ' + (d.poly ? (d.psrc === 'cad' ? '연속지적도 필지 경계(필지 합집합)' : (d.psrc === 'bz' ? '브이월드 정비구역 경계' : '브이월드 공간정보 정비구역 경계')) : '공개 경계 없음 — 대표지번 위치에 점으로 표시') +
       (d.poly ? '' : (d.pr === 'dong' ? ' (좌표는 동 중심 근사값)' : (d.pr === 'parcel' ? ' (지번 지오코딩)' : ''))) + '</p>' +
       (d.note ? '<p><b>참고</b> · ' + esc(d.note) + '</p>' : '') +
       '<p><b>주의</b> · 용적률·건폐율·연면적·시공사·평형 구성은 부산시 정비사업 통합홈페이지 ‘구역현황’에 등록된 값이며, 구역마다 입력·갱신 시점이 다릅니다. <b>확인 중</b>은 공개 자료에 값이 없거나 아직 입력되지 않은 항목입니다. 계획세대·면적은 공개값 그대로이며 전체 통계와 다를 수 있습니다.</p>' +
