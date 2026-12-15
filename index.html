@@ -228,6 +228,21 @@
        굵기는 variable 축 그대로라 400·600·700·800·900 이 전부 살아 있다. -->
   <link rel="preload" href="/assets/PretendardVariable-subset.woff2?v=356.2" as="font" type="font/woff2" crossorigin>
   <style id="sg5FontFace">@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url('/assets/PretendardVariable-subset.woff2?v=356.2') format('woff2-variations')}</style>
+  <style id="sg5V384Css">
+  /* v383 · 속보 띠 — 우리 구역 항목은 고정, 나머지는 '외 N건' 으로 알리고 모달에서 한 번에 */
+  #sg5TickerBar .sg5tk-more{flex:0 0 auto;font-size:.6rem;font-weight:800;color:var(--muted,#8b95a1);letter-spacing:-.01em;margin-right:1px;}
+  #sg5TickerModal .sg5tk-others{margin:14px 0 0;border-top:1px solid var(--border,#e6ebf1);}
+  #sg5TickerModal .sg5tk-others-h{margin:11px 0 7px;font-size:.62rem;font-weight:900;color:var(--muted,#8b95a1);letter-spacing:-.01em;}
+  #sg5TickerModal .sg5tk-od{border:1px solid var(--border,#e6ebf1);border-radius:12px;margin:0 0 6px;overflow:hidden;background:var(--card-2,#f7f9fc);}
+  #sg5TickerModal .sg5tk-od>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 11px;cursor:pointer;list-style:none;font-size:.72rem;font-weight:800;letter-spacing:-.02em;color:var(--text,#0f172a);}
+  #sg5TickerModal .sg5tk-od>summary::-webkit-details-marker{display:none;}
+  #sg5TickerModal .sg5tk-od>summary>b{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #sg5TickerModal .sg5tk-od>summary>i{font-style:normal;color:var(--muted,#8b95a1);font-size:.7rem;transition:transform .18s ease;}
+  #sg5TickerModal .sg5tk-od[open]>summary>i{transform:rotate(180deg);}
+  #sg5TickerModal .sg5tk-od>p{margin:0 11px 9px;}
+  #sg5TickerModal .sg5tk-od-l a{color:#3182f6;font-weight:800;text-decoration:none;}
+  @media (prefers-reduced-motion: reduce){#sg5TickerModal .sg5tk-od>summary>i{transition:none;}}
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
   <script>
@@ -239,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=3820">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=3840">
   <script>
     (function () {
       try {
@@ -247,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v383";
+      window.SG5_BUILD_VERSION = "v384";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -17172,8 +17187,8 @@ var MYE_LUNAR_BITS = [
         { id: 'news',      t: '오늘의 신문',       k: '신문 뉴스 헤드라인 오늘의신문 지면 기사 조간', sub: '홈 · 뉴스' },
         { id: 'daily',     t: '오늘의 실거래',     k: '실거래 실거래가 오늘체결 매매 신고가 시세', sub: '시세·뉴스' },
         { id: 'neighbor',  t: '옆 동네 속보',      k: '옆동네 부산 재개발 속보 인근구역 소식', sub: '시세·뉴스' },
-        { id: 'busanRdev', t: '부산정비사업현황 385곳', k: '부산 정비사업 재개발 재건축 가로주택 소규모 지역주택조합 구역 목록 385 현황', sub: '시세·뉴스 · 목록' },
-        { id: 'zoneCompare', t: '구역 1:1 비교', k: '구역 비교 1:1 서금사5 옆구역 서금사6 서금사7 복산1 광안A 시민공원 연산 세대수 시공사 역세권 학군', sub: '시세·뉴스 · 비교' },
+        { id: 'busanRdev', t: '부산정비사업현황 385곳', k: '부산 정비사업 재개발 재건축 가로주택 소규모 지역주택조합 구역 목록 385 현황', sub: '분양·빅데이터' },
+        { id: 'zoneCompare', t: '구역 1:1 비교', k: '구역 비교 1:1 서금사5 옆구역 서금사6 서금사7 복산1 광안A 시민공원 연산 세대수 시공사 역세권 학군', sub: '분양·빅데이터' },
         { id: 'busanEdu',  t: '부산 부동산 강의',   k: '부동산 강의 특강 아카데미 평생학습관 문화센터 신청', sub: '시세·뉴스' },
         { id: 'lesson',    t: '1분 재개발 상식',   k: '상식 1분상식 큐앤에이 qna 재개발상식 해설', sub: '홈 · 상식' },
         { id: 'delay',     t: '사업 지연 현황',    k: '지연 경과일 카운터 공사비 금융비용 지체', sub: '사업·계산' },
@@ -18235,7 +18250,9 @@ var MYE_LUNAR_BITS = [
         sg5Succession: 'biz', sg5TenantComp: 'biz', sg5TempHome: 'biz', sg5HelpPath: 'docs'
       };
       var SECTION_SUB = {
-        news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-news', zoneCompare: 'mkt-news',
+        /* v383 — 부산 정비사업 385곳·구역 1:1 비교는 '뉴스'가 아니라 데이터 카드라
+           `분양·빅데이터` 로 옮겼다(뉴스 탭 3,460px=33% 정리). 목차·검색·딥링크도 이 표를 탄다. */
+        news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-sale', zoneCompare: 'mkt-sale',
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
         bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', sun3d: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
@@ -30529,6 +30546,16 @@ window.SG5_ZD_LOAD = function () {
     });
     ITEMS = live;
 
+    /* v383 — 우리 구역 항목은 띠에 고정한다(3차 감사 후보 8-3).
+       3개를 4.6초씩 돌리면 가장 중요한 '우리 구역 12/31 시공사 공사비 회신'이
+       1/3 시간만 보였다. 우리 구역이 있으면 띠는 그 항목만 계속 보여 주고,
+       다른 구역 소식은 오른쪽 `외 N건` 으로 알린 뒤 띠를 눌렀을 때 모달에서 한 번에 보여 준다. */
+    var OUR = -1, iO;
+    for (iO = 0; iO < ITEMS.length; iO++) if (ITEMS[iO].tone === 'our') { OUR = iO; break; }
+    if (OUR > 0) ITEMS.unshift(ITEMS.splice(OUR, 1)[0]);
+    var PIN = OUR === 0;
+    var ROTATE = !PIN && ITEMS.length > 1;
+
     view.innerHTML = ITEMS.map(function (it, i) {
       return '<span class="sg5tk-item' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '">'
         + '<span class="sg5tk-tag ' + it.tone + '">' + esc(it.tag) + '</span>'
@@ -30540,15 +30567,27 @@ window.SG5_ZD_LOAD = function () {
       cur = (n + ITEMS.length) % ITEMS.length;
       for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('is-on', i === cur);
     }
-    var timer = setInterval(function () { show(cur + 1); }, 4600);
-    bar.addEventListener('mouseenter', function () { clearInterval(timer); });
-    bar.addEventListener('mouseleave', function () {
+    /* 고정일 때는 '외 N건' — 나머지 소식이 숨어 있지 않다는 것을 보여 준다 */
+    if (PIN && ITEMS.length > 1) {
+      var chev0 = bar.querySelector('.sg5tk-chev');
+      if (chev0 && !bar.querySelector('.sg5tk-more')) {
+        var more = document.createElement('span');
+        more.className = 'sg5tk-more';
+        more.textContent = '외 ' + (ITEMS.length - 1) + '건';
+        chev0.parentNode.insertBefore(more, chev0);
+      }
+    }
+    var timer = null;
+    function startRot() {
       clearInterval(timer);
-      timer = setInterval(function () { show(cur + 1); }, 4600);
-    });
+      if (ROTATE) timer = setInterval(function () { show(cur + 1); }, 4600);
+    }
+    startRot();
+    bar.addEventListener('mouseenter', function () { clearInterval(timer); });
+    bar.addEventListener('mouseleave', function () { startRot(); });
 
-    function openItem(it) {
-      var html = '<div class="sg5v-win-h"><b>' + esc(it.title) + '</b>'
+    function itemBodyHtml(it) {
+      return '<div class="sg5v-win-h"><b>' + esc(it.title) + '</b>'
         + '<button type="button" class="sg5v-x" data-sg5v-close aria-label="닫기">✕</button></div>'
         + '<p class="sg5v-meta">' + esc(it.meta) + '</p>'
         + '<p class="sg5v-b">' + it.body + '</p>'
@@ -30557,9 +30596,11 @@ window.SG5_ZD_LOAD = function () {
         + (it.go ? '<button type="button" class="sg5v-btn primary" data-sg5v-go="' + it.go + '">' + ico('i-megaphone') + esc(it.goLabel) + '</button>' : '')
         + '<button type="button" class="sg5v-btn" data-sg5v-close>닫기</button>'
         + '</div>';
-      var d = modal('sg5TickerModal', html);
+    }
+    function wireGo(d) {
       var go = d.querySelector('[data-sg5v-go]');
-      if (go) go.addEventListener('click', function () {
+      if (!go) return;
+      go.addEventListener('click', function () {
         closeModal('sg5TickerModal');
         var id = go.getAttribute('data-sg5v-go');
         /* v378 — sg5JumpTo 가 탭·세부 탭·접힘을 모두 열고 그 자리로 갑니다
@@ -30573,7 +30614,29 @@ window.SG5_ZD_LOAD = function () {
         }, 420);
       });
     }
-    bar.addEventListener('click', function () { openItem(ITEMS[cur]); });
+    function openItem(it) {
+      wireGo(modal('sg5TickerModal', itemBodyHtml(it)));
+    }
+    /* 고정 모드 — 우리 구역 상세 + 다른 구역 소식 목록을 한 창에 */
+    function openPinned() {
+      var rest = ITEMS.slice(1);
+      var html = itemBodyHtml(ITEMS[0]);
+      if (rest.length) {
+        html += '<div class="sg5tk-others"><p class="sg5tk-others-h">다른 구역 소식 ' + rest.length + '건</p>'
+          + rest.map(function (it) {
+              return '<details class="sg5tk-od"><summary>'
+                + '<span class="sg5tk-tag ' + it.tone + '">' + esc(it.tag) + '</span>'
+                + '<b>' + esc(it.title) + '</b><i aria-hidden="true">▾</i></summary>'
+                + '<p class="sg5v-meta">' + esc(it.meta) + '</p>'
+                + '<p class="sg5v-b">' + it.body + '</p>'
+                + (it.href ? '<p class="sg5tk-od-l"><a href="' + it.href + '" target="_blank" rel="noopener noreferrer">부산시 원문 보기 ↗</a></p>' : '')
+                + '</details>';
+            }).join('')
+          + '</div>';
+      }
+      wireGo(modal('sg5TickerModal', html));
+    }
+    bar.addEventListener('click', function () { if (PIN) openPinned(); else openItem(ITEMS[cur]); });
   });
 
   /* ── 2) 입주권·세금 1분 진단 ──────────────────────── */
@@ -36301,6 +36364,10 @@ window.SG5_ZD_LOAD = function () {
 <!-- v383 · UI/UX 6대 관점(정보 구조·내비게이션·레이아웃·사용성·동선·어포던스) 전수 개선
      — 소통 첫 진입 = 사랑방 · 상단 배너가 서브탭 바를 덮지 않게 · 홈 위계·간격 · ›와 ▾ 구분 · 뉴스 맥락 표시 -->
 <script src="js/sg5-v383-uiux6.js?v=3830" defer></script>
+<!-- v384 · UI/UX·성능 2차 — 사업 현황 접힌 카드를 한 줄 행으로 · 계산기 칩 레일 → '지금 계산기+바꾸기' · 뉴스 탭의 비뉴스 카드 이동 -->
+<script src="js/sg5-v384-bizrow.js?v=3840" defer></script>
+<script src="js/sg5-v384-calc4.js?v=3840" defer></script>
+<script src="js/sg5-v384-market.js?v=3840" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

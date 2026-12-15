@@ -478,7 +478,7 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
         + '<div class="v256c-pick" id="v256cPick" aria-live="polite">' + COH_PICK_IDLE + '</div>'
         + '<div class="v256c-cmp">'
         + '  <div><u>우리 구간</u><b>' + COH.oursMonths.toFixed(1) + '<small>개월</small></b></div>'
-        + '  <div><u>부산 ' + COH.n + '곳 중앙값</u><b>' + COH.medMonths.toFixed(1) + '<small>개월</small></b></div>'
+        + '  <div><u>기간 계산 ' + COH.n + '곳 중앙값</u><b>' + COH.medMonths.toFixed(1) + '<small>개월</small></b></div>'
         + '  <div class="wide"><u>우리보다 오래 걸린 곳</u><b>' + COH.slowerPct.toFixed(1) + '% · 빠른 곳 ' + (100 - COH.slowerPct).toFixed(1) + '%</b></div>'
         + '</div>'
         + '<p class="sg5c-foot"><i class="sg5c-date">' + ico('i-calendar', 9) + '부산 정비사업 공개자료 · 2026-09-30</i>'

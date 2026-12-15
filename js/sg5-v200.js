@@ -1063,7 +1063,17 @@
       if (!silent && fp !== lastAlertFp) {
         lastAlertFp = fp;
         notifyBrowser(fresh);
-        if (document.visibilityState === 'visible') toast('새 소식 ' + fresh.total + '건이 올라왔습니다.');
+        /* v383 — 홈에서는 배너(v200NewBanner)와 종 배지가 이미 같은 소식을 알린다.
+           그 위에 다이나믹 아일랜드 토스트까지 뜨면 헤더(검색·알림·프로필)를 2.6초
+           덮어 세 번 말하는 셈이라, 홈에서 배너가 보일 때는 토스트를 띄우지 않는다.
+           (다른 탭에 있을 때는 배너가 안 보이므로 지금처럼 한 번 알린다) */
+        var bannerOn = false;
+        try {
+          var bn = document.getElementById('v200NewBanner');
+          var tabNow = document.body.getAttribute('data-rv-tab') || 'home';
+          bannerOn = !!(bn && tabNow === 'home' && bn.getClientRects().length > 0);
+        } catch (e) {}
+        if (document.visibilityState === 'visible' && !bannerOn) toast('새 소식 ' + fresh.total + '건이 올라왔습니다.');
       }
     }
     /* 기준(seen)은 사용자가 알림을 열거나 배너를 닫을 때만 갱신한다.
