@@ -22410,6 +22410,7 @@ var MYE_LUNAR_BITS = [
   });
   var um = document.getElementById('umCount');
   if (um && tot.n) um.textContent = fmt(tot.n) + '곳 · 경계 ' + fmt(tot.poly);
+  window.__sg5BxStat = { zones: tot.n, poly: tot.poly, point: tot.pt, byType: stat };
 })();
 </script>
 <script>
