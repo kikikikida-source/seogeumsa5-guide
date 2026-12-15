@@ -336,6 +336,8 @@
   }
 
   function wireMap() {
+    W.__SG5CORE = W.__SG5CORE || { run: 0 };
+    W.__SG5CORE.run++;
     if (mapWired) return true;
     var el = D.getElementById('rgMap');
     var m = (W.sg5Unified && W.sg5Unified.map) || W.__sg5RgMap;
@@ -348,11 +350,14 @@
        v380 · 이전 버전에서 스위치가 켜진 채 저장된 기기(localStorage '1')는 한 번만 강제로 끈다.
        (지도에 구역명·진행상황이 우리 구역만 보이던 문제) 이후에 사용자가 직접 켜면 그대로 저장된다. */
     try {
+      W.__SG5CORE.flag = localStorage.getItem('sg5_map_core_reset_v380');
+      W.__SG5CORE.v0 = localStorage.getItem('sg5_map_core_v1');
       if (localStorage.getItem('sg5_map_core_reset_v380') !== '1') {
         localStorage.setItem('sg5_map_core_v1', '0');
         localStorage.setItem('sg5_map_core_reset_v380', '1');
       }
-    } catch (e) {}
+      W.__SG5CORE.v1 = localStorage.getItem('sg5_map_core_v1');
+    } catch (e) { W.__SG5CORE.err = String(e); }
     var coreOn = false;
     try { coreOn = localStorage.getItem('sg5_map_core_v1') === '1'; } catch (e) {}
     el.classList.toggle('sg5-core', coreOn);
