@@ -158,6 +158,24 @@
   }
   W.sg5FoldReveal = revealFor;
 
+  /* v381.2 — 사이트의 표준 이동 함수(속보·검색·'왜 늦었나 보기' 등)는 scrollIntoView 가 아니라
+     window.sg5JumpTo 로 스크롤한다. 그 문으로 들어와도 접힌 섹션이 먼저 펼쳐지도록 감싼다. */
+  function wrapJump() {
+    ['sg5JumpTo', 'rvJumpTo'].forEach(function (name) {
+      var f = W[name];
+      if (typeof f !== 'function' || f.__sg5foldwrap) return;
+      var wrapped = function (id) {
+        try {
+          var el = (typeof id === 'string') ? D.getElementById(id) : id;
+          if (el) revealFor(el);
+        } catch (e) {}
+        return f.apply(this, arguments);
+      };
+      wrapped.__sg5foldwrap = 1;
+      try { W[name] = wrapped; } catch (e) {}
+    });
+  }
+
   var siv = Element.prototype.scrollIntoView;
   if (siv && !Element.prototype.__sg5fSiv) {
     Element.prototype.scrollIntoView = function () {
@@ -227,9 +245,12 @@
 
   function boot() {
     injectCss();
+    wrapJump();
     var n = pass();
     if (W.__sg5fold) W.__sg5fold.runs = n;
-    [500, 1500, 3000, 6000, 10000].forEach(function (ms) { setTimeout(pass, ms); });
+    [500, 1500, 3000, 6000, 10000].forEach(function (ms) {
+      setTimeout(function () { wrapJump(); pass(); }, ms);
+    });
   }
   W.__sg5fold = { rules: RULES.length, runs: 0 };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
