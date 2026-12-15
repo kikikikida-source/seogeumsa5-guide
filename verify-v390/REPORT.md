@@ -1,6 +1,7 @@
 # v390 · UI/UX 6대 관점 2차 고도화 5건 — 라이브 검증
 
-- 배포: https://seogeumsa5-guide.vercel.app (Vercel 자동배포, `window.SG5_BUILD_VERSION = "v390"`, `sw.js VERSION = 'v390'`)
+- 배포: https://seogeumsa5-guide.vercel.app — 기능 커밋 `v390`(9099c63), 캐시 버전은 다른 세션의 `v391`(지도 경계 3단계)과 겹치지 않게 **`v392`** 로 올려 배포
+  (`window.SG5_BUILD_VERSION = "v392"`, `sw.js VERSION = 'v392'`, 모듈 `js/sg5-v390-uiux7.js?v=3900`)
 - 검증 환경: Chromium, 402×874(모바일, DPR 2), 라이트/다크
 - 결과: 콘솔 오류 **0건**, 가로 넘침 **0px**(홈·사업·사업 현황·내 돈 계산·전체화면 지도 전부 402/402)
 
