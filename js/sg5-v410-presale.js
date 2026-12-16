@@ -1,0 +1,1077 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   v410 · 부산 신규 분양 아파트 분석 — 4종 인포그래픽
+
+   ─ 왜: 2026-12-11 입주자모집공고가 나온 부산 신규 분양 3곳(대신 해모로 클래시움·
+     e편한세상 센텀 리버루체·양정엘리온)을, 조합원이 "내가 청약하면 언제 얼마가 나가고
+     옆 단지 시세와 비교해 비싼가"를 네 장으로 바로 보게 한다.
+   ─ 어디: `시세 › 분양·빅데이터` 의 `부산 전체 분양 캘린더`(#busanPreSaleCal) 바로 아래
+     `#sg5PresaleAnalysis`.
+   ─ 근거(2026-12-16 확인, 전부 공개 공식 자료):
+     ① 청약홈 입주자모집공고 3건(공고일 2026-12-11) + 각 공고문 PDF 원문
+        · 대신 해모로 클래시움 — 부산 서구 건축과-57793호(2026.12.11.), 542세대 중
+          일반분양 258(특공 138·일반 120), 지하3~지상27층 7개동, 2029.03 입주 예정.
+          타입 최저~최고(1층~11층 이상): 59 5.53~5.82 · 73 6.35~6.68 ·
+          84A 7.25~7.62 · 84B·84C 7.35~7.74억. 계약금 5%(1차 1,000만+2차 2027.02.12),
+          중도금 60% 6회 무이자(2027.05.17~2028.11.15), 잔금 35% 입주지정일.
+        · e편한세상 센텀 리버루체 — 부산 해운대구 건축과-40636호(2026.12.09.), 일반분양
+          259세대(특공 143), 2029.07 입주, 분양가 4.601~8.902억.
+          계약금 5% 계약시 일시, 중도금 60% 6회 무이자(2027.08.25~2029.03.23), 잔금 35%.
+        · 양정엘리온 — 70세대(일반 35·특공 35), 2027.03 입주, 4.8963~5.0145억.
+          계약금 10%(1,000만+30일 내 잔액), 중도금 없음, 잔금 90%.
+     ② 국토교통부 실거래가 공개시스템 자료제공 CSV(2026-12-16 내려받음, 계약일
+        2025-12-17~2026-12-16)로 확인한 대신해모로센트럴아파트(733세대·2022년 준공)
+        전용 84.9442㎡ 2026년 계약 건 — 신고 19건 중 계약해제 3건을 뺀 16건.
+        최고 7억(2026-04-14, 25층), 7~10월 8건 평균 6억 3,212만, 1~11월 평균 6억 2,975만.
+   ─ 원칙: 확인되지 않은 값은 넣지 않는다. 옆 단지 실거래 비교(④)는 국토부 자료로
+     검증한 대신 해모로 클래시움에서만 그리고, 나머지 두 곳은 같은 달 분양한 3곳의
+     분양가를 나란히 놓는다(추측 대신 확인된 사실만).
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__sg5v410pv) return;
+  window.__sg5v409pv = 1;
+
+  var D = document, W = window;
+  function $(id) { return D.getElementById(id); }
+  function safe(tag, fn) { try { return fn(); } catch (e) { try { console.warn('[v410]', tag, e && e.message); } catch (e2) {} } }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     데이터 — 확인된 값만
+     ═══════════════════════════════════════════════════════════════════════ */
+  var SITES = [
+    {
+      id: 'cls',
+      name: '대신 해모로 클래시움',
+      chip: '해모로 클래시움',
+      gu: '서구',
+      loc: '부산 서구 서대신동3가 662번지 일원 · 서대신4구역 재개발',
+      builder: 'HJ중공업',
+      size: '지하 3층 ~ 지상 27층 · 7개동',
+      total: 542, sale: 258, special: 138, general: 120,
+      move: '2029. 3.', moveLong: '2029년 3월 입주 예정',
+      notice: '2026. 12. 11.',
+      order: '부산광역시 서구 건축과-57793호(2026. 12. 11.)',
+      priceText: '5.53억 ~ 7.74억',
+      types: [
+        { k: '59', area: '59㎡', n: 33, lo: 553000000, hi: 582000000 },
+        { k: '73', area: '73㎡', n: 23, lo: 635000000, hi: 668000000 },
+        { k: '84A', area: '84㎡A', n: 136, lo: 725000000, hi: 762000000, key: 1 },
+        { k: '84B', area: '84㎡B', n: 43, lo: 735000000, hi: 774000000 },
+        { k: '84C', area: '84㎡C', n: 23, lo: 735000000, hi: 774000000 }
+      ],
+      events: [
+        { y: 2026, d: '12/18', w: '금', t: '견본주택 개관', n: '서구 동대신동1가 181번지' },
+        { y: 2026, d: '12/21', w: '월', t: '특별공급 138세대', key: 1 },
+        { y: 2026, d: '12/22', w: '화', t: '일반공급 1순위 청약', key: 1, n: '청약홈 09:00~17:30' },
+        { y: 2026, d: '12/23', w: '수', t: '2순위 청약' },
+        { y: 2026, d: '12/30', w: '수', t: '당첨자 발표', key: 1 },
+        { y: 2027, d: '1/5~7', w: '', t: '당첨자 서류접수', n: '견본주택 10:00~17:00' },
+        { y: 2027, d: '1/11~13', w: '', t: '정당계약 · 계약금 5%' },
+        { y: 2029, d: '3월', w: '', t: '입주 예정' }
+      ],
+      pay: {
+        firstPay: 10000000,
+        firstNote: '1차 1,000만 + 2차 2027. 2. 12.',
+        phases: [
+          { pct: 5, label: '계약금', when: '2027. 1. 11~13 계약 때', tail: '1,000만 원 먼저, 잔액은 2027. 2. 12.' },
+          { pct: 60, label: '중도금', when: '2027. 5. ~ 2028. 11. · 6회', tail: '무이자 (대출 심사는 개인별)' },
+          { pct: 35, label: '잔금', when: '2029. 3. 입주지정일', tail: '중도금 대출 상환도 이때' }
+        ]
+      },
+      trade: {
+        name: '대신해모로센트럴',
+        meta: '733세대 · 2022년 준공 · 바로 옆 단지',
+        area: '전용 84㎡',
+        n: 16, cancelled: 3,
+        band: [725000000, 774000000],
+        bandLabel: '클래시움 84㎡ 분양가 7.25억 ~ 7.74억',
+        recent: 632125000, recentLabel: '7~10월 평균',
+        recentN: 8,
+        top: 700000000, topLabel: '올해 최고 7.00억 (4.14 · 25층)',
+        avg: 629750000,
+        pts: [
+          [1, 3, 12, 600000000], [2, 28, 11, 610000000],
+          [3, 7, 2, 565000000], [3, 7, 20, 679000000],
+          [4, 14, 25, 700000000],
+          [6, 11, 5, 585000000], [6, 20, 6, 650000000], [6, 22, 19, 630000000],
+          [7, 11, 8, 600000000], [7, 11, 11, 640000000], [7, 11, 25, 665000000],
+          [8, 31, 24, 652000000],
+          [9, 12, 17, 645000000], [9, 20, 7, 585000000], [9, 22, 3, 600000000],
+          [10, 29, 21, 670000000]
+        ]
+      }
+    },
+    {
+      id: 'eph',
+      name: 'e편한세상 센텀 리버루체',
+      chip: '센텀 리버루체',
+      gu: '해운대',
+      loc: '부산 해운대구 반여동 668-1번지 일원 · 반여4구역 재건축',
+      builder: 'DL이앤씨',
+      size: '지하 3층 ~ 지상 36층 · 5개동',
+      total: 536, sale: 259, special: 143, general: 116,
+      move: '2029. 7.', moveLong: '2029년 7월 입주 예정',
+      notice: '2026. 12. 11.',
+      order: '부산광역시 해운대구 건축과-40636호(2026. 12. 9.)',
+      priceText: '4.60억 ~ 8.90억',
+      types: [
+        { k: '47', area: '47㎡', n: 46, lo: 460100000, hi: 499300000 },
+        { k: '59A', area: '59㎡A', n: 36, lo: 558200000, hi: 655700000 },
+        { k: '59B', area: '59㎡B', n: 84, lo: 550100000, hi: 646100000 },
+        { k: '84A', area: '84㎡A', n: 19, lo: 744800000, hi: 858300000, key: 1 },
+        { k: '84B', area: '84㎡B', n: 32, lo: 789400000, hi: 890200000 },
+        { k: '84C', area: '84㎡C', n: 42, lo: 728800000, hi: 856100000 }
+      ],
+      events: [
+        { y: 2026, d: '12/21', w: '월', t: '특별공급 143세대', key: 1 },
+        { y: 2026, d: '12/22', w: '화', t: '일반공급 1순위 청약', key: 1, n: '청약홈 09:00~17:30' },
+        { y: 2026, d: '12/23', w: '수', t: '2순위 청약' },
+        { y: 2026, d: '12/30', w: '수', t: '당첨자 발표', key: 1 },
+        { y: 2027, d: '1/2~4', w: '', t: '당첨자 서류접수', n: '주택전시관 10:00~17:00' },
+        { y: 2027, d: '1/11~13', w: '', t: '정당계약 · 계약금 5%' },
+        { y: 2029, d: '7월', w: '', t: '입주 예정' }
+      ],
+      pay: {
+        phases: [
+          { pct: 5, label: '계약금', when: '2027. 1. 11~13 계약 때', tail: '일시 납부' },
+          { pct: 60, label: '중도금', when: '2027. 8. ~ 2029. 3. · 6회', tail: '무이자 (대출 심사는 개인별)' },
+          { pct: 35, label: '잔금', when: '2029. 7. 입주지정일', tail: '중도금 대출 상환도 이때' }
+        ]
+      }
+    },
+    {
+      id: 'yj',
+      name: '양정엘리온',
+      chip: '양정엘리온',
+      gu: '부산진',
+      loc: '부산 부산진구 양정동 320-1번지 일원 · 양정1가로구역',
+      builder: '온라이프건설',
+      size: '지하 2층 ~ 지상 22층 · 2개동',
+      total: 78, sale: 70, special: 35, general: 35,
+      move: '2027. 3.', moveLong: '2027년 3월 입주 예정',
+      notice: '2026. 12. 11.',
+      order: '청약홈 입주자모집공고(2026. 12. 11.)',
+      priceText: '4.90억 ~ 5.01억',
+      types: [
+        { k: '59A', area: '59㎡A', n: 18, lo: 489630000, hi: 501450000, key: 1 },
+        { k: '59B', area: '59㎡B', n: 52, lo: 489630000, hi: 501450000 }
+      ],
+      events: [
+        { y: 2026, d: '12/21', w: '월', t: '특별공급 35세대', key: 1 },
+        { y: 2026, d: '12/22', w: '화', t: '일반공급 1순위 청약', key: 1, n: '청약홈 09:00~17:30' },
+        { y: 2026, d: '12/23', w: '수', t: '2순위 청약' },
+        { y: 2026, d: '12/31', w: '목', t: '당첨자 발표', key: 1 },
+        { y: 2027, d: '1/4~6', w: '', t: '당첨자 서류접수' },
+        { y: 2027, d: '1/11~13', w: '', t: '정당계약 · 계약금 10%' },
+        { y: 2027, d: '3월', w: '', t: '입주 예정', n: '골조 완료 · 발코니 확장 무상' }
+      ],
+      pay: {
+        firstPay: 10000000,
+        firstNote: '1차 1,000만 + 30일 안에 잔액',
+        phases: [
+          { pct: 10, label: '계약금', when: '2027. 1. 11~13 계약 때', tail: '1,000만 원 먼저, 잔액은 30일 안에' },
+          { pct: 90, label: '잔금', when: '2027. 3. 입주지정일', tail: '중도금 없이 잔금만' }
+        ]
+      }
+    }
+  ];
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     숫자·날짜 도우미
+     ═══════════════════════════════════════════════════════════════════════ */
+  function man(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  /* 762,000,000 → '7억 6,200만' / 501,450,000 → '5억 145만' */
+  function wonFull(n) {
+    var neg = n < 0; n = Math.round(Math.abs(n));
+    var eok = Math.floor(n / 1e8), mn = Math.floor((n % 1e8) / 1e4), w = n % 1e4;
+    var s = '';
+    if (eok) s += eok + '억 ';
+    if (mn) s += man(mn) + '만';
+    if (w) s += (s ? ' ' : '') + man(w);
+    return (neg ? '−' : '') + (s || '0');
+  }
+  function wonWon(n) { return wonFull(n) + ' 원'; }
+  /* 금액 표기 — 만원 아래 값이 있으면 '원'을 붙여 읽기 쉽게 */
+  function amtText(n) { var t = wonFull(n); return t + (Math.round(Math.abs(n)) % 1e4 ? '원' : ' 원'); }
+  /* 725,000,000 → '7.25억' */
+  function eok2(n) {
+    var v = n / 1e8;
+    var s = v.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+    return s + '억';
+  }
+  /* SVG 안 글자 폭 어림 — 라벨 뒤판 크기 계산용(한글 1.0em, 영숫자 0.56em, 공백 0.3em) */
+  function svgTextW(t, fs) {
+    var w = 0;
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charCodeAt(i);
+      w += (c === 32 ? 0.3 : (c < 128 ? 0.56 : 1.0)) * fs;
+    }
+    return w;
+  }
+  function pctV(base, pct) { return Math.round(base * pct / 100); }
+
+  /* 가격 축 — 데이터 구간에 딱 맞추고, 눈금은 0.1/0.25/0.5/1억 중 6칸 안쪽으로 떨어지는 단위 */
+  function axisOf(lo, hi) {
+    var a = Math.floor(lo / 1e8 * 10) / 10;
+    var b = Math.ceil(hi / 1e8 * 10) / 10;
+    if (b - a < 0.2) { a = Math.floor(a * 10) / 10; b = Math.ceil(b * 10) / 10; }
+    var span = b - a;
+    var steps = [0.05, 0.1, 0.25, 0.5, 1, 2];
+    var st = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) {
+      if (span / steps[i] <= 5) { st = steps[i]; break; }
+    }
+    var ticks = [];
+    var first = Math.ceil(a / st - 1e-9) * st;
+    for (var v = first; v <= b + 1e-9; v += st) ticks.push(Math.round(v * 1000) / 1000);
+    if (ticks.length < 2) ticks = [a, b];
+    return { a: a, b: b, step: st, ticks: ticks };
+  }
+  function axisTitle(v) {
+    var s = (Math.round(v * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+    return s + '억';
+  }
+  function axisTicks(ax) { return ax.ticks; }
+  /* 만원 단위로 반올림한 금액 — 두 금액의 차이를 보여줄 때 */
+  function wonMan(n) { return wonFull(Math.round(n / 1e4) * 1e4); }
+
+  /* 타임라인 날짜 '12/21' → 카드용 '2026. 12. 21' */
+  function evDate(ev) { return ev.y + '. ' + ev.d.replace('/', '. '); }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     스타일
+     ═══════════════════════════════════════════════════════════════════════ */
+  var CSS = [
+    '#sg5PresaleAnalysis{--pv-blue:#0A84FF;--pv-blue-d:#0A63C4;--pv-teal:#0E7A66;--pv-orange:#E1631A;',
+    '  --pv-card:var(--sky-card,#fff);--pv-soft:var(--sky-card-3,#EFF7FC);--pv-line:var(--sky-line,#E6F0F8);',
+    '  --pv-ink:var(--sky-ink,#0F172A);--pv-ink2:var(--sky-ink-2,#475569);--pv-ink3:var(--sky-ink-3,#7C8CA1);',
+    '  --pv-band:rgba(225,99,26,.10);--pv-key:rgba(225,99,26,.09);--pv-blue-bg:rgba(10,132,255,.09);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis{--pv-blue:#7FB4FF;--pv-blue-d:#9CC6FF;--pv-teal:#5FD9BD;',
+    '  --pv-orange:#FF9E5E;--pv-card:#161B22;--pv-soft:#20262E;--pv-line:rgba(255,255,255,.10);',
+    '  --pv-band:rgba(255,158,94,.14);--pv-key:rgba(255,158,94,.12);--pv-blue-bg:rgba(127,180,255,.13);}',
+
+    /* 단지 전환 칩 */
+    '#sg5PresaleAnalysis .pv-sites{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:2px 0 4px;}',
+    '#sg5PresaleAnalysis .pv-sites button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;',
+    '  min-height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--pv-line);background:var(--pv-soft);',
+    '  color:var(--pv-ink2);font-family:inherit;font-size:.72rem;font-weight:800;letter-spacing:-.03em;',
+    '  white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '#sg5PresaleAnalysis .pv-sites button em{font-style:normal;margin-left:5px;font-size:.58rem;font-weight:800;',
+    '  color:var(--pv-ink3);}',
+    '#sg5PresaleAnalysis .pv-sites button.is-on{background:#191F28!important;border-color:#191F28!important;color:#fff!important;}',
+    '#sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(255,255,255,.66);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button{background:#20262E;border-color:#2A323B;color:#C7D0DA;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on{background:#E9EDF2!important;border-color:#E9EDF2!important;color:#12161C!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(18,22,28,.55);}',
+
+    /* 단지 머리 */
+    '#sg5PresaleAnalysis .pv-head{margin-top:12px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--pv-line);',
+    '  background:var(--pv-card);box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-name{display:block;font-size:1.06rem;font-weight:900;letter-spacing:-.045em;',
+    '  color:var(--pv-ink);word-break:keep-all;line-height:1.3;}',
+    '#sg5PresaleAnalysis .pv-loc{display:block;margin-top:4px;font-size:.66rem;font-weight:700;line-height:1.5;',
+    '  color:var(--pv-ink3);word-break:keep-all;}',
+    '#sg5PresaleAnalysis .pv-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:11px;}',
+    '@media (min-width:430px){#sg5PresaleAnalysis .pv-stat{grid-template-columns:repeat(4,minmax(0,1fr));}}',
+    '#sg5PresaleAnalysis .pv-stat div{padding:8px 6px;border-radius:12px;background:var(--pv-soft);text-align:center;box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-stat b{display:block;font-size:.78rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.04em;',
+    '  font-variant-numeric:tabular-nums;line-height:1.25;}',
+    '#sg5PresaleAnalysis .pv-stat span{display:block;margin-top:2px;font-size:.53rem;font-weight:800;color:var(--pv-ink3);letter-spacing:-.02em;}',
+
+    /* 카드 */
+    '#sg5PresaleAnalysis .pv-card{position:relative;margin-top:14px;padding:15px 13px 14px;border:1px solid var(--pv-line);',
+    '  border-radius:20px;background:var(--pv-card);box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-eb{display:flex;align-items:center;gap:7px;margin:0 0 3px;}',
+    '#sg5PresaleAnalysis .pv-eb i{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:var(--pv-blue-bg);',
+    '  color:var(--pv-blue-d);font-style:normal;font-size:.6rem;font-weight:900;display:flex;align-items:center;justify-content:center;}',
+    '#sg5PresaleAnalysis .pv-eb b{font-size:.72rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
+    '#sg5PresaleAnalysis .pv-sub{display:block;margin:0 0 12px;font-size:.6rem;font-weight:700;line-height:1.5;',
+    '  color:var(--pv-ink3);word-break:keep-all;}',
+
+    /* ① 타임라인 */
+    '#sg5PresaleAnalysis .pv-tl{position:relative;margin:2px 0 0;padding:0;list-style:none;}',
+    '#sg5PresaleAnalysis .pv-tl::before{content:"";position:absolute;left:80px;top:6px;bottom:8px;width:2px;',
+    '  background:linear-gradient(180deg,var(--pv-line),var(--pv-line));border-radius:2px;}',
+    '#sg5PresaleAnalysis .pv-tl li{position:relative;display:grid;grid-template-columns:80px 16px minmax(0,1fr);',
+    '  align-items:center;gap:0;min-height:44px;margin-bottom:6px;}',
+    '#sg5PresaleAnalysis .pv-tl li:last-child{margin-bottom:0;}',
+    '#sg5PresaleAnalysis .pv-tl-l{text-align:right;padding-right:10px;box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-tl-y{display:block;font-size:.5rem;font-weight:800;color:var(--pv-ink3);',
+    '  letter-spacing:-.01em;line-height:1.1;margin-bottom:1px;}',
+    '#sg5PresaleAnalysis .pv-tl-d{display:block;font-size:.7rem;font-weight:900;color:var(--pv-ink2);',
+    '  letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;}',
+    '#sg5PresaleAnalysis .pv-tl-d em{font-style:normal;margin-left:2px;font-size:.58rem;font-weight:800;color:var(--pv-ink3);}',
+    '#sg5PresaleAnalysis .pv-tl-dot{position:relative;display:flex;align-items:center;justify-content:center;height:100%;}',
+    '#sg5PresaleAnalysis .pv-tl-dot i{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;',
+    '  background:var(--pv-teal);box-shadow:0 0 0 3px var(--pv-card);}',
+    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-dot i{background:var(--pv-orange);width:13px;height:13px;}',
+    '#sg5PresaleAnalysis .pv-tl-b{margin-left:10px;padding:9px 11px;border-radius:12px;background:var(--pv-soft);',
+    '  box-sizing:border-box;min-width:0;}',
+    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-b{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-tl-t{display:block;font-size:.72rem;font-weight:800;color:var(--pv-ink);',
+    '  letter-spacing:-.03em;line-height:1.35;word-break:keep-all;}',
+    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-t{font-weight:900;}',
+    '#sg5PresaleAnalysis .pv-tl-n{display:block;margin-top:2px;font-size:.56rem;font-weight:700;',
+    '  color:var(--pv-ink3);line-height:1.4;word-break:keep-all;}',
+
+    /* ② 자금 흐름 */
+    '#sg5PresaleAnalysis .pv-bar{display:flex;gap:2px;height:26px;margin:0 0 14px;border-radius:8px;overflow:hidden;}',
+    '#sg5PresaleAnalysis .pv-bar span{position:relative;height:100%;min-width:2px;}',
+    '#sg5PresaleAnalysis .pv-bar .dep{background:#1B2A3A;}',
+    '#sg5PresaleAnalysis .pv-bar .mid{background:var(--pv-teal);}',
+    '#sg5PresaleAnalysis .pv-bar .bal{background:var(--pv-orange);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar .dep{background:#C7D0DA;}',
+    '#sg5PresaleAnalysis .pv-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px;}',
+    '#sg5PresaleAnalysis .pv-tabs button{flex:0 0 auto;min-height:46px;padding:0 11px;border-radius:12px;',
+    '  border:1px solid var(--pv-line);background:var(--pv-soft);color:var(--pv-ink2);font-family:inherit;',
+    '  font-size:.66rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;',
+    '  -webkit-tap-highlight-color:transparent;}',
+    '#sg5PresaleAnalysis .pv-tabs button.is-on{background:#191F28!important;border-color:#191F28!important;color:#fff!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button{background:#20262E!important;border-color:#2A323B!important;color:#C7D0DA!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button.is-on{background:#E9EDF2!important;border-color:#E9EDF2!important;color:#12161C!important;}',
+    '#sg5PresaleAnalysis .pv-money{margin:0 0 11px;font-size:.6rem;font-weight:800;color:var(--pv-ink3);',
+    '  letter-spacing:-.02em;word-break:keep-all;}',
+    '#sg5PresaleAnalysis .pv-money b{color:var(--pv-ink);font-weight:900;font-variant-numeric:tabular-nums;}',
+    '#sg5PresaleAnalysis .pv-pays{display:grid;gap:7px;margin:0;padding:0;list-style:none;}',
+    '#sg5PresaleAnalysis .pv-pay{display:grid;grid-template-columns:4px minmax(0,1fr) auto;align-items:center;gap:10px;',
+    '  padding:11px 12px;border-radius:14px;background:var(--pv-soft);box-sizing:border-box;min-height:44px;}',
+    '#sg5PresaleAnalysis .pv-pay>i{width:4px;height:26px;border-radius:2px;background:var(--pv-teal);}',
+    '#sg5PresaleAnalysis .pv-pay.dep>i{background:#1B2A3A;}',
+    '#sg5PresaleAnalysis .pv-pay.bal>i{background:var(--pv-orange);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.dep>i{background:#C7D0DA;}',
+    '#sg5PresaleAnalysis .pv-pay-k{min-width:0;}',
+    '#sg5PresaleAnalysis .pv-pay-k b{display:block;font-size:.7rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
+    '#sg5PresaleAnalysis .pv-pay-k span{display:block;margin-top:2px;font-size:.56rem;font-weight:700;',
+    '  color:var(--pv-ink3);line-height:1.4;word-break:keep-all;}',
+    '#sg5PresaleAnalysis .pv-pay-v{text-align:right;font-size:.92rem;font-weight:900;letter-spacing:-.045em;',
+    '  color:var(--pv-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '#sg5PresaleAnalysis .pv-pay.bal .pv-pay-v{color:var(--pv-orange);}',
+    '#sg5PresaleAnalysis .pv-pay.mid .pv-pay-v{color:var(--pv-teal);}',
+    '@media (max-width:359px){#sg5PresaleAnalysis .pv-pay{grid-template-columns:4px minmax(0,1fr);}',
+    '#sg5PresaleAnalysis .pv-pay-v{grid-column:2;text-align:left;font-size:.86rem;}}',
+
+    /* ③ 타입별 분양가 */
+    '#sg5PresaleAnalysis .pv-prs{display:grid;gap:4px;margin:0;padding:0;list-style:none;}',
+    '#sg5PresaleAnalysis .pv-pr{display:block;width:100%;padding:7px 8px 8px;border:1px solid transparent;border-radius:12px;',
+    '  background:transparent;font-family:inherit;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box;',
+    '  -webkit-tap-highlight-color:transparent;}',
+    '#sg5PresaleAnalysis .pv-pr.is-key{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-pr.is-on{border-color:var(--pv-blue);}',
+    '#sg5PresaleAnalysis .pv-pr-top{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;}',
+    '#sg5PresaleAnalysis .pv-pr-t{font-size:.76rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
+    '#sg5PresaleAnalysis .pv-pr-n{font-size:.56rem;font-weight:800;color:var(--pv-ink3);letter-spacing:-.02em;}',
+    '#sg5PresaleAnalysis .pv-pr-v{margin-left:auto;font-size:.68rem;font-weight:900;color:var(--pv-ink2);',
+    '  font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;}',
+    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-v{color:var(--pv-orange);}',
+    '#sg5PresaleAnalysis .pv-pr-track{display:block;position:relative;height:12px;border-radius:999px;background:rgba(120,140,165,.14);}',
+    '#sg5PresaleAnalysis .pv-pr-fill{position:absolute;top:0;bottom:0;border-radius:999px;min-width:14px;',
+    '  background:linear-gradient(90deg,#3AAE95,var(--pv-teal));}',
+    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-fill{background:linear-gradient(90deg,#F1955B,var(--pv-orange));}',
+    '#sg5PresaleAnalysis .pv-ax{display:flex;justify-content:space-between;margin-top:9px;padding:0 2px;',
+    '  font-size:.55rem;font-weight:800;color:var(--pv-ink3);font-variant-numeric:tabular-nums;}',
+    '#sg5PresaleAnalysis .pv-pr-hint{margin:8px 0 0;font-size:.56rem;font-weight:700;color:var(--pv-ink3);',
+    '  line-height:1.5;word-break:keep-all;}',
+
+    /* ④ 실거래 산점도 */
+    '#sg5PresaleAnalysis .pv-svg{display:block;width:100%;height:auto;margin:2px 0 0;overflow:visible;}',
+    '#sg5PresaleAnalysis .pv-svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em;}',
+    '#sg5PresaleAnalysis .pv-grid{stroke:var(--pv-line);stroke-width:1;}',
+    '#sg5PresaleAnalysis .pv-gl{fill:var(--pv-ink3);font-size:10px;font-variant-numeric:tabular-nums;}',
+    '#sg5PresaleAnalysis .pv-band{fill:var(--pv-band);}',
+    '#sg5PresaleAnalysis .pv-band-l{fill:var(--pv-orange);font-size:10.5px;font-weight:900;}',
+    '#sg5PresaleAnalysis .pv-halo{fill:var(--pv-card);opacity:.90;}',
+    '#sg5PresaleAnalysis .pv-pt{fill:var(--pv-teal);}',
+    '#sg5PresaleAnalysis .pv-avg{stroke:var(--pv-ink2);stroke-width:1.4;stroke-dasharray:5 4;fill:none;}',
+    '#sg5PresaleAnalysis .pv-avg-l{fill:var(--pv-ink2);font-size:10px;}',
+    '#sg5PresaleAnalysis .pv-top-l{fill:var(--pv-ink3);font-size:9.5px;}',
+    '#sg5PresaleAnalysis .pv-xl{fill:var(--pv-ink3);font-size:10px;font-variant-numeric:tabular-nums;}',
+    '#sg5PresaleAnalysis .pv-cmp{display:grid;gap:4px;margin:0;padding:0;list-style:none;}',
+    '#sg5PresaleAnalysis .pv-cmp li{padding:8px 9px 9px;border-radius:12px;background:var(--pv-soft);box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-cmp-top{display:flex;align-items:baseline;gap:6px;margin-bottom:5px;}',
+    '#sg5PresaleAnalysis .pv-cmp-n{font-size:.68rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;',
+    '  word-break:keep-all;}',
+    '#sg5PresaleAnalysis .pv-cmp-v{margin-left:auto;font-size:.63rem;font-weight:900;color:var(--pv-ink2);',
+    '  font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-v{color:var(--pv-orange);}',
+    '#sg5PresaleAnalysis .pv-cmp-track{display:block;position:relative;height:10px;border-radius:999px;background:rgba(120,140,165,.14);}',
+    '#sg5PresaleAnalysis .pv-cmp-fill{position:absolute;top:0;bottom:0;border-radius:999px;min-width:10px;',
+    '  background:linear-gradient(90deg,#3AAE95,var(--pv-teal));}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-fill{background:linear-gradient(90deg,#F1955B,var(--pv-orange));}',
+
+    /* 버튼·안내 */
+    '#sg5PresaleAnalysis .pv-act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px;}',
+    '#sg5PresaleAnalysis .pv-act .copy-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;',
+    '  min-height:50px;padding:0 15px;border-radius:14px;font-family:inherit;font-size:.8rem;font-weight:800;',
+    '  letter-spacing:-.02em;white-space:nowrap;box-sizing:border-box;cursor:pointer;}',
+    '#sg5PresaleAnalysis .pv-act .copy-btn svg.ic{width:17px;height:17px;flex:0 0 auto;}',
+    '#sg5PresaleAnalysis .pv-msg{margin:8px 0 0;font-size:.6rem;font-weight:700;color:var(--pv-ink3);}',
+    '@media (max-width:359px){#sg5PresaleAnalysis .pv-act{grid-template-columns:minmax(0,1fr);}}',
+    '#sg5PresaleAnalysis .pv-facts{margin:12px 0 0;padding:11px 12px;border-radius:14px;background:var(--pv-soft);',
+    '  box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-facts b{display:block;font-size:.63rem;font-weight:900;color:var(--pv-ink);margin-bottom:4px;}',
+    '#sg5PresaleAnalysis .pv-facts span{display:block;font-size:.58rem;font-weight:700;line-height:1.6;',
+    '  color:var(--pv-ink2);word-break:keep-all;}',
+    '@media (prefers-reduced-motion: reduce){#sg5PresaleAnalysis *{transition:none!important;animation:none!important;}}'
+  ].join('\n');
+
+  function style() {
+    var st = $('sg5V410PvCss');
+    if (!st) { st = D.createElement('style'); st.id = 'sg5V410PvCss'; (D.head || D.documentElement).appendChild(st); }
+    st.textContent = CSS;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     상태
+     ═══════════════════════════════════════════════════════════════════════ */
+  var ST = { site: 0, type: -1 };
+  try {
+    var sv = JSON.parse(sessionStorage.getItem('sg5_pv410') || 'null');
+    if (sv && typeof sv === 'object') {
+      var si = Number(sv.site);
+      if (si >= 0 && si < SITES.length) ST.site = si;
+    }
+  } catch (e) {}
+  function site() { return SITES[ST.site] || SITES[0]; }
+  function curType() {
+    var s = site();
+    if (ST.type < 0 || ST.type >= s.types.length) return null;
+    return s.types[ST.type];
+  }
+  function keyType() {
+    var s = site();
+    for (var i = 0; i < s.types.length; i++) if (s.types[i].key) return s.types[i];
+    return s.types[0];
+  }
+  function save() { try { sessionStorage.setItem('sg5_pv410', JSON.stringify({ site: ST.site })); } catch (e) {} }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     그리기 — 인포그래픽 4종
+     ═══════════════════════════════════════════════════════════════════════ */
+  function icon(id, cls) {
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#' + id + '"></use></svg>';
+  }
+
+  /* ① 청약 일정 타임라인 */
+  function cardCal(s) {
+    var lastY = 0, rows = '';
+    s.events.forEach(function (ev) {
+      var showY = ev.y !== lastY;
+      lastY = ev.y;
+      rows += '<li' + (ev.key ? ' class="is-key"' : '') + '>'
+        + '<span class="pv-tl-l">'
+        + (showY ? '<span class="pv-tl-y">' + ev.y + '</span>' : '')
+        + '<span class="pv-tl-d">' + ev.d + (ev.w ? '<em>' + ev.w + '</em>' : '') + '</span></span>'
+        + '<span class="pv-tl-dot"><i></i></span>'
+        + '<span class="pv-tl-b"><b class="pv-tl-t">' + ev.t + '</b>'
+        + (ev.n ? '<span class="pv-tl-n">' + ev.n + '</span>' : '') + '</span>'
+        + '</li>';
+    });
+    return '<div class="pv-card">'
+      + '<div class="pv-eb"><i>1</i><b>청약 일정</b></div>'
+      + '<p class="pv-sub">' + s.notice + ' 입주자모집공고 · 특별공급 ' + s.special + '세대 · 일반공급 ' + s.general + '세대</p>'
+      + '<ol class="pv-tl">' + rows + '</ol>'
+      + '</div>';
+  }
+
+  /* ② 돈은 언제 드나 */
+  function cardMoney(s) {
+    var t = curType() || keyType();
+    var base = t.hi;
+    var phases = s.pay.phases;
+    var segs = '', cards = '';
+    /* 색은 자리가 아니라 뜻으로 — 첫 항이 계약금, 끝 항이 잔금, 사이가 중도금 */
+    function tone(i, n) { return i === 0 ? 'dep' : (i === n - 1 ? 'bal' : 'mid'); }
+    var NP = phases.length;
+    phases.forEach(function (ph, i) {
+      var tn = tone(i, NP);
+      segs += '<span class="' + tn + '" style="flex:0 0 ' + ph.pct + '%;" title="' + ph.label + ' ' + ph.pct + '%"></span>';
+      var amt = pctV(base, ph.pct);
+      var tail = ph.tail || '';
+      if (ph.pct === 5 && s.pay.firstPay && i === 0) tail = '1,000만 + 잔액 ' + (s.id === 'yj' ? '30일 안' : '2027. 2. 12.');
+      if (ph.pct === 10 && s.pay.firstPay && i === 0) tail = '1,000만 + 잔액 30일 안';
+      cards += '<li class="pv-pay ' + tn + '">'
+        + '<i></i>'
+        + '<span class="pv-pay-k"><b>' + ph.label + ' ' + ph.pct + '%</b><span>' + ph.when + (tail ? ' · ' + tail : '') + '</span></span>'
+        + '<span class="pv-pay-v">' + amtText(amt) + '</span>'
+        + '</li>';
+    });
+    var tabs = '';
+    s.types.forEach(function (tp, i) {
+      tabs += '<button type="button" data-pv-type="' + i + '"' + (tp === t ? ' class="is-on"' : '') + '>'
+        + tp.area + '</button>';
+    });
+    var hint = '';
+    if (s.id === 'yj') {
+      hint = '중도금이 없는 구조입니다 — 계약금 10%를 내고 나머지 90%를 입주 때 한 번에 냅니다.';
+    } else {
+      hint = '중도금 60%는 6회로 나눠 내고, 이자는 입주지정일 전날까지 사업주체가 대신 냅니다(무이자).';
+    }
+    return '<div class="pv-card">'
+      + '<div class="pv-eb"><i>2</i><b>돈은 언제 드나</b></div>'
+      + '<p class="pv-sub">타입을 누르면 그 타입 최고 분양가 기준으로 금액이 바로 바뀝니다(발코니 확장·옵션·취득세 제외).</p>'
+      + '<div class="pv-bar" role="img" aria-label="계약금·중도금·잔금 비율">' + segs + '</div>'
+      + '<div class="pv-tabs" role="group" aria-label="타입 선택">' + tabs + '</div>'
+      + '<p class="pv-money"><b>' + t.area + '</b> 최고 ' + wonFull(base) + ' 원 기준</p>'
+      + '<ol class="pv-pays">' + cards + '</ol>'
+      + '<p class="pv-pr-hint">' + hint + '</p>'
+      + '</div>';
+  }
+
+  /* ③ 타입별 분양가 한눈에 */
+  function cardPrice(s) {
+    var lo = Infinity, hi = -Infinity;
+    s.types.forEach(function (t) { lo = Math.min(lo, t.lo); hi = Math.max(hi, t.hi); });
+    var ax = axisOf(lo, hi), a = ax.a, b = ax.b;
+    var span = b - a;
+    var sel = curType();
+    var rows = '';
+    s.types.forEach(function (t, i) {
+      var l = (t.lo / 1e8 - a) / span * 100;
+      var w = (t.hi - t.lo) / 1e8 / span * 100;
+      l = Math.max(0, Math.min(100, l));
+      w = Math.max(1.4, Math.min(100 - l, w));
+      rows += '<button type="button" class="pv-pr' + (t.key ? ' is-key' : '') + (t === sel ? ' is-on' : '') + '" data-pv-type="' + i + '"'
+        + ' aria-label="' + t.area + ' ' + t.n + '세대, ' + eok2(t.lo) + '에서 ' + eok2(t.hi) + '">'
+        + '<span class="pv-pr-top"><span class="pv-pr-t">' + t.area + '</span>'
+        + '<span class="pv-pr-n">' + t.n + '세대</span>'
+        + '<span class="pv-pr-v">' + eok2(t.lo) + ' ~ ' + eok2(t.hi) + '</span></span>'
+        + '<span class="pv-pr-track"><span class="pv-pr-fill" style="left:' + l.toFixed(2) + '%;width:' + w.toFixed(2) + '%"></span></span>'
+        + '</button>';
+    });
+    var ticks = '';
+    axisTicks(ax).forEach(function (v) { ticks += '<span>' + axisTitle(v) + '</span>'; });
+    var key = keyType();
+    return '<div class="pv-card">'
+      + '<div class="pv-eb"><i>3</i><b>타입별 분양가 한눈에</b></div>'
+      + '<p class="pv-sub">1층부터 최상층까지 층별 금액의 최저~최고입니다. 주력 타입 '
+      + key.area + '(' + key.n + '세대)을 주황으로 표시했습니다.</p>'
+      + '<div class="pv-prs">' + rows + '</div>'
+      + '<div class="pv-ax">' + ticks + '</div>'
+      + '<p class="pv-pr-hint">막대는 분양가가 놓인 구간입니다. 길이가 길수록 층에 따라 금액 차이가 큽니다.</p>'
+      + '</div>';
+  }
+
+  /* ④-a 분양가 vs 옆 단지 실거래 (산점도) */
+  function cardTrade(s) {
+    var tr = s.trade;
+    var VW = 360, VH = 232, PL = 34, PR = 8, PT = 26, PB = 24;
+    var x0 = PL, x1 = VW - PR, y0 = PT, y1 = VH - PB;
+    var yMin = 5.4, yMax = 8.0;
+    function X(m) { return x0 + (m - 1) / 10 * (x1 - x0); }
+    function Y(won) { return y1 - ((won / 1e8) - yMin) / (yMax - yMin) * (y1 - y0); }
+
+    var grid = '', gl = '';
+    [5.5, 6.0, 6.5, 7.0, 7.5].forEach(function (v) {
+      var y = y1 - (v - yMin) / (yMax - yMin) * (y1 - y0);
+      grid += '<line class="pv-grid" x1="' + x0 + '" y1="' + y.toFixed(1) + '" x2="' + x1 + '" y2="' + y.toFixed(1) + '"></line>';
+      gl += '<text class="pv-gl" x="' + (x0 - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + v.toFixed(1) + '억</text>';
+    });
+
+    /* 분양가 밴드 */
+    var by1 = Y(tr.band[1]), by2 = Y(tr.band[0]);
+    var band = '<rect class="pv-band" x="' + x0 + '" y="' + by1.toFixed(1) + '" width="' + (x1 - x0) + '" height="' + Math.max(8, by2 - by1).toFixed(1) + '"></rect>'
+      + '<text class="pv-band-l" x="' + (x0 + 6) + '" y="' + ((by1 + by2) / 2 + 3.2).toFixed(1) + '">' + tr.bandLabel + '</text>';
+
+    /* 점 — 같은 달에 여러 건이면 x를 조금씩 흩어 놓는다 */
+    var byMonth = {};
+    tr.pts.forEach(function (p) { (byMonth[p[0]] = byMonth[p[0]] || []).push(p); });
+    var dots = '';
+    Object.keys(byMonth).forEach(function (m) {
+      var arr = byMonth[m].slice();
+      arr.forEach(function (p, i) {
+        var step = (x1 - x0) / 10;
+        var off = arr.length > 1 ? (i - (arr.length - 1) / 2) * Math.min(11, step * 0.5) : 0;
+        dots += '<circle class="pv-pt" cx="' + (X(Number(m)) + off).toFixed(1) + '" cy="' + Y(p[3]).toFixed(1) + '" r="3.6"></circle>';
+      });
+    });
+
+    /* 7~10월 평균 점선 */
+    var ay = Y(tr.recent);
+    var avgTxt = tr.recentLabel + ' ' + eok2(tr.recent);
+    var avgTx = X(7) + 4, avgTy = ay - 8;
+    var avg = '<line class="pv-avg" x1="' + X(7).toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + (x1 - 2) + '" y2="' + ay.toFixed(1) + '"></line>'
+      + '<rect class="pv-halo" x="' + (avgTx - 3).toFixed(1) + '" y="' + (avgTy - 10).toFixed(1) + '" width="'
+      + (svgTextW(avgTxt, 10) + 6).toFixed(1) + '" height="14" rx="4"></rect>'
+      + '<text class="pv-avg-l" x="' + avgTx.toFixed(1) + '" y="' + avgTy.toFixed(1) + '">' + avgTxt + '</text>';
+
+    /* 최고가 표시 */
+    var tx = X(4) - 2, ty = Y(tr.top);
+    var topX = tx + 7, topY = ty + 1;
+    var top = '<rect class="pv-halo" x="' + (topX - 3).toFixed(1) + '" y="' + (topY - 9).toFixed(1) + '" width="'
+      + (svgTextW(tr.topLabel, 9.5) + 6).toFixed(1) + '" height="13" rx="4"></rect>'
+      + '<text class="pv-top-l" x="' + topX.toFixed(1) + '" y="' + topY.toFixed(1) + '">' + tr.topLabel + '</text>';
+
+    var xl = '';
+    [1, 3, 5, 7, 9, 11].forEach(function (m) {
+      xl += '<text class="pv-xl" x="' + X(m).toFixed(1) + '" y="' + (y1 + 15) + '" text-anchor="middle">' + m + '월</text>';
+    });
+
+    var svg = '<svg class="pv-svg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="'
+      + tr.name + ' 전용 84㎡ 2026년 실거래 ' + tr.n + '건과 클래시움 분양가 비교">'
+      + grid + gl + band + avg + dots + top + xl + '</svg>';
+
+    return '<div class="pv-card">'
+      + '<div class="pv-eb"><i>4</i><b>분양가 vs 옆 단지 실거래</b></div>'
+      + '<p class="pv-sub">' + tr.name + '(' + tr.meta + ') ' + tr.area + ' · 2026년 1~11월 계약 '
+      + tr.n + '건(계약 해제 ' + tr.cancelled + '건 제외)</p>'
+      + svg
+      + '<p class="pv-facts"><b>같은 전용 84㎡, 분양가가 최근 실거래보다 높습니다</b>'
+      + '<span>최근 7~10월 평균 ' + wonFull(tr.recent) + ' 원 · 1~11월 평균 ' + wonFull(tr.avg) + ' 원 · 최고 ' + wonFull(tr.top) + ' 원(4.14 · 25층).</span>'
+      + '<span>클래시움 84㎡ 분양가(7.25억~7.74억)는 최근 평균보다 <b>' + wonMan(tr.band[0] - tr.recent) + '~'
+      + wonMan(tr.band[1] - tr.recent) + ' 원 높습니다</b>. 신축·분양 프리미엄과 층·향 차이를 함께 보세요.</span></p>'
+      + '</div>';
+  }
+
+  /* ④-b 같은 달 분양한 3곳 (실거래 비교 자료가 없는 단지) */
+  function cardCompare(s) {
+    var lo = Infinity, hi = -Infinity;
+    SITES.forEach(function (x) {
+      x.types.forEach(function (t) { lo = Math.min(lo, t.lo); hi = Math.max(hi, t.hi); });
+    });
+    var ax = axisOf(lo, hi), a = ax.a, b = ax.b;
+    var span = b - a;
+    var rows = '';
+    SITES.forEach(function (x, i) {
+      var l = 0, h = 0;
+      x.types.forEach(function (t) { l = Math.min(l === 0 ? Infinity : l, t.lo); h = Math.max(h, t.hi); });
+      var L = Math.max(0, Math.min(100, (l / 1e8 - a) / span * 100));
+      var W2 = Math.max(1.4, Math.min(100 - L, (h - l) / 1e8 / span * 100));
+      rows += '<li' + (x === s ? ' class="is-on"' : '') + '>'
+        + '<span class="pv-cmp-top"><span class="pv-cmp-n">' + x.name + '</span>'
+        + '<span class="pv-cmp-v">' + eok2(l) + ' ~ ' + eok2(h) + '</span></span>'
+        + '<span class="pv-cmp-track"><span class="pv-cmp-fill" style="left:' + L.toFixed(2) + '%;width:' + W2.toFixed(2) + '%"></span></span>'
+        + '</li>';
+    });
+    return '<div class="pv-card">'
+      + '<div class="pv-eb"><i>4</i><b>이번 달 부산 신규 분양 3곳</b></div>'
+      + '<p class="pv-sub">모두 2026. 12. 11. 입주자모집공고가 난 단지입니다. 분양가는 일반분양 전체 최저~최고.</p>'
+      + '<ul class="pv-cmp">' + rows + '</ul>'
+      + '<p class="pv-pr-hint">옆 단지 실거래 비교는 국토교통부 실거래로 검증한 '
+      + '<b>대신 해모로 클래시움</b>에서만 그립니다. 나머지 두 곳은 비교 단지 실거래를 아직 확인하지 않아 넣지 않았습니다.</p>'
+      + '</div>';
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     화면 조립
+     ═══════════════════════════════════════════════════════════════════════ */
+  function bodyHtml() {
+    var s = site();
+    var chips = '';
+    SITES.forEach(function (x, i) {
+      chips += '<button type="button" role="tab" aria-selected="' + (x === s ? 'true' : 'false') + '"'
+        + ' data-pv-site="' + i + '" aria-label="' + x.name + ' (' + x.gu + ')"'
+        + (x === s ? ' class="is-on"' : '') + '>' + x.chip + '</button>';
+    });
+    var stat = '<div class="pv-stat">'
+      + '<div><b>' + man(s.total) + '</b><span>총 세대</span></div>'
+      + '<div><b>' + s.sale + '</b><span>일반분양</span></div>'
+      + '<div><b>' + s.priceText + '</b><span>분양가</span></div>'
+      + '<div><b>' + s.move + '</b><span>입주</span></div>'
+      + '</div>';
+    return '<div class="pv-sites" role="tablist" aria-label="단지 선택">' + chips + '</div>'
+      + '<div class="pv-head">'
+      + '<b class="pv-name">' + s.name + '</b>'
+      + '<span class="pv-loc">' + s.loc + ' · ' + s.builder + ' · ' + s.size + '</span>'
+      + stat
+      + '</div>'
+      + cardCal(s)
+      + cardMoney(s)
+      + cardPrice(s)
+      + (s.trade ? cardTrade(s) : cardCompare(s))
+      + '<div class="pv-act">'
+      + '<button class="copy-btn btn-kakao kk-btn" type="button" id="pvShareBtn">' + icon('i-kakao', 'kk-ic') + '카톡으로 공유</button>'
+      + '<button class="copy-btn ghost" type="button" id="pvSaveBtn">이미지 저장</button>'
+      + '</div>'
+      + '<p class="pv-msg" id="pvMsg" role="status" aria-live="polite"></p>'
+      + '<p class="sg5x-note">출처 · 청약홈 입주자모집공고 3건(공고일 2026. 12. 11.)과 각 단지 공고문 원문, '
+      + '국토교통부 실거래가 공개시스템(2026. 12. 16. 조회, 계약일 기준·계약 해제 제외). '
+      + '분양가는 1층~최상층 중 최저~최고 금액이며 발코니 확장·유상옵션·취득세는 별도입니다. '
+      + '분양가·일정은 정정공고로 바뀔 수 있습니다.</p>';
+  }
+
+  function paint() {
+    var host = $('sg5PresaleBody');
+    if (!host) return;
+    host.innerHTML = bodyHtml();
+    bind(host);
+  }
+
+  function bind(host) {
+    host.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var sb = t.closest('[data-pv-site]');
+      if (sb) {
+        ST.site = Number(sb.getAttribute('data-pv-site')) || 0;
+        ST.type = -1;
+        save();
+        paint();
+        return;
+      }
+      var tb = t.closest('[data-pv-type]');
+      if (tb) {
+        ST.type = Number(tb.getAttribute('data-pv-type'));
+        if (isNaN(ST.type)) ST.type = -1;
+        save();
+        paint();
+        return;
+      }
+      if (t.closest('#pvShareBtn')) { openPreview(false); return; }
+      if (t.closest('#pvSaveBtn')) { openPreview(true); return; }
+    });
+    /* 키보드 접근 */
+    host.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('[data-pv-site]') || t.closest('[data-pv-type]'))) {
+        e.preventDefault();
+        t.click();
+      }
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     공유 카드 (1080px PNG) — 카테고리 배지 최상단, 로고 줄 없음
+     ═══════════════════════════════════════════════════════════════════════ */
+  var FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+  var LAST = '';
+
+  function cardDate() {
+    var d = new Date();
+    return d.getFullYear() + '. ' + String(d.getMonth() + 1).padStart(2, '0') + '. ' + String(d.getDate()).padStart(2, '0') + '.';
+  }
+
+  function drawCard() {
+    var s = site();
+    var t = curType() || keyType();
+    var CVW = 1080;
+    var evs = s.events.filter(function (ev) { return !!ev.key; });
+    var payN = s.pay.phases.length;
+    /* 내용 높이를 먼저 계산해 카드와 그림 높이를 맞춘다 — 아래쪽 빈 자리나 잘림이 없다 */
+    var inner = 58;
+    inner += 34 + evs.length * 70 + 6;                       /* ① 일정 */
+    inner += 44 + 30 + 26 + payN * 92 + 4;                   /* ② 자금 */
+    inner += 44 + s.types.length * 62 + 6;                   /* ③ 타입별 */
+    inner += s.trade ? (44 + 62 + 34 + 40) : (48 + SITES.length * 44 + 8);  /* ④ */
+    inner += 26;
+    var CY0 = 288;
+    var H = CY0 + inner + 96;
+    var cv = D.createElement('canvas');
+    cv.width = CVW; cv.height = Math.round(H);
+    var x = cv.getContext('2d');
+    if (!x) return null;
+
+    function f(size, weight) { x.font = String(weight || 700) + ' ' + size + 'px ' + FONT; }
+    function rr(px, py, pw, ph, r) {
+      r = Math.min(r, pw / 2, ph / 2);
+      x.beginPath();
+      x.moveTo(px + r, py);
+      x.arcTo(px + pw, py, px + pw, py + ph, r);
+      x.arcTo(px + pw, py + ph, px, py + ph, r);
+      x.arcTo(px, py + ph, px, py, r);
+      x.arcTo(px, py, px + pw, py, r);
+      x.closePath();
+    }
+    function tx(tt, px, py, size, weight, color, align) {
+      f(size, weight); x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'alphabetic';
+      x.fillText(tt, px, py); x.textAlign = 'left';
+    }
+    function tw(tt, size, weight) { f(size, weight); return x.measureText(tt).width; }
+
+    x.fillStyle = '#F2F6FB';
+    x.fillRect(0, 0, CVW, cv.height);
+
+    /* 배지 (최상단) */
+    var cat = '부산 신규 분양 · 입주자모집공고';
+    var catW = tw(cat, 30, 900) + 44;
+    x.fillStyle = 'rgba(10,132,255,.10)';
+    rr(64, 56, catW, 56, 28); x.fill();
+    tx(cat, 64 + 22, 56 + 37, 30, 900, '#0A63C4');
+    tx(cardDate() + ' 기준', CVW - 64, 92, 26, 700, '#8296AC', 'right');
+
+    /* 제목 */
+    tx(s.name, 64, 196, 54, 900, '#0B1B33');
+    tx(s.gu + ' · 총 ' + man(s.total) + '세대 중 일반분양 ' + s.sale + '세대 · ' + s.moveLong, 64, 246, 27, 700, '#7C8CA1');
+
+    /* 흰 카드 */
+    var CX = 44, CW = CVW - 88, CY = CY0;
+    var CH = cv.height - CY - 96;
+    x.save();
+    x.shadowColor = 'rgba(15,42,74,.14)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
+    x.fillStyle = '#fff'; rr(CX, CY, CW, CH, 40); x.fill();
+    x.restore();
+    var L = CX + 52, R = CX + CW - 52, IW = R - L;
+    var y = CY + 58;
+
+    /* ① 일정 */
+    tx('① 청약 일정', L, y, 27, 900, '#0A63C4');
+    y += 34;
+    evs.forEach(function (ev) {
+      var isKey = !!ev.key;
+      if (isKey) { x.fillStyle = 'rgba(225,99,26,.09)'; rr(L - 12, y - 26, IW + 24, 56, 14); x.fill(); }
+      tx(evDate(ev), L, y + 8, 25, 900, isKey ? '#B7500F' : '#5A6B82');
+      tx(ev.t, L + 250, y + 8, 26, isKey ? 900 : 700, '#0B1B33');
+      y += 70;
+    });
+    y += 6;
+
+    /* ② 자금 */
+    tx('② 돈은 언제 드나', L, y + 16, 27, 900, '#0A63C4');
+    tx(t.area + ' ' + wonFull(t.hi) + ' 원 기준', R, y + 16, 24, 800, '#7C8CA1', 'right');
+    y += 44;
+    var bx = L, bw = IW, bh = 30;
+    s.pay.phases.forEach(function (ph, i) {
+      var w = bw * ph.pct / 100;
+      x.fillStyle = i === 0 ? '#1B2A3A' : (i === 1 && payN === 3 ? '#0E7A66' : '#E1631A');
+      if (payN === 2) x.fillStyle = i === 0 ? '#1B2A3A' : '#E1631A';
+      rr(bx + (i ? 3 : 0), y, Math.max(2, w - (i ? 3 : 0)), bh, 6); x.fill();
+      bx += w;
+    });
+    y += bh + 26;
+    s.pay.phases.forEach(function (ph, i) {
+      var amt = pctV(t.hi, ph.pct);
+      x.fillStyle = i === 0 ? '#1B2A3A' : (i === 1 && payN === 3 ? '#0E7A66' : '#E1631A');
+      if (payN === 2) x.fillStyle = i === 0 ? '#1B2A3A' : '#E1631A';
+      rr(L, y - 8, 5, 34, 3); x.fill();
+      tx(ph.label + ' ' + ph.pct + '%', L + 20, y + 16, 26, 800, '#5A6B82');
+      tx(wonFull(amt) + ' 원', L + 210, y + 16, 28, 900, '#0B1B33');
+      tx(ph.when, R, y + 16, 22, 700, '#8A94A6', 'right');
+      y += 92;
+    });
+    y += 4;
+
+    /* ③ 타입별 */
+    tx('③ 타입별 분양가', L, y + 16, 27, 900, '#0A63C4');
+    y += 44;
+    var alo = Infinity, ahi = -Infinity;
+    s.types.forEach(function (tp) { alo = Math.min(alo, tp.lo); ahi = Math.max(ahi, tp.hi); });
+    var axc = axisOf(alo, ahi), aa = axc.a, ab = axc.b;
+    var asp = ab - aa;
+    var barL = L + 300, barW = R - barL - 150;
+    s.types.forEach(function (tp) {
+      tx(tp.area, L, y + 18, 26, 900, '#0B1B33');
+      tx(tp.n + '세대', L + 110, y + 18, 21, 700, '#8A94A6');
+      var bl = (tp.lo / 1e8 - aa) / asp * barW;
+      var bw2 = (tp.hi - tp.lo) / 1e8 / asp * barW;
+      x.fillStyle = 'rgba(120,140,165,.14)'; rr(barL, y + 4, barW, 16, 8); x.fill();
+      x.fillStyle = tp.key ? '#E1631A' : '#0E7A66';
+      rr(barL + Math.max(0, bl), y + 4, Math.max(12, bw2), 16, 8); x.fill();
+      tx(eok2(tp.lo) + ' ~ ' + eok2(tp.hi), R, y + 18, 22, 900, tp.key ? '#B7500F' : '#0B1B33', 'right');
+      y += 62;
+    });
+    y += 6;
+
+    /* ④ 실거래 또는 3곳 비교 */
+    if (s.trade) {
+      var tr = s.trade;
+      tx('④ 옆 단지 실거래와 비교', L, y + 16, 27, 900, '#0A63C4');
+      y += 44;
+      x.fillStyle = 'rgba(225,99,26,.10)'; rr(L, y - 4, IW, 46, 12); x.fill();
+      tx('클래시움 84㎡ ' + eok2(tr.band[0]) + ' ~ ' + eok2(tr.band[1]), L + 16, y + 27, 24, 900, '#B7500F');
+      y += 62;
+      tx(tr.name + ' ' + tr.area + ' 2026.1~11 ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)', L, y + 14, 22, 700, '#5A6B82');
+      y += 34;
+      tx('최고 ' + wonMan(tr.top) + ' 원 (4.14 · 25층) · 7~10월 평균 ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
+      y += 40;
+    } else {
+      tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0A63C4');
+      y += 48;
+      SITES.forEach(function (zz) {
+        var l2 = 0, h2 = 0;
+        zz.types.forEach(function (tp) { l2 = l2 === 0 ? tp.lo : Math.min(l2, tp.lo); h2 = Math.max(h2, tp.hi); });
+        tx(zz.name, L, y + 16, 23, zz === s ? 900 : 700, zz === s ? '#B7500F' : '#5A6B82');
+        tx(eok2(l2) + ' ~ ' + eok2(h2), R, y + 16, 23, 800, zz === s ? '#B7500F' : '#0B1B33', 'right');
+        y += 44;
+      });
+      y += 8;
+    }
+
+    /* 꼬리 — 로고 줄 없이 근거·버전만. 남는 높이만큼 잘라 빈 자리가 생기지 않게 한다 */
+    tx('청약홈 입주자모집공고(2026. 12. 11.) · 국토교통부 실거래가 공개시스템', 64, cv.height - 54, 23, 700, '#8296AC');
+    tx((window.SG5_BUILD_VERSION || 'v410'), CVW - 64, cv.height - 54, 22, 800, '#A9B7C8', 'right');
+
+    try { return cv.toDataURL('image/png'); } catch (e) { return null; }
+  }
+
+  function shareText() {
+    var s = site();
+    var t = curType() || keyType();
+    var out = '[부산 신규 분양 · ' + s.name + ']\n'
+      + '· 위치: ' + s.loc + '\n'
+      + '· 규모: 총 ' + man(s.total) + '세대 · 일반분양 ' + s.sale + '세대(특공 ' + s.special + '·일반 ' + s.general + ')\n'
+      + '· 분양가: ' + s.priceText + ' (1층~최상층 최저~최고)\n'
+      + '· 청약: 특별공급 ' + s.events[0].d + ' / 1순위 ' + s.events[2].d + ' / 당첨 발표 ' + s.events[4].d + '\n'
+      + '· 입주: ' + s.moveLong + '\n\n'
+      + t.area + ' ' + wonFull(t.hi) + ' 원 기준\n';
+    s.pay.phases.forEach(function (ph) {
+      out += '· ' + ph.label + ' ' + ph.pct + '% = ' + wonFull(pctV(t.hi, ph.pct)) + ' 원 (' + ph.when + ')\n';
+    });
+    if (s.trade) {
+      out += '\n옆 단지 ' + s.trade.name + ' 전용 84㎡ 2026.1~11 ' + s.trade.n + '건(해제 ' + s.trade.cancelled + '건 제외)\n'
+        + '· 최고 ' + wonFull(s.trade.top) + ' 원(4.14 · 25층) · 7~10월 평균 ' + wonFull(s.trade.recent) + ' 원\n'
+        + '· 클래시움 84㎡ 분양가가 최근 평균보다 ' + wonMan(s.trade.band[0] - s.trade.recent) + '~'
+        + wonMan(s.trade.band[1] - s.trade.recent) + ' 원 높습니다\n';
+    }
+    out += '\n출처: 청약홈 입주자모집공고(2026. 12. 11.)·국토교통부 실거래가 공개시스템. '
+      + '분양가는 층별 최저~최고이며 발코니 확장·옵션·취득세는 별도입니다.';
+    return out;
+  }
+
+  function fileName() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return '부산신규분양_' + site().name.replace(/\s/g, '') + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.png';
+  }
+
+  function download(url) {
+    try {
+      var a = D.createElement('a');
+      a.href = url; a.download = fileName(); a.style.display = 'none';
+      D.body.appendChild(a); a.click();
+      setTimeout(function () { try { D.body.removeChild(a); } catch (e) {} }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function toast(msg) {
+    var el = $('pvMsg');
+    if (!el) return;
+    el.textContent = msg;
+    setTimeout(function () { if (el.textContent === msg) el.textContent = ''; }, 4200);
+  }
+
+  function ensureModal() {
+    var m = $('pvModal');
+    if (m) return m;
+    m = D.createElement('div');
+    m.className = 'sens-modal-bd';
+    m.id = 'pvModal';
+    m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = '<div class="sens-modal" role="dialog" aria-modal="true" aria-labelledby="pvModalTitle">'
+      + '<div class="sens-modal-h"><b id="pvModalTitle">카톡으로 보낼 카드</b>'
+      + '<button class="sens-modal-x" type="button" aria-label="닫기" id="pvModalX">✕</button></div>'
+      + '<img class="sens-modal-img" id="pvModalImg" alt="부산 신규 분양 분석 공유 카드 미리보기" />'
+      + '<p class="sens-modal-sub">보내기 전에 카드를 한 번 확인하세요. 카카오톡이 열리면 이 이미지와 요약 문구를 그대로 보낼 수 있습니다.</p>'
+      + '<div class="sens-modal-btns">'
+      + '<button class="copy-btn btn-kakao kk-btn" type="button" id="pvSendBtn">' + icon('i-kakao', 'kk-ic') + '카톡으로 보내기</button>'
+      + '<a class="copy-btn ghost" id="pvModalSave" download="' + fileName() + '" href="#">이미지로 저장</a>'
+      + '</div></div>';
+    D.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m) { closeModal(); return; }
+      var t = e.target.closest ? e.target.closest('button,a') : null;
+      if (!t) return;
+      if (t.id === 'pvModalX') { closeModal(); return; }
+      if (t.id === 'pvSendBtn') { sendCard(); return; }
+      if (t.id === 'pvModalSave') { if (LAST && download(LAST)) toast('이미지를 저장했습니다.'); }
+    });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    return m;
+  }
+
+  function closeModal() {
+    var m = $('pvModal');
+    if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+  }
+
+  function openPreview(onlySave) {
+    var url = drawCard();
+    if (!url) { toast('카드를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+    LAST = url;
+    var m = ensureModal();
+    var img = $('pvModalImg'), link = $('pvModalSave');
+    if (img) img.src = url;
+    if (link) { link.href = url; link.setAttribute('download', fileName()); }
+    if (onlySave) {
+      if (download(url)) toast('이미지를 저장했습니다. 카톡에 붙여넣기 하세요.');
+      else toast('저장에 실패했어요. 카드를 길게 눌러 저장해 주세요.');
+      return;
+    }
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)['catch'](function () {});
+      return;
+    }
+    try {
+      var ta = D.createElement('textarea');
+      ta.value = text; D.body.appendChild(ta); ta.select();
+      D.execCommand('copy'); D.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function sendCard() {
+    var url = LAST || drawCard();
+    if (!url) return;
+    var text = shareText();
+    if (window.SG5Android && typeof window.SG5Android.shareImages === 'function') {
+      try {
+        window.SG5Android.shareImages(JSON.stringify([url]));
+        closeModal();
+        toast('카톡으로 카드 이미지를 보냈습니다.');
+        return;
+      } catch (e) {}
+    }
+    try {
+      if (navigator.canShare && navigator.share) {
+        var bin = atob(url.split(',')[1]);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var file = new File([arr], fileName(), { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], text: text })['catch'](function () {});
+          closeModal();
+          return;
+        }
+      }
+      if (navigator.share) {
+        navigator.share({ title: '부산 신규 분양 · ' + site().name, text: text })['catch'](function () {});
+        closeModal();
+        return;
+      }
+    } catch (e) {}
+    copyText(text);
+    toast('공유를 지원하지 않아 요약 문구를 복사했어요. 이미지는 [이미지 저장]으로 받으세요.');
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     부팅
+     ═══════════════════════════════════════════════════════════════════════ */
+  function boot() {
+    safe('style', style);
+    safe('paint', paint);
+    /* 세부 탭을 열거나 다른 스크립트가 패널을 다시 붙일 때 내용이 비면 다시 그린다 */
+    [500, 1400, 2600, 4200, 6000].forEach(function (ms) {
+      setTimeout(function () {
+        safe('late', function () {
+          var host = $('sg5PresaleBody');
+          if (!host) return;
+          if (!host.firstElementChild) paint();
+        });
+      }, ms);
+    });
+    D.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.rv-tab') || t.closest('.rv-subtab') || t.closest('[data-go]')) {
+        clearTimeout(window.__sg5v410T);
+        window.__sg5v410T = setTimeout(function () {
+          safe('retap', function () {
+            var host = $('sg5PresaleBody');
+            if (host && !host.firstElementChild) paint();
+          });
+        }, 220);
+      }
+    }, true);
+  }
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 0);
+
+  W.sg5PresalePaint = paint;
+  W.sg5PresaleSelect = function (i) { ST.site = Number(i) || 0; ST.type = -1; paint(); };
+})();
