@@ -118,7 +118,7 @@
         { k: '47', area: '47㎡', n: 46, lo: 460100000, hi: 499300000 },
         { k: '59A', area: '59㎡A', n: 36, lo: 558200000, hi: 655700000 },
         { k: '59B', area: '59㎡B', n: 84, lo: 550100000, hi: 646100000 },
-        { k: '84A', area: '84㎡A', n: 19, lo: 744800000, hi: 858300000, key: 1 },
+        { k: '84A', area: '84㎡A', n: 19, lo: 744800000, hi: 858300000 },
         { k: '84B', area: '84㎡B', n: 32, lo: 789400000, hi: 890200000 },
         { k: '84C', area: '84㎡C', n: 42, lo: 728800000, hi: 856100000 }
       ],
@@ -153,7 +153,7 @@
       order: '청약홈 입주자모집공고(2026. 12. 11.)',
       priceText: '4.90억 ~ 5.01억',
       types: [
-        { k: '59A', area: '59㎡A', n: 18, lo: 489630000, hi: 501450000, key: 1 },
+        { k: '59A', area: '59㎡A', n: 18, lo: 489630000, hi: 501450000 },
         { k: '59B', area: '59㎡B', n: 52, lo: 489630000, hi: 501450000 }
       ],
       events: [
@@ -438,11 +438,14 @@
     if (ST.type < 0 || ST.type >= s.types.length) return null;
     return s.types[ST.type];
   }
+  /* 강조 타입 — 명시된 key 가 없으면 일반분양 세대수가 가장 많은 타입 */
   function keyType() {
-    var s = site();
+    var s = site(), best = null;
     for (var i = 0; i < s.types.length; i++) if (s.types[i].key) return s.types[i];
-    return s.types[0];
+    for (var j = 0; j < s.types.length; j++) if (!best || s.types[j].n > best.n) best = s.types[j];
+    return best || s.types[0];
   }
+  function isKeyType(t) { return t === keyType(); }
   function save() { try { sessionStorage.setItem('sg5_pv410', JSON.stringify({ site: ST.site })); } catch (e) {} }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -531,7 +534,7 @@
       var w = (t.hi - t.lo) / 1e8 / span * 100;
       l = Math.max(0, Math.min(100, l));
       w = Math.max(1.4, Math.min(100 - l, w));
-      rows += '<button type="button" class="pv-pr' + (t.key ? ' is-key' : '') + (t === sel ? ' is-on' : '') + '" data-pv-type="' + i + '"'
+      rows += '<button type="button" class="pv-pr' + (isKeyType(t) ? ' is-key' : '') + (t === sel ? ' is-on' : '') + '" data-pv-type="' + i + '"'
         + ' aria-label="' + t.area + ' ' + t.n + '세대, ' + eok2(t.lo) + '에서 ' + eok2(t.hi) + '">'
         + '<span class="pv-pr-top"><span class="pv-pr-t">' + t.area + '</span>'
         + '<span class="pv-pr-n">' + t.n + '세대</span>'
@@ -544,8 +547,8 @@
     var key = keyType();
     return '<div class="pv-card">'
       + '<div class="pv-eb"><i>3</i><b>타입별 분양가 한눈에</b></div>'
-      + '<p class="pv-sub">1층부터 최상층까지 층별 금액의 최저~최고입니다. 주력 타입 '
-      + key.area + '(' + key.n + '세대)을 주황으로 표시했습니다.</p>'
+      + '<p class="pv-sub">1층부터 최상층까지 층별 금액의 최저~최고입니다. 세대수가 가장 많은 '
+      + key.area + ' ' + key.n + '세대를 주황으로 표시했습니다.</p>'
       + '<div class="pv-prs">' + rows + '</div>'
       + '<div class="pv-ax">' + ticks + '</div>'
       + '<p class="pv-pr-hint">막대는 분양가가 놓인 구간입니다. 길이가 길수록 층에 따라 금액 차이가 큽니다.</p>'
@@ -617,7 +620,7 @@
       + tr.n + '건(계약 해제 ' + tr.cancelled + '건 제외)</p>'
       + svg
       + '<p class="pv-facts"><b>같은 전용 84㎡, 분양가가 최근 실거래보다 높습니다</b>'
-      + '<span>최근 7~10월 평균 ' + wonFull(tr.recent) + ' 원 · 1~11월 평균 ' + wonFull(tr.avg) + ' 원 · 최고 ' + wonFull(tr.top) + ' 원(4.14 · 25층).</span>'
+      + '<span>최근 7~10월 평균 ' + wonMan(tr.recent) + ' 원 · 1~11월 평균 ' + wonMan(tr.avg) + ' 원 · 최고 ' + wonMan(tr.top) + ' 원 (4.14 · 25층).</span>'
       + '<span>클래시움 84㎡ 분양가(7.25억~7.74억)는 최근 평균보다 <b>' + wonMan(tr.band[0] - tr.recent) + '~'
       + wonMan(tr.band[1] - tr.recent) + ' 원 높습니다</b>. 신축·분양 프리미엄과 층·향 차이를 함께 보세요.</span></p>'
       + '</div>';
@@ -855,9 +858,9 @@
       var bl = (tp.lo / 1e8 - aa) / asp * barW;
       var bw2 = (tp.hi - tp.lo) / 1e8 / asp * barW;
       x.fillStyle = 'rgba(120,140,165,.14)'; rr(barL, y + 4, barW, 16, 8); x.fill();
-      x.fillStyle = tp.key ? '#E1631A' : '#0E7A66';
+      x.fillStyle = isKeyType(tp) ? '#E1631A' : '#0E7A66';
       rr(barL + Math.max(0, bl), y + 4, Math.max(12, bw2), 16, 8); x.fill();
-      tx(eok2(tp.lo) + ' ~ ' + eok2(tp.hi), R, y + 18, 22, 900, tp.key ? '#B7500F' : '#0B1B33', 'right');
+      tx(eok2(tp.lo) + ' ~ ' + eok2(tp.hi), R, y + 18, 22, 900, isKeyType(tp) ? '#B7500F' : '#0B1B33', 'right');
       y += 62;
     });
     y += 6;
@@ -909,7 +912,7 @@
     });
     if (s.trade) {
       out += '\n옆 단지 ' + s.trade.name + ' 전용 84㎡ 2026.1~11 ' + s.trade.n + '건(해제 ' + s.trade.cancelled + '건 제외)\n'
-        + '· 최고 ' + wonFull(s.trade.top) + ' 원(4.14 · 25층) · 7~10월 평균 ' + wonFull(s.trade.recent) + ' 원\n'
+        + '· 최고 ' + wonMan(s.trade.top) + ' 원 (4.14 · 25층) · 7~10월 평균 ' + wonMan(s.trade.recent) + ' 원\n'
         + '· 클래시움 84㎡ 분양가가 최근 평균보다 ' + wonMan(s.trade.band[0] - s.trade.recent) + '~'
         + wonMan(s.trade.band[1] - s.trade.recent) + ' 원 높습니다\n';
     }
