@@ -6093,7 +6093,7 @@
       :root[data-theme="light"] .dl-arch-search { background:#f8fafc; }
       .dl-arch-cats { display:flex; flex-wrap:wrap; gap:6px; }
       .dl-arch-cat { border:1px solid var(--border-soft); background:transparent; color:var(--muted); font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:999px; cursor:pointer; }
-      .dl-arch-cat.active { background:#0284c7; border-color:#0284c7; color:#fff; }
+      .dl-arch-cat.active { background:#0369A1; border-color:#0369A1; color:#fff; }
       .dl-arch-list { display:flex; flex-direction:column; gap:7px; max-height:420px; overflow-y:auto; padding-right:2px; }
       .dl-arch-item { flex:0 0 auto; border:1px solid var(--border-soft); border-radius:12px; background:var(--card-tint); overflow:hidden; }
       .dl-arch-btn { width:100%; display:flex; align-items:center; gap:8px; padding:11px 12px; border:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; font-family:inherit; }
@@ -11882,7 +11882,7 @@ html.fs-large .jb-kpi b, html.fs-xlarge .jb-kpi b { font-size: .94rem; }
   text-align: left; padding-left: 9px; font-size: 0.62rem; font-weight: 800;
   color: var(--muted); border-bottom-color: var(--sky-line, var(--border));
 }
-.zc-head em { display: block; margin-top: 1px; font-style: normal; font-size: 0.54rem; font-weight: 800; color: #1D6CE0; }
+.zc-head em { display: block; margin-top: 1px; font-style: normal; font-size: 0.54rem; font-weight: 800; color: #1859C0; }
 :root[data-theme="dark"] .zc-head em { color: #7DD3FC; }
 .zc-row { border-top: 1px solid var(--sky-line, var(--border)); }
 .zc-row:first-child { border-top: 0; }
@@ -16409,8 +16409,8 @@ html:root[data-theme] .an-quick-all-btn::after {
       padding: 1px 6px; border-radius: 6px; font-size: 0.56rem; font-weight: 900;
       letter-spacing: 0; color: #fff; background: #3182F6;
     }
-    #walkCommute .wk-ln-1 { background: #E8542F; }
-    #walkCommute .wk-ln-4 { background: #2E7BC4; }
+    #walkCommute .wk-ln-1 { background: #BC381A; }
+    #walkCommute .wk-ln-4 { background: #2A6FB0; }
     #walkCommute .wk-lv {
       padding: 1px 5px; border-radius: 5px; font-size: 0.55rem; font-weight: 900;
       letter-spacing: 0; background: var(--sky-soft-blue); color: var(--sky-cyan-ink);
@@ -19305,7 +19305,7 @@ html.sg5-december-xmas #rvHeader {
 .asl-seg button.on { background: #0EA5E9; color: #fff; }
 .asl-kind { display: flex; gap: 4px; width: 100%; margin: 0 0 8px; padding: 3px; background: var(--card-tint); border: 1px solid var(--border-soft); border-radius: 12px; }
 .asl-kind button { flex: 1; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.77rem; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer; }
-.asl-kind button.on { background: #0EA5E9; color: #fff; }
+.asl-kind button.on { background: #0369A1; color: #fff; }
 .asl-search { position: relative; margin: 0 0 9px; }
 .asl-search svg {
   position: absolute; left: 11px; top: 50%; transform: translateY(-50%);

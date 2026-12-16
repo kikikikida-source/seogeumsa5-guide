@@ -47,6 +47,7 @@ html:root[data-theme="light"] {
   --ios-blue: #0066CC;
   --gold: #0B5FCC; --danger: #B42318; --success: #0B7A45; --warn: #9A5200;
   --sky-cyan-ink: #075985;
+  --sky-pill-bg: #0066CC; --an-brand: #0066CC; --ap-blue: #0066CC; --ap-fill: #0066CC;
 }
 html:root[data-theme="light"] body {
   --ios2-gray: #5A6572; --v324-gray: #5A6572; --v324-ink3: #5A6572;
@@ -83,6 +84,10 @@ html:root[data-theme="light"] .ios-desc-more,
 html:root[data-theme="light"] .ios-desc-more::after { color: #5A6572 !important; }
 html:root[data-theme="light"] .bx-fl { color: #5A6572 !important; }
 html:root[data-theme="light"] .react-lbl { color: #5A6572; }
+html:root[data-theme="light"] .tc-name .chip { color: #fff !important; }
+html:root[data-theme="light"] .sg5cond-go { background: #0B5FCC !important; }
+html:root[data-theme="light"] .basis-seg.active { background: #0066CC !important; }
+html:root[data-theme="light"] .basis-seg.active small { opacity: 1 !important; color: #fff !important; }
 
 /* ── 4. FAQ 질문 주제 비중 막대 — 양 끝만 둥글게 ────────────────────── */
 html:root[data-theme] .a248-fq-bar { border-radius: 7px !important; }
