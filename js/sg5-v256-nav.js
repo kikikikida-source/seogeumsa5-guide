@@ -187,7 +187,8 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
       /* v399 · 세그먼트가 없는 화면(홈)은 섹션만이 아니라 바로 아래 붙는 카드도 목차에 넣는다.
          (홈은 MY·오늘의 신문·입지·도보 카드가 모두 목차감이다 — 3차 UI/UX 5번) */
       qsa(':scope > section[id], :scope > .rv-free[id], :scope > div[id^="sg5"]', pane).forEach(function (x) {
-        if (x.getBoundingClientRect().height < 24) return;      /* 비어 있는 자리·숨은 카드 */
+        if (x.hasAttribute('hidden')) return;                    /* 숨어 있는 자리 */
+        try { if (getComputedStyle(x).display === 'none') return; } catch (e) {}
         var t = sectionTitle(x);
         if (t) out.push({ id: x.id, t: t });
       });
