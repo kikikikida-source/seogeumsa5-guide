@@ -83,6 +83,8 @@ html:root body .sg5ps-sec[data-sec="plan"] .sg5ps-group:first-of-type > .sg5ps-m
 
 /* ══ 7. 남은 44px 미달 — 손가락이 닿는 크기로 ═══════════════════════════════ */
 html:root body .sg5-more { min-height: 44px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+/* v407.1 — 다크에서 '더보기'가 iOS 파랑(#0A84FF) 3.92:1 로 AA 미달이었다 */
+html:root[data-theme="dark"] body .sg5-more { color: #6FB3FF !important; }
 html:root body .sg5pb-vote button { min-height: 44px; }
 html:root body .a120-acc-btn { min-height: 44px; }
 html:root body #faqSearch,
