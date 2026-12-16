@@ -109,18 +109,34 @@ html:root body .um-layer-x:active { background: rgba(120,120,128,.24); }
      후보 4 — 용어사전: 상자 크게 보기 토글 (칩·검색·분류는 그대로)
      ══════════════════════════════════════════════════════════════════════════ */
   function glossN() {
-    var n = D.querySelectorAll('.gloss-chip').length;   /* 화면에 그려진 칩 수 = 실제 주제 수 */
-    if (n) return n;
+    /* 화면에 그려진 칩 수 — 분류·검색으로 좁혀지면 그 수 */
+    return D.querySelectorAll('.gloss-chip').length;
+  }
+  function glossTotal() {
     var all = W.__sg5GlossAll;
     try { if (typeof W.sg5GlossAll === 'function') all = W.sg5GlossAll(); } catch (e) {}
     return (all && typeof all === 'object') ? Object.keys(all).length : 0;
   }
   function paintToggleLabel(btn, open) {
-    var n = glossN();
-    var txt = open ? '접기' : ('전체 ' + (n ? n.toLocaleString('ko-KR') : '1,147') + '개 크게 보기');
+    var n = glossN(), total = glossTotal() || n || 1147;
+    var txt;
+    if (open) txt = '접기';
+    else if (n && n < total) txt = n.toLocaleString('ko-KR') + '개 크게 보기';   /* 분류·검색으로 좁힌 상태 */
+    else txt = '전체 ' + total.toLocaleString('ko-KR') + '개 크게 보기';
     if (btn.getAttribute('data-t') === (txt + (open ? '1' : '0'))) return;
     btn.setAttribute('data-t', txt + (open ? '1' : '0'));
     btn.innerHTML = txt + ' <i aria-hidden="true">' + (open ? '▴' : '▾') + '</i>';
+  }
+  /* 분류·검색으로 칩이 다시 그려지면 버튼 글자도 따라간다 */
+  function watchGloss(box) {
+    if (!box || box.__v407mo || !W.MutationObserver) return;
+    box.__v407mo = 1;
+    try {
+      new W.MutationObserver(function () {
+        var b = D.getElementById('sg5GlossToggle');
+        if (b) paintToggleLabel(b, box.classList.contains('is-open'));
+      }).observe(box, { childList: true });
+    } catch (e) {}
   }
   function buildGlossToggle() {
     var box = D.getElementById('glossChips');
@@ -140,6 +156,7 @@ html:root body .um-layer-x:active { background: rgba(120,120,128,.24); }
       });
       box.parentNode.insertBefore(btn, box.nextSibling);
     }
+    watchGloss(box);
     paintToggleLabel(btn, box.classList.contains('is-open'));
   }
 
