@@ -670,7 +670,7 @@ window.__SG5_GPU_ENGINE = function (M) {
   /* v311 — 대지·학교·운동장·블록 패치를 하나의 지오메트리에 모은다.
      예전에는 패치마다 메시 하나(드로우콜)였다. 5구역·6구역·학교·블록을 한 번에
      그리면 드로우콜이 20개 넘게 줄고, 경사면에서 겹치는 패치끼리도 순서가 안정된다. */
-  var GPATCH = null;
+  var GPATCH = null, GPITCHM = null;
   function patchInto(gb, poly, col, lift, cell) {
     cell = cell || 12;
     var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, i;
@@ -922,38 +922,59 @@ window.__SG5_GPU_ENGINE = function (M) {
       return out;
     }
     var outer = stadium(halfW, halfL, 10);
-    /* 판 높이 — 영역 안 지형의 가장 높은 곳 + 0.16 */
-    var maxH = -1e9;
-    for (i = 0; i < outer.length; i++) maxH = Math.max(maxH, M.hgt(outer[i][0], outer[i][1]));
+    /* v320.2 — 판 높이: 스타디움 안 지형의 가장 높은 곳.
+       예전에는 경계 꼭짓점과 중심만 봐서, 그 사이의 경사 지형이 판을 뚫고 올라와
+       운동장이 조각나 보였다. 경계를 촘촘히(변마다 4등분) + 내부 격자(25×17) 표본으로 잡는다. */
+    var maxH = -1e9, m = outer.length;
+    for (i = 0; i < m; i++) {
+      var b1 = outer[i], b2 = outer[(i + 1) % m];
+      for (var t = 0; t < 4; t++) {
+        var sx2 = b1[0] + (b2[0] - b1[0]) * t / 4, sz2 = b1[1] + (b2[1] - b1[1]) * t / 4;
+        maxH = Math.max(maxH, M.hgt(sx2, sz2));
+      }
+    }
     maxH = Math.max(maxH, M.hgt(c[0], c[1]));
-    var y = maxH + 0.16;
-    var m = outer.length;
+    var straight = Math.max(0.1, halfL - halfW);
+    for (var gu = -12; gu <= 12; gu++) {
+      for (var gv = -8; gv <= 8; gv++) {
+        var lu = gu / 12 * halfL, lv = gv / 8 * halfW, au = Math.abs(lu);
+        var inside = au <= straight ? true : ((au - straight) * (au - straight) + lv * lv) <= halfW * halfW;
+        if (!inside) continue;
+        maxH = Math.max(maxH, M.hgt(c[0] + bx * lu + px * lv, c[1] + bz * lu + pz * lv));
+      }
+    }
+    /* 대지 패치(0.17)보다 넉넉히 띄운다 — 예전 0.16 은 최고 지점에서 대지와 1cm 차이로 붙어 있었다 */
+    var y = maxH + 0.30;
     for (i = 0; i < m; i++) {
       var a1 = outer[i], a2 = outer[(i + 1) % m];
       gb.quad([a1[0], M.hgt(a1[0], a1[1]) - 0.32, a1[1]], [a2[0], M.hgt(a2[0], a2[1]) - 0.32, a2[1]],
               [a2[0], y, a2[1]], [a1[0], y, a1[1]], skirt);
     }
     function scaled(k) { return stadium(halfW * k, halfL * k, 10); }
-    flatPoly(gb, outer, y, track);
-    var inner = scaled(0.84);
-    flatPoly(gb, inner, y + 0.010, turf);
-    flatPoly(gb, scaled(0.66), y + 0.018, turf2);
-    flatBand(gb, inner, scaled(0.855), y + 0.030, line);
-    flatBand(gb, scaled(0.965), scaled(0.978), y + 0.030, line);
-    /* 하프라인 + 센터서클 */
-    var straight = Math.max(1.0, halfL - halfW);
-    var tw = 0.22, yl = y + 0.034;
-    gb.quad([c[0] - bx * tw, yl, c[1] - bz * tw], [c[0] + bx * tw, yl, c[1] + bz * tw],
-            [c[0] + bx * tw + px * halfW * 0.84, yl, c[1] + bz * tw + pz * halfW * 0.84],
-            [c[0] - bx * tw + px * halfW * 0.84, yl, c[1] - bz * tw + pz * halfW * 0.84], line);
+    /* v320.2 — 겹침 없는 고리 분할. 예전에는 트랙·잔디·라인을 1cm 간격으로 포개 그려
+       먼 거리에서 깊이 정밀도가 모자라 삼각형 조각으로 찢어졌다(z-fighting).
+       이제 모두 같은 높이 y 의 맞붙은 고리(띠)로만 채운다 — 겹치는 면이 없다. */
+    flatBand(gb, outer, scaled(0.978), y, track);           /* 트랙 바깥 띠 */
+    flatBand(gb, scaled(0.978), scaled(0.965), y, line);    /* 외곽 레인 라인 */
+    flatBand(gb, scaled(0.965), scaled(0.855), y, track);   /* 트랙 안쪽 띠 */
+    flatBand(gb, scaled(0.855), scaled(0.84), y, line);     /* 안쪽 레인 라인 */
+    flatBand(gb, scaled(0.84), scaled(0.66), y, turf);      /* 잔디 바깥 고리 */
+    flatPoly(gb, scaled(0.66), y, turf2);                   /* 잔디 가운데 */
+    /* 하프라인 + 센터서클 — 잔디 위에 겹쳐 그리는 페인트 표시라 polygonOffset 재질(matLine)의
+       별도 메시(GPITCHM)로 모은다(같은 판에 겹쳐 넣으면 여기서도 z-fighting 이 난다). */
+    if (!GPITCHM) return;
+    var tw = 0.22, yl = y + 0.04;
+    GPITCHM.quad([c[0] - bx * tw, yl, c[1] - bz * tw], [c[0] + bx * tw, yl, c[1] + bz * tw],
+                 [c[0] + bx * tw + px * halfW * 0.84, yl, c[1] + bz * tw + pz * halfW * 0.84],
+                 [c[0] - bx * tw + px * halfW * 0.84, yl, c[1] - bz * tw + pz * halfW * 0.84], line);
     var cr = halfW * 0.26, off = 0.22, seg = 22, k2;
     for (k2 = 0; k2 < seg; k2++) {
       var th0 = k2 / seg * Math.PI * 2, th1 = (k2 + 1) / seg * Math.PI * 2;
       var a0 = [c[0] + Math.cos(th0) * cr, c[1] + Math.sin(th0) * cr];
       var a3 = [c[0] + Math.cos(th1) * cr, c[1] + Math.sin(th1) * cr];
       var b0 = [c[0] + Math.cos(th0) * (cr + off), c[1] + Math.sin(th0) * (cr + off)];
-      var b1 = [c[0] + Math.cos(th1) * (cr + off), c[1] + Math.sin(th1) * (cr + off)];
-      gb.quad([a0[0], yl, a0[1]], [b0[0], yl, b0[1]], [b1[0], yl, b1[1]], [a3[0], yl, a3[1]], line);
+      var b1c = [c[0] + Math.cos(th1) * (cr + off), c[1] + Math.sin(th1) * (cr + off)];
+      GPITCHM.quad([a0[0], yl, a0[1]], [b0[0], yl, b0[1]], [b1c[0], yl, b1c[1]], [a3[0], yl, a3[1]], line);
     }
   }
   /* ══ v317 · 정자(파고라)·놀이터 기구 ═══════════════════════════
@@ -1194,10 +1215,13 @@ window.__SG5_GPU_ENGINE = function (M) {
        5면(아래면 제외) × 2삼각형 = 10삼각형. 실루엣이 회색 판에서 벗어난다. */
     if (gbRoof && w > 12 && d > 9) {
       var rr = (b.rot || 0) * Math.PI / 180, cr2 = Math.cos(rr), sr2 = Math.sin(rr);
-      function RP(lx, lz, y) { return [b.x + lx * cr2 + lz * sr2, y, b.z - lx * sr2 + lz * cr2]; }
+      /* v320.2 — RP 는 [x, z] 를 돌려준다(예전엔 [x, 0, z] 를 돌려주고 아래 quad 가 q[1] 을 z 로
+         써서 옥탑 구조물 5면이 모두 z=0 평면에 뜬 회색 판 조각으로 그려졌다 — 하늘에 둥둥 뜬
+         '회색 사각형'의 원인). */
+      function RP(lx, lz) { return [b.x + lx * cr2 + lz * sr2, b.z - lx * sr2 + lz * cr2]; }
       var bw2 = Math.min(w * 0.30, 9), bd2 = Math.min(d * 0.42, 6.2), bh2 = 3.6;
       var lx0 = w * 0.22 - bw2 / 2, lz0 = -bd2 / 2;
-      var q1 = RP(lx0, lz0, 0), q2 = RP(lx0 + bw2, lz0, 0), q3 = RP(lx0 + bw2, lz0 + bd2, 0), q4 = RP(lx0, lz0 + bd2, 0);
+      var q1 = RP(lx0, lz0), q2 = RP(lx0 + bw2, lz0), q3 = RP(lx0 + bw2, lz0 + bd2), q4 = RP(lx0, lz0 + bd2);
       var cTop = [roofTint[0] * 0.94, roofTint[1] * 0.94, roofTint[2] * 0.96];
       var cSide = [roofTint[0] * 0.86, roofTint[1] * 0.86, roofTint[2] * 0.90];
       gbRoof.quad([q1[0], y1 + bh2, q1[1]], [q4[0], y1 + bh2, q4[1]], [q3[0], y1 + bh2, q3[1]], [q2[0], y1 + bh2, q2[1]], cTop);
@@ -1873,6 +1897,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     wipe(gStatic);
     P = pal();
     GPATCH = new GB();
+    GPITCHM = new GB();
     buildGroundBase();
     buildHills();
     buildTerrain();
@@ -1887,6 +1912,10 @@ window.__SG5_GPU_ENGINE = function (M) {
     var pmAll = GPATCH.mesh(matFlat2, false);
     if (pmAll) { pmAll.name = 'patches'; pmAll.castShadow = false; pmAll.receiveShadow = true; gStatic.add(pmAll); }
     GPATCH = null;
+    /* v320.2 — 운동장 페인트 선(하프라인·센터서클). matLine 의 polygonOffset 으로 판 위에 얹는다 */
+    var pmLine = GPITCHM.mesh(matLine, false);
+    if (pmLine) { pmLine.name = 'pitchmarks'; pmLine.castShadow = false; pmLine.receiveShadow = false; gStatic.add(pmLine); }
+    GPITCHM = null;
     skyMat.uniforms.cTop.value.setHex(P.sky.top).convertSRGBToLinear();
     skyMat.uniforms.cMid.value.setHex(P.sky.mid).convertSRGBToLinear();
     skyMat.uniforms.cHor.value.setHex(P.sky.hor).convertSRGBToLinear();
@@ -1925,7 +1954,7 @@ window.__SG5_GPU_ENGINE = function (M) {
     V3.set(o.cam.x + o.fwd.x, o.cam.y + o.fwd.y, o.cam.z + o.fwd.z);
     camera.lookAt(V3);
     camera.fov = 2 * Math.atan((o.VH * 0.5) / Math.max(40, o.focal)) * 180 / Math.PI;
-    camera.near = o.mode === 'window' ? 0.06 : 0.6;
+    camera.near = o.mode === 'window' ? 0.06 : 1.5;   /* v320.2 — 단지 뷰 근평면 0.6→1.5(깊이 정밀도 2.5배, 최소 카메라 거리 70m 라 안전) */
     camera.far = 7200;
     camera.updateProjectionMatrix();
     /* v273 의 VCY(하단 독 보정)를 그대로 재현 — 투영 중심을 위로 올린다 */
