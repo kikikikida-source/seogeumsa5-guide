@@ -26,7 +26,9 @@
         · 해운대센텀트루엘1단지(반여동 1682·2019년 준공) 전용 59.9663㎡ 2026년 계약 건 —
           신고 10건 중 계약해제 1건을 뺀 9건. 최고 3억 3,000만(2026-10-12, 23층),
           10~12월 4건 평균 3억 2,075만, 1~12월 평균 3억 2,111만.
-          반여동 668-1에서 도보 9분(약 600m, 카카오맵 경로).
+          반여동 668-1에서 도보 9분(약 600m, 카카오맵 경로). 같은 반여동 2024년 준공
+          드파인센텀(반여동 1699·750세대·반여1의2구역 재개발) 전용 59.9761·59.993㎡ 2026년
+          계약 8건(해제 1건 제외) 5.78억~6.20억·평균 6억 125만 — 카드 각주로 함께 적는다.
         · 양정포레힐즈스위첸1단지(양정동 531·2024년 준공) 전용 59.9359·59.9981㎡ 2026년 계약 건 —
           신고 34건 중 계약해제 2건을 뺀 32건. 최고 6억 5,000만(2026-05-12, 18층),
           10~12월 8건 평균 6억 2,888만, 1~11월 평균 6억 1,883만.
@@ -165,7 +167,7 @@
         top: 330000000, topMonth: 10, topWhen: '10.12 · 23층',
         avg: 321111111,
         avgLabel: '1~12월 평균',
-        note: '2019년 준공 단지와 비교한 값이라 신축·분양 프리미엄과 층·향 차이를 함께 보세요. 올해 거래가 9건으로 적어 표본이 작습니다.',
+        note: '바로 옆 2019년 준공 단지라 신축·분양 프리미엄이 크게 잡힙니다. 같은 반여동 2024년 준공 드파인센텀 59㎡는 5.78억~6.20억(8건·해제 1건 제외)으로 분양가와 비슷한 수준입니다.',
         pts: [
           [2, 1, 18, 328000000], [2, 21, 24, 319000000],
           [3, 2, 13, 315000000],
@@ -630,17 +632,35 @@
 
   /* ④-a 분양가 vs 옆 단지 실거래 (산점도) — 단지마다 비교 단지·면적이 달라 값으로 만든다 */
   function tradeDiff(tr) { return [tr.band[0] - tr.recent, tr.band[1] - tr.recent]; }
-  function tradeHeadline(tr) {
+  /* 분양가 밴드가 최근 평균보다 위/아래/걸침인지 */
+  function tradeKind(tr) {
     var d = tradeDiff(tr);
-    var dir = (d[0] >= 0 && d[1] >= 0) ? '높습니다' : ((d[0] <= 0 && d[1] <= 0) ? '낮습니다' : '비슷합니다');
-    return '같은 ' + tr.area + ', 분양가가 최근 실거래보다 ' + dir;
+    if (d[0] >= 0 && d[1] >= 0) return 'hi';
+    if (d[0] <= 0 && d[1] <= 0) return 'lo';
+    return 'in';
   }
+  function tradeHeadline(tr) {
+    var k = tradeKind(tr);
+    var tail = k === 'in' ? '최근 실거래와 비슷합니다' : ('최근 실거래보다 ' + (k === 'hi' ? '높습니다' : '낮습니다'));
+    return '같은 ' + tr.area + ', 분양가가 ' + tail;
+  }
+  /* 짧은 형태 — 카톡 카드 한 줄 */
   function tradeGapText(tr) {
-    var d = tradeDiff(tr);
+    var d = tradeDiff(tr), k = tradeKind(tr);
+    if (k === 'in') return '분양가 범위 안에 최근 평균 ' + wonManWon(tr.recent) + '이 들어옵니다';
     var lo = Math.min(Math.abs(d[0]), Math.abs(d[1])), hi = Math.max(Math.abs(d[0]), Math.abs(d[1]));
-    var dir = (d[0] >= 0 && d[1] >= 0) ? '높습니다.' : ((d[0] <= 0 && d[1] <= 0) ? '낮습니다.' : '비슷합니다.');
-    if (hi < 1e4) return '1만 원 안쪽으로 ' + dir;
-    return wonManWon(lo) + '~' + wonManWon(hi) + ' ' + dir;
+    if (hi < 1e4) return '최근 평균과 1만 원 안쪽 차이입니다';
+    return '최근 평균보다 ' + wonManWon(lo) + '~' + wonManWon(hi) + ' ' + (k === 'hi' ? '높습니다' : '낮습니다');
+  }
+  /* 긴 형태 — 화면 카드 문장 */
+  function tradeGapSentence(tr) {
+    var t = tradeBandText(tr), k = tradeKind(tr), d = tradeDiff(tr);
+    if (k === 'in') return t + ' 안에 최근 평균 ' + wonManWon(tr.recent) + '이 들어옵니다.';
+    var lo = Math.min(Math.abs(d[0]), Math.abs(d[1])), hi = Math.max(Math.abs(d[0]), Math.abs(d[1]));
+    return t + '는 최근 평균보다 ' + wonManWon(lo) + '~' + wonManWon(hi) + ' ' + (k === 'hi' ? '높습니다.' : '낮습니다.');
+  }
+  function tradeBandText(tr) {
+    return tr.bandName + ' 분양가(' + eok2f(tr.band[0]) + '~' + eok2f(tr.band[1]) + ')';
   }
 
   function cardTrade(s) {
@@ -717,8 +737,7 @@
       + svg
       + '<p class="pv-facts"><b>' + tradeHeadline(tr) + '</b>'
       + '<span>' + tr.recentLabel + ' ' + wonManWon(tr.recent) + ' · ' + tr.avgLabel + ' ' + wonManWon(tr.avg) + ' · 최고 ' + wonManWon(tr.top) + ' (' + tr.topWhen + ').</span>'
-      + '<span>' + tr.bandName + ' 분양가(' + eok2f(tr.band[0]) + '~' + eok2f(tr.band[1]) + ')는 최근 평균보다 <b>'
-      + tradeGapText(tr) + '</b></span>'
+      + '<span><b>' + tradeGapSentence(tr) + '</b></span>'
       + '<span>' + tr.note + '</span></p>'
       + '</div>';
   }
@@ -974,8 +993,7 @@
       y += 34;
       tx('최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
       y += 30;
-      var higher = (tradeDiff(tr)[0] >= 0 && tradeDiff(tr)[1] >= 0);
-      tx('분양가가 최근 평균보다 ' + tradeGapText(tr), L, y + 12, 22, 900, higher ? '#B7500F' : '#0E7A66');
+      tx(tradeGapText(tr), L, y + 12, 22, 900, tradeKind(tr) === 'lo' ? '#0E7A66' : '#B7500F');
       y += 42;
     } else {
       tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0A63C4');
@@ -1014,7 +1032,7 @@
       var tr = s.trade;
       out += '\n옆 단지 ' + tr.name + ' ' + tr.area + ' ' + tr.rangeLabel + ' ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)\n'
         + '· 최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원\n'
-        + '· ' + tr.bandName + ' 분양가가 최근 평균보다 ' + tradeGapText(tr) + '\n';
+        + '· ' + tradeGapSentence(tr) + '\n';
     }
     out += '\n출처: 청약홈 입주자모집공고(2026. 12. 11.)·국토교통부 실거래가 공개시스템. '
       + '분양가는 층별 최저~최고이며 발코니 확장·옵션·취득세는 별도입니다.';
