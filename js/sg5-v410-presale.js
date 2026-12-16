@@ -993,7 +993,7 @@
       y += 34;
       tx('최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
       y += 30;
-      tx(tradeGapText(tr), L, y + 12, 22, 900, tradeKind(tr) === 'lo' ? '#0E7A66' : '#B7500F');
+      tx((tradeKind(tr) === 'in' ? '' : '분양가가 ') + tradeGapText(tr), L, y + 12, 22, 900, tradeKind(tr) === 'lo' ? '#0E7A66' : '#B7500F');
       y += 42;
     } else {
       tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0A63C4');
