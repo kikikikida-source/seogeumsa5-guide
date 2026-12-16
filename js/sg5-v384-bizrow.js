@@ -42,8 +42,10 @@
     '#biz-status .sg5row-t{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto;}',
     '#biz-status .sg5row-k{font-size:10.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3;',
     '  color:var(--sky-ink-3,#6b7a8d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '#biz-status .sg5row-h{font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.28;',
-    '  color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    /* v406 · 부제 한 줄 잘림 → 최대 2줄 클램프(문장이 온전히 읽히게) */
+    '#biz-status .sg5row-h{font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.35;',
+    '  color:inherit;white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;',
+    '  -webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.7em;word-break:keep-all;}',
     '#biz-status .sg5row-b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;',
     '  gap:3px;height:30px;padding:0 10px;border-radius:999px;background:rgba(49,130,246,.08);',
     '  color:#3182f6;font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1;}',

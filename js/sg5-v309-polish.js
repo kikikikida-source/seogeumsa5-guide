@@ -127,15 +127,16 @@
     if (inner) {
       var I = inner.style;
       I.setProperty('background-color', 'transparent', 'important');
+      /* v406 · 유리 탭바 비침 해소 — 라이트 .86/.80 · 다크 .92/.88 로 알파를 올린다(유리 질감은 inset 하이라이트로 유지) */
       I.setProperty('background-image', d
-        ? 'linear-gradient(180deg,rgba(58,80,110,.44) 0%,rgba(14,24,40,.36) 100%)'
-        : 'linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(236,245,255,.46) 100%)', 'important');
+        ? 'linear-gradient(180deg,rgba(28,40,60,.92) 0%,rgba(18,26,40,.88) 100%)'
+        : 'linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(238,246,255,.80) 100%)', 'important');
       I.setProperty('border', d ? '1px solid rgba(255,255,255,.20)' : '1px solid rgba(255,255,255,.72)', 'important');
       I.setProperty('box-shadow', d
         ? '0 14px 32px -16px rgba(2,10,26,.7), inset 0 1px 0 rgba(255,255,255,.22)'
         : '0 12px 30px -16px rgba(12,32,64,.42), inset 0 1px 0 rgba(255,255,255,.9)', 'important');
-      I.setProperty('-webkit-backdrop-filter', 'blur(20px) saturate(180%)', 'important');
-      I.setProperty('backdrop-filter', 'blur(20px) saturate(180%)', 'important');
+      I.setProperty('-webkit-backdrop-filter', 'blur(24px) saturate(180%)', 'important');
+      I.setProperty('backdrop-filter', 'blur(24px) saturate(180%)', 'important');
     }
     /* 이동하는 파란 물방울은 DOM 에서도 없앤다 */
     $$('.sg5-liq-drop', bar).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
