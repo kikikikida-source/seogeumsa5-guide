@@ -1,10 +1,18 @@
 /* ============================================================================
-   v404.3 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
+   v405.2 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
+   ────────────────────────────────────────────────────────────────────────────
+   v405.2 에서 바꾼 것 — [NO_VW] 의 진짜 원인 수정 (혼합 콘텐츠)
+     · domain 파라미터를 스킴 없이 호스트만 넘기면 브이월드 초기화 스크립트가
+       `isUserDomain.indexOf('https:') < 0` 으로 판단해 하위 엔진 스크립트를 http:// 로
+       document.write 한다. https 화면에서 그 요청은 혼합 콘텐츠로 차단되고,
+       초기화 스크립트 자체는 200 으로 응답하므로 화면에는 [NO_VW] 만 떴다.
+     · → domain 을 `https://호스트` 로 넘기고(vworld-3d.html 정적 <script> · 이 파일 API_SRC),
+       실패 시 iframe 이 엔진 alert 원문·http/https 혼재 여부를 부모 카드로 넘긴다.
    ────────────────────────────────────────────────────────────────────────────
    무엇을 하나
      · 통합 지도(.um-card) 머리줄에 `3D` / `2D` 토글 버튼 하나를 붙인다.
      · 처음 `3D` 를 누른 순간에만 `#um3dWrap` 안에 정적 페이지
-       <iframe id="um3dFrame" src="/vworld-3d.html?v=4051"> 를 만들어 3D 지도를 띄운다.
+       <iframe id="um3dFrame" src="/vworld-3d.html?v=4052"> 를 만들어 3D 지도를 띄운다.
        첫 화면·기본 2D 상태에서는 iframe·브이월드 요청 0건.
      · 3D 위에 서금사5구역(강조)과 주변 정비구역 경계·이름표를 올린다.
        (자료: window.SG5_BUSAN_ZONES — 2D 지도와 같은 데이터. 그리기는 iframe 안에서 한다)
@@ -39,10 +47,14 @@
   /* ── 설정 ─────────────────────────────────────────────────────────────── */
   var KEY = '089FECCC-BA37-4300-BC3A-70A56F2FB44F';
   var DOMAIN = 'seogeumsa5-guide.vercel.app';
+  /* v405.2 — domain 은 스킴 포함(`https://호스트`)으로 넘긴다.
+     호스트만 넘기면 브이월드 초기화 스크립트가 하위 엔진 스크립트를 http:// 로 내리고,
+     https 화면에서 혼합 콘텐츠로 차단되어 window.vw 가 생기지 않는다([NO_VW] 의 원인). */
+  var DOMAIN_PARAM = 'https://' + DOMAIN;
   /* 안내·디버그용 표기 (실제 요청은 /vworld-3d.html 의 정적 <script> 가 보낸다) */
   var API_SRC = 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0'
-    + '&apiKey=' + encodeURIComponent(KEY) + '&domain=' + encodeURIComponent(DOMAIN);
-  var FRAME_SRC = '/vworld-3d.html?v=4051';
+    + '&apiKey=' + encodeURIComponent(KEY) + '&domain=' + encodeURIComponent(DOMAIN_PARAM);
+  var FRAME_SRC = '/vworld-3d.html?v=4052';
 
   /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
   var SITE = { lon: 129.097048, lat: 35.216347 };
@@ -494,12 +506,13 @@
     if (t === 'init-start') { S.started = true; return; }
     if (t === 'init-callback') { return; }
 
-    if (t === 'runtime-error' || t === 'console-error') {
+    if (t === 'runtime-error' || t === 'console-error' || t === 'vw-alert') {
       var em = String(d.detail || '').slice(0, 160);
       if (em && S.engineMsgs.indexOf(em) < 0) {
         S.engineMsgs.push(em);
         if (S.engineMsgs.length > 6) S.engineMsgs.shift();
       }
+      /* v405.2 — 브이월드 엔진 alert 원문은 안내 카드에 그대로 붙는다(엔진: …) */
       return;
     }
 
@@ -508,8 +521,12 @@
       return;
     }
     if (t === 'no-vw') {
+      var engInfo = (d.info && d.info.engine) || null;
       if (d.code === 'SCRIPT_NETWORK') {
         fail3d('브이월드 3D 지도 스크립트를 받지 못했습니다. 네트워크·국내 회선 여부를 확인해 주세요.', 'SCRIPT_NETWORK');
+      } else if (d.code === 'MIXED_CONTENT' || (engInfo && engInfo.mixed)) {
+        fail3d('브이월드 3D 엔진 스크립트가 http:// 주소로 내려와 https 화면에서 차단됐습니다. (혼합 콘텐츠)', 'MIXED_CONTENT');
+        if (d.detail && S.lastError) S.lastError.detail = String(d.detail).slice(0, 200);
       } else {
         var hostNote = '';
         if (d.info && d.info.domainOk === false) {

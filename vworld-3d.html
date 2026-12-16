@@ -5,17 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>서금사5구역 · 브이월드 3D 지도</title>
 <!--
-  v404.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
+  v405.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
   ────────────────────────────────────────────────────────────────────────────
   · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
-    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4051"> 를 만들어 불러온다.
+    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4052"> 를 만들어 불러온다.
   · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
     동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
     document.write() 가 무시되어 window.vw 가 생기지 않는다.
     → 이 페이지에서는 공식 가이드 그대로 <head> 에 정적 동기 <script> 로 넣는다.
-  · domain 파라미터는 실제 서비스 호스트(seogeumsa5-guide.vercel.app)와 같아야 한다.
-  · 실패하면 실제 원인(스크립트 네트워크 실패 / window.vw 미정의 / 키·도메인 /
-    Map 초기화 오류 / ws3dInitCallBack 시간 초과 / viewer 없음)을 부모에 그대로 알린다.
+  · v405.2 원인 규명 — `domain` 파라미터에 스킴 없이 호스트만 넘기면
+    (domain=seogeumsa5-guide.vercel.app) 브이월드 초기화 스크립트가
+    `isUserDomain.indexOf('https:') < 0` 으로 판단해 하위 엔진 스크립트를 **http://** 로
+    document.write 한다. https 화면에서는 그 요청이 혼합 콘텐츠로 차단되어
+    window.vw 가 만들어지지 않고, 정작 초기화 스크립트 자체는 200 으로 응답하므로
+    화면에는 [NO_VW] 만 떴다. → domain 을 `https://호스트` 형태(스킴 포함)로 넘겨
+    엔진이 https 주소를 쓰도록 고쳤다. (또는 domain 을 아예 빼면 location.protocol 을 따른다.)
+  · 실패하면 실제 원인(스크립트 네트워크 실패 / window.vw 미정의 / 엔진 alert 문구 /
+    Map 초기화 / ws3dInitCallBack 시간 초과 / viewer 없음)을 부모에 그대로 알린다.
 -->
 <style>
   html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#0B1220; }
@@ -51,6 +57,7 @@
     note: note,
     log: log,
     domain: 'seogeumsa5-guide.vercel.app',
+    domainParam: 'https://seogeumsa5-guide.vercel.app',
     setScriptError: function (src, msg) {
       scriptErr = { src: String(src || ''), msg: String(msg || 'script error') };
       note('script-error', scriptErr.src + ' / ' + scriptErr.msg);
@@ -87,6 +94,16 @@
     };
   } catch (e) {}
 
+  /* 브이월드 엔진이 alert() 로 띄우는 인증키·도메인 오류 문구도 부모가 볼 수 있게 (v405.2)
+     → iframe 안 alert 창은 화면을 멈추므로 창은 띄우지 않고 문구만 부모 카드로 넘긴다. */
+  try {
+    W.alert = function (msg) {
+      var txt = String(msg == null ? '' : msg).slice(0, 240);
+      note('alert', txt);
+      send('vw-alert', { detail: txt });
+    };
+  } catch (e) {}
+
   send('hello', {
     href: String(W.location.href),
     host: W.location.hostname,
@@ -95,8 +112,9 @@
   });
 })();
 </script>
-<!-- 브이월드 WebGL 3D 지도 API 3.0 — 정적 동기 로드 (내부 document.write 실행을 위해 반드시 파서 동기 <script>) -->
-<script type="text/javascript" src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=089FECCC-BA37-4300-BC3A-70A56F2FB44F&domain=seogeumsa5-guide.vercel.app" onerror="window.__sg5vw && window.__sg5vw.setScriptError(this.src, 'script onerror (network blocked)')"></script>
+<!-- 브이월드 WebGL 3D 지도 API 3.0 — 정적 동기 로드 (내부 document.write 실행을 위해 반드시 파서 동기 <script>)
+     domain 은 반드시 스킴을 포함한 `https://호스트` 형태 — 호스트만 넘기면 엔진이 http:// 로 내려와 혼합 콘텐츠로 막힌다. -->
+<script type="text/javascript" src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=089FECCC-BA37-4300-BC3A-70A56F2FB44F&domain=https%3A%2F%2Fseogeumsa5-guide.vercel.app" onerror="window.__sg5vw && window.__sg5vw.setScriptError(this.src, 'script onerror (network blocked)')"></script>
 </head>
 <body>
 <div id="sg5vwMap" aria-label="브이월드 3D 지도"></div>
@@ -119,6 +137,9 @@
   var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
   var READY_TIMEOUT = 30000;
   var DOMAIN = 'seogeumsa5-guide.vercel.app';
+  /* v405.2 — 브이월드 스크립트에 넘기는 domain 값은 스킴까지 포함해야 한다.
+     (호스트만 넘기면 엔진이 하위 스크립트를 http:// 로 내려 https 화면에서 혼합 콘텐츠로 막힌다) */
+  var DOMAIN_PARAM = 'https://' + DOMAIN;
 
   var state = {
     map: null,
@@ -217,6 +238,32 @@
     return W.Cesium || (W.ws3d && W.ws3d.Cesium) || (W.vw && W.vw.Cesium) || null;
   }
 
+  /* ── 엔진 하위 스크립트 진단 (v405.2) ──────────────────────────────────
+     webglMapInit.js.do 가 document.write 로 넣은 <script> 들을 그대로 읽어,
+     https 화면에 http:// 요청이 섞였는지(혼합 콘텐츠)·로드에 실패한 것이 있는지 본다. */
+  function engineScripts() {
+    var out = { list: [], http: 0, https: 0, mixed: false, failed: [] };
+    try {
+      var ss = D.querySelectorAll('script[src*="vworld.kr"]');
+      for (var i = 0; i < ss.length && i < 8; i++) {
+        var s = String(ss[i].src || '');
+        out.list.push(s.replace(/^https?:\/\//, '').slice(0, 130));
+        if (/^http:\/\//i.test(s)) out.http++;
+        else if (/^https:\/\//i.test(s)) out.https++;
+      }
+      if (W.location.protocol === 'https:' && out.http > 0) out.mixed = true;
+    } catch (e) {}
+    try {
+      var rs = (W.performance && W.performance.getEntriesByType) ? W.performance.getEntriesByType('resource') : [];
+      for (var j = 0; j < rs.length && out.failed.length < 5; j++) {
+        var n = String(rs[j].name || '');
+        if (n.indexOf('vworld.kr') < 0) continue;
+        if (!rs[j].transferSize && !rs[j].decodedBodySize) out.failed.push(n.replace(/^https?:\/\//, '').slice(0, 130));
+      }
+    } catch (e) {}
+    return out;
+  }
+
   /* ── 엔진 읽기 상태 진단 ─────────────────────────────────────────────── */
   function probeVw() {
     var vw = W.vw;
@@ -229,7 +276,7 @@
       hasCesium: !!cesium(),
       hasWs3d: !!W.ws3d,
       host: W.location.hostname,
-      domainParam: DOMAIN,
+      domainParam: DOMAIN_PARAM,
       domainOk: W.location.hostname === DOMAIN,
       scripts: []
     };
@@ -246,6 +293,8 @@
 
   if (!probe.hasVw) {
     var se = chan.scriptError && chan.scriptError();
+    var eng = engineScripts();
+    probe.engine = eng;
     var hostNote = probe.domainOk ? '' : (' 현재 호스트(' + probe.host + ')가 domain 파라미터(' + DOMAIN + ')와 다릅니다.');
     if (se) {
       send('no-vw', {
@@ -253,10 +302,17 @@
         detail: '브이월드 3D 스크립트를 받지 못했습니다. (script onerror — 네트워크 차단·국내 회선 확인)' + hostNote,
         info: probe
       });
+    } else if (eng.mixed) {
+      send('no-vw', {
+        code: 'MIXED_CONTENT',
+        detail: '브이월드 엔진 스크립트가 http:// 주소로 내려와 https 화면에서 차단됐습니다. (http ' + eng.http + '개 · https ' + eng.https + '개)' + hostNote,
+        info: probe
+      });
     } else {
       send('no-vw', {
         code: 'NO_VW',
-        detail: '스크립트는 응답했지만 3D 모듈(window.vw)이 만들어지지 않았습니다. (document.write 미실행 또는 인증키·도메인 권한 오류)' + hostNote,
+        detail: '스크립트는 응답했지만 3D 모듈(window.vw)이 만들어지지 않았습니다. (document.write 미실행 또는 인증키·도메인 권한 오류)'
+          + (eng.failed.length ? ' · 응답 없던 엔진 파일: ' + eng.failed[0] : '') + hostNote,
         info: probe
       });
     }
