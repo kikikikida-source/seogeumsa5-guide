@@ -349,6 +349,14 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
       return true;
     } catch (e) { return false; }
   }
+  /* 받침 유무에 맞춰 '으로 / 로' — '6구역으로', '명장2로' */
+  function withRo(str) {
+    var t = String(str || '');
+    var c = t ? t.charCodeAt(t.length - 1) : 0;
+    var jong = (c >= 0xAC00 && c <= 0xD7A3) ? (c - 0xAC00) % 28 !== 0
+      : (c >= 0x3131 && c <= 0x314E ? 'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'.indexOf(String.fromCharCode(c)) >= 0 : false);
+    return t + (jong ? '으로' : '로');
+  }
   function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 6); } catch (e) {} }
 
   var TYPE_COLOR = {
@@ -701,7 +709,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
         lon: ll ? ll[1] : null,
         alt: z.poly ? 760 : 520
       });
-      toast('3D 지도에서 ' + (z.n || '구역') + ' 로 이동했어요', 2200);
+      toast('3D 지도에서 ' + withRo(z.n || '구역') + ' 이동했어요', 2200);
       return;
     }
     var m = map2d();
@@ -712,7 +720,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
     try { m.flyTo(ll, zoomFor(z), { duration: .7 }); } catch (e) { try { m.setView(ll, zoomFor(z)); } catch (e2) {} }
     highlight2d(z, ll);
     /* 이동한 구역을 놓치지 않게 한 줄로 알린다. 자세한 정보는 그 구역을 누르면 열린다. */
-    toast((z.n || '구역') + (stageOf(z) ? ' · ' + stageOf(z) : '') + ' 로 이동했어요', 2400);
+    toast(withRo((z.n || '구역') + (stageOf(z) ? ' · ' + stageOf(z) : '')) + ' 이동했어요', 2400);
   }
 
   /* ── 7) 도구 동작 ────────────────────────────────────────────────────── */
