@@ -379,7 +379,7 @@
     '#sg5PresaleAnalysis .pv-gl{fill:var(--pv-ink3);font-size:10px;font-variant-numeric:tabular-nums;}',
     '#sg5PresaleAnalysis .pv-band{fill:var(--pv-band);}',
     '#sg5PresaleAnalysis .pv-band-l{fill:var(--pv-orange);font-size:10.5px;font-weight:900;}',
-    '#sg5PresaleAnalysis .pv-halo{fill:var(--pv-card);opacity:.90;}',
+    '#sg5PresaleAnalysis .pv-halo{fill:var(--pv-card);opacity:.96;}',
     '#sg5PresaleAnalysis .pv-pt{fill:var(--pv-teal);}',
     '#sg5PresaleAnalysis .pv-avg{stroke:var(--pv-ink2);stroke-width:1.4;stroke-dasharray:5 4;fill:none;}',
     '#sg5PresaleAnalysis .pv-avg-l{fill:var(--pv-ink2);font-size:10px;}',
@@ -558,14 +558,19 @@
   /* ④-a 분양가 vs 옆 단지 실거래 (산점도) */
   function cardTrade(s) {
     var tr = s.trade;
-    var VW = 360, VH = 232, PL = 34, PR = 8, PT = 26, PB = 24;
+    var VW = 360, VH = 236, PL = 36, PR = 10, PT = 24, PB = 24;
     var x0 = PL, x1 = VW - PR, y0 = PT, y1 = VH - PB;
-    var yMin = 5.4, yMax = 8.0;
+    var loV = Infinity, hiV = -Infinity;
+    tr.pts.forEach(function (p) { loV = Math.min(loV, p[3]); hiV = Math.max(hiV, p[3]); });
+    var yMin = Math.floor((Math.min(loV, tr.band[0]) / 1e8 - 0.15) * 10) / 10;
+    var yMax = Math.ceil((Math.max(hiV, tr.band[1]) / 1e8 + 0.15) * 10) / 10;
     function X(m) { return x0 + (m - 1) / 10 * (x1 - x0); }
     function Y(won) { return y1 - ((won / 1e8) - yMin) / (yMax - yMin) * (y1 - y0); }
 
     var grid = '', gl = '';
-    [5.5, 6.0, 6.5, 7.0, 7.5].forEach(function (v) {
+    var gv = [];
+    for (var g = Math.ceil(yMin / 0.5) * 0.5; g <= yMax + 1e-9; g += 0.5) gv.push(Math.round(g * 10) / 10);
+    gv.forEach(function (v) {
       var y = y1 - (v - yMin) / (yMax - yMin) * (y1 - y0);
       grid += '<line class="pv-grid" x1="' + x0 + '" y1="' + y.toFixed(1) + '" x2="' + x1 + '" y2="' + y.toFixed(1) + '"></line>';
       gl += '<text class="pv-gl" x="' + (x0 - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + v.toFixed(1) + '억</text>';
@@ -592,7 +597,8 @@
     /* 7~10월 평균 점선 */
     var ay = Y(tr.recent);
     var avgTxt = tr.recentLabel + ' ' + eok2(tr.recent);
-    var avgTx = X(7) + 4, avgTy = ay - 8;
+    var avgW = svgTextW(avgTxt, 10);
+    var avgTx = Math.max(X(7) + 4, x1 - avgW - 2), avgTy = ay + 13;
     var avg = '<line class="pv-avg" x1="' + X(7).toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + (x1 - 2) + '" y2="' + ay.toFixed(1) + '"></line>'
       + '<rect class="pv-halo" x="' + (avgTx - 3).toFixed(1) + '" y="' + (avgTy - 10).toFixed(1) + '" width="'
       + (svgTextW(avgTxt, 10) + 6).toFixed(1) + '" height="14" rx="4"></rect>'
@@ -612,7 +618,7 @@
 
     var svg = '<svg class="pv-svg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="'
       + tr.name + ' 전용 84㎡ 2026년 실거래 ' + tr.n + '건과 클래시움 분양가 비교">'
-      + grid + gl + band + avg + dots + top + xl + '</svg>';
+      + grid + gl + band + dots + avg + top + xl + '</svg>';
 
     return '<div class="pv-card">'
       + '<div class="pv-eb"><i>4</i><b>분양가 vs 옆 단지 실거래</b></div>'
@@ -622,7 +628,8 @@
       + '<p class="pv-facts"><b>같은 전용 84㎡, 분양가가 최근 실거래보다 높습니다</b>'
       + '<span>최근 7~10월 평균 ' + wonMan(tr.recent) + ' 원 · 1~11월 평균 ' + wonMan(tr.avg) + ' 원 · 최고 ' + wonMan(tr.top) + ' 원 (4.14 · 25층).</span>'
       + '<span>클래시움 84㎡ 분양가(7.25억~7.74억)는 최근 평균보다 <b>' + wonMan(tr.band[0] - tr.recent) + '~'
-      + wonMan(tr.band[1] - tr.recent) + ' 원 높습니다</b>. 신축·분양 프리미엄과 층·향 차이를 함께 보세요.</span></p>'
+      + wonMan(tr.band[1] - tr.recent) + ' 원 높습니다.</b></span>'
+      + '<span>신축·분양 프리미엄과 층·향 차이를 함께 보세요.</span></p>'
       + '</div>';
   }
 
