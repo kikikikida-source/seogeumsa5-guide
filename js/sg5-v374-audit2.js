@@ -267,8 +267,12 @@
 
   function initCalc() {
     if (!$('biz-calc')) return false;
-    buildAll();
-    watchPanes();
+    /* v422 · 계산기 21장 조립(buildAll)은 화면에 보이지 않는 '사업 › 내 돈 계산' 안쪽이라
+       첫 화면이 그려진 뒤 유휴 시간에 한다(첫 로드 롱태스크 감소). 핸들러(sg5JumpTo·해시·클릭)는
+       지금 그대로 붙이고, 아래 900ms·2.2s·4.2s·7s 재실행 패스와 탭 진입(afterTab)이 이어서 마무리한다. */
+    var build = function () { safe('calcBuild', function () { buildAll(); watchPanes(); }); };
+    if (W.requestIdleCallback) { try { W.requestIdleCallback(build, { timeout: 1200 }); } catch (e) { setTimeout(build, 400); } }
+    else setTimeout(build, 400);
     /* sg5JumpTo 는 메뉴·검색·자주 쓰는 메뉴가 모두 지나가는 길목 */
     if (typeof W.sg5JumpTo === 'function' && !W.sg5JumpTo.__v374) {
       var orig = W.sg5JumpTo;
