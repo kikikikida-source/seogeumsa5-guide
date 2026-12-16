@@ -322,8 +322,8 @@ async function vw3dProbe(req, res) {
   const targets = [
     ['A_domain', `${base}?version=3.0&apiKey=${KEY}&domain=${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
     ['B_nodomain', `${base}?version=3.0&apiKey=${KEY}`, 'https://seogeumsa5-guide.vercel.app/'],
-    ['C_oldkey_domain', `${base}?version=3.0&apiKey=9CA5E8EA-6D2C-3B7F-9F51-2C1B0E0C8A11&domain=${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
-    ['D_noreferer', `${base}?version=3.0&apiKey=${KEY}&domain=${DOM}`, ''],
+    ['F_domainSchema', `${base}?version=3.0&apiKey=${KEY}&domain=https%3A%2F%2F${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
+    ['G_oldkey_real', `${base}?version=3.0&apiKey=9CA5E8EA-6CC5-4E76-A926-EAD16E33C32D&domain=${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
     ['E_apicheck', `https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_ADEMD_INFO&key=${KEY}&domain=${DOM}&format=json&size=1&geometry=false&attribute=false`, 'https://seogeumsa5-guide.vercel.app/']
   ];
   const out = { region: (process.env.VERCEL_REGION || ''), ts: new Date().toISOString(), results: [] };
@@ -344,6 +344,14 @@ async function vw3dProbe(req, res) {
       r.head = body.slice(0, 2000);
       r.tail = body.length > 2000 ? body.slice(-600) : '';
       r.hasAlert = /alert\s*\(/.test(body);
+      const m1 = body.match(/var isUserDomain = '([^']*)'/);
+      r.isUserDomain = m1 ? m1[1] : null;
+      const m2 = body.match(/var vworldIsValid = '([^']*)'/);
+      r.isValid = m2 ? m2[1] : null;
+      const m3 = body.match(/var vworldErrMsg = '([^']*)'/);
+      r.errMsg = m3 ? m3[1] : null;
+      const m4 = body.match(/var vworld3DUrl = '([^']*)'/);
+      r.url3d = m4 ? m4[1] : null;
       if (body.length < 4000) r.body = body;
       r.hasWrite = /document\.write/.test(body);
       r.hasVw = /(^|[^.\w])vw\s*=|\.vw\s*=|var\s+vw\b/.test(body);
