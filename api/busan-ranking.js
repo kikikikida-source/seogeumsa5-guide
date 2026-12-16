@@ -305,6 +305,7 @@ async function vw3dProbe(req, res) {
       const body = await resp.text();
       out.status = resp.status; out.ctype = resp.headers.get('content-type') || ''; out.len = body.length;
       out.head = body.slice(0, 3000);
+      out.head_b64 = Buffer.from(out.head, 'utf8').toString('base64');
       const al = body.match(/alert\s*\(\s*['"][^'"]{0,300}['"]\s*\)/g);
       out.alerts = al ? al.slice(0, 12) : [];
       out.marks = {
@@ -312,6 +313,18 @@ async function vw3dProbe(req, res) {
         errMsg: (body.match(/vworldErrMsg[^;]{0,120}/g) || []).slice(0, 6),
         vwAssign: (body.match(/[^\w.]vw\s*=\s*[^;]{0,40}/g) || []).slice(0, 8)
       };
+      if (req.query && req.query.q) {
+        const needle = String(req.query.q);
+        const hits = [];
+        let idx = 0;
+        while (hits.length < 30) {
+          const at = body.indexOf(needle, idx);
+          if (at < 0) break;
+          hits.push(body.slice(Math.max(0, at - 120), at + 200).replace(/\s+/g, ' '));
+          idx = at + needle.length;
+        }
+        out.q = needle; out.hits = hits; out.count = hits.length;
+      }
     } catch (e) { out.error = String((e && e.message) || e); }
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json(out);
@@ -352,7 +365,7 @@ async function vw3dProbe(req, res) {
       r.errMsg = m3 ? m3[1] : null;
       const m4 = body.match(/var vworld3DUrl = '([^']*)'/);
       r.url3d = m4 ? m4[1] : null;
-      if (body.length < 4000) r.body = body;
+      if (body.length < 4000) r.body_b64 = Buffer.from(body, 'utf8').toString('base64');
       r.hasWrite = /document\.write/.test(body);
       r.hasVw = /(^|[^.\w])vw\s*=|\.vw\s*=|var\s+vw\b/.test(body);
       const alerts = body.match(/alert\s*\(\s*['"][^'"]{0,200}['"]\s*\)/g);
