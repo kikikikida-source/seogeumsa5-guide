@@ -19,12 +19,21 @@
         · 양정엘리온 — 70세대(일반 35·특공 35), 2027.03 입주, 4.8963~5.0145억.
           계약금 10%(1,000만+30일 내 잔액), 중도금 없음, 잔금 90%.
      ② 국토교통부 실거래가 공개시스템 자료제공 CSV(2026-12-16 내려받음, 계약일
-        2025-12-17~2026-12-16)로 확인한 대신해모로센트럴아파트(733세대·2022년 준공)
-        전용 84.9442㎡ 2026년 계약 건 — 신고 19건 중 계약해제 3건을 뺀 16건.
-        최고 7억(2026-04-14, 25층), 7~10월 8건 평균 6억 3,212만, 1~11월 평균 6억 2,975만.
-   ─ 원칙: 확인되지 않은 값은 넣지 않는다. 옆 단지 실거래 비교(④)는 국토부 자료로
-     검증한 대신 해모로 클래시움에서만 그리고, 나머지 두 곳은 같은 달 분양한 3곳의
-     분양가를 나란히 놓는다(추측 대신 확인된 사실만).
+        2025-12-17~2026-12-16, 계약해제 제외)로 확인한 옆 단지 실거래 — 세 단지 모두 ④에 그린다.
+        · 대신해모로센트럴아파트(733세대·2022년 준공) 전용 84.9442㎡ 2026년 계약 건 —
+          신고 19건 중 계약해제 3건을 뺀 16건. 최고 7억(2026-04-14, 25층),
+          7~10월 8건 평균 6억 3,212만, 1~11월 평균 6억 2,975만.
+        · 해운대센텀트루엘1단지(반여동 1682·2019년 준공) 전용 59.9663㎡ 2026년 계약 건 —
+          신고 10건 중 계약해제 1건을 뺀 9건. 최고 3억 3,000만(2026-10-12, 23층),
+          10~12월 4건 평균 3억 2,075만, 1~12월 평균 3억 2,111만.
+          반여동 668-1에서 도보 9분(약 600m, 카카오맵 경로).
+        · 양정포레힐즈스위첸1단지(양정동 531·2024년 준공) 전용 59.9359·59.9981㎡ 2026년 계약 건 —
+          신고 34건 중 계약해제 2건을 뺀 32건. 최고 6억 5,000만(2026-05-12, 18층),
+          10~12월 8건 평균 6억 2,888만, 1~11월 평균 6억 1,883만.
+          양정동 320-1에서 도보 13분(약 700m, 카카오맵 경로).
+   ─ 원칙: 확인되지 않은 값은 넣지 않는다. 옆 단지 실거래 비교(④)는 국토부 실거래 CSV로
+     검증한 비교 단지로만 그리고, 비교 단지·면적이 단지마다 다르므로 카드에 이름·준공연도·
+     거리·건수를 그대로 적는다. 분양가가 주변 시세보다 높은지 낮은지는 값에서 계산해 쓴다.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -82,13 +91,17 @@
         name: '대신해모로센트럴',
         meta: '733세대 · 2022년 준공 · 바로 옆 단지',
         area: '전용 84㎡',
+        bandName: '클래시움 84㎡',
+        rangeLabel: '2026.1~11',
         n: 16, cancelled: 3,
         band: [725000000, 774000000],
         bandLabel: '클래시움 84㎡ 분양가 7.25억 ~ 7.74억',
-        recent: 632125000, recentLabel: '7~10월 평균',
+        recent: 632125000, recentLabel: '7~10월 평균', recentFrom: 7,
         recentN: 8,
-        top: 700000000, topLabel: '올해 최고 7.00억 (4.14 · 25층)',
+        top: 700000000, topMonth: 4, topWhen: '4.14 · 25층',
         avg: 629750000,
+        avgLabel: '1~11월 평균',
+        note: '신축·분양 프리미엄과 층·향 차이를 함께 보세요.',
         pts: [
           [1, 3, 12, 600000000], [2, 28, 11, 610000000],
           [3, 7, 2, 565000000], [3, 7, 20, 679000000],
@@ -137,6 +150,30 @@
           { pct: 60, label: '중도금', when: '2027. 8. ~ 2029. 3. · 6회', tail: '무이자 (대출 심사는 개인별)' },
           { pct: 35, label: '잔금', when: '2029. 7. 입주지정일', tail: '중도금 대출 상환도 이때' }
         ]
+      },
+      trade: {
+        name: '해운대센텀트루엘1단지',
+        meta: '반여동 1682 · 2019년 준공 · 도보 9분(약 600m)',
+        area: '전용 59㎡',
+        bandName: '리버루체 59㎡',
+        rangeLabel: '2026.1~12',
+        n: 9, cancelled: 1,
+        band: [550100000, 655700000],
+        bandLabel: '리버루체 59㎡ 분양가 5.50억 ~ 6.56억',
+        recent: 320750000, recentLabel: '10~12월 평균', recentFrom: 10,
+        recentN: 4,
+        top: 330000000, topMonth: 10, topWhen: '10.12 · 23층',
+        avg: 321111111,
+        avgLabel: '1~12월 평균',
+        note: '2019년 준공 단지와 비교한 값이라 신축·분양 프리미엄과 층·향 차이를 함께 보세요. 올해 거래가 9건으로 적어 표본이 작습니다.',
+        pts: [
+          [2, 1, 18, 328000000], [2, 21, 24, 319000000],
+          [3, 2, 13, 315000000],
+          [5, 8, 12, 325000000], [5, 14, 19, 320000000],
+          [10, 12, 23, 330000000],
+          [11, 12, 9, 323000000],
+          [12, 2, 2, 310000000], [12, 12, 9, 320000000]
+        ]
       }
     },
     {
@@ -172,6 +209,38 @@
           { pct: 10, label: '계약금', when: '2027. 1. 11~13 계약 때', tail: '1,000만 원 먼저, 잔액은 30일 안에' },
           { pct: 90, label: '잔금', when: '2027. 3. 입주지정일', tail: '중도금 없이 잔금만' }
         ]
+      },
+      trade: {
+        name: '양정포레힐즈스위첸1단지',
+        meta: '양정동 531 · 2024년 준공 · 도보 13분(약 700m)',
+        area: '전용 59㎡',
+        bandName: '양정엘리온 59㎡',
+        rangeLabel: '2026.1~11',
+        n: 32, cancelled: 2,
+        band: [489630000, 501450000],
+        bandLabel: '양정엘리온 59㎡ 분양가 4.90억 ~ 5.01억',
+        recent: 628875000, recentLabel: '10~12월 평균', recentFrom: 10,
+        recentN: 8,
+        top: 650000000, topMonth: 5, topWhen: '5.12 · 18층',
+        avg: 618828125,
+        avgLabel: '1~11월 평균',
+        note: '가까운 신축(2024년 준공)과 같은 전용 59㎡끼리 비교한 값입니다. 층·향·동 차이를 함께 보세요.',
+        pts: [
+          [1, 22, 1, 539500000], [1, 28, 3, 588000000],
+          [1, 29, 5, 600000000], [1, 30, 23, 619000000],
+          [2, 5, 23, 630000000], [2, 28, 3, 595000000],
+          [3, 30, 8, 600000000], [3, 31, 17, 625000000],
+          [4, 9, 8, 634000000], [4, 11, 16, 640000000], [4, 30, 1, 540000000],
+          [5, 2, 4, 600000000], [5, 7, 27, 634000000], [5, 9, 4, 634000000],
+          [5, 12, 18, 650000000], [5, 22, 5, 628000000],
+          [6, 20, 7, 645000000],
+          [7, 21, 12, 630000000], [7, 25, 5, 630000000], [7, 29, 10, 627000000],
+          [8, 8, 7, 619000000], [8, 20, 14, 632000000], [8, 22, 5, 624000000],
+          [9, 16, 5, 608000000],
+          [10, 1, 4, 619000000], [10, 2, 7, 633000000], [10, 5, 9, 636000000],
+          [10, 14, 16, 640000000], [10, 28, 9, 640000000],
+          [11, 15, 3, 590000000], [11, 25, 16, 635000000], [11, 26, 18, 638000000]
+        ]
       }
     }
   ];
@@ -204,7 +273,7 @@
     var w = 0;
     for (var i = 0; i < t.length; i++) {
       var c = t.charCodeAt(i);
-      w += (c === 32 ? 0.3 : (c < 128 ? 0.56 : 1.0)) * fs;
+      w += (c === 32 ? 0.32 : (c < 128 ? 0.6 : 1.05)) * fs;
     }
     return w;
   }
@@ -234,6 +303,10 @@
   function axisTicks(ax) { return ax.ticks; }
   /* 만원 단위로 반올림한 금액 — 두 금액의 차이를 보여줄 때 */
   function wonMan(n) { return wonFull(Math.round(n / 1e4) * 1e4); }
+  /* '7억  원'처럼 공백이 겹치지 않게 */
+  function wonManWon(n) { return wonMan(n).replace(/\s+$/, '') + ' 원'; }
+  /* 밴드·최고가는 소수 둘째 자리까지 ('5.50억') */
+  function eok2f(n) { return (n / 1e8).toFixed(2) + '억'; }
 
   /* 타임라인 날짜 '12/21' → 카드용 '2026. 12. 21' */
   function evDate(ev) { return ev.y + '. ' + ev.d.replace('/', '. '); }
@@ -555,7 +628,21 @@
       + '</div>';
   }
 
-  /* ④-a 분양가 vs 옆 단지 실거래 (산점도) */
+  /* ④-a 분양가 vs 옆 단지 실거래 (산점도) — 단지마다 비교 단지·면적이 달라 값으로 만든다 */
+  function tradeDiff(tr) { return [tr.band[0] - tr.recent, tr.band[1] - tr.recent]; }
+  function tradeHeadline(tr) {
+    var d = tradeDiff(tr);
+    var dir = (d[0] >= 0 && d[1] >= 0) ? '높습니다' : ((d[0] <= 0 && d[1] <= 0) ? '낮습니다' : '비슷합니다');
+    return '같은 ' + tr.area + ', 분양가가 최근 실거래보다 ' + dir;
+  }
+  function tradeGapText(tr) {
+    var d = tradeDiff(tr);
+    var lo = Math.min(Math.abs(d[0]), Math.abs(d[1])), hi = Math.max(Math.abs(d[0]), Math.abs(d[1]));
+    var dir = (d[0] >= 0 && d[1] >= 0) ? '높습니다.' : ((d[0] <= 0 && d[1] <= 0) ? '낮습니다.' : '비슷합니다.');
+    if (hi < 1e4) return '1만 원 안쪽으로 ' + dir;
+    return wonManWon(lo) + '~' + wonManWon(hi) + ' ' + dir;
+  }
+
   function cardTrade(s) {
     var tr = s.trade;
     var VW = 360, VH = 236, PL = 36, PR = 10, PT = 24, PB = 24;
@@ -577,8 +664,7 @@
     });
 
     /* 분양가 밴드 */
-    var by1 = Y(tr.band[1]), by2 = Y(tr.band[0]);
-    var band = '<rect class="pv-band" x="' + x0 + '" y="' + by1.toFixed(1) + '" width="' + (x1 - x0) + '" height="' + Math.max(8, by2 - by1).toFixed(1) + '"></rect>'
+    var by1 = Y(tr.band[1]), by2 = Y(tr.band[0]);    var band = '<rect class="pv-band" x="' + x0 + '" y="' + by1.toFixed(1) + '" width="' + (x1 - x0) + '" height="' + Math.max(8, by2 - by1).toFixed(1) + '"></rect>'
       + '<text class="pv-band-l" x="' + (x0 + 6) + '" y="' + ((by1 + by2) / 2 + 3.2).toFixed(1) + '">' + tr.bandLabel + '</text>';
 
     /* 점 — 같은 달에 여러 건이면 x를 조금씩 흩어 놓는다 */
@@ -597,19 +683,23 @@
     /* 7~10월 평균 점선 */
     var ay = Y(tr.recent);
     var avgTxt = tr.recentLabel + ' ' + eok2(tr.recent);
-    var avgW = svgTextW(avgTxt, 10);
-    var avgTx = Math.max(X(7) + 4, x1 - avgW - 2), avgTy = ay + 13;
-    var avg = '<line class="pv-avg" x1="' + X(7).toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + (x1 - 2) + '" y2="' + ay.toFixed(1) + '"></line>'
-      + '<rect class="pv-halo" x="' + (avgTx - 3).toFixed(1) + '" y="' + (avgTy - 10).toFixed(1) + '" width="'
-      + (svgTextW(avgTxt, 10) + 6).toFixed(1) + '" height="14" rx="4"></rect>'
-      + '<text class="pv-avg-l" x="' + avgTx.toFixed(1) + '" y="' + avgTy.toFixed(1) + '">' + avgTxt + '</text>';
+    var avgW = svgTextW(avgTxt, 10) + 2;
+    var avgTx = x1 - 2, avgTy = ay + 13;
+    var avg = '<line class="pv-avg" x1="' + X(tr.recentFrom || 7).toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + (x1 - 2) + '" y2="' + ay.toFixed(1) + '"></line>'
+      + '<rect class="pv-halo" x="' + (avgTx - avgW - 3).toFixed(1) + '" y="' + (avgTy - 10).toFixed(1) + '" width="'
+      + (avgW + 6).toFixed(1) + '" height="14" rx="4"></rect>'
+      + '<text class="pv-avg-l" x="' + avgTx.toFixed(1) + '" y="' + avgTy.toFixed(1) + '" text-anchor="end">' + avgTxt + '</text>';
 
     /* 최고가 표시 */
-    var tx = X(4) - 2, ty = Y(tr.top);
-    var topX = tx + 7, topY = ty + 1;
-    var top = '<rect class="pv-halo" x="' + (topX - 3).toFixed(1) + '" y="' + (topY - 9).toFixed(1) + '" width="'
-      + (svgTextW(tr.topLabel, 9.5) + 6).toFixed(1) + '" height="13" rx="4"></rect>'
-      + '<text class="pv-top-l" x="' + topX.toFixed(1) + '" y="' + topY.toFixed(1) + '">' + tr.topLabel + '</text>';
+    var topLabel = tr.topLabel || ('올해 최고 ' + eok2f(tr.top) + ' (' + tr.topWhen + ')');
+    var tm = tr.topMonth || 4, ty = Y(tr.top), tcx = X(tm), tw2 = svgTextW(topLabel, 9.5);
+    var topRight = tm >= 7;   /* 점이 오른쪽 절반이면 라벨을 왼쪽으로 */
+    var topX = topRight ? (tcx - 7) : (tcx + 7), topY = ty + 1;
+    var topRectX = topRight ? (topX - tw2 - 3) : (topX - 3);
+    var top = '<rect class="pv-halo" x="' + topRectX.toFixed(1) + '" y="' + (topY - 9).toFixed(1) + '" width="'
+      + (tw2 + 6).toFixed(1) + '" height="13" rx="4"></rect>'
+      + '<text class="pv-top-l" x="' + topX.toFixed(1) + '" y="' + topY.toFixed(1) + '"'
+      + (topRight ? ' text-anchor="end"' : '') + '>' + topLabel + '</text>';
 
     var xl = '';
     [1, 3, 5, 7, 9, 11].forEach(function (m) {
@@ -617,19 +707,19 @@
     });
 
     var svg = '<svg class="pv-svg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="'
-      + tr.name + ' 전용 84㎡ 2026년 실거래 ' + tr.n + '건과 클래시움 분양가 비교">'
+      + tr.name + ' ' + tr.area + ' 2026년 실거래 ' + tr.n + '건과 ' + s.name + ' 분양가 비교">'
       + grid + gl + band + dots + avg + top + xl + '</svg>';
 
     return '<div class="pv-card">'
       + '<div class="pv-eb"><i>4</i><b>분양가 vs 옆 단지 실거래</b></div>'
-      + '<p class="pv-sub">' + tr.name + '(' + tr.meta + ') ' + tr.area + ' · 2026년 1~11월 계약 '
+      + '<p class="pv-sub">' + tr.name + '(' + tr.meta + ') ' + tr.area + ' · ' + tr.rangeLabel + ' 계약 '
       + tr.n + '건(계약 해제 ' + tr.cancelled + '건 제외)</p>'
       + svg
-      + '<p class="pv-facts"><b>같은 전용 84㎡, 분양가가 최근 실거래보다 높습니다</b>'
-      + '<span>최근 7~10월 평균 ' + wonMan(tr.recent) + ' 원 · 1~11월 평균 ' + wonMan(tr.avg) + ' 원 · 최고 ' + wonMan(tr.top) + ' 원 (4.14 · 25층).</span>'
-      + '<span>클래시움 84㎡ 분양가(7.25억~7.74억)는 최근 평균보다 <b>' + wonMan(tr.band[0] - tr.recent) + '~'
-      + wonMan(tr.band[1] - tr.recent) + ' 원 높습니다.</b></span>'
-      + '<span>신축·분양 프리미엄과 층·향 차이를 함께 보세요.</span></p>'
+      + '<p class="pv-facts"><b>' + tradeHeadline(tr) + '</b>'
+      + '<span>' + tr.recentLabel + ' ' + wonManWon(tr.recent) + ' · ' + tr.avgLabel + ' ' + wonManWon(tr.avg) + ' · 최고 ' + wonManWon(tr.top) + ' (' + tr.topWhen + ').</span>'
+      + '<span>' + tr.bandName + ' 분양가(' + eok2f(tr.band[0]) + '~' + eok2f(tr.band[1]) + ')는 최근 평균보다 <b>'
+      + tradeGapText(tr) + '</b></span>'
+      + '<span>' + tr.note + '</span></p>'
       + '</div>';
   }
 
@@ -763,7 +853,7 @@
     inner += 34 + evs.length * 70 + 6;                       /* ① 일정 */
     inner += 44 + 30 + 26 + payN * 92 + 4;                   /* ② 자금 */
     inner += 44 + s.types.length * 62 + 6;                   /* ③ 타입별 */
-    inner += s.trade ? (44 + 62 + 34 + 40) : (48 + SITES.length * 44 + 8);  /* ④ */
+    inner += s.trade ? (44 + 62 + 34 + 40 + 32) : (48 + SITES.length * 44 + 8);  /* ④ */
     inner += 26;
     var CY0 = 288;
     var H = CY0 + inner + 96;
@@ -878,12 +968,15 @@
       tx('④ 옆 단지 실거래와 비교', L, y + 16, 27, 900, '#0A63C4');
       y += 44;
       x.fillStyle = 'rgba(225,99,26,.10)'; rr(L, y - 4, IW, 46, 12); x.fill();
-      tx('클래시움 84㎡ ' + eok2(tr.band[0]) + ' ~ ' + eok2(tr.band[1]), L + 16, y + 27, 24, 900, '#B7500F');
+      tx(tr.bandName + ' ' + eok2f(tr.band[0]) + ' ~ ' + eok2f(tr.band[1]), L + 16, y + 27, 24, 900, '#B7500F');
       y += 62;
-      tx(tr.name + ' ' + tr.area + ' 2026.1~11 ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)', L, y + 14, 22, 700, '#5A6B82');
+      tx(tr.name + ' ' + tr.area + ' ' + tr.rangeLabel + ' ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)', L, y + 14, 22, 700, '#5A6B82');
       y += 34;
-      tx('최고 ' + wonMan(tr.top) + ' 원 (4.14 · 25층) · 7~10월 평균 ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
-      y += 40;
+      tx('최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
+      y += 30;
+      var higher = (tradeDiff(tr)[0] >= 0 && tradeDiff(tr)[1] >= 0);
+      tx('분양가가 최근 평균보다 ' + tradeGapText(tr), L, y + 12, 22, 900, higher ? '#B7500F' : '#0E7A66');
+      y += 42;
     } else {
       tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0A63C4');
       y += 48;
@@ -918,10 +1011,10 @@
       out += '· ' + ph.label + ' ' + ph.pct + '% = ' + wonFull(pctV(t.hi, ph.pct)) + ' 원 (' + ph.when + ')\n';
     });
     if (s.trade) {
-      out += '\n옆 단지 ' + s.trade.name + ' 전용 84㎡ 2026.1~11 ' + s.trade.n + '건(해제 ' + s.trade.cancelled + '건 제외)\n'
-        + '· 최고 ' + wonMan(s.trade.top) + ' 원 (4.14 · 25층) · 7~10월 평균 ' + wonMan(s.trade.recent) + ' 원\n'
-        + '· 클래시움 84㎡ 분양가가 최근 평균보다 ' + wonMan(s.trade.band[0] - s.trade.recent) + '~'
-        + wonMan(s.trade.band[1] - s.trade.recent) + ' 원 높습니다\n';
+      var tr = s.trade;
+      out += '\n옆 단지 ' + tr.name + ' ' + tr.area + ' ' + tr.rangeLabel + ' ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)\n'
+        + '· 최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원\n'
+        + '· ' + tr.bandName + ' 분양가가 최근 평균보다 ' + tradeGapText(tr) + '\n';
     }
     out += '\n출처: 청약홈 입주자모집공고(2026. 12. 11.)·국토교통부 실거래가 공개시스템. '
       + '분양가는 층별 최저~최고이며 발코니 확장·옵션·취득세는 별도입니다.';
