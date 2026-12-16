@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=392">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=3990">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v398";
+      window.SG5_BUILD_VERSION = "v399";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11031,10 +11031,11 @@ window.SG5Share = (function () {
           '<div class="news-share-status" id="newsShareStatus" aria-live="polite" style="text-align:right;margin-top:4px;"></div>' +
           '</div>' +
           '</div>';
-        html += '<div class="np-subhead">' +
-          '<div>' + esc(catNames.join(' · ')) + (meta.issueLabel ? ' | <b>' + esc(meta.issueLabel) + '</b>' : '') + '</div>' +
-          (meta.papers ? '<div class="np-papers">' + esc(meta.papers) + '</div>' : '') +
-          '</div>';
+        /* v399 · 부제는 아래에서 한 번만 만든다.
+           (예전에는 여기서 만든 부제를 정규식 `/<div class="np-subhead">[\s\S]*?<\/div>/`
+            로 다시 바꿨는데, 그 정규식이 첫 `</div>`에서 끊겨 출처 줄(.np-papers)이
+            지면 위·아래에 두 번 찍히고 닫는 태그도 하나 남았다 — 3차 UI/UX 1번) */
+        html += '<!--NP_SUBHEAD-->';
 
         var existingNames = {};
         meta.sections.forEach(function (s) { if (s && s.name) existingNames[s.name] = true; });
@@ -11068,7 +11069,7 @@ window.SG5Share = (function () {
           issueText = issueText.replace(/\d+건/, totalExtra + '건');
         }
         html = html.replace(
-          /<div class="np-subhead">[\s\S]*?<\/div>/,
+          '<!--NP_SUBHEAD-->',
           '<div class="np-subhead">' +
             '<div>' + esc(catNames.join(' · ')) + (issueText ? ' | <b>' + esc(issueText) + '</b>' : '') + '</div>' +
             (meta.papers ? '<div class="np-papers">' + esc(meta.papers) + '</div>' : '') +
@@ -17271,7 +17272,7 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5Budget100', t: '사업수지 100원', k: '사업수지 수입 지출 구성 100원 조합원 분양 일반분양 상가 공사비 보상비 설계 감리 용역 이주비 이자 일반관리비 비례율 공식', sub: '사업·계산 · 그림' },
         /* v237 · R3 2차 */
         { id: 'sg5AgendaImpact', t: '안건 영향 시뮬레이터', k: '안건 영향 가결 부결 설계변경안 총회 안건 세대수 층고 지하주차 상가비율 스카이브릿지 내 세대 환산 물어볼 3개', sub: '소통 · 총회' },
-        { id: 'sg5DelayMap', t: '단계별 지연 지도', k: '지연 지도 구간 추진위 조합설립 사업시행 관리처분 소요기간 평균값 평균 배수 늦은 구간 부산 378곳', sub: '사업·계산 · 그림' },
+        { id: 'sg5DelayMap', t: '단계별 지연 지도', k: '지연 지도 구간 추진위 조합설립 사업시행 관리처분 소요기간 평균값 평균 배수 늦은 구간 부산 385곳', sub: '사업·계산 · 그림' },
         /* v254 · R5 2차 */
         { id: 'sg5MoveCountdown', t: '이사일 역산 플래너', k: '이사 날짜 역산 명도 통지 전입신고 14일 확정일자 전학 상담 이주비 실행 ics 다섯 개 마감 이주 준비', sub: '사업·계산 · 계산기' },
         { id: 'sg5LeaseLog', t: '명도 협의 기록', k: '명도 협의 기록 세입자 통화 문자 대면 합의금 다음 약속 문자 예시 내용증명 문구 복사', sub: '사업·계산 · 계산기' },
@@ -18566,6 +18567,16 @@ var MYE_LUNAR_BITS = [
             var hcs = getComputedStyle(hd);
             /* 숨김 애니메이션으로 transform 이 걸려도 실제 높이(offsetHeight)로 예약합니다. */
             if (hcs.position === 'sticky' || hcs.position === 'fixed') want = Math.max(margin, hd.offsetHeight + 12);
+          }
+          /* v399 · 헤더 밑에 붙는 서브탭 바(.v250-nav) 높이를 함께 비켜 줍니다.
+             (예전에는 이 바를 빼고 계산해, 목차·검색으로 #sg5QaBox 처럼
+              바 높이가 큰 화면에 들어가면 섹션 제목이 바 밑에 가렸습니다 — 3차 UI/UX 3번) */
+          var nav = document.querySelector('.rv-pane.is-active .v250-nav');
+          if (nav) {
+            var ncs = getComputedStyle(nav);
+            if ((ncs.position === 'sticky' || ncs.position === 'fixed') && nav.getBoundingClientRect().height > 0) {
+              want = Math.max(want, nav.getBoundingClientRect().height + (want || 12));
+            }
           }
         } catch (e) {}
         var until = startedAt + 4000;
@@ -34162,7 +34173,8 @@ window.SG5_ZD_LOAD = function () {
     ['action', '정상화 체크리스트', '조합원이 지금 할 수 있는 5가지'],
 
     /* 시세·지도 */
-    ['neighbor', '주변 실거래', '옆 구역이 이번 주에 움직인 곳'],
+    /* v399 · 제목이 '주변 실거래'로 잘못 붙어 있던 결함 교정(3차 UI/UX 1번) */
+    ['neighbor', '옆 동네 속보', '옆 구역이 이번 주에 움직인 곳'],
     ['busanRdev', '부산 정비사업', '385곳을 유형별로 한눈에'],
     ['zoneCompare', '옆 구역 1:1 비교', '같은 기준으로 나란히'],
     ['daily', '실거래 시세', '금정구·비교단지 흐름'],
@@ -36309,7 +36321,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v233-news.js?v=249" defer></script>
 <script src="js/sg5-v235-r3a.js?v=321" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=290" defer></script>
-<script src="js/sg5-v237-r3b.js?v=3751" defer></script>
+<script src="js/sg5-v237-r3b.js?v=3990" defer></script>
 <script src="js/sg5-v239-ios2.js?v=356.3" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
 <script src="js/sg5-v240-ios3.js?v=3820" defer></script>
@@ -36344,9 +36356,9 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v255-feat.js?v=257" defer></script>
 <script src="js/sg5-v258-parallax.js?v=258.2" defer></script>
 <script src="js/sg5-v261-news.js?v=261.3" defer></script>
-<script src="js/sg5-v256-nav.js?v=257" defer></script>
+<script src="js/sg5-v256-nav.js?v=3990" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
-<script src="js/sg5-v256-info.js?v=367.1" defer></script>
+<script src="js/sg5-v256-info.js?v=3990" defer></script>
 <script src="js/sg5-v260-r6b.js?v=260" defer></script>
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
@@ -36426,6 +36438,8 @@ window.SG5_ZD_LOAD = function () {
      다른 계산기 보기 문구 · 지도 닫으면 직전 탭 복귀 + 전체화면 유형·구·군·단계 필터 · 사업 현황 ▾ 통일 ·
      시뮬레이터 유의사항 기본 접힘 -->
 <script src="js/sg5-v390-uiux7.js?v=3900" defer></script>
+<!-- v399 · 3차 UI/UX 5건 — 옆 동네 속보 제목·신문 출처 줄 하나·지연 지도 385곳 표기·로그인/코호트 36px 터치·탭별 목차·모달 해시(#anNotice) -->
+<script src="js/sg5-v399-uiux3.js?v=3990" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

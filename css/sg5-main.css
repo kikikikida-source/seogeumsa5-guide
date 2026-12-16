@@ -5468,7 +5468,11 @@
       .np-title { font-size: 1.28rem; }
       .np-date { font-size: 0.7rem; }
       .np-subhead { font-size: 0.65rem; }
-      .np-subhead .np-papers { display: none; }
+      /* v399 · 예전에는 좁은 화면에서 출처 줄을 숨겼는데, 그 탓에 지면에 찍힌 한 줄만
+         남아 위아래로 두 번 보였다. 이제 부제 안의 한 줄만 남기고 줄바꿈해 보여 준다. */
+      .np-subhead { flex-wrap: wrap; row-gap: 2px; }
+      .np-subhead > div:first-child { flex: 1 1 100%; }
+      .np-subhead .np-papers { flex: 1 1 100%; text-align: right; }
       .np-hl { font-size: 0.93rem; }
       .np-sum { font-size: 0.76rem; }
       .news-modal { padding: 20px 16px 16px; max-height: 90vh; }
@@ -13730,16 +13734,16 @@ html:root[data-theme] body.ap-scrolled #rvHeader .an-title {
 }
 html:root[data-theme="dark"] body #rvHeader .an-title { color: #F2F4F6 !important; }
 
-/* 서금둥이 / 로그인 칩 — 20px 회색 칩 */
+/* 서금둥이 / 로그인 칩 — v399 · 높이 22px는 한 손 터치에 너무 얇아 36px로 보강(3차 UI/UX 4번) */
 html:root[data-theme] body #rvHeader .sg5-auth-top-btn {
-  height: 22px !important;
-  min-height: 22px !important;
-  padding: 0 7px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   background: #F2F4F6 !important;
   color: #4E5968 !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em !important;
   box-shadow: none !important;
@@ -13798,7 +13802,7 @@ html:root[data-theme] body #rvHeader .sg5-bell-badge { top: 4px; right: 3px; }
 @media (max-width: 334px) {
   html:root[data-theme] body #rvHeader .an-title { font-size: 15.5px !important; }
   html:root[data-theme] body #rvHeader .rv-util { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; }
-  html:root[data-theme] body #rvHeader .sg5-auth-top-btn { padding: 0 6px !important; font-size: 10px !important; }
+  html:root[data-theme] body #rvHeader .sg5-auth-top-btn { padding: 0 8px !important; font-size: 11px !important; }
 }
 
 /* 홈의 `홈` 큰 제목 띠 제거 — 첫 카드가 바로 올라온다 */

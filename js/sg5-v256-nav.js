@@ -79,6 +79,9 @@ html:root body .rv-pane .v250-nav .v255dots{ display: none !important; }
 }
 .v256-toc:active{ transform: scale(.96); }
 html[data-theme="dark"] .v256-toc{ background: #1B2027; border-color: rgba(255,255,255,.1); color: #AEB8C4; }
+/* v399 · 홈의 '자주 쓰는 메뉴' 머리말 오른쪽 — 전체 메뉴 버튼과 같은 줄에 서는 작은 목차 버튼 */
+.v256-toc-home{ height: 26px; min-width: 26px; padding: 0 8px; font-size: .6rem; margin-right: 6px; }
+@media (max-width: 359px){ .v256-toc-home{ padding: 0 6px; margin-right: 4px; } }
 
 /* ═══ ② 상단 헤더 — 정지: 유리 / 스크롤: 거의 불투명 ═══════════════════════ */
 html:root body #rvHeader,
@@ -123,7 +126,7 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
      (.a246-sheet · .a246-ch)으로 **이 탭의 모든 하위 화면과 섹션**을 담은
      시트를 따로 둔다. 항목을 누르면 하위 화면을 켜고 그 섹션으로 간다.
      ─────────────────────────────────────────────────────────────────────── */
-  var TAB_NAME = { biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통', home: '홈' };
+  var TAB_NAME = { biz: '사업·계산', market: '시세·뉴스', docs: '소통', lounge: '소통', home: '홈 화면' };
 
   /* v246 목차 시트와 같은 문법으로 이름을 뽑는다 —
      눈썹(.section-kicker)이 있으면 그것, 없으면 제목에서 '앞 번호 · 마침표 앞부분'을 덜어낸다 */
@@ -181,7 +184,10 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
         });
       });
     } else {
-      qsa(':scope > section[id]', pane).forEach(function (x) {
+      /* v399 · 세그먼트가 없는 화면(홈)은 섹션만이 아니라 바로 아래 붙는 카드도 목차에 넣는다.
+         (홈은 MY·오늘의 신문·입지·도보 카드가 모두 목차감이다 — 3차 UI/UX 5번) */
+      qsa(':scope > section[id], :scope > .rv-free[id], :scope > div[id^="sg5"]', pane).forEach(function (x) {
+        if (x.getBoundingClientRect().height < 24) return;      /* 비어 있는 자리·숨은 카드 */
         var t = sectionTitle(x);
         if (t) out.push({ id: x.id, t: t });
       });
@@ -333,7 +339,19 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
     var pane = $('pane-' + tab);
     if (!pane) return;
     var nav = pane.querySelector('.v250-nav');
-    if (!nav) return;
+    if (!nav) {
+      /* v399 · 홈은 서브탭 바가 없다 — '자주 쓰는 메뉴' 머리말 오른쪽에 같은 목차 버튼을 둔다.
+         (지금까지 홈에서만 목차를 열 수 없어, 탭을 옳겨도 늘 '홈 기준'처럼 보였다) */
+      if (tab === 'home' && !pane.querySelector('.v256-toc')) {
+        var headR = pane.querySelector('#anQuick .an-quick-head-r');
+        if (headR) {
+          var hb = tocBtn();
+          hb.className += ' v256-toc-home';
+          headR.insertBefore(hb, headR.firstChild);
+        }
+      }
+      return;
+    }
     var subs = nav.querySelector(':scope > .rv-subtabs');
     if (subs && !nav.querySelector('.v256-toc')) {
       /* 세그먼트 줄 안에 목차 버튼을 붙이면 가로 스크롤에 묻히므로,
@@ -349,7 +367,7 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
   function dressAll() {
     /* v273 — 전환 중에는 세그먼트 줄을 다시 만들지 않는다(끝나면 한 번) */
     if (window.SG5Smooth && SG5Smooth.pause(dressAll)) return;
-    ['biz', 'market', 'docs', 'lounge'].forEach(function (t) { safe('pane:' + t, function () { dressPane(t); }); });
+    ['home', 'biz', 'market', 'docs', 'lounge'].forEach(function (t) { safe('pane:' + t, function () { dressPane(t); }); });
     measure();
   }
 

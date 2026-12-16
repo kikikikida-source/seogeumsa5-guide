@@ -123,8 +123,9 @@ html:root body .v256-link:active{ transform: scale(.985); }
   font-size: .46rem; font-weight: 900; letter-spacing: -.01em; color: #0A6BCB;
   background: rgba(22,136,240,.1); border: 1px solid rgba(22,136,240,.22); white-space: nowrap; }
 .v367c-grid{ display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; }
-.v367c-cell{ position: relative; height: 22px; border-radius: 6px; border: 0; padding: 0; cursor: pointer;
-  font: inherit; font-size: .46rem; font-weight: 900; letter-spacing: -.02em; color: #fff;
+/* v399 · 22px는 손가락으로 누르기엔 너무 얇아 36px로 보강(3차 UI/UX 4번) */
+.v367c-cell{ position: relative; height: 36px; border-radius: 9px; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: .54rem; font-weight: 900; letter-spacing: -.02em; color: #fff;
   background-image: linear-gradient(180deg, var(--c1), var(--c2));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 1.5px rgba(16,24,40,.1);
   -webkit-tap-highlight-color: transparent; overflow: visible;
@@ -205,7 +206,7 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
   .v256w-donut{ align-self: center; width: 112px; height: 112px; }
   .v256w-donut svg{ width: 112px; height: 112px; }
   .v367c-grid{ grid-template-columns: repeat(6, minmax(0,1fr)); gap: 3px; }
-  .v367c-cell{ height: 22px; }
+  .v367c-cell{ height: 36px; }
   .v256m-head, .v256m-row{ grid-template-columns: 34px repeat(5, minmax(0,1fr)); gap: 3px; }
   .v256m-cell{ height: 27px; font-size: .46rem; }
 }
@@ -482,7 +483,7 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
         + '  <div class="wide"><u>우리보다 오래 걸린 곳</u><b>' + COH.slowerPct.toFixed(1) + '% · 빠른 곳 ' + (100 - COH.slowerPct).toFixed(1) + '%</b></div>'
         + '</div>'
         + '<p class="sg5c-foot"><i class="sg5c-date">' + ico('i-calendar', 9) + '부산 정비사업 공개자료 · 2026-09-30</i>'
-        + '37곳은 <b>부산 정비구역 상세자료 378곳</b>에서 조합설립 단계 날짜가 2022년인 곳을 그대로 옮긴 것이고, 자료 표기 <b>조합설립·조합설립인가</b>는 4단계 가운데 한 칸으로 묶었습니다. '
+        + '37곳은 <b>부산 정비구역 385곳 가운데 상세자료가 있는 378곳</b>에서 조합설립 단계 날짜가 2022년인 곳을 그대로 옮긴 것이고, 자료 표기 <b>조합설립·조합설립인가</b>는 4단계 가운데 한 칸으로 묶었습니다. '
         + '기간은 두 단계 날짜가 모두 있는 <b>' + COH.n + '곳</b>으로 계산했습니다.</p>'
         + '</div>';
     }
