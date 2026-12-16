@@ -957,6 +957,25 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
     } catch (e) {}
   }
 
+  /* 3D 를 불러오는 동안·실패 카드가 떠 있을 때는 레일을 잠시 감춘다
+     (가운데 안내 카드 위로 도구가 겹쳐 보이지 않게) */
+  var watchedLoad = false;
+  function watchLoad() {
+    var box = $('um3dLoad');
+    if (watchedLoad || !box || !W.MutationObserver) return;
+    watchedLoad = true;
+    var sync = function () {
+      if (!UI.rail) return;
+      var on = !box.hasAttribute('hidden');
+      UI.rail.style.opacity = on ? '0' : '';
+      UI.rail.style.pointerEvents = on ? 'none' : '';
+    };
+    try {
+      new MutationObserver(sync).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+      sync();
+    } catch (e) {}
+  }
+
   /* ── 10) 전체화면 열고 닫을 때 정리 ──────────────────────────────────── */
   var watchedCard = false;
   function watchCard() {
@@ -980,6 +999,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
     if (!build()) { if (tries < 40) setTimeout(boot, 400); return; }
     watchCard();
     watch3d();
+    watchLoad();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 150); });
   else setTimeout(boot, 150);
