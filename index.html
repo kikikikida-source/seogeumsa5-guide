@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v418";
+      window.SG5_BUILD_VERSION = "v419";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11064,6 +11064,36 @@ window.SG5Share = (function () {
             else olderItems.push(it);
           });
           sec.items = todayItems.concat(olderItems);
+        });
+        /* v419 — 오늘의 신문·뉴스 첫 지면은 조합원 관심사(재개발·정비사업·부동산·금정구)부터.
+           증시·경제 기사는 지우지 않고 같은 지면 안에서 뒤 순서로 보낸다. */
+        var NP_TOP = /서금사|서금동|금정구|재개발|재건축|정비사업|정비구역|도시정비|사업시행|조합원|조합설립|분담금|이주비|입주권|청약|분양|아파트|주택|부동산|공시가|공시지가|표준지|전세|월세|주담대|주택담보|토지거래|리모델링|관리처분|종부세|보유세|재산세|취득세|양도세|입주/;
+        var NP_MID = /대심도|교통|철도|지하철|도로|개통|개발|도시|신축/;
+        var NP_LOW = /코스피|코스닥|뉴욕증시|나스닥|다우|증시|증권|주식|개미|외국인|환율|달러|유가|WTI|금리|국채|채권|펀드|예금|적금|물가|연준|한은|FOMC|비트코인|가상자산|반도체|무역|관세/;
+        var npScore = function (it) {
+          var t = String((it && (it.title || '')) + ' ' + (it && it.summary || ''));
+          var s = 0;
+          if (NP_TOP.test(t)) s += 100;
+          if (/서금사|금정구|재개발|재건축|정비사업|정비구역/.test(t)) s += 50;
+          if (NP_MID.test(t)) s += 10;
+          if (NP_LOW.test(t)) s -= 30;
+          return s;
+        };
+        var npSecRank = function (sec) {
+          var n = String(sec && sec.name || '');
+          if (/부동산|정비|재개발|재건축|주거|아파트|주택/.test(n)) return 0;
+          if (/국제/.test(n)) return 3;
+          if (/경제|산업/.test(n)) return 1;
+          return 2;
+        };
+        allSections = allSections.map(function (s, si) { return { s: s, si: si }; })
+          .sort(function (a, b) { return (npSecRank(a.s) - npSecRank(b.s)) || (a.si - b.si); })
+          .map(function (x) { return x.s; });
+        allSections.forEach(function (sec) {
+          if (!sec || !Array.isArray(sec.items)) return;
+          sec.items = sec.items.map(function (it, i) { return { it: it, i: i, sc: npScore(it) }; })
+            .sort(function (a, b) { return (b.sc - a.sc) || (a.i - b.i); })
+            .map(function (x) { return x.it; });
         });
         catNames = allSections.map(function (s) { return s.name; }).filter(Boolean);
         var totalExtra = 0;
@@ -36602,6 +36632,10 @@ window.SG5_ZD_LOAD = function () {
      (분양 예정 카드 · 부동산 지표 · 385곳 단계/표/목록 · 옆 구역 비교표 — 지금 볼 것은 열어 둠) ·
      계산기 `계산 기준` 18px→44px · 타입 선택 36→44 · 범위 슬라이더 32→44 · 숫자-단위 정리 트리 워크 경량화 -->
 <script src="js/sg5-v414-uiux7-2.js?v=4140" defer></script>
+<!-- v419 · UI/UX 7대 고도화 1차 배치(후보 1·2·3·6) — PDF 리더가 열리면 하단 탭바를 감추고 상·하단 도구 44px ·
+     시트·모달 잔여 44px(목차/알림 ✕·스위치·설정 알약·유리농도·로그인·소통 칩·실거래 검색·출석 달력·이주비·안전마진) ·
+     자주 쓰는 메뉴 편집 −/+ 배지 44px·닫기·초기화 44px + 홈 `꾹 눌러 편집` 힌트 · 홈·뉴스 오늘의 신문 부동산·재개발 우선 정렬 -->
+<script src="js/sg5-v419-uiux7-3.js?v=4190" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4052" defer></script>
