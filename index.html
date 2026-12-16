@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v406.1";
+      window.SG5_BUILD_VERSION = "v407";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -32399,7 +32399,16 @@ window.SG5_ZD_LOAD = function () {
       return s.split(' · ').map(function (p) { return '<span class="sg5ps-nw">' + esc(p) + '</span>'; }).join('\u00A0\u00B7 ');
     }
 
-    function card(o, kind) {
+    /* v407 · 후보 5 — 카드마다 되풀이되던 출처('카더라 현장 원장 ↗' 30회)를 구역 한 줄로 모은다.
+       카드에는 그 출처에서 갈리는 부분(시공사 등)만 남긴다. */
+    function srcText(o, kind) {
+      var s = String(o.src || '').trim();
+      if (kind !== 'plan') return s;
+      s = s.replace(/^카더라\s*(?:현장\s*원장)?\s*[·,/]\s*/, '').replace(/^카더라\s*(?:현장\s*원장)?\s*$/, '');
+      return s.trim();
+    }
+
+    function card(o, kind, noTag) {
       var meta;
       if (kind === 'plan') {
         meta = '<span>규모<em>' + esc(o.size) + '</em></span>' +
@@ -32410,12 +32419,14 @@ window.SG5_ZD_LOAD = function () {
           (o.price ? '<span>분양가<em>' + esc(o.price) + '</em></span>' : '') +
           (o.move ? '<span>입주<em>' + esc(o.move) + '</em></span>' : '');
       }
+      var src = srcText(o, kind);
       return '<a class="sg5ps-card" data-gu="' + esc(o.gu) + '" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="sg5ps-top"><b>' + esc(o.name) + '</b><span class="sg5ps-tag ' + tone(o.tone) + '">' + esc(o.tag) + '</span></span>' +
+        '<span class="sg5ps-top"><b>' + esc(o.name) + '</b>' +
+          (o.tag && !noTag ? '<span class="sg5ps-tag ' + tone(o.tone) + '">' + esc(o.tag) + '</span>' : '') + '</span>' +
         '<span class="sg5ps-sub">' + esc(o.loc) + '</span>' +
         '<span class="sg5ps-meta">' + meta + '</span>' +
         (o.when ? '<span class="sg5ps-sub sg5ps-when">' + segText(o.when) + '</span>' : '') +
-        '<span class="sg5ps-src">' + esc(o.src) + ' ↗</span>' +
+        (src ? '<span class="sg5ps-src">' + esc(src) + ' ↗</span>' : '') +
       '</a>';
     }
 
@@ -32453,10 +32464,37 @@ window.SG5_ZD_LOAD = function () {
       liveSorted.map(function (o) { return card(o, 'live'); }).join('') +
     '</div>';
 
+    /* v407 · 후보 5 — 카드마다 붙던 '2026.12 예정' 태그를 월 머리글로 올린다.
+       머리글이 이미 시기를 말하므로 카드의 같은 태그는 생략한다(7회 → 0회). */
+    function planGroup(o) {
+      var t = String(o.tag || '').trim();
+      var m = t.match(/^(\d{4})[.\-/]\s*(\d{1,2})\s*예정$/);
+      if (m) return { k: m[1] + '.' + ('0' + m[2]).slice(-2), label: m[1] + '년 ' + parseInt(m[2], 10) + '월' };
+      m = t.match(/^(\d{4})\s*년?\s*(상반기|하반기)\s*예정$/);
+      if (m) return { k: m[1] + '-' + m[2], label: m[1] + '년 ' + m[2] };
+      m = t.match(/^(\d{4})\s*년?\s*예정$/);
+      if (m) return { k: m[1] + '-y', label: m[1] + '년' };
+      return null;
+    }
+    var planGroups = [], planIdx = {};
+    planSoon.forEach(function (o) {
+      var g = planGroup(o);
+      var key = g ? g.k : 'zz-etc';
+      if (!planIdx[key]) { planIdx[key] = { label: g ? g.label : '시기 미정', grouped: !!g, items: [] }; planGroups.push(key); }
+      planIdx[key].items.push(o);
+    });
+
     html += '<div class="sg5ps-sec" data-sec="plan">' +
-      '<div class="sg5ps-sec-h"><b>분양 예정 · 공고 전 <em id="psPlanN">' + planSoon.length + '</em></b><span>앞으로 3개월 · 시기는 예정치</span></div>' +
-      planSoon.map(function (o) { return card(o, 'plan'); }).join('') +
-    '</div>';
+      '<div class="sg5ps-sec-h"><b>분양 예정 · 공고 전 <em id="psPlanN">' + planSoon.length + '</em></b><span>앞으로 3개월 · 시기는 예정치</span></div>';
+    planGroups.forEach(function (key) {
+      var g = planIdx[key];
+      html += '<div class="sg5ps-group" data-plan-group="' + esc(key) + '">' +
+        '<div class="sg5ps-month"><b>' + esc(g.label) + '</b><span>' + g.items.length + '곳</span></div>' +
+        g.items.map(function (o) { return card(o, 'plan', g.grouped); }).join('') +
+      '</div>';
+    });
+    html += '<p class="sg5ps-srcnote">출처 · 카더라 현장 원장(부산 정비사업 현장 취재) · 단지별 시공사는 카드에 함께 적었습니다. 시기는 정정공고로 바뀔 수 있는 예정치입니다.</p>';
+    html += '</div>';
 
     if (planLater.length) {
       html += '<details class="sg5ps-more sg5ps-fold" id="sg5PreSaleLater">' +
@@ -36507,7 +36545,7 @@ window.SG5_ZD_LOAD = function () {
      — 소통 첫 진입 = 사랑방 · 상단 배너가 서브탭 바를 덮지 않게 · 홈 위계·간격 · ›와 ▾ 구분 · 뉴스 맥락 표시 -->
 <script src="js/sg5-v383-uiux6.js?v=3830" defer></script>
 <!-- v384 · UI/UX·성능 2차 — 사업 현황 접힌 카드를 한 줄 행으로 · 계산기 칩 레일 → '지금 계산기+바꾸기' · 뉴스 탭의 비뉴스 카드 이동 -->
-<script src="js/sg5-v384-bizrow.js?v=4060" defer></script>
+<script src="js/sg5-v384-bizrow.js?v=4070" defer></script>
 <script src="js/sg5-v384-calc4.js?v=3861" defer></script>
 <script src="js/sg5-v384-market.js?v=3861" defer></script>
 <!-- v390 · UI/UX 6대 관점 2차 고도화 5건 — MY 시트 중복 카드 정리 · 내 조건 접힘+두 입력칸 양방향 연동 ·
@@ -36526,6 +36564,9 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v403-uiux4.js?v=4031" defer></script>
 <!-- v406 · UI/UX 7대 고도화 1차 배치 — 하단 유리 탭바 비침 해소(알파 상향+24px 스크림) · 지도 유형 칩 레일 좌우 페이드 & 레이어 시트 유형 칩 44px 테두리 알약 · 사업 현황 부제 2줄 클램프 -->
 <script src="js/sg5-v406-uiux5.js?v=4061" defer></script>
+<!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
+     남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
+<script src="js/sg5-v407-uiux6.js?v=4070" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4052" defer></script>

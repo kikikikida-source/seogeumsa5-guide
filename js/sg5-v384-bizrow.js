@@ -82,13 +82,28 @@
     var h = sec.querySelector('h2');
     if (!h) return '';
     /* 제목 안에서 <br>·<span> 으로 끊긴 조각은 띄어 쓴다
-       (예: `주요 일정.` + `주변 입주 물량까지 한눈에.` → `주요 일정. 주변 …`) */
+       (예: `주요 일정.` + `주변 입주 물량까지 한눈에.` → `주요 일정. 주변 …`)
+       v407 — 제목 안에 붙는 KPI 칩(.sg5d-chip '용적률 289%')은 문장이 아니므로 뺀다.
+       (예전에는 `진행 중입니다용적률 289%`로 붙어 한 줄 제목이 됐다.
+        v245 가 제목을 .ap-k/.ap-d 로 나누면서 칩이 .ap-d 안으로 들어가 있다) */
+    function textOf(el) {
+      if (!el) return '';
+      if (!el.querySelector || !el.querySelector('.sg5d-chip')) return el.textContent || '';
+      var c = el.cloneNode(true);
+      [].slice.call(c.querySelectorAll('.sg5d-chip')).forEach(function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+      return c.textContent || '';
+    }
     var t = '';
     [].slice.call(h.childNodes).forEach(function (n) {
       if (n.nodeType === 3) t += n.nodeValue;
-      else if (n.nodeType === 1) t += ' ' + (n.textContent || '') + ' ';
+      else if (n.nodeType === 1) {
+        if (n.classList && (n.classList.contains('sg5d-chip') || n.classList.contains('sg5row-b'))) return;
+        t += ' ' + textOf(n) + ' ';
+      }
     });
-    return norm(t || h.textContent);
+    return norm(t || textOf(h));
   }
 
   function sync(sec) {

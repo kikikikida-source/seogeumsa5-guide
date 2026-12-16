@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v406.1';
+const VERSION = 'v407';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -121,6 +121,7 @@ const PRECACHE = [
   '/js/sg5-v403-uiux4.js',
   /* v406 · UI/UX 7대 고도화 1차 배치 — 탭바 비침 해소·지도 유형 칩 페이드/44px·사업 부제 2줄 */
   '/js/sg5-v406-uiux5.js',
+  '/js/sg5-v407-uiux6.js',
   /* v404.2 · 통합 지도 3D 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만) + 구역 경계·이름표
      브이월드 스크립트는 iframe 안 정적 동기 <script> 로 불러야 document.write 가 실행된다 */
   '/vworld-3d.html',
