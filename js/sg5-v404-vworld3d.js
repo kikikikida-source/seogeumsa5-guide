@@ -87,7 +87,9 @@
 
   /* ── 1) 스타일 ─────────────────────────────────────────────────────────── */
   var CSS = ''
-    /* 머리줄 3D / 2D 토글 */
+    /* 머리줄 3D / 2D 토글 — 전체화면에서는 닫기(✕) 바로 왼쪽에 고정 */
+    + 'html:root body .um-card.is-fs .um-bar #um3dBtn{position:absolute; right:56px; margin:0;'
+    + '  top:calc(10px + env(safe-area-inset-top,0px));}'
     + 'html:root body .um-card .um-bar #um3dBtn{'
     + '  position:relative; flex:0 0 auto; margin-left:auto; margin-right:6px; pointer-events:auto;'
     + '  display:inline-flex; align-items:center; justify-content:center; gap:4px;'
@@ -120,7 +122,8 @@
     + '.um3d-canvas canvas{outline:none;}'
     /* 3D 중에는 2D 전용 조작을 잠시 숨긴다 */
     + 'html.sg5-um3d .um-stage #umLayerBtn,html.sg5-um3d .um-stage #umFsFilterBtn,'
-    + 'html.sg5-um3d .um-stage .rg-map-hint,html.sg5-um3d .um-stage .um-rail{display:none !important;}'
+    + 'html.sg5-um3d .um-stage #umFsZoom,html.sg5-um3d .um-stage .rg-map-hint,'
+    + 'html.sg5-um3d .um-stage .um-rail,html.sg5-um3d .um-stage .um-fsp{display:none !important;}'
 
     /* 안내·범례 */
     + '.um3d-hud{position:absolute; left:12px; top:calc(62px + env(safe-area-inset-top,0px)); right:12px; z-index:3;'
