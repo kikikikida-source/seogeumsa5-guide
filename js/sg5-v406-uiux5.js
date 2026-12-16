@@ -60,7 +60,7 @@ html:root body .um-fs-chips.v406-fl.v406-fr {
   mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 28px, #000 calc(100% - 28px), rgba(0,0,0,0) 100%) !important;
 }
 /* 지도 위 레일 칩도 같은 44px 테두리 알약 — 같은 일(유형 고르기)에 같은 모양 */
-html:root body .um-card .um-fs-chips .um-chip {
+html:root body .um-card #umFsChips .um-chip {
   display: inline-flex !important; align-items: center; justify-content: center;
   height: 44px !important; min-height: 44px !important; padding: 0 14px !important;
   border-radius: 999px !important;
@@ -69,18 +69,18 @@ html:root body .um-card .um-fs-chips .um-chip {
   font-size: 13px !important; font-weight: 700 !important; letter-spacing: -.02em !important;
   box-shadow: 0 1px 2px rgba(17, 24, 39, .06) !important;
 }
-html:root body .um-card .um-fs-chips .um-chip.is-on,
-html:root body .um-card .um-fs-chips .um-chip[aria-pressed="true"] {
+html:root body .um-card #umFsChips .um-chip.is-on,
+html:root body .um-card #umFsChips .um-chip[aria-pressed="true"] {
   background: #007AFF !important; border-color: #007AFF !important; color: #FFFFFF !important;
   font-weight: 800 !important;
   box-shadow: 0 4px 12px -3px rgba(0, 122, 255, .45) !important;
 }
-html:root[data-theme="dark"] body .um-card .um-fs-chips .um-chip {
+html:root[data-theme="dark"] body .um-card #umFsChips .um-chip {
   background: rgba(255, 255, 255, .10) !important; color: #E6EEFA !important;
   border-color: rgba(255, 255, 255, .24) !important; box-shadow: none !important;
 }
-html:root[data-theme="dark"] body .um-card .um-fs-chips .um-chip.is-on,
-html:root[data-theme="dark"] body .um-card .um-fs-chips .um-chip[aria-pressed="true"] {
+html:root[data-theme="dark"] body .um-card #umFsChips .um-chip.is-on,
+html:root[data-theme="dark"] body .um-card #umFsChips .um-chip[aria-pressed="true"] {
   background: #0A84FF !important; border-color: #0A84FF !important; color: #FFFFFF !important;
 }
 
