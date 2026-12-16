@@ -1,30 +1,33 @@
 /* ============================================================================
-   v404 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
+   v404.2 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
    ────────────────────────────────────────────────────────────────────────────
    무엇을 하나
      · 통합 지도(.um-card) 머리줄에 `3D` / `2D` 토글 버튼 하나를 붙인다.
-     · 처음 `3D` 를 누른 순간에만 map.vworld.kr 의 webglMapInit.js.do(3.0) 를
-       내려받아 3D 지도를 띄운다. 첫 화면·기본 2D 상태에서는 요청 0건.
+     · 처음 `3D` 를 누른 순간에만 `#um3dWrap` 안에 정적 페이지
+       <iframe id="um3dFrame" src="/vworld-3d.html?v=4042"> 를 만들어 3D 지도를 띄운다.
+       첫 화면·기본 2D 상태에서는 iframe·브이월드 요청 0건.
      · 3D 위에 서금사5구역(강조)과 주변 정비구역 경계·이름표를 올린다.
-       (자료: window.SG5_BUSAN_ZONES — 2D 지도와 같은 데이터)
-     · `2D` 를 누르면 곧바로 Leaflet 2D 로 돌아온다. 3D 는 렌더 루프만 멈춰
-       두었다가 다시 누르면 그 자리에서 재개한다(재다운로드 없음).
+       (자료: window.SG5_BUSAN_ZONES — 2D 지도와 같은 데이터. 그리기는 iframe 안에서 한다)
+     · `2D` 를 누르면 곧바로 Leaflet 2D 로 돌아온다. iframe 과 3D 엔진은 그대로 두고
+       렌더 루프만 멈춰 두었다가 다시 누르면 그 자리에서 재개한다(재다운로드 없음).
+
+   v404.2 에서 바꾼 것 — 브이월드 스크립트 정적 동기 로드
+     · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium 및 하위
+       스크립트를 동기 로드한다. 예전(v404)처럼 document.createElement('script') +
+       sc.async=true 로 동적으로 넣으면 document.write() 가 무시되어 window.vw 가
+       생기지 않았다("3D 지도를 열지 못했어요 — 스크립트를 받지 못했습니다").
+     · 그래서 /vworld-3d.html 의 <head> 에 공식 가이드 그대로 정적 동기 <script> 로
+       넣고, 이 파일은 그 iframe 을 지연 생성·메시지로 제어만 한다.
+     · 실패 원인(스크립트 네트워크 차단 / window.vw 미정의 / vw.Map 초기화 오류 /
+       ws3dInitCallBack 타임아웃 / viewer 없음 / 키·도메인 오류 메시지)을 구분해
+       안내 카드에 그대로 보여 준다.
 
    지키는 것
      · 기존 2D 통합 지도(v400 레이어 버튼 · v403.1 이름표)·`사업` 탭 3D 일조량
        (js/sg5-v320-sun3d-mount.js)은 건드리지 않는다. 이 파일은 덧붙이기만 한다.
      · 3D 를 켠 동안 2D 전용 조작(지도 레이어 · 정비구역 필터 · 줌)은 잠시 숨긴다.
        (2D 로 돌아오면 그대로 되살아난다)
-     · 브이월드 3D 는 국내 회선에서만 응답한다. 막히거나 늦으면 30초 뒤 안내하고
-       2D 로 되돌린다 — 지도가 빈 화면으로 남지 않는다.
-
-   API 3.0 사용법(브이월드 공식 가이드)
-     <script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=..&domain=..">
-     var options = { mapId:'vmap', initPosition:new vw.CameraPosition(
-        new vw.CoordZ(lon,lat,고도), new vw.Direction(방위, 기울기, 0)),
-        logo:true, navigation:false };
-     var map = new vw.Map(); map.setOption(options); map.start();
-     vw.ws3dInitCallBack = function(){ var viewer = ws3d.viewer; ... }  // Cesium
+     · 브이월드 3D 는 국내 회선에서만 응답한다. 막히거나 늦으면 안내하고 2D 로 되돌린다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -36,32 +39,37 @@
   /* ── 설정 ─────────────────────────────────────────────────────────────── */
   var KEY = '9CA5E8EA-6CC5-4E76-A926-EAD16E33C32D';
   var DOMAIN = 'seogeumsa5-guide.vercel.app';
+  /* 안내·디버그용 표기 (실제 요청은 /vworld-3d.html 의 정적 <script> 가 보낸다) */
   var API_SRC = 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0'
     + '&apiKey=' + encodeURIComponent(KEY) + '&domain=' + encodeURIComponent(DOMAIN);
+  var FRAME_SRC = '/vworld-3d.html?v=4042';
 
   /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
-  var SITE = { lon: 129.097048, lat: 35.216347, alt: 900 };
-  var PITCH = -40;      /* 기울기(도). -90 이 정수직, -40 이 비스듬히 내려다보기 */
-  var HEADING = 0;      /* 정북 방향 */
+  var SITE = { lon: 129.097048, lat: 35.216347 };
   var NEAR_KM = 1.6;    /* 주변 정비구역을 그릴 반경 */
   var NEAR_MAX = 12;    /* 모바일 WebGL 부하 상한 */
-  var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
-  var SCRIPT_TIMEOUT = 30000;
-  var READY_TIMEOUT = 30000;
+  var SCRIPT_TIMEOUT = 21000;   /* iframe 안 브이월드 스크립트 응답 대기 */
+  var READY_TIMEOUT = 40000;    /* 엔진 준비(ws3dInitCallBack) 대기 — iframe 쪽 30초 + 여유 */
 
   var S = {
     on: false,          /* 3D 화면이 떠 있는가 */
     loading: false,
-    apiLoaded: false,   /* webglMapInit.js 를 받았는가 */
-    started: false,     /* vw.Map().start() 를 불렀는가 */
+    hello: false,       /* iframe 페이지가 살아서 인사했는가 */
+    frameLoaded: false,
+    apiLoaded: false,   /* iframe 안에서 window.vw 를 확인했는가 */
+    started: false,     /* vw.Map().start() 를 불렀다고 iframe 이 알려 왔는가 */
     ready: false,       /* ws3dInitCallBack 까지 왔는가 */
     failed: false,
-    map3d: null,
-    viewer: null,
-    entities: [],
-    ents: [],           /* 클릭 → 구역 연결 */
-    clickHandler: null,
+    frameDirty: false,  /* 2D 로 돌아간 사이 실패 — 다음 3D 에서 iframe 새로 연다 */
+    frame: null,
+    stats: null,
+    lastError: null,
+    engineMsgs: [],
+    lastStatus: [],
+    infoZone: null,
+    infoIdx: -1,
     loadTimer: 0,
+    scriptTimer: 0,
     slowTimer: 0
   };
 
@@ -69,11 +77,6 @@
   function stage() { return D.querySelector('.um-stage'); }
   function bar() { return D.querySelector('.um-card .um-bar'); }
   function card() { return D.querySelector('.um-card'); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
   function num(v) { return (v == null || v === '') ? '' : Number(v).toLocaleString('ko-KR'); }
   function areaTxt(a) {
     if (!a) return '';
@@ -119,6 +122,7 @@
     + '.um3d-wrap.is-on{display:block;}'
     + '.um3d-canvas{position:absolute; inset:0;}'
     + '.um3d-canvas>div{width:100% !important; height:100% !important;}'
+    + '.um3d-canvas>iframe{position:absolute; inset:0; width:100% !important; height:100% !important; border:0; display:block; background:#0B1220;}'
     + '.um3d-canvas canvas{outline:none;}'
     /* 3D 중에는 2D 전용 조작을 잠시 숨긴다 */
     + 'html.sg5-um3d .um-stage #umLayerBtn,html.sg5-um3d .um-stage #umFsFilterBtn,'
@@ -183,10 +187,7 @@
     + '  background:#F2F6FC; color:#0F295C; font-family:inherit; font-size:12px; font-weight:900; letter-spacing:-.02em; cursor:pointer;}'
     + '.um3d-info-b button.is-main{background:#1F6FE5; border-color:#1F6FE5; color:#fff;}'
     + 'html:root[data-theme="dark"] .um3d-info-b button{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.14); color:#DCE8F6;}'
-    + 'html:root[data-theme="dark"] .um3d-info-b button.is-main{background:#2F7BF0; border-color:#2F7BF0; color:#fff;}'
-
-    /* 브이월드 저작권 표시가 탭바에 가리지 않게 */
-    + 'html.sg5-um3d .um3d-canvas .cesium-viewer-bottom{left:10px; bottom:calc(66px + env(safe-area-inset-bottom,0px));}';
+    + 'html:root[data-theme="dark"] .um3d-info-b button.is-main{background:#2F7BF0; border-color:#2F7BF0; color:#fff;}';
 
   var cssEl = null;
   function injectCss() {
@@ -271,15 +272,9 @@
 
     $('um3dMine').addEventListener('click', function () { flySite(1.1); });
     $('um3dRetry').addEventListener('click', function () {
-      S.failed = false;
-      /* 첫 시도에서 화면이 만들어지지 않았으면 컨테이너를 비우고 처음부터 다시 */
-      if (!S.ready) {
-        S.started = false;
-        S.map3d = null;
-        S.viewer = null;
-        var host = $('um3dVmap');
-        if (host) host.innerHTML = '';
-      }
+      /* 실패한 iframe 을 버리고 새 iframe 으로 처음부터 다시 연다 */
+      resetFrame();
+      S.lastError = null;
       loadAndStart();
     });
     $('um3dBack').addEventListener('click', function () { exit3d(); });
@@ -366,188 +361,23 @@
     S.infoIdx = -1;
   }
 
-  /* ── 4) 3D 켜기 / 끄기 ────────────────────────────────────────────────── */
-  function enter3d() {
-    if (!ensureUI()) { setTimeout(enter3d, 400); return; }
-    S.on = true;
-    S.failed = false;
-    document.documentElement.classList.add('sg5-um3d');
-    var wrap = $('um3dWrap');
-    wrap.classList.add('is-on');
-    wrap.setAttribute('aria-hidden', 'false');
-    setBtn(S.ready ? 'on' : 'load');
-
-    if (S.ready) {                     /* 두 번째부터는 받은 그대로 재개 */
-      hideLoad();
-      resumeViewer();
-      return;
-    }
-    loadAndStart();
+  function showInfo(z, idx) {
+    if (!z) return;
+    S.infoZone = z;
+    S.infoIdx = idx;
+    var t = $('um3dInfoT'), m = $('um3dInfoM'), el = $('um3dInfo');
+    if (!t || !m || !el) return;
+    t.textContent = z.n || '';
+    var bits = [];
+    if (z.g) bits.push(z.g);
+    if (z.stl || z.st) bits.push(z.stl || z.st);
+    if (z.hh) bits.push(num(String(z.hh).replace(/,/g, '')) + '세대');
+    if (z.area) bits.push(areaTxt(z.area));
+    m.textContent = bits.join(' · ');
+    el.classList.add('is-on');
   }
 
-  function exit3d() {
-    S.on = false;
-    S.loading = false;
-    hideInfo();
-    document.documentElement.classList.remove('sg5-um3d');
-    var wrap = $('um3dWrap');
-    if (wrap) {
-      wrap.classList.remove('is-on');
-      wrap.setAttribute('aria-hidden', 'true');
-    }
-    hideLoad();
-    setBtn('off');
-    pauseViewer();
-    /* 2D 지도는 크기를 다시 재어 준다(3D 동안 흔들린 경우 대비) */
-    try {
-      var m = W.SG5_RG && W.SG5_RG.map;
-      if (m && m.invalidateSize) setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, 40);
-    } catch (e) {}
-  }
-
-  function pauseViewer() {
-    try { if (S.viewer) S.viewer.useDefaultRenderLoop = false; } catch (e) {}
-  }
-  function resumeViewer() {
-    try {
-      if (!S.viewer) return;
-      S.viewer.useDefaultRenderLoop = true;
-      if (S.viewer.resize) S.viewer.resize();
-      if (S.viewer.scene && S.viewer.scene.requestRender) S.viewer.scene.requestRender();
-    } catch (e) {}
-  }
-
-  /* 브이월드 3D 스크립트 — 누른 순간에만 */
-  function loadApi(cb) {
-    if (W.vw && W.ws3d) { S.apiLoaded = true; cb(true); return; }
-    if (S._apiReq) { S._apiReq.push(cb); return; }
-    S._apiReq = [cb];
-    var done = false;
-    function fire(ok) {
-      if (done) return;
-      done = true;
-      clearTimeout(S._apiTimer);
-      var list = S._apiReq || []; S._apiReq = null;
-      S.apiLoaded = !!ok;
-      for (var i = 0; i < list.length; i++) { try { list[i](ok); } catch (e) {} }
-    }
-    var sc = D.createElement('script');
-    sc.type = 'text/javascript';
-    sc.async = true;
-    sc.src = API_SRC;
-    sc.onload = function () { fire(!!(W.vw)); };
-    sc.onerror = function () { fire(false); };
-    (D.head || D.documentElement).appendChild(sc);
-    S._apiTimer = setTimeout(function () { fire(!!(W.vw)); }, 18000);
-  }
-
-  function fail3d(msg) {
-    S.failed = true;
-    S.loading = false;
-    setBtn(S.on ? 'on' : 'off');
-    showLoad('3D 지도를 열지 못했어요', msg || '브이월드 3D 지도가 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.', true);
-  }
-
-  function loadAndStart() {
-    if (!S.on) return;
-    if (S.loading) return;
-    S.loading = true;
-    S.failed = false;
-    setBtn('load');
-    showLoad('브이월드 3D 지도를 불러오는 중…', '처음 한 번만 내려받습니다. 2D 지도는 그대로 남아 있습니다.', false);
-    clearTimeout(S.slowTimer);
-    S.slowTimer = setTimeout(function () {
-      if (!S.ready && S.loading) {
-        showLoad('3D 엔진을 내려받는 중…', '3D 건물·지형 자료가 커서 조금 걸립니다.', false);
-      }
-    }, 7000);
-
-    loadApi(function (ok) {
-      if (!S.on) { S.loading = false; return; }
-      if (!ok) { clearTimeout(S.slowTimer); fail3d('브이월드 3D 지도 스크립트를 받지 못했습니다. 네트워크나 국내 회선 상태를 확인해 주세요.'); return; }
-      start3d();
-    });
-  }
-
-  function start3d() {
-    if (S.started) {
-      if (S.ready) onReady();
-      else showLoad('3D 지도를 준비하는 중…', '브이월드 3D 엔진이 화면을 만들고 있습니다.', false);
-      return;
-    }
-    try {
-      if (!W.vw || !W.vw.Map) { fail3d('브이월드 3D 모듈을 찾지 못했습니다.'); return; }
-
-      /* 콜백은 start() 전에 세워 둔다(엔진이 준비되면 이 함수가 불린다) */
-      W.vw.ws3dInitCallBack = function () {
-        try { onReady(); } catch (e) { fail3d('3D 지도를 그리는 중 문제가 생겼습니다.'); }
-      };
-
-      var options = {
-        mapId: 'um3dVmap',
-        initPosition: new W.vw.CameraPosition(
-          new W.vw.CoordZ(SITE.lon, SITE.lat, SITE.alt),
-          new W.vw.Direction(HEADING, PITCH, 0)
-        ),
-        logo: true,          /* 브이월드 저작권 표시는 남긴다 */
-        navigation: false
-      };
-      var m = new W.vw.Map();
-      m.setOption(options);
-      if (typeof m.setMapId === 'function') m.setMapId('um3dVmap');
-      m.start();
-      S.map3d = m;
-      S.started = true;
-
-      clearTimeout(S.loadTimer);
-      S.loadTimer = setTimeout(function () {
-        if (!S.ready && S.loading) {
-          fail3d('브이월드 3D 지도가 30초 안에 준비되지 않았습니다. 잠시 뒤 다시 시도해 주세요.');
-        }
-      }, READY_TIMEOUT);
-    } catch (e) {
-      fail3d('3D 지도를 시작하지 못했습니다. (' + String(e && e.message || e).slice(0, 60) + ')');
-    }
-  }
-
-  /* ── 5) 3D 준비 완료 — 건물·경계·이름표 ──────────────────────────────── */
-  function onReady() {
-    if (S.ready) { if (S.on) { hideLoad(); resumeViewer(); } return; }
-    var viewer = (W.ws3d && W.ws3d.viewer) || (S.map3d && S.map3d.getViewer && S.map3d.getViewer());
-    if (!viewer) { fail3d('3D 화면을 받지 못했습니다.'); return; }
-    S.viewer = viewer;
-    S.ready = true;
-    S.loading = false;
-    clearTimeout(S.loadTimer);
-    clearTimeout(S.slowTimer);
-
-    showBuilding();
-    drawZones();
-    bindPick();
-
-    if (!S.on) { pauseViewer(); return; }   /* 준비되는 사이 2D 로 돌아간 경우 */
-    flySite(0);
-    hideLoad();
-    setBtn('on');
-    tip();
-  }
-
-  /* 건물(3차원 입체모형) 레이어 켜기 — 3.0 은 getElementById, 2.0 은 getLayerElement */
-  function layerToggle(name, on) {
-    var m = S.map3d;
-    if (!m) return false;
-    var el = null;
-    try { if (typeof m.getElementById === 'function') el = m.getElementById(name); } catch (e) {}
-    if (!el) { try { if (typeof m.getLayerElement === 'function') el = m.getLayerElement(name); } catch (e) {} }
-    if (!el) return false;
-    try { on ? el.show() : el.hide(); return true; } catch (e) { return false; }
-  }
-  function showBuilding() {
-    /* facility_build = 브이월드 3차원 입체모형 건물 */
-    layerToggle('facility_build', true);
-  }
-
-  /* 반경 안 정비구역 — 서금사5구역(강조) + 주변 */
+  /* 반경 안 정비구역 수 — 외부 노출용(그리기는 iframe 안에서 같은 규칙으로) */
   function pickZones() {
     var all = (W.SG5_BUSAN_ZONES || []);
     var me = null, meIdx = -1, i;
@@ -568,161 +398,237 @@
     return out.concat(near.slice(0, NEAR_MAX));
   }
 
-  /* 링 점 줄이기 — 모바일 WebGL 부하 상한 */
-  function thin(ring, maxPts) {
-    if (!ring || ring.length <= maxPts) return ring;
-    var step = Math.ceil(ring.length / maxPts), out = [];
-    for (var i = 0; i < ring.length; i += step) out.push(ring[i]);
-    if (out.length < 3) return ring;
-    out.push(out[0]);
-    return out;
+  /* ── 4) iframe ↔ 부모 메시지 ──────────────────────────────────────────── */
+  function post(msg) {
+    var f = S.frame;
+    if (!f || !f.contentWindow) return;
+    var o = (W.location.origin && W.location.origin !== 'null') ? W.location.origin : '*';
+    try { f.contentWindow.postMessage(msg, o); } catch (e) {}
   }
-
-  function ringList(poly) {
-    if (!poly || !poly.coordinates) return [];
-    if (poly.type === 'Polygon') return [poly.coordinates[0] || []];
-    if (poly.type === 'MultiPolygon') {
-      var out = [];
-      for (var i = 0; i < poly.coordinates.length; i++) {
-        var p = poly.coordinates[i];
-        if (p && p[0] && p[0].length >= 3) out.push(p[0]);
-      }
-      return out;
-    }
-    return [];
-  }
-
-  function shortName(n) {
-    if (!n) return '';
-    if (n === '서금사재정비촉진5구역') return '서금사5구역';
-    if (n.indexOf('서금사재정비촉진') === 0) return n.replace('서금사재정비촉진', '서금사');
-    if (n.indexOf('시민공원주변재정비촉진') === 0) return '시민공원' + n.replace('시민공원주변재정비촉진', '');
-    return n.length > 10 ? n.slice(0, 10) + '…' : n;
-  }
-
-  function drawZones() {
-    var C = W.Cesium, v = S.viewer;
-    if (!C || !v) return;
-    var list = pickZones(), labels = 0;
-
-    for (var i = 0; i < list.length; i++) {
-      var item = list[i], z = item.z, mine = !!item.mine;
-      var rings = ringList(z.poly);
-      for (var r = 0; r < rings.length; r++) {
-        var pts = thin(rings[r], mine ? 64 : 36);
-        if (!pts || pts.length < 4) continue;
-        var flat = [];
-        for (var k = 0; k < pts.length; k++) { flat.push(pts[k][0], pts[k][1]); }
-        var pos = C.Cartesian3.fromDegreesArray(flat);
-
-        /* 면 — 높이를 주지 않으면 지형에 붙는다(clamp to ground) */
-        var poly = v.entities.add({
-          polygon: {
-            hierarchy: pos,
-            material: mine
-              ? C.Color.fromCssColorString('#0F295C').withAlpha(0.42)
-              : C.Color.fromCssColorString('#3B82F6').withAlpha(0.15)
-          }
-        });
-        S.entities.push(poly);
-        S.ents.push({ e: poly, z: z, idx: item.idx });
-
-        /* 테두리 — 지면에 붙는 폴리라인(모바일에서도 또렷하게) */
-        var line = v.entities.add({
-          polyline: {
-            positions: pos,
-            clampToGround: true,
-            width: mine ? 4 : 2,
-            material: mine
-              ? C.Color.fromCssColorString('#4EA0FF')
-              : C.Color.fromCssColorString('#6BA6E8').withAlpha(0.85)
-          }
-        });
-        S.entities.push(line);
-        S.ents.push({ e: line, z: z, idx: item.idx });
-      }
-
-      /* 이름표 — 우리 구역은 늘, 주변은 가까운 몇 곳만 */
-      if (mine || labels < LABEL_MAX) {
-        var lab = z.lab && z.lab[0] != null ? z.lab : [z.la, z.ln];
-        if (lab[0] != null && lab[1] != null) {
-          if (!mine) labels++;
-          var lb = v.entities.add({
-            position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
-            label: {
-              text: mine ? '서금사5구역' : shortName(z.n),
-              font: mine ? '700 15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
-                : '600 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif',
-              fillColor: mine ? C.Color.WHITE : C.Color.fromCssColorString('#0F295C'),
-              showBackground: true,
-              backgroundColor: mine
-                ? C.Color.fromCssColorString('#0F295C').withAlpha(0.9)
-                : C.Color.WHITE.withAlpha(0.82),
-              backgroundPadding: new C.Cartesian2(mine ? 9 : 6, mine ? 6 : 4),
-              verticalOrigin: C.VerticalOrigin.CENTER,
-              horizontalOrigin: C.HorizontalOrigin.CENTER,
-              heightReference: C.HeightReference.CLAMP_TO_GROUND,
-              disableDepthTestDistance: Number.POSITIVE_INFINITY,
-              scaleByDistance: new C.NearFarScalar(400, mine ? 1.15 : 1, 5000, mine ? 0.85 : 0.6),
-              distanceDisplayCondition: new C.DistanceDisplayCondition(0, mine ? 12000 : 3600)
-            }
-          });
-          S.entities.push(lb);
-          S.ents.push({ e: lb, z: z, idx: item.idx });
-        }
-      }
-    }
-  }
-
-  /* 우리 구역으로 시점 맞추기 */
   function flySite(duration) {
-    var C = W.Cesium, v = S.viewer;
-    if (!C || !v) return;
+    /* `우리 구역` 버튼 → iframe 안 flySite() */
+    post({ type: 'sg5vw:fly', duration: duration });
+  }
+
+  function ensureFrame() {
+    if (S.frame && S.frame.parentNode) return S.frame;
+    var host = $('um3dVmap');
+    if (!host) return null;
+    var f = D.createElement('iframe');
+    f.id = 'um3dFrame';
+    f.className = 'um3d-frame';
+    f.title = '브이월드 3D 지도';
+    f.setAttribute('allow', 'fullscreen');
+    f.setAttribute('aria-label', '브이월드 3D 지도');
+    f.addEventListener('load', function () {
+      if (S.frame !== f) return;
+      S.frameLoaded = true;
+      /* iframe 페이지가 살아 있으면 <head> 인라인 스크립트가 즉시 hello 를 보낸다.
+         load 뒤에도 hello 가 없으면 /vworld-3d.html 자체를 받지 못한 것이다. */
+      setTimeout(function () {
+        if (S.frame === f && !S.hello && S.loading && S.on) {
+          fail3d('3D 지도 페이지(/vworld-3d.html)를 불러오지 못했습니다.', 'FRAME_LOAD');
+        }
+      }, 1500);
+    });
+    f.src = FRAME_SRC;
+    host.appendChild(f);
+    S.frame = f;
+    S.hello = false;
+    S.frameLoaded = false;
+    S.engineMsgs = [];
+    return f;
+  }
+
+  function resetFrame() {
+    clearTimeout(S.loadTimer); clearTimeout(S.slowTimer); clearTimeout(S.scriptTimer);
+    if (S.frame) {
+      try { S.frame.remove(); } catch (e) {
+        try { if (S.frame.parentNode) S.frame.parentNode.removeChild(S.frame); } catch (e2) {}
+      }
+    }
+    S.frame = null;
+    S.hello = false; S.frameLoaded = false;
+    S.apiLoaded = false; S.started = false; S.ready = false;
+    S.loading = false; S.failed = false; S.frameDirty = false;
+    S.stats = null;
+    S.engineMsgs = [];
+    var host = $('um3dVmap'); if (host) host.innerHTML = '';
+  }
+
+  function fail3d(msg, code) {
+    if (S.ready) return;
+    clearTimeout(S.loadTimer); clearTimeout(S.slowTimer); clearTimeout(S.scriptTimer);
+    S.failed = true;
+    S.loading = false;
+    var full = msg || '브이월드 3D 지도가 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.';
+    /* 엔진이 console.error / window.onerror 로 남긴 키·도메인 오류 문구를 함께 보여 준다 */
+    var em = S.engineMsgs.length ? S.engineMsgs[S.engineMsgs.length - 1] : '';
+    if (em && full.indexOf(em) < 0) full += ' · 엔진: ' + em.slice(0, 110);
+    if (code) full += ' [' + code + ']';
+    S.lastError = { code: code || '', message: full };
+    if (!S.on) { S.frameDirty = true; return; }  /* 2D 로 돌아간 사이 실패 → 다음 3D 에서 새로 연다 */
+    setBtn(S.on ? 'on' : 'off');
+    showLoad('3D 지도를 열지 못했어요', full, true);
+  }
+
+  function onChildMessage(e) {
+    if (!S.frame || e.source !== S.frame.contentWindow) return;
+    if (e.origin && e.origin !== 'null' && W.location.origin && W.location.origin !== 'null'
+        && e.origin !== W.location.origin) return;
+    var d = e.data;
+    if (!d || typeof d !== 'object' || d.source !== 'sg5-vworld3d-iframe') return;
+    var t = d.type;
+    S.lastStatus.push({ t: Date.now(), type: t, code: d.code || '' });
+    if (S.lastStatus.length > 40) S.lastStatus.shift();
+
+    if (t === 'hello') { S.hello = true; return; }
+
+    if (t === 'script-ok') {
+      S.apiLoaded = true;
+      clearTimeout(S.scriptTimer);
+      if (S.loading && S.on) showLoad('3D 지도를 준비하는 중…', '브이월드 3D 엔진이 화면을 만들고 있습니다.', false);
+      return;
+    }
+    if (t === 'init-start') { S.started = true; return; }
+    if (t === 'init-callback') { return; }
+
+    if (t === 'runtime-error' || t === 'console-error') {
+      var em = String(d.detail || '').slice(0, 160);
+      if (em && S.engineMsgs.indexOf(em) < 0) {
+        S.engineMsgs.push(em);
+        if (S.engineMsgs.length > 6) S.engineMsgs.shift();
+      }
+      return;
+    }
+
+    if (t === 'script-error') {
+      fail3d('브이월드 3D 지도 스크립트를 받지 못했습니다. 네트워크·국내 회선 여부를 확인해 주세요.', 'SCRIPT_NETWORK');
+      return;
+    }
+    if (t === 'no-vw') {
+      if (d.code === 'SCRIPT_NETWORK') {
+        fail3d('브이월드 3D 지도 스크립트를 받지 못했습니다. 네트워크·국내 회선 여부를 확인해 주세요.', 'SCRIPT_NETWORK');
+      } else {
+        var hostNote = '';
+        if (d.info && d.info.domainOk === false) {
+          hostNote = ' (현재 호스트 ' + d.info.host + ' ≠ domain ' + d.info.domainParam + ')';
+        }
+        fail3d('브이월드 스크립트는 받았지만 3D 모듈(window.vw)이 만들어지지 않았습니다. 인증키·도메인 권한을 확인해 주세요.' + hostNote, 'NO_VW');
+        if (d.detail && S.lastError) S.lastError.detail = String(d.detail).slice(0, 200);
+      }
+      return;
+    }
+    if (t === 'error') {
+      var code = d.code || 'ENGINE_ERROR';
+      var msg;
+      if (code === 'INIT_TIMEOUT') msg = '브이월드 3D 엔진이 30초 안에 준비되지 않았습니다. (ws3dInitCallBack 시간 초과)';
+      else if (code === 'INIT_ERROR') msg = '3D 지도 초기화 중 오류가 났습니다. ' + String(d.detail || '').slice(0, 100);
+      else if (code === 'NO_VIEWER') msg = '브이월드 3D 화면(viewer)을 받지 못했습니다.';
+      else msg = String(d.detail || '브이월드 3D 엔진 오류');
+      fail3d(msg, code);
+      return;
+    }
+    if (t === 'ready') {
+      clearTimeout(S.slowTimer); clearTimeout(S.loadTimer); clearTimeout(S.scriptTimer);
+      if (S.ready) return;
+      S.ready = true; S.loading = false; S.failed = false; S.apiLoaded = true;
+      S.stats = d.stats || null;
+      if (!S.on) { post({ type: 'sg5vw:pause' }); return; }
+      hideLoad(); setBtn('on'); tip();
+      return;
+    }
+    if (t === 'pick') {
+      var idx = Number(d.idx);
+      var list = W.SG5_BUSAN_ZONES || [];
+      if (isFinite(idx) && idx >= 0 && list[idx]) showInfo(list[idx], idx);
+      else hideInfo();
+      return;
+    }
+    if (t === 'stats') { S.stats = d.stats || null; return; }
+  }
+
+  /* ── 5) 3D 켜기 / 끄기 ────────────────────────────────────────────────── */
+  function enter3d() {
+    if (!ensureUI()) { setTimeout(enter3d, 400); return; }
+    S.on = true;
+    document.documentElement.classList.add('sg5-um3d');
+    var wrap = $('um3dWrap');
+    wrap.classList.add('is-on');
+    wrap.setAttribute('aria-hidden', 'false');
+
+    if (S.ready) {                     /* 두 번째부터는 받은 그대로 재개 */
+      S.failed = false;
+      hideLoad();
+      setBtn('on');
+      post({ type: 'sg5vw:resume' });
+      return;
+    }
+    if (S.frameDirty) { resetFrame(); }
+    setBtn('load');
+    loadAndStart();
+  }
+
+  function exit3d() {
+    S.on = false;
+    S.loading = false;
+    hideInfo();
+    document.documentElement.classList.remove('sg5-um3d');
+    var wrap = $('um3dWrap');
+    if (wrap) {
+      wrap.classList.remove('is-on');
+      wrap.setAttribute('aria-hidden', 'true');
+    }
+    hideLoad();
+    setBtn('off');
+    post({ type: 'sg5vw:pause' });     /* iframe 은 그대로 두고 렌더 루프만 멈춘다 */
+    /* 2D 지도는 크기를 다시 재어 준다(3D 동안 흔들린 경우 대비) */
     try {
-      v.camera.flyTo({
-        destination: C.Cartesian3.fromDegrees(SITE.lon, SITE.lat, SITE.alt),
-        orientation: {
-          heading: C.Math.toRadians(HEADING),
-          pitch: C.Math.toRadians(PITCH),
-          roll: 0
-        },
-        duration: duration == null ? 1 : duration
-      });
+      var m = W.SG5_RG && W.SG5_RG.map;
+      if (m && m.invalidateSize) setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, 40);
     } catch (e) {}
   }
 
-  /* 구역 누르기 — 간단한 정보 카드 */
-  function bindPick() {
-    var C = W.Cesium, v = S.viewer;
-    if (!C || !v || S.clickHandler) return;
-    try {
-      S.clickHandler = new C.ScreenSpaceEventHandler(v.scene.canvas);
-      S.clickHandler.setInputAction(function (movement) {
-        var picked = null;
-        try { picked = v.scene.pick(movement.position); } catch (e) {}
-        if (!picked || !picked.id) { hideInfo(); return; }
-        var hit = null;
-        for (var i = 0; i < S.ents.length; i++) { if (S.ents[i].e === picked.id) { hit = S.ents[i]; break; } }
-        if (!hit) return;
-        showInfo(hit.z, hit.idx);
-      }, C.ScreenSpaceEventType.LEFT_CLICK);
-    } catch (e) {}
-  }
+  function loadAndStart() {
+    if (!S.on) return;
+    if (S.loading) return;
+    if (!ensureUI()) { setTimeout(loadAndStart, 300); return; }
+    S.loading = true;
+    S.failed = false;
+    S.lastError = null;
+    S.engineMsgs = [];
+    setBtn('load');
+    showLoad('브이월드 3D 지도를 불러오는 중…', '처음 한 번만 내려받습니다. 2D 지도는 그대로 남아 있습니다.', false);
 
-  function showInfo(z, idx) {
-    if (!z) return;
-    S.infoZone = z;
-    S.infoIdx = idx;
-    var t = $('um3dInfoT'), m = $('um3dInfoM'), el = $('um3dInfo');
-    if (!t || !m || !el) return;
-    t.textContent = z.n || '';
-    var bits = [];
-    if (z.g) bits.push(z.g);
-    if (z.stl || z.st) bits.push(z.stl || z.st);
-    if (z.hh) bits.push(num(String(z.hh).replace(/,/g, '')) + '세대');
-    if (z.area) bits.push(areaTxt(z.area));
-    m.textContent = bits.join(' · ');
-    el.classList.add('is-on');
+    clearTimeout(S.slowTimer);
+    S.slowTimer = setTimeout(function () {
+      if (!S.ready && S.loading) {
+        showLoad('3D 엔진을 내려받는 중…', '3D 건물·지형 자료가 커서 조금 걸립니다.', false);
+      }
+    }, 7000);
+
+    var fresh = false;
+    if (!S.frame || !S.frame.parentNode) {
+      if (!ensureFrame()) { fail3d('3D 지도 화면을 만들지 못했습니다.', 'NO_HOST'); return; }
+      fresh = true;
+    }
+
+    clearTimeout(S.scriptTimer);
+    if (!S.apiLoaded) {
+      S.scriptTimer = setTimeout(function () {
+        if (!S.apiLoaded && S.loading && S.frame) {
+          fail3d('브이월드 3D 지도 스크립트 응답이 21초 동안 없었습니다. 네트워크 차단·국내 회선 여부를 확인해 주세요.', 'SCRIPT_TIMEOUT');
+        }
+      }, SCRIPT_TIMEOUT);
+    }
+    clearTimeout(S.loadTimer);
+    S.loadTimer = setTimeout(function () {
+      if (!S.ready && S.loading) {
+        fail3d('브이월드 3D 엔진이 40초 안에 준비되지 않았습니다. 잠시 뒤 다시 시도해 주세요.', 'READY_TIMEOUT');
+      }
+    }, READY_TIMEOUT);
+
+    if (!fresh) post({ type: 'sg5vw:resume' });   /* 준비 중 2D 로 갔다가 돌아온 경우 */
   }
 
   /* ── 6) 지도 화면을 닫으면 3D 도 함께 내린다 ──────────────────────────── */
@@ -742,6 +648,7 @@
     if (!ensureUI()) { setTimeout(boot, 500); return; }
     watchCard();
   }
+  W.addEventListener('message', onChildMessage);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(boot, 1200);
@@ -758,6 +665,17 @@
     exit: exit3d,
     mine: function () { flySite(1.1); },
     src: API_SRC.replace(KEY, 'KEY'),
-    zoneCount: function () { return pickZones().length; }
+    frameSrc: FRAME_SRC,
+    zoneCount: function () { return pickZones().length; },
+    frame: function () { return S.frame; },
+    stats: function () { return S.stats; },
+    status: function () {
+      return {
+        on: !!S.on, loading: !!S.loading, ready: !!S.ready, apiLoaded: !!S.apiLoaded,
+        hello: !!S.hello, failed: !!S.failed, frameLoaded: !!S.frameLoaded,
+        lastError: S.lastError, engineMsgs: S.engineMsgs.slice(-4),
+        lastStatus: S.lastStatus.slice(-10)
+      };
+    }
   };
 })();

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>서금사5구역 · 브이월드 3D 지도</title>
+<!--
+  v404.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
+  ────────────────────────────────────────────────────────────────────────────
+  · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
+    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4042"> 를 만들어 불러온다.
+  · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
+    동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
+    document.write() 가 무시되어 window.vw 가 생기지 않는다.
+    → 이 페이지에서는 공식 가이드 그대로 <head> 에 정적 동기 <script> 로 넣는다.
+  · domain 파라미터는 실제 서비스 호스트(seogeumsa5-guide.vercel.app)와 같아야 한다.
+  · 실패하면 실제 원인(스크립트 네트워크 실패 / window.vw 미정의 / 키·도메인 /
+    Map 초기화 오류 / ws3dInitCallBack 시간 초과 / viewer 없음)을 부모에 그대로 알린다.
+-->
+<style>
+  html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#0B1220; }
+  #sg5vwMap { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  #sg5vwMap > div { width:100% !important; height:100% !important; }
+  #sg5vwMap canvas { outline:none; display:block; }
+  .cesium-widget, .cesium-widget canvas { width:100%; height:100%; }
+  /* 브이월드 저작권 표시가 부모 화면 하단 탭바에 가리지 않게 (v404 CSS 이전 규칙을 iframe 안으로 옮김) */
+  .cesium-viewer-bottom { left:10px !important; bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important; }
+</style>
+<script>
+/* ── 부모 창과의 상태 채널 (v404.2) ─────────────────────────────────────── */
+(function () {
+  'use strict';
+  var W = window;
+  var HOST = (W.parent && W.parent !== W) ? W.parent : null;
+  var origin = (W.location.origin && W.location.origin !== 'null') ? W.location.origin : '*';
+  var log = W.__sg5vwLog = [];
+  var scriptErr = null;
+
+  function send(type, data) {
+    var msg = { source: 'sg5-vworld3d-iframe', type: type };
+    if (data) { for (var k in data) { if (Object.prototype.hasOwnProperty.call(data, k)) msg[k] = data[k]; } }
+    if (HOST) { try { HOST.postMessage(msg, origin); } catch (e) {} }
+  }
+  function note(type, detail) {
+    log.push({ t: Date.now(), type: type, detail: detail ? String(detail).slice(0, 240) : '' });
+    if (log.length > 100) log.shift();
+  }
+
+  W.__sg5vw = {
+    send: send,
+    note: note,
+    log: log,
+    domain: 'seogeumsa5-guide.vercel.app',
+    setScriptError: function (src, msg) {
+      scriptErr = { src: String(src || ''), msg: String(msg || 'script error') };
+      note('script-error', scriptErr.src + ' / ' + scriptErr.msg);
+      send('script-error', { src: scriptErr.src, detail: scriptErr.msg });
+    },
+    scriptError: function () { return scriptErr; }
+  };
+
+  /* 엔진·브라우저 오류를 놓치지 않고 부모에 전달 */
+  W.onerror = function (msg, src, line, col, err) {
+    var d = String((err && err.message) || msg || 'error');
+    if (src) d += ' @' + String(src).replace(/^https?:\/\/[^\/]+/, '').slice(0, 80) + ':' + (line || 0);
+    note('window-error', d);
+    send('runtime-error', { detail: d.slice(0, 220) });
+  };
+  W.addEventListener('unhandledrejection', function (e) {
+    var d = String((e && e.reason && (e.reason.message || e.reason)) || 'unhandledrejection');
+    note('unhandledrejection', d);
+    send('runtime-error', { detail: d.slice(0, 220) });
+  });
+  /* 브이월드 엔진이 console.error 로 남기는 키·도메인 오류 문구도 부모가 볼 수 있게 */
+  try {
+    var ce = console.error.bind(console);
+    console.error = function () {
+      var parts = [];
+      for (var i = 0; i < arguments.length; i++) {
+        var a = arguments[i];
+        parts.push(String(a && a.message ? a.message : a));
+      }
+      var txt = parts.join(' ').slice(0, 240);
+      note('console-error', txt);
+      send('console-error', { detail: txt });
+      return ce.apply(null, arguments);
+    };
+  } catch (e) {}
+
+  send('hello', {
+    href: String(W.location.href),
+    host: W.location.hostname,
+    domain: 'seogeumsa5-guide.vercel.app',
+    domainOk: W.location.hostname === 'seogeumsa5-guide.vercel.app'
+  });
+})();
+</script>
+<!-- 브이월드 WebGL 3D 지도 API 3.0 — 정적 동기 로드 (내부 document.write 실행을 위해 반드시 파서 동기 <script>) -->
+<script type="text/javascript" src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=9CA5E8EA-6CC5-4E76-A926-EAD16E33C32D&domain=seogeumsa5-guide.vercel.app" onerror="window.__sg5vw && window.__sg5vw.setScriptError(this.src, 'script onerror (network blocked)')"></script>
+</head>
+<body>
+<div id="sg5vwMap" aria-label="브이월드 3D 지도"></div>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   v404.2 · 브이월드 3D 지도 초기화 · 서금사5구역/주변 정비구역 경계·이름표
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var chan = W.__sg5vw || { send: function () {}, note: function () {} };
+  var send = chan.send, note = chan.note;
+
+  /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
+  var SITE = { lon: 129.097048, lat: 35.216347, alt: 900 };
+  var PITCH = -40;      /* 기울기(도). -90 이 정수직, -40 이 비스듬히 내려다보기 */
+  var HEADING = 0;      /* 정북 방향 */
+  var NEAR_KM = 1.6;    /* 주변 정비구역을 그릴 반경 */
+  var NEAR_MAX = 12;    /* 모바일 WebGL 부하 상한 */
+  var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
+  var READY_TIMEOUT = 30000;
+  var DOMAIN = 'seogeumsa5-guide.vercel.app';
+
+  var state = {
+    map: null,
+    viewer: null,
+    started: false,
+    ready: false,
+    paused: false,
+    failed: false,
+    entities: [],
+    ents: [],
+    clickHandler: null,
+    readyTimer: 0,
+    pickedIdx: -1,
+    stats: null
+  };
+
+  function frameStats() {
+    return {
+      ready: !!state.ready,
+      started: !!state.started,
+      paused: !!state.paused,
+      failed: !!state.failed,
+      entities: state.entities.length,
+      ents: state.ents.length,
+      pickedIdx: state.pickedIdx,
+      stats: state.stats
+    };
+  }
+
+  /* ── 구역 자료 — 같은 오리진인 부모 창의 SG5_BUSAN_ZONES 를 그대로 쓴다 ── */
+  function parentZones() {
+    try {
+      var p = W.parent;
+      if (p && p !== W && p.SG5_BUSAN_ZONES && p.SG5_BUSAN_ZONES.length) return p.SG5_BUSAN_ZONES;
+    } catch (e) {}
+    return (W.SG5_BUSAN_ZONES || []);
+  }
+  function km(a, b) {
+    var dy = (a.la - b.la) * 111.32;
+    var dx = (a.ln - b.ln) * 111.32 * Math.cos(a.la * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /* 반경 안 정비구역 — 서금사5구역(강조) + 주변 */
+  function pickZones() {
+    var all = parentZones();
+    var me = null, meIdx = -1, i;
+    for (i = 0; i < all.length; i++) { if (all[i] && all[i].me) { me = all[i]; meIdx = i; break; } }
+    var anchor = me || { la: SITE.lat, ln: SITE.lon };
+    var out = [];
+    if (me && me.poly) out.push({ z: me, idx: meIdx, mine: 1 });
+    var near = [];
+    for (i = 0; i < all.length; i++) {
+      var z = all[i];
+      if (!z || i === meIdx || !z.poly) continue;
+      if (z.la == null || z.ln == null) continue;
+      var d = km(z, anchor);
+      if (d > NEAR_KM) continue;
+      near.push({ z: z, idx: i, d: d });
+    }
+    near.sort(function (a, b) { return a.d - b.d; });
+    return out.concat(near.slice(0, NEAR_MAX));
+  }
+
+  /* 링 점 줄이기 — 모바일 WebGL 부하 상한 */
+  function thin(ring, maxPts) {
+    if (!ring || ring.length <= maxPts) return ring;
+    var step = Math.ceil(ring.length / maxPts), out = [];
+    for (var i = 0; i < ring.length; i += step) out.push(ring[i]);
+    if (out.length < 3) return ring;
+    out.push(out[0]);
+    return out;
+  }
+  function ringList(poly) {
+    if (!poly || !poly.coordinates) return [];
+    if (poly.type === 'Polygon') return [poly.coordinates[0] || []];
+    if (poly.type === 'MultiPolygon') {
+      var out = [];
+      for (var i = 0; i < poly.coordinates.length; i++) {
+        var p = poly.coordinates[i];
+        if (p && p[0] && p[0].length >= 3) out.push(p[0]);
+      }
+      return out;
+    }
+    return [];
+  }
+  function shortName(n) {
+    if (!n) return '';
+    if (n === '서금사재정비촉진5구역') return '서금사5구역';
+    if (n.indexOf('서금사재정비촉진') === 0) return n.replace('서금사재정비촉진', '서금사');
+    if (n.indexOf('시민공원주변재정비촉진') === 0) return '시민공원' + n.replace('시민공원주변재정비촉진', '');
+    return n.length > 10 ? n.slice(0, 10) + '…' : n;
+  }
+
+  function cesium() {
+    return W.Cesium || (W.ws3d && W.ws3d.Cesium) || (W.vw && W.vw.Cesium) || null;
+  }
+
+  /* ── 엔진 읽기 상태 진단 ─────────────────────────────────────────────── */
+  function probeVw() {
+    var vw = W.vw;
+    var info = {
+      hasVw: !!vw,
+      hasMap: !!(vw && vw.Map),
+      hasCameraPosition: !!(vw && vw.CameraPosition),
+      hasCoordZ: !!(vw && vw.CoordZ),
+      hasDirection: !!(vw && vw.Direction),
+      hasCesium: !!cesium(),
+      hasWs3d: !!W.ws3d,
+      host: W.location.hostname,
+      domainParam: DOMAIN,
+      domainOk: W.location.hostname === DOMAIN,
+      scripts: []
+    };
+    if (vw) { try { info.vwKeys = Object.keys(vw).slice(0, 24); } catch (e) {} }
+    try {
+      var ss = D.querySelectorAll('script[src]');
+      for (var i = 0; i < ss.length && i < 8; i++) info.scripts.push(String(ss[i].src).replace(/^https?:\/\//, '').slice(0, 120));
+    } catch (e) {}
+    return info;
+  }
+
+  var probe = probeVw();
+  note('probe', JSON.stringify({ hasVw: probe.hasVw, hasMap: probe.hasMap, hasCesium: probe.hasCesium, host: probe.host, domainOk: probe.domainOk }));
+
+  if (!probe.hasVw) {
+    var se = chan.scriptError && chan.scriptError();
+    var hostNote = probe.domainOk ? '' : (' 현재 호스트(' + probe.host + ')가 domain 파라미터(' + DOMAIN + ')와 다릅니다.');
+    if (se) {
+      send('no-vw', {
+        code: 'SCRIPT_NETWORK',
+        detail: '브이월드 3D 스크립트를 받지 못했습니다. (script onerror — 네트워크 차단·국내 회선 확인)' + hostNote,
+        info: probe
+      });
+    } else {
+      send('no-vw', {
+        code: 'NO_VW',
+        detail: '스크립트는 응답했지만 3D 모듈(window.vw)이 만들어지지 않았습니다. (document.write 미실행 또는 인증키·도메인 권한 오류)' + hostNote,
+        info: probe
+      });
+    }
+    state.failed = true;
+    W.SG5_VWORLD3D_FRAME = {
+      isReady: function () { return false; },
+      failed: true,
+      info: probe,
+      stats: frameStats,
+      send: send
+    };
+    return;
+  }
+
+  send('script-ok', { info: probe });
+
+  var missing = [];
+  if (!probe.hasMap) missing.push('vw.Map');
+  if (!probe.hasCameraPosition) missing.push('vw.CameraPosition');
+  if (!probe.hasCoordZ) missing.push('vw.CoordZ');
+  if (!probe.hasDirection) missing.push('vw.Direction');
+  if (missing.length) {
+    send('error', { code: 'VW_INCOMPLETE', detail: 'window.vw 는 있지만 필수 클래스가 없습니다: ' + missing.join(', ') });
+    state.failed = true;
+    return;
+  }
+
+  /* ── 건물(3차원 입체모형) 레이어 켜기 — 3.0 은 getElementById, 2.0 은 getLayerElement ── */
+  function layerToggle(name, on) {
+    var m = state.map;
+    if (!m) return false;
+    var el = null;
+    try { if (typeof m.getElementById === 'function') el = m.getElementById(name); } catch (e) {}
+    if (!el) { try { if (typeof m.getLayerElement === 'function') el = m.getLayerElement(name); } catch (e) {} }
+    if (!el) return false;
+    try { on ? el.show() : el.hide(); return true; } catch (e) { return false; }
+  }
+
+  function drawZones() {
+    var C = cesium(), v = state.viewer;
+    var st = { zones: 0, polygons: 0, polylines: 0, labels: 0, cesium: !!C };
+    if (!C || !v) return st;
+    var list = pickZones(), labels = 0;
+    st.zones = list.length;
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i], z = item.z, mine = !!item.mine;
+      var rings = ringList(z.poly);
+      for (var r = 0; r < rings.length; r++) {
+        var pts = thin(rings[r], mine ? 64 : 36);
+        if (!pts || pts.length < 4) continue;
+        var flat = [];
+        for (var k = 0; k < pts.length; k++) { flat.push(pts[k][0], pts[k][1]); }
+        var pos = C.Cartesian3.fromDegreesArray(flat);
+
+        /* 면 — 높이를 주지 않으면 지형에 붙는다(clamp to ground) */
+        var poly = v.entities.add({
+          polygon: {
+            hierarchy: pos,
+            material: mine
+              ? C.Color.fromCssColorString('#0F295C').withAlpha(0.42)
+              : C.Color.fromCssColorString('#3B82F6').withAlpha(0.15)
+          }
+        });
+        state.entities.push(poly);
+        state.ents.push({ e: poly, z: z, idx: item.idx });
+        st.polygons++;
+
+        /* 테두리 — 지면에 붙는 폴리라인(모바일에서도 또렷하게) */
+        var line = v.entities.add({
+          polyline: {
+            positions: pos,
+            clampToGround: true,
+            width: mine ? 4 : 2,
+            material: mine
+              ? C.Color.fromCssColorString('#4EA0FF')
+              : C.Color.fromCssColorString('#6BA6E8').withAlpha(0.85)
+          }
+        });
+        state.entities.push(line);
+        state.ents.push({ e: line, z: z, idx: item.idx });
+        st.polylines++;
+      }
+
+      /* 이름표 — 우리 구역은 늘, 주변은 가까운 몇 곳만 */
+      if (mine || labels < LABEL_MAX) {
+        var lab = z.lab && z.lab[0] != null ? z.lab : [z.la, z.ln];
+        if (lab[0] != null && lab[1] != null) {
+          if (!mine) labels++;
+          var lb = v.entities.add({
+            position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
+            label: {
+              text: mine ? '서금사5구역' : shortName(z.n),
+              font: mine ? '700 15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+                : '600 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif',
+              fillColor: mine ? C.Color.WHITE : C.Color.fromCssColorString('#0F295C'),
+              showBackground: true,
+              backgroundColor: mine
+                ? C.Color.fromCssColorString('#0F295C').withAlpha(0.9)
+                : C.Color.WHITE.withAlpha(0.82),
+              backgroundPadding: new C.Cartesian2(mine ? 9 : 6, mine ? 6 : 4),
+              verticalOrigin: C.VerticalOrigin.CENTER,
+              horizontalOrigin: C.HorizontalOrigin.CENTER,
+              heightReference: C.HeightReference.CLAMP_TO_GROUND,
+              disableDepthTestDistance: Number.POSITIVE_INFINITY,
+              scaleByDistance: new C.NearFarScalar(400, mine ? 1.15 : 1, 5000, mine ? 0.85 : 0.6),
+              distanceDisplayCondition: new C.DistanceDisplayCondition(0, mine ? 12000 : 3600)
+            }
+          });
+          state.entities.push(lb);
+          state.ents.push({ e: lb, z: z, idx: item.idx });
+          st.labels++;
+        }
+      }
+    }
+    return st;
+  }
+
+  /* 우리 구역으로 시점 맞추기 — 부모의 `우리 구역` 버튼/외부 API 에서도 부른다 */
+  function flySite(duration) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return false;
+    try {
+      v.camera.flyTo({
+        destination: C.Cartesian3.fromDegrees(SITE.lon, SITE.lat, SITE.alt),
+        orientation: {
+          heading: C.Math.toRadians(HEADING),
+          pitch: C.Math.toRadians(PITCH),
+          roll: 0
+        },
+        duration: duration == null ? 1 : duration
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 구역 누르기 — 부모 창의 구역 정보 카드(#um3dInfo)로 연결 */
+  function bindPick() {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v || state.clickHandler) return;
+    try {
+      state.clickHandler = new C.ScreenSpaceEventHandler(v.scene.canvas);
+      state.clickHandler.setInputAction(function (movement) {
+        var picked = null;
+        try { picked = v.scene.pick(movement.position); } catch (e) {}
+        if (!picked || !picked.id) { send('pick', { idx: -1, name: '' }); return; }
+        var hit = null;
+        for (var i = 0; i < state.ents.length; i++) { if (state.ents[i].e === picked.id) { hit = state.ents[i]; break; } }
+        if (!hit) { send('pick', { idx: -1, name: '' }); return; }
+        state.pickedIdx = hit.idx;
+        send('pick', { idx: hit.idx, name: (hit.z && hit.z.n) || '' });
+      }, C.ScreenSpaceEventType.LEFT_CLICK);
+    } catch (e) {
+      note('pick-error', String(e && e.message || e));
+    }
+  }
+
+  function pauseViewer() {
+    try { if (state.viewer) state.viewer.useDefaultRenderLoop = false; } catch (e) {}
+  }
+  function resumeViewer() {
+    try {
+      if (!state.viewer) return;
+      state.viewer.useDefaultRenderLoop = true;
+      if (state.viewer.resize) state.viewer.resize();
+      if (state.viewer.scene && state.viewer.scene.requestRender) state.viewer.scene.requestRender();
+    } catch (e) {}
+  }
+
+  /* ── ws3dInitCallBack — 3D 준비 완료 ─────────────────────────────────── */
+  function onEngineReady() {
+    if (state.ready) return;
+    clearTimeout(state.readyTimer);
+    var viewer = (W.ws3d && W.ws3d.viewer) || (state.map && state.map.getViewer && state.map.getViewer()) || null;
+    if (!viewer) {
+      state.failed = true;
+      send('error', { code: 'NO_VIEWER', detail: 'ws3dInitCallBack 은 왔지만 ws3d.viewer(3D 화면)를 찾지 못했습니다.' });
+      return;
+    }
+    state.viewer = viewer;
+    state.ready = true;
+    state.failed = false;
+
+    /* facility_build = 브이월드 3차원 입체모형 건물 */
+    var building = false;
+    try { building = layerToggle('facility_build', true); } catch (e) {}
+    var drawn = {};
+    try { drawn = drawZones(); } catch (e) {
+      drawn = { zones: 0, polygons: 0, polylines: 0, labels: 0, cesium: !!cesium(), drawError: String(e && e.message || e).slice(0, 140) };
+    }
+    bindPick();
+
+    state.stats = {
+      building: !!building,
+      zones: drawn.zones || 0,
+      polygons: drawn.polygons || 0,
+      polylines: drawn.polylines || 0,
+      labels: drawn.labels || 0,
+      cesium: !!drawn.cesium,
+      drawError: drawn.drawError || '',
+      drawErrorMsg: drawn.drawError || ''
+    };
+
+    if (state.paused) {
+      pauseViewer();
+    } else {
+      flySite(0);
+    }
+    send('ready', { stats: state.stats, entityCount: state.entities.length });
+  }
+
+  /* ── vw.Map 초기화 ───────────────────────────────────────────────────── */
+  var cb = function () {
+    note('callback', 'ws3dInitCallBack');
+    send('init-callback', {});
+    try { onEngineReady(); } catch (e) {
+      state.failed = true;
+      send('error', { code: 'READY_ERROR', detail: '3D 지도를 그리는 중 오류: ' + String(e && e.message || e).slice(0, 160) });
+    }
+  };
+  try { W.vw.ws3dInitCallBack = cb; } catch (e) {}
+  W.ws3dInitCallBack = cb;   /* 엔진이 window 쪽 콜백을 찾는 경우까지 대비 */
+
+  try {
+    var options = {
+      mapId: 'sg5vwMap',
+      initPosition: new W.vw.CameraPosition(
+        new W.vw.CoordZ(SITE.lon, SITE.lat, SITE.alt),
+        new W.vw.Direction(HEADING, PITCH, 0)
+      ),
+      logo: true,          /* 브이월드 저작권 표시는 남긴다 */
+      navigation: false
+    };
+    var map3d = new W.vw.Map();
+    map3d.setOption(options);
+    if (typeof map3d.setMapId === 'function') map3d.setMapId('sg5vwMap');
+    state.map = map3d;
+    state.started = true;
+    send('init-start', { mapId: 'sg5vwMap', pos: SITE, pitch: PITCH, heading: HEADING });
+    map3d.start();
+  } catch (e) {
+    state.failed = true;
+    send('error', { code: 'INIT_ERROR', detail: 'vw.Map 초기화 오류: ' + String(e && e.message || e).slice(0, 160) });
+    return;
+  }
+
+  state.readyTimer = setTimeout(function () {
+    if (!state.ready) {
+      state.failed = true;
+      send('error', {
+        code: 'INIT_TIMEOUT',
+        detail: 'ws3dInitCallBack 30초 시간 초과 — 3D 엔진이 준비 신호를 보내지 않았습니다. (인증키 3D 권한·도메인·네트워크 확인)'
+      });
+    }
+  }, READY_TIMEOUT);
+
+  /* ── 부모 창 메시지 ──────────────────────────────────────────────────── */
+  W.addEventListener('message', function (e) {
+    if (W.parent && W.parent !== W && e.source !== W.parent) return;
+    if (e.origin && e.origin !== 'null' && W.location.origin && W.location.origin !== 'null' && e.origin !== W.location.origin) return;
+    var d = e.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+    if (d.type === 'sg5vw:pause') { state.paused = true; pauseViewer(); }
+    else if (d.type === 'sg5vw:resume') { state.paused = false; resumeViewer(); }
+    else if (d.type === 'sg5vw:fly') { flySite(1.1); }
+    else if (d.type === 'sg5vw:stats') { send('stats', { stats: frameStats() }); }
+  });
+
+  /* 바깥(부모·검증)에서 상태를 볼 수 있게 */
+  W.SG5_VWORLD3D_FRAME = {
+    isReady: function () { return !!state.ready; },
+    failed: function () { return !!state.failed; },
+    flySite: flySite,
+    mine: function () { return flySite(1.1); },
+    stats: frameStats,
+    entityCount: function () { return state.entities.length; },
+    entities: function () { return state.ents.map(function (x) { return { idx: x.idx, name: (x.z && x.z.n) || '' }; }); },
+    viewer: function () { return state.viewer; },
+    map: function () { return state.map; },
+    send: send,
+    probe: probe
+  };
+})();
+</script>
+</body>
+</html>
