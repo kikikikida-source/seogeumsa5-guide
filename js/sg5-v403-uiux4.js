@@ -32,6 +32,22 @@ html:root body .rg-pin.v403-hide { display: none !important; }
 html:root body #sg5PreSaleChips {
   align-items: center; gap: 7px; padding-bottom: 4px;
 }
+/* v403.1 — v304 레일 표시(.sg5-rail)가 늦게 붙는 경우에도 좌우 페이드가 빠지지 않게 */
+html:root body #sg5PreSaleChips.sg5ps-chips:not(.v400-fl):not(.v400-fr) {
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+html:root body #sg5PreSaleChips.sg5ps-chips.v400-fr:not(.v400-fl) {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0,0,0,0) 100%) !important;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0,0,0,0) 100%) !important;
+}
+html:root body #sg5PreSaleChips.sg5ps-chips.v400-fl:not(.v400-fr) {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 26px, #000 100%) !important;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 26px, #000 100%) !important;
+}
+html:root body #sg5PreSaleChips.sg5ps-chips.v400-fl.v400-fr {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 26px, #000 calc(100% - 26px), rgba(0,0,0,0) 100%) !important;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 26px, #000 calc(100% - 26px), rgba(0,0,0,0) 100%) !important;
+}
 html:root body #sg5PreSaleChips button {
   display: inline-flex !important; align-items: center; justify-content: center;
   height: 44px !important; min-height: 44px !important;
