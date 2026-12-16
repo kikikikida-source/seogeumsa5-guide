@@ -54,7 +54,7 @@
   /* 안내·디버그용 표기 (실제 요청은 /vworld-3d.html 의 정적 <script> 가 보낸다) */
   var API_SRC = 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0'
     + '&apiKey=' + encodeURIComponent(KEY) + '&domain=' + encodeURIComponent(DOMAIN_PARAM);
-  var FRAME_SRC = '/vworld-3d.html?v=4202';
+  var FRAME_SRC = '/vworld-3d.html?v=4203';
 
   /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
   var SITE = { lon: 129.097048, lat: 35.216347 };

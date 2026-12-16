@@ -332,6 +332,13 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
   function is3d() {
     return !!(W.SG5_VWORLD3D && W.SG5_VWORLD3D.isOn && W.SG5_VWORLD3D.isOn());
   }
+  function ready3d() {
+    return !!(W.SG5_VWORLD3D && W.SG5_VWORLD3D.isReady && W.SG5_VWORLD3D.isReady());
+  }
+  /* 3D 는 켜졌지만 아직 안 그려졌을 때 — 되는 척하지 않고 준비 중이라고 알린다 */
+  function wait3d() {
+    toast('3D 지도가 아직 준비되지 않았어요. 잠시 뒤 다시 눌러 주세요.', 2800);
+  }
   function post3d(msg) {
     try {
       var api = W.SG5_VWORLD3D;
@@ -685,6 +692,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
     haptic(9);
 
     if (is3d()) {
+      if (!ready3d()) { wait3d(); return; }
       post3d({
         type: 'sg5vw:focus',
         idx: idx,
@@ -716,13 +724,13 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
     needle.style.transformOrigin = '12px 12px';
   }
   function zoomIn() {
-    if (is3d()) { post3d({ type: 'sg5vw:zoom', dir: 1 }); return; }
+    if (is3d()) { if (!ready3d()) { wait3d(); return; } post3d({ type: 'sg5vw:zoom', dir: 1 }); return; }
     var m = map2d();
     if (!m) return;
     try { m.setZoom(m.getZoom() + 1, { animate: true }); } catch (e) {}
   }
   function zoomOut() {
-    if (is3d()) { post3d({ type: 'sg5vw:zoom', dir: -1 }); return; }
+    if (is3d()) { if (!ready3d()) { wait3d(); return; } post3d({ type: 'sg5vw:zoom', dir: -1 }); return; }
     var m = map2d();
     if (!m) return;
     try { m.setZoom(m.getZoom() - 1, { animate: true }); } catch (e) {}
@@ -730,7 +738,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
   function goHome() {
     haptic(8);
     closePanels();
-    if (is3d()) { post3d({ type: 'sg5vw:fly', duration: 1.0 }); toast('서금사5구역으로 돌아왔어요', 1800); return; }
+    if (is3d()) { if (!ready3d()) { wait3d(); return; } post3d({ type: 'sg5vw:fly', duration: 1.0 }); toast('서금사5구역으로 돌아왔어요', 1800); return; }
     var m = map2d();
     if (!m) return;
     clearHl();
@@ -740,7 +748,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
   }
   function alignNorth() {
     haptic(7);
-    if (is3d()) { post3d({ type: 'sg5vw:north' }); toast('정북(0°)으로 맞췄어요', 1800); return; }
+    if (is3d()) { if (!ready3d()) { wait3d(); return; } post3d({ type: 'sg5vw:north' }); toast('정북(0°)으로 맞췄어요', 1800); return; }
     setNeedle(0);
     toast('지도가 정북을 향하고 있어요', 1800);
   }
@@ -771,6 +779,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
       done = true; clearTimeout(timer);
       var la = pos.coords.latitude, ln = pos.coords.longitude, ll = [la, ln];
       if (is3d()) {
+        if (!ready3d()) { wait3d(); return; }
         post3d({ type: 'sg5vw:focus', idx: -1, lat: la, lon: ln, alt: 520 });
       } else {
         var m = map2d();
@@ -894,7 +903,7 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
         openLegend();
       } else if (act === 'tilt') {
         closePanels();
-        if (is3d()) { post3d({ type: 'sg5vw:reset' }); toast('3D 시선을 기본 각도로 되돌렸어요', 2000); }
+        if (is3d()) { if (!ready3d()) { wait3d(); return; } post3d({ type: 'sg5vw:reset' }); toast('3D 시선을 기본 각도로 되돌렸어요', 2000); }
         else toast('3D 지도에서만 쓸 수 있어요', 2000);
       }
     });
