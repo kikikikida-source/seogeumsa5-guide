@@ -291,8 +291,55 @@ async function handleAsil(req, res) {
   });
 }
 
+/* 임시 진단(vw3d_probe) — 브이월드 3D 스크립트 응답 원인 규명용. 확인 후 제거. */
+async function vw3dProbe(req, res) {
+  const KEY = '089FECCC-BA37-4300-BC3A-70A56F2FB44F';
+  const DOM = 'seogeumsa5-guide.vercel.app';
+  const base = 'https://map.vworld.kr/js/webglMapInit.js.do';
+  const targets = [
+    ['A_domain', `${base}?version=3.0&apiKey=${KEY}&domain=${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
+    ['B_nodomain', `${base}?version=3.0&apiKey=${KEY}`, 'https://seogeumsa5-guide.vercel.app/'],
+    ['C_oldkey_domain', `${base}?version=3.0&apiKey=9CA5E8EA-6D2C-3B7F-9F51-2C1B0E0C8A11&domain=${DOM}`, 'https://seogeumsa5-guide.vercel.app/'],
+    ['D_noreferer', `${base}?version=3.0&apiKey=${KEY}&domain=${DOM}`, ''],
+    ['E_apicheck', `https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_ADEMD_INFO&key=${KEY}&domain=${DOM}&format=json&size=1&geometry=false&attribute=false`, 'https://seogeumsa5-guide.vercel.app/']
+  ];
+  const out = { region: (process.env.VERCEL_REGION || ''), ts: new Date().toISOString(), results: [] };
+  for (const [name, url, referer] of targets) {
+    const r = { name, url: url.replace(KEY, KEY.slice(0, 8) + '…') };
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 9000);
+      const headers = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 15; SM-S948N) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36', 'Accept': '*/*' };
+      if (referer) { headers['Referer'] = referer; headers['Origin'] = referer.replace(/\/$/, ''); }
+      const resp = await fetch(url, { headers, signal: ctl.signal, redirect: 'manual' });
+      clearTimeout(t);
+      const body = await resp.text();
+      r.status = resp.status;
+      r.ctype = resp.headers.get('content-type') || '';
+      r.location = resp.headers.get('location') || '';
+      r.len = body.length;
+      r.head = body.slice(0, 2000);
+      r.tail = body.length > 2000 ? body.slice(-600) : '';
+      r.hasAlert = /alert\s*\(/.test(body);
+      r.hasWrite = /document\.write/.test(body);
+      r.hasVw = /(^|[^.\w])vw\s*=|\.vw\s*=|var\s+vw\b/.test(body);
+      const alerts = body.match(/alert\s*\(\s*['"][^'"]{0,200}['"]\s*\)/g);
+      r.alerts = alerts ? alerts.slice(0, 6) : [];
+    } catch (e) {
+      r.error = String((e && e.message) || e);
+    }
+    out.results.push(r);
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json(out);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
+
+  if (String((req.query && req.query.mode) || '') === 'vw3d_probe') {
+    return vw3dProbe(req, res);
+  }
 
   /* mode=geo — 브이월드 공간데이터 읽기 전용 프록시(공개 주소 /api/bz-geo, vercel.json 리라이트).
      서버리스 함수 12개 제한 때문에 별도 함수 대신 이 함수로 합쳤습니다. */
