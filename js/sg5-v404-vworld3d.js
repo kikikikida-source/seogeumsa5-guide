@@ -1,5 +1,5 @@
 /* ============================================================================
-   v404.2 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
+   v404.3 · 통합 지도 `3D` 모드 — 국토교통부 브이월드 WebGL 3D 지도 API 3.0
    ────────────────────────────────────────────────────────────────────────────
    무엇을 하나
      · 통합 지도(.um-card) 머리줄에 `3D` / `2D` 토글 버튼 하나를 붙인다.
@@ -467,7 +467,8 @@
     if (em && full.indexOf(em) < 0) full += ' · 엔진: ' + em.slice(0, 110);
     if (code) full += ' [' + code + ']';
     S.lastError = { code: code || '', message: full };
-    if (!S.on) { S.frameDirty = true; return; }  /* 2D 로 돌아간 사이 실패 → 다음 3D 에서 새로 연다 */
+    S.frameDirty = true;   /* 실패한 iframe 은 다음 3D 진입 때 새 iframe 으로 다시 연다 */
+    if (!S.on) return;     /* 2D 로 돌아간 사이 실패 → 안내 카드는 띄우지 않는다 */
     setBtn(S.on ? 'on' : 'off');
     showLoad('3D 지도를 열지 못했어요', full, true);
   }
