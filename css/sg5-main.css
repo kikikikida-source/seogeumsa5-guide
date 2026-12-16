@@ -19278,7 +19278,7 @@ html.sg5-december-xmas #rvHeader {
   padding: 7px 12px; border-radius: 999px; cursor: pointer; line-height: 1.1;
 }
 .asl-chip.on {
-  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #fff;
+  background: linear-gradient(135deg, #0369A1 0%, #075985 100%); color: #fff;
   border-color: transparent; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
 }
 .asl-row { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
@@ -19302,7 +19302,7 @@ html.sg5-december-xmas #rvHeader {
   font-size: 0.76rem; font-weight: 800; padding: 7px 10px; border-radius: 9px;
   cursor: pointer; white-space: nowrap; line-height: 1.2;
 }
-.asl-seg button.on { background: #0EA5E9; color: #fff; }
+.asl-seg button.on { background: #0369A1; color: #fff; }
 .asl-kind { display: flex; gap: 4px; width: 100%; margin: 0 0 8px; padding: 3px; background: var(--card-tint); border: 1px solid var(--border-soft); border-radius: 12px; }
 .asl-kind button { flex: 1; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.77rem; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer; }
 .asl-kind button.on { background: #0369A1; color: #fff; }
