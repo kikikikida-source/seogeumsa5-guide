@@ -229,7 +229,7 @@ body.sg5-v250-overlay .f231-bar {
   white-space: normal;
   word-break: keep-all;
 }
-.v250-spec-grid .an-stat.is-up b { color: #0E9F6E; }
+.v250-spec-grid .an-stat.is-up b { color: #0B7A45; }
 :root[data-theme="dark"] .v250-spec-grid .an-stat { background: rgba(255, 255, 255, .06); }
 :root[data-theme="dark"] .v250-spec-grid .an-stat b { color: #F2F5F9; }
 :root[data-theme="dark"] .v250-spec-grid .an-stat.is-up b { color: #4ADE9B; }

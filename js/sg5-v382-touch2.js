@@ -17,7 +17,9 @@
     '#umFsZoom button{position:relative}',
     '#umFsZoom button::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);',
     '  width:44px;height:44px;border-radius:12px}',
-    '#umLayerBtn{position:relative}',
+    /* v400 · position:relative 를 넣으면 ID 선택자(1,0,0)가 .um-layer-btn 의 position:absolute 를
+       덮어써 버튼이 화면 밖(x -12, y 902)으로 밀린다. absolute 버튼 자체가 ::after 의 기준이므로
+       이 규칙은 필요 없다 — 지우면 ::after 44px 터치 영역은 그대로 유지된다. */
     '#umLayerBtn::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);',
     '  width:44px;height:44px;border-radius:999px}',
     /* 5구역 안내 라벨의 ✕ — 글자 쪽으로 번지지 않게 40px */

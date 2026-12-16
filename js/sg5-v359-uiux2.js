@@ -492,7 +492,8 @@
         var lum = 0.299 * r + 0.587 * g + 0.114 * b;
         /* 무채색 회색 + 살짝 푸른 회색(사이트의 muted 계열)만 두 단계로 */
         if ((chroma <= 14 || (chroma <= 46 && b >= r && b >= g)) && lum > 74 && lum < 205) {
-          e.style.color = lum < 134 ? '#6B7684' : '#8E8E93';
+          var _dk = D.documentElement.getAttribute('data-theme') === 'dark';
+          e.style.color = _dk ? (lum < 134 ? '#6B7684' : '#8E8E93') : '#5A6572';
           colored.push(e);
           n++;
         }
