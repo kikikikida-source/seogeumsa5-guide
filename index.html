@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v421";
+      window.SG5_BUILD_VERSION = "v422";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -36464,7 +36464,6 @@ window.SG5_ZD_LOAD = function () {
 
 
 
-<script src="js/sg5-subway-geo.js?v=335" defer></script>
 <script src="js/sg5-v184.js?v=227" defer></script>
 <script src="js/sg5-v185.js?v=356.2" defer></script>
 <script src="js/sg5-v186.js?v=191" defer></script>
@@ -36511,7 +36510,6 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v361-calapp.js?v=361.1" defer></script>
-<script src="js/sg5-v251-cal.js?v=364" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.2" defer></script>
 <script src="js/sg5-v252-feat.js?v=344" defer></script>
@@ -36548,10 +36546,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
 <script src="js/sg5-v312-map.js?v=312" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
-<script src="js/sg5-v314-community.js?v=314" defer></script>
-<script src="js/sg5-v314-news-audio.js?v=365.2" defer></script>
 <!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
-<script src="js/sg5-v365-news-tools.js?v=365.2" defer></script>
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
 <script src="js/sg5-v323-subbar.js?v=323.1" defer></script>
 <script src="js/sg5-v364-follow.js?v=366.2" defer></script>
@@ -36570,9 +36565,6 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v336-ghostclick.js?v=336" defer></script>
 <!-- v338→v350 · 오늘의 재개발 만화 — 신문 지면 도입부 카드 · 전용 뷰어(4·6·8·10컷 세로 스크롤) · 1분 재개발 상식 연계 · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
-<script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=365.1" defer></script>
-<script src="js/sg5-v338-comic.js?v=367.2" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
@@ -36621,13 +36613,11 @@ window.SG5_ZD_LOAD = function () {
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
 <script src="js/sg5-v407-uiux6.js?v=4072" defer></script>
 <!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
-<script src="js/sg5-v408-feasibility.js?v=4080" defer></script>
 <!-- v409 · UI/UX 7대 고도화 1차 배치 — 분양 분포 바 글자 대비(AA 4.8:1) · 지도 전체화면 조작 44px(닫기·3D·레이어·필터·줌)
      + 필터 시트 칩 40px(손가락 44) · 구역 카드 ✕를 카드 안쪽으로 · 자료실 첫 화면은 고시·공문(강의는 맨 아래) · 라이트 잔여 AA 8종 -->
 <script src="js/sg5-v409-uiux7-1.js?v=4090" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11 입주자모집공고 3곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
-<script src="js/sg5-v410-presale.js?v=4180" defer></script>
 <!-- v414 · UI/UX 7대 고도화 2차 배치 — 분양·빅데이터 한 패널의 4주제(9,635px)를 주제별 `펼쳐보기` 접기로
      (분양 예정 카드 · 부동산 지표 · 385곳 단계/표/목록 · 옆 구역 비교표 — 지금 볼 것은 열어 둠) ·
      계산기 `계산 기준` 18px→44px · 타입 선택 36→44 · 범위 슬라이더 32→44 · 숫자-단위 정리 트리 워크 경량화 -->
@@ -36636,13 +36626,17 @@ window.SG5_ZD_LOAD = function () {
      시트·모달 잔여 44px(목차/알림 ✕·스위치·설정 알약·유리농도·로그인·소통 칩·실거래 검색·출석 달력·이주비·안전마진) ·
      자주 쓰는 메뉴 편집 −/+ 배지 44px·닫기·초기화 44px + 홈 `꾹 눌러 편집` 힌트 · 홈·뉴스 오늘의 신문 부동산·재개발 우선 정렬 -->
 <script src="js/sg5-v419-uiux7-3.js?v=4190" defer></script>
+<!-- v422 · UI/UX 7대 고도화 2차 배치 — 후보 4·5: 라이트 잔여 AA(계산기 안전마진·분양 분석) · 다크 1종 ·
+     설정 보조문구 31곳 · 다크 글자 크기 알약 · 네이버 버튼 · 다크 아이디 로그인 대비 상향(색만 조정) -->
+<script src="js/sg5-v422-uiux7-4.js?v=4220" defer></script>
 <!-- v420 · 통합 지도 전체화면 — 상단 알약 4개(통합 지도·서금사5구역·주변 정비구역·우리 구역)를 없애고
      구역 검색창(초성·부분 문자열, 2D/3D 모두 이동·강조) + 왼쪽 세로 도구 5종(나침반·현재 위치·＋/−·홈·더보기) -->
-<script src="js/sg5-v420-maptools.js?v=4205" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
-<script src="js/sg5-v404-vworld3d.js?v=4052" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
+
+<!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 12개 모듈을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
+<script src="js/sg5-v422-perf.js?v=4220" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
