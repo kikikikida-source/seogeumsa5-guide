@@ -8,7 +8,7 @@
   v405.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
   ────────────────────────────────────────────────────────────────────────────
   · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
-    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4052"> 를 만들어 불러온다.
+    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4205"> 를 만들어 불러온다.
   · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
     동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
     document.write() 가 무시되어 window.vw 가 생기지 않는다.
@@ -130,8 +130,12 @@
 
   /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
   var SITE = { lon: 129.097048, lat: 35.216347, alt: 900 };
+  /* v420.5 — 홈(🏠)·검색 이동이 화면 정중앙에 두는 지점은 구역의 경계 면적중심(이름표 자리).
+     SITE.lat/ln 은 지번 기준점(서동 557-16)이라 경계 중심에서 330m 북서쪽으로 치우쳐 있다. */
+  var HOME = { lat: 35.214624, lon: 129.100755, alt: 900 };
   var PITCH = -40;      /* 기울기(도). -90 이 정수직, -40 이 비스듬히 내려다보기 */
   var HEADING = 0;      /* 정북 방향 */
+  var M_PER_DEG_LAT = 111320;   /* 위도 1도의 거리(m) */
   var NEAR_KM = 1.6;    /* 주변 정비구역을 그릴 반경 */
   var NEAR_MAX = 12;    /* 모바일 WebGL 부하 상한 */
   var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
@@ -431,13 +435,77 @@
     return st;
   }
 
-  /* 우리 구역으로 시점 맞추기 — 부모의 `우리 구역` 버튼/외부 API 에서도 부른다 */
+  /* ══ v420.5 · 카메라 시선 중심 ↔ 카메라 위치 ══════════════════════════
+     브이월드 WebGL3D(Cesium) 의 pitch 는 수평선 기준이다 — -90°가 땅을 정수직으로 내려다보고
+     0°가 수평. 화면 오른쪽 아래에 `각도 40°`로 보이는 값이 |pitch| 다.
+     그래서 화면 정중앙이 가리키는 땅 위 지점은 카메라에서 heading 방향으로
+       거리 = 높이 / tan(|pitch|)      (900m·40° 이면 1,073m)
+     만큼 앞이다. 카메라를 구역 좌표에 그대로 두면 40°로 기울었을 때 화면 중앙이
+     구역이 아니라 그 1,073m 북쪽(부곡2구역)을 비추게 된다. 구역을 정중앙에 두려면
+     카메라를 그만큼 남쪽(바라보는 방향의 뒤)으로 물려야 한다. */
+  function tiltDeg(pitchDeg) {
+    var t = Math.abs(Number(pitchDeg));
+    if (!isFinite(t) || t === 0) t = Math.abs(PITCH);
+    if (t < 5) t = 5;          /* 수평에 가까우면 거리가 무한대로 발산한다 */
+    if (t > 89.5) t = 89.5;    /* 정수직 */
+    return t;
+  }
+  function forwardDistance(alt, pitchDeg) {
+    var h = Number(alt);
+    if (!isFinite(h) || h < 0) h = 0;
+    return h / Math.tan(tiltDeg(pitchDeg) * Math.PI / 180);
+  }
+  /* 목표 지점(targetLat,targetLon)이 화면 정중앙에 오는 카메라 위치.
+     (같은 함수에 카메라 좌표를 넣으면 그 반대 — 카메라가 지금 비추는 지점 — 이 나온다) */
+  function camPosFor(targetLat, targetLon, alt, headingDeg, pitchDeg) {
+    var dist = forwardDistance(alt, pitchDeg);
+    var hd = (Number(headingDeg) || 0) * Math.PI / 180;
+    var la = Number(targetLat), ln = Number(targetLon), h = Number(alt);
+    if (!isFinite(la)) la = HOME.lat;
+    if (!isFinite(ln)) ln = HOME.lon;
+    if (!isFinite(h)) h = HOME.alt;
+    var cosLat = Math.max(0.2, Math.cos(la * Math.PI / 180));
+    return {
+      lat: la - dist * Math.cos(hd) / M_PER_DEG_LAT,
+      lon: ln - dist * Math.sin(hd) / (M_PER_DEG_LAT * cosLat),
+      alt: h
+    };
+  }
+  /* 지금 화면 정중앙이 가리키는 땅 위 지점 */
+  function viewTarget() {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return null;
+    try {
+      var lat = C.Math.toDegrees(v.camera.positionCartographic.latitude);
+      var lon = C.Math.toDegrees(v.camera.positionCartographic.longitude);
+      var alt = v.camera.positionCartographic.height;
+      var hd = C.Math.toDegrees(v.camera.heading);
+      var pt = C.Math.toDegrees(v.camera.pitch);
+      var p = camPosFor(lat, lon, alt, hd, pt);
+      return { lat: p.lat, lon: p.lon };
+    } catch (e) { return null; }
+  }
+  /* 홈 시점이 비출 지점 — 부모의 me 구역 이름표(경계 면적중심)를 우선 쓴다 */
+  function homeTarget() {
+    var all = parentZones(), i;
+    for (i = 0; i < all.length; i++) {
+      var z = all[i];
+      if (!z || !z.me) continue;
+      if (z.lab && isFinite(z.lab[0]) && isFinite(z.lab[1])) return { lat: Number(z.lab[0]), lon: Number(z.lab[1]), alt: HOME.alt };
+      if (isFinite(z.la) && isFinite(z.ln)) return { lat: Number(z.la), lon: Number(z.ln), alt: HOME.alt };
+    }
+    return { lat: HOME.lat, lon: HOME.lon, alt: HOME.alt };
+  }
+
+  /* 우리 구역으로 시점 맞추기 — 부모의 홈(🏠)/`우리 구역` 버튼·외부 API 에서도 부른다 */
   function flySite(duration) {
     var C = cesium(), v = state.viewer;
     if (!C || !v) return false;
+    var t = homeTarget();
+    var p = camPosFor(t.lat, t.lon, t.alt, HEADING, PITCH);
     try {
       v.camera.flyTo({
-        destination: C.Cartesian3.fromDegrees(SITE.lon, SITE.lat, SITE.alt),
+        destination: C.Cartesian3.fromDegrees(p.lon, p.lat, p.alt),
         orientation: {
           heading: C.Math.toRadians(HEADING),
           pitch: C.Math.toRadians(PITCH),
@@ -578,9 +646,11 @@
       var h = Number(alt);
       if (!isFinite(h) || h <= 0) h = 760;
       h = Math.max(150, Math.min(6000, h));
+      /* v420.5 — 구역 좌표가 화면 정중앙에 오도록 카메라를 남쪽 뒤로 물린다 */
+      var p = camPosFor(la, ln, h, HEADING, PITCH);
       try {
         v.camera.flyTo({
-          destination: C.Cartesian3.fromDegrees(ln, la, h),
+          destination: C.Cartesian3.fromDegrees(p.lon, p.lat, p.alt),
           orientation: { heading: C.Math.toRadians(HEADING), pitch: C.Math.toRadians(PITCH), roll: 0 },
           duration: 1.1
         });
@@ -598,38 +668,43 @@
     try { h = v.camera.positionCartographic.height; } catch (e) { return false; }
     h = h * (up ? 0.62 : 1.6);
     h = Math.max(150, Math.min(6000, h));
-    var lon, lat, hd, pt;
+    var hd, pt, t;
     try {
-      lon = C.Math.toDegrees(v.camera.positionCartographic.longitude);
-      lat = C.Math.toDegrees(v.camera.positionCartographic.latitude);
-      hd = v.camera.heading; pt = v.camera.pitch;
+      hd = C.Math.toDegrees(v.camera.heading); pt = C.Math.toDegrees(v.camera.pitch);
     } catch (e) { return false; }
+    /* v420.5 — 높이만 바꾸면 시선 중심이 앞뒤로 밀린다. 지금 비추는 지점을 그대로 두고
+       그 지점에 맞춰 카메라를 다시 물린다. */
+    t = viewTarget();
+    if (!t) return false;
+    var p = camPosFor(t.lat, t.lon, h, hd, pt);
     try {
       v.camera.flyTo({
-        destination: C.Cartesian3.fromDegrees(lon, lat, h),
-        orientation: { heading: hd, pitch: pt, roll: 0 },
+        destination: C.Cartesian3.fromDegrees(p.lon, p.lat, p.alt),
+        orientation: { heading: C.Math.toRadians(hd), pitch: C.Math.toRadians(pt), roll: 0 },
         duration: 0.45
       });
     } catch (e) { return false; }
     return true;
   }
 
-  /* 방위·기울기만 바꾼다 — 지금 보고 있는 위치는 그대로 */
+  /* 방위·기울기만 바꾼다 — 지금 보고 있는 지점은 그대로 (v420.5: 각도를 바꾸면 시선 중심이
+     밀리므로, 지금 비추는 지점을 유지한 채 새 각도에 맞는 카메라 위치로 다시 물린다) */
   function setOrientation(headingDeg, pitchDeg) {
     var C = cesium(), v = state.viewer;
     if (!C || !v) return false;
-    var lon, lat, h, hd, pt;
+    var h, hdD, ptD, t;
     try {
-      lon = C.Math.toDegrees(v.camera.positionCartographic.longitude);
-      lat = C.Math.toDegrees(v.camera.positionCartographic.latitude);
       h = v.camera.positionCartographic.height;
-      hd = (headingDeg == null) ? v.camera.heading : C.Math.toRadians(Number(headingDeg));
-      pt = (pitchDeg == null) ? v.camera.pitch : C.Math.toRadians(Number(pitchDeg));
+      hdD = (headingDeg == null) ? C.Math.toDegrees(v.camera.heading) : Number(headingDeg);
+      ptD = (pitchDeg == null) ? C.Math.toDegrees(v.camera.pitch) : Number(pitchDeg);
     } catch (e) { return false; }
+    t = viewTarget();
+    var p = t ? camPosFor(t.lat, t.lon, h, hdD, ptD)
+              : { lat: HOME.lat, lon: HOME.lon, alt: h };
     try {
       v.camera.flyTo({
-        destination: C.Cartesian3.fromDegrees(lon, lat, h),
-        orientation: { heading: hd, pitch: pt, roll: 0 },
+        destination: C.Cartesian3.fromDegrees(p.lon, p.lat, p.alt),
+        orientation: { heading: C.Math.toRadians(hdD), pitch: C.Math.toRadians(ptD), roll: 0 },
         duration: 0.75
       });
     } catch (e) { return false; }
@@ -725,10 +800,13 @@
   W.ws3dInitCallBack = cb;   /* 엔진이 window 쪽 콜백을 찾는 경우까지 대비 */
 
   try {
+    /* v420.5 — 첫 프레임부터 구역이 정중앙에 오는 카메라 위치로 시작한다 */
+    var ht = homeTarget();
+    var hcam = camPosFor(ht.lat, ht.lon, ht.alt, HEADING, PITCH);
     var options = {
       mapId: 'sg5vwMap',
       initPosition: new W.vw.CameraPosition(
-        new W.vw.CoordZ(SITE.lon, SITE.lat, SITE.alt),
+        new W.vw.CoordZ(hcam.lon, hcam.lat, hcam.alt),
         new W.vw.Direction(HEADING, PITCH, 0)
       ),
       logo: true,          /* 브이월드 저작권 표시는 남긴다 */
@@ -739,7 +817,7 @@
     if (typeof map3d.setMapId === 'function') map3d.setMapId('sg5vwMap');
     state.map = map3d;
     state.started = true;
-    send('init-start', { mapId: 'sg5vwMap', pos: SITE, pitch: PITCH, heading: HEADING });
+    send('init-start', { mapId: 'sg5vwMap', pos: hcam, target: ht, pitch: PITCH, heading: HEADING });
     map3d.start();
   } catch (e) {
     state.failed = true;
@@ -783,6 +861,10 @@
     zoomBy: zoomBy,
     north: function () { return setOrientation(0, null); },
     reset: function () { return setOrientation(HEADING, PITCH); },
+    camPosFor: camPosFor,
+    homeTarget: homeTarget,
+    viewTarget: viewTarget,
+    home: function () { return flySite(1.1); },
     bearing: function () { try { return camDeg(state.viewer.camera.heading); } catch (e) { return 0; } },
     highlight: highlight,
     stats: frameStats,
