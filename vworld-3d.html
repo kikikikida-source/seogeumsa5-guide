@@ -449,6 +449,193 @@
     } catch (e) { return false; }
   }
 
+  /* ══ v420 · 검색·왼쪽 도구 레일에서 보내는 시점 조작 ══════════════════
+     부모(index.html)의 구역 검색·나침반·줌·홈·현재 위치가 여기로 들어온다.
+     · flyTo  : 구역/좌표로 카메라 이동(+그 구역이 반경 밖이면 경계를 새로 그린다)
+     · north  : 지금 위치에서 방위만 정북(0°)
+     · reset  : 기울기·방위를 기본값으로
+     · zoom   : 카메라 높이를 줄이거나 늘린다(+ / −)
+     · bearing: 카메라 방위를 부모에 계속 알려 나침반 바늘을 돌린다 */
+  var camHooked = false, bearingAt = 0;
+
+  function camDeg(rad) {
+    var d = (rad || 0) * 180 / Math.PI;
+    d = d % 360; if (d < 0) d += 360; return d;
+  }
+  function sendBearing() {
+    var v = state.viewer; if (!v) return;
+    var now = Date.now();
+    if (now - bearingAt < 120) return;
+    bearingAt = now;
+    try { send('bearing', { deg: Math.round(camDeg(v.camera.heading) * 10) / 10 }); } catch (e) {}
+  }
+  function hookCamera() {
+    var v = state.viewer;
+    if (!v || camHooked) return;
+    try {
+      v.camera.changed.addEventListener(sendBearing);
+      camHooked = true;
+      sendBearing();
+    } catch (e) { note('camera-hook-error', String(e && e.message || e)); }
+  }
+
+  /* 반경 밖 구역을 검색으로 찾았을 때 그 경계를 그 자리에서 한 곳만 그린다 */
+  function drawOne(z, idx) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v || !z || !z.poly) return null;
+    var rings = ringList(z.poly);
+    if (!rings.length) return null;
+    var added = null;
+    for (var r = 0; r < rings.length; r++) {
+      var pts = thin(rings[r], 64);
+      if (!pts || pts.length < 4) continue;
+      var flat = [];
+      for (var k = 0; k < pts.length; k++) flat.push(pts[k][0], pts[k][1]);
+      var pos = C.Cartesian3.fromDegreesArray(flat);
+      var poly = v.entities.add({
+        polygon: { hierarchy: pos, material: C.Color.fromCssColorString('#3B82F6').withAlpha(0.15) }
+      });
+      var line = v.entities.add({
+        polyline: {
+          positions: pos, clampToGround: true, width: 2,
+          material: C.Color.fromCssColorString('#6BA6E8').withAlpha(0.85)
+        }
+      });
+      state.entities.push(poly); state.entities.push(line);
+      state.ents.push({ e: poly, z: z, idx: idx });
+      state.ents.push({ e: line, z: z, idx: idx });
+      if (!added) added = poly;
+    }
+    var lab = (z.lab && z.lab[0] != null) ? z.lab : [z.la, z.ln];
+    if (lab && lab[0] != null && lab[1] != null) {
+      try {
+        var lb = v.entities.add({
+          position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
+          label: {
+            text: shortName(z.n),
+            font: '600 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif',
+            fillColor: C.Color.fromCssColorString('#0F295C'),
+            showBackground: true,
+            backgroundColor: C.Color.WHITE.withAlpha(0.82),
+            backgroundPadding: new C.Cartesian2(6, 4),
+            verticalOrigin: C.VerticalOrigin.CENTER,
+            horizontalOrigin: C.HorizontalOrigin.CENTER,
+            heightReference: C.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            scaleByDistance: new C.NearFarScalar(400, 1, 5000, 0.6),
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 3600)
+          }
+        });
+        state.entities.push(lb);
+        state.ents.push({ e: lb, z: z, idx: idx });
+      } catch (e) {}
+    }
+    return added;
+  }
+
+  function highlight(idx) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return false;
+    for (var i = 0; i < state.ents.length; i++) {
+      var it = state.ents[i];
+      if (!it) continue;
+      var z = it.z || {}, mine = !!z.me;
+      var on = Number(it.idx) === Number(idx);
+      var e = it.e;
+      if (e && e.polygon) {
+        try {
+          e.polygon.material = on
+            ? C.Color.fromCssColorString('#F59E0B').withAlpha(0.46)
+            : (mine ? C.Color.fromCssColorString('#0F295C').withAlpha(0.42)
+                    : C.Color.fromCssColorString('#3B82F6').withAlpha(0.15));
+        } catch (err) {}
+      }
+      if (e && e.polyline) {
+        try {
+          e.polyline.material = on
+            ? C.Color.fromCssColorString('#FFB020')
+            : (mine ? C.Color.fromCssColorString('#4EA0FF')
+                    : C.Color.fromCssColorString('#6BA6E8').withAlpha(0.85));
+          e.polyline.width = on ? 5 : (mine ? 4 : 2);
+        } catch (err) {}
+      }
+    }
+    return true;
+  }
+
+  function focusZone(idx, lat, lon, alt) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return false;
+    /* 그 구역 경계가 화면에 없으면(반경 1.6km 밖) 지금 그린다 */
+    var has = false, i;
+    for (i = 0; i < state.ents.length; i++) { if (state.ents[i] && Number(state.ents[i].idx) === Number(idx)) { has = true; break; } }
+    if (!has && idx != null && idx >= 0) {
+      var all = parentZones();
+      if (all[idx]) { try { drawOne(all[idx], Number(idx)); } catch (e) {} }
+    }
+    var la = Number(lat), ln = Number(lon);
+    if (isFinite(la) && isFinite(ln)) {
+      var h = Number(alt);
+      if (!isFinite(h) || h <= 0) h = 760;
+      h = Math.max(150, Math.min(6000, h));
+      try {
+        v.camera.flyTo({
+          destination: C.Cartesian3.fromDegrees(ln, la, h),
+          orientation: { heading: C.Math.toRadians(HEADING), pitch: C.Math.toRadians(PITCH), roll: 0 },
+          duration: 1.1
+        });
+      } catch (e) { return false; }
+    }
+    if (idx != null && idx >= 0) { try { highlight(Number(idx)); } catch (e) {} }
+    return true;
+  }
+
+  function zoomBy(dir) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return false;
+    var up = Number(dir) > 0;
+    var h;
+    try { h = v.camera.positionCartographic.height; } catch (e) { return false; }
+    h = h * (up ? 0.62 : 1.6);
+    h = Math.max(150, Math.min(6000, h));
+    var lon, lat, hd, pt;
+    try {
+      lon = C.Math.toDegrees(v.camera.positionCartographic.longitude);
+      lat = C.Math.toDegrees(v.camera.positionCartographic.latitude);
+      hd = v.camera.heading; pt = v.camera.pitch;
+    } catch (e) { return false; }
+    try {
+      v.camera.flyTo({
+        destination: C.Cartesian3.fromDegrees(lon, lat, h),
+        orientation: { heading: hd, pitch: pt, roll: 0 },
+        duration: 0.45
+      });
+    } catch (e) { return false; }
+    return true;
+  }
+
+  /* 방위·기울기만 바꾼다 — 지금 보고 있는 위치는 그대로 */
+  function setOrientation(headingDeg, pitchDeg) {
+    var C = cesium(), v = state.viewer;
+    if (!C || !v) return false;
+    var lon, lat, h, hd, pt;
+    try {
+      lon = C.Math.toDegrees(v.camera.positionCartographic.longitude);
+      lat = C.Math.toDegrees(v.camera.positionCartographic.latitude);
+      h = v.camera.positionCartographic.height;
+      hd = (headingDeg == null) ? v.camera.heading : C.Math.toRadians(Number(headingDeg));
+      pt = (pitchDeg == null) ? v.camera.pitch : C.Math.toRadians(Number(pitchDeg));
+    } catch (e) { return false; }
+    try {
+      v.camera.flyTo({
+        destination: C.Cartesian3.fromDegrees(lon, lat, h),
+        orientation: { heading: hd, pitch: pt, roll: 0 },
+        duration: 0.75
+      });
+    } catch (e) { return false; }
+    return true;
+  }
+
   /* 구역 누르기 — 부모 창의 구역 정보 카드(#um3dInfo)로 연결 */
   function bindPick() {
     var C = cesium(), v = state.viewer;
@@ -504,6 +691,7 @@
       drawn = { zones: 0, polygons: 0, polylines: 0, labels: 0, cesium: !!cesium(), drawError: String(e && e.message || e).slice(0, 140) };
     }
     bindPick();
+    hookCamera();
 
     state.stats = {
       building: !!building,
@@ -579,6 +767,10 @@
     else if (d.type === 'sg5vw:resume') { state.paused = false; resumeViewer(); }
     else if (d.type === 'sg5vw:fly') { flySite(1.1); }
     else if (d.type === 'sg5vw:stats') { send('stats', { stats: frameStats() }); }
+    else if (d.type === 'sg5vw:focus') { focusZone(d.idx, d.lat, d.lon, d.alt); }
+    else if (d.type === 'sg5vw:north') { setOrientation(0, null); }
+    else if (d.type === 'sg5vw:reset') { setOrientation(HEADING, PITCH); }
+    else if (d.type === 'sg5vw:zoom') { zoomBy(d.dir); }
   });
 
   /* 바깥(부모·검증)에서 상태를 볼 수 있게 */
@@ -587,6 +779,12 @@
     failed: function () { return !!state.failed; },
     flySite: flySite,
     mine: function () { return flySite(1.1); },
+    focus: focusZone,
+    zoomBy: zoomBy,
+    north: function () { return setOrientation(0, null); },
+    reset: function () { return setOrientation(HEADING, PITCH); },
+    bearing: function () { try { return camDeg(state.viewer.camera.heading); } catch (e) { return 0; } },
+    highlight: highlight,
     stats: frameStats,
     entityCount: function () { return state.entities.length; },
     entities: function () { return state.ents.map(function (x) { return { idx: x.idx, name: (x.z && x.z.n) || '' }; }); },
