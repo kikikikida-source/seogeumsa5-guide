@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v412";
+      window.SG5_BUILD_VERSION = "v413";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -5191,13 +5191,13 @@ window.SG5Share = (function () {
       <div class="rv-subpane" id="mkt-sale" role="tabpanel" aria-label="분양·빅데이터">
     <!-- v216 · 3) 부산 전체 분양 캘린더 -->
     <section class="section" id="busanPreSaleCal" data-group="info" aria-labelledby="psTitle">
-      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>부산 전체 분양 캘린더 · <span>2026. 12. 7. 확인</span></span>
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>부산 전체 분양 캘린더 · <span>2026. 12. 16. 확인</span></span>
       <h2 id="psTitle">부산 전체, 다음엔 어디가 분양하나요?</h2>
       <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. <b>지금 청약 중·발표 대기</b>와 <b>앞으로 3개월 안에 분양하는 단지</b>는 바로 보이고, 그 뒤 예정과 이미 끝난 분양은 아래 한 줄로 접어 두었습니다. 구를 눌러 좁혀 볼 수 있고, 공고 전 단지의 시기는 예정치라 바뀔 수 있습니다.</p>
       <div class="sg5ps-sum" id="sg5PreSaleSum"></div>
       <div class="sg5ps-chips" id="sg5PreSaleChips" role="group" aria-label="구 선택"></div>
       <div id="sg5PreSaleList"></div>
-      <p class="sg5x-note">출처 · 청약홈 입주자모집공고(한국부동산원)·LH청약플러스, 집달력·청약알지·카더라·호갱노노 공개 자료(2026. 12. 7. 확인). 분양가·일정은 정정공고로 바뀔 수 있습니다.</p>
+      <p class="sg5x-note">출처 · 청약홈 입주자모집공고(한국부동산원)·LH청약플러스, 집달력·청약알지·카더라·호갱노노 공개 자료(2026. 12. 16. 확인). 분양가·일정은 정정공고로 바뀔 수 있습니다.</p>
     </section>
 
     <!-- v410 · 4) 부산 신규 분양 아파트 분석 (4종 인포그래픽) — 분양 캘린더 바로 아래 -->
@@ -32156,7 +32156,7 @@ window.SG5_ZD_LOAD = function () {
     var KAP = 'https://kadeora.app/apt/';
     var KREG = 'https://kadeora.app/apt/region/%EB%B6%80%EC%82%B0';
 
-    /* ── 지금 청약 중 · 발표 대기 (2026.12.14 확인) ── */
+    /* ── 지금 청약 중 · 발표 대기 (2026.12.16 확인) ── */
     var live = [
       { gu: '기장', name: '일광 THE S', loc: '기장군 일광읍 이천리 345-1 일원',
         size: '1,968세대(일반 1,443)', when: '특공 12.7 · 1순위 12.8 · 2순위 12.9 · 발표 12.15 · 계약 12.28~30',
@@ -32183,20 +32183,30 @@ window.SG5_ZD_LOAD = function () {
         size: '139세대', when: '접수 11.30~12.2 마감 · 발표 12.8(화) · 서류 12.9~13 · 계약 12.21~23',
         price: '6억 5,357만~9억 1,562만', move: '2029.12', tag: '발표 대기 · 12.8', tone: 'soon', wait: true,
         until: '2026-12-08', pastTag: '발표 완료 · 계약 12.21~23',
-        src: '청약홈 공고', link: AH + '2026000510&pblancNo=2026000510' }
+        src: '청약홈 공고', link: AH + '2026000510&pblancNo=2026000510' },
+      /* v413 · 2026-12-11 입주자모집공고 3곳 — 아래 「신규 분양 분석」과 같은 공고문 기준 */
+      { gu: '서구', name: '대신 해모로 클래시움', loc: '서구 서대신동3가 662번지 일원 (서대신4구역)',
+        size: '542세대(일반분양 258)', when: '특공 12.21 · 1순위 12.22 · 2순위 12.23 · 발표 12.30 · 계약 1.11~13',
+        price: '84㎡ 7억 2,500만~7억 7,400만', move: '2029.03', tag: '청약 예정 · 12.21', tone: 'soon',
+        until: '2026-12-23', pastTag: '접수 마감 · 발표 12.30',
+        src: '청약홈 공고', link: AH + '2026000609&pblancNo=2026000609' },
+      { gu: '해운대', name: 'e편한세상 센텀 리버루체', loc: '해운대구 반여동 668-1 일원 (반여4 재건축)',
+        size: '536세대(일반분양 259)', when: '특공 12.21 · 1순위 12.22 · 2순위 12.23 · 발표 12.30 · 계약 1.11~13',
+        price: '84㎡ 7억 2,880만~8억 9,020만', move: '2029.07', tag: '청약 예정 · 12.21', tone: 'soon',
+        until: '2026-12-23', pastTag: '접수 마감 · 발표 12.30',
+        src: '청약홈 공고', link: AH + '2026000624&pblancNo=2026000624' },
+      { gu: '부산진', name: '양정엘리온', loc: '부산진구 양정동 320-1 일원 (양정1가로구역)',
+        size: '70세대(일반 35)', when: '특공 12.21 · 1순위 12.22 · 2순위 12.23 · 발표 12.31 · 계약 1.11~13',
+        price: '59㎡ 4억 8,963만~5억 145만', move: '2027.03', tag: '청약 예정 · 12.21', tone: 'soon',
+        until: '2026-12-23', pastTag: '접수 마감 · 발표 12.31',
+        src: '청약홈 공고', link: AH + '2026000606&pblancNo=2026000606' }
     ];
 
     /* ── 분양 예정 · 공고 전 (예정 시기 빠른 순, 시기는 예정치) ── */
     var plan = [
-      { gu: '해운대', name: 'e편한세상 센텀 리버루체', loc: '해운대구 반여동 668-1 일원 (반여4 재건축)',
-        size: '536세대(일반 259)', stage: '분양 예고', move: '2028.05', tag: '2026.12 예정', tone: 'plan',
-        src: '카더라·DL이앤씨', link: KAP + '%EB%B0%98%EC%97%AC4-%EC%9E%AC%EA%B1%B4%EC%B6%95-bunyang-20261206' },
       { gu: '사하', name: '괴정역 푸르지오 더 센트럴', loc: '사하구 괴정동 530-13 일원 (괴정3 재건축)',
         size: '757세대(일반 228)', stage: '관리처분인가', tag: '2026.12 예정', tone: 'plan',
         src: '카더라·호갱노노·대우건설', link: KAP + '%EA%B4%B4%EC%A0%953-%EC%9E%AC%EA%B1%B4%EC%B6%95' },
-      { gu: '서구', name: '대신 해모로 클래시움', loc: '서구 서대신동 일원 (서대신4구역)',
-        size: '542세대', stage: '분양 예고', tag: '2026.12 예정', tone: 'plan',
-        src: '카더라 현장 원장·HJ중공업', link: KREG },
       { gu: '남구', name: '대연역 가로주택정비', loc: '남구 대연동 일원',
         size: '204세대', stage: '사업시행인가', tag: '2026.12 예정', tone: 'plan',
         src: '카더라 현장 원장·한신공영', link: KAP + '%EB%8C%80%EC%97%B0%EC%97%AD-%EA%B0%80%EB%A1%9C%EC%A3%BC%ED%83%9D%EC%A0%95%EB%B9%84' },
@@ -36587,7 +36597,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v409-uiux7-1.js?v=4090" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11 입주자모집공고 3곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
-<script src="js/sg5-v410-presale.js?v=4120" defer></script>
+<script src="js/sg5-v410-presale.js?v=4130" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4052" defer></script>
