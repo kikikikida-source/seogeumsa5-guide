@@ -428,9 +428,14 @@
   function boot() {
     safe('calc', initCalc);
     safe('dedupe', dedupe);
-    safe('fold', foldFootnotes);
     safe('dim', initSearchDim);
     watchTabs();
+    /* v422 · 장문 각주 전수 접기(foldFootnotes)는 문서 전체를 훑는 무거운 작업이라
+       첫 화면이 그려진 뒤 유휴 시간으로 미룬다. 아래 900ms·2.2s·4.2s·7s 재실행
+       패스가 같은 일을 그대로 이어서 하므로 결과는 같고, 첫 로드 롱태스크만 줄어든다. */
+    var fold = function () { safe('fold', foldFootnotes); };
+    if (W.requestIdleCallback) { try { W.requestIdleCallback(fold, { timeout: 1200 }); return; } catch (e) {} }
+    setTimeout(fold, 600);
   }
 
   /* 탭·서브탭을 옮기면 그제야 보이는 섹션의 각주·칩 줄을 마저 정리한다.
