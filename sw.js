@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v401';
+const VERSION = 'v402';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -113,6 +113,10 @@ const PRECACHE = [
   '/js/sg5-v399-uiux3.js',
   /* v400 · UI/UX 7대 고도화 1차 — 지도 레이어 복구·분양 페이저·라이트 대비·FAQ 막대 */
   '/js/sg5-v400-uiux1.js',
+  /* v401 · UI/UX 7대 고도화 2차 — 분양 캘린더 압축·내 조건 2열·FAQ 카테고리 버튼 */
+  '/js/sg5-v401-uiux2.js',
+  /* v402 · UI/UX 7대 고도화 3차 — 다크 AA 대비·신문 첫 화면·소개문 2줄·서브탭 알약 */
+  '/js/sg5-v402-uiux3.js',
   /* v381 — 지도 바탕(leaflet)도 함께 받아 둔다(오프라인 지도) */
   '/assets/leaflet.js',
   '/assets/leaflet.css'
