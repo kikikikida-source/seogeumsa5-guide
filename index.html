@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v422";
+      window.SG5_BUILD_VERSION = "v423";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -36565,6 +36565,10 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v336-ghostclick.js?v=336" defer></script>
 <!-- v338→v350 · 오늘의 재개발 만화 — 신문 지면 도입부 카드 · 전용 뷰어(4·6·8·10컷 세로 스크롤) · 1분 재개발 상식 연계 · 단톡방 이미지 공유·저장 · 신문+만화+날씨 함께 공유 · ?view=comic 딥링크 -->
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
+<!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
+<script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=365.1" defer></script>
+<script src="js/sg5-v338-comic.js?v=367.2" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
@@ -36612,10 +36616,12 @@ window.SG5_ZD_LOAD = function () {
 <!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
 <script src="js/sg5-v407-uiux6.js?v=4072" defer></script>
+<script src="js/sg5-v408-feasibility.js?v=4230" defer></script>
 <!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
 <!-- v409 · UI/UX 7대 고도화 1차 배치 — 분양 분포 바 글자 대비(AA 4.8:1) · 지도 전체화면 조작 44px(닫기·3D·레이어·필터·줌)
      + 필터 시트 칩 40px(손가락 44) · 구역 카드 ✕를 카드 안쪽으로 · 자료실 첫 화면은 고시·공문(강의는 맨 아래) · 라이트 잔여 AA 8종 -->
 <script src="js/sg5-v409-uiux7-1.js?v=4090" defer></script>
+<script src="js/sg5-v410-presale.js?v=4230" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11 입주자모집공고 3곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
 <!-- v414 · UI/UX 7대 고도화 2차 배치 — 분양·빅데이터 한 패널의 4주제(9,635px)를 주제별 `펼쳐보기` 접기로
@@ -36628,15 +36634,17 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v419-uiux7-3.js?v=4190" defer></script>
 <!-- v422 · UI/UX 7대 고도화 2차 배치 — 후보 4·5: 라이트 잔여 AA(계산기 안전마진·분양 분석) · 다크 1종 ·
      설정 보조문구 31곳 · 다크 글자 크기 알약 · 네이버 버튼 · 다크 아이디 로그인 대비 상향(색만 조정) -->
-<script src="js/sg5-v422-uiux7-4.js?v=4220" defer></script>
+<script src="js/sg5-v422-uiux7-4.js?v=4230" defer></script>
 <!-- v420 · 통합 지도 전체화면 — 상단 알약 4개(통합 지도·서금사5구역·주변 정비구역·우리 구역)를 없애고
      구역 검색창(초성·부분 문자열, 2D/3D 모두 이동·강조) + 왼쪽 세로 도구 5종(나침반·현재 위치·＋/−·홈·더보기) -->
+<script src="js/sg5-v420-maptools.js?v=4230" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
+<script src="js/sg5-v404-vworld3d.js?v=4230" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
-<!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 12개 모듈을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
-<script src="js/sg5-v422-perf.js?v=4220" defer></script>
+<!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 5개 모듈(지하철 노선·캘린더·커뮤니티·뉴스 음성/도구)을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
+<script src="js/sg5-v422-perf.js?v=4230" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
