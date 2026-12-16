@@ -220,12 +220,10 @@
     ]
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- v356 · 웹폰트 경량화 ④ — Pretendard Variable 2.01MB(한 파일, 11,172음절 전부)를
-       사이트가 실제로 쓰는 글자 + KS X 1001 완성형 2,350자 + 기본 기호로 서브셋한 0.50MB 로.
-       빠진 글자는 아래 폴백(Noto Sans KR → 시스템 한글 폰트)으로 넘어가 두부(□)가 없다.
-       굵기는 variable 축 그대로라 400·600·700·800·900 이 전부 살아 있다. -->
+  <!-- v401 · 웹폰트 경량화 ⑤ — 구글 폰트 Noto Sans KR(전송 136KB)·Noto Serif KR(91KB) 두 장을 걷어냈다.
+       본문은 Pretendard 서브셋(0.50MB)으로 통일됐고(v252), 신문 지면의 명조체도 v252 가
+       이미 산세리프로 바꿔 두어 두 폰트는 화면에 쓰이지 않았다. 폴백은 기기 기본 한글 폰트
+       (Apple SD Gothic Neo · 맑은 고딕 · 시스템 sans)로 이어져 두부(□)가 없다. -->
   <link rel="preload" href="/assets/PretendardVariable-subset.woff2?v=356.2" as="font" type="font/woff2" crossorigin>
   <style id="sg5FontFace">@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url('/assets/PretendardVariable-subset.woff2?v=356.2') format('woff2-variations')}</style>
   <style id="sg5V384Css">
@@ -243,8 +241,6 @@
   #sg5TickerModal .sg5tk-od-l a{color:#3182f6;font-weight:800;text-decoration:none;}
   @media (prefers-reduced-motion: reduce){#sg5TickerModal .sg5tk-od>summary>i{transition:none;}}
   </style>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
   <script>
     // PWA 설치 프롬프트는 페이지 로드 초반에만 발생하므로 여기서 먼저 잡아 둡니다.
     window.__sg5InstallPrompt = null;
@@ -262,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v400.2";
+      window.SG5_BUILD_VERSION = "v401";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -5197,7 +5193,7 @@ window.SG5Share = (function () {
     <section class="section" id="busanPreSaleCal" data-group="info" aria-labelledby="psTitle">
       <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg>부산 전체 분양 캘린더 · <span>2026. 12. 7. 확인</span></span>
       <h2 id="psTitle">부산 전체, 다음엔 어디가 분양하나요?</h2>
-      <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. <b>청약 중·발표 대기·분양 예정</b> 단지는 바로 보이고, 이미 분양이 끝난 단지는 아래 <b>‘분양완료’</b>에 접어 두었습니다. 구를 눌러 좁혀 볼 수 있고, 공고 전 단지의 시기는 예정치라 바뀔 수 있습니다.</p>
+      <p class="section-desc">청약홈 공개 공고와 공개 자료로 <b>확인된 건만</b> 모았습니다. <b>지금 청약 중·발표 대기</b>와 <b>앞으로 3개월 안에 분양하는 단지</b>는 바로 보이고, 그 뒤 예정과 이미 끝난 분양은 아래 한 줄로 접어 두었습니다. 구를 눌러 좁혀 볼 수 있고, 공고 전 단지의 시기는 예정치라 바뀔 수 있습니다.</p>
       <div class="sg5ps-sum" id="sg5PreSaleSum"></div>
       <div class="sg5ps-chips" id="sg5PreSaleChips" role="group" aria-label="구 선택"></div>
       <div id="sg5PreSaleList"></div>
@@ -32425,15 +32421,52 @@ window.SG5_ZD_LOAD = function () {
 
     var liveSorted = live.slice().sort(function (a, b) { return (a.wait ? 1 : 0) - (b.wait ? 1 : 0); });
 
+    /* v401 — 기본 화면은 '지금 청약 중·대기 + 앞으로 3개월'만 펼친다.
+       그 뒤 예정과 지난 분양은 한 줄 토글로 접어 두어 카드 75장이 한꺼번에
+       깔리지 않게 한다(같은 내용은 그대로, 처음에 보이는 양만 줄인다). */
+    var CUT = (function () {
+      var d = new Date();
+      var m = d.getMonth() + 3, y = d.getFullYear();
+      y += Math.floor(m / 12); m = m % 12;
+      return { y: y, m: m + 1 };            /* 이 달까지를 '앞으로 3개월'로 본다 */
+    })();
+    function tagYm(t) {
+      var m = String(t || '').match(/(\d{4})\s*[.\/\-년]?\s*(\d{1,2})?/);
+      if (!m) return null;
+      var y = parseInt(m[1], 10), mo = m[2] ? parseInt(m[2], 10) : 12;
+      if (!(y >= 2000 && y <= 2100)) return null;
+      if (!(mo >= 1 && mo <= 12)) mo = 12;
+      return { y: y, m: mo };
+    }
+    function soonTag(t) {
+      var v = tagYm(t);
+      if (!v) return true;                 /* 시기를 못 읽으면 접지 않고 그대로 보여 준다 */
+      return (v.y < CUT.y) || (v.y === CUT.y && v.m <= CUT.m);
+    }
+    var planSoon = [], planLater = [];
+    plan.forEach(function (o) { (soonTag(o.tag) ? planSoon : planLater).push(o); });
+    var laterFirst = planLater.length && tagYm(planLater[0].tag), laterLast = planLater.length && tagYm(planLater[planLater.length - 1].tag);
+    function ymText(v) { return v ? v.y + '.' + ('0' + v.m).slice(-2) : ''; }
+
     var html = '<div class="sg5ps-sec" data-sec="live">' +
       '<div class="sg5ps-sec-h"><b>지금 청약 중·발표 대기 <em id="psLiveN">' + live.length + '</em></b><span>' + TODAY_ISO.replace(/-/g, '.') + ' 확인 · 접수 기간 안에만 신청</span></div>' +
       liveSorted.map(function (o) { return card(o, 'live'); }).join('') +
     '</div>';
 
     html += '<div class="sg5ps-sec" data-sec="plan">' +
-      '<div class="sg5ps-sec-h"><b>분양 예정 · 공고 전 <em id="psPlanN">' + plan.length + '</em></b><span>시기는 예정치</span></div>' +
-      plan.map(function (o) { return card(o, 'plan'); }).join('') +
+      '<div class="sg5ps-sec-h"><b>분양 예정 · 공고 전 <em id="psPlanN">' + planSoon.length + '</em></b><span>앞으로 3개월 · 시기는 예정치</span></div>' +
+      planSoon.map(function (o) { return card(o, 'plan'); }).join('') +
     '</div>';
+
+    if (planLater.length) {
+      html += '<details class="sg5ps-more sg5ps-fold" id="sg5PreSaleLater">' +
+        '<summary><b>그 뒤 분양 예정 <em id="psLaterN">' + planLater.length + '</em>곳 보기</b>' +
+          (laterFirst && laterLast ? '<span class="sg5ps-fold-sub">' + ymText(laterFirst) + '~' + ymText(laterLast) + '</span>' : '') +
+        '</summary>' +
+        '<div class="sg5ps-more-body sg5ps-sec" data-sec="planLater" id="sg5PreSaleLaterList">' +
+          planLater.map(function (o) { return card(o, 'plan'); }).join('') +
+        '</div></details>';
+    }
 
     var doneGroups = {}, doneOrder = [];
     done.forEach(function (o) {
@@ -32452,8 +32485,9 @@ window.SG5_ZD_LOAD = function () {
       doneHtml += '</div>';
     });
 
-    html += '<details class="sg5ps-more" id="sg5PreSaleDone">' +
-      '<summary><b>분양완료 · 최근 마감 <em id="psDoneN">' + done.length + '</em>곳 펼쳐보기</b></summary>' +
+    html += '<details class="sg5ps-more sg5ps-fold" id="sg5PreSaleDone">' +
+      '<summary><b>지난 분양 <em id="psDoneMonths">' + doneOrder.length + '</em>개월 · <em id="psDoneN">' + done.length + '</em>곳 보기</b>' +
+        '<span class="sg5ps-fold-sub">최근 마감</span></summary>' +
       '<div class="sg5ps-more-body" id="sg5PreSaleDoneList">' + doneHtml +
         '<p class="sg5ps-note2">2026년 9월 이후는 부산 전체, 그 이전은 우리 동네(금정·동래·연제)에서 청약이 끝난 단지입니다. 서류·계약 기간이 남은 단지도 청약 접수는 이미 마감되어 여기에 넣었습니다.</p>' +
       '</div>' +
@@ -32502,13 +32536,15 @@ window.SG5_ZD_LOAD = function () {
 
     var sumHost = $('sg5PreSaleSum');
     var doneBox = $('sg5PreSaleDone');
+    var laterBox = $('sg5PreSaleLater');
     var emptyEl = $('psEmpty');
 
     function counts() {
       var liveN = host.querySelectorAll('[data-sec="live"] .sg5ps-card:not(.is-hide)').length;
       var planN = host.querySelectorAll('[data-sec="plan"] .sg5ps-card:not(.is-hide)').length;
+      var laterN = host.querySelectorAll('[data-sec="planLater"] .sg5ps-card:not(.is-hide)').length;
       var doneN = host.querySelectorAll('#sg5PreSaleDoneList .sg5ps-card:not(.is-hide)').length;
-      return { live: liveN, plan: planN, done: doneN };
+      return { live: liveN, plan: planN, later: laterN, done: doneN };
     }
 
     function paintSum() {
@@ -32516,7 +32552,7 @@ window.SG5_ZD_LOAD = function () {
       if (sumHost) {
         sumHost.innerHTML =
           '<span class="is-live"><b>' + c.live + '</b>청약 중·대기</span>' +
-          '<span class="is-plan"><b>' + c.plan + '</b>분양 예정</span>' +
+          '<span class="is-plan"><b>' + (c.plan + c.later) + '</b>분양 예정</span>' +
           '<span><b>' + c.done + '</b>분양완료</span>';
       }
       var dn = $('psDoneN');
@@ -32525,10 +32561,23 @@ window.SG5_ZD_LOAD = function () {
       if (ln) ln.textContent = c.live;
       var pn = $('psPlanN');
       if (pn) pn.textContent = c.plan;
-      if (emptyEl) emptyEl.hidden = (c.live + c.plan + c.done) > 0;
+      var lt = $('psLaterN');
+      if (lt) lt.textContent = c.later;
+      if (emptyEl) emptyEl.hidden = (c.live + c.plan + c.later + c.done) > 0;
     }
 
-    var autoOpened = false;
+    var autoOpened = 0;   /* 1 = 우리가 펼렸다(전체로 돌아가면 다시 접는다) */
+
+    /* 접힌 토글은 남은 카드가 있을 때만 보인다 */
+    function syncFolds() {
+      [laterBox, doneBox].forEach(function (box) {
+        if (!box) return;
+        var body = box.querySelector('.sg5ps-more-body');
+        var n = body ? body.querySelectorAll('.sg5ps-card:not(.is-hide)').length : 0;
+        box.hidden = !n;
+        if (!n) box.open = false;
+      });
+    }
 
     function applyFilter(gu) {
       var cards = host.querySelectorAll('.sg5ps-card');
@@ -32544,13 +32593,20 @@ window.SG5_ZD_LOAD = function () {
       for (var s = 0; s < secs.length; s++) {
         secs[s].style.display = secs[s].querySelectorAll('.sg5ps-card:not(.is-hide)').length ? '' : 'none';
       }
+      syncFolds();
       paintSum();
       if (gu === 'all') {
-        if (autoOpened && doneBox) { doneBox.open = false; autoOpened = false; }
+        if (autoOpened) {
+          if (doneBox) doneBox.open = false;
+          if (laterBox) laterBox.open = false;
+          autoOpened = 0;
+        }
         return;
       }
+      /* 구·군을 고르면 그 구의 단지는 예전처럼 접지 않고 전부 보여 준다 */
       var c = counts();
-      if (doneBox && !c.live && !c.plan && c.done) { doneBox.open = true; autoOpened = true; }
+      if (laterBox && !laterBox.hidden && c.later) { laterBox.open = true; autoOpened = 1; }
+      if (doneBox && !doneBox.hidden && c.done) { doneBox.open = true; autoOpened = 1; }
     }
 
     var chips = chipsHost ? chipsHost.querySelectorAll('[data-gu]') : [];
@@ -32563,6 +32619,7 @@ window.SG5_ZD_LOAD = function () {
     }
 
     paintSum();
+    syncFolds();
   });
 
   /* ════════════════════════════════════════════════════════
@@ -36460,6 +36517,9 @@ window.SG5_ZD_LOAD = function () {
 <!-- v399 · 3차 UI/UX 5건 — 옆 동네 속보 제목·신문 출처 줄 하나·지연 지도 385곳 표기·로그인/코호트 36px 터치·탭별 목차·모달 해시(#anNotice) -->
 <script src="js/sg5-v399-uiux3.js?v=3993" defer></script>
 <script src="js/sg5-v400-uiux1.js?v=4000" defer></script>
+<!-- v401 · UI/UX 7대 고도화 2차 — 분양 캘린더 압축(지금+3개월만 펼침, 그 뒤·지난 분양은 한 줄 토글) ·
+     내 조건 2열 46px · FAQ 카테고리 2열 카드 버튼 · 폰트 2장 정리(Noto Sans/Serif KR) · 3D·용어사전 지연 로드 -->
+<script src="js/sg5-v401-uiux2.js?v=4010" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

@@ -83,7 +83,10 @@
     if (a) { glossary(); return; }
   }, true);
 
-  /* ── 2) 첫 화면이 조용해진 뒤 미리 받아 둔다(검색·본문 용어가 바로 쓰도록) ── */
+  /* ── 2) 첫 화면이 조용해진 뒤 미리 받아 둔다(검색·본문 용어가 바로 쓰도록) ──
+     v401 — 'load 직후 유휴'에 자동으로 받던 것을 "사용자가 처음 화면을 만지거나 굴릴 때"로
+     미뤘다. 첫 로드 때 받는 양을 줄이면서도, 화면을 읽기 시작한 사람에게는
+     곧 확장 사전이 준비된다(본문 용어 밑줄·검색이 그대로 1,147개). */
   function idleGlossary() {
     try {
       var c = navigator.connection || {};
@@ -93,6 +96,18 @@
     glossary();
   }
 
+  function armIdle() {
+    var fired = 0;
+    function once() {
+      if (fired) return;
+      fired = 1;
+      setTimeout(idleGlossary, 700);
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+      W.addEventListener(ev, once, { passive: true, once: true });
+    });
+  }
+
   function boot() {
     if (D.body && W.MutationObserver) {
       try {
@@ -100,11 +115,8 @@
       } catch (e) {}
       onTab();
     }
-    if ('requestIdleCallback' in W) {
-      try { requestIdleCallback(idleGlossary, { timeout: 2500 }); } catch (e) { setTimeout(idleGlossary, 1200); }
-    } else {
-      setTimeout(idleGlossary, 1200);
-    }
+    if (D.readyState === 'complete') armIdle();
+    else W.addEventListener('load', armIdle, { once: true });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
   else boot();

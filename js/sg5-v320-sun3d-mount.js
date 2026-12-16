@@ -240,24 +240,39 @@
       setTimeout(fire, 3000);
     } catch (e) { fire(); }
   }
-  /* 첫 화면이 준비된 뒤 조용할 때 받아 둔다 — 열 때 기다리지 않게 */
-  function preload() {
-    loadThree(function () {});
-    /* v356 — 3D 페이로드도 '첫 화면이 조용해진 뒤'에만 미리 받아 둔다.
-       데이터 절약 모드·아주 느린 회선이면 열 때 받는다(카드 테두리는 그대로). */
+  /* 첫 화면에서는 받지 않는다(v401). 3D 카드가 화면에 들어오거나 손이 닿는 순간에만
+     three.js → 페이로드 순서로 미리 받아 두어, 누를 때 기다리는 시간을 줄인다. */
+  var W = window;
+  function prefetch() {
     try {
       var c = navigator.connection || {};
       if (c.saveData) return;
       if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;
     } catch (e) {}
-    loadPayload(function () {});
+    loadThree(function () { loadPayload(function () {}); });
   }
-  if ('requestIdleCallback' in window) {
-    var idle = function () { try { requestIdleCallback(preload, { timeout: 8000 }); } catch (e) { setTimeout(preload, 1800); } };
-    if (D.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
-  } else {
-    setTimeout(preload, 2200);
-  }
+  window.sg5Sun3dPrefetch = prefetch;
+
+  /* ① 3D 카드가 보이면 ② 누르기 직전(pointerdown·touchstart·keydown) */
+  (function () {
+    var armed = 0;
+    function once() { if (armed) return; armed = 1; try { prefetch(); } catch (e) {} }
+    if ('IntersectionObserver' in W) {
+      try {
+        var io = new IntersectionObserver(function (ents) {
+          for (var i = 0; i < ents.length; i++) { if (ents[i].isIntersecting) { try { io.disconnect(); } catch (e) {} once(); return; } }
+        }, { rootMargin: '220px 0px' });
+        io.observe(mount);
+      } catch (e) {}
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'mouseenter'].forEach(function (ev) {
+      D.addEventListener(ev, function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('[data-s3-open], #sun3dMount, #sun3d')) once();
+      }, { passive: true, capture: true });
+    });
+    /* 3D 사용 기록이 있는 사람은 그 섹션이 보이면 바로 받는다(위 관측기가 처리) */
+  })();
 
   /* ══ 5) 엔진 만들기 / 없애기 ═════════════════════════════════════════ */
   var host = null, root = null, booted = false, booting = false;
