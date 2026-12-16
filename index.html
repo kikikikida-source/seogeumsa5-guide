@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v407.2";
+      window.SG5_BUILD_VERSION = "v408";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -17199,6 +17199,8 @@ var MYE_LUNAR_BITS = [
         { id: 'design',    t: '설계변경안 비교',   k: '설계변경 층고 커튼월 주차장 도면 원안 스카이브리지', sub: '사업·계산' },
         { id: 'sun3d',     t: '3D 일조량 체감',    k: '일조량 일조 일조시간 햇빛 그림자 3D 동지 하지 춘추분 남향 향 채광 층별 일조 시뮬레이터 설계변경안 배치도', sub: '사업·계산' },
         { id: 'calc',      t: '분담금 계산기',     k: '분담금 계산기 공사비 시뮬레이터 평당 비례율 권리가액 분양가 연면적 환산표', sub: '사업·계산 · 계산기' },
+        /* v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 */
+        { id: 'sg5Feasibility', t: '타당성 검증 10%·20%', k: '타당성 검증 10% 20% 공사비 사업비 정비사업비 조합원 분담금 증가 공공기관 한국부동산원 구청장 의뢰 의무 총회 3분의2 2/3 조합원 1/5 15일 60일 인가 관리처분 생산자물가 손실보상', sub: '사업·계산 · 계산기' },
         { id: 'fundPlan',  t: '이주비·단계별 자금계획', k: '이주비 자금 계획 중도금 대출 이자 시뮬레이터 후불제', sub: '사업·계산 · 계산기' },
         { id: 'compare',   t: '평형별 비교',       k: '평형 비교 59 84 99 116 127 103t 95t 타입', sub: '사업·계산' },
         { id: 'facts',     t: '핵심 쟁점 팩트체크', k: '팩트체크 쟁점 대조표 사실확인 검증', sub: '사업·계산' },
@@ -34131,7 +34133,7 @@ window.SG5_ZD_LOAD = function () {
     'pdfModal', 'newsModal', 'sg5AptModal', 'dlModal', 'cmtPhotoModal', 'attModal', 'attZoom',
     'attFormSheet', 'sg5QuickEditModal', 'sg5AllMenuSheet', 'sg5MySheet', 'sg5NoticeModal', 'sg5RankModal', 'sg5AiChatModal',
     'sg5DirZoomModal', 'sg5AuthModal', 'sg5MyPageModal', 'sg5MemberAdminModal', 'sg5SettingsBackdrop',
-    'sg5NotiModal', 'ownApplyModal', 'ownAdminModal', 'sensModal', 'myeCapModal',
+    'sg5NotiModal', 'ownApplyModal', 'ownAdminModal', 'sensModal', 'myeCapModal', 'fvModal',
     'arcUploadModal', 'arcAdminModal', 'pwaModal', 'lightbox', 'rvShareSheet'
   ];
 
@@ -36567,6 +36569,8 @@ window.SG5_ZD_LOAD = function () {
 <!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
 <script src="js/sg5-v407-uiux6.js?v=4072" defer></script>
+<!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
+<script src="js/sg5-v408-feasibility.js?v=4080" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4052" defer></script>
