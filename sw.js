@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v402';
+const VERSION = 'v403';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = '/index.html';
 const PRECACHE = [
@@ -117,6 +117,8 @@ const PRECACHE = [
   '/js/sg5-v401-uiux2.js',
   /* v402 · UI/UX 7대 고도화 3차 — 다크 AA 대비·신문 첫 화면·소개문 2줄·서브탭 알약 */
   '/js/sg5-v402-uiux3.js',
+  /* v403 · UI/UX 7대 고도화 2차 배치 — 지도 이름표 정리·칩 44px·FAQ 중복 카드 숨김 */
+  '/js/sg5-v403-uiux4.js',
   /* v381 — 지도 바탕(leaflet)도 함께 받아 둔다(오프라인 지도) */
   '/assets/leaflet.js',
   '/assets/leaflet.css'
