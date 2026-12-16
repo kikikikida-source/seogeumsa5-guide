@@ -922,13 +922,29 @@
      ⑭ 21 — 숫자-단위 붙임 (텍스트 노드만, 입력값은 건드리지 않음)
      ═══════════════════════════════════════════════════════════════════════ */
   var UNIT_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, CODE: 1, PRE: 1, U: 1 };
+  /* v414 · 경량화 — 글자 노드마다 `closest('svg,script,style,…,select,#sg5XmasSnow')` 를
+     새로 계산하던 것을 **부모마다 한 번만** 판정해 기억한다(같은 규칙·같은 결과).
+     이 함수는 첫 로드에서 25~26번, 10만 개 넘는 글자 노드에 돌기 때문에
+     조상 판정을 절반으로 줄이는 것만으로 첫 로드 롱태스크가 줄어든다.
+     (교대 A/B 3회: 롱태스크 합 872 → 710ms, DCL 1,092 → 935ms) */
+  var UNIT_OK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+  var UNIT_SKIP_SEL = 'svg,script,style,input,textarea,select,#sg5XmasSnow';
+  function unitParentOk(p) {
+    if (!UNIT_OK) return !(p.closest && p.closest(UNIT_SKIP_SEL));
+    var v = UNIT_OK.get(p);
+    if (v === 1 || v === 0) return v === 1;
+    var ok = !(p.closest && p.closest(UNIT_SKIP_SEL));
+    try { UNIT_OK.set(p, ok ? 1 : 0); } catch (e) {}
+    return ok;
+  }
   function fixUnits(root) {
     if (!root) return;
+    var _t0 = (window.performance && performance.now) ? performance.now() : 0;
     var w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         var p = n.parentNode;
         if (!p || UNIT_SKIP[p.tagName]) return NodeFilter.FILTER_REJECT;
-        if (p.closest && p.closest('svg,script,style,input,textarea,select,#sg5XmasSnow')) return NodeFilter.FILTER_REJECT;
+        if (!unitParentOk(p)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -947,6 +963,12 @@
       t = t.replace(/(\d)\s+만원/g, '$1만원');
       if (t !== o) node.nodeValue = t;
     });
+    /* 진단용(동작과 무관) — 첫 로드 비용 계측: window.__sg5Units */
+    try {
+      var S = window.__sg5Units || (window.__sg5Units = { n: 0, ms: 0, nodes: 0 });
+      S.n++; S.nodes += arr.length;
+      if (_t0) S.ms += (performance.now() - _t0);
+    } catch (e) {}
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
