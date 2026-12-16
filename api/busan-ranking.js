@@ -293,6 +293,29 @@ async function handleAsil(req, res) {
 
 /* 임시 진단(vw3d_probe) — 브이월드 3D 스크립트 응답 원인 규명용. 확인 후 제거. */
 async function vw3dProbe(req, res) {
+  const sub = req.query && req.query.sub;
+  if (sub) {
+    const url = decodeURIComponent(sub);
+    const out = { url };
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 10000);
+      const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 15; SM-S948N) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36', 'Referer': 'https://seogeumsa5-guide.vercel.app/vworld-3d.html' }, signal: ctl.signal });
+      clearTimeout(t);
+      const body = await resp.text();
+      out.status = resp.status; out.ctype = resp.headers.get('content-type') || ''; out.len = body.length;
+      out.head = body.slice(0, 3000);
+      const al = body.match(/alert\s*\(\s*['"][^'"]{0,300}['"]\s*\)/g);
+      out.alerts = al ? al.slice(0, 12) : [];
+      out.marks = {
+        isValid: (body.match(/vworldIsValid[^;]{0,80}/g) || []).slice(0, 6),
+        errMsg: (body.match(/vworldErrMsg[^;]{0,120}/g) || []).slice(0, 6),
+        vwAssign: (body.match(/[^\w.]vw\s*=\s*[^;]{0,40}/g) || []).slice(0, 8)
+      };
+    } catch (e) { out.error = String((e && e.message) || e); }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(out);
+  }
   const KEY = '089FECCC-BA37-4300-BC3A-70A56F2FB44F';
   const DOM = 'seogeumsa5-guide.vercel.app';
   const base = 'https://map.vworld.kr/js/webglMapInit.js.do';
@@ -321,6 +344,7 @@ async function vw3dProbe(req, res) {
       r.head = body.slice(0, 2000);
       r.tail = body.length > 2000 ? body.slice(-600) : '';
       r.hasAlert = /alert\s*\(/.test(body);
+      if (body.length < 4000) r.body = body;
       r.hasWrite = /document\.write/.test(body);
       r.hasVw = /(^|[^.\w])vw\s*=|\.vw\s*=|var\s+vw\b/.test(body);
       const alerts = body.match(/alert\s*\(\s*['"][^'"]{0,200}['"]\s*\)/g);
