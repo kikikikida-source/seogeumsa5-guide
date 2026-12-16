@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=3990">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=3993">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v399.1";
+      window.SG5_BUILD_VERSION = "v399.3";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -18287,6 +18287,10 @@ var MYE_LUNAR_BITS = [
       function clearHashForTab(tab) {
         var h = (location.hash || '').replace('#', '');
         if (!h) return;
+        /* v399 · 해시로 들어온 직후(0.9초)에는 지우지 않는다.
+           해시 이동과 뒤로가기 보정이 겹치면, 먼저 끝난 보정이 해시를 지워
+           목적 화면(#calc·#archive …)을 잃던 문제 — 3차 UI/UX 3번 */
+        if (window.__sg5HashAt && Date.now() - window.__sg5HashAt < 900) return;
         var ht = SECTION_TAB[h];
         if (ht && ht !== tab) {
           try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -18690,6 +18694,8 @@ var MYE_LUNAR_BITS = [
         if (tabBtn) {
           e.preventDefault();
           var tabName = tabBtn.getAttribute('data-tab');
+          /* v399 · 손으로 탭을 골랐으면 직전 딥링크 해시는 더 이상 이 화면의 목적지가 아니다 */
+          window.__sg5HashAt = 0;
           /* v373 · 소통 탭은 맨 위에서 연다. (예전에는 #comments 로 172~207px 내려가
              제목과 `사랑방 ↔ 자료·투표` 전환이 잘린 채 열렸다) */
           var wasTab = document.body.getAttribute('data-rv-tab');
@@ -18715,6 +18721,7 @@ var MYE_LUNAR_BITS = [
         if (Date.now() - (window.__sg5SubTapAt || 0) < 700) return;
         var h = (location.hash || '').replace('#', '');
         if (!h || !SECTION_TAB[h]) return;
+        window.__sg5HashAt = Date.now();      /* v399 · 이 해시를 지키는 시간 */
         var tab = SECTION_TAB[h];
         var active = document.querySelector('.rv-pane.is-active');
         var sameTab = active && active.id === 'pane-' + tab;
@@ -33342,6 +33349,16 @@ window.SG5_ZD_LOAD = function () {
     for (i = stack.length - 1; i >= 0; i--) {
       if (t.ov.indexOf(stack[i].key) < 0) closeEntry(stack[i]);
     }
+    /* v399 · 주소에 섹션 해시(#calc·#archive …)가 붙어 있으면 그 화면이 우선이다.
+       해시로 생긴 기록은 앞 기록의 상태를 물려반아, 뒤로가기 보정이 엉뚱한 탭
+       (예: 마지막에 보던 '시세')으로 되돌리고 해시를 지우던 문제 — 3차 UI/UX 3번 */
+    var hNow = (location.hash || '').replace('#', '');
+    var hEl = hNow ? document.getElementById(hNow) : null;
+    var hPane = hEl && hEl.closest ? hEl.closest('.rv-pane') : null;
+    if (hPane) {
+      var hSub = hEl.closest ? hEl.closest('.rv-subpane') : null;
+      t = { tab: (hPane.id || '').replace('pane-', ''), sub: hSub ? hSub.id : '', anchor: '', ov: t.ov || [], y: 0, hash: hNow };
+    }
     var tab = attr(body, 'data-rv-tab') || 'home';
     if (t.tab && t.tab !== tab && typeof window.rvShowTab === 'function') {
       window.rvShowTab(t.tab, { scroll: false });
@@ -33359,7 +33376,9 @@ window.SG5_ZD_LOAD = function () {
       var box = form || inp;
       if (box) setTimeout(function () { try { box.scrollIntoView({ block: 'center' }); } catch (e) {} }, 40);
     } else {
-      (function (yy) {
+      /* v399 · 해시가 목적지를 정한 경우에는 저장된 스크롤로 돌아가지 않는다
+         (해시 이동이 제자리를 맞춘다) */
+      if (!t.hash) (function (yy) {
         setTimeout(function () { window.scrollTo(0, typeof yy === 'number' ? yy : 0); }, 40);
       })(t.y);
     }
@@ -36439,7 +36458,7 @@ window.SG5_ZD_LOAD = function () {
      시뮬레이터 유의사항 기본 접힘 -->
 <script src="js/sg5-v390-uiux7.js?v=3900" defer></script>
 <!-- v399 · 3차 UI/UX 5건 — 옆 동네 속보 제목·신문 출처 줄 하나·지연 지도 385곳 표기·로그인/코호트 36px 터치·탭별 목차·모달 해시(#anNotice) -->
-<script src="js/sg5-v399-uiux3.js?v=3990" defer></script>
+<script src="js/sg5-v399-uiux3.js?v=3993" defer></script>
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <script id="dsrScript">

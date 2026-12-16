@@ -66,13 +66,71 @@
     }
   }
 
+  /* ③ 섹션 해시 — 화면이 그림보다 늦게 잡혀 탭이 안 바뀌거나 목표가 붙은 서브탭 바 밑에
+        가리는 경우가 있어, 준비된 뒤에 한 번 더 자리로 데려간다.
+        (사용자가 먼저 탭·화면을 만졌으면 그 선택을 지킨다) */
+  function hashState() {
+    var id = hashId();
+    /* v399.2 · 앱이 탭을 바꾸며 주소의 해시를 지워 버린 경우가 있어,
+       방금 들어온 해시를 잠시 기억해 두고 그림이 제자리를 찾으면 다시 데려간다. */
+    if (!id && pendingHash && Date.now() - pendingAt < 3000) id = pendingHash;
+    if (!id || MODAL_HASH[id]) return null;
+    var el = D.getElementById(id);
+    if (!el) return null;
+    var pane = el.closest ? el.closest('.rv-pane') : null;
+    var tabAct = D.body.getAttribute('data-rv-tab') || '';
+    var needTab = !pane || pane.id !== 'pane-' + tabAct;
+    var nav = D.querySelector('.rv-pane.is-active .v250-nav');
+    var r = el.getBoundingClientRect();
+    var nr = nav ? nav.getBoundingClientRect() : null;
+    var covered = !!(nr && r.height > 0 && r.top < nr.bottom - 2);
+    var hidden = el.getClientRects().length === 0;
+    return { id: id, needTab: needTab, covered: covered, hidden: hidden };
+  }
+
+  function rehonorSection() {
+    if (window.__sg5HashDrop) return;
+    try {
+      if (window.__sg5UserScrollAt && Date.now() - window.__sg5UserScrollAt < 1500) return;
+    } catch (e) {}
+    var st = hashState();
+    if (!st || !(st.needTab || st.covered || st.hidden)) return;
+    if (typeof window.sg5JumpTo !== 'function') return;
+    /* 주소에도 다시 세운다 — 이 함수가 돈 뒤에는 화면과 주소가 같아야 한다 */
+    try { window.sg5JumpTo(st.id, { flash: false }); } catch (e) {}
+  }
+
+  var pendingHash = '';
+  var pendingAt = 0;
+
+  function rememberPending() {
+    var id = hashId();
+    if (!id) return;
+    pendingHash = id;
+    pendingAt = Date.now();
+  }
+
   function boot() {
     wrapJump();
+    if (window.__sg5InitialHash) {
+      pendingHash = String(window.__sg5InitialHash).replace('#', '');
+      pendingAt = Date.now();
+      if (!window.__sg5HashAt) window.__sg5HashAt = pendingAt;
+    }
     honorModalHash();
     [300, 1200, 2400, 4000].forEach(function (ms) { setTimeout(honorModalHash, ms); });
-    window.addEventListener('hashchange', function () {
+    [700, 1500, 2600].forEach(function (ms) { setTimeout(rehonorSection, ms); });
+    window.addEventListener('hashchange', function (e) {
       window.__sg5HashDrop = 0;
+      window.__sg5HashAt = Date.now();       /* 셸이 이 해시를 지키도록 */
+      /* v399.2 · 앱이 탭을 바꾸며 주소의 해시를 먼저 지워 버리면 location.hash 가 빈 값이다.
+         이때는 해시change 이벤트가 들고 온 주소(newURL)에서 목적지를 얻는다. */
+      var id = '';
+      try { id = String((new URL(e.newURL)).hash || '').replace('#', ''); } catch (err) { id = ''; }
+      if (!id) id = hashId();
+      if (id) { pendingHash = id; pendingAt = Date.now(); }
       setTimeout(honorModalHash, 60);
+      [700, 1400].forEach(function (ms) { setTimeout(rehonorSection, ms); });
     });
     /* 공지 모달이 나중에 붙는 경우를 위해 이동 함수를 다시 감싼다 */
     [600, 1800, 3600].forEach(function (ms) { setTimeout(wrapJump, ms); });
