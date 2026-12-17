@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v445 · 1200×630 가로형 큰글씨 핵심판)
+"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v446 · 1200×630 가로형 초큰글씨 판)
 
 `assets/og-card-v3.png` (1200x630 가로) 를 실제 데이터로 매일 다시 그린다.
 카톡 링크 미리보기 창이 약 1.91:1~2:1 가로 비율이라 900×900 정사각은 아래가 잘린다(2026-12-17 제보).
@@ -352,21 +352,21 @@ body {
                     linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px);
   background-size: 16px 21px;
 }
-.tag { font-size:20px; font-weight:900; padding:8px 15px; border-radius:10px; white-space:nowrap;
-       color:#0f172a; letter-spacing:-0.3px; }
+.tag { font-size:34px; font-weight:900; padding:8px 16px; border-radius:12px; white-space:nowrap;
+       color:#0f172a; letter-spacing:-0.8px; line-height:1; }
 .ell { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 """
 
 STAGE_BAR = """
-<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:11px;">
-  <div style="height:12px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:12px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:12px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:12px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:12px;border-radius:999px;background:#22c55e;box-shadow:0 0 14px rgba(34,197,94,0.7);"></div>
-  <div style="height:12px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
-  <div style="height:12px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
-  <div style="height:12px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-top:14px;">
+  <div style="height:18px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:18px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:18px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:18px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:18px;border-radius:999px;background:#22c55e;box-shadow:0 0 16px rgba(34,197,94,0.75);"></div>
+  <div style="height:18px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
+  <div style="height:18px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
+  <div style="height:18px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
 </div>
 """
 
@@ -395,72 +395,70 @@ def build_html(today, sched, news, market, comic, path_d):
     comic_short = f"4컷만화 {comic['ep']}화" if comic.get('ep') else esc_attr(comic['text'])
 
     return f"""
-<div style="width:1200px;height:630px;background:radial-gradient(circle at 82% 18%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:40px 46px;display:flex;gap:26px;position:relative;overflow:hidden;">
+<div style="width:1200px;height:630px;background:radial-gradient(circle at 88% 14%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:26px 28px;display:flex;gap:22px;position:relative;overflow:hidden;">
 
-  <div style="position:absolute;right:-70px;top:-90px;width:520px;height:520px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
+  <div style="position:absolute;right:-70px;top:-90px;width:460px;height:460px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
 
   <!-- 왼쪽 : 인사말 · 제목 / 현재 사업단계 / 일정·뉴스·시세 -->
-  <div style="width:700px;flex:0 0 700px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+  <div style="width:894px;flex:1 1 894px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:13px;">
 
     <div>
-      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,0.16);border:1px solid rgba(125,211,252,0.45);color:#bae6fd;padding:9px 20px;border-radius:999px;font-size:21px;font-weight:800;white-space:nowrap;letter-spacing:-0.3px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.5);color:#e0f2fe;padding:7px 18px;border-radius:999px;font-size:22px;font-weight:800;white-space:nowrap;letter-spacing:-0.3px;">
         ☀️ {date_tag} {greeting}
       </div>
-      <h1 style="font-size:50px;font-weight:900;line-height:1.24;margin-top:10px;letter-spacing:-1.6px;padding-bottom:2px;">
-        서금사5구역<br><span style="background:linear-gradient(90deg,#93c5fd,#5eead4,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:4px;">오늘 아침 리포트</span>
+      <h1 style="font-size:52px;font-weight:900;line-height:1.1;margin-top:10px;letter-spacing:-2.2px;white-space:nowrap;">
+        서금사5구역 <span style="background:linear-gradient(90deg,#93c5fd,#5eead4,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:2px;">오늘 아침 리포트</span>
       </h1>
     </div>
 
-    <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.45);border-radius:22px;padding:18px 24px;">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:20px;font-weight:800;color:#34d399;letter-spacing:-0.3px;">현재 사업단계</span>
-        <span style="font-size:18px;color:#94a3b8;font-weight:700;">사업시행인가 2024.07</span>
-      </div>
-      <div style="font-size:33px;font-weight:900;color:#fff;margin-top:3px;letter-spacing:-1px;">사업시행계획 변경인가 진행 중</div>
+    <div style="background:rgba(15,23,42,0.9);border:1.5px solid rgba(52,211,153,0.5);border-radius:24px;padding:18px 22px 20px;">
+      <div style="font-size:22px;font-weight:800;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
+      <div style="font-size:46px;font-weight:800;color:#ffffff;margin-top:8px;letter-spacing:-2px;line-height:1.1;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
       {STAGE_BAR}
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:rgba(15,23,42,0.8);border:1px solid rgba(96,165,250,0.38);border-radius:18px;padding:11px 20px;display:flex;align-items:center;gap:15px;">
-        <span class="tag" style="background:#f59e0b;">일정</span>
-        <span class="ell" data-fit data-full="{sched_what}" style="font-size:27px;font-weight:800;letter-spacing:-0.6px;">{sched_what}</span>
-        <span style="font-size:28px;font-weight:900;color:{sched_tone};white-space:nowrap;">{sched_d}</span>
-        <span style="font-size:19px;color:#94a3b8;font-weight:700;white-space:nowrap;">{sched_when}</span>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(251,191,36,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+        <span class="tag" style="background:#FBBF24;">일정</span>
+        <span class="ell" data-fit data-full="{sched_what}" style="font-size:38px;font-weight:800;color:#ffffff;letter-spacing:-1.2px;">{sched_what}</span>
+        <span style="font-size:38px;font-weight:900;color:{sched_tone};white-space:nowrap;letter-spacing:-1.2px;">{sched_d}</span>
+        <span style="font-size:24px;color:#cbd5e1;font-weight:700;white-space:nowrap;">{sched_when}</span>
       </div>
-      <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:18px;padding:11px 20px;display:flex;align-items:center;gap:15px;">
-        <span class="tag" style="background:#38bdf8;">뉴스</span>
-        <span class="ell" data-fit="hard" data-full="{news_title}" style="font-size:26px;font-weight:800;letter-spacing:-0.6px;">{news_title}</span>
-        <span style="font-size:21px;font-weight:800;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
+      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(56,189,248,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+        <span class="tag" style="background:#38BDF8;">뉴스</span>
+        <span class="ell" data-fit="hard" data-full="{news_title}" style="font-size:38px;font-weight:800;color:#ffffff;letter-spacing:-1.2px;">{news_title}</span>
+        <span style="font-size:24px;font-weight:800;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
       </div>
-      <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:18px;padding:11px 20px;display:flex;align-items:center;gap:15px;">
-        <span class="tag" style="background:#34d399;">시세</span>
-        <span style="font-size:27px;font-weight:800;white-space:nowrap;letter-spacing:-0.6px;">{market_head} <b style="color:#34d399;">{market_price}</b></span>
-        <span style="font-size:20px;color:#94a3b8;font-weight:700;white-space:nowrap;margin-left:auto;">{comic_short}</span>
+      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(74,222,128,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+        <span class="tag" style="background:#4ADE80;">시세</span>
+        <span style="font-size:38px;font-weight:800;color:#ffffff;white-space:nowrap;letter-spacing:-1.2px;">{market_head} <b style="color:#4ADE80;">{market_price}</b></span>
+        <span style="font-size:24px;color:#cbd5e1;font-weight:700;white-space:nowrap;margin-left:auto;">{comic_short}</span>
       </div>
     </div>
   </div>
 
-  <!-- 오른쪽 : 실제 구역 경계 + 49층 타워 4개 -->
-  <div style="flex:1;z-index:2;display:flex;flex-direction:column;">
-    <div style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(147,197,253,0.26);border-radius:30px;padding:22px 22px 0;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 26px 50px rgba(0,0,0,0.45);">
-      <svg viewBox="0 0 400 380" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.5;">
+  <!-- 오른쪽 : 박스 없이 배경에 녹아든 서금사5구역 경계 지도 + 아담한 49층 타워 4개 -->
+  <div style="width:238px;flex:0 0 238px;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
+    <div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:340px;height:420px;pointer-events:none;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.20),transparent 68%);"></div>
+      <svg viewBox="0 0 400 380" style="position:relative;width:100%;height:100%;opacity:0.95;">
         <defs>
           <linearGradient id="mapFill3" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#34d399" stop-opacity="0.16"/>
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.20"/>
           </linearGradient>
         </defs>
-        <path d="{path_d}" fill="url(#mapFill3)" stroke="#7dd3fc" stroke-width="2.8" stroke-dasharray="7 5"/>
+        <path d="{path_d}" fill="url(#mapFill3)" stroke="#7dd3fc" stroke-width="3.4" stroke-dasharray="8 6" stroke-linejoin="round"/>
       </svg>
-      <div style="align-self:flex-end;background:rgba(56,189,248,0.16);border:1px solid rgba(125,211,252,0.45);border-radius:999px;padding:10px 20px;font-size:22px;font-weight:900;color:#e0f2fe;white-space:nowrap;z-index:2;letter-spacing:-0.4px;">3,802세대 · 최고 49층</div>
-      <div style="display:flex;align-items:flex-end;justify-content:center;gap:15px;z-index:2;">
-        <div class="win-grid" style="width:64px;height:300px;background:linear-gradient(180deg,#60a5fa,#1d4ed8);border-radius:12px 12px 0 0;"></div>
-        <div class="win-grid" style="width:80px;height:410px;background:linear-gradient(180deg,#38bdf8,#0284c7);border-radius:14px 14px 0 0;position:relative;">
-          <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:5px;height:20px;background:#bae6fd;"></div>
-        </div>
-        <div class="win-grid" style="width:70px;height:348px;background:linear-gradient(180deg,#34d399,#059669);border-radius:12px 12px 0 0;"></div>
-        <div class="win-grid" style="width:58px;height:242px;background:linear-gradient(180deg,#818cf8,#4f46e5);border-radius:12px 12px 0 0;"></div>
+    </div>
+    <div style="align-self:flex-end;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.5);border-radius:999px;padding:8px 16px;font-size:21px;font-weight:900;color:#e0f2fe;white-space:nowrap;letter-spacing:-0.6px;z-index:2;margin-bottom:20px;">3,802세대 · 최고 49층</div>
+    <div style="display:flex;align-items:flex-end;justify-content:center;gap:12px;z-index:2;">
+      <div class="win-grid" style="width:38px;height:150px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#60a5fa,#1d4ed8);background-size:100% 15px,14px 100%,100% 100%;border-radius:5px 5px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
+      <div class="win-grid" style="width:50px;height:214px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#38bdf8,#0284c7);background-size:100% 15px,14px 100%,100% 100%;border-radius:5px 5px 0 0;position:relative;box-shadow:inset -6px 0 10px rgba(0,0,0,0.22);">
+        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:4px;height:14px;background:#bae6fd;"></div>
       </div>
+      <div class="win-grid" style="width:42px;height:178px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#34d399,#059669);background-size:100% 15px,14px 100%,100% 100%;border-radius:5px 5px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
+      <div class="win-grid" style="width:34px;height:126px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#818cf8,#4f46e5);background-size:100% 15px,14px 100%,100% 100%;border-radius:5px 5px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
     </div>
   </div>
 </div>
