@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v439.0";
+      window.SG5_BUILD_VERSION = "v439.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11548,7 +11548,7 @@ window.SG5Share = (function () {
           '<div class="sg5is-bg"></div>' +
           '<div class="sg5is-win" style="width:min(500px,94vw);">' +
             '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + (results.some(function (r) { return r && r.kind === 'report'; }) ? ' + 📊 핵심 리포트' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
-            '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요! 이미지를 보낸 뒤 <b>🔗 사이트 링크 카톡 보내기</b>를 한 번 누르면 단톡방에서 바로 들어올 수 있어요.</p>' +
+            '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요!</p>' +
             '<div class="sg5is-body" style="display:flex;flex-direction:column;gap:14px;"></div>' +
             '<div class="sg5is-acts" style="flex-wrap:wrap;gap:6px;" id="sg5BundleActs"></div>' +
           '</div>';
