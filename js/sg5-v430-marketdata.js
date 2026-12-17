@@ -5,7 +5,7 @@
    ─ 데이터: `data/busan-marketdata.json` (v429 값 그대로 + 트리맵 권역 그룹·단지 확대)
      ① 국토교통부 실거래가 공개시스템 자료제공 CSV — 아파트 매매·전월세,
         계약일 2025-12-18~2026-12-17, 부산 16개 구·군, 계약해제 제외.
-        · 월별 84㎡(전용 80~85㎡) 매매 중위가, 거래 건수, 평당가
+        · 월별 84㎡(전용 80~86㎡) 매매 중위가, 거래 건수, 평당가
         · 전세가율 = 같은 달 전세 보증금 중위 ÷ 같은 달 매매 거래금액 중위 (전세만)
         · 단지 등락률 = 직전 6개월(2025.12.18~2026.05) 대비 최근 6개월(2026.06~11)
           평당가 중위값 변화 (시도별 자료제공 계약일자 최대 1년 제약)
@@ -866,7 +866,7 @@
       if (d.med84 != null) { vals.push(d.med84); labels.push(monthLabel(d.m)); full.push('2026.' + d.m.slice(4) + ' · 거래 ' + nfmt(d.n) + '건'); }
     });
     var html = '<section class="mda-card" id="mda-s2" aria-label="실거래가 추이와 거래량">';
-    html += '<div class="mda-h"><span class="mda-num">2</span><div class="mda-h-t"><h3>실거래가 추이 &amp; 거래량</h3><p>' + esc(ST.region) + ' · 전용 80~85㎡ 매매 중위가</p></div>'
+    html += '<div class="mda-h"><span class="mda-num">2</span><div class="mda-h-t"><h3>실거래가 추이 &amp; 거래량</h3><p>' + esc(ST.region) + ' · 전용 80~86㎡ 매매 중위가</p></div>'
       + '<span class="mda-pill blue">' + (lat ? '2026.' + lat.m.slice(4) + ' · ' + eok(lat.med84) : '확인 중') + '</span></div>';
     html += '<div class="mda-kpis">'
       + '<div class="mda-kpi"><small>최근 84㎡ 중위가</small><b>' + (lat ? eok(lat.med84) : '—') + '</b><em>' + (lat ? '거래 ' + nfmt(lat.n) + '건' : '') + '</em></div>'
@@ -894,7 +894,7 @@
       aria: '2026년 1~11월 월별 매매 거래 건수'
     });
     html += '<p class="mda-note">차트를 <b>짚거나 옆으로 끌면</b> 그 달의 값이 위에 뜹니다. 기간 탭은 국토교통부 시도별 자료제공 범위(최대 1년)에 맞춰 <b>1년</b>만 열어 두었습니다.</p>';
-    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17). 2026.12는 17일까지 계약분이라 차트에서 뺐습니다. 중위가는 그 달 전용 80~85㎡ 거래가 5건 이상일 때만 표시합니다.</p>';
+    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17). 2026.12는 17일까지 계약분이라 차트에서 뺐습니다. 중위가는 그 달 전용 80~86㎡ 거래가 5건 이상일 때만 표시합니다.</p>';
     return html + '</section>';
   }
 
@@ -1739,7 +1739,7 @@
 
   /* ── 데이터 로드 & 부팅 ─────────────────────────────────────────────── */
   function loadData(tryN) {
-    return fetch('data/busan-marketdata.json?v=4300', { cache: 'no-cache' })
+    return fetch('data/busan-marketdata.json?v=4360', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { DATA = j; renderPane(); })
       .catch(function (err) {

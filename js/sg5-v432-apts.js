@@ -45,7 +45,7 @@
 
   var IDX = null, IDX_MAP = {}, IDX_P = null;
   var GU = {}, GU_P = {};
-  var ATS = { item: null, apt: null, tab: 'sale', band: 'all', more: false, open: false };
+  var ATS = { item: null, apt: null, tab: 'sale', band: 'all', more: false, show: 10, open: false };
   var DONG = { gu: '', dong: '전체', zone: null };
   var ZONES = [
     { k: 'sg5', label: '서금사5구역 인근', gu: '금정구', dongs: ['서동', '금사동', '부곡동'] },
@@ -60,13 +60,16 @@
   var TAB_LAB = { sale: '매매', jeonse: '전세', wolse: '월세', rate: '전세가율' };
   var BANDS = { '50': '50㎡↓', '59': '59㎡', '74': '74㎡', '84': '84㎡', '99': '99㎡', '100': '100㎡↑' };
 
-  function bandK(a) { if (a < 55) return '50'; if (a < 66) return '59'; if (a < 78) return '74'; if (a < 88) return '84'; if (a < 100) return '99'; return '100'; }
+  function bandK(a) { if (a < 55) return '50'; if (a < 66) return '59'; if (a < 80) return '74'; if (a < 86) return '84'; if (a < 100) return '99'; return '100'; }
+  var DTYPE = ['중개거래', '직거래'], JTYPE = ['신규', '갱신'];
+  function ar2(a) { return String(Math.round(a * 100) / 100); }
+  function fl(f) { return f ? f + '층' : '—'; }
 
   /* ── 데이터 ─────────────────────────────────────────────────────────── */
   function loadIndex() {
     if (IDX) return Promise.resolve(IDX);
     if (IDX_P) return IDX_P;
-    IDX_P = fetch('data/apts/index.json?v=4320', { cache: 'no-cache' })
+    IDX_P = fetch('data/apts/index.json?v=4360', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         IDX = j.apts || [];
@@ -79,7 +82,7 @@
   function loadGu(code) {
     if (GU[code]) return Promise.resolve(GU[code]);
     if (GU_P[code]) return GU_P[code];
-    GU_P[code] = fetch('data/apts/' + code + '.json?v=4320', { cache: 'no-cache' })
+    GU_P[code] = fetch('data/apts/' + code + '.json?v=4360', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { GU[code] = j; return j; })
       .catch(function (e) { GU_P[code] = null; throw e; });
@@ -469,7 +472,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     if (!item) return;
     loadGu(item.c).then(function (g) {
       var apt = g.apts && g.apts[item.i]; if (!apt) return;
-      ATS.item = item; ATS.apt = apt; ATS.tab = 'sale'; ATS.band = 'all'; ATS.more = false; ATS.open = true;
+      ATS.item = item; ATS.apt = apt; ATS.tab = 'sale'; ATS.band = 'all'; ATS.more = false; ATS.show = 10; ATS.open = true;
       ensureSheet();
       var el = $('mdaAptSheet');
       el.classList.add('open');
@@ -546,8 +549,8 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
   }
   function rowsOf(tab) {
     var a = ATS.apt; if (!a) return [];
-    if (tab === 'sale') return (a.s || []).map(function (r) { return { date: r[0], v: r[1], a: r[2], floor: r[3], type: r[4] }; });
-    if (tab === 'jeonse') return (a.j || []).map(function (r) { return { date: r[0], v: r[1], a: r[2], floor: r[3], type: r[4] }; });
+    if (tab === 'sale') return (a.s || []).map(function (r) { return { date: r[0], v: r[1], a: r[2], floor: r[3], type: DTYPE[r[4]] || '중개거래' }; });
+    if (tab === 'jeonse') return (a.j || []).map(function (r) { return { date: r[0], v: r[1], a: r[2], floor: r[3], type: JTYPE[r[4]] || '신규' }; });
     if (tab === 'wolse') return (a.w || []).map(function (r) { return { date: r[0], v: r[2], dep: r[1], a: r[3], floor: r[4], type: '' }; });
     return [];
   }
@@ -630,6 +633,11 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     html += '</div></div>';
     return html;
   }
+  function rowsByBand() {
+    var all = rowsOf(ATS.tab);
+    if (ATS.tab === 'rate') return all;
+    return ATS.band === 'all' ? all : all.filter(function (r) { return bandK(r.a) === ATS.band; });
+  }
   function tableHtml() {
     var a = ATS.apt, tab = ATS.tab, band = ATS.band, more = ATS.more;
     var html = '<div class="apt-card" id="aptTrades"><div class="apt-card-h"><h3>' + (tab === 'rate' ? '월별 전세가율' : '최근 ' + TAB_LAB[tab] + ' 실거래') + '</h3><span>' + (tab === 'rate' ? '84㎡ 중위값 기준' : '국토교통부 실거래 · 계약일 기준') + '</span></div>';
@@ -640,27 +648,29 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
         if (ms && mj && ms[3] != null && mj[3] != null) rows.push([MONTHS[i], mj[3] / ms[3] * 100, mj[3], ms[3]]);
       }
       if (!rows.length) return html + '<div class="apt-empty">표본이 3건 이상인 달이 없어 월별 전세가율을 표시하지 않습니다.</div></div>';
-      rows.reverse(); if (!more) rows = rows.slice(0, 8);
+      rows.reverse();
       html += '<div class="apt-tblwrap"><table class="apt-tbl"><thead><tr><th>월</th><th>전세가율</th><th>전세 84㎡</th><th>매매 84㎡</th></tr></thead><tbody>';
       rows.forEach(function (r) { html += '<tr><td>' + r[0].slice(0, 4) + '.' + r[0].slice(4) + '</td><td class="v">' + r[1].toFixed(1) + '%</td><td>' + trimNum(r[2], 2) + '억</td><td>' + trimNum(r[3], 2) + '억</td></tr>'; });
       html += '</tbody></table></div>';
       return html + '</div>';
     }
-    var all = rowsOf(tab);
-    var rows2 = band === 'all' ? all : all.filter(function (r) { return bandK(r.a) === band; });
+    var rows2 = rowsByBand();
     var total = tab === 'sale' ? a.st.nSale : tab === 'jeonse' ? a.st.nJeonse : a.st.nWolse;
     if (!rows2.length) return html + '<div class="apt-empty">최근 12개월 자료에 선택한 평형의 ' + TAB_LAB[tab] + ' 거래가 없어요.</div></div>';
-    var show = more ? rows2 : rows2.slice(0, 8);
+    if (ATS.show > rows2.length) ATS.show = rows2.length;
+    if (ATS.show < 10) ATS.show = Math.min(10, rows2.length);
+    var show = rows2.slice(0, ATS.show);
     html += '<div class="apt-tblwrap"><table class="apt-tbl"><thead><tr><th>날짜</th><th>' + (tab === 'wolse' ? '보증금 / 월세' : tab === 'sale' ? '실거래가' : '전세 보증금') + '</th><th>전용면적</th><th>층</th><th>거래유형</th></tr></thead><tbody>';
     show.forEach(function (r) {
       var val; if (tab === 'wolse') val = '<span class="v">' + nfmt(r.dep) + ' / ' + nfmt(r.v) + '</span><small>만원</small>';
       else val = '<span class="v">' + eok(r.v) + '</span><small>' + nfmt(r.v) + '만원</small>';
       var typ = tab === 'wolse' ? '월세' : tab === 'jeonse' ? ('전세' + (r.type ? ' · ' + r.type : '')) : (r.type || '—');
-      html += '<tr><td>' + r.date.replace(/-/g, '.') + '</td><td>' + val + '</td><td>' + r.a + '㎡<small>' + f1(r.a / 3.3058) + '평</small></td><td>' + (r.floor ? r.floor + '층' : '—') + '</td><td>' + esc(typ) + '</td></tr>';
+      html += '<tr><td>' + r.date.replace(/-/g, '.') + '</td><td>' + val + '</td><td>' + ar2(r.a) + '㎡<small>' + f1(r.a / 3.3058) + '평</small></td><td>' + fl(r.floor) + '</td><td>' + esc(typ) + '</td></tr>';
     });
     html += '</tbody></table></div>';
-    if (rows2.length > 8) html += '<button type="button" class="apt-more" id="aptMore">' + (more ? '접기' : '전체 거래 더보기 (' + rows2.length + '건)') + '</button>';
-    html += '<p class="apt-note">화면에는 최근 거래 ' + rows2.length + '건을 표시하며 최근 12개월 총 ' + nfmt(total) + '건이 있습니다. 금액 단위는 만원이며 계약해제 거래는 뺐습니다.</p>';
+    if (rows2.length > ATS.show) html += '<button type="button" class="apt-more" id="aptMore">더보기 · 남은 ' + nfmt(rows2.length - ATS.show) + '건 (50건씩)</button>';
+    else if (rows2.length > 10) html += '<button type="button" class="apt-more" id="aptMore">접기</button>';
+    html += '<p class="apt-note">최근 12개월 ' + TAB_LAB[tab] + (band === 'all' ? ' <b>전체 ' + nfmt(total) + '건</b>' : ' <b>' + esc(BANDS[band]) + ' ' + nfmt(rows2.length) + '건</b> (탭 전체 ' + nfmt(total) + '건)') + ' 가운데 <b>' + nfmt(show.length) + '건</b>을 표시 중입니다. 잘라 둔 자료는 없고, <b>더보기</b>로 12개월 거래를 끝까지 볼 수 있습니다. 금액 단위는 만원이며 계약해제 거래는 뺐습니다.</p>';
     return html + '</div>';
   }
   function scatterHtml(apt, tab, band, cw) {
@@ -712,14 +722,17 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
       tr.forEach(function (p) { var px = X(ymToT(p.ym, true)), py = Y(p.v); svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3" fill="#fff" stroke="#007AFF" stroke-width="1.8"/>'; });
     }
     var pts = [], maxI = -1, minI = -1;
+    /* 점이 많아도 전부 그린다 — 원 지름·투명도만 밀도에 맞춰 조절 */
+    var dotR = asc.length > 220 ? 1.7 : asc.length > 120 ? 2.1 : asc.length > 60 ? 2.6 : 3;
+    var dotOp = asc.length > 220 ? '.28' : asc.length > 120 ? '.34' : asc.length > 60 ? '.40' : '.46';
     asc.forEach(function (r, i) {
       var px = X(parseT(r.date)), py = Y(r.v);
       if (maxI < 0 || r.v > asc[maxI].v) maxI = i;
       if (minI < 0 || r.v < asc[minI].v) minI = i;
-      svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3" fill="' + (isDark() ? 'rgba(142,142,147,.8)' : 'rgba(60,60,67,.42)') + '"/>';
+      svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + dotR + '" fill="' + (isDark() ? 'rgba(142,142,147,' + dotOp + ')' : 'rgba(60,60,67,' + dotOp + ')') + '"/>';
       var tip;
-      if (tab === 'wolse') tip = '<b>월 ' + nfmt(r.v) + '만원</b><i>' + r.date.replace(/-/g, '.') + ' · 보증금 ' + nfmt(r.dep) + '만 · ' + r.a + '㎡ · ' + r.floor + '층</i>';
-      else tip = '<b>' + eok(r.v) + '</b><i>' + r.date.replace(/-/g, '.') + ' · ' + r.a + '㎡ · ' + r.floor + '층' + (r.type ? ' · ' + r.type : '') + '</i>';
+      if (tab === 'wolse') tip = '<b>월 ' + nfmt(r.v) + '만원</b><i>' + r.date.replace(/-/g, '.') + ' · 보증금 ' + nfmt(r.dep) + '만 · ' + ar2(r.a) + '㎡ · ' + fl(r.floor) + '</i>';
+      else tip = '<b>' + eok(r.v) + '</b><i>' + r.date.replace(/-/g, '.') + ' · ' + ar2(r.a) + '㎡ · ' + fl(r.floor) + (r.type ? ' · ' + r.type : '') + '</i>';
       pts.push({ x: px, y: py, html: tip });
     });
     function pin(i, col, txt, below) {
@@ -741,7 +754,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     var leg = '<div class="apt-legend"><span><i class="hi"></i>최고가</span><span><i class="lo"></i>최저가</span><span><i class="tr"></i>월별 중위 추세</span><span>' + (tab === 'wolse' ? '점 = 개별 월세' : '점 = 개별 실거래') + '</span></div>';
     var totN = tab === 'sale' ? apt.st.nSale : tab === 'jeonse' ? apt.st.nJeonse : apt.st.nWolse;
     return '<div class="apt-chart" id="aptChart" data-apt-chart="1"><svg viewBox="0 0 ' + Wd + ' ' + totalH + '" style="display:block;width:100%;height:auto"></svg><div class="apt-rule"></div><div class="apt-tip"></div></div>'
-      + leg + '<p class="apt-note"><b>점을 짚거나 옆으로 끌면</b> 그 거래의 금액·면적·층이 위에 뜹니다. 점은 최근 ' + asc.length + '건(최근 12개월 총 ' + nfmt(totN) + '건), 추세선은 월별 중위값입니다.</p>';
+      + leg + '<p class="apt-note"><b>점을 짚거나 옆으로 끌면</b> 그 거래의 금액·면적·층이 위에 뜹니다. 점 <b>' + nfmt(asc.length) + '개 = ' + (band === 'all' ? '이 단지 최근 12개월 ' + TAB_LAB[tab] + ' 거래 전부' : esc(BANDS[band]) + ' 최근 12개월 ' + TAB_LAB[tab] + ' 거래 전부') + '</b>이고(탭 전체 ' + nfmt(totN) + '건), <b>최고·최저 핀도 이 전체 거래</b>에서 뽑았습니다. 추세선은 월별 중위값(온전한 1~11월)입니다.</p>';
   }
   /* rate chart also needs inner injection -> adjust svgRate quickly */
   function svgRateBuild(apt) {
@@ -876,14 +889,18 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     if ((a = t.closest('[data-apt-tab]'))) {
       var tab = a.getAttribute('data-apt-tab');
       if (tab === ATS.tab) return;
-      ATS.tab = tab; ATS.band = 'all'; ATS.more = false;
+      ATS.tab = tab; ATS.band = 'all'; ATS.more = false; ATS.show = 10;
       renderTabs(); renderBands(); renderMainFixed(); return;
     }
     if ((a = t.closest('[data-apt-band]'))) {
-      ATS.band = a.getAttribute('data-apt-band'); ATS.more = false;
+      ATS.band = a.getAttribute('data-apt-band'); ATS.more = false; ATS.show = 10;
       renderBands(); renderMainFixed(); return;
     }
-    if (t.closest('#aptMore')) { ATS.more = !ATS.more; renderMainFixed(); return; }
+    if (t.closest('#aptMore')) {
+      var all = rowsByBand();
+      if (ATS.show >= all.length) { ATS.show = 10; } else { ATS.show = Math.min(all.length, ATS.show + 50); }
+      ATS.more = ATS.show < all.length; renderMainFixed(); return;
+    }
     /* 검색 자동완성 */
     if ((a = t.closest('.mda-sug-it'))) { var i = +a.getAttribute('data-sug-i'); selectSuggestion(SUG.items[i]); return; }
     if (t.closest('#mdaSearchClr')) {

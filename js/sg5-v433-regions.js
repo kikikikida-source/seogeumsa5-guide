@@ -44,6 +44,7 @@
   var BLUE = '#0071E3';              /* CTA — iOS 블루(#007AFF) 계열에서 AA 4.5:1 이 나오는 값 */
 
   var MY = { gu: '', dong: '', zone: '' };   /* 지금 화면이 보고 있는 지역 */
+  var MYDTX = 10;                            /* 동 최근 실거래 표시 건수(더보기로 50건씩) */
   var SH = { step: 1, gu: '', dong: '' };    /* 시트에서 고르는 중인 지역 */
   var SIG = '';                              /* 마지막으로 반영한 상태 서명 */
   var TMR = 0, RTMR = 0, LASTSYNC = 0;
@@ -123,6 +124,7 @@
       '#sg5MarketDataAnalysis .mda-dtx-p{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;}',
       '#sg5MarketDataAnalysis .mda-dtx-p b{display:block;font-size:13.5px;font-weight:800;color:var(--mda-ink);letter-spacing:-.03em;}',
       '#sg5MarketDataAnalysis .mda-dtx-p em{display:block;margin-top:1px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--mda-ink2);}',
+      '#sg5MarketDataAnalysis .mda-dtxmore{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--mda-line);background:var(--mda-soft);color:var(--mda-ink);font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;}',
       '#sg5MarketDataAnalysis .mda-bts{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;}',
       '#sg5MarketDataAnalysis .mda-bts span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:9px;background:var(--mda-soft);color:var(--mda-ink2);font-size:11px;font-weight:800;letter-spacing:-.01em;}',
       '@media(max-width:360px){#sg5MarketDataAnalysis .mda-modebar button{font-size:12.5px;}#mdaSheet .mda-bcgrid button{font-size:13.5px;}}',
@@ -358,6 +360,7 @@
 
   /* ── 지역 확정 ──────────────────────────────────────────────────────── */
   function applyRegion(gu, dong) {
+    MYDTX = 10;
     var a = apt();
     if (a && a.dong) { a.dong.gu = gu || ''; a.dong.dong = dong || '전체'; a.dong.zone = null; }
     closeSheet();
@@ -544,13 +547,13 @@
           var ym = String(r[0]).slice(0, 7).replace('-', '');
           if (MONTHS.indexOf(ym) < 0) return;
           vol[ym] = (vol[ym] || 0) + 1;
-          if (r[2] >= 80 && r[2] < 85) (m84[ym] = m84[ym] || []).push(r[1]);
+          if (r[2] >= 80 && r[2] < 86) (m84[ym] = m84[ym] || []).push(r[1]);
           all.push({ nm: x.n, d: r[0], p: r[1], a: r[2], f: r[3] });
         });
         (x.j || []).forEach(function (r) {
           var ym = String(r[0]).slice(0, 7).replace('-', '');
           if (MONTHS.indexOf(ym) < 0) return;
-          if (r[2] >= 80 && r[2] < 85) j84.push({ ym: ym, v: r[1] });
+          if (r[2] >= 80 && r[2] < 86) j84.push({ ym: ym, v: r[1] });
         });
       });
 
@@ -572,9 +575,10 @@
       var rate = (sMed && jMed && jeonArr.length >= 3 && saleArr.length >= 3) ? jMed / sMed * 100 : null;
 
       all.sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; });
-      var recent = all.slice(0, 8);
+      if (MYDTX < 10) MYDTX = 10;
+      var recent = all.slice(0, MYDTX);
 
-      var html = '<section class="mda-card" id="mdaDongTrend" aria-label="' + esc(dong) + ' 실거래 요약과 추이">';
+      var html = '<section class="mda-card" id="mdaDongTrend" data-total="' + all.length + '" aria-label="' + esc(dong) + ' 실거래 요약과 추이">';
       html += '<div class="mda-h"><div class="mda-h-t"><h3>동 실거래 요약 &amp; 추이</h3><p>' + esc(gu + ' ' + dong) + ' · 전용 80~85㎡ 매매 중위가 · 2026.01~11</p></div>'
         + '<span class="mda-pill blue">' + (last84 ? '2026.' + last84.m.slice(4) + ' · ' + eok2(last84.v) : '84㎡ 표본 없음') + '</span></div>';
       html += '<div class="mda-kpis">'
@@ -592,7 +596,7 @@
           xevery: linePts.length > 7 ? 2 : 1,
           aria: dong + ' 2026년 1~11월 84㎡ 매매 중위가, ' + linePts.length + '개월 표본'
         });
-        html += '<p class="mda-note">그 달 전용 80~85㎡ 거래가 <b>3건 이상</b>인 달만 이어 그렸습니다(현재 ' + linePts.length + '개월). 표본이 얇은 달은 점이 비어 보일 수 있습니다.</p>';
+        html += '<p class="mda-note">그 달 전용 80~86㎡ 거래가 <b>3건 이상</b>인 달만 이어 그렸습니다(현재 ' + linePts.length + '개월). 표본이 얇은 달은 점이 비어 보일 수 있습니다.</p>';
       } else {
         html += '<div class="mda-sub"><i style="background:var(--mda-blue)"></i>월별 84㎡ 매매 중위가</div>';
         html += '<p class="mda-note">이 동은 84㎡ 거래가 3건 이상인 달이 <b>' + linePts.length + '개월</b>뿐이라 월별 추이를 그리지 않습니다. 아래 최근 실거래를 단지별로 보여 드립니다.</p>';
@@ -601,15 +605,17 @@
       html += '<div class="mda-sub"><i style="background:var(--mda-indigo)"></i>월별 매매 거래 건수</div>';
       html += barChart({ id: 'v433vol', vals: volVals, labels: volLabs, full: volFull, h: 138, color: 'var(--mda-indigo)', xevery: 2, aria: dong + ' 월별 매매 거래 건수' });
 
-      html += '<div class="mda-sub"><i style="background:var(--mda-mint)"></i>최근 실거래 ' + recent.length + '건</div>';
+      html += '<div class="mda-sub"><i style="background:var(--mda-mint)"></i>최근 실거래 ' + recent.length + '건' + (all.length > recent.length ? ' / 전체 ' + nfmt(all.length) + '건' : '') + '</div>';
       html += '<div class="mda-dtxlist">';
       recent.forEach(function (r) {
-        var area = Math.round(r.a * 10) / 10;
+        var area = Math.round(r.a * 100) / 100;
         var py = Math.round(r.a / 3.3058);
-        html += '<div class="mda-dtx"><span class="mda-dtx-i"><b>' + esc(r.nm) + '</b><small>' + esc(String(r.d).replace(/-/g, '.')) + ' · ' + r.f + '층 · ' + area + '㎡(' + py + '평)</small></span>'
+        html += '<div class="mda-dtx"><span class="mda-dtx-i"><b>' + esc(r.nm) + '</b><small>' + esc(String(r.d).replace(/-/g, '.')) + ' · ' + (r.f ? r.f + '층' : '—') + ' · ' + area + '㎡(' + py + '평)</small></span>'
           + '<span class="mda-dtx-p"><b>' + eok2(r.p / 10000) + '</b><em>' + nfmt(r.p) + '만원</em></span></div>';
       });
       html += '</div>';
+      if (all.length > recent.length) html += '<button type="button" class="mda-dtxmore" data-mda-dtx-more="1">더보기 · 남은 ' + nfmt(all.length - recent.length) + '건 (50건씩)</button>';
+      else if (all.length > 10) html += '<button type="button" class="mda-dtxmore" data-mda-dtx-more="1">접기</button>';
       html += '<div class="mda-bts"><span>' + list.length + '개 단지</span><span>84㎡ 표본 ' + (saleArr.length ? nfmt(saleArr.length) + '건(3개월)' : '없음') + '</span><span>계약일 기준</span></div>';
       html += '<p class="mda-note">금액은 국토교통부 실거래가 공개시스템의 <b>계약일 기준 신고가</b>이고, 같은 단지·같은 면적이라도 층·향·거래유형(중개·직거래)에 따라 다릅니다. 전세가율은 같은 달의 서로 다른 거래 중위값으로 계산한 근사치입니다.</p>';
       html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025-12-18~2026-12-17, 2026-12-17 내려받음, 계약해제 제외) · 단지 정보는 K-apt 공개 단지정보와 매칭된 값만 표시합니다.</p>';
@@ -691,6 +697,13 @@
         openSheet(2);
       }
       return;
+    }
+
+    var dm = t.closest('[data-mda-dtx-more]');
+    if (dm) {
+      var card = $('mdaDongTrend'); var tot = card ? +(card.getAttribute('data-total') || 0) : 0;
+      MYDTX = MYDTX >= tot ? 10 : Math.min(tot, MYDTX + 50);
+      TRENDW = -1; ensureTrend(); return;
     }
 
     var bc = t.closest('[data-bc-open]');
