@@ -466,6 +466,8 @@
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       if (e.childElementCount) continue;
+      /* v430 · 부동산 시황 히트맵은 자체 타이포·팔레트를 쓴다 */
+      if (e.closest && e.closest('#sg5MarketDataAnalysis .mda-tree')) continue;
       if (e.namespaceURI && e.namespaceURI.indexOf('svg') >= 0) continue;
       var tag = e.tagName;
       if (tag === 'SVG' || tag === 'PATH' || tag === 'TEXT' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') continue;

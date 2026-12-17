@@ -129,7 +129,7 @@
      · 읽기(getComputedStyle)를 먼저 모으고, 쓰기는 뒤에 한 번에 한다(레이아웃 되읽기 방지)
      ══════════════════════════════════════════════════════════════════════ */
   var FS_STEPS = [11, 13, 15, 17, 22];
-  var SKIP_SEL = '.rv-tabbar,.v250-nav,.sg5-uni,.rv-subtabs,.sg5-talkseg,.sg5cm-fab,#rvHeader,.to-top';
+  var SKIP_SEL = '.rv-tabbar,.v250-nav,.sg5-uni,.rv-subtabs,.sg5-talkseg,.sg5cm-fab,#rvHeader,.to-top,#sg5MarketDataAnalysis .mda-tree';
 
   function snapFont(px) {
     if (!(px > 0)) return 0;
