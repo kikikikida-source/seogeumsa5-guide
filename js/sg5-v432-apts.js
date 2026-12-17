@@ -474,7 +474,11 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
       var apt = g.apts && g.apts[item.i]; if (!apt) return;
       ATS.item = item; ATS.apt = apt; ATS.tab = 'sale'; ATS.band = 'all'; ATS.more = false; ATS.show = 10; ATS.open = true;
       ensureSheet();
+      watchSheetLock();
       var el = $('mdaAptSheet');
+      /* v441 — 뒤로가기 보정(hideDirect)으로 display:none·aria-hidden 이 남아 있어도 다시 열린다 */
+      el.style.display = '';
+      el.setAttribute('aria-hidden', 'false');
       el.classList.add('open');
       D.documentElement.classList.add('apt-sheet-open');
       D.body.classList.add('sg5-modal-open');
@@ -484,10 +488,27 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     });
   }
   function closeApt() {
-    var el = $('mdaAptSheet'); if (el) el.classList.remove('open');
+    var el = $('mdaAptSheet');
+    if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
     D.documentElement.classList.remove('apt-sheet-open');
     D.body.classList.remove('sg5-modal-open');
     ATS.open = false;
+  }
+  /* v441 — 시트가 앱을 거치지 않고 강제로 숨겨져도(뒤로가기 보정 등) 잠금이 남지 않게 한다.
+     잠금(html.apt-sheet-open·body.sg5-modal-open)이 남으면 스크롤이 막히고 하단 탭바가
+     사라져 화면이 통째로 멈춘 것처럼 보였다. */
+  function watchSheetLock() {
+    var el = $('mdaAptSheet');
+    if (!el || el.__v441lock) return;
+    el.__v441lock = 1;
+    var sync = function () {
+      if (el.classList.contains('open')) return;
+      D.documentElement.classList.remove('apt-sheet-open');
+      var ms = $('mdaSheet');
+      if (!(ms && ms.classList.contains('open'))) D.body.classList.remove('sg5-modal-open');
+      ATS.open = false;
+    };
+    try { new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
   }
   function findIdxByName(name, dong, gu) {
     if (!IDX) return null;
