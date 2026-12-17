@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v438.0";
+      window.SG5_BUILD_VERSION = "v439.0";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11490,6 +11490,52 @@ window.SG5Share = (function () {
         });
       }
 
+      /* ── v439 · 신문 함께 보내기에 사이트 주소를 같이 ────────────────────
+         이미지 묶음(ACTION_SEND_MULTIPLE)을 받은 카톡은 text/url 을 버리는 경우가 있다.
+         그래서 (1) 공유 페이로드에 url+text 를 함께 넘기고, 브라우저가 그 조합을 거부하면
+         (2) files+text, (3) files+title 순으로 한 단계씩 가볍게 폴백한다.
+         (4) 카톡 보내기 버튼을 누를 때 주소를 클립보드에도 조용히 담아 두어
+             붙여넣기 한 번으로도 링크를 보낼 수 있게 한다. */
+      var SHARE_URL = 'https://seogeumsa5-guide.vercel.app/';
+      var SHARE_TEXT = '서금사5구역 조합원 정보소통공간\nhttps://seogeumsa5-guide.vercel.app/';
+
+      function sg5SilentCopyUrl(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            var p = navigator.clipboard.writeText(text || SHARE_URL);
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      function sg5ShareFilesWithUrl(files, title, extraText) {
+        var text = extraText ? (SHARE_TEXT + '\n' + extraText) : SHARE_TEXT;
+        var tries = [
+          { files: files, title: title, text: text, url: SHARE_URL },
+          { files: files, title: title, text: text },
+          { files: files, title: title }
+        ];
+        var i = 0;
+        function run() {
+          if (i >= tries.length) {
+            var noSupport = new Error('share-unsupported');
+            noSupport.name = 'NotSupportedError';
+            return Promise.reject(noSupport);
+          }
+          var obj = tries[i++];
+          try {
+            if (navigator.canShare && !navigator.canShare(obj)) return run();
+          } catch (e) { return run(); }
+          var ret;
+          try { ret = navigator.share(obj); } catch (e) { return run(); }
+          return Promise.resolve(ret).catch(function (err) {
+            if (err && err.name === 'AbortError') throw err;
+            return run();
+          });
+        }
+        return run();
+      }
+
       function showBundleModal(results, dateStr) {
         var old = document.getElementById('sg5NewsBundleModal');
         if (old) old.remove();
@@ -11502,7 +11548,7 @@ window.SG5Share = (function () {
           '<div class="sg5is-bg"></div>' +
           '<div class="sg5is-win" style="width:min(500px,94vw);">' +
             '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + (results.some(function (r) { return r && r.kind === 'report'; }) ? ' + 📊 핵심 리포트' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
-            '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요!</p>' +
+            '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요! 이미지를 보낸 뒤 <b>🔗 사이트 링크 카톡 보내기</b>를 한 번 누르면 단톡방에서 바로 들어올 수 있어요.</p>' +
             '<div class="sg5is-body" style="display:flex;flex-direction:column;gap:14px;"></div>' +
             '<div class="sg5is-acts" style="flex-wrap:wrap;gap:6px;" id="sg5BundleActs"></div>' +
           '</div>';
@@ -11573,8 +11619,10 @@ window.SG5Share = (function () {
           appSendBtn.onclick = function () {
             try {
               var batch = results.slice(0, APP_CHUNK).map(function (r) { return r.dataUrl; });
+              sg5SilentCopyUrl();   /* v439 — 앱 공유엔 글자를 못 실으니 주소를 붙여넣기용으로 담아 둔다 */
               sg5App.shareImages(JSON.stringify(batch));
               appSendBtn.textContent = '✓ 카톡 공유창 열림 (' + batch.length + '장)';
+              if (tipEl) tipEl.innerHTML = '주소도 복사해 뒀어요. 사진을 보낸 뒤 카톡 입력창을 길게 눌러 <b>붙여넣기</b>하면 사이트 링크가 붙습니다.';
             } catch (e) {
               if (tipEl) tipEl.textContent = '앱 공유 중 오류가 발생했습니다: ' + e.message;
             }
@@ -11590,6 +11638,7 @@ window.SG5Share = (function () {
             appRestBtn.onclick = function () {
               try {
                 var rest = results.slice(APP_CHUNK).map(function (r) { return r.dataUrl; });
+                sg5SilentCopyUrl();   /* v439 */
                 sg5App.shareImages(JSON.stringify(rest));
                 appRestBtn.textContent = '✓ 나머지 ' + rest.length + '장 공유창 열림';
               } catch (e) {
@@ -11616,7 +11665,8 @@ window.SG5Share = (function () {
                   if (tipEl) tipEl.textContent = '이 브라우저(카톡 인앱 등)에서는 파일 바로 공유가 지원되지 않아요. 아래 [전체 저장하기]를 이용해 주세요!';
                   return;
                 }
-                navigator.share({ files: files, title: '서금사5구역 오늘의 신문 (' + (start + 1) + '~' + end + ')' }).then(function () {
+                sg5SilentCopyUrl();   /* v439 — 카톡이 이미지 묶음에서 글자를 버렸을 때 붙여넣기로 보낼 수 있게 */
+                sg5ShareFilesWithUrl(files, '서금사5구역 오늘의 신문 (' + (start + 1) + '~' + end + ')').then(function () {
                   b.textContent = '✓ ' + (start + 1) + '~' + end + '번 완료';
                 }, function (err) {
                   if (err && err.name !== 'AbortError' && tipEl) {
@@ -11628,6 +11678,34 @@ window.SG5Share = (function () {
             })(s);
           }
         }
+        /* v439 — 이미지 바로 보내기가 안 되는 환경(전용 앱·미지원 브라우저)에서도
+           사이트 링크 한 줄은 카톡으로 보낼 수 있게 전용 버튼을 둔다. */
+        var linkBtn = document.createElement('button');
+        linkBtn.type = 'button';
+        linkBtn.className = 'sg5is-btn ghost';
+        linkBtn.id = 'sg5BundleLink';
+        linkBtn.style.cssText = 'flex:1 1 100%;padding:11px 10px;font-size:13px;';
+        linkBtn.textContent = '🔗 사이트 링크 카톡 보내기';
+        linkBtn.onclick = function () {
+          var linkText = '서금사5구역 오늘의 신문·시세·일정 한눈에 보기\n' + SHARE_URL;
+          var payload = { title: '서금사5구역 조합원 정보소통공간', text: linkText, url: SHARE_URL };
+          var ok = false;
+          try { ok = !!(navigator.share && (!navigator.canShare || navigator.canShare(payload))); } catch (e) { ok = false; }
+          function copyInstead() {
+            sg5SilentCopyUrl(linkText);
+            linkBtn.textContent = '✓ 사이트 주소 복사됨';
+            if (tipEl) tipEl.innerHTML = '사이트 주소를 복사했어요. 카톡 대화창을 길게 눌러 <b>붙여넣기</b>하면 링크가 그대로 들어갑니다.';
+          }
+          if (!ok) { copyInstead(); return; }
+          navigator.share(payload).then(function () {
+            linkBtn.textContent = '✓ 사이트 링크 공유창 열림';
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyInstead();
+          });
+        };
+        acts.appendChild(linkBtn);
+
         var saveBtn = document.createElement('button');
         saveBtn.type = 'button';
         saveBtn.className = 'sg5is-btn ' + ((sg5App || canFilesNow) ? 'ghost' : 'primary');
@@ -11686,9 +11764,10 @@ window.SG5Share = (function () {
           /* 전용 앱은 앱 브리지로 바로 카톡 공유 (파일 공유 시트가 없음) */
           if (window.SG5Android && typeof window.SG5Android.shareImages === 'function' && res.dataUrl) {
             try {
+              sg5SilentCopyUrl();   /* v439 — 앱은 글자를 못 실으니 주소를 붙여넣기용으로 */
               window.SG5Android.shareImages(JSON.stringify(all.map(function (x) { return x.dataUrl; })));
               var st0 = document.getElementById('newsShareStatus');
-              if (st0) st0.textContent = '카카오톡 공유창을 열었습니다.' + (wx.length ? ' (전국날씨 포함)' : '');
+              if (st0) st0.textContent = '카카오톡 공유창을 열었습니다.' + (wx.length ? ' (전국날씨 포함)' : '') + ' 사이트 주소도 복사해 뒀어요 — 입력창을 길게 눌러 붙여넣기하면 링크가 붙습니다.';
               return;
             } catch (e) {}
           }
@@ -11698,8 +11777,13 @@ window.SG5Share = (function () {
               return new File([x.blob], x.name || ('서금사5-기사-' + dateStr + (i ? '-' + i : '') + '.png'), { type: 'image/png' });
             });
           } catch (e) { files = []; }
-          if (files.length && navigator.share && navigator.canShare && navigator.canShare({ files: files })) {
-            navigator.share({ files: files, title: item.title || '서금사5구역 오늘의 신문' })['catch'](function (err) {
+          var canFileShare = false;
+          try { canFileShare = !!(files.length && navigator.share && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { canFileShare = false; }
+          if (canFileShare) {
+            sg5ShareFilesWithUrl(files, item.title || '서금사5구역 오늘의 신문').then(function () {
+              var st1 = document.getElementById('newsShareStatus');
+              if (st1) st1.textContent = '카카오톡 공유창을 열었습니다. (사이트 주소 포함)';
+            }, function (err) {
               if (err && err.name === 'AbortError') return;
               showBundleModal(all, dateStr);
             });
@@ -11924,17 +12008,16 @@ window.SG5Share = (function () {
           var files = results.map(function (r, idx) {
             return new File([r.blob], r.name || ('서금사5-신문지면-' + dateStr + '-' + (idx + 1) + '.png'), { type: 'image/png' });
           });
-          if (files.length <= 10 && navigator.canShare && navigator.canShare({ files: files })) {
-            /* v350 — 카톡 공유문에도 오늘 날씨(서동·전국)를 같이 적는다. 이미 있는 값만 쓴다. */
+          var canFileShare = false;
+          try { canFileShare = !!(files.length <= 10 && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { canFileShare = false; }
+          if (canFileShare) {
+            /* v350 — 카톡 공유문에도 오늘 날씨(서동·전국)를 같이 적는다. 이미 있는 값만 쓴다.
+               v439 — 맨 앞에 사이트 주소(SHARE_TEXT)를 함께 넣어 받는 사람이 바로 들어올 수 있게. */
             var wxNow = (window.sg5WxShare && window.sg5WxShare.linesSync)
               ? window.sg5WxShare.linesSync() : { busan: '', national: '' };
             var wxCap = [wxNow.busan, wxNow.national].filter(Boolean).join('\n');
-            var shareObj = {
-              files: files,
-              title: '서금사5구역 오늘의 신문 (' + dateLabel + ')'
-            };
-            if (wxCap) shareObj.text = wxCap;
-            navigator.share(shareObj).then(function () {
+            sg5SilentCopyUrl();
+            sg5ShareFilesWithUrl(files, '서금사5구역 오늘의 신문 (' + dateLabel + ')', wxCap).then(function () {
               if (st) st.textContent = '신문 지면 ' + files.length + '장(전체 ' + picked.length + '건)을 카톡으로 보냈습니다.';
             }, function (err) {
               if (err && err.name === 'AbortError') {
