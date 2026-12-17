@@ -151,7 +151,8 @@
       '#sg5MarketDataAnalysis .mda-anchors button{flex:0 0 auto;min-height:40px;padding:0 13px;border-radius:999px;border:0;background:var(--mda-soft);color:var(--mda-ink2);font-weight:700;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s;}',
       '#sg5MarketDataAnalysis .mda-anchors button:active{background:rgba(0,122,255,.14);color:var(--mda-blue);}',
       /* 카드 */
-      '#sg5MarketDataAnalysis .mda-card{position:relative;background:var(--mda-card);border:1px solid var(--mda-line);border-radius:24px;padding:16px 15px 15px;margin-top:12px;box-shadow:var(--mda-shadow);overflow:hidden;}',
+      /* v431 — 앵커 칩·칩 이동도 카드 번호·제목을 온전히 보이게(고정 헤더 66 + 서브탭 47~56 + 여유) */
+      '#sg5MarketDataAnalysis .mda-card{position:relative;background:var(--mda-card);border:1px solid var(--mda-line);border-radius:24px;padding:16px 15px 15px;margin-top:12px;box-shadow:var(--mda-shadow);overflow:hidden;scroll-margin-top:132px;}',
       '#sg5MarketDataAnalysis .mda-h{display:flex;align-items:flex-start;gap:10px;}',
       '#sg5MarketDataAnalysis .mda-num{flex:0 0 auto;width:27px;height:27px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;letter-spacing:0;background:linear-gradient(150deg,#0A6BE0,#4A48C4);box-shadow:0 3px 8px rgba(0,80,190,.30);margin-top:1px;}',
       '#sg5MarketDataAnalysis .mda-num.mint{color:#00332F;background:linear-gradient(150deg,#00C7BE,#00A896);box-shadow:0 3px 8px rgba(0,168,150,.30);}',
@@ -214,15 +215,16 @@
       '#sg5MarketDataAnalysis .mda-note b{color:var(--mda-ink);}',
       '#sg5MarketDataAnalysis .mda-src{margin:9px 0 0;padding-top:9px;border-top:1px dashed var(--mda-line);font-size:11px;line-height:1.55;color:var(--mda-ink3);}',
       '#sg5MarketDataAnalysis .mda-tabs{display:flex;gap:6px;margin:11px 0 2px;}',
-      '#sg5MarketDataAnalysis .mda-tabs button{flex:1;min-height:40px;border-radius:11px;border:1px solid var(--mda-line);background:var(--mda-card);color:var(--mda-ink2);font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;transition:background .18s,color .18s,border-color .18s;}',
+      '#sg5MarketDataAnalysis .mda-tabs button{flex:1;min-height:44px;border-radius:11px;border:1px solid var(--mda-line);background:var(--mda-card);color:var(--mda-ink2);font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;transition:background .18s,color .18s,border-color .18s;}',
       '#sg5MarketDataAnalysis .mda-tabs button.on{background:var(--mda-ink);color:var(--mda-card);border-color:var(--mda-ink);}',
       '#sg5MarketDataAnalysis .mda-tabs button[disabled]{opacity:.42;cursor:default;}',
       /* ── 히트맵 (주식 섹터형 · 단색 7단계) ───────────────── */
       '#sg5MarketDataAnalysis .mda-tree{position:relative;width:100%;margin-top:11px;border-radius:10px;overflow:hidden;background:#1B1E26;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
       '#sg5MarketDataAnalysis .mda-grp{position:absolute;box-sizing:border-box;display:flex;align-items:center;height:22px;padding:0 7px;background:#252932;color:#A1A6B3;font-size:11px;font-weight:700;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '#sg5MarketDataAnalysis .mda-cell{position:absolute;box-sizing:border-box;border:0;border-radius:0;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;overflow:hidden;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;color:#FFFFFF;background:#383C47;transform:translateZ(0);transition:filter .15s ease;}',
-      '#sg5MarketDataAnalysis .mda-cell b{display:block;font-weight:800;letter-spacing:-.045em;line-height:1.14;overflow-wrap:anywhere;word-break:break-word;}',
-      '#sg5MarketDataAnalysis .mda-cell span{display:block;font-weight:800;line-height:1.04;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}',
+      '#sg5MarketDataAnalysis .mda-cell{position:absolute;box-sizing:border-box;border:0;border-radius:0;padding:2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;overflow:hidden;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;color:#FFFFFF;background:#383C47;transform:translateZ(0);transition:filter .15s ease;}',
+      '#sg5MarketDataAnalysis .mda-cell b{display:block;font-weight:800;letter-spacing:-.045em;line-height:1.14;overflow-wrap:anywhere;word-break:break-word;max-width:100%;}',
+      '#sg5MarketDataAnalysis .mda-cell span{display:block;font-weight:800;line-height:1.04;letter-spacing:-.05em;font-variant-numeric:tabular-nums;max-width:100%;}',
+      '#sg5MarketDataAnalysis .mda-cell.nw{padding:1px 2px;}',
       '#sg5MarketDataAnalysis .mda-cell:hover{filter:brightness(1.07);}',
       '#sg5MarketDataAnalysis .mda-cell:active{filter:brightness(.94);}',
       '#sg5MarketDataAnalysis .mda-cell.on{box-shadow:inset 0 0 0 2px #fff;z-index:3;}',
@@ -254,16 +256,39 @@
       '#sg5MarketDataAnalysis .mda-dt-c em{font-style:normal;font-size:10.5px;color:var(--mda-ink3);font-weight:700;margin-left:2px;}',
       '#sg5MarketDataAnalysis .mda-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:10px;border-radius:13px;border:1px solid var(--mda-line);background:var(--mda-card);color:var(--mda-ink);font-weight:800;font-size:13px;line-height:1;cursor:pointer;letter-spacing:-.01em;}',
       '#sg5MarketDataAnalysis .mda-more span{color:var(--mda-ink2);font-weight:700;font-size:12px;}',
-      '#sg5MarketDataAnalysis .mda-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;}',
-      '#sg5MarketDataAnalysis .mda-tbl th{font-size:10.5px;font-weight:700;color:var(--mda-ink2);text-align:right;padding:6px 3px;border-bottom:1px solid var(--mda-line);}',
+      /* v431 — 360폭에서도 등락·거래 열이 잘리지 않게: 법정동은 단지명 아래로, 숫자 칸은 폭 고정 + 머리글에 단위 */
+      '#sg5MarketDataAnalysis .mda-tblwrap{margin-top:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;}',
+      '#sg5MarketDataAnalysis .mda-tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;}',
+      '#sg5MarketDataAnalysis .mda-tbl col{width:auto;}',
+      '#sg5MarketDataAnalysis .mda-tbl th{font-size:10px;font-weight:700;color:var(--mda-ink2);text-align:right;padding:6px 2px;border-bottom:1px solid var(--mda-line);line-height:1.2;}',
       '#sg5MarketDataAnalysis .mda-tbl th:first-child{text-align:left;}',
-      '#sg5MarketDataAnalysis .mda-tbl td{font-size:11.5px;font-weight:700;color:var(--mda-ink);text-align:right;padding:7px 3px;border-bottom:1px solid var(--mda-line);}',
-      '#sg5MarketDataAnalysis .mda-tbl td:first-child{text-align:left;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '#sg5MarketDataAnalysis .mda-tbl th i{display:block;font-style:normal;font-size:9px;font-weight:600;color:var(--mda-ink3);margin-top:1px;letter-spacing:0;}',
+      '#sg5MarketDataAnalysis .mda-tbl th.c-num{width:45px;}',
+      '#sg5MarketDataAnalysis .mda-tbl th.c-chg{width:45px;}',
+      '#sg5MarketDataAnalysis .mda-tbl th.c-n{width:36px;}',
+      '#sg5MarketDataAnalysis .mda-tbl td{font-size:11px;font-weight:700;color:var(--mda-ink);text-align:right;padding:7px 2px;border-bottom:1px solid var(--mda-line);}',
+      '#sg5MarketDataAnalysis .mda-tbl td:first-child{text-align:left;white-space:normal;line-height:1.24;font-weight:800;}',
+      '#sg5MarketDataAnalysis .mda-tbl td:first-child span{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--mda-ink2);white-space:normal;}',
       '#sg5MarketDataAnalysis .mda-tbl tr.on td{background:rgba(0,122,255,.07);}',
       '#sg5MarketDataAnalysis .mda-tbl .up{color:#C93400;}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-tbl .up{color:#FF8A75;}',
       '#sg5MarketDataAnalysis .mda-tbl .down{color:#0051B3;}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-tbl .down{color:#7DC0FF;}',
+      /* ── v431 시세 요약 + 바로가기 (분양·빅데이터 패널 맨 위) ─────────────── */
+      '.mktq{--q-card:#FFFFFF;--q-soft:#F2F2F7;--q-ink:#1D1D1F;--q-ink2:#6E6E73;--q-line:rgba(60,60,67,.13);}',
+      'html:root[data-theme="dark"] .mktq{--q-card:#1C1C1E;--q-soft:#2C2C2E;--q-ink:#F5F5F7;--q-ink2:#A1A1A6;--q-line:rgba(255,255,255,.10);}',
+      '.mktq{background:var(--q-card);border:1px solid var(--q-line);border-radius:22px;padding:13px 13px 11px;margin:0 0 4px;box-shadow:0 2px 10px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.045);}',
+      '.mktq-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}',
+      '.mktq-h b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--q-ink);}',
+      '.mktq-h span{font-size:11.5px;font-weight:700;color:var(--q-ink2);letter-spacing:-.01em;}',
+      '.mktq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;}',
+      '.mktq-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:7px 3px;border-radius:14px;border:1px solid var(--q-line);background:var(--q-soft);color:var(--q-ink);font-family:inherit;cursor:pointer;transition:transform .16s ease,background .18s;}',
+      '.mktq-grid button:active{transform:scale(.97);background:rgba(0,122,255,.10);}',
+      '.mktq-grid small{font-size:10px;font-weight:700;color:var(--q-ink2);line-height:1.2;letter-spacing:-.02em;white-space:nowrap;}',
+      '.mktq-grid b{font-size:14.5px;font-weight:800;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+      '.mktq-grid em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--q-ink2);line-height:1.15;}',
+      '.mktq-cap{margin:4px 0 0;font-size:11px;font-weight:600;color:var(--q-ink2);letter-spacing:-.01em;}',
+      '@media(max-width:360px){.mktq-grid b{font-size:13.5px;} .mktq-grid small{font-size:9.5px;}}',
       /* ── 바텀시트 ─────────────────────────────────────── */
       '#mdaSheet{position:fixed;inset:0;z-index:2140;display:none;}',
       '#mdaSheet.open{display:block;}',
@@ -686,14 +711,16 @@
      o.minName/maxName/o.minChg/o.maxChg 로 화면(작은 px)·공유 카드(큰 px)를 함께 쓴다 */
   function fitCell(w, h, name, o) {
     o = o || {};
-    var padX = Math.max(3, Math.min(o.maxPad || 8, Math.min(w, h) * 0.055));
+    /* v431 — 좁은 칸(30~44px)에서도 글자가 최소한 한 줄은 살아남도록 여백·최소 크기 완화 */
+    var padX = Math.max(2, Math.min(o.maxPad || 8, Math.min(w, h) * 0.055));
     var padY = Math.max(2, Math.min((o.maxPad || 8) - 2, Math.min(w, h) * 0.045));
     var aw = w - padX * 2, ah = h - padY * 2;
     if (aw < 16 || ah < 13) return { fs: 0, lines: null, chgFs: 0 };
     var chgFs = clamp(Math.round(Math.min(w, h) * 0.26), o.minChg || 11, o.maxChg || 26);
     while (chgFs > 7 && textW(sgn(-10) + '%', chgFs) > aw) chgFs--;    /* 가장 긴 −00.0% 기준 */
-    var start = clamp(Math.round(Math.min(w, h) * 0.19), o.minName || 8, o.maxName || 18);
-    for (var fs = start; fs >= (o.minName || 8); fs--) {
+    /* v431 — 칸이 세로로 길어도 폭에 맞는 가장 큰 이름 크기부터 내려온다 */
+    var start = clamp(Math.round(Math.min(w * 0.62, h * 0.32)), o.minName || 6, o.maxName || 18);
+    for (var fs = start; fs >= (o.minName || 6); fs--) {
       var maxLines = Math.min(o.maxLines || 3, Math.floor((ah - chgFs * 1.26) / (fs * 1.16)));
       if (maxLines < 1) continue;
       if (/^[\x20-\x7E]+$/.test(name)) {          /* 영문·숫자만 — 한 줄로 유지 */
@@ -703,8 +730,19 @@
       var lines = wrapBalanced(name, fs, aw, maxLines);
       if (lines && lines.length <= maxLines) return { fs: fs, lines: lines, chgFs: chgFs };
     }
-    if (aw >= 24 && ah >= 15) return { fs: 0, lines: null, chgFs: clamp(Math.round(Math.min(w, h) * 0.3), o.minChg || 11, Math.round((o.maxChg || 26) * 0.66)) };
+    if (aw >= 20 && ah >= 15) return { fs: 0, lines: null, chgFs: clamp(Math.round(Math.min(w, h) * 0.3), o.minChg || 11, Math.round((o.maxChg || 26) * 0.66)) };
     return { fs: 0, lines: null, chgFs: 0 };
+  }
+  /* v431 — 아주 좁은 칸은 이름을 6px까지 줄이는 대신 짧은 앞부분(축약)으로 보여 준다.
+     예: `일광자이푸르지오2단지` → `일광자이` (전체 이름은 누를 때 아래 카드에) */
+  function fitAbbrev(name, w, h) {
+    var padX = 2, padY = 2;
+    var aw = w - padX * 2, ah = h - padY * 2;
+    for (var n = Math.min(5, name.length - 1); n >= 2; n--) {
+      var t = name.slice(0, n) + '…';
+      if (textW(t, 9) <= aw && 9 * 1.14 + 11 * 1.26 <= ah) return t;
+    }
+    return null;
   }
   function treemapHtml(list, TW, TH, pick) {
     var gs = treeGroups(list);
@@ -720,15 +758,27 @@
         var d = c.it.d, x = HM_FRAME + c.x, yy = y + HM_HEAD + c.y;
         var w = c.w - HM_GAP, h = c.h - HM_GAP;
         if (w < 6 || h < 6) return;
-        var cls = chgClass(d.chg), nm = shortName(d.name), fit = fitCell(w, h, nm, { minName: 8, maxName: 18, minChg: 11, maxChg: 26, maxPad: 8 });
+        var cls = chgClass(d.chg), nm = shortName(d.name), fit = fitCell(w, h, nm, { minName: 6, maxName: 18, minChg: 11, maxChg: 26, maxPad: 8 });
+        var nmShow = null;
+        if (!fit.fs || fit.fs < 6.5) {                    /* 이름이 6px까지 줄어들 칸만 축약 이름을 시도 */
+          var ab = fitAbbrev(nm, w, h);
+          if (ab) {
+            var f2 = fitCell(w, h, ab, { minName: 8, maxName: 18, minChg: 11, maxChg: 26, maxPad: 8 });
+            if (f2.fs && f2.fs >= 8) { nmShow = ab; fit = f2; }
+          }
+        }
         var on = (pick && pick === d.name) ? ' on' : '';
         var aria = (g.name ? g.name + ' ' : '') + nm + ' ' + d.dong + ' 직전 6개월 대비 ' + sgn(d.chg) + '% · 거래 ' + nfmt(d.n) + '건';
-        html += '<button type="button" class="mda-cell ' + cls + on + '" data-sg5h44skip="1" data-mda-cell="' + esc(d.name) + '" style="left:' + (x + HM_GAP / 2).toFixed(1) + 'px;top:' + (yy + HM_GAP / 2).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;" aria-label="' + esc(aria) + '" aria-pressed="' + (on ? 'true' : 'false') + '">';
+        if (nmShow) aria = nmShow + '(축약) ' + aria;
+        html += '<button type="button" class="mda-cell ' + cls + on + (w < 44 || h < 44 ? ' nw' : '') + '" data-sg5h44skip="1" data-mda-cell="' + esc(d.name) + '" data-mda-chg="' + d.chg + '" data-mda-nm="' + esc(nm) + '" style="left:' + (x + HM_GAP / 2).toFixed(1) + 'px;top:' + (yy + HM_GAP / 2).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;" aria-label="' + esc(aria) + '" aria-pressed="' + (on ? 'true' : 'false') + '">';
         if (fit.fs) {
-          html += '<b style="font-size:' + fit.fs + 'px">' + fit.lines.map(esc).join('<br>') + '</b>';
-          html += '<span style="font-size:' + fit.chgFs + 'px">' + sgn(d.chg) + '%</span>';
+          html += '<b style="font-size:' + fit.fs + 'px!important">' + fit.lines.map(esc).join('<br>') + '</b>';
+          html += '<span style="font-size:' + fit.chgFs + 'px!important">' + sgn(d.chg) + '%</span>';
         } else if (fit.chgFs) {
-          html += '<span style="font-size:' + fit.chgFs + 'px">' + sgn(d.chg) + '%</span>';
+          html += '<span style="font-size:' + fit.chgFs + 'px!important">' + sgn(d.chg) + '%</span>';
+        } else {
+          /* v431 — 글자를 하나도 못 넣는 칸이라도 등락률은 남긴다(아래 fitTextPass가 크기를 확정) */
+          html += '<span style="font-size:9px!important">' + sgn(d.chg) + '%</span>';
         }
         html += '</button>';
       });
@@ -759,15 +809,18 @@
   }
 
   /* ── 표 ─────────────────────────────────────────────────────────────── */
+  /* v431 — 360폭에서도 다섯 칸이 다 보이도록: 법정동은 단지명 아래 작은 글씨,
+     숫자 칸은 폭을 고정하고 머리글에 단위(만원)를 붙인다. */
   function tableHtml(list, pick) {
-    var h = '<table class="mda-tbl"><thead><tr><th>단지</th><th>법정동</th><th>최근</th><th>직전</th><th>등락</th><th>거래</th></tr></thead><tbody>';
+    var h = '<div class="mda-tblwrap"><table class="mda-tbl"><colgroup><col><col class="c-num"><col class="c-num"><col class="c-chg"><col class="c-n"></colgroup>'
+      + '<thead><tr><th>단지</th><th class="c-num">최근<i>만원</i></th><th class="c-num">직전<i>만원</i></th><th class="c-chg">등락</th><th class="c-n">거래</th></tr></thead><tbody>';
     list.forEach(function (d) {
       var pre = d.pre != null ? d.pre : (d.pyeong / (1 + d.chg / 100));
       var late = d.late != null ? d.late : d.pyeong;
       var cls = d.chg >= 0.5 ? 'up' : d.chg <= -0.5 ? 'down' : '';
-      h += '<tr' + (pick && pick === d.name ? ' class="on"' : '') + '><td>' + esc(shortName(d.name)) + '</td><td>' + esc(d.dong) + '</td><td>' + nfmt(late) + '</td><td>' + nfmt(pre) + '</td><td class="' + cls + '">' + sgn(d.chg) + '%</td><td>' + nfmt(d.n) + '</td></tr>';
+      h += '<tr' + (pick && pick === d.name ? ' class="on"' : '') + '><td>' + esc(shortName(d.name)) + '<span>' + esc(d.dong) + '</span></td><td>' + nfmt(late) + '</td><td>' + nfmt(pre) + '</td><td class="' + cls + '">' + sgn(d.chg) + '%</td><td>' + nfmt(d.n) + '</td></tr>';
     });
-    return h + '</tbody></table>';
+    return h + '</tbody></table></div>';
   }
 
   /* ── ① 부동산 시황 ─────────────────────────────────────────────────── */
@@ -920,7 +973,7 @@
       unit: '세대', barW: 0.62, fmtTip: function (v) { return nfmt(v) + '세대'; }, xskip: 1,
       aria: '부산 연간 입주예정물량 ' + SUPPLY.moveYears.join(', ') + '년'
     });
-    html += '<div class="mda-sub"><i style="background:var(--mda-mint)"></i>부산 미분양 주택 (호) · 월별</div>';
+    html += '<div class="mda-sub"><i style="background:var(--mda-mint)"></i>부산 미분양 주택 (호) · 월별 · 최근 ' + nfmt(un[un.length - 1]) + '호</div>';
     html += barChart({
       id: 'p4unsold', vals: un, labels: SUPPLY.unsold.map(function (d) { return mmLabel(d.m); }), h: 186, mean: unMean,
       meanLabel: '평균 ' + nfmt(unMean), unit: '호', fmtTip: function (v) { return nfmt(v) + '호'; }, xskip: 2,
@@ -1057,6 +1110,107 @@
     if (!pane) { host.innerHTML = shellHtml(); pane = $('mdaPane'); syncTop(); }
     pane.innerHTML = ST.tab === 'econ' ? econPane() : (s1Card() + s2Card() + s3Card() + s4Card());
     syncTop();
+    safe('fit', function () { fitTextPass(pane); });
+    safe('quick', function () { quickSync(); });
+  }
+
+  /* ── v431 블록 글자 맞춤 — canvas 로 잰 값과 실제 렌더 폰트가 달라도
+     실제 상자 크기로 한 번 더 줄여, 이름·등락률이 잘리지 않게 한다. ─────── */
+  function fitTextPass(host) {
+    if (!host) return;
+    var cells = host.querySelectorAll('.mda-cell');
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i], b = c.querySelector('b'), s = c.querySelector('span');
+      if (!b && !s) continue;
+      var cs = getComputedStyle(c);
+      var aw = c.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      var ah = c.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+      if (aw < 6 || ah < 6) continue;
+      if (s) {
+        var fs = parseFloat(s.style.fontSize) || 11;
+        var raw = parseFloat(c.getAttribute('data-mda-chg'));
+        var roundTxt = function () { if (raw === raw) s.textContent = (raw > 0 ? '+' : raw < 0 ? '−' : '') + Math.round(Math.abs(raw)) + '%'; };
+        if (aw < 30) { roundTxt(); fs = Math.max(fs, 10); s.style.setProperty('font-size', fs + 'px', 'important'); }   /* 아주 좁은 칸은 소수점을 빼고 크게 */
+        for (var k = 0; k < 18 && fs > 6 && (s.scrollWidth > aw - 2 || s.scrollHeight > ah + 0.6); k++) { fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important'); }
+        if (s.scrollWidth > aw - 2) {                        /* 그래도 넘치면 소수점을 빼고 한 번 더 */
+          roundTxt(); fs = Math.max(fs, 10);
+          for (var k2 = 0; k2 < 18 && fs > 6 && s.scrollWidth > aw - 2; k2++) { fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important'); }
+        }
+      }
+      if (b) {
+        var bf = parseFloat(b.style.fontSize) || 9;
+        var sH = s ? s.getBoundingClientRect().height : 0;
+        var ok = function () { return b.scrollWidth <= aw - 1 && b.getBoundingClientRect().height + sH <= ah + 0.6; };
+        for (var j = 0; j < 22 && bf > 6 && !ok(); j++) { bf -= 0.5; b.style.setProperty('font-size', bf + 'px', 'important'); }
+        if (!ok()) {                                          /* 이름이 아예 안 들어가면 등락률만 */
+          b.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  /* ── v431 시세 요약 + 바로가기 — 시세 › 분양·빅데이터 맨 위 ───────────── */
+  function qtxt(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function quickBuild() {
+    var pane = $('mkt-sale');
+    if (!pane || $('mktQuick')) return $('mktQuick');
+    var el = D.createElement('section');
+    el.className = 'mktq'; el.id = 'mktQuick';
+    el.setAttribute('aria-label', '시세 요약과 바로가기');
+    el.innerHTML = '<div class="mktq-h"><b>시세 요약</b><span id="mktqReg">부산 전체</span></div>'
+      + '<p class="mktq-cap">숫자를 누르면 그 카드로 바로 갑니다</p>'
+      + '<div class="mktq-grid">'
+      + '<button type="button" data-mktq-go="mda-s1"><small>시황 등락</small><b id="mktqV1">—</b><em id="mktqE1">대표 28단지</em></button>'
+      + '<button type="button" data-mktq-go="mda-s2"><small>84㎡ 중위가</small><b id="mktqV2">—</b><em id="mktqE2">최근 달</em></button>'
+      + '<button type="button" data-mktq-go="mda-s3"><small>전세가율</small><b id="mktqV3">—</b><em id="mktqE3">전세/매매</em></button>'
+      + '<button type="button" data-mktq-go="mda-s4"><small>미분양</small><b id="mktqV4">—</b><em id="mktqE4">2026.10</em></button>'
+      + '</div>';
+    pane.insertBefore(el, pane.firstChild);
+    return el;
+  }
+  function setQ(id, txt) { var e = $(id); if (e && txt) e.textContent = txt; }
+  function quickSync() {
+    var q = quickBuild();
+    if (!q) return;
+    var st = W.sg5MarketData && W.sg5MarketData.state;
+    setQ('mktqReg', st && st.region ? st.region : '부산 전체');
+    var s1 = $('mda-s1'), s2 = $('mda-s2'), s3 = $('mda-s3'), s4 = $('mda-s4');
+    /* ① 대표 단지 등락 — 카드 오른쪽 알약(예: 상승 +1.2%) */
+    var p1 = qtxt(s1 && s1.querySelector('.mda-h .mda-pill')), m1 = p1.match(/([+\-−]?\d+(?:\.\d+)?)\s*%/);
+    if (m1) { setQ('mktqV1', m1[1] + '%'); setQ('mktqE1', p1.replace(m1[0], '').replace(/·/g, '').trim() || '등락'); }
+    /* ② 최근 84㎡ 매매 중위가 */
+    var k2 = s2 && s2.querySelector('.mda-kpi b');
+    if (k2 && qtxt(k2)) setQ('mktqV2', qtxt(k2).replace(/\s+/g, ''));
+    var p2 = qtxt(s2 && s2.querySelector('.mda-h .mda-pill')), m2 = p2.match(/^(\d{4}\.\d{2})/);
+    if (m2) setQ('mktqE2', m2[1]);
+    /* ③ 전세가율 */
+    var p3 = qtxt(s3 && s3.querySelector('.mda-h .mda-pill')), m3 = p3.match(/([+\-−]?\d+(?:\.\d+)?)\s*%/);
+    if (m3) { setQ('mktqV3', m3[1] + '%'); setQ('mktqE3', p3.split('·')[0].trim() || '전세/매매'); }
+    /* ④ 부산 미분양(최근 월) */
+    var m4 = qtxt(s4).match(/미분양[^0-9]{0,40}([\d,]+)\s*호/);
+    if (m4) setQ('mktqV4', m4[1] + '호');
+  }
+  function quickJump(id) {
+    var el = $(id);
+    if (!el) return;
+    var startedAt = Date.now();
+    /* 카드의 scroll-margin-top(132px)을 그대로 쓰는 scrollIntoView — 이동 중 내용이 늘어나도
+       목표를 계속 따라가므로 제목이 헤더 밑으로 들어가지 않는다. */
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    el.classList.add('ph-flash');
+    setTimeout(function () { el.classList.remove('ph-flash'); }, 1600);
+    /* 스크롤이 끝난 뒤(위쪽 내용이 접히거나 글자가 맞춰지며 높이가 바뀔 수 있다) 한 번 더 맞춘다.
+       사용자가 그사이 직접 화면을 움직였으면 붙잡지 않는다. */
+    var fix = function () {
+      if (!D.documentElement.contains(el)) return;
+      if (W.__sg5UserScrollAt && W.__sg5UserScrollAt > startedAt + 120) return;
+      var off = el.getBoundingClientRect().top - 132;
+      if (Math.abs(off) > 6) {
+        var y = Math.max(0, (W.pageYOffset || 0) + off);
+        try { W.scrollTo({ top: y, left: 0, behavior: 'auto' }); } catch (e) { try { W.scrollTo(0, y); } catch (e2) {} }
+      }
+    };
+    setTimeout(fix, 700); setTimeout(fix, 1500);
   }
 
   /* ── 스크러빙 ───────────────────────────────────────────────────────── */
@@ -1499,6 +1653,7 @@
     var t = e.target;
     if (!t || !t.closest) return;
     var a;
+    if ((a = t.closest('[data-mktq-go]'))) { quickJump(a.getAttribute('data-mktq-go')); return; }
     if ((a = t.closest('[data-mda-tab]'))) {
       var tab = a.getAttribute('data-mda-tab') === 'econ' ? 'econ' : 'region';
       if (tab === ST.tab) return;
@@ -1617,6 +1772,14 @@
     D.addEventListener('pointercancel', onPointer, true);
     loadData(0);
     watchWidth();
+    safe('quickbuild', function () { quickBuild(); quickSync(); });
+    safe('quickwatch', function () {
+      var host = $('sg5MarketDataBody');
+      if (!host || !W.MutationObserver) return;
+      var tmr = 0;
+      new MutationObserver(function () { clearTimeout(tmr); tmr = setTimeout(function () { safe('quicksync', quickSync); }, 120); })
+        .observe(host, { childList: true, subtree: true });
+    });
     [700, 1800, 3200].forEach(function (ms) {
       setTimeout(function () {
         safe('late', function () {

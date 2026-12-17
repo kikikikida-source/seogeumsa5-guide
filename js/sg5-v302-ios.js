@@ -843,7 +843,9 @@
     if (e.children.length) return 0;
     if (!e.textContent || !e.textContent.trim()) return 0;
     if (e.closest('svg,script,style,textarea,input,select')) return 0;
-    if (e.closest('#sun3d,#sg5XmasSnow,.sg5-snow,#sg5WideRail,.rv-tabbar')) return 0;
+    /* v431 — 히트맵 블록 글자는 칸 크기에 맞춰 6~18px 로 쓰는 글자다.
+       여기서 11px 로 올리면 작은 블록의 이름·등락률이 블록 밖으로 잘린다. */
+    if (e.closest('#sun3d,#sg5XmasSnow,.sg5-snow,#sg5WideRail,.rv-tabbar,#sg5MarketDataAnalysis .mda-tree')) return 0;
     /* v342 — 달력 칸 라벨(.ica-lb)·음력·일정 글자는 칸 폭에 맞춰 7~8px 로 쓰는 글자다.
        11px 로 올리면 칸을 넘쳐 '크리스마스 이브'가 '크리스마스'로 잘리고,
        새로고침 직후와 날짜를 누른 뒤 렌더가 달라 보이던 원인이었다. */
