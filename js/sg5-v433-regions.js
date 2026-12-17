@@ -579,7 +579,7 @@
       var recent = all.slice(0, MYDTX);
 
       var html = '<section class="mda-card" id="mdaDongTrend" data-total="' + all.length + '" aria-label="' + esc(dong) + ' 실거래 요약과 추이">';
-      html += '<div class="mda-h"><div class="mda-h-t"><h3>동 실거래 요약 &amp; 추이</h3><p>' + esc(gu + ' ' + dong) + ' · 전용 80~85㎡ 매매 중위가 · 2026.01~11</p></div>'
+      html += '<div class="mda-h"><div class="mda-h-t"><h3>동 실거래 요약 &amp; 추이</h3><p>' + esc(gu + ' ' + dong) + ' · 전용 80~86㎡ 매매 중위가 · 2026.01~11</p></div>'
         + '<span class="mda-pill blue">' + (last84 ? '2026.' + last84.m.slice(4) + ' · ' + eok2(last84.v) : '84㎡ 표본 없음') + '</span></div>';
       html += '<div class="mda-kpis">'
         + '<div class="mda-kpi"><small>최근 84㎡ 중위가</small><b>' + (last84 ? eok(last84.v) : '—') + '</b><em>' + (last84 ? '거래 ' + last84.n + '건' : '표본 부족') + '</em></div>'
