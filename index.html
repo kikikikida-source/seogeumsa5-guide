@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v439.2";
+      window.SG5_BUILD_VERSION = "v440";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -17351,6 +17351,8 @@ var MYE_LUNAR_BITS = [
         { id: 'faq',       t: 'FAQ·용어사전',      k: 'faq 질문 용어사전 용어 뜻 자주묻는질문', sub: '소통 · 자료실' },
         { id: 'archive',   t: '고시·자료실',       k: '자료실 고시 공고 고시문 pdf 다운로드 설계변경도 회의록 임원회의 제86차', sub: '소통 · 자료실' },
         { id: 'docTimeline', t: '고시·공문 수치 타임라인', k: '고시 공문 타임라인 변경 전 후 수치 설계변경 28쪽 공사비 회신 2026 12 31 세대수 주차 층고 상가', sub: '소통 · 자료실' },
+        /* v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 (자료실 최상단) */
+        { id: 'sg5LegalCheckboard', t: '법정 정보공개 · 총회 의결 체크보드', k: '법정 정보공개 정보공개 총회 의결 의결정족수 정족수 도시정비법 124조 제124조 시행령 94조 열람 복사 요청 청구 정관 결산보고서 회계감사보고서 월별 자금내역 관리처분계획서 사업시행계획서 의사록 15일 인터넷 공개 서면통지 분기 통지 2027 1 15 3분의2 과반 직접출석 10% 20% 서면결의 대리행사 전자의결 온라인총회 시공자선정 231 461 1151 1534', sub: '자료실 · 법정 공개' },
         { id: 'market',    t: '주변 시세',         k: '시세 실거래가 평당가 단지 시세 표 아파트', sub: '시세·뉴스' },
         { id: 'bigdata',   t: '수요·입주 물량',   k: '수요 입주 물량 공급률 부족 적정', sub: '시세·뉴스' },
         { id: 'comments',  t: '서금사5구역 커뮤니티', k: '커뮤니티 의견 댓글 소통 게시판 글쓰기 익명 닉네임 질문 자유', sub: '소통 · 사랑방' },
@@ -18382,6 +18384,7 @@ var MYE_LUNAR_BITS = [
         liquidationVsSale: 'biz', typeAssetCompare: 'biz', sg5PrintForms: 'docs',
         zoneCompare: 'market', docTimeline: 'docs',
         sg5QaBox: 'lounge', v4pollBoard: 'docs',
+        sg5LegalCheckboard: 'docs',
         lesson: 'lounge',
         delay: 'biz', progress: 'biz', design: 'biz', sun3d: 'biz', timeline: 'biz', scheduleCal: 'biz', remainFlow: 'biz',
         calc: 'biz', safetyMargin: 'biz', fundPlan: 'biz', compare: 'biz', facts: 'biz', rights: 'biz', action: 'biz',
@@ -36761,6 +36764,11 @@ window.SG5_ZD_LOAD = function () {
 
 <!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 5개 모듈(지하철 노선·캘린더·커뮤니티·뉴스 음성/도구)을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
 <script src="js/sg5-v422-perf.js?v=4230" defer></script>
+<!-- v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 — 자료실 화면(#docs-archive)의 첫 카드로,
+     자료실(#archive) 바로 위에 얹는다. 승인 샘플(_checkboard_sample/sample.html)의
+     디자인·문구·조문·수치를 그대로 옮기고 [자료 보기]·[제보하기]·[열람·복사 요청]·[카톡으로 공유]만
+     실제 기능(openPdfModal · arcOpenUpload · 1080×1400 PNG)에 연결했다. -->
+<script src="js/sg5-v440-checkboard.js?v=4400" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
