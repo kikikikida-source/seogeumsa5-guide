@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v449";
+      window.SG5_BUILD_VERSION = "v450";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11367,15 +11367,21 @@ window.SG5Share = (function () {
 
           /* 사진은 잘라내지 않는다 — 원본 비율 그대로 폭에 맞춰 넣고 높이를 계산한다.
              (예전에는 440px로 잘라 인물 사진의 머리·이마가 날아갔다)
-             아주 세로로 긴 사진만 최대 높이 안에 여백과 함께 담는다(contain). */
+             v450 — 세로로 긴 인포그래픽·세로 사진은 1240px 로 두었더니 카드 전체 높이가
+             3000px 를 넘어, 카톡 사진 뷰어가 화면 높이에 맞춰 축소하면서 좌우 폭이 좁고
+             글자가 작아졌다(2026-12-18 제보). 그래서 사진 박스 높이를 가로형 사진과 같은
+             760px 로 묶는다. 760px 이하는 원본 비율 그대로, 정사각형에 가까운 이미지는
+             자르지 않고 박스 안에 여백과 함께(contain), 그보다 세로로 긴 이미지는
+             박스를 가득 채워 윗부분 기준으로 담는다(cover · 비율 그대로라 찌그러지지 않는다). */
           var IMG_GAP = 56;          /* 사진 아래 ~ 본문 첫 줄 윗선까지 실제 여백 약 32px */
-          var IMG_MAX_H = 1240;
-          var imgH = 0, imgContain = false;
+          var IMG_BOX_H = 760;       /* 944×760(약 5:4) — 가로형 사진 카드(2555px)와 전체 높이가 맞는 상한 */
+          var IMG_COVER_RATIO = 1.15; /* 세로:가로가 이보다 크면 잘라서 채운다(그 이하는 contain) */
+          var imgH = 0, imgMode = 'full';
           if (loadedImg) {
             var ratio = loadedImg.naturalHeight / loadedImg.naturalWidth;
             var natH = Math.round(CW * ratio);
-            imgH = natH;
-            if (natH > IMG_MAX_H) { imgH = IMG_MAX_H; imgContain = true; }
+            if (natH <= IMG_BOX_H) { imgH = natH; imgMode = 'full'; }
+            else { imgH = IMG_BOX_H; imgMode = ratio > IMG_COVER_RATIO ? 'cover' : 'contain'; }
           }
 
           var y = 52;
@@ -11455,16 +11461,33 @@ window.SG5Share = (function () {
             if (ctx.roundRect) ctx.roundRect(PX, curY, CW, imgH, 16);
             else ctx.rect(PX, curY, CW, imgH);
             ctx.clip();
-            if (imgContain) {
+            if (imgMode === 'cover') {
+              /* 세로로 긴 이미지 — 폭을 꽉 채우도록 키우고 윗부분 기준으로 담는다.
+                 (비율은 그대로 두어 찌그러지지 않는다. 인포그래픽 제목·사진 인물이 맨 위에 있다) */
+              var cscale = Math.max(CW / loadedImg.naturalWidth, imgH / loadedImg.naturalHeight);
+              var cdw = loadedImg.naturalWidth * cscale;
+              var cdh = loadedImg.naturalHeight * cscale;
+              ctx.drawImage(loadedImg, PX + (CW - cdw) / 2, curY, cdw, cdh);
+              /* 잘린 아랫단은 종이색으로 부드럽게 풀어 어색한 절단선이 남지 않게 */
+              var fadeH = Math.min(92, Math.round(imgH * 0.16));
+              var fade = ctx.createLinearGradient(0, curY + imgH - fadeH, 0, curY + imgH);
+              fade.addColorStop(0, 'rgba(251,247,239,0)');
+              fade.addColorStop(1, 'rgba(251,247,239,0.96)');
+              ctx.fillStyle = fade;
+              ctx.fillRect(PX, curY + imgH - fadeH, CW, fadeH);
+            } else if (imgMode === 'contain') {
+              /* 정사각형에 가까워 조금만 길어진 이미지는 자르지 않고 여백과 함께 */
               ctx.fillStyle = '#f3ecdd';
               ctx.fillRect(PX, curY, CW, imgH);
+              var nscale = Math.min(CW / loadedImg.naturalWidth, imgH / loadedImg.naturalHeight);
+              var ndw = loadedImg.naturalWidth * nscale;
+              var ndh = loadedImg.naturalHeight * nscale;
+              ctx.drawImage(loadedImg, PX + (CW - ndw) / 2, curY + (imgH - ndh) / 2, ndw, ndh);
+            } else {
+              var scale = CW / loadedImg.naturalWidth;
+              var dh = loadedImg.naturalHeight * scale;
+              ctx.drawImage(loadedImg, PX, curY, CW, dh);
             }
-            var scale = imgContain
-              ? Math.min(CW / loadedImg.naturalWidth, imgH / loadedImg.naturalHeight)
-              : CW / loadedImg.naturalWidth;
-            var dw = loadedImg.naturalWidth * scale;
-            var dh = loadedImg.naturalHeight * scale;
-            ctx.drawImage(loadedImg, PX + (CW - dw) / 2, curY + (imgH - dh) / 2, dw, dh);
             ctx.restore();
             curY += imgH + IMG_GAP;
           }
