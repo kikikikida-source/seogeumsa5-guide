@@ -2,9 +2,10 @@
    v406 · UI/UX 7대 고도화 1차 배치 (후보 1·2·3번 — 탭바 비침 · 지도 유형 칩 · 사업 부제)
    ─ 1) 하단 유리 탭바 본문 비침 해소
         · 알약 배경 알파는 v309 paintTabbar 에서 올렸다(라이트 .86/.80, 다크 .92/.88,
-          backdrop blur 20→24px). 여기서는 탭바 뒤 아래→위 24px 페이드 스크림을 한 겹 둔다.
-        · 스크림은 탭바(nav, z 9000) 안 자식으로 넣고 z-index:-1 — 페이지 본문 위,
-          알약(.rv-tabbar-in) 아래에만 놓인다. pointer-events:none.
+          backdrop blur 20→24px).
+        · v438 — 이 모듈이 탭바 위에 두던 페이드 스크림은 걷어냈다. 화면 맨 아래
+          본문(히트맵 마지막 줄)이 뽀옇게 죽어 보인다는 지적. 탭바 가독성은 알약
+          자체 알파가 맡고, 스크림 노드가 남아 있으면 ensureScrim 이 지운다.
    ─ 2) 지도 유형 칩
         · 지도 위에 떠 있을 때의 `.um-fs-chips` 가로 스크롤 레일에 좌우 페이드 마스크
           (스크롤 위치에 따라 왼쪽/오른쪽/양쪽). 시트 안으로 옮겨진 경우(wrap 2줄)는
@@ -26,25 +27,10 @@
   }
 
   var CSS = `
-/* ══ 1. 탭바 뒤·위 페이드 스크림 (알약 뒤·본문 위) ══════════════════════════
-   화면 맨 아래부터 알약 뒤를 단색(page bg)으로 받치고, 알약 위 30px 은 투명으로 빠진다.
-   → 알약 알파 .86/.80 너머로 본문 글자가 비치지 않는다. */
-html:root body .rv-tabbar .sg5-v406-scrim {
-  position: absolute; left: -12px; right: -12px; z-index: -1;
-  bottom: calc(-9px - env(safe-area-inset-bottom, 0px));
-  height: calc(100% + 39px + env(safe-area-inset-bottom, 0px));
-  pointer-events: none; border-radius: 0;
-  background: linear-gradient(to top,
-    var(--sg5-underbar, #F4F6F9) 0,
-    var(--sg5-underbar, #F4F6F9) calc(100% - 34px),
-    color-mix(in srgb, var(--sg5-underbar, #F4F6F9) 0%, transparent) 100%);
-}
-/* color-mix 미지원 폴백 — 같은 색 그대로 투명까지 */
-@supports not (background: color-mix(in srgb, red 50%, transparent)) {
-  html:root body .rv-tabbar .sg5-v406-scrim {
-    background: linear-gradient(to top, var(--sg5-underbar, #F4F6F9) 0, var(--sg5-underbar, #F4F6F9) calc(100% - 34px), transparent 100%);
-  }
-}
+/* ══ 1. 탭바 위 스크림 — v438 제거 ═════════════════════════════════════
+   v406 은 탭바 위 34px 을 page 색 그라데이션으로 덮어 본문 글자를 가렸다.
+   화면 아래 히트맵·목록이 뽀옇게 죽어 보인다는 지적으로 걷어냈다.
+   탭바 가독성은 알약 자체 알파(.86/.80, 다크 .92/.88)가 맡는다. */
 
 /* ══ 2-a. 지도 위 유형 칩 레일 — 좌우 스크롤 페이드 ═════════════════════ */
 html:root body .um-fs-chips.v406-fr:not(.v406-fl) {
@@ -127,14 +113,10 @@ html:root[data-theme="dark"] body #umLayerBody .um-chip[aria-pressed="true"] {
   }
 
   /* ── 1) 탭바 스크림 한 겹 ─────────────────────────────────────────── */
+  /* ── 1) 탭바 스크림 — v438 에서 폐기. 남아 있으면 지운다 ───────────── */
   function ensureScrim() {
-    var bar = D.querySelector('nav.rv-tabbar, .rv-tabbar');
-    if (!bar) return;
-    if (bar.querySelector('.sg5-v406-scrim')) return;
-    var sc = D.createElement('div');
-    sc.className = 'sg5-v406-scrim';
-    sc.setAttribute('aria-hidden', 'true');
-    bar.insertBefore(sc, bar.firstChild);
+    var els = D.querySelectorAll('.sg5-v406-scrim');
+    for (var i = 0; i < els.length; i++) if (els[i].parentNode) els[i].parentNode.removeChild(els[i]);
   }
 
   /* ── 2-a) 지도 유형 칩 레일 좌우 페이드 ──────────────────────────── */

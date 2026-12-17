@@ -14,6 +14,17 @@
      ③ 국토교통부 미분양주택현황(통계누리·KOSIS) 부산 2025.11~2026.10
      ④ 청약홈·한국부동산원 입주예정물량 부산·금정구 2025~2029
      ⑤ 한국주택금융공사 주택금융통계시스템 K-HAI 부산·전국 2025Q2~2026Q2
+   ─ v438 (이번 판)
+     · 히트맵 좌우 확장 — 이 섹션만 좌우 패딩이 두 번(#rvApp 16px + .section 16px)
+       겹쳐 카드가 화면 안쪽 33px에 있었다. 섹션 패딩을 걷고, 트리맵은 카드 안쪽
+       15px 여백까지 음수 마진으로 넘겨 카드 폭 전체(화면 − 17px×2)를 쓴다.
+       390폭 기준 트리맵 292 → 354px, 360폭 264 → 324px.
+     · 글자 잘림 0건 — 캔버스 측정 폰트를 화면과 같은 본문 폰트(Pretendard Variable)로
+       맞추고, 웹폰트가 늦게 붙으면 폰트 준비 뒤 한 번 다시 그린다. 렌더 뒤에는 Range 로
+       줄마다 실제 폭·높이를 재서 0.25px 씩 줄이는 fitTextPass 로 기기 폰트가 달라도
+       이름·등락률이 좌우/아래로 잘리지 않는다. 블록 좌표는 실측 트리맵 폭(TW) 기준이라
+       폭이 어긋나면 한 번 다시 그려 오른쪽 칸이 프레임 밖으로 나가지 않는다.
+     · 하단 탭바 위 뽀연 스크림은 sg5-v406-uiux5.js 에서 제거(이 모듈 아님).
    ─ 이번 판(v430)에서 바뀐 것
      · ① 부동산 시황 = 주식 섹터 히트맵형 treemap.
        어두운 프레임(#1B1E26) 안에 권역·법정동 그룹 헤더 바(#252932) + 직각 단색 블록,
@@ -51,7 +62,8 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   var DATA = null;
-  var CW = 316;                  /* 차트·트리맵을 그리는 실제 픽셀 폭 */
+  var CW = 316;                  /* 차트(SVG)를 그리는 실제 픽셀 폭 — 카드 안쪽 폭과 같아야 한다 */
+  var TW = 316;                  /* 트리맵 폭 — v438 부터 카드 안쪽 15px 여백까지 쓰므로 더 넓다 */
   var SER = {};                  /* 스크러빙용 차트 레지스트리 */
   var ST = {
     tab: 'region',               /* region | econ */
@@ -125,6 +137,12 @@
       '--mda-shadow:0 2px 10px rgba(0,0,0,.5);',
       '--mda-shadow-sm:0 1px 3px rgba(0,0,0,.5);}',
       /* 공통 */
+      /* ── v438 · 히트맵 좌우 확장 ─────────────────────────────────────
+         이 섹션만 좌우 패딩이 두 번(#rvApp 16px + .section 16px) 겹쳐
+         카드가 화면 안쪽 33px에 서 있었다. 섹션 패딩을 걷어 다른 탭 카드와
+         같은 16px 기준선에 맞추고, 트리맵은 카드 안쪽 15px 여백까지 음수
+         마진으로 넘겨 카드 폭 전체(화면 − 17px×2)를 쓴다. */
+      '#sg5MarketDataAnalysis.section{padding-left:0!important;padding-right:0!important;}',
       '#sg5MarketDataAnalysis .mda-wrap{margin-top:10px;}',
       '#sg5MarketDataAnalysis [hidden]{display:none!important;}',
       '#sg5MarketDataAnalysis .mda-top{background:var(--mda-card);border:1px solid var(--mda-line);border-radius:24px;padding:12px;box-shadow:var(--mda-shadow-sm);}',
@@ -219,7 +237,7 @@
       '#sg5MarketDataAnalysis .mda-tabs button.on{background:var(--mda-ink);color:var(--mda-card);border-color:var(--mda-ink);}',
       '#sg5MarketDataAnalysis .mda-tabs button[disabled]{opacity:.42;cursor:default;}',
       /* ── 히트맵 (주식 섹터형 · 단색 7단계) ───────────────── */
-      '#sg5MarketDataAnalysis .mda-tree{position:relative;width:100%;margin-top:11px;border-radius:10px;overflow:hidden;background:#1B1E26;box-shadow:0 1px 2px rgba(0,0,0,.22);}',
+      '#sg5MarketDataAnalysis .mda-tree{position:relative;width:calc(100% + 30px);margin:11px -15px 0;border-radius:10px;overflow:hidden;background:#1B1E26;box-shadow:0 1px 2px rgba(0,0,0,.22);-webkit-text-size-adjust:100%;text-size-adjust:100%;}',
       '#sg5MarketDataAnalysis .mda-grp{position:absolute;box-sizing:border-box;display:flex;align-items:center;height:22px;padding:0 7px;background:#252932;color:#A1A6B3;font-size:11px;font-weight:700;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '#sg5MarketDataAnalysis .mda-cell{position:absolute;box-sizing:border-box;border:0;border-radius:0;padding:2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;overflow:hidden;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;color:#FFFFFF;background:#383C47;transform:translateZ(0);transition:filter .15s ease;}',
       '#sg5MarketDataAnalysis .mda-cell b{display:block;font-weight:800;letter-spacing:-.045em;line-height:1.14;overflow-wrap:anywhere;word-break:break-word;max-width:100%;}',
@@ -662,7 +680,19 @@
   /* 이름 폭 측정 — 실제 폰트로 재서 잘림 없이 줄을 나눈다 */
   var _mc = null;
   function mctx() { if (!_mc) { var c = D.createElement('canvas'); _mc = c.getContext('2d'); } return _mc; }
-  function textW(t, fs) { var x = mctx(); x.font = '800 ' + fs + 'px ' + FONT; return x.measureText(t).width; }
+  /* v438 — 이름 폭은 화면에 실제로 그려지는 폰트로 재야 한다. 셀이 상속받는
+     본문 폰트(Pretendard Variable)와 FONT 상수가 달라, 예전에는 잰 값보다
+     실제 글자가 넓게 나와 오른쪽 글자가 잘렸다. */
+  var _ff = null;
+  function fontFamily() {
+    if (_ff) return _ff;
+    try {
+      var el = D.querySelector('#sg5MarketDataAnalysis .mda-cell') || D.body;
+      _ff = (el && getComputedStyle(el).fontFamily) || FONT;
+    } catch (e) { _ff = FONT; }
+    return _ff;
+  }
+  function textW(t, fs) { var x = mctx(); x.font = '800 ' + fs + 'px ' + fontFamily(); return x.measureText(t).width; }
   function chClass(ch) {
     if (/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch)) return 'k';
     if (/[A-Za-z]/.test(ch)) return 'e';
@@ -834,7 +864,7 @@
     var html = '<section class="mda-card" id="mda-s1" aria-label="부동산 시황 히트맵">';
     html += '<div class="mda-h"><span class="mda-num">1</span><div class="mda-h-t"><h3>부동산 시황</h3><p>' + esc(ST.region) + ' 대표 ' + nc + '개 단지 · 최근 6개월 평당가 등락률</p></div>'
       + '<span class="mda-pill ' + (wchg >= 0.5 ? 'warn' : wchg <= -0.5 ? 'blue' : 'gray') + '">' + trendWord(wchg) + ' ' + sgn(wchg) + '%</span></div>';
-    html += treemapHtml(tl, CW, TH, ST.pick);
+    html += treemapHtml(tl, TW, TH, ST.pick);
     html += '<div class="mda-detail" id="mdaDetail" aria-live="polite">' + detailHtml(pick) + '</div>';
     html += '<button type="button" class="mda-more" id="mdaMore" aria-expanded="' + (ST.expanded ? 'true' : 'false') + '">'
       + (ST.expanded ? '표 접기' : '전체 표 보기') + ' <span>' + nc + '개 단지 · 그룹 ' + ng + '</span> ' + (ST.expanded ? '▴' : '▾') + '</button>';
@@ -1104,18 +1134,67 @@
     var host = $('sg5MarketDataBody');
     if (!host || !DATA) return;
     var hw = host.clientWidth || 0;
-    CW = Math.max(258, Math.round((hw > 200 ? hw : 344) - 32));
+    CW = chartWidth(hw);
+    TW = treemapWidth(hw);
     SER = {};
     var pane = $('mdaPane');
     if (!pane) { host.innerHTML = shellHtml(); pane = $('mdaPane'); syncTop(); }
     pane.innerHTML = ST.tab === 'econ' ? econPane() : (s1Card() + s2Card() + s3Card() + s4Card());
     syncTop();
     safe('fit', function () { fitTextPass(pane); });
+    safe('tw', function () { syncTreeWidth(pane, host); });
     safe('quick', function () { quickSync(); });
   }
 
-  /* ── v431 블록 글자 맞춤 — canvas 로 잰 값과 실제 렌더 폰트가 달라도
-     실제 상자 크기로 한 번 더 줄여, 이름·등락률이 잘리지 않게 한다. ─────── */
+  /* ── v438 폭 계산 — 블록은 px 로 절대 배치하므로 CSS 로 그린 상자의
+     실제 폭과 정확히 같아야 한다. 어긋나면 오른쪽 칸이 프레임 밖으로 나가
+     글자가 잘린다. 그래서 실측값으로 한 번 더 맞춘다(아래 syncTreeWidth).
+     · CW = 카드 안쪽 폭(카드 패딩 15×2 + 테두리 2) — SVG 차트는 이 폭을 viewBox 로 쓴다
+     · TW = 카드 폭 − 2 — 트리맵은 카드 여백까지 넘어가므로 그만큼 넓다 ── */
+  var TW_DELTA = null;         /* CSS 실측 보정값 */
+  function chartWidth(hw) {
+    var base = hw > 200 ? hw : 344;
+    return Math.max(258, Math.round(base - 32));
+  }
+  function treemapWidth(hw) {
+    var base = hw > 200 ? hw : 344;
+    return Math.max(258, Math.round(base + (TW_DELTA == null ? -2 : TW_DELTA)));
+  }
+  function syncTreeWidth(pane, host) {
+    if (ST.tab === 'econ' || !pane || TW_DELTA != null) return;
+    var t = pane.querySelector('.mda-tree');
+    if (!t) return;
+    var real = Math.round(t.clientWidth), hw = host ? host.clientWidth : 0;
+    if (!(real > 120) || !(hw > 200) || Math.abs(real - TW) <= 1) return;
+    TW_DELTA = real - hw;
+    TW = real;
+    renderPane();                          /* 보정된 폭으로 딱 한 번 다시 그린다 */
+  }
+
+  /* ── v438 블록 글자 맞춤 — 실제 렌더 픽셀로 줄마다 재서, 이름·등락률이
+     좌우/아래로 잘리지 않을 때까지 0.25px 씩 줄인다(기기 폰트가 달라도 동일).
+     줄 폭은 Range 로 재야 CSS 줄바꿈 뒤 실제 글자 폭이 나온다. ─────────── */
+  var _rng = null;
+  function lineRects(el) {
+    var out = [];
+    if (!el || !el.childNodes) return out;
+    if (!_rng && D.createRange) _rng = D.createRange();
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeType !== 3 || !n.nodeValue) continue;
+      if (_rng) {
+        _rng.selectNodeContents(n);
+        var rs = _rng.getClientRects();
+        for (var k = 0; k < rs.length; k++) if (rs[k].width > 0.4) out.push(rs[k]);
+      }
+    }
+    return out;
+  }
+  function widestLine(el) {
+    var rs = lineRects(el), m = 0;
+    for (var i = 0; i < rs.length; i++) if (rs[i].width > m) m = rs[i].width;
+    return m;
+  }
   function fitTextPass(host) {
     if (!host) return;
     var cells = host.querySelectorAll('.mda-cell');
@@ -1130,21 +1209,22 @@
         var fs = parseFloat(s.style.fontSize) || 11;
         var raw = parseFloat(c.getAttribute('data-mda-chg'));
         var roundTxt = function () { if (raw === raw) s.textContent = (raw > 0 ? '+' : raw < 0 ? '−' : '') + Math.round(Math.abs(raw)) + '%'; };
-        if (aw < 30) { roundTxt(); fs = Math.max(fs, 10); s.style.setProperty('font-size', fs + 'px', 'important'); }   /* 아주 좁은 칸은 소수점을 빼고 크게 */
-        for (var k = 0; k < 18 && fs > 6 && (s.scrollWidth > aw - 2 || s.scrollHeight > ah + 0.6); k++) { fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important'); }
-        if (s.scrollWidth > aw - 2) {                        /* 그래도 넘치면 소수점을 빼고 한 번 더 */
+        if (aw < 34) { roundTxt(); fs = Math.max(fs, 10); s.style.setProperty('font-size', fs + 'px', 'important'); }   /* 아주 좁은 칸은 소수점을 빼고 크게 */
+        for (var k = 0; k < 30 && fs > 6 && (widestLine(s) > aw - 1 || s.getBoundingClientRect().height > ah + 0.5); k++) {
+          fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important');
+        }
+        if (widestLine(s) > aw - 1) {                        /* 그래도 넘치면 소수점을 빼고 한 번 더 */
           roundTxt(); fs = Math.max(fs, 10);
-          for (var k2 = 0; k2 < 18 && fs > 6 && s.scrollWidth > aw - 2; k2++) { fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important'); }
+          s.style.setProperty('font-size', fs + 'px', 'important');
+          for (var k2 = 0; k2 < 30 && fs > 6 && widestLine(s) > aw - 1; k2++) { fs -= 0.5; s.style.setProperty('font-size', fs + 'px', 'important'); }
         }
       }
       if (b) {
         var bf = parseFloat(b.style.fontSize) || 9;
         var sH = s ? s.getBoundingClientRect().height : 0;
-        var ok = function () { return b.scrollWidth <= aw - 1 && b.getBoundingClientRect().height + sH <= ah + 0.6; };
-        for (var j = 0; j < 22 && bf > 6 && !ok(); j++) { bf -= 0.5; b.style.setProperty('font-size', bf + 'px', 'important'); }
-        if (!ok()) {                                          /* 이름이 아예 안 들어가면 등락률만 */
-          b.style.display = 'none';
-        }
+        var ok = function () { return widestLine(b) <= aw - 1 && b.getBoundingClientRect().height + sH <= ah + 0.5; };
+        for (var j = 0; j < 60 && bf > 5.5 && !ok(); j++) { bf -= 0.25; b.style.setProperty('font-size', bf + 'px', 'important'); }
+        b.style.display = ok() ? '' : 'none';               /* 이름이 아예 안 들어가면 등락률만 */
       }
     }
   }
@@ -1772,6 +1852,15 @@
     D.addEventListener('pointercancel', onPointer, true);
     loadData(0);
     watchWidth();
+    /* v438 — 웹폰트(Pretendard Variable)가 늦게 붙으면 잰 폭과 실제 폭이 달라진다.
+       폰트가 준비되면 딱 한 번 다시 그려 글자 크기를 실제 폰트 기준으로 맞춘다. */
+    safe('fontfit', function () {
+      if (!D.fonts || !D.fonts.ready || !D.fonts.ready.then) return;
+      D.fonts.ready.then(function () {
+        if (!DATA || !$('mdaPane')) return;
+        try { renderPane(); } catch (e) {}
+      });
+    });
     safe('quickbuild', function () { quickBuild(); quickSync(); });
     safe('quickwatch', function () {
       var host = $('sg5MarketDataBody');
@@ -1800,7 +1889,7 @@
     setTab: function (t) { ST.tab = t === 'econ' ? 'econ' : 'region'; syncTop(); renderPane(); },
     paint: renderPane,
     state: ST,
-    charts: function () { var o = {}; Object.keys(SER).forEach(function (k) { o[k] = SER[k].items.length; }); return { cw: CW, ids: o }; },
+    charts: function () { var o = {}; Object.keys(SER).forEach(function (k) { o[k] = SER[k].items.length; }); return { cw: CW, tw: TW, ids: o }; },
     shareCard: function () { return drawCard(); }
   };
 })();
