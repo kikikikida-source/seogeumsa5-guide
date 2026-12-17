@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v437)
+"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v442 · 900×900 2단 세로형 1안)
 
-`assets/og-card-v3.png` (1200x630) 를 실제 데이터로 매일 다시 그린다.
+`assets/og-card-v3.png` (900x900 정사각) 를 실제 데이터로 매일 다시 그린다.
  - 날짜·요일·아침 인사말
  - 일정 : index.html `#resolution .v215-res-next` 의 '우리 구역 다음 확인일' (총회 의결 이행표)
  - 뉴스 : Apps Script `?type=news` + `/api/extra-news` (사이트 오늘의 신문과 같은 정렬 규칙)
@@ -10,10 +10,13 @@
  - 만화 : data/comics.json 의 최신 회차
  - 지도 : js/sg5-bzones-data.js 의 `"me":1` 실제 서금사5구역 경계
 
+디자인: 2026-12-17 사용자가 고른 900×900 2단 세로형 1안
+(downloads/og-samples/sample-v1.png · gen_samples_vertical3.py)
+
 사용:
     python3 scripts/generate_og_card.py                  # 오늘(KST) 기준 + index.html ?v= 갱신
     python3 scripts/generate_og_card.py --no-update-html  # 이미지만 생성
-    python3 scripts/generate_og_card.py --date 2026-12-17 --json
+    python3 scripts/generate_og_card.py --date 2026-12-17 --tag 20261217v2
 """
 
 import argparse
@@ -37,6 +40,9 @@ OUT_DEFAULT = ASSETS / 'og-card-v3.png'
 KST = timezone(timedelta(hours=9))
 SITE_ORIGIN = 'https://seogeumsa5-guide.vercel.app'
 OG_URL_PATH = '/assets/og-card-v3.png'
+
+CARD_W = 900
+CARD_H = 900
 
 GAS_NEWS = ('https://script.google.com/macros/s/'
             'AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=news')
@@ -165,7 +171,7 @@ def read_schedule(index_html, today):
     dday = (target - today).days
     if dday > 0:
         dlabel = f'D-{dday}'
-        when = f'({target.month}.{target.day} 예정)'
+        when = f'({target.month}.{target.day})'
         tone = '#fbbf24'
     elif dday == 0:
         dlabel = 'D-DAY'
@@ -173,7 +179,7 @@ def read_schedule(index_html, today):
         tone = '#34d399'
     else:
         dlabel = f'D+{-dday}'
-        when = f'({target.month}.{target.day} 예정)'
+        when = f'({target.month}.{target.day})'
         tone = '#94a3b8'
         warn(f'다음 확인일({target})이 이미 지났습니다 — index.html 의 일정을 새로 적어 주세요')
     return {'what': what, 'date': target.isoformat(), 'dday': dday,
@@ -297,7 +303,8 @@ def read_comic():
             'title': latest.get('title', ''), 'ok': True}
 
 
-def read_polygon():
+def read_polygon(vw=400, vh=260, pad=20):
+    """`"me":1` 실제 서금사5구역 경계를 vw×vh 상자에 꽉 차게 그린 SVG path."""
     txt = (SITE / 'js' / 'sg5-bzones-data.js').read_text(encoding='utf-8')
     idx = txt.find('"me":1')
     if idx < 0:
@@ -313,10 +320,10 @@ def read_polygon():
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
     w, h = max_x - min_x, max_y - min_y
-    scale = min(360 / w, 260 / h)
-    ox = (400 - w * scale) / 2
-    oy = (340 - h * scale) / 2 - 20
-    pts = [f'{(x - min_x) * scale + ox:.1f},{(y - min_y) * scale + oy:.1f}' for x, y in zip(xs, ys)]
+    sc = min((vw - pad * 2) / w, (vh - pad * 2) / h)
+    ox = (vw - w * sc) / 2
+    oy = (vh - h * sc) / 2
+    pts = [f'{(x - min_x) * sc + ox:.1f},{(y - min_y) * sc + oy:.1f}' for x, y in zip(xs, ys)]
     return 'M ' + ' L '.join(pts) + ' Z'
 
 
@@ -330,55 +337,39 @@ BASE_CSS = """
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  width: 1200px; height: 630px; overflow: hidden;
+  width: 900px; height: 900px; overflow: hidden;
   font-family: 'Pretendard', 'Noto Sans CJK KR', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .win-grid {
   background-image: linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px),
                     linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px);
-  background-size: 14px 18px;
+  background-size: 13px 16px;
 }
-.row { display:flex; align-items:center; gap:12px; }
-.ell { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-       font-size:18px; font-weight:700; letter-spacing:-0.2px; }
-.tag { font-size:13px; font-weight:900; padding:4px 10px; border-radius:8px; white-space:nowrap;
+.tag { font-size:16px; font-weight:900; padding:6px 14px; border-radius:10px; white-space:nowrap;
        color:#0f172a; }
-.more { font-size:17px; font-weight:800; color:#7dd3fc; white-space:nowrap; }
-.dday { font-size:18px; font-weight:900; white-space:nowrap; }
-.when { font-size:14px; color:#94a3b8; font-weight:600; white-space:nowrap; }
+.ell { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 """
 
 STAGE_BAR = """
-<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px;">
-  <div style="height:7px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:7px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:7px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:7px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:7px;border-radius:999px;background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,0.6);"></div>
-  <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
-  <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
-  <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:11px;">
+  <div style="height:9px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:9px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:9px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:9px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:9px;border-radius:999px;background:#22c55e;box-shadow:0 0 12px rgba(34,197,94,0.65);"></div>
+  <div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
+  <div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
+  <div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.16);"></div>
 </div>
-"""
-
-SVG_MAP = """
-<svg viewBox="0 0 400 380" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.45;">
-  <defs>
-    <linearGradient id="mapFill3" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.16"/>
-    </linearGradient>
-  </defs>
-  <path d="PATH_D" fill="url(#mapFill3)" stroke="#7dd3fc" stroke-width="2.6" stroke-dasharray="6 4"/>
-</svg>
 """
 
 
 def build_html(today, sched, news, market, comic, path_d):
     dow = WEEK_KO[today.weekday()]
     date_tag = f'{today.month}.{today.day}({dow})'
-    greeting = GREETING[today.weekday()]
+    # 배지에는 요일이 이미 들어가므로 인사말은 '요일, ' 뒤의 문구만 쓴다
+    greeting = GREETING[today.weekday()].split(', ', 1)[-1]
 
     sched_what = esc_attr(sched['what'] if sched else '다음 주요 일정 정리 중')
     sched_d = sched['dlabel'] if sched else ''
@@ -387,77 +378,65 @@ def build_html(today, sched, news, market, comic, path_d):
 
     news_title = esc_attr(news['title'])
     news_more = f"외 {news['others']}건" if news['others'] > 0 else ''
+
     market_text = esc_attr(market['text'])
     comic_text = esc_attr(comic['text'])
 
     return f"""
-<div style="width:1200px;height:630px;background:radial-gradient(circle at 80% 25%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:34px 48px;display:flex;justify-content:space-between;align-items:stretch;gap:28px;position:relative;overflow:hidden;">
-  <div style="position:absolute;right:-60px;top:-60px;width:480px;height:480px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
+<div style="width:900px;height:900px;background:radial-gradient(circle at 85% 15%,#1e40af 0%,#0b132b 52%,#050814 100%);color:#fff;padding:34px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;position:relative;overflow:hidden;">
 
-  <!-- 왼쪽 컬럼 -->
-  <div style="width:57%;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-    <div>
-      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,0.15);border:1px solid rgba(125,211,252,0.4);color:#bae6fd;padding:6px 15px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;">
-        <span>☀️ {date_tag} {greeting} · 실시간 브리핑</span>
+  <!-- 상단 영역 : 인사말 + 제목 + 구역 경계/49F 타워 -->
+  <div style="flex:0 0 350px;background:linear-gradient(135deg,rgba(30,64,175,0.45),rgba(15,23,42,0.72));border:1px solid rgba(147,197,253,0.28);border-radius:28px;padding:28px 30px 0;display:flex;justify-content:space-between;align-items:stretch;position:relative;overflow:hidden;">
+    <div style="width:58%;display:flex;flex-direction:column;justify-content:center;padding-bottom:24px;z-index:2;">
+      <div style="display:inline-flex;align-self:flex-start;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.45);color:#bae6fd;padding:7px 16px;border-radius:999px;font-size:16px;font-weight:700;white-space:nowrap;">
+        ☀️ {date_tag} {greeting} · 실시간 브리핑
       </div>
-      <h1 style="font-size:43px;font-weight:900;line-height:1.15;margin-top:12px;letter-spacing:-1.2px;">
-        서금사5구역<br><span style="background:linear-gradient(90deg,#60a5fa,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">오늘 아침 핵심 리포트</span>
+      <h1 style="font-size:46px;font-weight:900;line-height:1.15;margin-top:16px;letter-spacing:-1.2px;">
+        서금사5구역<br><span style="background:linear-gradient(90deg,#60a5fa,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">오늘 아침 리포트</span>
       </h1>
-      <p style="font-size:16px;color:#cbd5e1;margin-top:6px;font-weight:500;">매일 아침 7시, 꼭 필요한 구역 소식만 정갈하게 전해드립니다</p>
+      <p style="font-size:17px;color:#cbd5e1;margin-top:12px;font-weight:600;">3,802세대 · 최고 49층 · 매일 아침 7시 갱신</p>
     </div>
-
-    <!-- 현재 사업단계 -->
-    <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.42);border-radius:18px;padding:13px 18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:13px;font-weight:800;color:#34d399;">현재 사업단계</span>
-        <span style="font-size:13px;color:#94a3b8;font-weight:600;">사업시행인가 2024.07</span>
-      </div>
-      <div style="font-size:19px;font-weight:900;color:#fff;margin-top:3px;">사업시행계획 변경인가 진행 중</div>
-      {STAGE_BAR}
-      <div style="font-size:13px;color:#cbd5e1;margin-top:8px;font-weight:600;">다음 단계 <b style="color:#7dd3fc;">관리처분인가</b> · 시공사 설계/공사비 협의</div>
-    </div>
-
-    <!-- 일정 / 뉴스 / 시세 -->
-    <div style="display:flex;flex-direction:column;gap:9px;">
-      <div style="background:rgba(15,23,42,0.78);border:1px solid rgba(96,165,250,0.35);border-radius:14px;padding:11px 16px;">
-        <div class="row">
-          <span class="tag" style="background:#f59e0b;">일정</span>
-          <span class="ell" data-fit data-full="{sched_what}" style="color:#f1f5f9;">{sched_what}</span>
-          <b class="dday" style="color:{sched_tone};">{sched_d}</b>
-          <span class="when">{sched_when}</span>
+    <div style="width:42%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
+      <svg viewBox="0 0 400 260" style="position:absolute;top:0;left:-15px;width:360px;height:230px;opacity:0.48;pointer-events:none;">
+        <path d="{path_d}" fill="rgba(56,189,248,0.22)" stroke="#7dd3fc" stroke-width="2.8" stroke-dasharray="6 4"></path>
+      </svg>
+      <div style="display:flex;align-items:flex-end;gap:11px;z-index:2;">
+        <div class="win-grid" style="width:48px;height:130px;background:linear-gradient(180deg,#60a5fa,#1d4ed8);border-radius:9px 9px 0 0;"></div>
+        <div class="win-grid" style="width:58px;height:195px;background:linear-gradient(180deg,#38bdf8,#0284c7);border-radius:11px 11px 0 0;position:relative;">
+          <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:4px;height:14px;background:#bae6fd;"></div>
         </div>
-      </div>
-      <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:11px 16px;">
-        <div class="row">
-          <span class="tag" style="background:#38bdf8;">뉴스</span>
-          <span class="ell" data-fit data-full="{news_title}" style="color:#f8fafc;">{news_title}</span>
-          <b class="more">{news_more}</b>
-        </div>
-      </div>
-      <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:11px 16px;">
-        <div class="row">
-          <span class="tag" style="background:#34d399;">시세</span>
-          <span class="ell" style="color:#f8fafc;">{market_text} · <b style="color:#34d399;">{comic_text}</b></span>
-        </div>
+        <div class="win-grid" style="width:52px;height:160px;background:linear-gradient(180deg,#34d399,#059669);border-radius:9px 9px 0 0;"></div>
+        <div class="win-grid" style="width:44px;height:105px;background:linear-gradient(180deg,#818cf8,#4f46e5);border-radius:9px 9px 0 0;"></div>
       </div>
     </div>
   </div>
 
-  <!-- 오른쪽 컬럼: 타워 + 구역 경계 -->
-  <div style="width:41%;z-index:2;display:flex;flex-direction:column;">
-    <div style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(147,197,253,0.24);border-radius:28px;padding:22px 24px 0;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,0.4);">
-      {SVG_MAP.replace('PATH_D', path_d)}
-      <div style="display:flex;justify-content:space-between;align-items:center;z-index:2;">
-        <span style="font-size:14px;font-weight:800;color:#7dd3fc;letter-spacing:0.8px;">LANDMARK 49F</span>
-        <span style="font-size:16px;font-weight:800;color:#fff;">3,802세대 · 최고 49층</span>
+  <!-- 하단 영역 : 현재 사업단계 + 일정/뉴스/시세 -->
+  <div style="flex:1;display:flex;flex-direction:column;gap:18px;min-height:0;">
+    <div style="background:rgba(15,23,42,0.88);border:1px solid rgba(52,211,153,0.45);border-radius:22px;padding:22px 24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:16px;font-weight:800;color:#34d399;">현재 사업단계</span>
+        <span style="font-size:15px;color:#94a3b8;font-weight:600;">사업시행인가 2024.07</span>
       </div>
-      <div style="display:flex;align-items:flex-end;justify-content:center;gap:16px;z-index:2;">
-        <div class="win-grid" style="width:64px;height:215px;background:linear-gradient(180deg,#60a5fa,#1d4ed8);border-radius:11px 11px 0 0;"></div>
-        <div class="win-grid" style="width:78px;height:315px;background:linear-gradient(180deg,#38bdf8,#0284c7);border-radius:13px 13px 0 0;position:relative;">
-          <div style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:4px;height:18px;background:#bae6fd;"></div>
-        </div>
-        <div class="win-grid" style="width:70px;height:260px;background:linear-gradient(180deg,#34d399,#059669);border-radius:11px 11px 0 0;"></div>
-        <div class="win-grid" style="width:58px;height:175px;background:linear-gradient(180deg,#818cf8,#4f46e5);border-radius:11px 11px 0 0;"></div>
+      <div style="font-size:25px;font-weight:900;color:#fff;margin-top:5px;">사업시행계획 변경인가 진행 중</div>
+      {STAGE_BAR}
+      <div style="font-size:16px;color:#cbd5e1;margin-top:11px;font-weight:600;">다음 단계 <b style="color:#7dd3fc;">관리처분인가</b> · 시공사 설계/공사비 협의</div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:0;">
+      <div style="background:rgba(15,23,42,0.82);border:1px solid rgba(96,165,250,0.38);border-radius:18px;padding:24px 22px;display:flex;align-items:center;gap:16px;">
+        <span class="tag" style="background:#f59e0b;">일정</span>
+        <span class="ell" data-fit data-full="{sched_what}" style="font-size:24px;font-weight:800;">{sched_what}</span>
+        <span style="font-size:22px;font-weight:900;color:{sched_tone};white-space:nowrap;">{sched_d} <span style="font-size:16px;color:#94a3b8;font-weight:600;">{sched_when}</span></span>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:24px 22px;display:flex;align-items:center;gap:16px;">
+        <span class="tag" style="background:#38bdf8;">뉴스</span>
+        <span class="ell" data-fit data-full="{news_title}" style="font-size:23px;font-weight:800;">{news_title}</span>
+        <span style="font-size:20px;font-weight:800;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:24px 22px;display:flex;align-items:center;gap:16px;">
+        <span class="tag" style="background:#34d399;">시세</span>
+        <span class="ell" style="font-size:24px;font-weight:800;white-space:nowrap;">{market_text} · <span style="color:#34d399;">{comic_text}</span></span>
       </div>
     </div>
   </div>
@@ -474,7 +453,7 @@ def render(html_body, out_path):
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(args=['--font-render-hinting=none'])
-        page = browser.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
+        page = browser.new_page(viewport={'width': CARD_W, 'height': CARD_H}, device_scale_factor=1)
         page.set_content(doc, wait_until='load')
         try:
             page.evaluate("document.fonts.ready.then(() => true)")
@@ -483,28 +462,34 @@ def render(html_body, out_path):
         page.wait_for_timeout(260)
         page.evaluate(FIT_JS)
         page.wait_for_timeout(60)
-        page.screenshot(path=str(out_path), clip={'x': 0, 'y': 0, 'width': 1200, 'height': 630})
+        page.screenshot(path=str(out_path), clip={'x': 0, 'y': 0, 'width': CARD_W, 'height': CARD_H})
         browser.close()
 
 
 def update_html(index_path, stamp):
-    """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 를 오늘 날짜로."""
+    """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 와 카드 크기(900×900)를 맞춘다."""
     html = index_path.read_text(encoding='utf-8')
     pat = re.compile(r'(https://seogeumsa5-guide\.vercel\.app' + re.escape(OG_URL_PATH) + r')\?v=[0-9A-Za-z]+')
     new = pat.sub(lambda m: m.group(1) + '?v=' + stamp, html)
     n = len(pat.findall(html))
     if n == 0:
         warn('index.html 에서 og-card-v3.png?v= 주소를 찾지 못했습니다')
-        return 0
+    both = new == html
+    # 카톡이 카드 비율을 정확히 잡도록 width/height 메타도 카드 크기로
+    dims = {r'og:image:width': str(CARD_W), r'og:image:height': str(CARD_H)}
+    for prop, val in dims.items():
+        new = re.sub(r'(<meta property="' + re.escape(prop) + r'" content=")\d+(")',
+                     lambda m: m.group(1) + val + m.group(2), new)
     if new != html:
         index_path.write_text(new, encoding='utf-8')
-    return n
+    return n, not both
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', help='기준일 YYYY-MM-DD (기본: 한국 시간 오늘)')
     ap.add_argument('--out', default=str(OUT_DEFAULT))
+    ap.add_argument('--tag', help='index.html ?v= 값 (기본: YYYYMMDD · 오늘만 20261217v2 처럼 지정)')
     ap.add_argument('--no-update-html', action='store_true', help='index.html ?v= 갱신 생략')
     ap.add_argument('--json', action='store_true', help='결과 요약을 JSON 으로 출력')
     ap.add_argument('--dry-run', action='store_true', help='이미지 없이 데이터만 확인')
@@ -523,31 +508,32 @@ def main():
     comic = read_comic()
 
     summary = {'date': today.isoformat(), 'schedule': sched, 'news': news,
-               'market': market, 'comic': comic, 'out': args.out}
+               'market': market, 'comic': comic, 'size': f'{CARD_W}x{CARD_H}', 'out': args.out}
 
-    if args.dry_run:
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
-        return 0
+    if not args.dry_run:
+        ensure_chromium_libs()
+        path_d = read_polygon(400, 260, 20)
+        html_body = build_html(today, sched, news, market, comic, path_d)
+        out_path = Path(args.out).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        render(html_body, out_path)
+        summary['out'] = str(out_path)
+        summary['bytes'] = out_path.stat().st_size
 
-    ensure_chromium_libs()
-    path_d = read_polygon()
-    html_body = build_html(today, sched, news, market, comic, path_d)
-    out_path = Path(args.out).resolve()
-    (out_path.parent).mkdir(parents=True, exist_ok=True)
-    render(html_body, out_path)
-    summary['out'] = str(out_path)
-    summary['bytes'] = out_path.stat().st_size
+        if not args.no_update_html:
+            stamp = args.tag or today.strftime('%Y%m%d')
+            n, changed = update_html(index_path, stamp)
+            summary['html_updated'] = n
+            summary['html_v'] = stamp
 
-    if not args.no_update_html:
-        summary['html_updated'] = update_html(index_path, today.strftime('%Y%m%d'))
-
-    if args.json:
-        print(json.dumps(summary, ensure_ascii=False))
+    if args.dry_run or args.json:
+        print(json.dumps(summary, ensure_ascii=False, indent=2 if args.dry_run else None))
     else:
-        print(f"[og-card] {today.isoformat()} {summary['bytes']:,}B → {out_path}")
+        print(f"[og-card] {today.isoformat()} {summary['bytes']:,}B {CARD_W}×{CARD_H} → {out_path}")
         print(f"[og-card] 일정 {sched['dlabel'] if sched else '-'} {sched['what'] if sched else ''}")
         print(f"[og-card] 뉴스 {news['title'][:40]} (총 {news['total']}건)")
         print(f"[og-card] {market['text']} · {comic['text']}")
+        print(f"[og-card] index.html ?v={summary.get('html_v')} · og:image {summary.get('html_updated')}곳")
     return 0
 
 
