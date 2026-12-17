@@ -167,6 +167,8 @@
   <!-- v442 · 카톡 링크 카드에 설명 줄이 뜨지 않도록 비워 둔다(og:title 만 표시) -->
   <meta property="og:description" content="" />
   <meta property="og:url" content="https://seogeumsa5-guide.vercel.app/" />
+  <!-- v443 · 이 ?v= 값은 카톡 공유 주소(/?v=20261217v2)에도 그대로 붙는다.
+       scripts/generate_og_card.py 가 매일 아침 이 값을 YYYYMMDD 로 올리면 공유 주소도 같이 따라간다. -->
   <meta property="og:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=20261217v2" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:secure_url" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=20261217v2" />
@@ -261,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v442.1";
+      window.SG5_BUILD_VERSION = "v443";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11499,22 +11501,46 @@ window.SG5Share = (function () {
          (2) files+text, (3) files+title 순으로 한 단계씩 가볍게 폴백한다.
          (4) 카톡 보내기 버튼을 누를 때 주소를 클립보드에도 조용히 담아 두어
              붙여넣기 한 번으로도 링크를 보낼 수 있게 한다. */
-      var SHARE_URL = 'https://seogeumsa5-guide.vercel.app/';
-      var SHARE_TEXT = '서금사5구역 조합원 정보소통공간\nhttps://seogeumsa5-guide.vercel.app/';
+      /* ── v443 · 공유 주소에 og:image 의 ?v= 버전을 그대로 붙인다 ──────────
+         카톡은 같은 주소의 링크 미리보기(og:image)를 오래 캐시한다. og:image 의 ?v= 는
+         매일 아침 scripts/generate_og_card.py 가 YYYYMMDD(오늘은 20261217v2)로 갱신하므로,
+         공유 주소도 같은 값을 달고 나가면 날마다 새 카드로 뜬다.
+         og:image 에 ?v= 가 없으면 예전처럼 기본 주소로 보낸다. */
+      var SHARE_BASE_URL = 'https://seogeumsa5-guide.vercel.app/';
+
+      function sg5ShareVersion() {
+        try {
+          var el = document.querySelector('meta[property="og:image"]');
+          var c = el && el.getAttribute('content');
+          var m = c ? /[?&]v=([0-9A-Za-z._-]+)/.exec(c) : null;
+          return m ? m[1] : '';
+        } catch (e) { return ''; }
+      }
+
+      function sg5ShareUrl() {
+        var v = sg5ShareVersion();
+        return v ? (SHARE_BASE_URL + '?v=' + encodeURIComponent(v)) : SHARE_BASE_URL;
+      }
+
+      function sg5ShareText() {
+        return '서금사5구역 조합원 정보소통공간\n' + sg5ShareUrl();
+      }
 
       function sg5SilentCopyUrl(text) {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            var p = navigator.clipboard.writeText(text || SHARE_URL);
+            var p = navigator.clipboard.writeText(text || sg5ShareUrl());
             if (p && p.catch) p.catch(function () {});
           }
         } catch (e) {}
       }
 
       function sg5ShareFilesWithUrl(files, title, extraText) {
-        var text = extraText ? (SHARE_TEXT + '\n' + extraText) : SHARE_TEXT;
+        var shareUrl = sg5ShareUrl();
+        var shareText = sg5ShareText();
+        var text = extraText ? (shareText + '\n' + extraText) : shareText;
         var tries = [
-          { files: files, title: title, text: text, url: SHARE_URL },
+          { files: files, title: title, text: text, url: shareUrl },
           { files: files, title: title, text: text },
           { files: files, title: title }
         ];
@@ -11683,8 +11709,9 @@ window.SG5Share = (function () {
         linkBtn.style.cssText = 'flex:1 1 100%;padding:11px 10px;font-size:13px;';
         linkBtn.textContent = '🔗 사이트 링크 카톡 보내기';
         linkBtn.onclick = function () {
-          var linkText = '서금사5구역 오늘의 신문·시세·일정 한눈에 보기\n' + SHARE_URL;
-          var payload = { title: '서금사5구역 조합원 정보소통공간', text: linkText, url: SHARE_URL };
+          var shareUrl = sg5ShareUrl();
+          var linkText = '서금사5구역 오늘의 신문·시세·일정 한눈에 보기\n' + shareUrl;
+          var payload = { title: '서금사5구역 조합원 정보소통공간', text: linkText, url: shareUrl };
           var ok = false;
           try { ok = !!(navigator.share && (!navigator.canShare || navigator.canShare(payload))); } catch (e) { ok = false; }
           function copyInstead() {
@@ -11980,7 +12007,7 @@ window.SG5Share = (function () {
           try { canFileShare = !!(files.length <= 10 && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { canFileShare = false; }
           if (canFileShare) {
             /* v350 — 카톡 공유문에도 오늘 날씨(서동·전국)를 같이 적는다. 이미 있는 값만 쓴다.
-               v439 — 맨 앞에 사이트 주소(SHARE_TEXT)를 함께 넣어 받는 사람이 바로 들어올 수 있게. */
+               v439 — 맨 앞에 사이트 주소(sg5ShareText)를 함께 넣어 받는 사람이 바로 들어올 수 있게. */
             var wxNow = (window.sg5WxShare && window.sg5WxShare.linesSync)
               ? window.sg5WxShare.linesSync() : { busan: '', national: '' };
             var wxCap = [wxNow.busan, wxNow.national].filter(Boolean).join('\n');
