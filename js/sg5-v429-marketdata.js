@@ -1489,7 +1489,7 @@
 
   /* ── 데이터 로드 & 부팅 ─────────────────────────────────────────────── */
   function loadData(tryN) {
-    return fetch('data/busan-marketdata.json?v=4290', { cache: 'no-cache' })
+    return fetch('data/busan-marketdata.json?v=4292', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { DATA = j; renderPane(); })
       .catch(function (err) {
