@@ -8,7 +8,7 @@
   v405.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
   ────────────────────────────────────────────────────────────────────────────
   · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
-    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4340"> 를 만들어 불러온다.
+    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4350"> 를 만들어 불러온다.
   · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
     동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
     document.write() 가 무시되어 window.vw 가 생기지 않는다.
@@ -140,11 +140,11 @@
   var NEAR_MAX = 12;    /* 모바일 WebGL 부하 상한 */
   var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
   var READY_TIMEOUT = 30000;
-  /* v434 — 이름표 선명도.
-     Cesium label 은 font 크기 그대로 비트맵 텍스처를 만들고 scaleByDistance 로 축소·보간한다.
-     12px/15px 텍스처를 0.6~1.15 로 늘였다 줄이면 폰 고해상도 화면에서 글자가 뭉개진다.
-     → 텍스처를 2배(26px/30px)로 만들고 scale 을 절반으로 낮춰 화면상 크기는 그대로 두되
-       픽셀 밀도만 2배로 올린다. backgroundPadding 도 텍스처 픽셀 기준이라 함께 2배. */
+  /* v435 — 이름표는 Cesium label 이 아니라 2× 캔버스로 그린 billboard(유리 알약)를 쓴다.
+     Cesium label 의 배경은 각진 사각형만 되고(라운딩 없음) 불투명도도 딱 떨어져
+     위성 지도 위에서 투박한 스티커처럼 보였다. 아래 makeZonePillCanvas() 가
+     반투명·완전 라운딩(pill) 배경 + 유리 테두리 + 드롭 섀도우를 2배 해상도로 그린다.
+     (LBL_FONT_* 는 billboard 생성이 막히는 엔진에서만 쓰는 label 대체 경로용) */
   var LBL_FONT_MINE = '700 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var LBL_FONT_NEAR = '700 26px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var DOMAIN = 'seogeumsa5-guide.vercel.app';
@@ -243,6 +243,176 @@
     if (n.indexOf('서금사재정비촉진') === 0) return n.replace('서금사재정비촉진', '서금사');
     if (n.indexOf('시민공원주변재정비촉진') === 0) return '시민공원' + n.replace('시민공원주변재정비촉진', '');
     return n.length > 10 ? n.slice(0, 10) + '…' : n;
+  }
+
+  /* ══ v435 · 구역명 유리 알약 이름표 ═════════════════════════════════════
+     위성 지도 위에 가볍게 떠 있는 반투명 글래스 알약. 2× HiDPI 캔버스로 그려
+     폰 고해상도 화면에서도 글자·테두리가 또렷하다.
+       · mine(우리 구역) : 딥 애플 블루-네이비 그라데이션 + 흰 유리 테두리 + 그림자
+       · sel (선택 구역) : 같은 계열을 한 단계 밝게(선택이 눈에 띄게)
+       · near(주변 구역) : 프로스트 글래스 화이트(위성이 은은히 비침) + 얇은 경계 + 그림자 */
+  var PILL_FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  var PILL_SS = 2;                       /* 캔버스 2배 렌더(HIDPI) — 화면에는 scale 0.5 */
+  var PILL_SPEC = {
+    mine: {
+      size: 13.5, weight: 700, padX: 13, padY: 7.5, text: '#FFFFFF',
+      fill: ['rgba(15, 44, 96, 0.80)', 'rgba(0, 102, 204, 0.78)'],
+      edge: 'rgba(255, 255, 255, 0.45)', edge2: '', shadow: 'rgba(0, 0, 0, 0.30)', gloss: 0.16
+    },
+    sel: {
+      size: 13.5, weight: 700, padX: 13, padY: 7.5, text: '#FFFFFF',
+      fill: ['rgba(15, 44, 96, 0.86)', 'rgba(0, 122, 255, 0.84)'],
+      edge: 'rgba(255, 255, 255, 0.62)', edge2: '', shadow: 'rgba(0, 0, 0, 0.34)', gloss: 0.22
+    },
+    near: {
+      size: 11.5, weight: 700, padX: 10.5, padY: 5.5, text: '#0B1F47',
+      fill: ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.72)'],
+      edge: 'rgba(255, 255, 255, 0.65)', edge2: 'rgba(15, 30, 60, 0.14)',
+      shadow: 'rgba(0, 0, 0, 0.22)', gloss: 0
+    }
+  };
+  var pillCache = {};
+
+  function pillPath(x, X, Y, Wd, Ht, r) {
+    r = Math.max(1, Math.min(r, Wd / 2, Ht / 2));
+    x.beginPath();
+    x.moveTo(X + r, Y);
+    x.arcTo(X + Wd, Y, X + Wd, Y + Ht, r);
+    x.arcTo(X + Wd, Y + Ht, X, Y + Ht, r);
+    x.arcTo(X, Y + Ht, X, Y, r);
+    x.arcTo(X, Y, X + Wd, Y, r);
+    x.closePath();
+  }
+
+  /* style: 'mine' | 'sel' | 'near' — 같은 글자·스타일은 캔버스를 한 번만 그린다 */
+  function makeZonePillCanvas(text, style) {
+    var key = (style || 'near') + '|' + text;
+    if (pillCache[key]) return pillCache[key];
+    var sp = PILL_SPEC[style] || PILL_SPEC.near;
+    var SS = PILL_SS;
+    var c = D.createElement('canvas');
+    var x = c.getContext('2d');
+    var font = sp.weight + ' ' + (sp.size * SS) + 'px ' + PILL_FONT;
+    x.font = font;
+    var tw = Math.ceil(x.measureText(text).width);
+    var padX = Math.round(sp.padX * SS), padY = Math.round(sp.padY * SS);
+    var boxH = padY * 2 + Math.round(sp.size * 1.3 * SS);
+    var boxW = tw + padX * 2;
+    var m = Math.round(7 * SS);          /* 그림자가 잘리지 않게 두는 여백 */
+    c.width = boxW + m * 2;
+    c.height = boxH + m * 2;
+    x = c.getContext('2d');
+    x.font = font;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+
+    var X = m, Y = m, Wd = boxW, Ht = boxH, r = Ht / 2;   /* r = H/2 → 완전한 알약 */
+
+    /* ① 바탕(그라데이션) + 드롭 섀도우 */
+    x.save();
+    x.shadowColor = sp.shadow;
+    x.shadowBlur = 6 * SS;
+    x.shadowOffsetY = 1.5 * SS;
+    pillPath(x, X, Y, Wd, Ht, r);
+    var g = x.createLinearGradient(0, Y, 0, Y + Ht);
+    g.addColorStop(0, sp.fill[0]);
+    g.addColorStop(1, sp.fill[1]);
+    x.fillStyle = g;
+    x.fill();
+    x.restore();
+
+    /* ② 위쪽 유리 광택 — 알약 안쪽만 */
+    if (sp.gloss) {
+      x.save();
+      pillPath(x, X, Y, Wd, Ht, r);
+      x.clip();
+      var gl = x.createLinearGradient(0, Y, 0, Y + Ht * 0.62);
+      gl.addColorStop(0, 'rgba(255, 255, 255, ' + sp.gloss + ')');
+      gl.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      x.fillStyle = gl;
+      x.fillRect(X, Y, Wd, Ht * 0.62);
+      x.restore();
+    }
+
+    /* ③ 테두리 — 주변 구역은 '어두운 경계 1px' 위에 '흰 하이라이트 1px'를 한 겹 더 */
+    if (sp.edge2) {
+      x.save();
+      pillPath(x, X + SS / 2, Y + SS / 2, Wd - SS, Ht - SS, (Ht - SS) / 2);
+      x.lineWidth = SS;
+      x.strokeStyle = sp.edge2;
+      x.stroke();
+      x.restore();
+      x.save();
+      pillPath(x, X + SS * 1.5, Y + SS * 1.5, Wd - SS * 3, Ht - SS * 3, (Ht - SS * 3) / 2);
+      x.lineWidth = SS;
+      x.strokeStyle = sp.edge;
+      x.stroke();
+      x.restore();
+    } else {
+      x.save();
+      pillPath(x, X + SS / 2, Y + SS / 2, Wd - SS, Ht - SS, (Ht - SS) / 2);
+      x.lineWidth = SS;
+      x.strokeStyle = sp.edge;
+      x.stroke();
+      x.restore();
+    }
+
+    /* ④ 글자 */
+    x.fillStyle = sp.text;
+    x.fillText(text, X + Wd / 2, Y + Ht / 2 + SS * 0.5);
+
+    pillCache[key] = c;
+    return c;
+  }
+
+  /* 구역 이름표 billboard 한 개 붙이기 — style 은 현재 상태(mine/sel/near) */
+  function addZonePill(C, v, lab, text, style, idx, z, farM) {
+    var big = (style === 'mine' || style === 'sel');
+    var img = makeZonePillCanvas(text, style);
+    var pos = C.Cartesian3.fromDegrees(lab[1], lab[0]);
+    var lb = null;
+    try {
+      lb = v.entities.add({
+        position: pos,
+        billboard: {
+          image: img,
+          verticalOrigin: C.VerticalOrigin.CENTER,
+          horizontalOrigin: C.HorizontalOrigin.CENTER,
+          heightReference: C.HeightReference.CLAMP_TO_GROUND,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          /* 캔버스가 2배라 scale 0.5 = 설계 크기(px). 멀어지면 조금만 줄인다 */
+          scaleByDistance: new C.NearFarScalar(400, 0.5, 5000, big ? 0.38 : 0.36),
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0, farM)
+        }
+      });
+    } catch (e) {
+      /* 캔버스 billboard 가 막히는 엔진이면 예전 label 로 대체 */
+      try {
+        lb = v.entities.add({
+          position: pos,
+          label: {
+            text: text,
+            font: big ? LBL_FONT_MINE : LBL_FONT_NEAR,
+            fillColor: big ? C.Color.WHITE : C.Color.fromCssColorString('#0B1F47'),
+            showBackground: true,
+            backgroundColor: big
+              ? C.Color.fromCssColorString('#0F295C').withAlpha(0.84)
+              : C.Color.WHITE.withAlpha(0.76),
+            backgroundPadding: new C.Cartesian2(big ? 18 : 13, big ? 11 : 8),
+            verticalOrigin: C.VerticalOrigin.CENTER,
+            horizontalOrigin: C.HorizontalOrigin.CENTER,
+            heightReference: C.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            scaleByDistance: new C.NearFarScalar(400, big ? 0.58 : 0.50, 5000, big ? 0.45 : 0.34),
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, farM)
+          }
+        });
+      } catch (e2) { return null; }
+    }
+    if (!lb) return null;
+    state.entities.push(lb);
+    state.ents.push({ e: lb, z: z, idx: idx, pill: style, pillText: text });
+    return lb;
   }
 
   function cesium() {
@@ -413,28 +583,10 @@
         var lab = z.lab && z.lab[0] != null ? z.lab : [z.la, z.ln];
         if (lab[0] != null && lab[1] != null) {
           if (!mine) labels++;
-          var lb = v.entities.add({
-            position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
-            label: {
-              text: mine ? '서금사5구역' : shortName(z.n),
-              font: mine ? LBL_FONT_MINE : LBL_FONT_NEAR,
-              fillColor: mine ? C.Color.WHITE : C.Color.fromCssColorString('#0B1F47'),
-              showBackground: true,
-              backgroundColor: mine
-                ? C.Color.fromCssColorString('#0F295C').withAlpha(0.95)
-                : C.Color.WHITE.withAlpha(0.94),
-              backgroundPadding: new C.Cartesian2(mine ? 18 : 13, mine ? 11 : 8),
-              verticalOrigin: C.VerticalOrigin.CENTER,
-              horizontalOrigin: C.HorizontalOrigin.CENTER,
-              heightReference: C.HeightReference.CLAMP_TO_GROUND,
-              disableDepthTestDistance: Number.POSITIVE_INFINITY,
-              scaleByDistance: new C.NearFarScalar(400, mine ? 0.58 : 0.50, 5000, mine ? 0.45 : 0.34),
-              distanceDisplayCondition: new C.DistanceDisplayCondition(0, mine ? 12000 : 3600)
-            }
-          });
-          state.entities.push(lb);
-          state.ents.push({ e: lb, z: z, idx: item.idx });
-          st.labels++;
+          /* v435 — 각진 label 대신 반투명 유리 알약 billboard */
+          var lb = addZonePill(C, v, lab, mine ? '서금사5구역' : shortName(z.n),
+                               mine ? 'mine' : 'near', item.idx, z, mine ? 12000 : 3600);
+          if (lb) st.labels++;
         }
       }
     }
@@ -583,25 +735,7 @@
     var lab = (z.lab && z.lab[0] != null) ? z.lab : [z.la, z.ln];
     if (lab && lab[0] != null && lab[1] != null) {
       try {
-        var lb = v.entities.add({
-          position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
-          label: {
-            text: shortName(z.n),
-            font: LBL_FONT_NEAR,
-            fillColor: C.Color.fromCssColorString('#0B1F47'),
-            showBackground: true,
-            backgroundColor: C.Color.WHITE.withAlpha(0.94),
-            backgroundPadding: new C.Cartesian2(13, 8),
-            verticalOrigin: C.VerticalOrigin.CENTER,
-            horizontalOrigin: C.HorizontalOrigin.CENTER,
-            heightReference: C.HeightReference.CLAMP_TO_GROUND,
-            disableDepthTestDistance: Number.POSITIVE_INFINITY,
-            scaleByDistance: new C.NearFarScalar(400, 0.50, 5000, 0.34),
-            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 3600)
-          }
-        });
-        state.entities.push(lb);
-        state.ents.push({ e: lb, z: z, idx: idx });
+        addZonePill(C, v, lab, shortName(z.n), 'near', idx, z, 3600);
       } catch (e) {}
     }
     return added;
@@ -632,6 +766,16 @@
                     : C.Color.fromCssColorString('#6BA6E8').withAlpha(0.85));
           e.polyline.width = on ? 5 : (mine ? 4 : 2);
         } catch (err) {}
+      }
+      /* v435 — 이름표 알약도 함께: 선택 구역은 밝은 블루 글래스, 나머지는 원래 스타일 */
+      if (e && e.billboard && it.pillText) {
+        var want = on ? 'sel' : (mine ? 'mine' : 'near');
+        if (want !== it.pill) {
+          try {
+            e.billboard.image = makeZonePillCanvas(it.pillText, want);
+            it.pill = want;
+          } catch (err) {}
+        }
       }
     }
     return true;
