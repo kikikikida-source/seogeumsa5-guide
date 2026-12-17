@@ -37,6 +37,11 @@
    ─ 원칙: 확인되지 않은 값은 넣지 않는다. 옆 단지 실거래 비교(④)는 국토부 실거래 CSV로
      검증한 비교 단지로만 그리고, 비교 단지·면적이 단지마다 다르므로 카드에 이름·준공연도·
      거리·건수를 그대로 적는다. 분양가가 주변 시세보다 높은지 낮은지는 값에서 계산해 쓴다.
+   ─ v427 · 디자인: A안 애플 iOS 시스템 팔레트(블루 #007AFF · 인디고 #5856D6 · 민트 #00A896 ·
+     선셋 오렌지 #FF9500)로 라이트·다크·카톡 카드 PNG 를 함께 갈아입혔다. 다크는 애플 다크
+     시스템 컬러(#0A84FF·#5E5CE6·#00C7BE/#30D158·#FF9F0A·카드 #1C1C1E·서브 #2C2C2E)다.
+     ※ 색은 실제 DOM 에 붙인다 — 번호 배지는 `.pv-eb i`, 자금 막대는
+       `.pv-bar > span.dep/.mid/.bal`(2구간 단지는 `data-ph="2"`), 납부 목록은 `.pv-pays`.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -318,13 +323,18 @@
      스타일
      ═══════════════════════════════════════════════════════════════════════ */
   var CSS = [
-    '#sg5PresaleAnalysis{--pv-blue:#0A84FF;--pv-blue-d:#0A63C4;--pv-teal:#0E7A66;--pv-orange:#E1631A;',
-    '  --pv-card:var(--sky-card,#fff);--pv-soft:var(--sky-card-3,#EFF7FC);--pv-line:var(--sky-line,#E6F0F8);',
-    '  --pv-ink:var(--sky-ink,#0F172A);--pv-ink2:var(--sky-ink-2,#475569);--pv-ink3:var(--sky-ink-3,#7C8CA1);',
-    '  --pv-band:rgba(225,99,26,.10);--pv-key:rgba(225,99,26,.09);--pv-blue-bg:rgba(10,132,255,.09);}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis{--pv-blue:#7FB4FF;--pv-blue-d:#9CC6FF;--pv-teal:#5FD9BD;',
-    '  --pv-orange:#FF9E5E;--pv-card:#161B22;--pv-soft:#20262E;--pv-line:rgba(255,255,255,.10);',
-    '  --pv-band:rgba(255,158,94,.14);--pv-key:rgba(255,158,94,.12);--pv-blue-bg:rgba(127,180,255,.13);}',
+    /* v427 · A안 애플 iOS 시스템 팔레트 — 라이트(블루·인디고·민트·선셋 오렌지) */
+    '#sg5PresaleAnalysis{--pv-blue:#007AFF;--pv-blue-d:#0051B3;--pv-indigo:#5856D6;',
+    '  --pv-teal:#00A896;--pv-teal-d:#00796B;--pv-orange:#FF9500;--pv-orange-d:#C93400;',
+    '  --pv-card:#FFFFFF;--pv-soft:#F5F5F7;--pv-line:rgba(0,0,0,.07);',
+    '  --pv-ink:#1D1D1F;--pv-ink2:#48484A;--pv-ink3:#86868B;',
+    '  --pv-band:rgba(255,149,0,.11);--pv-key:rgba(255,149,0,.08);--pv-blue-bg:rgba(0,122,255,.09);}',
+    /* v427 · 애플 다크 시스템 컬러 — 글자는 #F5F5F7/#C7C7CC/#8E8E93 로 올려 카드(#1C1C1E) 위 대비 확보 */
+    ':root[data-theme="dark"] #sg5PresaleAnalysis{--pv-blue:#0A84FF;--pv-blue-d:#64D2FF;--pv-indigo:#5E5CE6;',
+    '  --pv-teal:#00C7BE;--pv-teal-d:#30D158;--pv-orange:#FF9F0A;--pv-orange-d:#FF9F0A;',
+    '  --pv-card:#1C1C1E;--pv-soft:#2C2C2E;--pv-line:rgba(255,255,255,.10);',
+    '  --pv-ink:#F5F5F7;--pv-ink2:#C7C7CC;--pv-ink3:#A1A1A6;',
+    '  --pv-band:rgba(255,159,10,.16);--pv-key:rgba(255,159,10,.12);--pv-blue-bg:rgba(10,132,255,.18);}',
 
     /* 단지 전환 칩 */
     '#sg5PresaleAnalysis .pv-sites{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:2px 0 4px;}',
@@ -334,15 +344,18 @@
     '  white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
     '#sg5PresaleAnalysis .pv-sites button em{font-style:normal;margin-left:5px;font-size:.58rem;font-weight:800;',
     '  color:var(--pv-ink3);}',
-    '#sg5PresaleAnalysis .pv-sites button.is-on{background:#191F28!important;border-color:#191F28!important;color:#fff!important;}',
-    '#sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(255,255,255,.66);}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button{background:#20262E;border-color:#2A323B;color:#C7D0DA;}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on{background:#E9EDF2!important;border-color:#E9EDF2!important;color:#12161C!important;}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(18,22,28,.55);}',
+    '#sg5PresaleAnalysis .pv-sites button.is-on{background:linear-gradient(135deg,#007AFF,#5856D6)!important;',
+    '  border-color:transparent!important;box-shadow:0 4px 12px rgba(0,122,255,.26);color:#fff!important;}',
+    '#sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(255,255,255,.72);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button{background:#2C2C2E;border-color:#3A3A3C;color:#C7C7CC;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on{background:linear-gradient(135deg,#0A84FF,#5E5CE6)!important;',
+    '  border-color:transparent!important;box-shadow:0 4px 12px rgba(10,132,255,.32);color:#fff!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-sites button.is-on em{color:rgba(255,255,255,.76);}',
 
     /* 단지 머리 */
-    '#sg5PresaleAnalysis .pv-head{margin-top:12px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--pv-line);',
-    '  background:var(--pv-card);box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-head{margin-top:12px;padding:14px 14px 12px;border-radius:22px;border:1px solid rgba(0,0,0,.06);',
+    '  background:var(--pv-card);box-sizing:border-box;box-shadow:0 4px 20px rgba(0,0,0,.04);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-head{border-color:rgba(255,255,255,.08);box-shadow:0 4px 20px rgba(0,0,0,.34);}',
     '#sg5PresaleAnalysis .pv-name{display:block;font-size:1.06rem;font-weight:900;letter-spacing:-.045em;',
     '  color:var(--pv-ink);word-break:keep-all;line-height:1.3;}',
     '#sg5PresaleAnalysis .pv-loc{display:block;margin-top:4px;font-size:.66rem;font-weight:700;line-height:1.5;',
@@ -355,11 +368,14 @@
     '#sg5PresaleAnalysis .pv-stat span{display:block;margin-top:2px;font-size:.53rem;font-weight:800;color:var(--pv-ink3);letter-spacing:-.02em;}',
 
     /* 카드 */
-    '#sg5PresaleAnalysis .pv-card{position:relative;margin-top:14px;padding:15px 13px 14px;border:1px solid var(--pv-line);',
-    '  border-radius:20px;background:var(--pv-card);box-sizing:border-box;}',
+    '#sg5PresaleAnalysis .pv-card{position:relative;margin-top:14px;padding:15px 13px 14px;border:1px solid rgba(0,0,0,.06);',
+    '  border-radius:22px;background:var(--pv-card);box-sizing:border-box;box-shadow:0 4px 20px rgba(0,0,0,.04);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-card{border-color:rgba(255,255,255,.08);box-shadow:0 4px 20px rgba(0,0,0,.34);}',
     '#sg5PresaleAnalysis .pv-eb{display:flex;align-items:center;gap:7px;margin:0 0 3px;}',
-    '#sg5PresaleAnalysis .pv-eb i{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:var(--pv-blue-bg);',
+    '#sg5PresaleAnalysis .pv-eb i{flex:0 0 auto;width:19px;height:19px;border-radius:50%;',
+    '  background:linear-gradient(135deg,rgba(0,122,255,.12),rgba(88,86,214,.14));',
     '  color:var(--pv-blue-d);font-style:normal;font-size:.6rem;font-weight:900;display:flex;align-items:center;justify-content:center;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-eb i{background:linear-gradient(135deg,rgba(10,132,255,.26),rgba(94,92,230,.28));}',
     '#sg5PresaleAnalysis .pv-eb b{font-size:.72rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
     '#sg5PresaleAnalysis .pv-sub{display:block;margin:0 0 12px;font-size:.6rem;font-weight:700;line-height:1.5;',
     '  color:var(--pv-ink3);word-break:keep-all;}',
@@ -378,12 +394,19 @@
     '  letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;}',
     '#sg5PresaleAnalysis .pv-tl-d em{font-style:normal;margin-left:2px;font-size:.58rem;font-weight:800;color:var(--pv-ink3);}',
     '#sg5PresaleAnalysis .pv-tl-dot{position:relative;display:flex;align-items:center;justify-content:center;height:100%;}',
-    '#sg5PresaleAnalysis .pv-tl-dot i{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;',
-    '  background:var(--pv-teal);box-shadow:0 0 0 3px var(--pv-card);}',
-    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-dot i{background:var(--pv-orange);width:13px;height:13px;}',
+    '#sg5PresaleAnalysis .pv-tl-dot i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;',
+    '  background:#32ADE6;box-shadow:0 0 0 3px var(--pv-card);}',
+    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-dot i{background:#FF9500;width:12px;height:12px;',
+    '  box-shadow:0 0 0 2px var(--pv-card),0 0 0 4px rgba(255,149,0,.18);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tl-dot i{background:#64D2FF;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-dot i{background:#FF9F0A;',
+    '  box-shadow:0 0 0 2px var(--pv-card),0 0 0 4px rgba(255,159,10,.22);}',
     '#sg5PresaleAnalysis .pv-tl-b{margin-left:10px;padding:9px 11px;border-radius:12px;background:var(--pv-soft);',
     '  box-sizing:border-box;min-width:0;}',
-    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-b{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-b{background:linear-gradient(135deg,rgba(255,149,0,.09),rgba(255,59,48,.05));',
+    '  border:1px solid rgba(255,149,0,.18);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-b{background:linear-gradient(135deg,rgba(255,159,10,.18),rgba(255,69,58,.10));',
+    '  border-color:rgba(255,159,10,.28);}',
     '#sg5PresaleAnalysis .pv-tl-t{display:block;font-size:.72rem;font-weight:800;color:var(--pv-ink);',
     '  letter-spacing:-.03em;line-height:1.35;word-break:keep-all;}',
     '#sg5PresaleAnalysis .pv-tl li.is-key .pv-tl-t{font-weight:900;}',
@@ -393,36 +416,50 @@
     /* ② 자금 흐름 */
     '#sg5PresaleAnalysis .pv-bar{display:flex;gap:2px;height:26px;margin:0 0 14px;border-radius:8px;overflow:hidden;}',
     '#sg5PresaleAnalysis .pv-bar span{position:relative;height:100%;min-width:2px;}',
-    '#sg5PresaleAnalysis .pv-bar .dep{background:#1B2A3A;}',
-    '#sg5PresaleAnalysis .pv-bar .mid{background:var(--pv-teal);}',
-    '#sg5PresaleAnalysis .pv-bar .bal{background:var(--pv-orange);}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar .dep{background:#C7D0DA;}',
+    /* 3구간 = 인디고-퍼플 · 애플 블루 · 애플 민트 / 2구간(양정엘리온) = 인디고-퍼플 · 블루→민트 */
+    '#sg5PresaleAnalysis .pv-bar .dep{background:linear-gradient(90deg,#5856D6,#AF52DE);}',
+    '#sg5PresaleAnalysis .pv-bar .mid{background:linear-gradient(90deg,#007AFF,#32ADE6);}',
+    '#sg5PresaleAnalysis .pv-bar .bal{background:linear-gradient(90deg,#00C7BE,#34C759);}',
+    '#sg5PresaleAnalysis .pv-bar[data-ph="2"] .bal{background:linear-gradient(90deg,#007AFF,#00C7BE);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar .dep{background:linear-gradient(90deg,#5E5CE6,#BF5AF2);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar .mid{background:linear-gradient(90deg,#0A84FF,#64D2FF);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar .bal{background:linear-gradient(90deg,#00C7BE,#30D158);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-bar[data-ph="2"] .bal{background:linear-gradient(90deg,#0A84FF,#00C7BE);}',
     '#sg5PresaleAnalysis .pv-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px;}',
     '#sg5PresaleAnalysis .pv-tabs button{flex:0 0 auto;min-height:46px;padding:0 11px;border-radius:12px;',
     '  border:1px solid var(--pv-line);background:var(--pv-soft);color:var(--pv-ink2);font-family:inherit;',
     '  font-size:.66rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;',
     '  -webkit-tap-highlight-color:transparent;}',
-    '#sg5PresaleAnalysis .pv-tabs button.is-on{background:#191F28!important;border-color:#191F28!important;color:#fff!important;}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button{background:#20262E!important;border-color:#2A323B!important;color:#C7D0DA!important;}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button.is-on{background:#E9EDF2!important;border-color:#E9EDF2!important;color:#12161C!important;}',
+    '#sg5PresaleAnalysis .pv-tabs button.is-on{background:linear-gradient(135deg,#007AFF,#5856D6)!important;',
+    '  border-color:transparent!important;box-shadow:0 3px 10px rgba(0,122,255,.24);color:#fff!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button{background:#2C2C2E!important;border-color:#3A3A3C!important;color:#C7C7CC!important;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-tabs button.is-on{background:linear-gradient(135deg,#0A84FF,#5E5CE6)!important;',
+    '  border-color:transparent!important;box-shadow:0 3px 10px rgba(10,132,255,.30);color:#fff!important;}',
     '#sg5PresaleAnalysis .pv-money{margin:0 0 11px;font-size:.6rem;font-weight:800;color:var(--pv-ink3);',
     '  letter-spacing:-.02em;word-break:keep-all;}',
     '#sg5PresaleAnalysis .pv-money b{color:var(--pv-ink);font-weight:900;font-variant-numeric:tabular-nums;}',
     '#sg5PresaleAnalysis .pv-pays{display:grid;gap:7px;margin:0;padding:0;list-style:none;}',
     '#sg5PresaleAnalysis .pv-pay{display:grid;grid-template-columns:4px minmax(0,1fr) auto;align-items:center;gap:10px;',
     '  padding:11px 12px;border-radius:14px;background:var(--pv-soft);box-sizing:border-box;min-height:44px;}',
-    '#sg5PresaleAnalysis .pv-pay>i{width:4px;height:26px;border-radius:2px;background:var(--pv-teal);}',
-    '#sg5PresaleAnalysis .pv-pay.dep>i{background:#1B2A3A;}',
-    '#sg5PresaleAnalysis .pv-pay.bal>i{background:var(--pv-orange);}',
-    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.dep>i{background:#C7D0DA;}',
+    '#sg5PresaleAnalysis .pv-pay>i{width:4px;height:26px;border-radius:2px;background:linear-gradient(180deg,#007AFF,#32ADE6);}',
+    '#sg5PresaleAnalysis .pv-pay.dep>i{background:linear-gradient(180deg,#5856D6,#AF52DE);}',
+    '#sg5PresaleAnalysis .pv-pay.mid>i{background:linear-gradient(180deg,#007AFF,#32ADE6);}',
+    '#sg5PresaleAnalysis .pv-pay.bal>i{background:linear-gradient(180deg,#00C7BE,#34C759);}',
+    '#sg5PresaleAnalysis .pv-pays[data-ph="2"] .pv-pay.bal>i{background:linear-gradient(180deg,#007AFF,#00C7BE);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.dep>i{background:linear-gradient(180deg,#5E5CE6,#BF5AF2);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.mid>i{background:linear-gradient(180deg,#0A84FF,#64D2FF);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.bal>i{background:linear-gradient(180deg,#00C7BE,#30D158);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pays[data-ph="2"] .pv-pay.bal>i{background:linear-gradient(180deg,#0A84FF,#00C7BE);}',
     '#sg5PresaleAnalysis .pv-pay-k{min-width:0;}',
     '#sg5PresaleAnalysis .pv-pay-k b{display:block;font-size:.7rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
     '#sg5PresaleAnalysis .pv-pay-k span{display:block;margin-top:2px;font-size:.56rem;font-weight:700;',
     '  color:var(--pv-ink3);line-height:1.4;word-break:keep-all;}',
     '#sg5PresaleAnalysis .pv-pay-v{text-align:right;font-size:.92rem;font-weight:900;letter-spacing:-.045em;',
     '  color:var(--pv-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}',
-    '#sg5PresaleAnalysis .pv-pay.bal .pv-pay-v{color:var(--pv-orange);}',
-    '#sg5PresaleAnalysis .pv-pay.mid .pv-pay-v{color:var(--pv-teal);}',
+    '#sg5PresaleAnalysis .pv-pay.bal .pv-pay-v{color:var(--pv-teal-d);}',
+    '#sg5PresaleAnalysis .pv-pay.mid .pv-pay-v{color:var(--pv-blue-d);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.bal .pv-pay-v{color:var(--pv-teal);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pay.mid .pv-pay-v{color:var(--pv-blue-d);}',
     '@media (max-width:359px){#sg5PresaleAnalysis .pv-pay{grid-template-columns:4px minmax(0,1fr);}',
     '#sg5PresaleAnalysis .pv-pay-v{grid-column:2;text-align:left;font-size:.86rem;}}',
 
@@ -431,18 +468,22 @@
     '#sg5PresaleAnalysis .pv-pr{display:block;width:100%;padding:7px 8px 8px;border:1px solid transparent;border-radius:12px;',
     '  background:transparent;font-family:inherit;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box;',
     '  -webkit-tap-highlight-color:transparent;}',
-    '#sg5PresaleAnalysis .pv-pr.is-key{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-pr.is-key{background:linear-gradient(135deg,rgba(255,149,0,.09),rgba(255,94,58,.06));',
+    '  border-color:rgba(255,149,0,.20);}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pr.is-key{background:linear-gradient(135deg,rgba(255,159,10,.18),rgba(255,94,58,.10));',
+    '  border-color:rgba(255,159,10,.28);}',
     '#sg5PresaleAnalysis .pv-pr.is-on{border-color:var(--pv-blue);}',
     '#sg5PresaleAnalysis .pv-pr-top{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;}',
     '#sg5PresaleAnalysis .pv-pr-t{font-size:.76rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;}',
     '#sg5PresaleAnalysis .pv-pr-n{font-size:.56rem;font-weight:800;color:var(--pv-ink3);letter-spacing:-.02em;}',
     '#sg5PresaleAnalysis .pv-pr-v{margin-left:auto;font-size:.68rem;font-weight:900;color:var(--pv-ink2);',
     '  font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;}',
-    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-v{color:var(--pv-orange);}',
-    '#sg5PresaleAnalysis .pv-pr-track{display:block;position:relative;height:12px;border-radius:999px;background:rgba(120,140,165,.14);}',
+    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-v{color:#C93400;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-pr.is-key .pv-pr-v{color:#FF9F0A;}',
+    '#sg5PresaleAnalysis .pv-pr-track{display:block;position:relative;height:12px;border-radius:999px;background:rgba(120,120,128,.16);}',
     '#sg5PresaleAnalysis .pv-pr-fill{position:absolute;top:0;bottom:0;border-radius:999px;min-width:14px;',
-    '  background:linear-gradient(90deg,#3AAE95,var(--pv-teal));}',
-    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-fill{background:linear-gradient(90deg,#F1955B,var(--pv-orange));}',
+    '  background:linear-gradient(90deg,#5AC8FA,#007AFF);}',
+    '#sg5PresaleAnalysis .pv-pr.is-key .pv-pr-fill{background:linear-gradient(90deg,#FF9F0A,#FF5E3A);}',
     '#sg5PresaleAnalysis .pv-ax{display:flex;justify-content:space-between;margin-top:9px;padding:0 2px;',
     '  font-size:.55rem;font-weight:800;color:var(--pv-ink3);font-variant-numeric:tabular-nums;}',
     '#sg5PresaleAnalysis .pv-pr-hint{margin:8px 0 0;font-size:.56rem;font-weight:700;color:var(--pv-ink3);',
@@ -454,7 +495,8 @@
     '#sg5PresaleAnalysis .pv-grid{stroke:var(--pv-line);stroke-width:1;}',
     '#sg5PresaleAnalysis .pv-gl{fill:var(--pv-ink3);font-size:10px;font-variant-numeric:tabular-nums;}',
     '#sg5PresaleAnalysis .pv-band{fill:var(--pv-band);}',
-    '#sg5PresaleAnalysis .pv-band-l{fill:var(--pv-orange);font-size:10.5px;font-weight:900;}',
+    '#sg5PresaleAnalysis .pv-band-l{fill:var(--pv-orange-d);font-size:10.5px;font-weight:900;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-band-l{fill:#FF9F0A;}',
     '#sg5PresaleAnalysis .pv-halo{fill:var(--pv-card);opacity:.96;}',
     '#sg5PresaleAnalysis .pv-pt{fill:var(--pv-teal);}',
     '#sg5PresaleAnalysis .pv-avg{stroke:var(--pv-ink2);stroke-width:1.4;stroke-dasharray:5 4;fill:none;}',
@@ -463,17 +505,19 @@
     '#sg5PresaleAnalysis .pv-xl{fill:var(--pv-ink3);font-size:10px;font-variant-numeric:tabular-nums;}',
     '#sg5PresaleAnalysis .pv-cmp{display:grid;gap:4px;margin:0;padding:0;list-style:none;}',
     '#sg5PresaleAnalysis .pv-cmp li{padding:8px 9px 9px;border-radius:12px;background:var(--pv-soft);box-sizing:border-box;}',
-    '#sg5PresaleAnalysis .pv-cmp li.is-on{background:var(--pv-key);}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on{background:linear-gradient(135deg,rgba(255,149,0,.09),rgba(255,94,58,.06));',
+    '  border:1px solid rgba(255,149,0,.20);}',
     '#sg5PresaleAnalysis .pv-cmp-top{display:flex;align-items:baseline;gap:6px;margin-bottom:5px;}',
     '#sg5PresaleAnalysis .pv-cmp-n{font-size:.68rem;font-weight:900;color:var(--pv-ink);letter-spacing:-.03em;',
     '  word-break:keep-all;}',
     '#sg5PresaleAnalysis .pv-cmp-v{margin-left:auto;font-size:.63rem;font-weight:900;color:var(--pv-ink2);',
     '  font-variant-numeric:tabular-nums;white-space:nowrap;}',
-    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-v{color:var(--pv-orange);}',
-    '#sg5PresaleAnalysis .pv-cmp-track{display:block;position:relative;height:10px;border-radius:999px;background:rgba(120,140,165,.14);}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-v{color:#C93400;}',
+    ':root[data-theme="dark"] #sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-v{color:#FF9F0A;}',
+    '#sg5PresaleAnalysis .pv-cmp-track{display:block;position:relative;height:10px;border-radius:999px;background:rgba(120,120,128,.16);}',
     '#sg5PresaleAnalysis .pv-cmp-fill{position:absolute;top:0;bottom:0;border-radius:999px;min-width:10px;',
-    '  background:linear-gradient(90deg,#3AAE95,var(--pv-teal));}',
-    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-fill{background:linear-gradient(90deg,#F1955B,var(--pv-orange));}',
+    '  background:linear-gradient(90deg,#5AC8FA,#007AFF);}',
+    '#sg5PresaleAnalysis .pv-cmp li.is-on .pv-cmp-fill{background:linear-gradient(90deg,#FF9F0A,#FF5E3A);}',
 
     /* 버튼·안내 */
     '#sg5PresaleAnalysis .pv-act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px;}',
@@ -482,6 +526,14 @@
     '  letter-spacing:-.02em;white-space:nowrap;box-sizing:border-box;cursor:pointer;}',
     '#sg5PresaleAnalysis .pv-act .copy-btn svg.ic{width:17px;height:17px;flex:0 0 auto;}',
     '#sg5PresaleAnalysis .pv-msg{margin:8px 0 0;font-size:.6rem;font-weight:700;color:var(--pv-ink3);}',
+    /* v427 · 라이트 AA — 토큰(--pv-ink3 #86868B)은 A안 값을 지키고, 화면 글자만 앱 공통 보조색(#5A6572)으로 올린다
+       (v400 이 라이트 보조글자를 #5A6572 로 두고 있어 이 몇 곳만 #86868B(3.6:1)로 뜨던 것을 맞춤) */
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-ax,',
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-money,',
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-msg{color:#5A6572;}',
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-gl,',
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-xl,',
+    ':root[data-theme="light"] #sg5PresaleAnalysis .pv-top-l{fill:#5A6572;}',
     '@media (max-width:359px){#sg5PresaleAnalysis .pv-act{grid-template-columns:minmax(0,1fr);}}',
     '#sg5PresaleAnalysis .pv-facts{margin:12px 0 0;padding:11px 12px;border-radius:14px;background:var(--pv-soft);',
     '  box-sizing:border-box;}',
@@ -589,10 +641,10 @@
     return '<div class="pv-card">'
       + '<div class="pv-eb"><i>2</i><b>돈은 언제 드나</b></div>'
       + '<p class="pv-sub">타입을 누르면 그 타입 최고 분양가 기준으로 금액이 바로 바뀝니다(발코니 확장·옵션·취득세 제외).</p>'
-      + '<div class="pv-bar" role="img" aria-label="계약금·중도금·잔금 비율">' + segs + '</div>'
+      + '<div class="pv-bar" role="img" data-ph="' + NP + '" aria-label="계약금·중도금·잔금 비율">' + segs + '</div>'
       + '<div class="pv-tabs" role="group" aria-label="타입 선택">' + tabs + '</div>'
       + '<p class="pv-money"><b>' + t.area + '</b> 최고 ' + wonFull(base) + ' 원 기준</p>'
-      + '<ol class="pv-pays">' + cards + '</ol>'
+      + '<ol class="pv-pays" data-ph="' + NP + '">' + cards + '</ol>'
       + '<p class="pv-pr-hint">' + hint + '</p>'
       + '</div>';
   }
@@ -898,71 +950,85 @@
       x.fillText(tt, px, py); x.textAlign = 'left';
     }
     function tw(tt, size, weight) { f(size, weight); return x.measureText(tt).width; }
+    /* v427 · A안 애플 iOS 팔레트 — 캔버스는 CSS 변수를 못 쓰므로 같은 값을 여기에 적는다 */
+    function lg(x0, y0, x1, y1, c1, c2) {
+      var g = x.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      return g;
+    }
+    /* 구간 색은 자리가 아니라 뜻으로 — 계약금 인디고-퍼플 · 중도금 애플 블루 · 잔금 애플 민트 */
+    function phaseTone(i) {
+      if (i === 0) return ['#5856D6', '#AF52DE'];
+      if (payN === 2) return ['#007AFF', '#00C7BE'];
+      if (i === payN - 1) return ['#00C7BE', '#34C759'];
+      return ['#007AFF', '#32ADE6'];
+    }
 
-    x.fillStyle = '#F2F6FB';
+    x.fillStyle = '#F5F5F7';
     x.fillRect(0, 0, CVW, cv.height);
 
     /* 배지 (최상단) */
     var cat = '부산 신규 분양 · 입주자모집공고';
     var catW = tw(cat, 30, 900) + 44;
-    x.fillStyle = 'rgba(10,132,255,.10)';
+    x.fillStyle = 'rgba(0,122,255,.10)';
     rr(64, 56, catW, 56, 28); x.fill();
-    tx(cat, 64 + 22, 56 + 37, 30, 900, '#0A63C4');
-    tx(cardDate() + ' 기준', CVW - 64, 92, 26, 700, '#8296AC', 'right');
+    tx(cat, 64 + 22, 56 + 37, 30, 900, '#0051B3');
+    tx(cardDate() + ' 기준', CVW - 64, 92, 26, 700, '#86868B', 'right');
 
     /* 제목 */
-    tx(s.name, 64, 196, 54, 900, '#0B1B33');
-    tx(s.gu + ' · 총 ' + man(s.total) + '세대 중 일반분양 ' + s.sale + '세대 · ' + s.moveLong, 64, 246, 27, 700, '#7C8CA1');
+    tx(s.name, 64, 196, 54, 900, '#1D1D1F');
+    tx(s.gu + ' · 총 ' + man(s.total) + '세대 중 일반분양 ' + s.sale + '세대 · ' + s.moveLong, 64, 246, 27, 700, '#86868B');
 
     /* 흰 카드 */
     var CX = 44, CW = CVW - 88, CY = CY0;
     var CH = cv.height - CY - 96;
     x.save();
-    x.shadowColor = 'rgba(15,42,74,.14)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
+    x.shadowColor = 'rgba(0,0,0,.10)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
     x.fillStyle = '#fff'; rr(CX, CY, CW, CH, 40); x.fill();
     x.restore();
     var L = CX + 52, R = CX + CW - 52, IW = R - L;
     var y = CY + 58;
 
     /* ① 일정 */
-    tx('① 청약 일정', L, y, 27, 900, '#0A63C4');
+    tx('① 청약 일정', L, y, 27, 900, '#0051B3');
     y += 34;
     evs.forEach(function (ev) {
       var isKey = !!ev.key;
-      if (isKey) { x.fillStyle = 'rgba(225,99,26,.09)'; rr(L - 12, y - 26, IW + 24, 56, 14); x.fill(); }
-      tx(evDate(ev), L, y + 8, 25, 900, isKey ? '#B7500F' : '#5A6B82');
-      tx(ev.t, L + 250, y + 8, 26, isKey ? 900 : 700, '#0B1B33');
+      if (isKey) { x.fillStyle = 'rgba(255,149,0,.11)'; rr(L - 12, y - 26, IW + 24, 56, 14); x.fill(); }
+      tx(evDate(ev), L, y + 8, 25, 900, isKey ? '#C93400' : '#48484A');
+      tx(ev.t, L + 250, y + 8, 26, isKey ? 900 : 700, '#1D1D1F');
       y += 70;
     });
     y += 6;
 
     /* ② 자금 */
-    tx('② 돈은 언제 드나', L, y + 16, 27, 900, '#0A63C4');
-    tx(t.area + ' ' + wonFull(t.hi) + ' 원 기준', R, y + 16, 24, 800, '#7C8CA1', 'right');
+    tx('② 돈은 언제 드나', L, y + 16, 27, 900, '#0051B3');
+    tx(t.area + ' ' + wonFull(t.hi) + ' 원 기준', R, y + 16, 24, 800, '#86868B', 'right');
     y += 44;
     var bx = L, bw = IW, bh = 30;
     s.pay.phases.forEach(function (ph, i) {
       var w = bw * ph.pct / 100;
-      x.fillStyle = i === 0 ? '#1B2A3A' : (i === 1 && payN === 3 ? '#0E7A66' : '#E1631A');
-      if (payN === 2) x.fillStyle = i === 0 ? '#1B2A3A' : '#E1631A';
-      rr(bx + (i ? 3 : 0), y, Math.max(2, w - (i ? 3 : 0)), bh, 6); x.fill();
+      var segW = Math.max(2, w - (i ? 3 : 0));
+      var c = phaseTone(i);
+      x.fillStyle = lg(bx + (i ? 3 : 0), 0, bx + (i ? 3 : 0) + segW, 0, c[0], c[1]);
+      rr(bx + (i ? 3 : 0), y, segW, bh, 6); x.fill();
       bx += w;
     });
     y += bh + 26;
     s.pay.phases.forEach(function (ph, i) {
       var amt = pctV(t.hi, ph.pct);
-      x.fillStyle = i === 0 ? '#1B2A3A' : (i === 1 && payN === 3 ? '#0E7A66' : '#E1631A');
-      if (payN === 2) x.fillStyle = i === 0 ? '#1B2A3A' : '#E1631A';
+      var c2 = phaseTone(i);
+      x.fillStyle = lg(0, y - 8, 0, y + 26, c2[0], c2[1]);
       rr(L, y - 8, 5, 34, 3); x.fill();
-      tx(ph.label + ' ' + ph.pct + '%', L + 20, y + 16, 26, 800, '#5A6B82');
-      tx(wonFull(amt) + ' 원', L + 210, y + 16, 28, 900, '#0B1B33');
-      tx(ph.when, R, y + 16, 22, 700, '#8A94A6', 'right');
+      tx(ph.label + ' ' + ph.pct + '%', L + 20, y + 16, 26, 800, '#48484A');
+      tx(wonFull(amt) + ' 원', L + 210, y + 16, 28, 900, '#1D1D1F');
+      tx(ph.when, R, y + 16, 22, 700, '#86868B', 'right');
       y += 92;
     });
     y += 4;
 
     /* ③ 타입별 */
-    tx('③ 타입별 분양가', L, y + 16, 27, 900, '#0A63C4');
+    tx('③ 타입별 분양가', L, y + 16, 27, 900, '#0051B3');
     y += 44;
     var alo = Infinity, ahi = -Infinity;
     s.types.forEach(function (tp) { alo = Math.min(alo, tp.lo); ahi = Math.max(ahi, tp.hi); });
@@ -970,14 +1036,15 @@
     var asp = ab - aa;
     var barL = L + 300, barW = R - barL - 150;
     s.types.forEach(function (tp) {
-      tx(tp.area, L, y + 18, 26, 900, '#0B1B33');
-      tx(tp.n + '세대', L + 110, y + 18, 21, 700, '#8A94A6');
+      tx(tp.area, L, y + 18, 26, 900, '#1D1D1F');
+      tx(tp.n + '세대', L + 110, y + 18, 21, 700, '#86868B');
       var bl = (tp.lo / 1e8 - aa) / asp * barW;
       var bw2 = (tp.hi - tp.lo) / 1e8 / asp * barW;
-      x.fillStyle = 'rgba(120,140,165,.14)'; rr(barL, y + 4, barW, 16, 8); x.fill();
-      x.fillStyle = isKeyType(tp) ? '#E1631A' : '#0E7A66';
-      rr(barL + Math.max(0, bl), y + 4, Math.max(12, bw2), 16, 8); x.fill();
-      tx(eok2(tp.lo) + ' ~ ' + eok2(tp.hi), R, y + 18, 22, 900, isKeyType(tp) ? '#B7500F' : '#0B1B33', 'right');
+      x.fillStyle = 'rgba(120,120,128,.16)'; rr(barL, y + 4, barW, 16, 8); x.fill();
+      var bfx = barL + Math.max(0, bl), bfw = Math.max(12, bw2);
+      x.fillStyle = isKeyType(tp) ? lg(bfx, 0, bfx + bfw, 0, '#FF9F0A', '#FF5E3A') : lg(bfx, 0, bfx + bfw, 0, '#5AC8FA', '#007AFF');
+      rr(bfx, y + 4, bfw, 16, 8); x.fill();
+      tx(eok2(tp.lo) + ' ~ ' + eok2(tp.hi), R, y + 18, 22, 900, isKeyType(tp) ? '#C93400' : '#1D1D1F', 'right');
       y += 62;
     });
     y += 6;
@@ -985,33 +1052,33 @@
     /* ④ 실거래 또는 3곳 비교 */
     if (s.trade) {
       var tr = s.trade;
-      tx('④ 옆 단지 실거래와 비교', L, y + 16, 27, 900, '#0A63C4');
+      tx('④ 옆 단지 실거래와 비교', L, y + 16, 27, 900, '#0051B3');
       y += 44;
-      x.fillStyle = 'rgba(225,99,26,.10)'; rr(L, y - 4, IW, 46, 12); x.fill();
-      tx(tr.bandName + ' ' + eok2f(tr.band[0]) + ' ~ ' + eok2f(tr.band[1]), L + 16, y + 27, 24, 900, '#B7500F');
+      x.fillStyle = 'rgba(255,149,0,.11)'; rr(L, y - 4, IW, 46, 12); x.fill();
+      tx(tr.bandName + ' ' + eok2f(tr.band[0]) + ' ~ ' + eok2f(tr.band[1]), L + 16, y + 27, 24, 900, '#C93400');
       y += 62;
-      tx(tr.name + ' ' + tr.area + ' ' + tr.rangeLabel + ' ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)', L, y + 14, 22, 700, '#5A6B82');
+      tx(tr.name + ' ' + tr.area + ' ' + tr.rangeLabel + ' ' + tr.n + '건(해제 ' + tr.cancelled + '건 제외)', L, y + 14, 22, 700, '#48484A');
       y += 34;
-      tx('최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#0B1B33');
+      tx('최고 ' + wonMan(tr.top) + ' 원 (' + tr.topWhen + ') · ' + tr.recentLabel + ' ' + wonMan(tr.recent) + ' 원', L, y + 14, 22, 800, '#1D1D1F');
       y += 30;
-      tx((tradeKind(tr) === 'in' ? '' : '분양가가 ') + tradeGapText(tr), L, y + 12, 22, 900, tradeKind(tr) === 'lo' ? '#0E7A66' : '#B7500F');
+      tx((tradeKind(tr) === 'in' ? '' : '분양가가 ') + tradeGapText(tr), L, y + 12, 22, 900, tradeKind(tr) === 'lo' ? '#00796B' : '#C93400');
       y += 42;
     } else {
-      tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0A63C4');
+      tx('④ 이번 달 부산 신규 분양 3곳', L, y + 16, 27, 900, '#0051B3');
       y += 48;
       SITES.forEach(function (zz) {
         var l2 = 0, h2 = 0;
         zz.types.forEach(function (tp) { l2 = l2 === 0 ? tp.lo : Math.min(l2, tp.lo); h2 = Math.max(h2, tp.hi); });
-        tx(zz.name, L, y + 16, 23, zz === s ? 900 : 700, zz === s ? '#B7500F' : '#5A6B82');
-        tx(eok2(l2) + ' ~ ' + eok2(h2), R, y + 16, 23, 800, zz === s ? '#B7500F' : '#0B1B33', 'right');
+        tx(zz.name, L, y + 16, 23, zz === s ? 900 : 700, zz === s ? '#C93400' : '#48484A');
+        tx(eok2(l2) + ' ~ ' + eok2(h2), R, y + 16, 23, 800, zz === s ? '#C93400' : '#1D1D1F', 'right');
         y += 44;
       });
       y += 8;
     }
 
     /* 꼬리 — 로고 줄 없이 근거·버전만. 남는 높이만큼 잘라 빈 자리가 생기지 않게 한다 */
-    tx('청약홈 입주자모집공고(2026. 12. 11.) · 국토교통부 실거래가 공개시스템', 64, cv.height - 54, 23, 700, '#8296AC');
-    tx((window.SG5_BUILD_VERSION || 'v410'), CVW - 64, cv.height - 54, 22, 800, '#A9B7C8', 'right');
+    tx('청약홈 입주자모집공고(2026. 12. 11.) · 국토교통부 실거래가 공개시스템', 64, cv.height - 54, 23, 700, '#86868B');
+    tx((window.SG5_BUILD_VERSION || 'v410'), CVW - 64, cv.height - 54, 22, 800, '#8E8E93', 'right');
 
     try { return cv.toDataURL('image/png'); } catch (e) { return null; }
   }

@@ -32,9 +32,8 @@
 :root[data-theme="light"] .ig2-note { color: #5E6877 !important; }
 :root[data-theme="light"] .ig2-gauge-axis span:not(.b2) { color: #5E6877 !important; }
 
-/* 분양 분석 — 잔금/중도금/분양가 강조 주황 #E1631A 3.15~3.17 → #B5480F 4.85~4.89 */
-:root[data-theme="light"] #sg5PresaleAnalysis .pv-pay.bal .pv-pay-v,
-:root[data-theme="light"] #sg5PresaleAnalysis .pv-pr.is-key .pv-pr-v { color: #B5480F !important; }
+/* 분양 분석 — v427 애플 팔레트: 잔금은 민트 계열(#00796B · 흰 4.80), 주력 타입은 선셋 오렌지 계열(#C93400 · 흰 4.79 / 주황 박스 위 4.4) */
+:root[data-theme="light"] #sg5PresaleAnalysis .pv-pay.bal .pv-pay-v { color: #00796B !important; }
 /* "30 분양 예정" 숫자 #B45309/#F0F0F1 4.41 → #8A5A00 5.20 */
 :root[data-theme="light"] #sg5PreSaleSum > span.is-plan b { color: #8A5A00 !important; }
 /* "9 진행 중" #D93025/#F0F0F1 4.19 → #C0271E 5.19 */
