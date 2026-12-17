@@ -8,7 +8,7 @@
   v405.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
   ────────────────────────────────────────────────────────────────────────────
   · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
-    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4205"> 를 만들어 불러온다.
+    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4340"> 를 만들어 불러온다.
   · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
     동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
     document.write() 가 무시되어 window.vw 가 생기지 않는다.
@@ -140,6 +140,13 @@
   var NEAR_MAX = 12;    /* 모바일 WebGL 부하 상한 */
   var LABEL_MAX = 8;    /* 주변 구역 이름표 상한 */
   var READY_TIMEOUT = 30000;
+  /* v434 — 이름표 선명도.
+     Cesium label 은 font 크기 그대로 비트맵 텍스처를 만들고 scaleByDistance 로 축소·보간한다.
+     12px/15px 텍스처를 0.6~1.15 로 늘였다 줄이면 폰 고해상도 화면에서 글자가 뭉개진다.
+     → 텍스처를 2배(26px/30px)로 만들고 scale 을 절반으로 낮춰 화면상 크기는 그대로 두되
+       픽셀 밀도만 2배로 올린다. backgroundPadding 도 텍스처 픽셀 기준이라 함께 2배. */
+  var LBL_FONT_MINE = '700 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  var LBL_FONT_NEAR = '700 26px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var DOMAIN = 'seogeumsa5-guide.vercel.app';
   /* v405.2 — 브이월드 스크립트에 넘기는 domain 값은 스킴까지 포함해야 한다.
      (호스트만 넘기면 엔진이 하위 스크립트를 http:// 로 내려 https 화면에서 혼합 콘텐츠로 막힌다) */
@@ -410,19 +417,18 @@
             position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
             label: {
               text: mine ? '서금사5구역' : shortName(z.n),
-              font: mine ? '700 15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
-                : '600 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif',
-              fillColor: mine ? C.Color.WHITE : C.Color.fromCssColorString('#0F295C'),
+              font: mine ? LBL_FONT_MINE : LBL_FONT_NEAR,
+              fillColor: mine ? C.Color.WHITE : C.Color.fromCssColorString('#0B1F47'),
               showBackground: true,
               backgroundColor: mine
-                ? C.Color.fromCssColorString('#0F295C').withAlpha(0.9)
-                : C.Color.WHITE.withAlpha(0.82),
-              backgroundPadding: new C.Cartesian2(mine ? 9 : 6, mine ? 6 : 4),
+                ? C.Color.fromCssColorString('#0F295C').withAlpha(0.95)
+                : C.Color.WHITE.withAlpha(0.94),
+              backgroundPadding: new C.Cartesian2(mine ? 18 : 13, mine ? 11 : 8),
               verticalOrigin: C.VerticalOrigin.CENTER,
               horizontalOrigin: C.HorizontalOrigin.CENTER,
               heightReference: C.HeightReference.CLAMP_TO_GROUND,
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
-              scaleByDistance: new C.NearFarScalar(400, mine ? 1.15 : 1, 5000, mine ? 0.85 : 0.6),
+              scaleByDistance: new C.NearFarScalar(400, mine ? 0.58 : 0.50, 5000, mine ? 0.45 : 0.34),
               distanceDisplayCondition: new C.DistanceDisplayCondition(0, mine ? 12000 : 3600)
             }
           });
@@ -581,16 +587,16 @@
           position: C.Cartesian3.fromDegrees(lab[1], lab[0]),
           label: {
             text: shortName(z.n),
-            font: '600 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif',
-            fillColor: C.Color.fromCssColorString('#0F295C'),
+            font: LBL_FONT_NEAR,
+            fillColor: C.Color.fromCssColorString('#0B1F47'),
             showBackground: true,
-            backgroundColor: C.Color.WHITE.withAlpha(0.82),
-            backgroundPadding: new C.Cartesian2(6, 4),
+            backgroundColor: C.Color.WHITE.withAlpha(0.94),
+            backgroundPadding: new C.Cartesian2(13, 8),
             verticalOrigin: C.VerticalOrigin.CENTER,
             horizontalOrigin: C.HorizontalOrigin.CENTER,
             heightReference: C.HeightReference.CLAMP_TO_GROUND,
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
-            scaleByDistance: new C.NearFarScalar(400, 1, 5000, 0.6),
+            scaleByDistance: new C.NearFarScalar(400, 0.50, 5000, 0.34),
             distanceDisplayCondition: new C.DistanceDisplayCondition(0, 3600)
           }
         });
@@ -758,6 +764,34 @@
     state.ready = true;
     state.failed = false;
 
+    /* v434 — 폰 고해상도(DPR) 반영.
+       Cesium 은 기본이 1x(useBrowserRecommendedResolution)라 DPR 2~3 폰에서 캔버스를
+       CSS 픽셀만큼만 그린 뒤 화면이 늘려 표시한다 → 이름표·경계·건물이 뭉개진다.
+       resolutionScale 을 DPR(최대 2)로 올려 백킹 스토어를 키운다. */
+    try {
+      var dpr = Number(W.devicePixelRatio) || 1;
+      var cap = Math.max(1, Math.min(dpr, 2));
+      var hosts = [viewer, viewer._cesiumWidget, viewer.cesiumWidget, viewer.widget];
+      for (var hi = 0; hi < hosts.length; hi++) {
+        var h = hosts[hi];
+        if (!h || typeof h.resolutionScale === 'undefined') continue;
+        /* useBrowserRecommendedResolution=false 면 이미 DPR 배율로 그린다 → 곱해지지 않게 나눔 */
+        var base = (h.useBrowserRecommendedResolution === false) ? dpr : 1;
+        var want = Math.round((cap / base) * 100) / 100;
+        if (want < 0.5) want = 0.5;
+        try { h.resolutionScale = want; } catch (e) { continue; }
+        if (Math.abs(Number(h.resolutionScale) - want) < 0.01) {
+          state.pixelRatio = Math.round(h.resolutionScale * base * 100) / 100;
+          break;
+        }
+      }
+      if (typeof viewer.resize === 'function') viewer.resize();
+      if (!state.pixelRatio) state.pixelRatio = 1;
+      note('resolution-scale', 'dpr=' + dpr + ' applied=' + state.pixelRatio);
+    } catch (e) {
+      note('resolution-scale-error', String(e && e.message || e));
+    }
+
     /* facility_build = 브이월드 3차원 입체모형 건물 */
     var building = false;
     try { building = layerToggle('facility_build', true); } catch (e) {}
@@ -775,6 +809,7 @@
       polylines: drawn.polylines || 0,
       labels: drawn.labels || 0,
       cesium: !!drawn.cesium,
+      pixelRatio: state.pixelRatio || 1,
       drawError: drawn.drawError || '',
       drawErrorMsg: drawn.drawError || ''
     };
