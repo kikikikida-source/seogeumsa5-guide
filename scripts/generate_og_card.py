@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v446 · 1200×630 가로형 초큰글씨 판)
+"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v447 · 1200×630 가로형 초큰글씨 + 반투명 글래스 판)
 
 `assets/og-card-v3.png` (1200x630 가로) 를 실제 데이터로 매일 다시 그린다.
 카톡 링크 미리보기 창이 약 1.91:1~2:1 가로 비율이라 900×900 정사각은 아래가 잘린다(2026-12-17 제보).
@@ -357,6 +357,38 @@ body {
 .ell { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 """
 
+# ── 반투명 글래스(v447) ─────────────────────────────────────────────────
+# 뒤쪽 미드나잇 블루 그라데이션과 은은한 글로우가 비치는 유리 질감.
+# 색 정체성은 태그 칩과 테두리의 옅은 색기로만 남기고, 바탕은 투명하게 비친다.
+GLASS = {
+    'card': (
+        'background:linear-gradient(135deg,rgba(255,255,255,0.13) 0%,rgba(56,189,248,0.10) 16%,'
+        'rgba(15,36,82,0.38) 48%,rgba(15,36,82,0.30) 100%);'
+        'backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);'
+        'border:1px solid rgba(148,197,255,0.32);'
+        'box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 14px 34px rgba(2,6,23,0.36);'
+    ),
+    'row': (
+        'background:linear-gradient(120deg,rgba(255,255,255,0.11) 0%,rgba(15,36,82,0.36) 42%,'
+        'rgba(15,36,82,0.28) 100%);'
+        'backdrop-filter:blur(9px) saturate(130%);-webkit-backdrop-filter:blur(9px) saturate(130%);'
+        'border:1px solid rgba(148,197,255,0.28);'
+        'box-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 8px 22px rgba(2,6,23,0.26);'
+    ),
+    # 상자마다 옅게 남기는 색기(테두리) — 일정 앰버 · 뉴스 스카이 · 시세 그린
+    'row_border': {
+        'sched': 'border-color:rgba(251,191,36,0.38);',
+        'news': 'border-color:rgba(56,189,248,0.38);',
+        'market': 'border-color:rgba(74,222,128,0.38);',
+    },
+}
+
+GLOWS = """
+  <div style="position:absolute;left:5%;top:38%;width:560px;height:340px;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.16),transparent 70%);"></div>
+  <div style="position:absolute;left:2%;top:74%;width:640px;height:320px;background:radial-gradient(ellipse at 45% 50%,rgba(52,211,153,0.14),transparent 72%);"></div>
+  <div style="position:absolute;left:30%;top:16%;width:560px;height:280px;background:radial-gradient(ellipse at 50% 50%,rgba(99,102,241,0.14),transparent 74%);"></div>
+"""
+
 STAGE_BAR = """
 <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-top:14px;">
   <div style="height:18px;border-radius:999px;background:#3b82f6;"></div>
@@ -398,6 +430,7 @@ def build_html(today, sched, news, market, comic, path_d):
 <div style="width:1200px;height:630px;background:radial-gradient(circle at 88% 14%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:26px 28px;display:flex;gap:22px;position:relative;overflow:hidden;">
 
   <div style="position:absolute;right:-70px;top:-90px;width:460px;height:460px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
+{GLOWS}
 
   <!-- 왼쪽 : 인사말 · 제목 / 현재 사업단계 / 일정·뉴스·시세 -->
   <div style="width:894px;flex:1 1 894px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:13px;">
@@ -411,25 +444,25 @@ def build_html(today, sched, news, market, comic, path_d):
       </h1>
     </div>
 
-    <div style="background:rgba(15,23,42,0.9);border:1.5px solid rgba(52,211,153,0.5);border-radius:24px;padding:18px 22px 20px;">
+    <div style="{GLASS['card']}border-radius:24px;padding:18px 22px 20px;">
       <div style="font-size:22px;font-weight:800;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
       <div style="font-size:46px;font-weight:800;color:#ffffff;margin-top:8px;letter-spacing:-2px;line-height:1.1;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
       {STAGE_BAR}
     </div>
 
     <div style="display:flex;flex-direction:column;gap:12px;">
-      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(251,191,36,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+      <div style="{GLASS['row']}{GLASS['row_border']['sched']}border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
         <span class="tag" style="background:#FBBF24;">일정</span>
         <span class="ell" data-fit data-full="{sched_what}" style="font-size:38px;font-weight:800;color:#ffffff;letter-spacing:-1.2px;">{sched_what}</span>
         <span style="font-size:38px;font-weight:900;color:{sched_tone};white-space:nowrap;letter-spacing:-1.2px;">{sched_d}</span>
         <span style="font-size:24px;color:#cbd5e1;font-weight:700;white-space:nowrap;">{sched_when}</span>
       </div>
-      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(56,189,248,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+      <div style="{GLASS['row']}{GLASS['row_border']['news']}border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
         <span class="tag" style="background:#38BDF8;">뉴스</span>
         <span class="ell" data-fit="hard" data-full="{news_title}" style="font-size:38px;font-weight:800;color:#ffffff;letter-spacing:-1.2px;">{news_title}</span>
         <span style="font-size:24px;font-weight:800;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
       </div>
-      <div style="background:rgba(15,23,42,0.82);border:1.5px solid rgba(74,222,128,0.45);border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
+      <div style="{GLASS['row']}{GLASS['row_border']['market']}border-radius:18px;padding:15px 20px;display:flex;align-items:center;gap:14px;">
         <span class="tag" style="background:#4ADE80;">시세</span>
         <span style="font-size:38px;font-weight:800;color:#ffffff;white-space:nowrap;letter-spacing:-1.2px;">{market_head} <b style="color:#4ADE80;">{market_price}</b></span>
         <span style="font-size:24px;color:#cbd5e1;font-weight:700;white-space:nowrap;margin-left:auto;">{comic_short}</span>
