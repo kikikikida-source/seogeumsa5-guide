@@ -1054,6 +1054,14 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
 
   W.sg5AptDetail = {
     open: openApt, close: closeApt, state: ATS, dong: DONG,
+    /* v433 — 3단계 지역 조회가 같은 인덱스·구 데이터·동 뷰를 그대로 쓴다 */
+    index: function () { return IDX; },
+    loadIndex: loadIndex, loadGu: loadGu, refresh: ensureUI,
+    dongs: function (gu) {
+      var s = {};
+      (IDX || []).forEach(function (x) { if (x.g === gu) s[x.d] = 1; });
+      return Object.keys(s).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    },
     openByName: function (name, dong, gu) { return loadIndex().then(function () { var it = findIdxByName(name, dong, gu); if (it) openApt(it); return it; }); }
   };
 })();
