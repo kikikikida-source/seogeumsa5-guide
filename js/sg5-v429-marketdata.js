@@ -101,12 +101,12 @@
       '#sg5MarketDataAnalysis{',
       '--mda-blue:#007AFF;--mda-blue2:#0A58CA;--mda-indigo:#5856D6;--mda-mint:#00C7BE;--mda-green:#34C759;',
       '--mda-orange:#FF9500;--mda-sunset:#FF6B35;--mda-red:#FF3B30;',
-      '--mda-ink:#1D1D1F;--mda-ink2:#6E6E73;--mda-ink3:#8E8E93;',
+      '--mda-ink:#1D1D1F;--mda-ink2:#6E6E73;--mda-ink3:#6E6E73;',
       '--mda-card:#FFFFFF;--mda-soft:#F2F2F7;--mda-seg:#E9E9EE;--mda-segink:#56565B;--mda-line:rgba(60,60,67,.13);',
       '--mda-grid:rgba(60,60,67,.12);--mda-axis:#6E6E73;--mda-mean:#48484A;',
       '--mda-bandok:rgba(0,199,190,.14);--mda-bandwarn:rgba(255,59,48,.10);',
       '--mda-tipbg:rgba(28,28,30,.94);--mda-tipfg:#FFFFFF;--mda-rule:rgba(60,60,67,.42);',
-      '--mda-frame:#1C1C1E;--mda-cellink:#FFFFFF;--mda-warmink:#1C0700;',
+      '--mda-frame:#1C1C1E;--mda-cellink:#FFFFFF;--mda-warmink:#000000;',
       '--mda-glass1:rgba(255,255,255,.86);--mda-glass2:rgba(255,255,255,.52);--mda-glassbd:rgba(255,255,255,.9);',
       '--mda-shadow:0 2px 10px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.045);',
       '--mda-shadow-sm:0 1px 3px rgba(0,0,0,.06);}',
@@ -119,7 +119,7 @@
       '--mda-grid:rgba(255,255,255,.09);--mda-axis:#A1A1A6;--mda-mean:#C7C7CC;',
       '--mda-bandok:rgba(99,230,218,.12);--mda-bandwarn:rgba(255,69,58,.13);',
       '--mda-tipbg:rgba(58,58,60,.96);--mda-tipfg:#FFFFFF;--mda-rule:rgba(255,255,255,.38);',
-      '--mda-frame:#000;--mda-cellink:#FFFFFF;--mda-warmink:#1C0700;',
+      '--mda-frame:#000;--mda-cellink:#FFFFFF;--mda-warmink:#000000;',
       '--mda-glass1:rgba(255,255,255,.10);--mda-glass2:rgba(255,255,255,.04);--mda-glassbd:rgba(255,255,255,.14);',
       '--mda-shadow:0 2px 10px rgba(0,0,0,.5);',
       '--mda-shadow-sm:0 1px 3px rgba(0,0,0,.5);}',
@@ -226,15 +226,15 @@
       '#sg5MarketDataAnalysis .mda-cell.on{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 10px rgba(0,0,0,.05);z-index:2;}',
       '#sg5MarketDataAnalysis .mda-cell.on::after{content:"";position:absolute;inset:0;border-radius:3px;box-shadow:0 0 18px rgba(255,255,255,.28);pointer-events:none;}',
       '#sg5MarketDataAnalysis .mda-cell:focus-visible{outline:2px solid #fff;outline-offset:-4px;}',
-      '#sg5MarketDataAnalysis .mda-cell.up2{background:linear-gradient(155deg,#FF5E52,#E02418);color:var(--mda-warmink);}',
+      '#sg5MarketDataAnalysis .mda-cell.up2{background:linear-gradient(155deg,#FF5E52,#E8291C);color:var(--mda-warmink);}',
       '#sg5MarketDataAnalysis .mda-cell.up{background:linear-gradient(155deg,#FF8A3D,#FF9500);color:var(--mda-warmink);}',
-      '#sg5MarketDataAnalysis .mda-cell.flat{background:linear-gradient(155deg,#8E8E93,#48484A);color:#fff;}',
-      '#sg5MarketDataAnalysis .mda-cell.down{background:linear-gradient(155deg,#0A84FF,#0066CC);color:#fff;}',
-      '#sg5MarketDataAnalysis .mda-cell.down2{background:linear-gradient(155deg,#7A78F0,#4A48C4);color:#fff;}',
-      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.up2{background:linear-gradient(155deg,#FF6961,#D81E12);}',
+      '#sg5MarketDataAnalysis .mda-cell.flat{background:linear-gradient(155deg,#6E6E73,#48484A);color:#fff;}',
+      '#sg5MarketDataAnalysis .mda-cell.down{background:linear-gradient(155deg,#0066CC,#004A99);color:#fff;}',
+      '#sg5MarketDataAnalysis .mda-cell.down2{background:linear-gradient(155deg,#5E5CE6,#4A48C4);color:#fff;}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.up2{background:linear-gradient(155deg,#FF6961,#E5331F);}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.up{background:linear-gradient(155deg,#FFA24D,#FF8800);}',
-      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.flat{background:linear-gradient(155deg,#7C7C80,#48484A);}',
-      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.down{background:linear-gradient(155deg,#2B95FF,#0A6FD6);}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.flat{background:linear-gradient(155deg,#636366,#3A3A3C);}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.down{background:linear-gradient(155deg,#0066CC,#004A99);}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-cell.down2{background:linear-gradient(155deg,#5E5CE6,#4A48C4);}',
       /* 단지 상세 알약 카드 */
       '#sg5MarketDataAnalysis .mda-detail{margin-top:10px;border-radius:18px;padding:12px 13px;background:var(--mda-soft);border:1px solid var(--mda-line);transition:opacity .22s ease,transform .26s cubic-bezier(.32,.72,0,1);}',
@@ -708,9 +708,9 @@
     if (ST.expanded) html += tableHtml(tl, ST.pick);
     html += '<div class="mda-legend"><span><i style="background:linear-gradient(155deg,#FF5E52,#E02418)"></i>상승 3%↑</span>'
       + '<span><i style="background:linear-gradient(155deg,#FF8A3D,#FF9500)"></i>상승</span>'
-      + '<span><i style="background:linear-gradient(155deg,#8E8E93,#48484A)"></i>보합</span>'
-      + '<span><i style="background:linear-gradient(155deg,#0A84FF,#0066CC)"></i>하락</span>'
-      + '<span><i style="background:linear-gradient(155deg,#7A78F0,#4A48C4)"></i>하락 3%↓</span></div>';
+      + '<span><i style="background:linear-gradient(155deg,#6E6E73,#48484A)"></i>보합</span>'
+      + '<span><i style="background:linear-gradient(155deg,#0066CC,#004A99)"></i>하락</span>'
+      + '<span><i style="background:linear-gradient(155deg,#5E5CE6,#4A48C4)"></i>하락 3%↓</span></div>';
     html += '<p class="mda-note"><b>블록 크기 = 최근 12개월 거래 건수</b>, 색 = 직전 6개월(2025.12.18~2026.05) 대비 최근 6개월(2026.06~11) 평당가 중위값 등락률입니다. 블록을 누르면 아래 카드에 그 단지의 평당가·거래가 나옵니다.</p>';
     html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 2026-12-17 내려받음). 전용면적 전체 거래의 평당가 기준, 계약해제 제외. 시도별 자료제공 계약일자 범위가 최대 1년이라 등락률은 6개월 대 6개월로 산출했습니다.</p>';
     return html + '</section>';
