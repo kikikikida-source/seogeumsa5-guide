@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v443";
+      window.SG5_BUILD_VERSION = "v444";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -1579,7 +1579,8 @@ window.SG5Share = (function () {
     if (m) { m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 4000); }
   }
   window.wkShare = function () {
-    var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href;
+    var url = (typeof window.sg5PageShareUrl === 'function') ? window.sg5PageShareUrl()
+      : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href);
     var text = wkText();
     try {
       if (typeof sg5ShareLinkVia === 'function') {
@@ -1596,7 +1597,8 @@ window.SG5Share = (function () {
     } else { wkCopy(); }
   };
   window.wkCopy = function () {
-    var text = wkText() + '\n' + ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href);
+    var text = wkText() + '\n' + ((typeof window.sg5PageShareUrl === 'function') ? window.sg5PageShareUrl()
+      : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.href));
     var done = function () { wkMsg('요약을 복사했습니다. 카톡에 붙여 넣으세요.'); };
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -7222,6 +7224,36 @@ window.SG5Share = (function () {
        ============================================================ */
     var PAGE_URL = 'https://seogeumsa5-guide.vercel.app';
 
+    /* ── v444 · 공유 주소에는 og:image 의 ?v= 버전을 붙인다 ─────────────────
+       카톡은 같은 주소의 링크 미리보기(og:image)를 오래 캐시해, 설정 › 이웃에게
+       알리기로 보내도 예전 카톡 카드가 계속 뜨는 제보가 있었다. og:image 의 ?v= 는
+       매일 아침 scripts/generate_og_card.py 가 YYYYMMDD 로 갱신하므로, 공유 주소도
+       같은 값을 달고 나가면 날마다 새 카드로 뜬다(v443 신문 공유와 같은 규칙).
+       og:image 에 ?v= 가 없으면 예전처럼 기본 주소를 쓴다.
+       해시(#share 등)를 넘기면 ?v= 뒤에 붙여 딥링크를 살린다. */
+    var SG5_SHARE_BASE_URL = 'https://seogeumsa5-guide.vercel.app/';
+
+    function sg5ShareVersion() {
+      try {
+        var el = document.querySelector('meta[property="og:image"]');
+        var c = el && el.getAttribute('content');
+        var m = c ? /[?&]v=([0-9A-Za-z._-]+)/.exec(c) : null;
+        return m ? m[1] : '';
+      } catch (e) { return ''; }
+    }
+
+    function sg5PageShareUrl(hash) {
+      var v = sg5ShareVersion();
+      var url = v ? (SG5_SHARE_BASE_URL + '?v=' + encodeURIComponent(v)) : SG5_SHARE_BASE_URL;
+      if (hash) {
+        var h = String(hash);
+        url += (h.charAt(0) === '#' ? h : '#' + h);
+      }
+      return url;
+    }
+    window.sg5PageShareUrl = sg5PageShareUrl;
+    window.sg5ShareVersion = sg5ShareVersion;
+
     function setTxt(id, v) {
       var el = document.getElementById(id);
       if (el) el.textContent = v;
@@ -7413,7 +7445,7 @@ window.SG5Share = (function () {
         '· 1+1 분양 예상 분담금: ' + won(twoPay),
         '· 현금청산 시 권리가액: ' + won(currentAsset),
         '※ 추정치입니다. 실제 분담금은 관리처분계획(안)과 개별 통지서로 확정됩니다.',
-        PAGE_URL
+        sg5PageShareUrl()
       ].join('\n');
     }
 
@@ -7494,12 +7526,12 @@ window.SG5Share = (function () {
     }
 
     function copyPageLink() {
-      copyText(PAGE_URL, document.getElementById('copyLinkMsg'), SG5ICON('check') + ' 링크를 복사했습니다.');
+      copyText(sg5PageShareUrl(), document.getElementById('copyLinkMsg'), SG5ICON('check') + ' 링크를 복사했습니다.');
     }
 
     /* 안내 없이 조용히 주소만 클립보드에 넣어 둔다 (카드 모달과 함께 쓸 때) */
     function copyPageLinkQuiet() {
-      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+      var url = sg5PageShareUrl();
       try {
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(url)['catch'](function () {});
@@ -7523,7 +7555,7 @@ window.SG5Share = (function () {
          WebView 의 shouldOverrideUrlLoading 이 intent: 를 가로채 startActivity 하므로
          페이지 URL 은 그대로 남는다. */
     function sg5AppShareLink(url) {
-      var link = (typeof url === 'string' && url) ? url : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/');
+      var link = (typeof url === 'string' && url) ? url : sg5PageShareUrl();
       var intentUrl = 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=' + encodeURIComponent(link);
       var kakao = true;
       try {
@@ -7540,7 +7572,7 @@ window.SG5Share = (function () {
 
     /* 링크·문구 공유 공통 경로 — 전용 앱·카톡 인앱은 카톡 공유 인텐트, 모바일 브라우저는 OS 공유 시트 */
     function sg5ShareLinkVia(url, text, title) {
-      var link = (typeof url === 'string' && url) ? url : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/');
+      var link = (typeof url === 'string' && url) ? url : sg5PageShareUrl();
       var isAndroid = /Android/i.test(navigator.userAgent || '');
       if (window.SG5Android || (isAndroid && !navigator.share)) {
         sg5AppShareLink(link);
@@ -7570,7 +7602,8 @@ window.SG5Share = (function () {
        경우가 없도록 마지막에는 반드시 링크가 복사되고 안내 문구가 뜬다.
        돌려주는 값: 'intent' | 'share' | 'copy' */
     window.sg5ShareSiteLink = function (text) {
-      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : (location.origin + '/');
+      /* v444 — 주소에 og:image 의 ?v= 를 붙여 카톡이 새 미리보기 카드를 그리게 한다 */
+      var url = sg5PageShareUrl();
       var msg = document.getElementById('copyLinkMsg');
       var t = text || '서금사5구역 조합원 안내 페이지';
       if (window.SG5Android) {
@@ -7607,7 +7640,7 @@ window.SG5Share = (function () {
 
     /* 문자 앱이 안 열리는 인앱 브라우저에서도 먹통이 되지 않도록 본문을 복사해 둔다 */
     window.sg5SendSms = function () {
-      var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+      var url = sg5PageShareUrl();
       var body = '서금사5구역 조합원 안내 ' + url;
       setTimeout(function () {
         try {
@@ -9947,7 +9980,8 @@ window.SG5Share = (function () {
       }
 
       window.sharePageAndCount = function () {
-        var url = (typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/';
+        var url = (typeof window.sg5PageShareUrl === 'function') ? window.sg5PageShareUrl()
+          : ((typeof PAGE_URL === 'string' && PAGE_URL) ? PAGE_URL : location.origin + '/');
         hit('shares', 1).then(function (r) { if (r && r.ok) paintStats(r.stats); }).catch(function () {});
         /* 전용 앱·카톡 인앱: 카드 모달 없이 카카오톡 링크 공유로 직행 */
         var isAndroid = /Android/i.test(navigator.userAgent || '');
@@ -11518,6 +11552,8 @@ window.SG5Share = (function () {
       }
 
       function sg5ShareUrl() {
+        /* v444 — 페이지 공통 헬퍼(window.sg5PageShareUrl)와 같은 주소를 쓴다 */
+        if (typeof window.sg5PageShareUrl === 'function') return window.sg5PageShareUrl();
         var v = sg5ShareVersion();
         return v ? (SHARE_BASE_URL + '?v=' + encodeURIComponent(v)) : SHARE_BASE_URL;
       }
@@ -15148,7 +15184,8 @@ window.SG5Share = (function () {
         }).join('');
       }
 
-            function lessonUrl() {
+      function lessonUrl() {
+        if (typeof window.sg5PageShareUrl === 'function') return window.sg5PageShareUrl();
         if (typeof PAGE_URL === 'string' && /^https:\/\//.test(PAGE_URL)) return PAGE_URL;
         return location.origin + '/';
       }
