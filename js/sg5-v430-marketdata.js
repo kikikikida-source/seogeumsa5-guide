@@ -918,7 +918,7 @@
   function histLoad() {
     if (HIST_STATE === 'loading' || HIST_STATE === 'ready') return;
     HIST_STATE = 'loading';
-    fetch('data/busan-marketdata-history.json?v=4441', { cache: 'force-cache' })
+    fetch('data/busan-marketdata-history.json?v=4481', { cache: 'force-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         HIST = j; HIST_STATE = 'ready';
@@ -1979,7 +1979,7 @@
        그려지면 폭·눈금이 튀어 보인다. history 가 없어도 1년 화면은 그린다. */
     var pMain = fetch('data/busan-marketdata.json?v=4360', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    var pHist = fetch('data/busan-marketdata-history.json?v=4471', { cache: 'force-cache' })
+    var pHist = fetch('data/busan-marketdata-history.json?v=4481', { cache: 'force-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .catch(function () { HIST_STATE = 'error'; return null; });
     return Promise.all([pMain, pHist])
