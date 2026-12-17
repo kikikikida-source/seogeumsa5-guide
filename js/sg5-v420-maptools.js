@@ -292,6 +292,97 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
   .v420-hl, .v420-me i::after { animation: none; }
   .v420-needle { transition: none; }
 }
+
+/* ══ 6. 위치 권한 안내 시트 (v426) ══════════════════════════════════════
+   현재 위치(◎)를 눌렀는데 권한이 거부돼 있을 때 — 어디를 눌러야 켜지는지
+   한 줄 경로로 알려 주고, 앱에서는 설정 화면으로 바로 보낸다. */
+.v426-perm { position: fixed; inset: 0; z-index: 9300; display: none; }
+.v426-perm.is-open { display: block; }
+.v426-perm-bd {
+  position: absolute; inset: 0; background: rgba(8, 14, 26, .40);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: v426fade .2s ease both;
+}
+.v426-perm-sheet {
+  position: absolute; left: 50%; bottom: 0; width: min(520px, 100%); box-sizing: border-box;
+  padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 26px 26px 0 0; color: #0F295C; text-align: left;
+  background: rgba(252, 253, 255, .99);
+  border-top: 1px solid rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(30px) saturate(1.9); backdrop-filter: blur(30px) saturate(1.9);
+  box-shadow: 0 -18px 44px -18px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+  max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transform: translateX(-50%); animation: v426up .3s cubic-bezier(.32, .72, 0, 1) both;
+}
+html:root[data-theme="dark"] .v426-perm-sheet {
+  background: rgba(20, 26, 36, .99); border-top-color: rgba(255, 255, 255, .14); color: #EAF1FB;
+  box-shadow: 0 -18px 44px -18px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.v426-perm-grab {
+  display: block; width: 38px; height: 5px; margin: 2px auto 11px; border-radius: 999px;
+  background: rgba(120, 120, 128, .32);
+}
+html:root[data-theme="dark"] .v426-perm-grab { background: rgba(255, 255, 255, .30); }
+.v426-perm-h { display: flex; align-items: flex-start; gap: 10px; }
+.v426-perm-ic {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(47, 123, 240, .13); color: #2F7BF0;
+}
+html:root[data-theme="dark"] .v426-perm-ic { background: rgba(96, 165, 250, .18); color: #8FC0FF; }
+.v426-perm-ic svg { width: 21px; height: 21px; display: block; }
+.v426-perm-h b { display: block; font-size: 16.5px; font-weight: 900; letter-spacing: -.035em; line-height: 1.3; }
+.v426-perm-h em {
+  display: block; margin-top: 3px; font-size: 12.5px; font-style: normal; font-weight: 600;
+  line-height: 1.5; letter-spacing: -.02em; color: #5B6B80; word-break: keep-all;
+}
+html:root[data-theme="dark"] .v426-perm-h em { color: #9DB0C7; }
+.v426-perm-x {
+  flex: 0 0 auto; margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 999px;
+  background: rgba(120, 120, 128, .16); color: #3A4759;
+  font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer;
+}
+html:root[data-theme="dark"] .v426-perm-x { background: rgba(255, 255, 255, .14); color: #DCE7F6; }
+.v426-perm-path {
+  margin: 14px 0 0; padding: 12px 13px; border-radius: 14px;
+  background: rgba(255, 255, 255, .72); border: 1px solid rgba(15, 23, 42, .07);
+}
+html:root[data-theme="dark"] .v426-perm-path {
+  background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .11);
+}
+.v426-perm-tag {
+  display: inline-block; margin-bottom: 6px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(15, 41, 92, .08); color: #23406F;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+}
+html:root[data-theme="dark"] .v426-perm-tag { background: rgba(96, 165, 250, .20); color: #BFD8FF; }
+.v426-perm-path b {
+  display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.03em;
+  line-height: 1.5; word-break: keep-all;
+}
+.v426-perm-note {
+  margin: 10px 2px 0; font-size: 11.5px; font-weight: 600; line-height: 1.55;
+  letter-spacing: -.02em; color: #6B7A8F; word-break: keep-all;
+}
+html:root[data-theme="dark"] .v426-perm-note { color: #93A6BC; }
+.v426-perm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.v426-perm-btns.is-one { grid-template-columns: 1fr; }
+.v426-perm-btn {
+  min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; cursor: pointer;
+  font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -.03em;
+  -webkit-tap-highlight-color: transparent;
+}
+.v426-perm-btn.primary { background: #2F7BF0; color: #fff; box-shadow: 0 8px 18px -8px rgba(47, 123, 240, .7); }
+.v426-perm-btn.ghost { background: rgba(120, 120, 128, .15); color: #22334A; }
+html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 255, .13); color: #DCE7F6; }
+.v426-perm-btn:active { transform: scale(.975); }
+@keyframes v426up {
+  from { transform: translate(-50%, 26px); opacity: .55; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes v426fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .v426-perm-sheet, .v426-perm-bd { animation: none; }
+}
 `;
   var styleEl = D.getElementById('sg5V420Css');
   if (!styleEl) {
@@ -769,44 +860,326 @@ html:root[data-theme="dark"] .v420-toast { background: rgba(236, 244, 255, .94);
       interactive: false, keyboard: false, zIndexOffset: 1200
     }).addTo(m);
   }
-  function locate() {
+  /* ── 6-2) 위치 권한 — 브라우저 판별 · 안내 시트 · 앱 설정 바로가기 (v426) ───
+     사용자 기기에서는 위치 권한이 꺼진 채로 쓰는 경우가 많다. 거부됐을 때
+     “허용해 주세요” 토스트만 띄우면 어디를 눌러야 하는지 알 수 없으므로,
+     ⓐ 전용 앱이면 네이티브 브릿지로 이 앱의 설정 화면을 바로 열고,
+     ⓑ 웹 브라우저면 접속 환경(Chrome·삼성·네이버·카카오톡·Safari)을 판별해
+        한 줄 경로 안내 바텀시트를 띄운다. 설정에서 돌아오면 자동으로 다시 찾는다. */
+  var PERM = { el: null, open: false, mode: '', away: 0, off: null, timer: 0 };
+
+  function hasApp() { return !!W.SG5Android; }
+  function appHas(name) {
+    var b = W.SG5Android;
+    try { return !!(b && typeof b[name] === 'function'); } catch (e) { return false; }
+  }
+  function envInfo() {
+    var u = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1);
+    var app = '';
+    if (/KAKAOTALK/i.test(u)) app = 'kakao';
+    else if (/NAVER\(inapp|NAVER\(/i.test(u)) app = 'naver';
+    else if (/Instagram|FBAN|FBAV|FBIOS|Line\/|Twitter|WhatsApp/i.test(u)) app = 'inapp';
+    var br = 'other';
+    if (/SamsungBrowser/i.test(u)) br = 'samsung';
+    else if (/Whale/i.test(u)) br = 'whale';
+    else if (/Firefox|FxiOS/i.test(u)) br = 'firefox';
+    else if (/CriOS/i.test(u)) br = 'chrome';
+    else if (ios) br = 'safari';
+    else if (/EdgA|EdgiOS/i.test(u)) br = 'edge';
+    else if (/Chrome\//i.test(u)) br = 'chrome';
+    return { ios: ios, app: app, br: br };
+  }
+  /* 접속 환경별 한 줄 경로 — tag 는 무엇으로 판별했는지, primary 는 기본 버튼 */
+  function permGuide() {
+    if (hasApp()) {
+      var can = appHas('openLocationSettings');
+      return {
+        tag: '서금사5 전용 앱',
+        path: '휴대폰 설정 → 애플리케이션 → 서금사5 안내 → 권한 → 위치 → 허용',
+        note: can
+          ? '아래 버튼을 누르면 이 앱의 설정 화면이 바로 열립니다. 위치를 ‘허용’으로 바꾸고 돌아오면 자동으로 다시 찾아요.'
+          : '위치를 ‘허용’으로 바꾼 뒤 돌아와 다시 시도해 주세요.',
+        primary: can ? 'settings' : 'retry'
+      };
+    }
+    var e = envInfo();
+    if (e.app === 'kakao') return {
+      tag: '카카오톡 안에서 열림',
+      path: '오른쪽 위 ⋯ → 다른 브라우저로 열기 → Chrome에서 위치 허용',
+      note: '카카오톡 안 브라우저는 위치를 막아요. 주소를 복사해 Chrome에 붙여넣으면 바로 됩니다.',
+      primary: 'copy'
+    };
+    if (e.app === 'naver') return {
+      tag: '네이버 앱 안에서 열림',
+      path: '오른쪽 위 ⋯ → 다른 브라우저로 열기 → Chrome에서 위치 허용',
+      note: '네이버 앱 안 브라우저에서는 위치가 열리지 않을 수 있어요. Chrome에서 열면 바로 됩니다.',
+      primary: 'copy'
+    };
+    if (e.app === 'inapp') return {
+      tag: '앱 안 브라우저',
+      path: '오른쪽 위 ⋯ → 브라우저로 열기 → 위치 허용',
+      note: '앱 안 브라우저는 위치를 막는 경우가 많아요. 주소를 복사해 Chrome에 붙여넣어 열어 주세요.',
+      primary: 'copy'
+    };
+    if (e.br === 'safari') return {
+      tag: 'Safari (아이폰)',
+      path: '설정 앱 → Safari → 위치 → 확인',
+      note: '아이폰은 설정 앱에서 Safari 위치를 켠 뒤 다시 시도해 주세요.',
+      primary: 'retry'
+    };
+    if (e.ios) return {
+      tag: '아이폰 브라우저',
+      path: '설정 앱 → 개인정보 보호 및 보안 → 위치 서비스 → 이 브라우저',
+      note: '아이폰은 위치 서비스에서 브라우저별로 허용해야 해요.',
+      primary: 'retry'
+    };
+    if (e.br === 'samsung') return {
+      tag: '삼성 인터넷',
+      path: '주소창 왼쪽 🔒 또는 ≡ → 권한 → 위치 → 허용',
+      note: '삼성 인터넷은 사이트별 권한을 주소창 왼쪽에서 바꿔요.',
+      primary: 'retry'
+    };
+    if (e.br === 'whale') return {
+      tag: '웨일',
+      path: '주소창 왼쪽 🔒 → 사이트 설정 → 위치 → 허용',
+      note: '허용으로 바꾼 뒤 돌아와 다시 시도해 주세요.',
+      primary: 'retry'
+    };
+    if (e.br === 'firefox') return {
+      tag: 'Firefox',
+      path: '주소창 왼쪽 ⓘ → 권한 → 위치 접근 허용',
+      note: '허용으로 바꾼 뒤 돌아와 다시 시도해 주세요.',
+      primary: 'retry'
+    };
+    if (e.br === 'edge') return {
+      tag: 'Edge',
+      path: '주소창 왼쪽 🔒 → 권한 → 위치 → 허용',
+      note: '허용으로 바꾼 뒤 돌아와 다시 시도해 주세요.',
+      primary: 'retry'
+    };
+    if (e.br === 'chrome') return {
+      tag: 'Chrome',
+      path: '주소창 왼쪽 🔒 → 권한 → 위치 → 허용',
+      note: '허용으로 바꾼 뒤 돌아와 다시 시도해 주세요.',
+      primary: 'retry'
+    };
+    return {
+      tag: '브라우저',
+      path: '주소창 왼쪽 자물쇠 · ⓘ → 위치 권한을 허용',
+      note: '그래도 안 되면 휴대폰 설정 → 애플리케이션 → 쓰는 브라우저 → 권한 → 위치 → 허용으로 켜 주세요.',
+      primary: 'retry'
+    };
+  }
+
+  function buildPerm() {
+    if (PERM.el) return;
+    var el = D.createElement('div');
+    el.className = 'v426-perm';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'v426PermTitle');
+    el.innerHTML =
+        '<div class="v426-perm-bd" data-perm-close></div>'
+      + '<div class="v426-perm-sheet" role="document">'
+      +   '<span class="v426-perm-grab" aria-hidden="true"></span>'
+      +   '<div class="v426-perm-h">'
+      +     '<span class="v426-perm-ic" aria-hidden="true">' + IC_TARGET + '</span>'
+      +     '<div><b id="v426PermTitle">위치 권한을 켜 주세요</b>'
+      +       '<em id="v426PermSub">현재 위치로 가려면 위치 접근을 허용해야 해요</em></div>'
+      +     '<button type="button" class="v426-perm-x" aria-label="닫기" data-close data-perm-close>✕</button>'
+      +   '</div>'
+      +   '<div class="v426-perm-path"><span class="v426-perm-tag" id="v426PermTag">브라우저</span>'
+      +     '<b id="v426PermPath"></b></div>'
+      +   '<p class="v426-perm-note" id="v426PermNote"></p>'
+      +   '<div class="v426-perm-btns" id="v426PermBtns"></div>'
+      + '</div>';
+    (D.body || D.documentElement).appendChild(el);
+    PERM.el = el;
+    el.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('[data-perm-close]')) { closePerm(); return; }
+      var b = t.closest('[data-pact]');
+      if (!b) return;
+      var act = b.getAttribute('data-pact');
+      if (act === 'retry') { haptic(7); locate({ noJump: false, retried: true }); }
+      else if (act === 'copy') { haptic(7); copyUrl(); }
+      else if (act === 'settings') { haptic(7); toSettings(); }
+    });
+  }
+
+  function openPerm() {
+    buildPerm();
+    var g = permGuide();
+    var tag = D.getElementById('v426PermTag');
+    var path = D.getElementById('v426PermPath');
+    var note = D.getElementById('v426PermNote');
+    var btns = D.getElementById('v426PermBtns');
+    if (tag) tag.textContent = g.tag;
+    if (path) path.textContent = g.path;
+    if (note) note.textContent = g.note;
+    if (btns) {
+      var retryCls = g.primary === 'retry' ? 'primary' : 'ghost';
+      var copyCls = g.primary === 'copy' ? 'primary' : 'ghost';
+      btns.className = 'v426-perm-btns';
+      if (hasApp()) {
+        btns.innerHTML = (appHas('openLocationSettings')
+            ? '<button type="button" class="v426-perm-btn primary" data-pact="settings">앱 설정으로 바로 이동</button>'
+            : '')
+          + '<button type="button" class="v426-perm-btn ' + (appHas('openLocationSettings') ? 'ghost' : 'primary') + '" data-pact="retry">다시 시도</button>';
+        if (!appHas('openLocationSettings')) btns.classList.add('is-one');
+      } else {
+        btns.innerHTML =
+            '<button type="button" class="v426-perm-btn ' + retryCls + '" data-pact="retry">다시 시도</button>'
+          + '<button type="button" class="v426-perm-btn ' + copyCls + '" data-pact="copy">주소 복사</button>';
+      }
+    }
+    PERM.el.classList.add('is-open');
+    PERM.open = true;
+    PERM.mode = hasApp() ? 'app' : 'web';
+    /* ‘확인하는 중…’ 토스트가 시트와 겹쳐 보이지 않게 지운다 */
+    if (UI.toast) UI.toast.classList.remove('is-on');
+  }
+
+  function closePerm() {
+    if (!PERM.el) return;
+    PERM.el.classList.remove('is-open');
+    PERM.open = false;
+    stopResume();
+  }
+
+  /* 설정 화면에서 돌아오면 한 번 자동으로 다시 찾는다 (사용자가 다시 누를 필요 없이) */
+  function armResume() {
+    if (PERM.off) return;
+    var onVis = function () {
+      if (D.hidden) { PERM.away = Date.now(); return; }
+      var away = PERM.away ? Date.now() - PERM.away : 0;
+      PERM.away = 0;
+      if (away < 600) return;
+      stopResume();
+      setTimeout(function () {
+        if (PERM.open) locate({ quiet: true, noJump: true, retried: true });
+      }, 420);
+    };
+    D.addEventListener('visibilitychange', onVis);
+    W.addEventListener('focus', onVis);
+    PERM.off = function () {
+      D.removeEventListener('visibilitychange', onVis);
+      W.removeEventListener('focus', onVis);
+      PERM.off = null;
+      clearTimeout(PERM.timer);
+    };
+    clearTimeout(PERM.timer);
+    PERM.timer = setTimeout(function () { if (PERM.off) PERM.off(); }, 180000);
+  }
+  function stopResume() { if (PERM.off) PERM.off(); }
+
+  /* 주소 복사 — 카톡·인앱 브라우저에서 Chrome으로 옮겨 열 때 */
+  function copyUrl() {
+    var url = W.location.href;
+    var say = function (ok) {
+      toast(ok
+        ? '주소를 복사했어요 — Chrome 주소창에 붙여넣어 열어 주세요'
+        : '주소를 복사하지 못했어요. 위쪽 주소창을 길게 눌러 복사해 주세요.', 3600);
+    };
+    var fallback = function () {
+      try {
+        var ta = D.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        (D.body || D.documentElement).appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, url.length);
+        var ok = D.execCommand ? D.execCommand('copy') : false;
+        if (ta.parentNode) ta.parentNode.removeChild(ta);
+        return !!ok;
+      } catch (e) { return false; }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { say(true); }, function () { say(fallback()); });
+        return;
+      }
+    } catch (e) {}
+    say(fallback());
+  }
+
+  /* 전용 앱 — 이 앱의 설정 화면(권한)으로 바로 보낸다 */
+  function toSettings() {
+    if (!appHas('openLocationSettings')) {
+      toast('설정 → 애플리케이션 → 서금사5 안내 → 권한 → 위치에서 허용으로 바꿔 주세요.', 3800);
+      return;
+    }
+    toast('앱 설정에서 위치를 ‘허용’으로 바꿔 주세요', 3000);
+    armResume();
+    try { W.SG5Android.openLocationSettings(); } catch (e) {}
+  }
+
+  /* 권한이 거부됐을 때 — 앱이면 설정으로 바로, 웹이면 경로 안내 시트 */
+  function onDenied(o) {
+    openPerm();
+    armResume();
+    if (hasApp()) {
+      if (appHas('openLocationSettings') && !(o && o.noJump)) toSettings();
+      return;
+    }
+    if (o && o.retried) toast('아직 위치 권한이 꺼져 있어요. 위 경로에서 허용으로 바꿔 주세요.', 3600);
+  }
+
+  function locate(o) {
+    o = o || {};
     haptic(7);
     if (!navigator.geolocation) {
       toast('이 브라우저에서는 위치 기능을 쓸 수 없어요.', 3000);
       return;
     }
-    toast('현재 위치를 확인하는 중…', 1600);
-    var done = false;
-    var timer = setTimeout(function () {
-      if (done) return;
-      done = true;
-      toast('위치를 확인하지 못했어요. 실외에서 다시 시도해 주세요.', 3200);
-    }, 12000);
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      if (done) return;
-      done = true; clearTimeout(timer);
-      var la = pos.coords.latitude, ln = pos.coords.longitude, ll = [la, ln];
-      if (is3d()) {
-        if (!ready3d()) { wait3d(); return; }
-        post3d({ type: 'sg5vw:focus', idx: -1, lat: la, lon: ln, alt: 520 });
-      } else {
-        var m = map2d();
-        showMe(ll);
-        if (m) { try { m.flyTo(ll, 16, { duration: .8 }); } catch (e) {} }
-      }
-      var acc = Math.round(pos.coords.accuracy || 0);
-      toast('현재 위치로 이동했어요' + (acc ? ' (±' + acc + 'm)' : ''), 2200);
-    }, function (err) {
-      if (done) return;
-      done = true; clearTimeout(timer);
-      var code = err && err.code;
-      var msg = code === 1
-        ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 위치 접근을 허용해 주세요.'
-        : (code === 3
+    var ask = function () {
+      if (!o.quiet) toast('현재 위치를 확인하는 중…', 1600);
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        toast('위치를 확인하지 못했어요. 실외에서 다시 시도해 주세요.', 3200);
+      }, 12000);
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        var la = pos.coords.latitude, ln = pos.coords.longitude, ll = [la, ln];
+        if (is3d()) {
+          if (!ready3d()) { wait3d(); return; }
+          post3d({ type: 'sg5vw:focus', idx: -1, lat: la, lon: ln, alt: 520 });
+        } else {
+          var m = map2d();
+          showMe(ll);
+          if (m) { try { m.flyTo(ll, 16, { duration: .8 }); } catch (e) {} }
+        }
+        if (PERM.open) closePerm();
+        var acc = Math.round(pos.coords.accuracy || 0);
+        toast('현재 위치로 이동했어요' + (acc ? ' (±' + acc + 'm)' : ''), 2200);
+      }, function (err) {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        var code = err && err.code;
+        if (code === 1) { onDenied(o); return; }
+        var msg = code === 3
           ? '위치를 찾는 데 시간이 오래 걸려요. 잠시 뒤 다시 시도해 주세요.'
-          : '현재 위치를 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.');
-      toast(msg, 3600);
-    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+          : '현재 위치를 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.';
+        toast(msg, 3600);
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    };
+    /* 이미 거부로 확정돼 있으면 실패할 호출을 기다리지 않고 바로 안내한다 */
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          if (st && st.state === 'denied') { onDenied(o); return; }
+          ask();
+        }, function () { ask(); });
+        return;
+      }
+    } catch (e) {}
+    ask();
   }
 
   function closePanels() {
