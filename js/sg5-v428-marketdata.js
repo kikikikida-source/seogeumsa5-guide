@@ -624,7 +624,9 @@
   }
   function econPane() {
     var A = econArrays();
-    var h = '';
+    var h = '<div class="md-tabs" role="tablist" aria-label="경제지표 기간 선택" style="margin-top:2px;">'
+      + '<button type="button" role="tab" data-md-period="5y" class="' + (ST.period === '5y' ? 'on' : '') + '" aria-selected="' + (ST.period === '5y') + '">최근 5년</button>'
+      + '<button type="button" role="tab" data-md-period="all" class="' + (ST.period === 'all' ? 'on' : '') + '" aria-selected="' + (ST.period === 'all') + '">전체 (2014~2026)</button></div>';
     h += econCard('m2', A);
     h += econCard('gdp', A);
     return h;
@@ -1007,6 +1009,7 @@
       return;
     }
     if ((a = t.closest('[data-md-region]'))) { setRegion(a.getAttribute('data-md-region')); return; }
+    if ((a = t.closest('[data-md-period]'))) { ST.period = a.getAttribute('data-md-period') === '5y' ? '5y' : 'all'; paint(); safe('pkeep', function () { var h = $('sg5MarketDataAnalysis'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
     if ((a = t.closest('[data-md-anchor]'))) {
       var el = $(a.getAttribute('data-md-anchor'));
       if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {} }
