@@ -311,7 +311,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     if (!$('mdaSearch') || !String($('mdaSearch').value || '').trim()) { box.hidden = true; box.innerHTML = ''; return; }
     if (!list.length) {
       box.hidden = false;
-      box.innerHTML = '<div class="mda-sug-empty">일치하는 단지를 찾지 못했어요. 구·동 이름이나 초성(예: ㄹㅁㅇ)으로도 찾아볼 수 있어요.</div>';
+      box.innerHTML = '<div class="mda-sug-empty">일치하는 단지를 찾지 못했어요. 구·동 이름이나 초성(예: ㄹㅁㅇ)으로도 찾아볼 수 있어요.<br><b>최근 1년 매매 10건 미만이면서 전월세까지 25건 미만인 단지</b>는 표본이 얇아 분석 대상에서 빠져 있습니다.</div>';
       return;
     }
     box.hidden = false;
