@@ -164,9 +164,9 @@
   <meta property="og:title" content="서금사5구역 조합원 정보소통공간 · 분담금·일정·시세 한눈에" />
   <meta property="og:description" content="2024.07 사업시행인가 후 사업시행계획 변경인가를 진행 중이고, 다음은 관리처분인가 단계입니다. 평형별 예상 분담금 계산 · 인근 단지 안전마진 · 매일 갱신되는 부산 정비사업 고시와 실거래 시세를 조합원 누구나 무료로 확인하세요." />
   <meta property="og:url" content="https://seogeumsa5-guide.vercel.app/" />
-  <meta property="og:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380f" />
+  <meta property="og:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=20261217" />
   <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:secure_url" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380f" />
+  <meta property="og:image:secure_url" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=20261217" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="서금사5구역 조합원 정보소통공간 — 3,802세대·26개동 계획 규모와 사업 단계, 분담금·3D·실거래가" />
@@ -174,7 +174,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="서금사5구역 조합원 정보소통공간 · 분담금·일정·시세 한눈에" />
   <meta name="twitter:description" content="사업시행계획 변경인가를 진행 중인 서금사5구역. 평형별 예상 분담금·안전마진·실거래 시세·부산 정비사업 고시를 매일 갱신합니다." />
-  <meta name="twitter:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=380f" />
+  <meta name="twitter:image" content="https://seogeumsa5-guide.vercel.app/assets/og-card-v3.png?v=20261217" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"서금사5구역 조합원 소통공간","alternateName":["서금사5구역 조합원 소통공간","서금사5구역","서금사재정비촉진5구역","부산 서금사5구역 조합원 안내"],"url":"https://seogeumsa5-guide.vercel.app/","description":"부산 서금사5구역(서금사재정비촉진5구역) 3,802세대 조합원 소통공간. 사업 현황·분담금 계산기·실거래가·팩트체크 자료.","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"서금사5구역 조합원 소통공간"}}</script>
     <script type="application/ld+json">
   {
@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v436";
+      window.SG5_BUILD_VERSION = "v437";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11501,7 +11501,7 @@ window.SG5Share = (function () {
         m.innerHTML =
           '<div class="sg5is-bg"></div>' +
           '<div class="sg5is-win" style="width:min(500px,94vw);">' +
-            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
+            '<div class="sg5is-h"><b>📰 신문 스크랩' + (results.some(function (r) { return r && r.kind === 'comic'; }) ? ' + 🎨 만화' : '') + (results.some(function (r) { return r && r.kind === 'weather'; }) ? ' + 🌦 전국날씨' : '') + (results.some(function (r) { return r && r.kind === 'report'; }) ? ' + 📊 핵심 리포트' : '') + ' (' + results.length + '장)</b><button type="button" class="sg5is-x" aria-label="닫기">✕</button></div>' +
             '<p class="sg5is-tip" id="sg5BundleTip">모바일 브라우저는 한 번에 최대 10장까지 공유할 수 있어요. 아래 10장씩 묶음 버튼을 순서대로 눌러 카톡으로 보내세요!</p>' +
             '<div class="sg5is-body" style="display:flex;flex-direction:column;gap:14px;"></div>' +
             '<div class="sg5is-acts" style="flex-wrap:wrap;gap:6px;" id="sg5BundleActs"></div>' +
@@ -11522,6 +11522,12 @@ window.SG5Share = (function () {
             capc.textContent = '🎨 ' + (r.label || '오늘의 재개발 만화') + (r.ep ? ' · ' + r.ep + '화' : '') + (r.title ? ' · ' + r.title : '');
             capc.style.cssText = 'font-size:11.5px;font-weight:800;color:#b45309;padding:2px 4px 6px;letter-spacing:-.01em;';
             wrap.appendChild(capc);
+          } else if (r.kind === 'report') {
+            /* v437 — 맨 마지막 한 장은 오늘 아침 핵심 리포트(OG 카드) */
+            var capr = document.createElement('div');
+            capr.textContent = '📊 ' + (r.label || '오늘 아침 핵심 리포트') + ' · 오늘 주요 일정·뉴스·시세 요약';
+            capr.style.cssText = 'font-size:11.5px;font-weight:800;color:#0369a1;padding:2px 4px 6px;letter-spacing:-.01em;';
+            wrap.appendChild(capr);
           }
           var img = document.createElement('img');
           img.src = r.dataUrl;
@@ -11532,6 +11538,7 @@ window.SG5Share = (function () {
           dl.download = r.name || ('서금사5-신문-' + dateStr + '-' + (idx + 1) + '.png');
           dl.textContent = r.kind === 'weather' ? '전국날씨 이미지 저장'
             : r.kind === 'comic' ? '오늘의 재개발 만화 저장'
+            : r.kind === 'report' ? '핵심 리포트 이미지 저장'
             : ((idx + 1) + '번 이미지 저장');
           dl.style.cssText = 'display:block;text-align:center;margin-top:6px;font-size:12px;font-weight:700;color:#0b5fbd;text-decoration:none;';
           wrap.appendChild(dl);
@@ -11850,6 +11857,35 @@ window.SG5Share = (function () {
         });
       }
 
+      /* v437 — 신문 공유 묶음의 맨 마지막 한 장: '오늘 아침 핵심 리포트'(og:image 카드).
+         이미지를 못 받아오면 null 을 돌려주고, 신문·만화·날씨 공유는 그대로 진행한다. */
+      function sg5ReportImage() {
+        var m = document.querySelector('meta[property="og:image"]');
+        var url = (m && (m.getAttribute('content') || '')) || (location.origin + '/assets/og-card-v3.png');
+        var dateStr = (NEWS_META && NEWS_META.date) ? String(NEWS_META.date).replace(/-/g, '') : 'today';
+        return fetch(url, { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.blob();
+          })
+          .then(function (blob) {
+            if (!blob || blob.size < 2000) throw new Error('empty');
+            return new Promise(function (resolve) {
+              var fr = new FileReader();
+              fr.onload = function () {
+                resolve({
+                  kind: 'report', label: '오늘 아침 핵심 리포트', blob: blob,
+                  dataUrl: String(fr.result || ''),
+                  name: '서금사5-오늘-아침-핵심-리포트-' + dateStr + '.png'
+                });
+              };
+              fr.onerror = function () { resolve(null); };
+              fr.readAsDataURL(blob);
+            });
+          })
+          .catch(function () { return null; });
+      }
+
       window.sg5ShareNewsGrid = function (btn) {
         var meta = NEWS_META || {};
         var secs = window._SG5_NEWS_ALL_SECTIONS || meta.sections || [];
@@ -11877,10 +11913,13 @@ window.SG5Share = (function () {
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
+        var reportP = sg5ReportImage();
         Promise.all([Promise.all(pages.map(function (grp, idx) {
           return renderGridSheet(grp, dateLabel, idx + 1, pages.length);
-        })), wxP]).then(function (out) {
-          var results = (out[0] || []).concat(out[1] || []);   /* 지면 → 전국날씨(맨 마지막) */
+        })), wxP, reportP]).then(function (out) {
+          var results = (out[0] || []).concat(out[1] || []);   /* 지면 → 전국날씨 */
+          var reportG = out[2] || null;
+          if (reportG) results.push(reportG);                  /* v437 — 맨 마지막 핵심 리포트 */
           if (btn) btn.disabled = false;
           var files = results.map(function (r, idx) {
             return new File([r.blob], r.name || ('서금사5-신문지면-' + dateStr + '-' + (idx + 1) + '.png'), { type: 'image/png' });
@@ -11963,26 +12002,33 @@ window.SG5Share = (function () {
         var comicP = (window.sg5Comic && typeof window.sg5Comic.image === 'function')
           ? window.sg5Comic.image().catch(function () { return null; })
           : Promise.resolve(null);
-        Promise.all([chain, wxP, comicP]).then(function (both) {
+        var reportP = sg5ReportImage();
+        Promise.all([chain, wxP, comicP, reportP]).then(function (both) {
           if (btn) btn.disabled = false;
           var wx = both[1] || [];
           var comic = both[2] || null;
-          /* 카톡·앱 이미지 묶음 한도(30장) — 날씨와 마지막 만화가 잘리지 않도록 기사 수를 줄인다 */
-          var room = 30 - wx.length - (comic ? 1 : 0);
+          var report = both[3] || null;
+          /* 카톡·앱 이미지 묶음 한도(30장) — 날씨·만화·리포트가 잘리지 않도록 기사 수를 줄인다 */
+          var room = 30 - wx.length - (comic ? 1 : 0) - (report ? 1 : 0);
           var arts = results;
           var dropped = 0;
           if (room < 1) room = 1;
           if (arts.length > room) { dropped = arts.length - room; arts = arts.slice(0, room); }
-          /* 순서: 신문 지면(1~N번) → 오늘의 만화 → 전국날씨 오전·오후(맨 마지막) */
+          /* 순서: 신문 지면(1~N번) → 오늘의 만화 → 전국날씨 오전·오후 → 오늘 아침 핵심 리포트(맨 마지막) */
           var all = arts.slice();
           if (comic) all.push(comic);
           all = all.concat(wx);
-          if (st) st.textContent = '전체 ' + all.length + '장'
-            + (wx.length ? ' (전국날씨 ' + wx.length + '장' : '')
-            + (comic ? (wx.length ? ' · 만화 ' : ' (만화 ') + '1장' : '')
-            + (wx.length || comic ? ' 포함)' : '')
-            + (dropped ? ' · 기사 ' + dropped + '건은 30장 한도로 생략' : '')
-            + ' 완성! 아래 버튼을 눌러 카톡으로 보내세요.';
+          if (report) all.push(report);
+          if (st) {
+            var tagParts = [];
+            if (wx.length) tagParts.push('전국날씨 ' + wx.length + '장');
+            if (comic) tagParts.push('만화 1장');
+            if (report) tagParts.push('핵심 리포트 1장');
+            st.textContent = '전체 ' + all.length + '장'
+              + (tagParts.length ? ' (' + tagParts.join(' · ') + ' 포함)' : '')
+              + (dropped ? ' · 기사 ' + dropped + '건은 30장 한도로 생략' : '')
+              + ' 완성! 아래 버튼을 눌러 카톡으로 보내세요.';
+          }
           showBundleModal(all, dateStr);
         }, function () {
           if (btn) btn.disabled = false;
