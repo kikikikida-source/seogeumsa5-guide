@@ -987,7 +987,7 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
       +     '<span class="v426-perm-ic" aria-hidden="true">' + IC_TARGET + '</span>'
       +     '<div><b id="v426PermTitle">위치 권한을 켜 주세요</b>'
       +       '<em id="v426PermSub">현재 위치로 가려면 위치 접근을 허용해야 해요</em></div>'
-      +     '<button type="button" class="v426-perm-x" aria-label="닫기" data-close data-perm-close>✕</button>'
+      +     '<button type="button" class="v426-perm-x" aria-label="닫기" data-perm-close>✕</button>'
       +   '</div>'
       +   '<div class="v426-perm-path"><span class="v426-perm-tag" id="v426PermTag">브라우저</span>'
       +     '<b id="v426PermPath"></b></div>'
