@@ -652,6 +652,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
       html += '<div class="apt-tblwrap"><table class="apt-tbl"><thead><tr><th>월</th><th>전세가율</th><th>전세 84㎡</th><th>매매 84㎡</th></tr></thead><tbody>';
       rows.forEach(function (r) { html += '<tr><td>' + r[0].slice(0, 4) + '.' + r[0].slice(4) + '</td><td class="v">' + r[1].toFixed(1) + '%</td><td>' + trimNum(r[2], 2) + '억</td><td>' + trimNum(r[3], 2) + '억</td></tr>'; });
       html += '</tbody></table></div>';
+      html += '<p class="apt-note">그 달 <b>84㎡ 매매·전세 거래가 각각 3건 이상</b>인 달만 계산해 <b>' + rows.length + '개월</b>입니다(최근 1~11월 중). 표본이 얇은 달은 추정하지 않고 비워 둡니다. 월별 84㎡ 중위값은 단지 상세의 매매·전세 탭에서 그 달 거래를 그대로 볼 수 있습니다.</p>';
       return html + '</div>';
     }
     var rows2 = rowsByBand();
@@ -812,7 +813,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     var el = $('aptMain'); if (!el || !ATS.apt) return;
     var a = ATS.apt, tab = ATS.tab, band = ATS.band;
     var chartTitle = tab === 'rate' ? '전세가율 추이' : (TAB_LAB[tab] + ' 실거래 산점도 · 추세 · 거래량');
-    var chartSub = tab === 'rate' ? '84㎡ · 월별 2026.01~11' : (band === 'all' ? '전체 평형 · 최근 12개월' : BANDS[band] + ' · 최근 12개월');
+    var chartSub = tab === 'rate' ? '84㎡ · 매매·전세 각 3건 이상인 달' : (band === 'all' ? '전체 평형 · 최근 12개월' : BANDS[band] + ' · 최근 12개월');
     lastChartW = el.clientWidth || 0;
     el.innerHTML = '<div class="apt-card" id="aptChartCard"><div class="apt-card-h"><h3>' + esc(chartTitle) + '</h3><span>' + esc(chartSub) + '</span></div><div id="aptChartSlot"></div></div>'
       + infoHtml() + compareHtml() + tableHtml();
