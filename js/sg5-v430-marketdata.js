@@ -69,6 +69,7 @@
     tab: 'region',               /* region | econ */
     region: '부산 전체',
     period: 'all',               /* econ: 5y | all */
+    period2: '1y',               /* ② 실거래가 추이: 1y | 3y | 5y | all */
     expanded: false,             /* 트리맵 상위 N개 더보기 */
     pick: null,                  /* 선택한 단지 이름 */
     sheetOpen: false
@@ -189,6 +190,7 @@
       '#sg5MarketDataAnalysis .mda-pill.gray{background:var(--mda-soft);color:var(--mda-ink2);}',
       /* KPI */
       '#sg5MarketDataAnalysis .mda-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px;}',
+      '#sg5MarketDataAnalysis .mda-kpis.k4{grid-template-columns:repeat(2,1fr);}',
       '#sg5MarketDataAnalysis .mda-kpi{background:var(--mda-soft);border-radius:16px;padding:10px 8px 9px;text-align:center;font-variant-numeric:tabular-nums;}',
       '#sg5MarketDataAnalysis .mda-kpi small{display:block;font-size:10.5px;color:var(--mda-ink2);font-weight:700;line-height:1.25;letter-spacing:-.01em;}',
       '#sg5MarketDataAnalysis .mda-kpi b{display:block;margin-top:4px;font-size:18px;color:var(--mda-ink);font-weight:800;letter-spacing:-.04em;white-space:nowrap;}',
@@ -883,13 +885,172 @@
   }
 
   /* ── ② 실거래가·거래량 ─────────────────────────────────────────────── */
+  /* v447 — 2006~2026 자료로 `1년·3년·5년·전체` 탭을 실제로 연다.
+     자료: data/busan-marketdata-history.json (국토부 자료제공 CSV 21개 연도분 집계,
+     구·군·월별 전용 80~86㎡ 매매 중위가·전체 면적 거래 건수). 처음엔 화면을 그리지 않고
+     `histLoad()` 로 뒤에서 한 번 받아 둔다(44KB). */
+  var P2 = [
+    { k: '1y', label: '1년', n: 12 },
+    { k: '3y', label: '3년', n: 36 },
+    { k: '5y', label: '5년', n: 60 },
+    { k: 'all', label: '전체', n: 0 }
+  ];
+  var HIST = null, HIST_STATE = 'idle';
+  function histSeries() {
+    if (!HIST) return null;
+    if (ST.region === '부산 전체') return HIST.busan || null;
+    return (HIST.regions || {})[ST.region] || null;
+  }
+  function p2Pick() {
+    var k = ST.period2 || '1y';
+    for (var i = 0; i < P2.length; i++) if (P2[i].k === k) return P2[i];
+    return P2[0];
+  }
+  function histWindow() {
+    var ser = histSeries();
+    if (!ser || !HIST || !HIST.months || !HIST.months.length) return null;
+    var P = p2Pick(), M = HIST.months, total = M.length;
+    var cnt = P.n ? Math.min(P.n, total) : total;
+    var s = total - cnt;
+    while (s < total - 1 && ser.p[s] == null) s++;         /* 값이 없는 앞쪽 달은 자른다 */
+    return { months: M.slice(s), price: (ser.p || []).slice(s), vol: (ser.n || []).slice(s), from: M[s], to: M[total - 1] };
+  }
+  function histLoad() {
+    if (HIST_STATE === 'loading' || HIST_STATE === 'ready') return;
+    HIST_STATE = 'loading';
+    fetch('data/busan-marketdata-history.json?v=4441', { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        HIST = j; HIST_STATE = 'ready';
+        if ($('mdaPane') && ST.tab === 'region') renderPane();
+      })
+      .catch(function (e) { HIST_STATE = 'error'; try { console.warn('[v447] history', e && e.message); } catch (e2) {} });
+  }
+  function p2Mon(m) { return m.slice(0, 4) + '.' + m.slice(4); }
+  function p2Short(m) { return m.slice(2, 4) + '.' + m.slice(4); }
+  /* 거래량 막대 — 기간이 길면 분기·연으로 묶는다(한 달 1~5px 막대는 읽히지 않는다) */
+  function p2Agg(months, vol) {
+    var span = months.length, i;
+    if (span > 90) {
+      var vals = [], labels = [], full = [], idx = {};
+      for (i = 0; i < months.length; i++) {
+        var y = months[i].slice(0, 4);
+        if (idx[y] == null) { idx[y] = vals.length; vals.push(0); labels.push(y.slice(2) + '년'); full.push(y + '년 거래'); }
+        vals[idx[y]] += vol[i] || 0;
+      }
+      return { vals: vals, labels: labels, full: full, unit: '연간', kind: '연간' };
+    }
+    if (span > 36) {
+      var qv = [], ql = [], qf = [], qi = {};
+      for (i = 0; i < months.length; i++) {
+        var key = months[i].slice(0, 4) + 'Q' + Math.ceil(Number(months[i].slice(4)) / 3);
+        if (qi[key] == null) { qi[key] = qv.length; qv.push(0); ql.push(months[i].slice(2, 4) + '.Q' + Math.ceil(Number(months[i].slice(4)) / 3)); qf.push(key.slice(0, 4) + '년 ' + Math.ceil(Number(months[i].slice(4)) / 3) + '분기 거래'); }
+        qv[qi[key]] += vol[i] || 0;
+      }
+      return { vals: qv, labels: ql, full: qf, unit: '분기', kind: '분기' };
+    }
+    var mv = [], ml = [], mf = [];
+    for (i = 0; i < months.length; i++) {
+      mv.push(vol[i] || 0);
+      ml.push(span <= 13 ? monthLabel(months[i]) : p2Short(months[i]));
+      mf.push(p2Mon(months[i]) + ' 거래');
+    }
+    return { vals: mv, labels: ml, full: mf, unit: '월별', kind: '월별' };
+  }
   function s2Card() {
+    var P = p2Pick();
+    var tabs = '<div class="mda-tabs" role="tablist" aria-label="기간 선택">';
+    P2.forEach(function (p) {
+      var on = p.k === P.k;
+      tabs += '<button type="button" role="tab" data-mda-p2="' + p.k + '" class="' + (on ? 'on' : '') + '" aria-selected="' + on + '">' + p.label + '</button>';
+    });
+    tabs += '</div>';
+
+    var w = histWindow();
+    var head = function (pill) {
+      return '<div class="mda-h"><span class="mda-num">2</span><div class="mda-h-t"><h3>실거래가 추이 &amp; 거래량</h3><p>'
+        + esc(ST.region) + ' · 전용 80~86㎡ 매매 중위가</p></div>' + pill + '</div>';
+    };
+    if (!w) {
+      /* 아직 과거 자료를 못 받았거나 실패 — 1년은 기존 DATA 로 그리고, 기간 탭은 눌리게 둔다 */
+      if (P.k === '1y') return s2CardLegacy(tabs);
+      var msg = HIST_STATE === 'error'
+        ? '과거 실거래 자료를 불러오지 못했어요. 잠시 뒤 `1년` 탭을 눌렀다 다시 시도해 주세요.'
+        : '2006년부터의 실거래 자료를 불러오는 중이에요. 잠시만 기다려 주세요.';
+      var h0 = '<section class="mda-card" id="mda-s2" aria-label="실거래가 추이와 거래량">';
+      h0 += head('<span class="mda-pill blue">' + P.label + '</span>') + tabs;
+      h0 += '<p class="mda-note" id="mdaP2Load">' + msg + '</p>';
+      return h0 + '</section>';
+    }
+
+    var vals = [], labels = [], full = [], i;
+    var lbl = function (m) {                       /* 3년 넘으면 연도만 — '06.01' 11개는 서로 겹친다 */
+      if (w.months.length <= 13) return monthLabel(m);
+      if (w.months.length > 90) return m.slice(2, 4);
+      return p2Short(m);
+    };
+    for (i = 0; i < w.months.length; i++) {
+      vals.push(w.price[i] == null ? null : w.price[i] / 10000);
+      labels.push(lbl(w.months[i]));
+      full.push(p2Mon(w.months[i]) + (w.price[i] == null ? ' · 표본 부족' : ' · 거래 ' + nfmt(w.vol[i]) + '건'));
+    }
+    /* 값이 없는 달(null)은 빼고 그린다 — 중간 결측은 없지만 앞쪽은 잘랐다 */
+    var pv = [], pl = [], pf = [], pmonths = [];
+    for (i = 0; i < vals.length; i++) {
+      if (vals[i] == null) continue;
+      pv.push(vals[i]); pl.push(labels[i]); pf.push(full[i]); pmonths.push(w.months[i]);
+    }
+    var lastP = pv.length ? pv[pv.length - 1] : null;
+    var lastM = pmonths.length ? pmonths[pmonths.length - 1] : null;
+    var firstP = pv.length ? pv[0] : null;
+    var pmean = pv.length ? mean(pv) : null;
+    var voltotal = w.vol.reduce(function (a, b) { return a + (b || 0); }, 0);
+    var chg = (firstP && lastP) ? (lastP - firstP) / firstP * 100 : null;
+
+    var html = '<section class="mda-card" id="mda-s2" aria-label="실거래가 추이와 거래량">';
+    html += head('<span class="mda-pill blue">' + (lastM ? p2Mon(lastM) + ' · ' + eok(lastP) : '확인 중') + '</span>');
+    html += '<div class="mda-kpis k4">'
+      + '<div class="mda-kpi"><small>최근 84㎡ 중위가</small><b>' + (lastP ? eok(lastP) : '—') + '</b><em>' + (lastM ? p2Mon(lastM) + ' · 거래 ' + nfmt(w.vol[pmonths.length ? w.months.indexOf(lastM) : 0]) + '건' : '') + '</em></div>'
+      + '<div class="mda-kpi"><small>' + P.label + ' 평균</small><b>' + (pmean ? eok(pmean) : '—') + '</b><em>' + (pmonths.length ? p2Mon(pmonths[0]) + '~' + p2Mon(pmonths[pmonths.length - 1]) : '') + '</em></div>'
+      + '<div class="mda-kpi"><small>기간 거래</small><b>' + nfmt(voltotal) + '<span style="font-size:13px;font-weight:700">건</span></b><em>전체 면적 · 계약해제 제외</em></div>'
+      + '<div class="mda-kpi"><small>' + P.label + ' 등락</small><b style="color:' + (chg == null ? 'var(--mda-ink)' : chg >= 0 ? 'var(--mda-red)' : 'var(--mda-blue)') + '">' + (chg == null ? '—' : sgn(chg) + '%') + '</b><em>' + (chg == null ? '' : eok(firstP) + ' → ' + eok(lastP)) + '</em></div></div>';
+    html += tabs;
+
+    if (pv.length >= 2) {
+      /* 라벨 하나가 들어갈 폭(글자수×6.2+22)만큼 벌어진 칸마다 표시 */
+      var xe = Math.max(1, Math.ceil((String(pl[pl.length - 1] || '').length * 6.2 + 22) / Math.max(1, (CW - 42) / Math.max(1, pv.length - 1))));
+      html += lineChart({
+        id: 'p2price', vals: pv, labels: pl, h: 196, color: 'var(--mda-blue)', capsule: eok(lastP),
+        fmtY: function (v) { return v.toFixed(1); }, fmtTip: function (v) { return (Math.round(v * 100) / 100) + '억'; },
+        tipHTML: function (k) { return '<b>' + pv[k].toFixed(2) + '억</b><i>' + pf[k] + '</i>'; },
+        xevery: xe, pad: 0.18, fillA: '.30',
+        aria: p2Mon(pmonths[0]) + '~' + p2Mon(lastM) + ' 84㎡ 매매 중위가 추이, ' + pv[0].toFixed(2) + '억에서 ' + lastP.toFixed(2) + '억'
+      });
+    } else {
+      html += '<p class="mda-note">이 지역은 84㎡ 매매 표본이 적어 추이를 그리지 않습니다.</p>';
+    }
+    var V = p2Agg(w.months, w.vol);
+    var maxLbl = 0;
+    for (i = 0; i < V.labels.length; i++) maxLbl = Math.max(maxLbl, String(V.labels[i]).length);
+    var slotPx = Math.max(1, (CW - 44) / Math.max(1, V.vals.length));
+    var vskip = Math.max(1, Math.ceil((maxLbl * 6.2 + 16) / slotPx));
+    html += '<div class="mda-sub"><i style="background:var(--mda-indigo)"></i>' + V.kind + ' 매매 거래 건수</div>';
+    html += barChart({
+      id: 'p2vol', vals: V.vals, labels: V.labels, fullLabels: V.full, h: 150, mean: null, single: 'mint', xskip: vskip,
+      unit: '건', fmtTip: function (v) { return nfmt(v) + '건'; },
+      aria: ST.region + ' ' + V.kind + ' 매매 거래 건수 ' + p2Mon(w.from) + '~' + p2Mon(w.to)
+    });
+    html += '<p class="mda-note">차트를 <b>짚거나 옆으로 끌면</b> 그 달의 값이 위에 뜹니다. 기간 탭은 국토교통부 실거래 자료로 <b>1년·3년·5년·전체(2006~)</b>를 모두 열었습니다'
+      + (V.kind === '월별' ? '' : '. 기간이 길어 거래량 막대는 ' + V.kind + '으로 묶었습니다') + '.</p>';
+    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 부산광역시, 계약일 2006-01-01~2026-12-17, 2026-12-17 내려받음). 2026.12는 17일까지 계약분이라 뺐습니다. 중위가는 그 달 전용 80~86㎡ 거래가 5건 이상일 때만 표시하고, 거래 건수는 전용면적 전체·계약해제 제외입니다.</p>';
+    return html + '</section>';
+  }
+
+  /* 과거 자료를 받기 전의 1년 화면 — 기존 busan-marketdata.json 월별 값 그대로 */
+  function s2CardLegacy(tabs) {
     var r = regionObj(); if (!r) return '';
     var mo = r.monthly || [];
     var lat = latestOfmonthly(mo);
-    var prev3 = mo.slice(-4, -1);
-    var avg3 = prev3.length ? mean(prev3.map(function (d) { return d.med84; }).filter(function (v) { return v != null; })) : null;
-    var cumN = mo.reduce(function (a, d) { return a + (d.n || 0); }, 0);
     var vals = [], labels = [], full = [], vols = [], vollb = [], volfull = [];
     mo.forEach(function (d) {
       vollb.push(monthLabel(d.m)); vols.push(d.n || 0); volfull.push('2026.' + d.m.slice(4) + ' 거래');
@@ -898,33 +1059,20 @@
     var html = '<section class="mda-card" id="mda-s2" aria-label="실거래가 추이와 거래량">';
     html += '<div class="mda-h"><span class="mda-num">2</span><div class="mda-h-t"><h3>실거래가 추이 &amp; 거래량</h3><p>' + esc(ST.region) + ' · 전용 80~86㎡ 매매 중위가</p></div>'
       + '<span class="mda-pill blue">' + (lat ? '2026.' + lat.m.slice(4) + ' · ' + eok(lat.med84) : '확인 중') + '</span></div>';
-    html += '<div class="mda-kpis">'
-      + '<div class="mda-kpi"><small>최근 84㎡ 중위가</small><b>' + (lat ? eok(lat.med84) : '—') + '</b><em>' + (lat ? '거래 ' + nfmt(lat.n) + '건' : '') + '</em></div>'
-      + '<div class="mda-kpi"><small>최근 3개월 평균</small><b>' + (avg3 ? eok(avg3) : '—') + '</b><em>2026.08~10</em></div>'
-      + '<div class="mda-kpi"><small>2026년 1~11월 거래</small><b>' + nfmt(cumN) + '<em style="font-size:13px">건</em></b><em>계약해제 제외</em></div></div>';
-    html += '<div class="mda-tabs" role="tablist" aria-label="기간 선택"><button type="button" class="on" aria-selected="true">1년</button>'
-      + '<button type="button" disabled aria-disabled="true" title="국토교통부 시도별 자료제공은 계약일 최대 1년">3년</button>'
-      + '<button type="button" disabled aria-disabled="true">5년</button>'
-      + '<button type="button" disabled aria-disabled="true">전체</button></div>';
+    html += tabs;
     if (vals.length >= 2) {
       html += lineChart({
         id: 'p2price', vals: vals, labels: labels, h: 196, color: 'var(--mda-blue)', capsule: eok(vals[vals.length - 1]),
         fmtY: function (v) { return v.toFixed(1); }, fmtTip: function (v) { return (Math.round(v * 100) / 100) + '억'; },
         tipHTML: function (i) { return '<b>' + vals[i].toFixed(2) + '억</b><i>' + full[i] + '</i>'; },
         xevery: 2, pad: 0.22, fillA: '.30',
-        aria: '2026년 1~11월 84㎡ 매매 중위가 추이, ' + labels[0] + ' ' + vals[0].toFixed(2) + '억에서 ' + labels[labels.length - 1] + ' ' + vals[vals.length - 1].toFixed(2) + '억'
+        aria: '2026년 1~11월 84㎡ 매매 중위가 추이'
       });
-    } else {
-      html += '<p class="mda-note">이 지역은 84㎡ 매매 표본이 적어 추이를 그리지 않습니다.</p>';
     }
-    html += '<div class="mda-sub"><i style="background:var(--mda-indigo)"></i>월별 매매 거래 건수</div>';
     html += barChart({
       id: 'p2vol', vals: vols, labels: vollb, fullLabels: volfull, h: 150, mean: null, single: 'mint', xskip: 2,
-      unit: '건', fmtTip: function (v) { return nfmt(v) + '건'; },
-      aria: '2026년 1~11월 월별 매매 거래 건수'
+      unit: '건', fmtTip: function (v) { return nfmt(v) + '건'; }, aria: '2026년 1~11월 월별 매매 거래 건수'
     });
-    html += '<p class="mda-note">차트를 <b>짚거나 옆으로 끌면</b> 그 달의 값이 위에 뜹니다. 기간 탭은 국토교통부 시도별 자료제공 범위(최대 1년)에 맞춰 <b>1년</b>만 열어 두었습니다.</p>';
-    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17). 2026.12는 17일까지 계약분이라 차트에서 뺐습니다. 중위가는 그 달 전용 80~86㎡ 거래가 5건 이상일 때만 표시합니다.</p>';
     return html + '</section>';
   }
 
@@ -1742,6 +1890,14 @@
       setTimeout(function () { safe('tabPane', renderPane); }, 150);
       return;
     }
+    if ((a = t.closest('[data-mda-p2]'))) {
+      var p2k = a.getAttribute('data-mda-p2');
+      if (!p2k) return;
+      ST.period2 = p2k;
+      if (p2k !== '1y' && HIST_STATE !== 'ready') histLoad();
+      renderPane();
+      return;
+    }
     if ((a = t.closest('[data-mda-period]'))) {
       ST.period = a.getAttribute('data-mda-period') === '5y' ? '5y' : 'all';
       renderPane();
@@ -1819,9 +1975,19 @@
 
   /* ── 데이터 로드 & 부팅 ─────────────────────────────────────────────── */
   function loadData(tryN) {
-    return fetch('data/busan-marketdata.json?v=4360', { cache: 'no-cache' })
+    /* 두 파일을 같이 받아 한 번에 그린다 — 과거 자료가 늦게 도착해 차트가 한 번 더
+       그려지면 폭·눈금이 튀어 보인다. history 가 없어도 1년 화면은 그린다. */
+    var pMain = fetch('data/busan-marketdata.json?v=4360', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    var pHist = fetch('data/busan-marketdata-history.json?v=4471', { cache: 'force-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) { DATA = j; renderPane(); })
+      .catch(function () { HIST_STATE = 'error'; return null; });
+    return Promise.all([pMain, pHist])
+      .then(function (res) {
+        DATA = res[0];
+        if (res[1]) { HIST = res[1]; HIST_STATE = 'ready'; }
+        renderPane();
+      })
       .catch(function (err) {
         try { console.warn('[v430] data', err && err.message); } catch (e) {}
         if ((tryN || 0) < 2) setTimeout(function () { loadData((tryN || 0) + 1); }, 1800);

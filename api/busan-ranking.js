@@ -9,7 +9,6 @@
 //            · list=1 이면 해당 시도의 시/구/군 목록만 반환
 
 import bzGeo from '../lib/bz-geo-core.js';
-import molitHist from '../lib/molit-hist-core.js';
 
 const ASIL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 const ASIL_REFERER = 'https://asil.kr/app/ranking.jsp';
@@ -301,10 +300,6 @@ export default async function handler(req, res) {
     return bzGeo(req, res);
   }
 
-  /* mode=hist — 임시: 국토부 실거래 CSV 집계(작업 후 분기 삭제) */
-  if (String((req.query && req.query.mode) || '') === 'hist') {
-    return molitHist(req, res);
-  }
 
   if (String((req.query && req.query.mode) || '') === 'asil') {
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
