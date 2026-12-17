@@ -329,7 +329,7 @@
     '  --pv-card:#FFFFFF;--pv-soft:#F5F5F7;--pv-line:rgba(0,0,0,.07);',
     '  --pv-ink:#1D1D1F;--pv-ink2:#48484A;--pv-ink3:#86868B;',
     '  --pv-band:rgba(255,149,0,.11);--pv-key:rgba(255,149,0,.08);--pv-blue-bg:rgba(0,122,255,.09);}',
-    /* v427 · 애플 다크 시스템 컬러 — 글자는 #F5F5F7/#C7C7CC/#8E8E93 로 올려 카드(#1C1C1E) 위 대비 확보 */
+    /* v427 · 애플 다크 시스템 컬러 — 글자는 #F5F5F7/#C7C7CC/#A1A1A6 로 올려 카드(#1C1C1E)·서브(#2C2C2E) 위 대비 AA 확보 */
     ':root[data-theme="dark"] #sg5PresaleAnalysis{--pv-blue:#0A84FF;--pv-blue-d:#64D2FF;--pv-indigo:#5E5CE6;',
     '  --pv-teal:#00C7BE;--pv-teal-d:#30D158;--pv-orange:#FF9F0A;--pv-orange-d:#FF9F0A;',
     '  --pv-card:#1C1C1E;--pv-soft:#2C2C2E;--pv-line:rgba(255,255,255,.10);',
