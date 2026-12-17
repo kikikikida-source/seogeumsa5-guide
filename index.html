@@ -258,7 +258,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v427";
+      window.SG5_BUILD_VERSION = "v428";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -5207,6 +5207,17 @@ window.SG5Share = (function () {
       <p class="section-desc">2026년 12월 11일 <b>입주자모집공고</b>가 난 부산 신규 분양 3곳을 <b>청약 일정 · 자금 납부 · 타입별 분양가 · 옆 단지 실거래</b> 네 장으로 정리했습니다. 단지를 바꿔 누르면 같은 네 장이 그 단지 숫자로 바뀌고, 타입을 누르면 계약금·중도금·잔금 금액이 바로 계산됩니다.</p>
       <div id="sg5PresaleBody"><!-- v410 인포그래픽 4종 --></div>
     </section>
+
+    <!-- v428 · 부산 부동산 데이터 분석 (지역분석 · 경제지표) — 리치고 '데이터 분석' 참고.
+         데이터: data/busan-marketdata.json (국토교통부 실거래가 공개시스템 CSV 2025-12-18~2026-12-17 부산 16개 구·군,
+         한국은행 ECOS M2·명목 GDP, K-apt·전국 아파트 시가총액 추정, 통계누리 미분양, 청약홈 입주예정물량, HF K-HAI). -->
+    <section class="section" id="sg5MarketDataAnalysis" data-group="info" aria-labelledby="mdaTitle">
+      <span class="section-kicker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>부산 데이터 분석 · <span>2026. 12. 17. 확인</span></span>
+      <h2 id="mdaTitle">부산 부동산 데이터 분석</h2>
+      <p class="section-desc">부산 16개 구·군의 <b>실거래 시황 · 가격 추이 · 전세가율 · 입주물량 · 미분양</b>과 <b>통화량(M2)·GDP 대비 아파트 시가총액</b>을 한 화면에 모았습니다. 지역을 바꾸면 모든 차트가 그 지역 실거래 숫자로 바뀝니다.</p>
+      <div id="sg5MarketDataBody"><!-- v428 데이터 분석 --></div>
+    </section>
+
 
 
     <section class="section" id="bigdata" data-group="info">
@@ -17268,6 +17279,7 @@ var MYE_LUNAR_BITS = [
         { id: 'busanPreSaleCal', t: '부산 전체 분양 캘린더', k: '분양 캘린더 부산 전체 청약 일정 분양예정 분양완료 접수 중 발표 대기 선착순 무순위 분양가 기장 해운대 수영 남구 동구 부산진 서구 사상 사하 북구 강서 연제 동래 금정', sub: '시세·뉴스 · 분양' },
         /* v410 · 부산 신규 분양 아파트 분석 (4종 인포그래픽) */
         { id: 'sg5PresaleAnalysis', t: '부산 신규 분양 아파트 분석', k: '대신해모로클래시움 대신 해모로 클래시움 클래시움 서대신4구역 서대신 e편한세상 센텀 리버루체 반여4 양정엘리온 양정1 신규 분양 분양가 청약 일정 입주자모집공고 계약금 중도금 잔금 무이자 실거래 비교 분양 캘린더 4장 인포그래픽', sub: '시세·뉴스 · 분양' },
+        { id: 'sg5MarketDataAnalysis', t: '부산 부동산 데이터 분석', k: '리치고 데이터 분석 지역분석 경제지표 부동산 시황 트리맵 실거래가 추이 거래량 전세가율 주택구매력지수 K-HAI 입주물량 미분양 통화량 M2 GDP 아파트 시가총액 금정구 부산진구 해운대구 16개 구군', sub: '분양·빅데이터' },
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '소통 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '소통 · 자료실' },
         { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
@@ -18273,7 +18285,7 @@ var MYE_LUNAR_BITS = [
       var SECTION_TAB = {
         location: 'home',
         news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
-        asilNationalBox: 'market', busanPreSaleCal: 'market', sg5PresaleAnalysis: 'market',
+        asilNationalBox: 'market', busanPreSaleCal: 'market', sg5PresaleAnalysis: 'market', sg5MarketDataAnalysis: 'market',
         rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz', loanDsrCalc: 'biz',
         taxCalc: 'biz',
         liquidationVsSale: 'biz', typeAssetCompare: 'biz', sg5PrintForms: 'docs',
@@ -18297,7 +18309,7 @@ var MYE_LUNAR_BITS = [
            `분양·빅데이터` 로 옮겼다(뉴스 탭 3,460px=33% 정리). 목차·검색·딥링크도 이 표를 탄다. */
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-sale', zoneCompare: 'mkt-sale',
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
-        bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale', sg5PresaleAnalysis: 'mkt-sale',
+        bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale', sg5PresaleAnalysis: 'mkt-sale', sg5MarketDataAnalysis: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', sun3d: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         remainFlow: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
@@ -34348,6 +34360,7 @@ window.SG5_ZD_LOAD = function () {
     ['market', '분양권 시세', '인근 신축 실거래가 비교'],
     ['busanPreSaleCal', '부산 전체 분양 캘린더', '다음엔 어디가 분양하나요'],
     ['sg5PresaleAnalysis', '부산 신규 분양 분석', '청약 일정·자금·분양가·실거래 4장'],
+    ['sg5MarketDataAnalysis', '부산 데이터 분석', '16개 구·군 실거래 시황·전세가율·입주물량과 M2·GDP 대비 시가총액'],
     ['bigdata', '수요·입주 물량', '숫자로 보는 서금사5의 자리'],
 
     /* 자료·교육 */
@@ -36622,6 +36635,8 @@ window.SG5_ZD_LOAD = function () {
      + 필터 시트 칩 40px(손가락 44) · 구역 카드 ✕를 카드 안쪽으로 · 자료실 첫 화면은 고시·공문(강의는 맨 아래) · 라이트 잔여 AA 8종 -->
 <script src="js/sg5-v409-uiux7-1.js?v=4090" defer></script>
 <script src="js/sg5-v410-presale.js?v=4270" defer></script>
+<!-- v428 · 부산 부동산 데이터 분석(지역분석 · 경제지표) — 시세 › 분양·빅데이터, 주요 핵심 지표 위. data/busan-marketdata.json -->
+<script src="js/sg5-v428-marketdata.js?v=4280" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11 입주자모집공고 3곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
 <!-- v414 · UI/UX 7대 고도화 2차 배치 — 분양·빅데이터 한 패널의 4주제(9,635px)를 주제별 `펼쳐보기` 접기로
