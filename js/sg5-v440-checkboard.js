@@ -618,6 +618,10 @@
       sec.className = 'section';
       sec.setAttribute('data-group', 'info');
       sec.setAttribute('data-sg5-numskip', '1');
+      /* v246 의 '탭 첫 카드 축소·페이드' 대상에서 빠진다 — 긴 카드가 0.96 으로 줄면
+         아래 자료실 카드와의 사이가 70px 가량 떠 보인다. 히어로 연출은 원래대로
+         첫 섹션인 자료실 카드가 맡는다. */
+      sec.setAttribute('data-a246-nohero', '1');
       sec.setAttribute('aria-labelledby', 'cbTitle');
       sec.innerHTML = sectionHtml();
       sec.__cbBuilt = 0;
