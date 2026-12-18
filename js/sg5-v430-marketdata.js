@@ -29,7 +29,10 @@
      · ① 부동산 시황 = 주식 섹터 히트맵형 treemap.
        어두운 프레임(#1B1E26) 안에 권역·법정동 그룹 헤더 바(#252932) + 직각 단색 블록,
        블록 사이 1.5px 구분선. 색은 등락률 7단계 단색 레드→슬레이트→블루, 글자는 흰색(AA 4.5:1↑).
-       부산 전체 28개 단지(3개 권역), 구·군 18개 단지(법정동 그룹)로 확대.
+       부산 전체 100개 단지(3개 권역), 구·군 18개 단지(법정동 그룹)로 확대.
+     · v450 — 부산 전체를 대표 100개 단지로 넓히고(권역 34·33·33), 히트맵 글자를
+       굵기 800 → 이름 500 · 등락률 600 으로 낮췄다. 판이 커진 만큼 블록 높이도
+       1,400px 대로 늘려 390/360폭에서 100개 모두 이름·등락률이 읽히게 했다.
        탭 → 흰 2px 내부 테두리 + 단지 상세 알약 카드, `전체 표 보기`.
      · 상단: iOS 세그먼트 컨트롤(흰 알약 슬라이딩), 지역 바텀시트(그랩 핸들·블러·체크).
      · ②~⑥: 매끄러운 베지어 곡선 + 그라데이션 영역 + 마지막 점 더블 링 + 현재값 캡슐,
@@ -242,8 +245,8 @@
       '#sg5MarketDataAnalysis .mda-tree{position:relative;width:calc(100% + 30px);margin:11px -15px 0;border-radius:10px;overflow:hidden;background:#1B1E26;box-shadow:0 1px 2px rgba(0,0,0,.22);-webkit-text-size-adjust:100%;text-size-adjust:100%;}',
       '#sg5MarketDataAnalysis .mda-grp{position:absolute;box-sizing:border-box;display:flex;align-items:center;height:22px;padding:0 7px;background:#252932;color:#A1A6B3;font-size:11px;font-weight:700;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '#sg5MarketDataAnalysis .mda-cell{position:absolute;box-sizing:border-box;border:0;border-radius:0;padding:2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;overflow:hidden;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:inherit;color:#FFFFFF;background:#383C47;transform:translateZ(0);transition:filter .15s ease;}',
-      '#sg5MarketDataAnalysis .mda-cell b{display:block;font-weight:800;letter-spacing:-.045em;line-height:1.14;overflow-wrap:anywhere;word-break:break-word;max-width:100%;}',
-      '#sg5MarketDataAnalysis .mda-cell span{display:block;font-weight:800;line-height:1.04;letter-spacing:-.05em;font-variant-numeric:tabular-nums;max-width:100%;}',
+      '#sg5MarketDataAnalysis .mda-cell b{display:block;font-weight:500;letter-spacing:-.02em;line-height:1.14;overflow-wrap:anywhere;word-break:break-word;max-width:100%;}',
+      '#sg5MarketDataAnalysis .mda-cell span{display:block;font-weight:600;line-height:1.04;letter-spacing:-.03em;font-variant-numeric:tabular-nums;max-width:100%;}',
       '#sg5MarketDataAnalysis .mda-cell.nw{padding:1px 2px;}',
       '#sg5MarketDataAnalysis .mda-cell:hover{filter:brightness(1.07);}',
       '#sg5MarketDataAnalysis .mda-cell:active{filter:brightness(.94);}',
@@ -354,8 +357,12 @@
   }
 
   /* ── 공통 헬퍼 ──────────────────────────────────────────────────────── */
+  /* v450 — `(1051)` 같은 동·블록 번호는 떼고, `(1단지)`·`(2차)`는 남긴다.
+     레이카운티(1·2·3단지)처럼 같은 이름의 단지가 한 판에 셋 있어도 서로 구분된다. */
   function shortName(n) {
-    return String(n || '').replace(/\(.*?\)\s*$/g, '').replace(/\s*아파트\s*$/g, '').replace(/^부산\s*/, '').trim() || n;
+    var s = String(n || '');
+    s = s.replace(/\s*\(([^)]*)\)\s*$/g, function (m, g) { return /단지|차/.test(g) ? g.replace(/\s+/g, '') : ''; });
+    return s.replace(/\s*아파트\s*$/g, '').replace(/^부산\s*/, '').trim() || n;
   }
   function chgClass(c) { if (c >= 3) return 'u3'; if (c >= 1) return 'u2'; if (c >= 0.2) return 'u1'; if (c > -0.2) return 'f'; if (c > -1) return 'd1'; if (c > -3) return 'd2'; return 'd3'; }
   function chgColor(c) { var k = chgClass(c); return k === 'u3' ? '#E60023' : k === 'u2' ? '#B81D33' : k === 'u1' ? '#78333E' : k === 'f' ? '#383C47' : k === 'd1' ? '#2B467C' : k === 'd2' ? '#225CD6' : '#0F66E8'; }
@@ -648,7 +655,12 @@
   var HM_HEAD = 22;              /* 그룹 헤더 바 높이 */
   var HM_FRAME = 2;              /* 다크 프레임 안쪽 여백 */
   var HM_GAP = 1.5;              /* 블록 사이 구분선 */
-  function cellWeight(d) { return Math.pow(Math.max(1, d.n), 1.35); }
+  /* v450 — 100개짜리 판에서는 거래 건수 차이(20~225건)가 블록 넓이를 26배까지 벌려
+     작은 단지가 글자를 담지 못할 만큼 줄었다. 판이 클 때만 지수를 1.1로 눌러
+     순서(거래 많은 단지가 크다)는 그대로 두고 크기 차만 완만하게 만든다. */
+  var HM_WEXP = 1.35;
+  function cellWeight(d) { return Math.pow(Math.max(1, d.n), HM_WEXP); }
+  function treeWeights(list) { HM_WEXP = (list && list.length > 40) ? 1.1 : 1.35; }
   function treeGroups(list) {
     var order = [], map = {};
     (list || []).forEach(function (d) {
@@ -659,10 +671,12 @@
     });
     return order.map(function (g) { return map[g]; });
   }
+  /* v450 — 블록이 100개까지 늘어난 만큼 판을 키운다(100개 · 3권역 → 1,500px).
+     구·군 보기(18개 · 4그룹)는 예전처럼 470px로 남는다. */
   function treeHeight(list) {
     var gs = treeGroups(list), n = 0;
     gs.forEach(function (g) { n += g.items.length; });
-    return Math.round(clamp(17 * n + 26 * gs.length + 60, 470, 690));
+    return Math.round(clamp(14 * n + 24 * gs.length + 60, 470, 1500));
   }
   /* 그룹 밴드 높이 — 가중치 비례로 나누고, 헤더+최소 블록 높이는 보장 */
   function bandHeights(gs, total, minH) {
@@ -694,7 +708,8 @@
     } catch (e) { _ff = FONT; }
     return _ff;
   }
-  function textW(t, fs) { var x = mctx(); x.font = '800 ' + fs + 'px ' + fontFamily(); return x.measureText(t).width; }
+  /* v450 — 캔버스 측정 굵기를 화면과 같은 500(이름)·600(등락률)으로 맞춘다. */
+  function textW(t, fs, wt) { var x = mctx(); x.font = (wt || 500) + ' ' + fs + 'px ' + fontFamily(); return x.measureText(t).width; }
   function chClass(ch) {
     if (/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch)) return 'k';
     if (/[A-Za-z]/.test(ch)) return 'e';
@@ -705,10 +720,32 @@
     var out = [];
     for (var i = 1; i < name.length; i++) {
       var a = chClass(name[i - 1]), b = chClass(name[i]);
-      if (a !== b) out.push(i);
+      if (a !== b && !(i === 1 && a === 'e')) out.push(i);   /* `e편한세상`의 e 한 글자를 줄로 떼지 않는다 */
       if (/[\s\-·・()]/.test(name[i - 1]) || /[\s\-·・()]/.test(name[i])) out.push(i);
     }
     return out;
+  }
+  function isLat(ch) { return !!ch && /[A-Za-z0-9]/.test(ch); }
+  /* v450 — `수영SKVI/EW1단지`처럼 영문·숫자 덩어리 가운데서 끊기면 읽기 어렵다.
+     끊는 자리가 덩어리 안이면 덩어리 시작으로 당기고(한 글자만 남으면 덩어리 끝까지 늘린다)
+     양쪽 줄 모두 칸 폭 안에 들어올 때만 바꾼다. */
+  function snapCut(name, start, cut, aw, fs) {
+    if (!isLat(name[cut - 1]) || !isLat(name[cut])) return cut;
+    var a = cut; while (a > start && isLat(name[a - 1])) a--;
+    var b = cut; while (b < name.length && isLat(name[b])) b++;
+    if (a > start && textW(name.slice(start, a), fs) <= aw) return a;
+    if (b < name.length && textW(name.slice(start, b), fs) <= aw) return b;
+    return cut;
+  }
+  /* v450 — 한 글자만 남은 줄(`e`·`1`)을 앞 줄에 붙일 수 있으면 붙인다. */
+  function mergeOrphans(lines, fs, aw) {
+    for (var i = 0; i < lines.length - 1; i++) {
+      if (lines[i].length === 1) {
+        var m = lines[i] + lines[i + 1];
+        if (textW(m, fs) <= aw) { lines.splice(i, 2, m); i--; }
+      }
+    }
+    return lines;
   }
   function wrapBalanced(name, fs, aw, maxLines) {
     if (textW(name, fs) <= aw) return [name];
@@ -730,9 +767,11 @@
           }
           if (best > 0) cut = best;
         }
+        cut = snapCut(name, start, cut, aw, fs);
         lines.push(name.slice(start, cut)); start = cut;
       }
       if (start < name.length) lines.push(name.slice(start));
+      mergeOrphans(lines, fs, aw);
       var ok = lines.length <= L;
       for (var j = 0; j < lines.length; j++) if (textW(lines[j], fs) > aw) ok = false;
       if (ok) return lines;
@@ -749,16 +788,20 @@
     var aw = w - padX * 2, ah = h - padY * 2;
     if (aw < 16 || ah < 13) return { fs: 0, lines: null, chgFs: 0 };
     var chgFs = clamp(Math.round(Math.min(w, h) * 0.26), o.minChg || 11, o.maxChg || 26);
-    while (chgFs > 7 && textW(sgn(-10) + '%', chgFs) > aw) chgFs--;    /* 가장 긴 −00.0% 기준 */
+    while (chgFs > 7 && textW(sgn(-10) + '%', chgFs, 600) > aw) chgFs--;    /* 가장 긴 −00.0% 기준 */
     /* v431 — 칸이 세로로 길어도 폭에 맞는 가장 큰 이름 크기부터 내려온다 */
     var start = clamp(Math.round(Math.min(w * 0.62, h * 0.32)), o.minName || 6, o.maxName || 18);
     for (var fs = start; fs >= (o.minName || 6); fs--) {
-      var maxLines = Math.min(o.maxLines || 3, Math.floor((ah - chgFs * 1.26) / (fs * 1.16)));
+      /* v450 — 등락률 줄은 위아래 여백까지 먹는다(1.26 → 1.5). 작은 블록에서 마지막 줄이
+         블록 밖으로 잘리던 것을 막는다. */
+      var maxLines = Math.min(o.maxLines || 3, Math.floor((ah - chgFs * 1.5) / (fs * 1.16)));
       if (maxLines < 1) continue;
       if (/^[\x20-\x7E]+$/.test(name)) {          /* 영문·숫자만 — 한 줄로 유지 */
         if (textW(name, fs) <= aw) return { fs: fs, lines: [name], chgFs: chgFs };
         continue;
       }
+      /* v450 — 석 자 이하 이름(`더블유`·`대우`)은 줄을 나누면 오히려 못 읽는다. 작게라도 한 줄. */
+      if (name.length <= 3) { if (textW(name, fs) <= aw) return { fs: fs, lines: [name], chgFs: chgFs }; continue; }
       var lines = wrapBalanced(name, fs, aw, maxLines);
       if (lines && lines.length <= maxLines) return { fs: fs, lines: lines, chgFs: chgFs };
     }
@@ -777,6 +820,7 @@
     return null;
   }
   function treemapHtml(list, TW, TH, pick) {
+    treeWeights(list);
     var gs = treeGroups(list);
     if (!gs.length) return '<div class="mda-note">이 지역은 확인된 표본 단지가 부족해 시황 히트맵을 그리지 않습니다.</div>';
     var innerW = TW - HM_FRAME * 2, innerH = TH - HM_FRAME * 2;
@@ -800,7 +844,7 @@
           }
         }
         var on = (pick && pick === d.name) ? ' on' : '';
-        var aria = (g.name ? g.name + ' ' : '') + nm + ' ' + d.dong + ' 직전 6개월 대비 ' + sgn(d.chg) + '% · 거래 ' + nfmt(d.n) + '건';
+        var aria = (g.name ? g.name + ' ' : '') + nm + ' ' + placeOf(d) + ' 직전 6개월 대비 ' + sgn(d.chg) + '% · 거래 ' + nfmt(d.n) + '건';
         if (nmShow) aria = nmShow + '(축약) ' + aria;
         html += '<button type="button" class="mda-cell ' + cls + on + (w < 44 || h < 44 ? ' nw' : '') + '" data-sg5h44skip="1" data-mda-cell="' + esc(d.name) + '" data-mda-chg="' + d.chg + '" data-mda-nm="' + esc(nm) + '" style="left:' + (x + HM_GAP / 2).toFixed(1) + 'px;top:' + (yy + HM_GAP / 2).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;" aria-label="' + esc(aria) + '" aria-pressed="' + (on ? 'true' : 'false') + '">';
         if (fit.fs) {
@@ -825,7 +869,7 @@
     var pre = d.pre != null ? d.pre : (d.pyeong / (1 + d.chg / 100));
     var late = d.late != null ? d.late : d.pyeong;
     var cls = d.chg >= 0.5 ? 'up' : d.chg <= -0.5 ? 'down' : 'flat';
-    return '<div class="mda-dt-h"><b>' + esc(shortName(d.name)) + '</b><span class="mda-dt-dong">' + esc(d.dong) + '</span>'
+    return '<div class="mda-dt-h"><b>' + esc(shortName(d.name)) + '</b><span class="mda-dt-dong">' + esc(placeOf(d)) + '</span>'
       + '<span class="mda-dt-chg ' + cls + '">' + sgn(d.chg) + '%</span></div>'
       + '<div class="mda-dt-g">'
       + '<div class="mda-dt-c"><small>최근 6개월 평당가</small><b>' + nfmt(late) + '<em>만원</em></b></div>'
@@ -834,6 +878,9 @@
       + '<div class="mda-dt-c"><small>등락률</small><b>' + sgn(d.chg) + '<em>%</em></b></div>'
       + '</div>';
   }
+  /* v450 — 부산 전체 100개 판은 같은 동 이름이 여러 구에 있어 `구·동`으로 보여 준다.
+     구·군 보기(법정동 그룹)는 gu 가 없어 예전처럼 동만 나온다. */
+  function placeOf(d) { return d ? (d.gu ? d.gu + ' ' + d.dong : d.dong) : ''; }
   function pickOf(list, name) {
     if (!list || !list.length) return null;
     if (name) for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
@@ -850,7 +897,7 @@
       var pre = d.pre != null ? d.pre : (d.pyeong / (1 + d.chg / 100));
       var late = d.late != null ? d.late : d.pyeong;
       var cls = d.chg >= 0.5 ? 'up' : d.chg <= -0.5 ? 'down' : '';
-      h += '<tr' + (pick && pick === d.name ? ' class="on"' : '') + '><td>' + esc(shortName(d.name)) + '<span>' + esc(d.dong) + '</span></td><td>' + nfmt(late) + '</td><td>' + nfmt(pre) + '</td><td class="' + cls + '">' + sgn(d.chg) + '%</td><td>' + nfmt(d.n) + '</td></tr>';
+      h += '<tr' + (pick && pick === d.name ? ' class="on"' : '') + '><td>' + esc(shortName(d.name)) + '<span>' + esc(placeOf(d)) + '</span></td><td>' + nfmt(late) + '</td><td>' + nfmt(pre) + '</td><td class="' + cls + '">' + sgn(d.chg) + '%</td><td>' + nfmt(d.n) + '</td></tr>';
     });
     return h + '</tbody></table></div>';
   }
@@ -880,7 +927,7 @@
       + '<span><i style="background:#225CD6"></i>−3~−1%</span>'
       + '<span><i style="background:#0F66E8"></i>−3% 이하</span></div>';
     html += '<p class="mda-note"><b>블록 크기 = 최근 12개월 거래 건수</b>(많을수록 크게), 색 = 직전 6개월(2025.12.18~2026.05) 대비 최근 6개월(2026.06~11) 평당가 중위값 등락률입니다. 위 그룹 헤더는 권역(부산 전체) 또는 법정동(구·군)이고, 블록을 누르면 아래 카드에 그 단지의 평당가·거래가 나옵니다.</p>';
-    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 2026-12-17 내려받음). 전용면적 전체 거래의 평당가 기준, 계약해제 제외. 시도별 자료제공 계약일자 범위가 최대 1년이라 등락률은 6개월 대 6개월로 산출했습니다. 단지는 거래 건수 상위에서 권역별로 고르게 골랐고(중구처럼 표본이 얇은 구는 구·군 보기에서 확인), 그룹 헤더 `원도심`은 중구·동구·서구·영도구입니다.</p>';
+    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 2026-12-17 내려받음). 전용면적 전체 거래의 평당가 기준, 계약해제 제외. 시도별 자료제공 계약일자 범위가 최대 1년이라 등락률은 6개월 대 6개월로 산출했습니다. 단지는 부산 16개 구·군에서 두 구간 모두 10건 이상 거래된 곳 가운데 거래 건수 상위를 권역별 34·33·33개(합계 100)로 골랐고(중구처럼 표본이 얇은 구는 구·군 보기에서 확인), 그룹 헤더 `원도심`은 중구·동구·서구·영도구입니다.</p>';
     return html + '</section>';
   }
 
@@ -1388,7 +1435,7 @@
     el.innerHTML = '<div class="mktq-h"><b>시세 요약</b><span id="mktqReg">부산 전체</span></div>'
       + '<p class="mktq-cap">숫자를 누르면 그 카드로 바로 갑니다</p>'
       + '<div class="mktq-grid">'
-      + '<button type="button" data-mktq-go="mda-s1"><small>시황 등락</small><b id="mktqV1">—</b><em id="mktqE1">대표 28단지</em></button>'
+      + '<button type="button" data-mktq-go="mda-s1"><small>시황 등락</small><b id="mktqV1">—</b><em id="mktqE1">대표 ' + ((regionObj() && regionObj().treemap ? regionObj().treemap.length : 0)) + '단지</em></button>'
       + '<button type="button" data-mktq-go="mda-s2"><small>84㎡ 중위가</small><b id="mktqV2">—</b><em id="mktqE2">최근 달</em></button>'
       + '<button type="button" data-mktq-go="mda-s3"><small>전세가율</small><b id="mktqV3">—</b><em id="mktqE3">전세/매매</em></button>'
       + '<button type="button" data-mktq-go="mda-s4"><small>미분양</small><b id="mktqV4">—</b><em id="mktqE4">2026.10</em></button>'
@@ -1563,6 +1610,7 @@
   /* 공유 카드용 히트맵 — 화면과 같은 권역 그룹·직각 단색 블록 */
   function drawTreemapCard(x, list, X, Y, Wd, Ht) {
     x.fillStyle = '#1B1E26'; x.fillRect(X, Y, Wd, Ht);
+    treeWeights(list);
     var gs = treeGroups(list);
     if (!gs.length) return;
     var HEAD = 40, FR = 4, GAP = 3;
@@ -1589,12 +1637,12 @@
           var bfs = fit.fs, cfs = fit.chgFs, parts = fit.lines;
           var lh = bfs * 1.16, total = parts.length * lh + cfs * 1.22;
           var ty = by + (bh2 - total) / 2 + bfs * 0.92;
-          x.font = '800 ' + bfs + 'px ' + FONT;
+          x.font = '500 ' + bfs + 'px ' + fontFamily();
           parts.forEach(function (ln, k) { x.fillText(ln, cx, ty + k * lh); });
-          x.font = '800 ' + cfs + 'px ' + FONT;
+          x.font = '600 ' + cfs + 'px ' + fontFamily();
           x.fillText(sgn(d.chg) + '%', cx, ty + parts.length * lh + cfs * 0.92);
         } else if (fit.chgFs) {
-          x.font = '800 ' + fit.chgFs + 'px ' + FONT;
+          x.font = '600 ' + fit.chgFs + 'px ' + fontFamily();
           x.fillText(sgn(d.chg) + '%', cx, by + bh2 / 2 + fit.chgFs * 0.36);
         }
         x.restore();
@@ -1766,7 +1814,7 @@
         ctx.fillStyle = '#fff'; ctx.fillText(lt, R - tw + 12, Math.max(T - 2, ym - 34) + 24);
       }
       var rt = isE ? null : regionObj();
-      var treeHgt = !rt ? 0 : (rt.treemap || []).length > 22 ? 960 : (rt.treemap || []).length > 14 ? 860 : 760;
+      var treeHgt = !rt ? 0 : (rt.treemap || []).length > 60 ? 1440 : (rt.treemap || []).length > 22 ? 960 : (rt.treemap || []).length > 14 ? 860 : 760;
       var H = isE ? (292 + 186 + 2 * (46 + 360 + 26) + 120)
         : (292 + 186 + (46 + treeHgt + 30) + (46 + 340 + 26) + (46 + 340 + 26) + (46 + 300 + 26) + 120);
       render(H);
