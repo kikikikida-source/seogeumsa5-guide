@@ -14382,15 +14382,20 @@ html:root[data-theme] .an-quick-all-btn::after {
       background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.88);
       -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 16px -10px rgba(15, 23, 42, 0.28);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .sg5am-sic { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: #7B8A9C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .sg5am-sinput {
-      flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; outline: 0;
+      flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0;
       background: transparent; color: var(--ink, #191f28); font: inherit; font-size: 0.84rem; font-weight: 700;
-      letter-spacing: -0.02em; -webkit-appearance: none; appearance: none;
+      letter-spacing: -0.02em; box-shadow: none; -webkit-appearance: none; appearance: none;
     }
     .sg5am-sinput::placeholder { color: #8090A3; font-weight: 600; letter-spacing: -0.02em; }
-    .sg5am-sinput:focus-visible { outline: none; }
+    /* v472 — 포커스 링은 바깥 캡슐(.sg5am-search:focus-within)에만 한 겹. 전역 html:root input:focus-visible 링이 입력칸 안에 겹치지 않게 차단 */
+    .sg5am-sinput:focus, .sg5am-sinput:focus-visible, .sg5am-sinput:active {
+      border: 0 !important; outline: 0 !important; outline-offset: 0 !important;
+      box-shadow: none !important; background: transparent !important;
+    }
     .sg5am-search:focus-within { border-color: rgba(10, 132, 255, 0.42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 3px rgba(10, 132, 255, 0.14); }
     .sg5am-sclr {
       flex: 0 0 auto; width: 36px; height: 36px; border: 0; border-radius: 50%; padding: 0;
@@ -14406,6 +14411,7 @@ html:root[data-theme] .an-quick-all-btn::after {
     .sg5am-empty[hidden] { display: none !important; }
     .sg5am-empty span { font-size: 0.72rem; font-weight: 600; color: var(--muted, #6b7684); }
     :root[data-theme="dark"] .sg5am-search { background: rgba(30, 40, 56, 0.58); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px -10px rgba(0, 0, 0, 0.6); }
+    :root[data-theme="dark"] .sg5am-search:focus-within { border-color: rgba(95, 176, 255, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(95, 176, 255, 0.18); }
     :root[data-theme="dark"] .sg5am-sinput { color: #EAF1FB; }
     :root[data-theme="dark"] .sg5am-sinput::placeholder { color: #93A6BC; }
     :root[data-theme="dark"] .sg5am-sic { stroke: #93A6BC; }
