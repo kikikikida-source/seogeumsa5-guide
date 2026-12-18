@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4790">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4820">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v481";
+      window.SG5_BUILD_VERSION = "v482";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -12358,13 +12358,23 @@ window.SG5Share = (function () {
         document.body.appendChild(m);
       }
 
-      window.sg5ShareCurrentArticle = function (btn) {
-        var item = window._SG5_CURRENT_NEWS_ITEM;
+      /* v479 — 기사 카드 이미지 공유. 상단 우측 공유 아이콘(↗)에서 부른다.
+         버튼은 아이콘 버튼이라 글자를 바꾸지 않고 is-loading(회전 링) 클래스로 상태를 보여 준다. */
+      window.sg5ShareCurrentArticle = function (btn, itemArg) {
+        var item = itemArg || window._SG5_CURRENT_NEWS_ITEM;
         if (!item) return;
+        if (btn && btn.getAttribute('data-sharing') === '1') return;
         var meta = NEWS_META || {};
         var dateLabel = meta.dateLabel || '';
         var dateStr = meta.date || (window.SG5Share ? window.SG5Share.stamp() : 'today');
-        if (btn) { btn.disabled = true; btn.textContent = '이미지 만드는 중…'; }
+        function setBusy(on) {
+          if (!btn) return;
+          btn.disabled = !!on;
+          btn.classList.toggle('is-loading', !!on);
+          btn.setAttribute('aria-busy', on ? 'true' : 'false');
+          if (on) btn.setAttribute('data-sharing', '1'); else btn.removeAttribute('data-sharing');
+        }
+        setBusy(true);
         /* v351 — 기사 한 장을 보낼 때도 오늘 전국날씨 지도를 함께 */
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
@@ -12372,7 +12382,7 @@ window.SG5Share = (function () {
         Promise.all([sg5ShareEnrichImages([item]).then(function () { return sg5RenderArticleClipWithRetry(item, dateLabel, 1, 1); }), wxP]).then(function (both) {
           var res = both[0], wx = both[1] || [];
           var all = [res].concat(wx);
-          if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지로 공유'; }
+          setBusy(false);
           /* 전용 앱은 앱 브리지로 바로 카톡 공유 (파일 공유 시트가 없음) */
           if (window.SG5Android && typeof window.SG5Android.shareImages === 'function' && res.dataUrl) {
             try {
@@ -12403,7 +12413,12 @@ window.SG5Share = (function () {
             showBundleModal(all, dateStr);
           }
         }, function () {
-          if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지로 공유'; }
+          setBusy(false);
+          if (window.sg5NewsTools && typeof window.sg5NewsTools.toast === 'function') {
+            window.sg5NewsTools.toast('이미지를 만들지 못했어요. 다시 눌러 주세요');
+          }
+          var ste = document.getElementById('newsShareStatus');
+          if (ste) ste.textContent = '이미지 생성 중 오류가 발생했습니다. 다시 눌러 주세요.';
         });
       };
 
@@ -12851,7 +12866,7 @@ window.SG5Share = (function () {
               +   '<button type="button" class="nm-tool nm-tool-fs" data-nm-fs="' + idx + '" aria-label="글자 크기" aria-haspopup="true" aria-expanded="false" title="기사 글자 크기">'
               +     '<span class="nm-fs-glyph" aria-hidden="true"><b>가</b><b>가</b></span>'
               +   '</button>'
-              +   '<button type="button" class="nm-tool nm-tool-share" data-nm-share="' + idx + '" aria-label="기사 공유" title="이 기사 공유">'
+              +   '<button type="button" class="nm-tool nm-tool-share" data-nm-share="' + idx + '" aria-label="기사 이미지로 공유" aria-busy="false" title="이 기사 이미지를 카톡으로 공유">'
               +     '<svg class="nm-tool-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg>'
               +   '</button>'
               + '</div></div>';
@@ -12866,9 +12881,7 @@ window.SG5Share = (function () {
               + '</div>';
         html += '<div class="nm-actions">'
               + (primary ? '<a class="nm-origin" href="' + esc(primary) + '" target="_blank" rel="noopener noreferrer">원문 기사 자세히 보기 ↗</a>' : '')
-              + '<button type="button" class="nm-close-btn nm-share-img" style="background:#1688f0;color:#fff;border-color:#1688f0;" onclick="window.sg5ShareCurrentArticle && window.sg5ShareCurrentArticle(this)">'
-              + '<svg class="ic" aria-hidden="true" focusable="false" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><use href="#i-share"></use></svg>이미지로 공유</button>'
-              + '<button type="button" class="nm-close-btn" onclick="closeNewsModal()">닫기</button>'
+              + '<button type="button" class="nm-close-btn nm-article-close" onclick="closeNewsModal()">닫기</button>'
               + '</div>';
         if (related.length) {
           html += '<p class="nm-related">함께 보기 · ' + related.map(function (r) {
@@ -38244,7 +38257,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 5개 모듈(지하철 노선·캘린더·커뮤니티·뉴스 음성/도구)을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
-<script src="js/sg5-v422-perf.js?v=4230" defer></script>
+<script src="js/sg5-v422-perf.js?v=4820" defer></script>
 <!-- v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 — 자료실 화면(#docs-archive)의 첫 카드로,
      자료실(#archive) 바로 위에 얹는다. 승인 샘플(_checkboard_sample/sample.html)의
      디자인·문구·조문·수치를 그대로 옮기고 [자료 보기]·[제보하기]·[열람·복사 요청]·[카톡으로 공유]만

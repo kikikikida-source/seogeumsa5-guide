@@ -35,7 +35,7 @@
     'js/sg5-v251-cal.js?v=364',              /* 애플 iOS 월간 캘린더 */
     'js/sg5-v314-community.js?v=314',        /* 사랑방·Q&A 커뮤니티 */
     'js/sg5-v314-news-audio.js?v=4670',     /* 신문 아나운서 음성 */
-    'js/sg5-v365-news-tools.js?v=365.2',     /* 기사 메타 도구(🔊·가가·↗) */
+    'js/sg5-v365-news-tools.js?v=4820',      /* 기사 메타 도구(🔊·가가·↗ 이미지 공유) */
   ];
 
   var W = window, D = document;

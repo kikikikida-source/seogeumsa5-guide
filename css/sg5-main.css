@@ -5287,6 +5287,26 @@
       stroke-linejoin: round;
     }
     html:root body .news-modal .nm-tool-speak .nm-tool-ico { stroke-width: 1.7; }
+    /* v479 · 상단 공유(↗) = 기사 이미지 공유. 누르는 동안 아이콘 자리에 회전 링 */
+    html:root body .news-modal .nm-tool-share.is-loading { color: #1688f0; pointer-events: none; }
+    html:root body .news-modal .nm-tool-share.is-loading .nm-tool-ico { opacity: 0; }
+    html:root body .news-modal .nm-tool-share.is-loading::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      margin: -9px 0 0 -9px;
+      border-radius: 50%;
+      border: 2px solid rgba(22, 136, 240, 0.22);
+      border-top-color: #1688f0;
+      animation: sg5NmShareSpin 0.7s linear infinite;
+    }
+    @keyframes sg5NmShareSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      html:root body .news-modal .nm-tool-share.is-loading::before { animation-duration: 1.8s; }
+    }
     html:root body .news-modal .nm-fs-glyph {
       display: inline-flex;
       align-items: flex-end;

@@ -9,8 +9,10 @@
    · 가가: 누르면 작게 / 보통 / 크게 / 아주 크게 네 단계 시트가 열리고, 고른
      단계는 localStorage(sg5_news_fs_v1)에 남아 다음 기사·다음 방문에도 유지된다.
      글자 크기는 카드의 data-nm-fsstep → CSS --nm-fs 로 본문·요약 불릿에만 걸린다.
-   · ↗: navigator.share 로 제목·요약·링크를 보내고, 공유 시트가 없는 환경
-     (전용 앱 웹뷰·데스크톱)에서는 링크를 클립보드로 복사하고 한 줄로 알린다.
+   · ↗: v479 — 기사 카드 이미지로 공유한다(하단 파란 '이미지로 공유' 버튼을 걷어내고
+     이 아이콘으로 옮겼다). window.sg5ShareCurrentArticle(버튼, 기사) 가 기사 이미지·전국날씨를
+     만들고, 공유 중에는 버튼에 is-loading 회전 링을 띄운다. 그 함수가 없을 때만 예전
+     링크·요약 글자 공유로 물러난다.
    · 이 파일은 index.html 이 그린 버튼을 위임(delegation)으로만 다룬다 —
      기사 26장을 다시 그려도 리스너를 새로 붙일 필요가 없다.
    ========================================================================== */
@@ -250,7 +252,13 @@
     var shBtn = t.closest('[data-nm-share]');
     if (shBtn) {
       e.preventDefault();
-      shareAt(Number(shBtn.getAttribute('data-nm-share')));
+      var shIdx = Number(shBtn.getAttribute('data-nm-share'));
+      /* v479 — 상단 공유 아이콘(↗)은 기사 카드 이미지 공유. */
+      if (typeof W.sg5ShareCurrentArticle === 'function') {
+        W.sg5ShareCurrentArticle(shBtn, itemAt(shIdx));
+      } else {
+        shareAt(shIdx);
+      }
       return;
     }
     /* 시트 밖을 누르면 닫는다 */
@@ -292,6 +300,7 @@
 
   /* 검증용 */
   window.sg5NewsTools = {
+    toast: toast,
     fs: function () { return fs; },
     setFs: function (n) { setFs(n); return fs; },
     open: function (i) { var c = card(); var b = c && c.querySelector('.nm-slide[data-nm-idx="' + i + '"] [data-nm-fs]'); if (b) openPop(b); return popOpen; },
