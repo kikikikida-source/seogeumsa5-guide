@@ -355,11 +355,100 @@
     '@media (prefers-reduced-motion:reduce){.v200-skel::after{animation:none}}'
   ].join('\n');
 
+  /* v473 · 임대차·명도 iOS 인포그래픽 (링 게이지 · 세그먼트 스택 · 시나리오 비교) */
+  var LS473_CSS = [
+    '.ls473{--ls-ink:#1c1c1e;--ls-sub:#6b7280;--ls-faint:#8e8e93;--ls-hair:rgba(60,60,67,.10);--ls-track:rgba(120,120,128,.16);--ls-panel:linear-gradient(180deg,rgba(120,120,128,.085),rgba(120,120,128,.04));--ls-blue:#0a84ff;--ls-cyan:#32ade6;--ls-ok:#248a3d;--ls-red:#d70015;--ls-ok-fill:#34c759;--ls-red-fill:#ff453a;color:var(--ls-ink)}',
+    'html[data-theme="dark"] .ls473{--ls-ink:#f2f2f7;--ls-sub:#a1a1aa;--ls-faint:#8e8e93;--ls-hair:rgba(255,255,255,.12);--ls-track:rgba(120,120,128,.30);--ls-panel:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));--ls-blue:#64d2ff;--ls-cyan:#64d2ff;--ls-ok:#4ade80;--ls-red:#ff6961;--ls-ok-fill:#30d158;--ls-red-fill:#ff453a}',
+    '.ls473 .v200-tip{border-style:solid;border-color:var(--ls-hair);background:var(--ls-panel)}',
+    /* hero: 반투명 글래스 패널 + 링 게이지 */
+    '.ls473-hero{position:relative;display:flex;align-items:center;gap:14px;padding:13px 12px 12px;border-radius:18px;background:linear-gradient(150deg,rgba(10,132,255,.11),rgba(90,200,250,.05) 55%,rgba(255,255,255,0) 100%);border:1px solid var(--ls-hair);overflow:hidden}',
+    'html[data-theme="dark"] .ls473-hero{background:linear-gradient(150deg,rgba(10,132,255,.20),rgba(90,200,250,.07) 55%,rgba(255,255,255,.02) 100%)}',
+    '.ls473-hero::after{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}',
+    'html[data-theme="dark"] .ls473-hero::after{background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,0))}',
+    '.ls473-ring{position:relative;flex:0 0 auto;width:106px;height:106px}',
+    '.ls473-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}',
+    '.ls473-ring-track{fill:none;stroke:var(--ls-track);stroke-width:11}',
+    '.ls473-ring-fill{fill:none;stroke:url(#ls473RingGrad);stroke-width:11;stroke-linecap:round;stroke-dasharray:339.29;stroke-dashoffset:339.29;transition:stroke-dashoffset .65s cubic-bezier(.22,.9,.3,1);filter:drop-shadow(0 0 5px rgba(10,132,255,.38))}',
+    '.ls473-ring.ok .ls473-ring-fill{stroke:url(#ls473RingOk);filter:drop-shadow(0 0 5px rgba(52,199,89,.38))}',
+    '@media (prefers-reduced-motion:reduce){.ls473-ring-fill,.ls473-stack i,.ls473-scn-bar i{transition:none}}',
+    '.ls473-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}',
+    '.ls473-pct{font-size:1.45rem;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--ls-ink);font-variant-numeric:tabular-nums}',
+    '.ls473-pct-l{font-size:.54rem;font-weight:800;letter-spacing:.05em;color:var(--ls-sub)}',
+    '.ls473-hero-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}',
+    '.ls473-eye{display:flex;align-items:center;gap:5px;margin:0;font-size:.66rem;font-weight:800;letter-spacing:-.01em;color:var(--ls-blue);line-height:1.2}',
+    '.ls473-eye .ic{width:14px;height:14px;flex:0 0 auto}',
+    '.ls473-kpi-l{display:block;margin-top:5px;font-size:.61rem;font-weight:800;color:var(--ls-sub);letter-spacing:-.01em}',
+    '.ls473-kpi-v{display:block;font-size:1.66rem;font-weight:800;letter-spacing:-.045em;line-height:1.1;color:var(--ls-ink);white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.ls473-kpi-v.neg{color:var(--ls-red)}',
+    '.ls473-kpi-v.pos{color:var(--ls-ok)}',
+    '.ls473-dep{margin:4px 0 0;font-size:.61rem;font-weight:700;color:var(--ls-sub);line-height:1.35;word-break:keep-all}',
+    '.ls473-dep b{color:var(--ls-ink);font-weight:800;white-space:nowrap}',
+    '.ls473-dep em{font-style:normal;font-weight:700;color:var(--ls-sub)}',
+    /* 핵심 수치 2칸 */
+    '.ls473-statpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}',
+    '.ls473-stat{padding:9px 10px 8px;border-radius:13px;background:var(--ls-panel);border:1px solid var(--ls-hair);min-width:0}',
+    '.ls473-stat span{display:block;font-size:.59rem;font-weight:700;color:var(--ls-sub);line-height:1.3;word-break:keep-all}',
+    '.ls473-stat b{display:block;margin-top:2px;font-size:.8rem;font-weight:800;letter-spacing:-.03em;color:var(--ls-ink);white-space:nowrap;font-variant-numeric:tabular-nums}',
+    /* 자금 구성 세그먼트 스택 */
+    '.ls473-stackbox{margin-top:12px}',
+    '.ls473-stack{display:flex;gap:2px;height:16px;border-radius:999px;overflow:hidden;background:var(--ls-track)}',
+    '.ls473-stack i{display:block;height:100%;width:0;border-radius:999px;transition:width .55s cubic-bezier(.2,.95,.3,1)}',
+    '.ls473-stack i.cash{background:linear-gradient(90deg,#3d9bff,#0a84ff)}',
+    '.ls473-stack i.loan{background:linear-gradient(90deg,#64d2ff,#32ade6)}',
+    '.ls473-stack i.short{background:linear-gradient(90deg,#ff6961,#ff453a)}',
+    '.ls473-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}',
+    '.ls473-lg{min-width:0;padding:0 1px}',
+    '.ls473-lg-k{display:flex;align-items:center;gap:4px;font-size:.57rem;font-weight:800;color:var(--ls-sub);white-space:nowrap;line-height:1.2}',
+    '.ls473-lg b{display:block;margin-top:2px;font-size:.74rem;font-weight:800;letter-spacing:-.02em;color:var(--ls-ink);white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.ls473-dot{display:inline-block;width:7px;height:7px;border-radius:99px;flex:0 0 auto}',
+    '.ls473-dot.cash{background:#0a84ff}',
+    '.ls473-dot.loan{background:#32ade6}',
+    '.ls473-dot.short{background:#ff453a}',
+    '.ls473-lg.ok .ls473-dot.short{background:var(--ls-ok-fill)}',
+    '.ls473-lg.ok b{color:var(--ls-ok)}',
+    /* 시나리오 비교 */
+    '.ls473-scn{margin-top:13px;padding:12px 10px 11px;border-radius:16px;background:var(--ls-panel);border:1px solid var(--ls-hair)}',
+    '.ls473-scn-h{display:flex;align-items:center;gap:5px;margin:0 0 9px;font-size:.66rem;font-weight:900;letter-spacing:-.02em;color:var(--ls-ink)}',
+    '.ls473-scn-h .ic{width:14px;height:14px;color:var(--ls-blue);flex:0 0 auto}',
+    '.ls473-scn-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px}',
+    '.ls473-scn-col{display:flex;flex-direction:column;min-width:0;padding:9px 8px 8px;border-radius:13px;background:rgba(255,255,255,.74);border:1px solid var(--ls-hair);transition:border-color .25s,box-shadow .25s}',
+    'html[data-theme="dark"] .ls473-scn-col{background:rgba(28,28,30,.55)}',
+    '.ls473-scn-col.better{border-color:rgba(52,199,89,.45);box-shadow:0 0 0 1px rgba(52,199,89,.16) inset}',
+    '.ls473-scn-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:18px}',
+    '.ls473-scn-name{font-size:.65rem;font-weight:800;letter-spacing:-.02em;color:var(--ls-ink);white-space:nowrap}',
+    '.ls473-scn-name em{font-style:normal;font-weight:700;font-size:.55rem;color:var(--ls-sub);margin-left:3px}',
+    '.ls473-tag{display:none;font-style:normal;align-items:center;height:16px;padding:0 5px;border-radius:99px;font-size:.5rem;font-weight:900;background:rgba(52,199,89,.16);color:#1f7a35;white-space:nowrap}',
+    'html[data-theme="dark"] .ls473-tag{background:rgba(52,199,89,.22);color:#7ee89b}',
+    '.ls473-scn-col.better .ls473-tag{display:inline-flex}',
+    '.ls473-scn-v{display:block;margin-top:5px;font-size:.9rem;font-weight:800;letter-spacing:-.035em;line-height:1.15;color:var(--ls-ink);white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.ls473-scn-l{display:block;margin-top:1px;font-size:.54rem;font-weight:700;color:var(--ls-sub)}',
+    '.ls473-scn-bar{height:8px;margin-top:6px;border-radius:99px;background:var(--ls-track);overflow:hidden}',
+    '.ls473-scn-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3d9bff,#0a84ff);transition:width .6s cubic-bezier(.2,.95,.3,1)}',
+    '.ls473-scn-col.ls473-alt .ls473-scn-bar i{background:linear-gradient(90deg,#ffc555,#ff9f0a)}',
+    '.ls473-scn-net{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:8px;padding-top:7px;border-top:1px solid var(--ls-hair)}',
+    '.ls473-scn-net span{font-size:.55rem;font-weight:700;color:var(--ls-sub);white-space:nowrap;line-height:1.2}',
+    '.ls473-scn-net b{font-size:.8rem;font-weight:800;letter-spacing:-.02em;color:var(--ls-ink);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}',
+    '.ls473-scn-net b.neg{color:var(--ls-red)}',
+    '.ls473-scn-net b.pos{color:var(--ls-ok)}',
+    '.ls473-vs{align-self:center;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:99px;background:var(--v5-bg);border:1px solid var(--ls-hair);font-size:.5rem;font-weight:900;letter-spacing:.02em;color:var(--ls-sub);box-shadow:0 2px 8px -4px rgba(15,42,74,.35)}',
+    '.ls473-badge{display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 11px;border-radius:14px;background:linear-gradient(135deg,rgba(10,132,255,.15),rgba(90,200,250,.07));border:1px solid rgba(10,132,255,.26)}',
+    'html[data-theme="dark"] .ls473-badge{background:linear-gradient(135deg,rgba(10,132,255,.24),rgba(90,200,250,.08));border-color:rgba(95,176,255,.36)}',
+    '.ls473-badge-ic{flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(10,132,255,.16);color:#0a6fd6}',
+    '.ls473-badge-ic .ic{width:16px;height:16px}',
+    'html[data-theme="dark"] .ls473-badge-ic{background:rgba(10,132,255,.26);color:#8fd0ff}',
+    '.ls473-badge-tx{min-width:0;flex:1 1 auto}',
+    '.ls473-badge-tx span{display:block;font-size:.6rem;font-weight:800;color:var(--ls-sub);line-height:1.3}',
+    '.ls473-badge-tx b{display:block;margin-top:1px;font-size:.96rem;font-weight:800;letter-spacing:-.035em;line-height:1.3;color:var(--ls-ink);word-break:keep-all;font-variant-numeric:tabular-nums}',
+    '@media (max-width:389px){.ls473-scn-name em{display:none}.ls473-scn-v{font-size:.86rem}.ls473-scn{padding-left:8px;padding-right:8px}.ls473-vs{width:22px;height:22px}}',
+    '@media (max-width:359px){.ls473-hero{gap:10px;padding:11px 10px}.ls473-ring{width:92px;height:92px}.ls473-pct{font-size:1.24rem}.ls473-kpi-v{font-size:1.42rem}.ls473-scn{padding:10px 7px}.ls473-scn-grid{gap:4px}.ls473-vs{width:20px;height:20px;font-size:.46rem}.ls473-scn-col{padding:8px 6px 7px}.ls473-scn-v{font-size:.76rem}.ls473-scn-net b{font-size:.72rem}}',
+    '@media (max-width:339px){.ls473-scn-grid{grid-template-columns:minmax(0,1fr);gap:6px}.ls473-vs{justify-self:center;margin:-3px 0}}'
+  ].join('\n');
+
   function injectCss() {
     if ($('sg5v200Css')) return;
     var s = document.createElement('style');
     s.id = 'sg5v200Css';
-    s.textContent = CSS;
+    s.textContent = CSS + '\n' + LS473_CSS;
     (document.head || document.body).appendChild(s);
   }
 
@@ -602,19 +691,62 @@
       + '    <div class="v200-field"><label for="lsAltMonths">대체 주거 개월</label><input id="lsAltMonths" type="text" inputmode="numeric" autocomplete="off" value="' + s.altMonths + '"></div>'
       + '  </div>'
       + '</div>'
-      + '<div class="v200-card">'
-      + '  <div class="v200-resgrid">'
-      + '    <div class="v200-res"><div class="v200-res-h">' + ico('i-lock', 15) + '보증금 반환 여력</div>'
-      + '      <div class="v200-row"><span>돌려줄 보증금</span><b id="lsDep">—</b></div>'
-      + '      <div class="v200-row"><span>내 현금 + 대출 한도</span><b id="lsAvail">—</b></div>'
-      + '      <div class="v200-row"><span>갱신 시 필요 총액</span><b id="lsNeedUse">—</b></div>'
-      + '      <div class="v200-total"><span>부족액(갱신)</span><b id="lsShortUse">—</b></div></div>'
+      + '<div class="v200-card ls473">'
+      + '  <div class="ls473-hero">'
+      + '    <div class="ls473-ring" id="ls473Ring">'
+      + '      <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">'
+      + '        <defs>'
+      + '          <linearGradient id="ls473RingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#5AC8FA"/></linearGradient>'
+      + '          <linearGradient id="ls473RingOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#34C759"/></linearGradient>'
+      + '        </defs>'
+      + '        <circle class="ls473-ring-track" cx="64" cy="64" r="54"/>'
+      + '        <circle class="ls473-ring-fill" id="ls473RingFill" cx="64" cy="64" r="54"/>'
+      + '      </svg>'
+      + '      <div class="ls473-ring-c"><span class="ls473-pct" id="ls473Pct">—</span><span class="ls473-pct-l">준비율</span></div>'
+      + '    </div>'
+      + '    <div class="ls473-hero-tx">'
+      + '      <p class="ls473-eye">' + ico('i-lock', 14) + '보증금 반환 여력</p>'
+      + '      <span class="ls473-kpi-l" id="ls473KpiL">갱신 기준 부족액</span>'
+      + '      <b class="ls473-kpi-v neg" id="lsShortUse" aria-live="polite">—</b>'
+      + '      <p class="ls473-dep">돌려줄 보증금 <b id="lsDep">—</b> <em id="ls473DepPct"></em></p>'
+      + '    </div>'
       + '  </div>'
-      + '  <div class="v200-bars">'
-      + '    <div class="v200-b"><div class="v200-b-l"><span>준비된 돈(현금+한도)</span><b id="lsBarTA">—</b></div><div class="v200-b-t"><i class="v200-b-i" id="lsBarA"></i></div></div>'
-      + '    <div class="v200-b"><div class="v200-b-l"><span>갱신 없이 명도 시 필요액</span><b id="lsBarTB">—</b></div><div class="v200-b-t"><i class="v200-b-i a" id="lsBarB"></i></div></div>'
+      + '  <div class="ls473-statpair">'
+      + '    <div class="ls473-stat"><span>갱신 시 필요 총액</span><b id="lsNeedUse">—</b></div>'
+      + '    <div class="ls473-stat"><span>준비된 돈 (현금+한도)</span><b id="lsAvail">—</b></div>'
       + '  </div>'
-      + '  <div class="v200-hero"><p id="lsHeroL">2년 기준 비교</p><b id="lsHero">—</b></div>'
+      + '  <div class="ls473-stackbox">'
+      + '    <div class="ls473-stack" id="ls473Stack" role="img" aria-label="자금 구성 비율">'
+      + '      <i class="cash" id="ls473SegCash"></i><i class="loan" id="ls473SegLoan"></i><i class="short" id="ls473SegShort"></i>'
+      + '    </div>'
+      + '    <div class="ls473-legend">'
+      + '      <div class="ls473-lg"><span class="ls473-lg-k"><i class="ls473-dot cash"></i>내 현금</span><b id="ls473Cash">—</b></div>'
+      + '      <div class="ls473-lg"><span class="ls473-lg-k"><i class="ls473-dot loan"></i>추가 한도</span><b id="ls473Loan">—</b></div>'
+      + '      <div class="ls473-lg" id="ls473LgShort"><span class="ls473-lg-k"><i class="ls473-dot short"></i><span id="ls473ShortLbl">부족액</span></span><b id="ls473Short2">—</b></div>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="ls473-scn">'
+      + '    <p class="ls473-scn-h">' + ico('i-scale', 14) + '계약갱신 vs 명도 · 2년 비교</p>'
+      + '    <div class="ls473-scn-grid">'
+      + '      <div class="ls473-scn-col" id="ls473ColUse">'
+      + '        <div class="ls473-scn-top"><span class="ls473-scn-name">갱신 사용<em>2년 더</em></span><i class="ls473-tag">유리</i></div>'
+      + '        <b class="ls473-scn-v" id="ls473NeedUse">—</b>'
+      + '        <span class="ls473-scn-l">필요 총액</span>'
+      + '        <div class="ls473-scn-bar"><i id="ls473BarUse"></i></div>'
+      + '        <div class="ls473-scn-net"><span>2년 순손익</span><b id="ls473NetUse">—</b></div>'
+      + '      </div>'
+      + '      <span class="ls473-vs" aria-hidden="true">VS</span>'
+      + '      <div class="ls473-scn-col ls473-alt" id="ls473ColNone">'
+      + '        <div class="ls473-scn-top"><span class="ls473-scn-name">명도<em>미사용</em></span><i class="ls473-tag">유리</i></div>'
+      + '        <b class="ls473-scn-v" id="ls473NeedNone">—</b>'
+      + '        <span class="ls473-scn-l">필요 총액</span>'
+      + '        <div class="ls473-scn-bar"><i id="ls473BarNone"></i></div>'
+      + '        <div class="ls473-scn-net"><span>2년 순손익</span><b id="ls473NetNone">—</b></div>'
+      + '      </div>'
+      + '    </div>'
+      + '    <div class="ls473-badge"><span class="ls473-badge-ic">' + ico('i-check-circle', 16) + '</span>'
+      + '      <div class="ls473-badge-tx"><span id="lsHeroL">2년 기준 비교</span><b id="lsHero">—</b></div></div>'
+      + '  </div>'
       + '  <p class="v200-tip" id="lsTip"></p>'
       + '  <div class="v200-acts">'
       + '    <button type="button" class="v200-btn ghost sm" data-v200go="moveLoanCalc">' + ico('i-trend', 13) + '이주비 한도·이자로 이어서</button>'
@@ -634,18 +766,64 @@
     function paint() {
       var r = leaseCalc();
       var q = function (id) { return $(id); };
+      var need = Math.max(r.needUse, 1);
+      var cash = Math.max(0, r.s.cash), loan = Math.max(0, r.s.loan);
+      var cashPart = Math.min(cash, need);
+      var loanPart = Math.min(loan, Math.max(0, need - cashPart));
+      var shortPart = Math.max(0, need - cashPart - loanPart);
+      var coverRaw = r.avail / need * 100;
+      var cover = Math.max(0, Math.min(100, coverRaw));
+
+      /* 핵심 KPI 히어로 · 링 게이지 */
+      q('ls473Pct').textContent = Math.round(coverRaw) + '%';
+      q('ls473KpiL').textContent = r.shortUse > 0 ? '갱신 기준 부족액' : '갱신 기준 여유';
+      var shortEl = q('lsShortUse');
+      shortEl.textContent = r.shortUse > 0 ? won(r.shortUse) : (r.avail > r.needUse ? won(r.avail - r.needUse) : '부족 없음');
+      shortEl.className = 'ls473-kpi-v ' + (r.shortUse > 0 ? 'neg' : 'pos');
       q('lsDep').textContent = won(r.s.deposit);
-      q('lsAvail').textContent = won(r.avail);
+      q('ls473DepPct').textContent = '· 필요액의 ' + Math.round(Math.min(999, r.s.deposit / need * 100)) + '%';
+      var ring = q('ls473Ring'), ringFill = q('ls473RingFill');
+      if (ring) ring.classList.toggle('ok', r.shortUse <= 0);
+      if (ringFill) {
+        ringFill.style.strokeDasharray = '339.29';
+        ringFill.style.strokeDashoffset = (339.29 * (1 - cover / 100)).toFixed(2);
+      }
+
+      /* 필요 총액 · 준비된 돈 */
       q('lsNeedUse').textContent = won(r.needUse);
-      q('lsShortUse').textContent = r.shortUse > 0 ? won(r.shortUse) : '부족 없음';
-      q('lsShortUse').className = r.shortUse > 0 ? 'neg' : 'pos';
-      var maxV = Math.max(r.avail, r.needNone, 1);
-      q('lsBarTA').textContent = won(r.avail);
-      q('lsBarTB').textContent = won(r.needNone);
-      q('lsBarA').style.width = Math.min(100, r.avail / maxV * 100) + '%';
-      q('lsBarB').style.width = Math.min(100, r.needNone / maxV * 100) + '%';
+      q('lsAvail').textContent = won(r.avail);
+
+      /* 자금 구성 세그먼트 스택 (내 현금 + 추가 한도 + 부족액) */
+      var segs = [[q('ls473SegCash'), cashPart], [q('ls473SegLoan'), loanPart], [q('ls473SegShort'), shortPart]];
+      segs.forEach(function (sg) {
+        if (!sg[0]) return;
+        var pct = sg[1] / need * 100;
+        sg[0].style.width = pct.toFixed(2) + '%';
+        sg[0].style.display = pct > 0.01 ? '' : 'none';
+      });
+      q('ls473Cash').textContent = won(r.s.cash);
+      q('ls473Loan').textContent = won(r.s.loan);
+      var lgShort = q('ls473LgShort');
+      q('ls473ShortLbl').textContent = r.shortUse > 0 ? '부족액' : '여유';
+      q('ls473Short2').textContent = r.shortUse > 0 ? won(r.shortUse) : (r.avail > r.needUse ? '+' + won(r.avail - r.needUse) : '0원');
+      if (lgShort) lgShort.classList.toggle('ok', r.shortUse <= 0);
+
+      /* 시나리오 대비: 갱신 사용 vs 미사용·명도 */
+      var maxNeed = Math.max(r.needUse, r.needNone, 1);
+      q('ls473NeedUse').textContent = won(r.needUse);
+      q('ls473NeedNone').textContent = won(r.needNone);
+      q('ls473BarUse').style.width = (r.needUse / maxNeed * 100).toFixed(2) + '%';
+      q('ls473BarNone').style.width = (r.needNone / maxNeed * 100).toFixed(2) + '%';
+      var signWon = function (n) { n = Math.round(Number(n) || 0); return (n < 0 ? '−' : n > 0 ? '+' : '') + won(Math.abs(n)); };
+      var netUse = q('ls473NetUse'), netNone = q('ls473NetNone');
+      netUse.textContent = signWon(r.useNet);
+      netNone.textContent = signWon(r.noneNet);
+      netUse.className = r.useNet < 0 ? 'neg' : (r.useNet > 0 ? 'pos' : '');
+      netNone.className = r.noneNet < 0 ? 'neg' : (r.noneNet > 0 ? 'pos' : '');
+      q('ls473ColUse').classList.toggle('better', r.better === 'use');
+      q('ls473ColNone').classList.toggle('better', r.better === 'none');
       q('lsHeroL').textContent = r.better === 'use' ? '갱신청구권을 쓰는 편이 유리' : '명도하고 나가는 편이 유리';
-      q('lsHero').textContent = (r.better === 'use' ? '2년 기준 약 +' : '2년 기준 약 +') + eok(r.diff) + '원 차이';
+      q('lsHero').textContent = '2년 기준 약 +' + eok(r.diff) + '원 차이';
       q('lsTip').innerHTML = r.better === 'use'
         ? '갱신하면 2년치 월세 수입이 <b>' + eok(r.renewIncome) + '원</b> 들어오고, 명도비를 아낄 수 있습니다. 대신 <b>내 대체 주거비 ' + eok(r.useCost) + '원</b>은 그대로 듭니다.'
         : '월세가 낮아 2년치 수입(' + eok(r.renewIncome) + '원)보다 명도·이주 비용이 큽니다. 명도 조건(명도비·기한)을 서면으로 정해 두세요.';

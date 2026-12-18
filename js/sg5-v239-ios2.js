@@ -957,6 +957,8 @@ html[data-bighand="1"][data-theme="dark"] .ig2-card, .fs-xlarge[data-theme="dark
   function mountLease() {
     var sec = $('v200Lease');
     if (!sec) return false;
+    /* v473: 임대차·명도는 자체 iOS 인포그래픽(.ls473)으로 다시 그렸다 */
+    if (sec.querySelector('.ls473')) return false;
     var host = sec.querySelector('.ig2-card.ig2-lease-card');
     if (!host) {
       var bars = sec.querySelector('.v200-bars');
