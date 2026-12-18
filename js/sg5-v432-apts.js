@@ -95,10 +95,12 @@
     var css = `
 /* 검색 */
 #sg5MarketDataAnalysis .mda-srchwrap{position:relative;margin-top:10px;z-index:6;}
-#sg5MarketDataAnalysis .mda-srchbox{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 11px;border-radius:14px;background:var(--mda-soft);border:1px solid var(--mda-line);}
+#sg5MarketDataAnalysis .mda-srchbox{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 11px;border-radius:14px;background:var(--mda-soft);border:1px solid var(--mda-line);transition:border-color .16s ease,box-shadow .16s ease;}
 #sg5MarketDataAnalysis .mda-srchbox:focus-within{border-color:var(--mda-blue);box-shadow:0 0 0 3px rgba(0,122,255,.16);}
 #sg5MarketDataAnalysis .mda-srch-ic{width:18px;height:18px;flex:0 0 auto;color:var(--mda-ink2);}
-#sg5MarketDataAnalysis .mda-srchbox input{flex:1 1 auto;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--mda-ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;}
+#sg5MarketDataAnalysis .mda-srchbox input{flex:1 1 auto;min-width:0;height:44px;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;-webkit-appearance:none;appearance:none;color:var(--mda-ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;}
+/* v469 — 포커스 링은 바깥 캡슐(.mda-srchbox:focus-within)에만 단일로. 전역 html:root input:focus-visible 링이 입력칸 안에 겹치지 않게 차단 */
+#sg5MarketDataAnalysis .mda-srchbox input:focus,#sg5MarketDataAnalysis .mda-srchbox input:focus-visible,#sg5MarketDataAnalysis .mda-srchbox input:active{border:0 !important;outline:0 !important;outline-offset:0 !important;box-shadow:none !important;background:transparent !important;}
 #sg5MarketDataAnalysis .mda-srchbox input::placeholder{color:var(--mda-ink2);font-weight:500;opacity:.9;}
 #sg5MarketDataAnalysis .mda-srchbox input::-webkit-search-cancel-button,#sg5MarketDataAnalysis .mda-srchbox input::-webkit-search-decoration{-webkit-appearance:none;display:none;}
 #sg5MarketDataAnalysis .mda-srchbox input::-ms-clear{display:none;}

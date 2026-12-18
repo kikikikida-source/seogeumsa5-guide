@@ -425,12 +425,14 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
 #cmpPicker .cmp-pick-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 8px;}
 #cmpPicker .cmp-pick-h b{font-size:16px;font-weight:800;letter-spacing:-.03em;}
 #cmpPicker .cmp-x{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--cmp-soft);color:var(--cmp-ink2);font-size:15px;line-height:1;cursor:pointer;}
-#cmpPicker .cmp-srchbox{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 11px;border-radius:14px;background:var(--cmp-soft);border:1px solid var(--cmp-line);}
+#cmpPicker .cmp-srchbox{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 11px;border-radius:14px;background:var(--cmp-soft);border:1px solid var(--cmp-line);transition:border-color .16s ease,box-shadow .16s ease;}
 #cmpPicker .cmp-srchbox:focus-within{border-color:var(--cmp-a);box-shadow:0 0 0 3px rgba(0,122,255,.16);}
 #cmpPicker .cmp-srch-ic{width:18px;height:18px;flex:0 0 auto;color:var(--cmp-ink2);}
-#cmpPicker .cmp-srchbox input{flex:1 1 auto;min-width:0;height:44px;border:0;outline:0;background:transparent;color:var(--cmp-ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;}
+#cmpPicker .cmp-srchbox input{flex:1 1 auto;min-width:0;height:44px;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;-webkit-appearance:none;appearance:none;color:var(--cmp-ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em;}
+/* v469 — 포커스 링은 바깥 캡슐(.cmp-srchbox:focus-within)에만 단일로. 전역 html:root input:focus-visible 링이 입력칸 안에 겹치지 않게 차단 */
+#cmpPicker .cmp-srchbox input:focus,#cmpPicker .cmp-srchbox input:focus-visible,#cmpPicker .cmp-srchbox input:active{border:0 !important;outline:0 !important;outline-offset:0 !important;box-shadow:none !important;background:transparent !important;}
 #cmpPicker .cmp-srchbox input::placeholder{color:var(--cmp-ink2);font-weight:500;opacity:.9;}
-#cmpPicker .cmp-srchbox input::-webkit-search-cancel-button{display:none;}
+#cmpPicker .cmp-srchbox input::-webkit-search-cancel-button,#cmpPicker .cmp-srchbox input::-webkit-search-decoration{-webkit-appearance:none;display:none;}
 #cmpPicker .cmp-srch-clr{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:var(--cmp-soft2);color:var(--cmp-ink2);font-size:13px;cursor:pointer;}
 #cmpPicker .cmp-pick-hint{margin:7px 2px 2px;font-size:11px;font-weight:700;color:var(--cmp-ink3);line-height:1.5;letter-spacing:-.01em;}
 #cmpPicker .cmp-pick-list{flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px;padding-bottom:6px;display:grid;gap:4px;align-content:start;}
