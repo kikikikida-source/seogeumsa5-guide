@@ -135,6 +135,16 @@
     if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
   }
   window.v200Go = go;
+  /* v473 · 계산기 안 [data-v200go] 버튼(이주비 한도·이자로 이어서 / 단계별 자금계획 등)을
+     위임으로 연결한다. 허브(#v200Hub)는 자체 핸들러가 있으므로 건너뛴다. */
+  document.addEventListener('click', function (e) {
+    var it = e.target && e.target.closest ? e.target.closest('[data-v200go]') : null;
+    if (!it || (it.closest && it.closest('#v200Hub'))) return;
+    var id = it.getAttribute('data-v200go');
+    if (!id) return;
+    e.preventDefault();
+    go(id);
+  });
 
   function faqOpen(q) {
     q = String(q || '').trim();
