@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4621">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4670">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v466.1";
+      window.SG5_BUILD_VERSION = "v467";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -10448,8 +10448,8 @@ window.SG5Share = (function () {
 
   <div class="news-modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle" onclick="if(event.target===this)closeNewsModal()">
     <div class="news-modal" id="newsModalCard" role="document" tabindex="-1">
-      <!-- v373 · 닫기 × 와 듣기 미니 컨트롤을 시트 맨 위 고정 머리줄에 둔다.
-           (예전에는 × 가 본문 위에 떠 있어 스크롤하면 글자를 덮었다) -->
+      <!-- v467 · 상단 머리줄 없이 ✕(우상단 플로팅)와 듣기 미니 바만 시트 위에 띄운다.
+           기사는 시트 맨 위부터 시작한다 — v373 머리줄이 남기던 60~70px 빈 종이를 걷어냈다. -->
       <div class="nm-topbar" id="newsTopbar">
       <!-- v365 · 상단 우측 헤드폰은 걷어냈다 — 듣기·글자 크기·공유는 기사 메타 줄 오른쪽 [🔊][가가][↗] -->
       <!-- v316 · 재생 중에만 내려오는 한 줄 미니 컨트롤 -->

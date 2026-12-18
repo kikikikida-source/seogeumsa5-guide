@@ -21071,41 +21071,87 @@ html[data-motion="reduce"] .an-quick-track { transition: none !important; }
   overflow: hidden;
   height: min(84vh, 760px);
   max-height: 88vh;
-  padding: 14px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
+  color: #0F172A;
 }
 #newsModalCard .news-modal-close { z-index: 6; }
-/* v373 · 시트 맨 위 고정 머리줄 — 닫기 × 가 본문 글자 위에 떠서 덮지 않도록.
-   머리줄은 스크롤과 무관하게 제자리에 있고, 기사 본문(무대)은 그 아래에서 시작한다. */
+/* v467 · 상단 머리줄을 걷어낸다 — 그랩 핸들과 ✕ 는 시트 위에 띄우고(플로팅),
+   기사 무대는 시트 맨 위(패딩 6px)부터 시작해 제목·본문이 위쪽을 꽉 채운다.
+   (v373 의 48px 불투명 머리줄은 손잡이·닫기 아래 60~70px 를 빈 종이로 남겼고,
+    스크롤하면 기사 제목 윗줄이 그 머리줄에 뚝 잘려 빈 흰 막처럼 보였다.) */
 #newsModalCard .nm-topbar {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  left: 10px;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  min-height: 38px;
-  padding: 0 0 4px;
-  position: relative;
-  z-index: 6;
-  background: linear-gradient(180deg, #fdfaf0 0%, #fbf7ec 100%);
+  min-height: 0;
+  padding: 0;
+  background: none;
+  z-index: 9;
+  pointer-events: none;          /* 띠는 손을 막지 않고, 안의 버튼만 받는다 */
 }
+#newsModalCard .nm-topbar > * { pointer-events: auto; }
 #newsModalCard .nm-topbar .news-modal-close {
-  position: static !important;
+  position: relative !important;
   top: auto !important;
   right: auto !important;
   margin-left: auto;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 0;                  /* v330 44px 강제 해제 — 터치 히트는 ::after 44px 가 덮는다 */
+  min-height: 0;
+  border-radius: 50%;
+  background: rgba(253, 250, 240, 0.86) !important;
+  border: 1px solid rgba(60, 50, 30, 0.18) !important;
+  color: #4a4438 !important;
+  box-shadow: 0 2px 8px rgba(40, 30, 10, 0.14) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
 }
+#newsModalCard .nm-topbar .news-modal-close svg.ic { width: 18px; height: 18px; }
 #newsModalCard .nm-topbar .nm-audio-mini {
   flex: 1 1 auto;
   min-width: 0;
-  margin: 0 8px 0 0 !important;
+  margin: 0 !important;
+  background: rgba(253, 250, 240, 0.94) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(40, 30, 10, 0.12);
 }
-:root[data-theme] #newsModalCard .nm-topbar {
-  background: linear-gradient(180deg, #fdfaf0 0%, #fbf7ec 100%);
-}
+:root[data-theme] #newsModalCard .nm-topbar { background: none; }
+/* 듣기 미니 바가 내려오면 그만큼 기사 첫 줄을 아래로 밀어 가리지 않는다 */
+#newsModalCard.nm-mini-on .nm-slide { padding-top: 42px; }
 #newsModalCard:focus, #newsModalCard:focus-visible { outline: none; }
-#newsModalCard::before { flex: 0 0 auto; }
+#newsModalCard::before {         /* 그랩 핸들 — 흐름에서 빼내 시트 맨 위 가운데(8px)에 띄운다 */
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 10;
+  width: 34px;
+  height: 4px;
+  flex: none;
+  pointer-events: none;
+}
+/* 다크 테마에서도 신문 시트는 지면(종이) 톤 — v199 다크 표면 규칙(#101826)을 덮는다 */
+html:root[data-theme] .news-modal-backdrop.open #newsModalCard {
+  background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%) !important;
+  color: #0F172A !important;
+}
+html:root[data-theme="dark"] #newsModalCard .nm-flip-count { color: #8a8071 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-flip-count b { color: #26221a !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-flip-hint { color: #a39885 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-mini-btn { color: #0B5CD6 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-mini-count { color: #5C7090 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-mini-toggle { color: #0B5CD6 !important; border-color: rgba(11, 92, 214, 0.28) !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-mini-rate.is-fast { background: rgba(22, 136, 240, 0.16) !important; border-color: rgba(22, 136, 240, 0.44) !important; }
 @media (max-width: 719px) {
   /* v372 · 위쪽 스크림 여백 낭비 제거 — 시트를 최상단 안전영역 바로 아래(10px)까지 올린다.
      height·max-height 를 같은 값으로 둬야 뒤의 `max-height: 90dvh` 규칙에 다시 잘리지 않는다.
@@ -21118,7 +21164,8 @@ html[data-motion="reduce"] .an-quick-track { transition: none !important; }
   }
 }
 @media (min-width: 720px) {
-  #newsModalCard { padding: 20px 18px 16px; }
+  #newsModalCard { padding: 14px 18px 16px; }
+  #newsModalCard .nm-topbar { top: 12px; right: 14px; left: 18px; }
 }
 
 /* v229 · 네이티브 가로 스냅 슬라이더 무대
@@ -21128,7 +21175,7 @@ html[data-motion="reduce"] .an-quick-track { transition: none !important; }
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: 2px;
+  margin-top: 0;
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
@@ -21143,6 +21190,9 @@ html[data-motion="reduce"] .an-quick-track { transition: none !important; }
   -ms-overflow-style: none;
   border-radius: 12px;
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
+  /* v467 · 스크롤한 글이 맨 위에서 칼로 자른 듯 끊기지 않고 10px 사이로 옅어지게 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 100%);
   contain: layout style paint;
   touch-action: auto;
   -webkit-tap-highlight-color: transparent;
@@ -21157,7 +21207,7 @@ html[data-motion="reduce"] .an-quick-track { transition: none !important; }
   min-width: 100%;
   height: 100%;
   margin: 0;
-  padding: 4px 14px 14px;
+  padding: 10px 14px 14px;
   overflow-x: hidden;
   overflow-y: auto;
   /* 세로 끝에서는 페이지로 넘기지 않고, 가로 제스처는 무대(가로 스냅)로 넘긴다.
