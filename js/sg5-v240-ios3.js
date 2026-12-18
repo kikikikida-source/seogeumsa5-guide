@@ -421,14 +421,18 @@ html[data-theme="dark"] .ig3-fbar-pdf { color: #ff9c94 !important; }
 html[data-theme="dark"] .ig3-flame { color: #ffcf7a; background: rgba(255,159,10,.2); }
 .ig3-flame .ic { width: 11px; height: 11px; }
 .ig3-quiz { margin: 11px 0 0; }
-.ig3-quiz-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: .61rem; font-weight: 800; color: var(--i3-sub); }
-.ig3-quiz-h b { color: var(--i3-ink); font-size: .68rem; }
+/* v458 — 11px 미만이면 v359 글자 스냅(11px)·v302 글자 하한(11px)이 나중에 붙어 크기가 튀었다.
+   처음부터 스냅 결과(11px)와 같은 크기로 둔다. */
+.ig3-quiz-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 11px; font-weight: 800; color: var(--i3-sub); }
+.ig3-quiz-h b { color: var(--i3-ink); font-size: 11px; }
+.ig3-quiz-card .ig3-src { font-size: 11px; }
 .ig3-quiz-track { height: 9px; border-radius: 999px; background: var(--i3-track); overflow: hidden; }
 .ig3-quiz-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #34c759, #30d158); transition: width .55s cubic-bezier(.2,.9,.3,1); }
 .ig3-quiz-track.b .ig3-quiz-fill { background: linear-gradient(90deg, #0a84ff, #5ac8fa); }
 #loungeHealthQuiz .hq-opt.is-correct { animation: ig3Bounce .5s cubic-bezier(.2,1.5,.5,1) both; }
 #loungeHealthQuiz .hq-opt.is-wrong { animation: ig3Shake .42s cubic-bezier(.36,.07,.19,.97) both; }
-@keyframes ig3Bounce { 0% { transform: scale(1); } 34% { transform: scale(1.055); } 62% { transform: scale(.985); } 100% { transform: scale(1); } }
+/* v458 — 정답 카드가 튀어 오를 때 scale 로 글자까지 커졌다 작아지지 않도록, 같은 탄성의 세로 바운스로 */
+@keyframes ig3Bounce { 0% { transform: translateY(0); } 34% { transform: translateY(-4px); } 62% { transform: translateY(2px); } 100% { transform: translateY(0); } }
 @keyframes ig3Shake { 0%,100% { transform: translateX(0); } 22% { transform: translateX(-4px); } 46% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 
 /* ── ⑩ 오행 밸런스 ────────────────────────────────────────────────── */
@@ -1312,19 +1316,45 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     }
     var b = body(c);
     var st = window.__ig3quiz || (window.__ig3quiz = { t: 0, ok: 0 });
+
+    /* v458 — 뼈대는 한 번만 만들고, 바뀐 글자·막대 너비만 그 자리에서 고친다.
+       예전에는 paint() 마다 b.innerHTML 을 통째로 갈아 끼웠고, 아래 MutationObserver 가
+       그 교체를 다시 감지해 120ms 마다 끝없이 다시 그렸다(초당 8번, DOM 노드 새로 생성).
+       노드가 새로 만들어질 때마다 v359 글자 스냅(11px)·v302 글자 하한(11px)이 지워졌다가
+       다시 붙어 '이번 방문 정답률 · 푼 문제 · 설명' 글자가 10.065↔11px 로 오르내렸다. */
+    var sk = b.querySelector('.ig3-quiz');
+    if (!sk) {
+      b.innerHTML = '<div class="ig3-quiz">'
+        + '<div class="ig3-quiz-h"><span>이번 방문 정답률</span><b data-ig3q="rate">—</b></div>'
+        + '<div class="ig3-quiz-track b"><div class="ig3-quiz-fill" data-ig3q="ratefill"></div></div>'
+        + '<div class="ig3-quiz-h" style="margin-top:9px"><span>푼 문제</span><b data-ig3q="solved">0 / 30</b></div>'
+        + '<div class="ig3-quiz-track"><div class="ig3-quiz-fill" data-ig3q="solvedfill"></div></div>'
+        + '<p class="ig3-src" data-ig3q="src"></p>'
+        + '</div>';
+      sk = b.querySelector('.ig3-quiz');
+    }
+    var qRate = sk.querySelector('[data-ig3q="rate"]');
+    var qRateFill = sk.querySelector('[data-ig3q="ratefill"]');
+    var qSolved = sk.querySelector('[data-ig3q="solved"]');
+    var qSolvedFill = sk.querySelector('[data-ig3q="solvedfill"]');
+    var qSrc = sk.querySelector('[data-ig3q="src"]');
+    function setTxt(el, v) { if (el && el.textContent !== v) el.textContent = v; }
+    function setW(el, v) { if (el && el.style.width !== v) el.style.width = v; }
     function paint() {
       var prog = txt('hqProgress');
       var pm = prog.match(/(\d+)\s*\/\s*(\d+)/);
       var solved = pm ? +pm[1] : 0, tot = pm ? +pm[2] : 30;
       var rate = st.t ? Math.round(st.ok / st.t * 100) : 0;
-      b.innerHTML = '<div class="ig3-quiz">'
-        + '<div class="ig3-quiz-h"><span>이번 방문 정답률</span><b>' + (st.t ? rate + '%' : '—') + '</b></div>'
-        + '<div class="ig3-quiz-track b"><div class="ig3-quiz-fill" style="width:' + rate + '%"></div></div>'
-        + '<div class="ig3-quiz-h" style="margin-top:9px"><span>푼 문제</span><b>' + solved + ' / ' + tot + '</b></div>'
-        + '<div class="ig3-quiz-track"><div class="ig3-quiz-fill" style="width:' + (tot ? solved / tot * 100 : 0) + '%"></div></div>'
-        + '<p class="ig3-src">' + (st.t ? '이번 방문 ' + st.t + '문제 중 ' + st.ok + '문제 정답.' : '문제를 고르면 정답률이 쌓입니다.')
-        + ' 푼 문제 수는 기존 퀴즈 기록을 그대로 읽었습니다.</p>'
-        + '</div>';
+      var sig = st.t + '|' + st.ok + '|' + solved + '|' + tot;
+      /* 같은 값이면 DOM 을 건드리지 않는다 — 관찰자가 다시 울려 끝없이 도는 것을 막는다 */
+      if (c.getAttribute('data-ig3q') === sig) return;
+      c.setAttribute('data-ig3q', sig);
+      setTxt(qRate, st.t ? rate + '%' : '—');
+      setW(qRateFill, rate + '%');
+      setTxt(qSolved, solved + ' / ' + tot);
+      setW(qSolvedFill, (tot ? solved / tot * 100 : 0) + '%');
+      setTxt(qSrc, (st.t ? '이번 방문 ' + st.t + '문제 중 ' + st.ok + '문제 정답.' : '문제를 고르면 정답률이 쌓입니다.')
+        + ' 푼 문제 수는 기존 퀴즈 기록을 그대로 읽었습니다.');
     }
     paint();
     if (!c.__ig3bound) {
