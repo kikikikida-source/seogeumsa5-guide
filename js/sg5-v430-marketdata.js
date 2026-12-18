@@ -26,7 +26,7 @@
        폭이 어긋나면 한 번 다시 그려 오른쪽 칸이 프레임 밖으로 나가지 않는다.
      · 하단 탭바 위 뽀연 스크림은 sg5-v406-uiux5.js 에서 제거(이 모듈 아님).
    ─ 이번 판(v430)에서 바뀐 것
-     · ① 부동산 시황 = 주식 섹터 히트맵형 treemap.
+     · ① 부산 부동산 히트맵 = 주식 섹터 히트맵형 treemap.
        어두운 프레임(#1B1E26) 안에 권역·법정동 그룹 헤더 바(#252932) + 직각 단색 블록,
        블록 사이 1.5px 구분선. 색은 등락률 7단계 단색 레드→슬레이트→블루, 글자는 흰색(AA 4.5:1↑).
        부산 전체 100개 단지(3개 권역), 구·군 18개 단지(법정동 그룹)로 확대.
@@ -822,7 +822,7 @@
   function treemapHtml(list, TW, TH, pick) {
     treeWeights(list);
     var gs = treeGroups(list);
-    if (!gs.length) return '<div class="mda-note">이 지역은 확인된 표본 단지가 부족해 시황 히트맵을 그리지 않습니다.</div>';
+    if (!gs.length) return '<div class="mda-note">이 지역은 확인된 표본 단지가 부족해 부산 부동산 히트맵을 그리지 않습니다.</div>';
     var innerW = TW - HM_FRAME * 2, innerH = TH - HM_FRAME * 2;
     var hs = bandHeights(gs, innerH, HM_HEAD + 26);
     var html = '', y = HM_FRAME;
@@ -902,7 +902,7 @@
     return h + '</tbody></table></div>';
   }
 
-  /* ── ① 부동산 시황 ─────────────────────────────────────────────────── */
+  /* ── ① 부산 부동산 히트맵 ──────────────────────────────────────────── */
   function s1Card() {
     var r = regionObj(); if (!r) return '';
     var tl = r.treemap || [], wchg = avgChg(tl);
@@ -910,8 +910,8 @@
     ST.pick = pick ? pick.name : null;
     var TH = treeHeight(tl), gs = treeGroups(tl);
     var ng = gs.length, nc = tl.length;
-    var html = '<section class="mda-card" id="mda-s1" aria-label="부동산 시황 히트맵">';
-    html += '<div class="mda-h"><span class="mda-num">1</span><div class="mda-h-t"><h3>부동산 시황</h3><p>' + esc(ST.region) + ' 대표 ' + nc + '개 단지 · 최근 6개월 평당가 등락률</p></div>'
+    var html = '<section class="mda-card" id="mda-s1" aria-label="부산 부동산 히트맵">';
+    html += '<div class="mda-h"><span class="mda-num">1</span><div class="mda-h-t"><h3>부산 부동산 히트맵</h3><p>' + esc(ST.region) + ' 대표 ' + nc + '개 단지 · 최근 6개월 평당가 등락률</p></div>'
       + '<span class="mda-pill ' + (wchg >= 0.5 ? 'warn' : wchg <= -0.5 ? 'blue' : 'gray') + '">' + trendWord(wchg) + ' ' + sgn(wchg) + '%</span></div>';
     html += treemapHtml(tl, TW, TH, ST.pick);
     html += '<div class="mda-detail" id="mdaDetail" aria-live="polite">' + detailHtml(pick) + '</div>';
@@ -1289,7 +1289,7 @@
       + QUICK.map(function (q) { return '<button type="button" data-mda-region="' + esc(q) + '">' + esc(q) + '</button>'; }).join('')
       + '</div></div>'
       + '<div class="mda-anchors" id="mdaAnchors1" role="group" aria-label="빠른 이동">'
-      + '<button type="button" data-mda-anchor="mda-s1">부동산 시황</button>'
+      + '<button type="button" data-mda-anchor="mda-s1">부산 부동산 히트맵</button>'
       + '<button type="button" data-mda-anchor="mda-s2">실거래/가격</button>'
       + '<button type="button" data-mda-anchor="mda-s3">전세가율</button>'
       + '<button type="button" data-mda-anchor="mda-s4">입주/미분양</button></div>'
@@ -1435,7 +1435,7 @@
     el.innerHTML = '<div class="mktq-h"><b>시세 요약</b><span id="mktqReg">부산 전체</span></div>'
       + '<p class="mktq-cap">숫자를 누르면 그 카드로 바로 갑니다</p>'
       + '<div class="mktq-grid">'
-      + '<button type="button" data-mktq-go="mda-s1"><small>시황 등락</small><b id="mktqV1">—</b><em id="mktqE1">대표 ' + ((regionObj() && regionObj().treemap ? regionObj().treemap.length : 0)) + '단지</em></button>'
+      + '<button type="button" data-mktq-go="mda-s1"><small>히트맵 등락</small><b id="mktqV1">—</b><em id="mktqE1">대표 ' + ((regionObj() && regionObj().treemap ? regionObj().treemap.length : 0)) + '단지</em></button>'
       + '<button type="button" data-mktq-go="mda-s2"><small>84㎡ 중위가</small><b id="mktqV2">—</b><em id="mktqE2">최근 달</em></button>'
       + '<button type="button" data-mktq-go="mda-s3"><small>전세가율</small><b id="mktqV3">—</b><em id="mktqE3">전세/매매</em></button>'
       + '<button type="button" data-mktq-go="mda-s4"><small>미분양</small><b id="mktqV4">—</b><em id="mktqE4">2026.10</em></button>'
@@ -1687,7 +1687,7 @@
             font(50, 800); x.fillText(k[1], kx + 26, cy + 122);
           });
           cy += 186;
-          x.fillStyle = '#1D1D1F'; font(36, 800); x.fillText('① 부동산 시황 · 대표 단지 평당가 등락', 56, cy + 24);
+          x.fillStyle = '#1D1D1F'; font(36, 800); x.fillText('① 부산 부동산 히트맵 · 대표 단지 평당가 등락', 56, cy + 24);
           cy += 46;
           drawTreemapCard(x, tl, 56, cy, CWD - 112, treeHgt);
           cy += treeHgt + 30;

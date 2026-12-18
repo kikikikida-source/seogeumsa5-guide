@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v452.1";
+      window.SG5_BUILD_VERSION = "v453";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -17532,7 +17532,7 @@ var MYE_LUNAR_BITS = [
         { id: 'busanPreSaleCal', t: '부산 전체 분양 캘린더', k: '분양 캘린더 부산 전체 청약 일정 분양예정 분양완료 접수 중 발표 대기 선착순 무순위 분양가 기장 해운대 수영 남구 동구 부산진 서구 사상 사하 북구 강서 연제 동래 금정', sub: '시세·뉴스 · 분양' },
         /* v410 · 부산 신규 분양 아파트 분석 (4종 인포그래픽) */
         { id: 'sg5PresaleAnalysis', t: '부산 신규 분양 아파트 분석', k: '대신해모로클래시움 대신 해모로 클래시움 클래시움 서대신4구역 서대신 e편한세상 센텀 리버루체 반여4 양정엘리온 양정1 신규 분양 분양가 청약 일정 입주자모집공고 계약금 중도금 잔금 무이자 실거래 비교 분양 캘린더 4장 인포그래픽', sub: '시세·뉴스 · 분양' },
-        { id: 'sg5MarketDataAnalysis', t: '부산 부동산 데이터 분석', k: '리치고 데이터 분석 지역분석 경제지표 부동산 시황 트리맵 실거래가 추이 거래량 전세가율 주택구매력지수 K-HAI 입주물량 미분양 통화량 M2 GDP 아파트 시가총액 금정구 부산진구 해운대구 16개 구군', sub: '분양·빅데이터' },
+        { id: 'sg5MarketDataAnalysis', t: '부산 부동산 데이터 분석', k: '리치고 데이터 분석 지역분석 경제지표 부산 부동산 히트맵 트리맵 실거래가 추이 거래량 전세가율 주택구매력지수 K-HAI 입주물량 미분양 통화량 M2 GDP 아파트 시가총액 금정구 부산진구 해운대구 16개 구군', sub: '분양·빅데이터' },
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '소통 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '소통 · 자료실' },
         { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
@@ -36899,9 +36899,9 @@ window.SG5_ZD_LOAD = function () {
      + 필터 시트 칩 40px(손가락 44) · 구역 카드 ✕를 카드 안쪽으로 · 자료실 첫 화면은 고시·공문(강의는 맨 아래) · 라이트 잔여 AA 8종 -->
 <script src="js/sg5-v409-uiux7-1.js?v=4090" defer></script>
 <script src="js/sg5-v410-presale.js?v=4270" defer></script>
-<!-- v430 · 부동산 시황 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
+<!-- v430 · 부산 부동산 히트맵 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
      부산 전체 28단지 3권역 / 구·군 18단지 법정동 그룹 · 탭 상세 카드 · 1080px 공유 카드 동일 디자인 -->
-<script src="js/sg5-v430-marketdata.js?v=4520" defer></script>
+<script src="js/sg5-v430-marketdata.js?v=4530" defer></script>
 <!-- v431 · UI/UX 5대 고도화 — 앵커 칩 카드 제목 가림 해소(scroll-margin 132px) · 히트맵 전체 표 모바일 폭 맞춤(+만원 단위)
      · 분양·빅데이터 맨 위 시세 요약 4칸(눌러서 카드로 이동) · 기간 탭 44px · 히트맵 최소 블록 글자 맞춤
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->

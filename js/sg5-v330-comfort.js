@@ -574,7 +574,7 @@
       var el = els[i];
       if (patchSeen) { if (patchSeen.has(el)) continue; }
       if (!hasDirectText(el)) continue;
-      /* v430 · 부동산 시황 히트맵은 자체 팔레트·대비(AA 4.5:1)를 쓰므로 손대지 않는다 */
+      /* v430 · 부산 부동산 히트맵은 자체 팔레트·대비(AA 4.5:1)를 쓰므로 손대지 않는다 */
       if (el.closest && el.closest('#sg5MarketDataAnalysis .mda-tree')) continue;
       var cs;
       try { cs = getComputedStyle(el); } catch (e) { continue; }
