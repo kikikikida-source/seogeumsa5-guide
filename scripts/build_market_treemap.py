@@ -26,6 +26,9 @@
   세 권역(해운대·수영·남구·기장 / 동래·연제·금정·부산진 / 북·사하·사상·강서·원도심)에서
   거래 건수 상위를 34 · 33 · 33개씩 고른다(권역 균형). 이름이 겹치는 단지는 뒤 순번으로 밀어
   한 목록 안에서 단지명이 유일하도록 한다(블록 클릭이 이름으로 단지를 찾기 때문).
+  · v456 — 동구는 거래 건수가 적어 권역 상위 33개에 1곳(두산위브더제니스하버시티)만 들었다.
+    위 조건(두 구간 모두 10건 이상)을 갖춘 동구 단지를 빠짐없이 더해 부산 전체 목록에 포함한다
+    (동구 6곳, 전체 105개).
 """
 import collections
 import csv
@@ -42,6 +45,7 @@ G2 = {'동래구', '연제구', '금정구', '부산진구'}
 GROUPS = ['해운대·수영·남구·기장', '동래·연제·금정·부산진', '북·사하·사상·강서·원도심']
 TARGET = {GROUPS[0]: 34, GROUPS[1]: 33, GROUPS[2]: 33}
 MIN_N = 10          # 구간별 최소 거래 건수
+EXTRA_GU = {'동구'}   # v456 — 권역 상위에 밀려 빠진 구·군도 두 구간 10건 이상 단지는 모두 더한다
 
 
 def group_of(gu):
@@ -145,6 +149,13 @@ def pick(items):
             chosen.append(x)
             picked += 1
         print(f'  {g}: {picked}개 (후보 {len(sub)}개)')
+    # v456 — 권역 상위에 들지 못한 동구 단지(두 구간 10건 이상)를 빠짐없이 더한다
+    extra = [x for x in items if x['gu'] in EXTRA_GU and x['name'] not in used]
+    extra.sort(key=lambda x: (-x['n'], x['name']))
+    for x in extra:
+        used.add(x['name'])
+        chosen.append(x)
+    print('  추가 ' + ' / '.join(f'{gu} {sum(1 for x in extra if x["gu"] == gu)}개' for gu in sorted(EXTRA_GU)))
     return chosen
 
 
@@ -183,7 +194,7 @@ def main():
     data['busan']['treemap'] = chosen
     data['meta']['treemap'] = {
         'count': len(chosen),
-        'basis': f'부산 16개 구·군 거래 건수 상위 · 두 구간 각 {MIN_N}건 이상 · 세 권역 34/33/33',
+        'basis': f'부산 16개 구·군 거래 건수 상위 · 두 구간 각 {MIN_N}건 이상 · 세 권역 34/33/33 + 동구 대표 {len(chosen) - sum(TARGET.values())}개(총 {len(chosen)})',
         'window': '2025-12-18~2026-11-30 (직전 2025-12-18~2026-05-31 / 최근 2026-06-01~2026-11-30)',
     }
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
