@@ -169,10 +169,12 @@ def map_rows(items, kind, delta_map):
             str(r.get('floor') or '').strip(),
             delta,
         ])
+    # 값이 같으면 seq 로 순서를 고정한다 — 아실 응답의 동순위 줄 순서가 요청마다 달라져도
+    # 스냅샷 파일이 매번 바뀌지 않게(불필요한 커밋·용량 증가 방지). 프론트의 안정 정렬도 이 순서를 지킨다.
     if is_count:
-        out.sort(key=lambda a: -a[5])
+        out.sort(key=lambda a: (-a[5], a[0]))
     else:
-        out.sort(key=lambda a: -a[4])
+        out.sort(key=lambda a: (-a[4], a[0]))
     return out
 
 
