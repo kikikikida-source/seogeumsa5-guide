@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v462.1";
+      window.SG5_BUILD_VERSION = "v463";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -30086,7 +30086,7 @@ window.SG5_ZD_LOAD = function () {
     + '    <button type="button" class="sg5-set-row" id="sg5SetPushTestRow"><svg class="sg5-set-ic"><use href="#i-send"></use></svg><span class="sg5-set-row-t">알림 테스트 보내기<span class="sg5-set-sub">눌러서 지금 바로 알림이 오는지 확인</span></span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetSeasonRow"><svg class="sg5-set-ic"><use href="#i-leaf"></use></svg><span class="sg5-set-row-t">계절 효과 (눈·벚꽃·단풍)<span class="sg5-set-sub">12월은 오로라 스노우 가든이 함께 켜집니다</span></span><span class="sg5-switch" id="sg5SetSeasonSwitch"></span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetRefreshRow"><svg class="sg5-set-ic"><use href="#i-refresh"></use></svg><span class="sg5-set-row-t">최신 내용으로 새로고침</span><span class="sg5-set-chev">›</span></button>'
-    + '    <button type="button" class="sg5-set-row" id="sg5SetApkRow"><svg class="sg5-set-ic"><use href="#i-apk"></use></svg><span class="sg5-set-row-t">전용 앱(.apk) 설치 · 업데이트<span class="sg5-set-sub">안드로이드 전용 · v1.0.4 <span class="sg5-set-sub-nowrap">(매일 아침 7시 알림)</span></span></span><span class="sg5-set-chev">›</span></button>'
+    + '    <button type="button" class="sg5-set-row" id="sg5SetApkRow"><svg class="sg5-set-ic"><use href="#i-apk"></use></svg><span class="sg5-set-row-t">전용 앱(.apk) 설치 · 업데이트<span class="sg5-set-sub">안드로이드 전용 · v1.0.5 <span class="sg5-set-sub-nowrap">(매일 아침 7시 알림)</span></span></span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetShareRow"><svg class="sg5-set-ic"><use href="#i-share"></use></svg><span class="sg5-set-row-t">이웃에게 알리기 (카톡 공유)</span><span class="sg5-set-chev">›</span></button>'
     + '    <button type="button" class="sg5-set-row" id="sg5SetInstallRow"><svg class="sg5-set-ic"><use href="#i-install"></use></svg><span class="sg5-set-row-t">홈 화면에 앱 추가</span><span class="sg5-set-chev">›</span></button>'
     + '  </div>'
@@ -36891,7 +36891,7 @@ window.SG5_ZD_LOAD = function () {
         <a class="sg5-aps-go" href="app-tower.apk" data-apk-style="tower">설치 (.apk)</a>
       </div>
     </div>
-    <p class="sg5-aps-ft">안드로이드 전용 · v1.0.4 · 설치 후 앱 서랍에서 ‘서금사’로 찾을 수 있어요</p>
+    <p class="sg5-aps-ft">안드로이드 전용 · v1.0.5 · 설치 후 앱 서랍에서 ‘서금사’로 찾을 수 있어요</p>
     <p class="sg5-aps-status" id="sg5ApkSheetStatus" hidden></p>
   </div>
 </div>
