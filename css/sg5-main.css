@@ -22375,9 +22375,10 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(255, 255, 
 
 /* ── 원래 인라인 블록 #35 · sg5ApkSheetCss ── */
 .sg5-aps {
+    /* v462.1 — 딤은 backdrop-filter 없이 단색으로만(뒤 화면 비침 방지). index.html #sg5V4621ApkCss 참고 */
     position: fixed; inset: 0; z-index: 10050; display: none;
     align-items: flex-end; justify-content: center;
-    background: rgba(10, 16, 28, 0.52); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    background: rgba(7, 12, 22, 0.60);
   }
   .sg5-aps.is-open { display: flex; }
   .sg5-aps-sheet {
@@ -22436,7 +22437,7 @@ html:root[data-theme="dark"] .um-fs-chips .um-chip { background: rgba(255, 255, 
     background: rgba(16, 185, 129, 0.12); color: #0f9d67; font-size: 0.74rem; font-weight: 700;
   }
   .sg5-aps-status[hidden] { display: none; }
-  :root[data-theme="dark"] .sg5-aps-sheet { background: #1e293b; color: #f1f5f9; }
+  :root[data-theme="dark"] .sg5-aps-sheet { background: #101826; color: #EAF1FB; }
   :root[data-theme="dark"] .sg5-aps-item { background: rgba(148, 163, 184, 0.13); border-color: rgba(148, 163, 184, 0.26); }
   :root[data-theme="dark"] .sg5-aps-note { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
   :root[data-theme="dark"] .sg5-aps-pick { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }

@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4580">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4621">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v462";
+      window.SG5_BUILD_VERSION = "v462.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -23515,7 +23515,7 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' },
       /* v462 · 최근 추가된 유용한 기능 22종 (편집·전체 메뉴에서 홈으로 추가) */
       { id: 'mdaHeatmap', label: '부산 100대 히트맵', color: 'q-o', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
-      { id: 'mdaPrice21', label: '실거래가 21년 추이', color: 'q-b', icon: 'i-trend', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'mdaPrice21', label: '실거래가 추이', color: 'q-b', icon: 'i-trend', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'mdaCompare', label: '두 단지 시세 겹쳐보기', color: 'q-v', icon: 'i-scale', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.compare(); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'mdaJeonse', label: '전세가율·입주공급률', color: 'q-p', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'sg5PresaleAnalysis', label: '부산 신규 분양 분석', color: 'q-s', icon: 'i-buildings', go: 'sg5PresaleAnalysis' },
@@ -36933,6 +36933,50 @@ window.SG5_ZD_LOAD = function () {
   });
 })();
 </script>
+<!-- v462.1 · 전용 앱 설치 시트가 뒤 화면(홈)과 겹쳐 반투명하게 비치던 문제 수정.
+     이 시트는 열고 닫는 모션을 v265·v333 이 맡아, root(#sg5ApkSheet)의 v265ScrimIn(투명도 0→1)과
+     카드의 v265CardIn(투명도 0→1)·v333PushIn(transform)이 겹쳐 걸린다. 기기에서 그 CSS 애니메이션이
+     중간 프레임에 멈추거나(애니메이션 정지·타이밍 경합) 합성 레이어가 반투명으로 남으면, 시트와 딤이
+     반투명해져 뒤 홈 글자가 그대로 비쳐 보인다(제보 사진: 카드 opacity ≈ 0.3).
+     → 이 시트만은 투명도를 애니메이션하지 않는다. 딤·카드 배경은 항상 불투명(라이트 #FFFFFF / 다크 #101826),
+       열림 모션은 transform 띠오름만(끝나면 원래 상태로 복귀), 딤은 backdrop-filter 없이 단색, z-index 고정.
+     다른 겹침 화면(v265/v333)의 모션은 건드리지 않는다. -->
+<style id="sg5V4621ApkCss">
+  html:root[data-theme] body:not(#x) #sg5ApkSheet.sg5-aps,
+  html:root body:not(#x) #sg5ApkSheet.sg5-aps {
+    position: fixed !important; inset: 0 !important; z-index: 10050 !important;
+    align-items: flex-end !important; justify-content: center !important;
+    background-color: rgba(7, 12, 22, 0.60) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    opacity: 1 !important; animation: none !important; transform: none !important;
+    isolation: isolate;
+  }
+  html:root[data-theme] body:not(#x) #sg5ApkSheet.sg5-aps.is-open,
+  html:root body:not(#x) #sg5ApkSheet.sg5-aps.is-open {
+    display: flex !important; opacity: 1 !important; animation: none !important;
+  }
+  html:root[data-theme] body:not(#x) #sg5ApkSheet.sg5-aps > .sg5-aps-sheet,
+  html:root body:not(#x) #sg5ApkSheet.sg5-aps > .sg5-aps-sheet {
+    background-color: #FFFFFF !important; background-image: none !important; color: #191F28 !important;
+    opacity: 1 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    position: relative; z-index: 1;
+  }
+  /* 열림 모션 — v265-card-in-t·v333PushIn 을 대신하는 transform 전용 띠오름(투명도 키프레임 없음) */
+  html:root[data-theme] body:not(#x) #sg5ApkSheet.sg5-aps.is-open > .sg5-aps-sheet,
+  html:root body:not(#x) #sg5ApkSheet.sg5-aps.is-open > .sg5-aps-sheet {
+    animation: sg5ApsRise4621 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+  }
+  @keyframes sg5ApsRise4621 { from { transform: translate3d(0, 22px, 0); } to { transform: translate3d(0, 0, 0); } }
+  html:root[data-theme="dark"] body:not(#x) #sg5ApkSheet.sg5-aps > .sg5-aps-sheet,
+  html:root[data-theme="dark"] body:not(#x) #sg5ApkSheet.sg5-aps.is-open > .sg5-aps-sheet {
+    background-color: #101826 !important; color: #EAF1FB !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:root[data-theme] body:not(#x) #sg5ApkSheet.sg5-aps.is-open > .sg5-aps-sheet,
+    html:root body:not(#x) #sg5ApkSheet.sg5-aps.is-open > .sg5-aps-sheet { animation: none !important; }
+  }
+</style>
 
 
 <script id="sg5V188Js">
