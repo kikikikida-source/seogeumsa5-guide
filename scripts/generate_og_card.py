@@ -216,12 +216,17 @@ def pick_news():
             sections.append({'name': n, 'items': list(s.get('items') or [])})
 
     def sec_rank(name):
+        # v479 — 6개 카테고리 순서: 부동산·사회 → 경제 → 산업 → 정치 → 세계 → IT
         if re.search(r'부동산|정비|재개발|재건축|주거|아파트|주택', name):
             return 0
-        if re.search(r'국제', name):
-            return 3
         if re.search(r'경제|산업', name):
             return 1
+        if re.search(r'정치', name):
+            return 2
+        if re.search(r'세계|국제', name):
+            return 3
+        if re.fullmatch(r'\s*it\s*', name, re.I) or re.search(r'IT|테크', name):
+            return 4
         return 2
 
     def score(it):

@@ -128,15 +128,16 @@ html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-dek { display: 
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-cat { display: none !important; }
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-src { display: none !important; }
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .sg5src { display: none !important; }
+/* v479 — 카테고리가 6개(부동산·사회·경제·산업·정치·세계·IT)로 늘어 402px 한 줄에 다 안 들어간다.
+   가로 레일로 숨기지 않고 두 줄로 자연스럽게 줄바꿈해 6개 칩이 한 화면에 모두 보이게 한다. */
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-chips {
-  flex-wrap: nowrap !important; gap: 4px !important; margin: 6px 0 0 !important;
-  overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap !important; gap: 4px !important; margin: 6px 0 0 !important;
+  overflow: visible !important; scrollbar-width: none;
 }
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-chips::-webkit-scrollbar { display: none; }
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-chip {
   flex: 0 0 auto !important; height: 44px !important; min-height: 44px !important;
-  padding: 0 8px !important; gap: 3px !important; font-size: 11px !important;
+  padding: 0 10px !important; gap: 4px !important; font-size: 11.5px !important;
 }
 html:root[data-theme] #news .ig3-newscat:not(.v402-nc-open) .ig3-chip em { display: none !important; }
 html:root[data-theme] #news .ig3-newscat.v402-nc-open .ig3-head { margin: 0 0 11px !important; }

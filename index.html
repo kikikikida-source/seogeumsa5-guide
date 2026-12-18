@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4780">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4790">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v478";
+      window.SG5_BUILD_VERSION = "v479";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -10766,6 +10766,37 @@ window.SG5Share = (function () {
       window.SG5_NEWS_CONFIG = SG5_NEWS_CONFIG;
       window.SG5_NEWS_TODAY = SG5_NEWS_TODAY;
 
+      /* v479 — 오늘의 신문 6개 카테고리 색 — 지면 머리 점·기사 배지·공유 카드가 같은 색을 쓴다.
+         부동산·사회 #0a84ff → 경제 #5e5ce6 → 산업 #30b0c7 → 정치 #ff9f0a → 세계 #bf5af2 → IT #34c759.
+         (비중 차트 sg5-v240-ios3.js CAT_COL 과 같은 순서·같은 계열)
+         배지 위 흰 글씨가 읽히도록 배지 바탕(pill)은 한 단계 진한 색을 쓴다. */
+      var NP_CAT_KEYS = ['부동산·사회', '경제', '산업', '정치', '세계', 'IT'];
+      var NP_CAT_META = {
+        '부동산·사회': { cls: 'npc-realty', color: '#0a84ff', pill: '#0A6FD6' },
+        '경제':       { cls: 'npc-econ',   color: '#5e5ce6', pill: '#5E5CE6' },
+        '산업':       { cls: 'npc-ind',    color: '#30b0c7', pill: '#0E7C8C' },
+        '정치':       { cls: 'npc-pol',    color: '#ff9f0a', pill: '#B45309' },
+        '세계':       { cls: 'npc-world',  color: '#bf5af2', pill: '#9146C9' },
+        'IT':         { cls: 'npc-it',     color: '#34c759', pill: '#1A7F37' }
+      };
+      function npCatKey(name) {
+        var n = String(name == null ? '' : name).replace(/\s+/g, '');
+        if (!n) return '';
+        var up = n.toUpperCase();
+        for (var i = 0; i < NP_CAT_KEYS.length; i++) {
+          var k = NP_CAT_KEYS[i].replace(/\s+/g, '');
+          if (up === k.toUpperCase() || up.indexOf(k.toUpperCase()) !== -1) return NP_CAT_KEYS[i];
+        }
+        return '';
+      }
+      function npCatMeta(name) {
+        var k = npCatKey(name);
+        return k ? NP_CAT_META[k] : { cls: 'npc-etc', color: '#1688f0', pill: '#1688f0' };
+      }
+      function npCatColor(name) { return npCatMeta(name).pill; }
+      function npCatDot(name) { return npCatMeta(name).color; }
+      function npCatClass(name) { return npCatMeta(name).cls; }
+
       function esc(value) {
         return String(value == null ? '' : value)
           .replace(/&/g, '&amp;')
@@ -11247,11 +11278,14 @@ window.SG5Share = (function () {
           if (NP_LOW.test(t)) s -= 30;
           return s;
         };
+        /* v479 — 6개 카테고리 순서: 부동산·사회 → 경제 → 산업 → 정치 → 세계 → IT */
         var npSecRank = function (sec) {
           var n = String(sec && sec.name || '');
           if (/부동산|정비|재개발|재건축|주거|아파트|주택/.test(n)) return 0;
-          if (/국제/.test(n)) return 3;
           if (/경제|산업/.test(n)) return 1;
+          if (/정치/.test(n)) return 2;
+          if (/세계|국제/.test(n)) return 3;
+          if (/^it$/i.test(n.replace(/\s+/g, '')) || /IT|테크/.test(n)) return 4;
           return 2;
         };
         allSections = allSections.map(function (s, si) { return { s: s, si: si }; })
@@ -11280,7 +11314,7 @@ window.SG5Share = (function () {
 
         window._SG5_NEWS_ALL_SECTIONS = allSections;
         allSections.forEach(function (sec) {
-          html += '<div class="np-cat"><span class="np-cat-name">' + esc(sec.name) + '</span></div>';
+          html += '<div class="np-cat" data-npcat="' + esc(sec.name) + '" style="--np-accent:' + npCatDot(sec.name) + '"><span class="np-cat-name">' + esc(sec.name) + '</span></div>';
           html += '<ul class="np-list" role="list">';
           sec.items.forEach(function (item) {
             if (!item || !item.title) return;
@@ -11815,7 +11849,7 @@ window.SG5Share = (function () {
           ctx.font = '800 30px ' + SANS;
           var cwPill = ctx.measureText(catText).width + 44;
           var pillTop = 68, pillH = 52;
-          ctx.fillStyle = '#1688f0';
+          ctx.fillStyle = npCatColor(catText);   /* v479 — 카테고리별 배지 색 */
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(PX, pillTop, cwPill, pillH, pillH / 2);
           else ctx.rect(PX, pillTop, cwPill, pillH);
@@ -12350,7 +12384,7 @@ window.SG5Share = (function () {
             var cat = item.categoryName || item.section || '뉴스';
             ctx.font = '800 18px ' + SANS;
             var pw = ctx.measureText(cat).width + 24;
-            ctx.fillStyle = '#1688f0';
+            ctx.fillStyle = npCatColor(cat);   /* v479 — 카테고리별 배지 색 */
             ctx.beginPath();
             if (ctx.roundRect) ctx.roundRect(x + pad, cy - 22, pw, 28, 14);
             else ctx.rect(x + pad, cy - 22, pw, 28);
@@ -12687,7 +12721,7 @@ window.SG5Share = (function () {
         });
         var dateLabel = item.dateLabel || (NEWS_META && NEWS_META.dateLabel) || '';
         var html = '';
-        html += '<div class="nm-tagrow"><span class="nm-cat">' + esc(item.categoryName || '뉴스') + '</span>'
+        html += '<div class="nm-tagrow"><span class="nm-cat ' + npCatClass(item.categoryName) + '" data-npcat="' + esc(npCatKey(item.categoryName) || item.categoryName || '') + '">' + esc(item.categoryName || '뉴스') + '</span>'
               + '<span class="nm-date">' + esc(dateLabel) + '</span></div>';
         html += '<h3 class="nm-title">' + esc(item.title || '') + '</h3>';
         /* v365 · 조선일보식 메타 줄 — 왼쪽 언론사·날짜, 오른쪽에 [🔊 듣기][가가 글자][↗ 공유] */
@@ -37921,7 +37955,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v237-r3b.js?v=3990" defer></script>
 <script src="js/sg5-v239-ios2.js?v=4730" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
-<script src="js/sg5-v240-ios3.js?v=4710" defer></script>
+<script src="js/sg5-v240-ios3.js?v=4790" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=296" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
@@ -38039,7 +38073,7 @@ window.SG5_ZD_LOAD = function () {
      내 조건 2열 46px · FAQ 카테고리 2열 카드 버튼 · 폰트 2장 정리(Noto Sans/Serif KR) · 3D·용어사전 지연 로드 -->
 <script src="js/sg5-v401-uiux2.js?v=4010" defer></script>
 <!-- v402 · UI/UX 7대 고도화 3차 — 다크 AA 대비 복구 · 신문 첫 화면(카테고리 접힘+마스트헤드) · 소개문 2줄 · 활성 서브탭 알약 여백 -->
-<script src="js/sg5-v402-uiux3.js?v=4710" defer></script>
+<script src="js/sg5-v402-uiux3.js?v=4790" defer></script>
 <!-- v403 · UI/UX 7대 고도화 2차 배치 — 지도 이름표 안전 구역 정리 · 분양/용어사전 칩 44px 알약 · FAQ 질문 주제 비중 카드 숨김 -->
 <script src="js/sg5-v403-uiux4.js?v=4031" defer></script>
 <!-- v406 · UI/UX 7대 고도화 1차 배치 — 하단 유리 탭바 비침 해소(알파 상향+24px 스크림) · 지도 유형 칩 레일 좌우 페이드 & 레이어 시트 유형 칩 44px 테두리 알약 · 사업 현황 부제 2줄 클램프 -->

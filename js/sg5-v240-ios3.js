@@ -350,7 +350,8 @@ html[data-theme="dark"] .ig3-gapfill .go { color: #64d2ff; }
 /* ── ⑥ 카테고리 바 ────────────────────────────────────────────────── */
 .ig3-cat { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--i3-track); }
 .ig3-cat i { display: block; height: 100%; transition: flex-grow .45s cubic-bezier(.2,.9,.3,1); }
-.ig3-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 0; }
+.ig3-chips { display: flex; flex-wrap: wrap; gap: 6px 5px; margin: 9px 0 0; }
+/* v479 — 6개 카테고리 칩이 한 줄에 다 안 들어가면 둘째 줄에 자연스럽게 줄바꿈된다(402px: 4+3 또는 5+2) */
 .ig3-chip {
   display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px;
   border-radius: 999px; border: 1px solid var(--i3-line); background: transparent; font: inherit;
@@ -975,6 +976,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   /* ═══════════════════════════════════════════════════════════════════
      ⑥ 오늘의 신문 카테고리 비율 바 — #news
      ═══════════════════════════════════════════════════════════════════ */
+  /* v479 — 6개 카테고리(부동산·사회 · 경제 · 산업 · 정치 · 세계 · IT) 색 — index.html NP_CAT_META 와 같은 순서 */
   var CAT_COL = ['#0a84ff', '#5e5ce6', '#30b0c7', '#ff9f0a', '#bf5af2', '#34c759'];
   function newsGroups(paper) {
     var cats = $$('.np-cat', paper);

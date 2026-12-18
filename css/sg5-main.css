@@ -21814,6 +21814,19 @@ html:root[data-theme] .nm-cat {
 }
 html:root[data-theme] .nm-cat::before { background: currentColor !important; border-radius: 50%; }
 html:root[data-theme="dark"] .nm-cat { background: rgba(10, 132, 255, 0.18) !important; color: #7FB4FF !important; }
+/* v479 — 오늘의 신문 6개 카테고리 배지 색 (부동산·사회·경제·산업·정치·세계·IT) : 라이트/다크 쌍 */
+html:root[data-theme] .nm-cat.npc-realty { background: rgba(10,111,214,.10) !important; color: #0A5AB5 !important; }
+html:root[data-theme] .nm-cat.npc-econ   { background: rgba(94,92,230,.10) !important; color: #4B49C8 !important; }
+html:root[data-theme] .nm-cat.npc-ind    { background: rgba(14,124,140,.10) !important; color: #0B6472 !important; }
+html:root[data-theme] .nm-cat.npc-pol    { background: rgba(180,83,9,.10) !important; color: #9A4708 !important; }
+html:root[data-theme] .nm-cat.npc-world  { background: rgba(145,70,201,.10) !important; color: #7A35AC !important; }
+html:root[data-theme] .nm-cat.npc-it     { background: rgba(26,127,55,.10) !important; color: #14662C !important; }
+html:root[data-theme="dark"] .nm-cat.npc-realty { background: rgba(10,132,255,.20) !important; color: #7FB4FF !important; }
+html:root[data-theme="dark"] .nm-cat.npc-econ   { background: rgba(130,128,255,.20) !important; color: #B4B2FF !important; }
+html:root[data-theme="dark"] .nm-cat.npc-ind    { background: rgba(48,176,199,.18) !important; color: #6FD3E3 !important; }
+html:root[data-theme="dark"] .nm-cat.npc-pol    { background: rgba(251,146,60,.16) !important; color: #FDBA74 !important; }
+html:root[data-theme="dark"] .nm-cat.npc-world  { background: rgba(191,90,242,.18) !important; color: #DDB0F7 !important; }
+html:root[data-theme="dark"] .nm-cat.npc-it     { background: rgba(52,199,89,.16) !important; color: #7EE89B !important; }
 
 /* 2-5. 오늘의 신문 — 두꺼운 밑줄 대신 색·굵기로 링크 표현 */
 html:root[data-theme] .np-hl,
