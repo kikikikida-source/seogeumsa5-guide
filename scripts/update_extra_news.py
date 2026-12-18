@@ -61,6 +61,33 @@ NOISE_RE = re.compile(
 # 국제 기사 거르기 — api/extra-news.js 와 같은 규칙
 INTL_SKIP_RE = re.compile(r"^(?:\[?(?:오늘의\s*)?날씨\]?|세계의\s*날씨|\[?(?:부고|인사|알림)\]?)", re.I)
 
+# v468 — 부산·울산·경남권이 아닌 다른 시·도 개별 지자체(시·군·구) 단신 거르기
+#  예: "고양시, 백송마을 특별정비구역 지정 고시", "강북구 '정비사업 민간합동자문단' 출범", "전주시, 내년 청년·저소득층 주거안전망 강화한다"
+#  부산·울산·경남권 기사와 전국 공통 정책·시장 흐름 기사는 그대로 둔다.
+OUR_REGION_RE = re.compile(
+    r"부산|울산|경남|창원|김해|양산|진주|거제|통영|사천|밀양|함안|창녕|남해|하동|산청|함양|거창|합천"
+)
+LOCAL_BRIEF_HEAD_RE = re.compile(
+    r"^([가-힣]{1,4}(?:특별시|광역시|특별자치시|특별자치도|시|군|구))"
+    r"\s*(?:[,·]\s*|['‘“]|(?:는|은|가|이)\s)"
+)
+NON_PLACE_HEAD_RE = re.compile(r"(?:증시|도시)$")
+LOCAL_GOV_ACTOR_RE = re.compile(r"구청장|군수|구청|군청|시청")
+
+
+def is_out_of_region_brief(it):
+    """다른 시·도 개별 지자체(시·군·구)의 단신이면 True. 부산·울산·경남권은 False."""
+    title = str(it.get("title") or "").strip()
+    summary = str(it.get("summary") or "")
+    if OUR_REGION_RE.search(title + " " + summary):
+        return False
+    m = LOCAL_BRIEF_HEAD_RE.search(title)
+    if m and not NON_PLACE_HEAD_RE.search(m.group(1)):
+        return True
+    return bool(LOCAL_GOV_ACTOR_RE.search(title)) and bool(
+        re.search(r"[가-힣]{1,4}(?:시|군|구)", title)
+    )
+
 
 def fetch(url, timeout=15):
     req = urllib.request.Request(
@@ -304,6 +331,8 @@ def main():
     for it in eco_items:
         if INTL_SKIP_RE.search(it["title"]) or NOISE_RE.search(it["title"]):
             continue
+        if is_out_of_region_brief(it):
+            continue
         if not REALTY_KW.search(it["title"] + " " + it["summary"]):
             continue
         realty_pool.append(it)
@@ -312,6 +341,8 @@ def main():
     sed_realty = [it for it in sed_items if not NOISE_RE.search(it["title"])]
     enrich_items(sed_realty[:10], limit=10)
     for it in sed_realty:
+        if is_out_of_region_brief(it):
+            continue
         if REALTY_KW.search(it["title"] + " " + it["summary"]):
             realty_pool.append(it)
 

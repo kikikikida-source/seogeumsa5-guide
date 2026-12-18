@@ -13,6 +13,23 @@ const REALTY_KW = /부동산|재개발|재건축|정비사업|정비구역|정�
 const NOISE_RE = /^\[?(?:인사|부고|동정|알림|정정|사고|지면뉴스)\]?|헤드라인|화재|기부|기탁|나눔|헌혈|연탄|개인정보|온정|봉사|어르신|채용|축제|포럼|컨퍼런스|협약식|수상|자율주행|무인주행|세계유산|데이터센터|국가간선도로|고속도로|어린이재단/;
 const INTL_SKIP_RE = /^(?:\[?(?:오늘의\s*)?날씨\]?|세계의\s*날씨|\[?(?:부고|인사|알림)\]?)/i;
 
+// v468 — 부산·울산·경남권이 아닌 다른 시·도 개별 지자체(시·군·구) 단신 거르기
+//  예: "고양시, 백송마을 특별정비구역 지정 고시", "강북구 '정비사업 민간합동자문단' 출범"
+//  부산·울산·경남권 기사와 전국 공통 정책·시장 흐름 기사는 그대로 둔다.
+const OUR_REGION_RE = /부산|울산|경남|창원|김해|양산|진주|거제|통영|사천|밀양|함안|창녕|남해|하동|산청|함양|거창|합천/;
+const LOCAL_BRIEF_HEAD_RE = /^([가-힣]{1,4}(?:특별시|광역시|특별자치시|특별자치도|시|군|구))\s*(?:[,·]\s*|['‘“]|(?:는|은|가|이)\s)/;
+const NON_PLACE_HEAD_RE = /(?:증시|도시)$/;
+const LOCAL_GOV_ACTOR_RE = /구청장|군수|구청|군청|시청/;
+
+function isOutOfRegionBrief(it) {
+  const title = String(it.title || '').trim();
+  const summary = String(it.summary || '');
+  if (OUR_REGION_RE.test(title + ' ' + summary)) return false;
+  const m = title.match(LOCAL_BRIEF_HEAD_RE);
+  if (m && !NON_PLACE_HEAD_RE.test(m[1])) return true;
+  return LOCAL_GOV_ACTOR_RE.test(title) && /[가-힣]{1,4}(?:시|군|구)/.test(title);
+}
+
 function getKstDateParts(dateObj) {
   const kst = new Date(dateObj.getTime() + 9 * 3600 * 1000);
   const y = kst.getUTCFullYear();
@@ -228,6 +245,7 @@ export default async function handler(req, res) {
     const realtyPool = [];
     for (const it of parseRss(ecoXml, '연합뉴스', true)) {
       if (NOISE_RE.test(it.title)) continue;
+      if (isOutOfRegionBrief(it)) continue;
       if (!REALTY_KW.test(it.title + ' ' + it.summary)) continue;
       realtyPool.push(it);
     }
@@ -236,6 +254,7 @@ export default async function handler(req, res) {
       .slice(0, 10);
     await enrichItems(sedCandidates, 10);
     for (const it of sedCandidates) {
+      if (isOutOfRegionBrief(it)) continue;
       if (REALTY_KW.test(it.title + ' ' + it.summary)) realtyPool.push(it);
     }
     await enrichItems(realtyPool.filter((it) => !it.summary || !it.image), 6);
