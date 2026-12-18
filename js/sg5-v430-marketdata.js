@@ -44,6 +44,11 @@
        차트를 짚거나 드래그하면 세로 헤어라인·활성 점·플로팅 툴팁이 실시간으로 따라옴.
      · ③ K-HAI는 Apple Health식 비교 바(부산 vs 전국) · ⑤⑥은 글래스 KPI 타일.
      · 카톡 공유 PNG(1080px)도 새 트리맵·iOS 감성으로 다시 그림.
+   ─ v476 (④ 입주물량 & 미분양 · 사용자 선택 B안)
+     · SUPPLY.unsold 에 준공 후(공사완료 후) 미분양 추가 — KOSIS DT_MLTM_5328, 준공 전 = 전체 − 준공 후.
+     · ④ 카드: iOS 틸 민트(#32ADE6→#00C7BE) 준공 전 + 웜 앰버(#FFB340→#FF9500) 준공 후 스택 막대,
+       입주량은 소프트 앰버/블루 그레이, 연한 점선 평균선 + 미니멀 캡슐, 하단 가로 비율 막대(61.5% : 38.5%).
+     · 카톡 공유 PNG(drawCard)·공유 문구에도 같은 스택 막대 + 가로 비율 막대 반영. 라이트/다크 토큰.
    ─ 원칙: 확인되지 않은 값은 넣지 않는다. 구·군별 공개 범위가 다른 지표는 카드에 밝힌다.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -96,16 +101,18 @@
     labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026.09']
   };
 
-  /* ④ 입주물량·미분양 — 공개 자료 확인치 (부산 전체) */
+  /* ④ 입주물량·미분양 — 공개 자료 확인치 (부산 전체)
+     v476 — v: 전체 미분양(KOSIS DT_MLTM_2082), after: 준공 후(공사완료 후) 미분양(DT_MLTM_5328).
+     준공 전 = v − after. 2026.10 기준, 2026-12-03 자료갱신. */
   var SUPPLY = {
     moveYears: [2025, 2026, 2027, 2028, 2029],
     moveBusan: [17827, 15134, 17835, 6781, 11752],
     moveGeumjeong: [0, 510, 994, 0, 743],
     unsold: [
-      { m: '2025-11', v: 7727 }, { m: '2025-12', v: 7541 }, { m: '2026-01', v: 7584 },
-      { m: '2026-02', v: 7236 }, { m: '2026-03', v: 7224 }, { m: '2026-04', v: 8654 },
-      { m: '2026-05', v: 8292 }, { m: '2026-06', v: 8071 }, { m: '2026-07', v: 8379 },
-      { m: '2026-08', v: 7594 }, { m: '2026-09', v: 6928 }, { m: '2026-10', v: 6625 }
+      { m: '2025-11', v: 7727, after: 2655 }, { m: '2025-12', v: 7541, after: 2593 }, { m: '2026-01', v: 7584, after: 3249 },
+      { m: '2026-02', v: 7236, after: 3136 }, { m: '2026-03', v: 7224, after: 3035 }, { m: '2026-04', v: 8654, after: 2923 },
+      { m: '2026-05', v: 8292, after: 2945 }, { m: '2026-06', v: 8071, after: 3292 }, { m: '2026-07', v: 8379, after: 3253 },
+      { m: '2026-08', v: 7594, after: 2969 }, { m: '2026-09', v: 6928, after: 2455 }, { m: '2026-10', v: 6625, after: 2552 }
     ]
   };
   /* K-HAI 주택구입부담지수 (한국주택금융공사, 2026.11.04 공개분까지) */
@@ -354,6 +361,51 @@
       '#sg5MarketDataAnalysis .mda-share .ghost{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;border:1.5px solid var(--mda-line);background:var(--mda-card);color:var(--mda-ink);font-weight:700;font-size:14px;line-height:1;cursor:pointer;}',
       '#sg5MarketDataAnalysis .mda-msg{min-height:16px;margin-top:6px;font-size:12px;color:#00796B;text-align:center;}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-msg{color:#63E6DA;}',
+      /* ── v476 · ④ 입주물량 & 미분양 — iOS 틸 민트 & 웜 앰버 (B안) + 가로 비율 막대 ── */
+      '#sg5MarketDataAnalysis{--u4-b1:#32ADE6;--u4-b2:#00C7BE;--u4-a1:#FFB340;--u4-a2:#FF9500;--u4-btext:#0B7A73;--u4-atext:#A85A00;--u4-hl:rgba(0,199,190,.08);',
+      '--u4-m1:#FFD08C;--u4-m2:#FFB84D;--u4-mb1:#E7ECF3;--u4-mb2:#D9E0EB;--u4-mean:#D1D1D6;--u4-pill-bg:#F2F2F7;--u4-pill-fg:#6E6E73;--u4-seam:#FFFFFF;',
+      '--u4-sum1:#FAFBFD;--u4-sum2:#F2F4F9;--u4-sumbd:rgba(60,60,67,.06);--u4-bar-bg:#FFFFFF;--u4-div:rgba(60,60,67,.09);',
+      '--u4-cnum-bg:#E3F8F4;--u4-cnum-fg:#0B7A73;--u4-pill-bg2:rgba(0,199,190,.12);--u4-pill-fg2:#0B7A73;}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis{--u4-b1:#5AC8FA;--u4-b2:#2AD4C8;--u4-a1:#FFB340;--u4-a2:#FF9F0A;--u4-btext:#63E6DA;--u4-atext:#FFB340;--u4-hl:rgba(99,230,218,.10);',
+      '--u4-m1:#FFD08C;--u4-m2:#FFB84D;--u4-mb1:#8795A8;--u4-mb2:#66758A;--u4-mean:rgba(255,255,255,.26);--u4-pill-bg:#2C2C2E;--u4-pill-fg:#A1A1A6;--u4-seam:#1C1C1E;',
+      '--u4-sum1:#2A2A2D;--u4-sum2:#232326;--u4-sumbd:rgba(255,255,255,.08);--u4-bar-bg:#2C2C2E;--u4-div:rgba(255,255,255,.08);',
+      '--u4-cnum-bg:rgba(99,230,218,.16);--u4-cnum-fg:#63E6DA;--u4-pill-bg2:rgba(99,230,218,.14);--u4-pill-fg2:#63E6DA;}',
+      '#sg5MarketDataAnalysis .mda-num.u4b{background:var(--u4-cnum-bg);color:var(--u4-cnum-fg);box-shadow:none;}',
+      '#sg5MarketDataAnalysis .mda-pill.u4b{background:var(--u4-pill-bg2);color:var(--u4-pill-fg2);}',
+      '#sg5MarketDataAnalysis .mda-u4 .mda-chart{margin-top:5px;}',
+      '#sg5MarketDataAnalysis .mda-u4row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px;}',
+      '#sg5MarketDataAnalysis .mda-u4lab{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;letter-spacing:-.012em;line-height:1.2;color:var(--mda-ink);}',
+      '#sg5MarketDataAnalysis .mda-u4lab .unit{font-weight:600;font-size:11.5px;color:var(--mda-ink2);}',
+      '#sg5MarketDataAnalysis .mda-u4dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:linear-gradient(180deg,var(--u4-m1),var(--u4-m2));}',
+      '#sg5MarketDataAnalysis .mda-u4sdot{position:relative;width:12px;height:12px;display:inline-block;flex:none;}',
+      '#sg5MarketDataAnalysis .mda-u4sdot i{position:absolute;width:8.5px;height:8.5px;border-radius:50%;display:block;}',
+      '#sg5MarketDataAnalysis .mda-u4sdot .sb{left:0;bottom:0;background:var(--u4-b2);}',
+      '#sg5MarketDataAnalysis .mda-u4sdot .sa{right:0;top:0;background:var(--u4-a2);}',
+      '#sg5MarketDataAnalysis .mda-u4right{font-size:10.5px;font-weight:700;flex:none;color:var(--mda-ink2);}',
+      '#sg5MarketDataAnalysis .mda-u4leg{display:flex;align-items:center;gap:16px;margin-top:7px;}',
+      '#sg5MarketDataAnalysis .mda-u4leg span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--mda-ink);}',
+      '#sg5MarketDataAnalysis .mda-u4sw{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none;}',
+      '#sg5MarketDataAnalysis .mda-u4sw.sw-b{background:linear-gradient(180deg,var(--u4-b1),var(--u4-b2));}',
+      '#sg5MarketDataAnalysis .mda-u4sw.sw-a{background:linear-gradient(180deg,var(--u4-a1),var(--u4-a2));}',
+      '#sg5MarketDataAnalysis .mda-u4hr{height:1px;margin:14px 0 0;background:var(--u4-div);}',
+      '#sg5MarketDataAnalysis .mda-u4sum{margin-top:12px;padding:11px 12px 12px;border-radius:18px;background:linear-gradient(180deg,var(--u4-sum1) 0%,var(--u4-sum2) 100%);border:1px solid var(--u4-sumbd);box-shadow:inset 0 1px 0 rgba(255,255,255,.95);}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-u4sum{box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}',
+      '#sg5MarketDataAnalysis .mda-u4sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-k{font-size:11.5px;font-weight:700;color:var(--mda-ink2);line-height:1.2;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-v{font-size:21px;font-weight:800;letter-spacing:-.025em;color:var(--mda-ink);line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-v small{font-size:11.5px;font-weight:700;color:var(--mda-ink2);margin-left:2px;letter-spacing:0;}',
+      '#sg5MarketDataAnalysis .mda-u4bar{display:flex;gap:1.5px;height:12px;margin-top:9px;border-radius:999px;overflow:hidden;background:var(--u4-bar-bg);box-shadow:0 1px 2px rgba(60,60,67,.08);}',
+      ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-u4bar{box-shadow:0 1px 2px rgba(0,0,0,.4);}',
+      '#sg5MarketDataAnalysis .mda-u4bar i{display:block;height:100%;min-width:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.30);}',
+      '#sg5MarketDataAnalysis .mda-u4bar .rb-b{background:linear-gradient(90deg,var(--u4-b1),var(--u4-b2));}',
+      '#sg5MarketDataAnalysis .mda-u4bar .rb-a{background:linear-gradient(90deg,var(--u4-a1),var(--u4-a2));}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;margin-top:8px;font-size:10.5px;font-weight:700;color:var(--mda-ink2);line-height:1.2;white-space:nowrap;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl span{display:inline-flex;align-items:center;gap:4px;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl b{color:var(--mda-ink);font-weight:800;font-variant-numeric:tabular-nums;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl .p-b{color:var(--u4-btext);}',
+      '#sg5MarketDataAnalysis .mda-u4sum-lbl .p-a{color:var(--u4-atext);}',
+      '@media(max-width:380px){#sg5MarketDataAnalysis .mda-u4sum-lbl{font-size:9px;gap:3px 3px;}#sg5MarketDataAnalysis .mda-u4sum-lbl span{gap:3px;}#sg5MarketDataAnalysis .mda-u4sum{padding:10px 9px 11px;}}',
       '@media(min-width:700px){#mdaSheet .mda-sh{left:50%;right:auto;width:440px;transform:translateX(-50%);border-radius:26px;bottom:24px;}}',
       '@media(prefers-reduced-motion:reduce){#sg5MarketDataAnalysis .mda-seg .ind,#sg5MarketDataAnalysis .mda-detail,#mdaSheet .mda-sh,#mdaSheet .mda-sh-bd{animation:none;transition:none;}}'
     ].join('\n');
@@ -379,7 +431,8 @@
     return DATA.regions[ST.region];
   }
   function monthLabel(m) { return m ? String(Number(m.slice(4))) + '월' : ''; }
-  function mmLabel(m) { return m ? m.slice(2, 4) + '.' + m.slice(4) : ''; }
+  /* '2026-10'·'202610' 모두 '26.10' — v476: 하이픈이 있는 형식에서 '25.-11'이 되던 것을 고쳤다 */
+  function mmLabel(m) { return m ? m.slice(2, 4) + '.' + String(m).slice(-2) : ''; }
   function avgChg(list) {
     if (!list || !list.length) return 0;
     var s = 0, w = 0;
@@ -1198,26 +1251,138 @@
   }
 
   /* ── ④ 입주물량 & 미분양 ───────────────────────────────────────────── */
+  /* v476 — 사용자가 고른 B안(iOS 틸 민트 & 웜 앰버 + 1안 라이트 카드 + 3안 가로 비율 막대).
+     · 입주량: 5개년 평균 이상 소프트 앰버(#FFD08C→#FFB84D), 미만 블루 그레이(#E7ECF3→#D9E0EB)
+     · 미분양: 준공 전(아래) 틸 민트 #32ADE6→#00C7BE · 준공 후(위) 웜 앰버 #FFB340→#FF9500 스택 막대
+       조각 사이 1.5px 흰 구분선 · 최근 월 슬롯 옅은 민트 하이라이트 · 연한 점선 평균선 + 미니멀 캡슐
+     · 하단 요약: 2026.10 전체 미분양 + 둥근 캡슐 가로 비율 막대(61.5% : 38.5%) + 좌우 수치
+     색은 모두 CSS 변수라 라이트/다크 전환이 다시 그리기 없이 즉시 따라온다. ── */
+  function u4TopRound(x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    return 'M' + x.toFixed(1) + ',' + (y + h).toFixed(1) + ' V' + (y + r).toFixed(1)
+      + ' Q' + x.toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + r).toFixed(1) + ',' + y.toFixed(1)
+      + ' H' + (x + w - r).toFixed(1) + ' Q' + (x + w).toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + w).toFixed(1) + ',' + (y + r).toFixed(1)
+      + ' V' + (y + h).toFixed(1) + ' Z';
+  }
+  function u4BotRound(x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    return 'M' + x.toFixed(1) + ',' + y.toFixed(1) + ' H' + (x + w).toFixed(1)
+      + ' V' + (y + h - r).toFixed(1) + ' Q' + (x + w).toFixed(1) + ',' + (y + h).toFixed(1) + ' ' + (x + w - r).toFixed(1) + ',' + (y + h).toFixed(1)
+      + ' H' + (x + r).toFixed(1) + ' Q' + x.toFixed(1) + ',' + (y + h).toFixed(1) + ' ' + x.toFixed(1) + ',' + (y + h - r).toFixed(1) + ' Z';
+  }
+  /* 문자열 폭 어림 — SVG 캡슐 폭을 재기 전에 그린다(한글 0.98em · 숫자 0.6em · 공백 0.32em) */
+  function u4TextW(str, fs) {
+    var w = 0, s = String(str), i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) w += fs * 0.98;
+      else if (c >= 48 && c <= 57) w += fs * 0.6;
+      else if (c === 32) w += fs * 0.32;
+      else w += fs * 0.42;
+    }
+    return w;
+  }
+  function u4MeanPill(right, top, label) {
+    var fs = 9.5, padX = 7, h = 16;
+    var w = u4TextW(label, fs) + padX * 2;
+    var x = Math.max(2, right - w);
+    return '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="' + (h / 2) + '" fill="var(--u4-pill-bg)"/>'
+      + '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (top + 11.4).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="var(--u4-pill-fg)" style="font-variant-numeric:tabular-nums">' + esc(label) + '</text>';
+  }
+  function u4MoveChart(vals, years, meanVal, isGJ) {
+    var id = 'p4move', W = CW, H = 190;
+    var L = 4, R = 4, T = 18, B = 20, n = vals.length;
+    var mx = (Math.max.apply(null, vals) || 1) * 1.10;
+    var plotH = H - T - B, slot = (W - L - R) / n, bw = Math.max(12, Math.min(34, slot * 0.40));
+    var yMean = T + (1 - meanVal / mx) * plotH, gid = uid(), i;
+    var s = '<defs>'
+      + '<linearGradient id="' + gid + 'hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--u4-m1)"/><stop offset="1" stop-color="var(--u4-m2)"/></linearGradient>'
+      + '<linearGradient id="' + gid + 'lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--u4-mb1)"/><stop offset="1" stop-color="var(--u4-mb2)"/></linearGradient>'
+      + '</defs>';
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B + 0.5) + '" y2="' + (H - B + 0.5) + '" stroke="var(--mda-line)" stroke-width="1"/>';
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yMean.toFixed(1) + '" y2="' + yMean.toFixed(1) + '" stroke="var(--u4-mean)" stroke-width="1.2" stroke-dasharray="2 4"/>';
+    var xs = [], ys = [], items = [];
+    for (i = 0; i < n; i++) {
+      var v = vals[i], cx = L + slot * (i + 0.5);
+      var h = Math.max(3, v / mx * plotH), r = Math.min(8, h), y = H - B - h, x = cx - bw / 2;
+      var above = v >= meanVal;
+      s += '<path d="' + u4TopRound(x, y, bw, h, r) + '" fill="url(#' + gid + (above ? 'hi' : 'lo') + ')"/>';
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mda-ink2)" style="font-variant-numeric:tabular-nums">' + nfmt(v) + '</text>';
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mda-ink2)">' + years[i] + '</text>';
+      xs.push(cx); ys.push(y);
+      items.push({ html: '<b>' + nfmt(v) + '세대</b><i>' + years[i] + '년' + (isGJ ? ' · 금정구' : '') + ' · 5개년 평균 ' + (above ? '이상' : '미만') + '</i>' });
+    }
+    s += u4MeanPill(W - R, yMean - 23, '평균 ' + nfmt(meanVal));
+    SER[id] = { xs: xs, ys: ys, items: items, w: W, h: H, plot: { l: L, r: W - R, t: T, b: H - B } };
+    return chartBox(id, s, H, (isGJ ? '금정구' : '부산') + ' 연간 입주예정물량 ' + years.join(', ') + '년', 'var(--u4-m2)');
+  }
+  function u4UnsoldChart(arr, meanVal) {
+    var id = 'p4unsold', W = CW, H = 268;
+    var L = 4, R = 4, T = 14, B = 20, n = arr.length;
+    var mx = (Math.max.apply(null, arr.map(function (d) { return d.v; })) || 1) * 1.09;
+    var plotH = H - T - B, slot = (W - L - R) / n, bw = Math.max(12, Math.min(20, slot * 0.62));
+    var yMean = T + (1 - meanVal / mx) * plotH, gid = uid(), GAP = 1.5;
+    var s = '<defs>'
+      + '<linearGradient id="' + gid + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--u4-b1)"/><stop offset="1" stop-color="var(--u4-b2)"/></linearGradient>'
+      + '<linearGradient id="' + gid + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--u4-a1)"/><stop offset="1" stop-color="var(--u4-a2)"/></linearGradient>'
+      + '</defs>';
+    /* 최근 월 슬롯 하이라이트 밴드 */
+    s += '<rect x="' + (L + slot * (n - 1) + 2).toFixed(1) + '" y="' + (T - 4) + '" width="' + (slot - 4).toFixed(1) + '" height="' + (plotH + 4) + '" rx="9" fill="var(--u4-hl)"/>';
+    var xs = [], ys = [], items = [];
+    arr.forEach(function (d, i) {
+      var cx = L + slot * (i + 0.5);
+      var totalH = d.v / mx * plotH, afterH = d.after / mx * plotH;
+      var yTop = T + plotH - totalH, yBot = T + plotH, x = cx - bw / 2;
+      var seam = yTop + afterH;
+      var aH = Math.max(2, afterH - GAP / 2);
+      var by = seam + GAP / 2, bH = Math.max(2, yBot - by);
+      var before = d.v - d.after;
+      s += '<path d="' + u4TopRound(x, yTop, bw, aH, 6) + '" fill="url(#' + gid + 'a)"/>';
+      s += '<path d="' + u4BotRound(x, by, bw, bH, 6) + '" fill="url(#' + gid + 'b)"/>';
+      s += '<rect x="' + x.toFixed(1) + '" y="' + (seam - GAP / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + GAP + '" fill="var(--u4-seam)"/>';
+      if (i === 0 || i === 2 || i === 4 || i === 6 || i === 8 || i === n - 1) {
+        s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="9.5" font-weight="' + (i === n - 1 ? '800' : '600') + '" fill="' + (i === n - 1 ? 'var(--mda-ink)' : 'var(--mda-ink2)') + '">' + mmLabel(d.m) + '</text>';
+      }
+      xs.push(cx); ys.push(yTop);
+      items.push({ html: '<b>' + nfmt(d.v) + '호</b><i>' + d.m.replace('-', '.') + ' · 준공 전 ' + nfmt(before) + '호 · 준공 후 ' + nfmt(d.after) + '호 (' + (d.after / d.v * 100).toFixed(1) + '%)</i>' });
+    });
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yMean.toFixed(1) + '" y2="' + yMean.toFixed(1) + '" stroke="var(--u4-mean)" stroke-width="1.2" stroke-dasharray="2 4"/>';
+    s += u4MeanPill(W - R, yMean - 23, '평균 ' + nfmt(meanVal));
+    SER[id] = { xs: xs, ys: ys, items: items, w: W, h: H, plot: { l: L, r: W - R, t: T, b: H - B } };
+    return chartBox(id, s, H, '부산 미분양 주택 월별 추이 2025.11~2026.10 준공 전·준공 후', 'var(--u4-b2)');
+  }
+  /* 하단 요약 · 3안 가로 비율 막대그래프 — 값은 SUPPLY.unsold 에서 직접 계산 */
+  function u4Summary() {
+    var arr = SUPPLY.unsold, last = arr[arr.length - 1];
+    var before = last.v - last.after, bp = (before / last.v * 100).toFixed(1), ap = (last.after / last.v * 100).toFixed(1);
+    var asOf = last.m.replace('-', '.');
+    return '<div class="mda-u4sum">'
+      + '<div class="mda-u4sum-top"><span class="mda-u4sum-k">' + asOf + ' 전체 미분양</span><span class="mda-u4sum-v">' + nfmt(last.v) + '<small>호</small></span></div>'
+      + '<div class="mda-u4bar" role="img" aria-label="준공 전 ' + bp + '%, 준공 후 ' + ap + '%"><i class="rb-b" style="flex:' + bp + ' 1 0"></i><i class="rb-a" style="flex:' + ap + ' 1 0"></i></div>'
+      + '<div class="mda-u4sum-lbl">'
+      + '<span><i class="mda-u4sw sw-b"></i>준공 전 <b>' + nfmt(before) + '호</b> <em class="p-b">· ' + bp + '%</em></span>'
+      + '<span><i class="mda-u4sw sw-a"></i>준공 후(악성) <b>' + nfmt(last.after) + '호</b> <em class="p-a">· ' + ap + '%</em></span>'
+      + '</div></div>';
+  }
   function s4Card() {
     var isGJ = ST.region === '금정구';
     var mv = isGJ ? SUPPLY.moveGeumjeong : SUPPLY.moveBusan;
     var mvMean = mean(mv), un = SUPPLY.unsold.map(function (d) { return d.v; }), unMean = mean(un);
-    var html = '<section class="mda-card" id="mda-s4" aria-label="입주물량과 미분양">';
-    html += '<div class="mda-h"><span class="mda-num orange">4</span><div class="mda-h-t"><h3>입주물량 &amp; 미분양 추이</h3><p>' + (isGJ ? '금정구 입주량 · 부산 미분양' : '부산 전체 입주예정물량 · 미분양') + '</p></div><span class="mda-pill blue">2026.10</span></div>';
-    html += '<div class="mda-sub"><i style="background:var(--mda-orange)"></i>' + (isGJ ? '금정구' : '부산') + ' 연간 입주량 (세대)</div>';
-    html += barChart({
-      id: 'p4move', vals: mv, labels: SUPPLY.moveYears.map(String), h: 180, mean: mvMean, meanLabel: '평균 ' + nfmt(mvMean),
-      unit: '세대', barW: 0.62, fmtTip: function (v) { return nfmt(v) + '세대'; }, xskip: 1,
-      aria: '부산 연간 입주예정물량 ' + SUPPLY.moveYears.join(', ') + '년'
-    });
-    html += '<div class="mda-sub"><i style="background:var(--mda-mint)"></i>부산 미분양 주택 (호) · 월별 · 최근 ' + nfmt(un[un.length - 1]) + '호</div>';
-    html += barChart({
-      id: 'p4unsold', vals: un, labels: SUPPLY.unsold.map(function (d) { return mmLabel(d.m); }), h: 186, mean: unMean,
-      meanLabel: '평균 ' + nfmt(unMean), unit: '호', fmtTip: function (v) { return nfmt(v) + '호'; }, xskip: 2,
-      aria: '부산 미분양 주택 월별 추이 2025.11~2026.10'
-    });
-    html += '<p class="mda-note">막대가 <b>평균보다 높으면 코랄·오렌지, 낮으면 민트</b>입니다. 입주량·미분양은 부산 전체(금정구 선택 시 입주량만 금정구) 공개 자료 기준이며, 다른 구·군별 시계열은 공개 확인치가 없어 부산 전체 값을 보여 줍니다. 2026년 입주량은 예정, 2029년은 확인된 일정 기준입니다.</p>';
-    html += '<p class="mda-src">출처 · 청약홈·한국부동산원 입주예정물량 등 공개 자료(사이트 ‘수요·입주 물량’ 코너와 같은 값) · 국토교통부 미분양주택현황(통계누리·KOSIS, 2026.10 기준).</p>';
+    var last = SUPPLY.unsold[SUPPLY.unsold.length - 1];
+    var asOf = last.m.replace('-', '.');
+    var html = '<section class="mda-card mda-u4" id="mda-s4" aria-label="입주물량과 미분양">';
+    html += '<div class="mda-h"><span class="mda-num u4b">4</span><div class="mda-h-t"><h3>입주물량 &amp; 미분양 추이</h3><p>' + (isGJ ? '금정구 입주량 · 부산 미분양' : '부산 전체 입주예정물량 · 미분양') + '</p></div><span class="mda-pill u4b">' + asOf + '</span></div>';
+    /* ① 연간 입주량 — 소프트 앰버(평균 이상) / 블루 그레이(미만) */
+    html += '<div class="mda-u4row"><div class="mda-u4lab"><i class="mda-u4dot"></i>' + (isGJ ? '금정구' : '부산') + ' 연간 입주량 <span class="unit">(세대)</span></div><span class="mda-u4right">' + SUPPLY.moveYears[0] + '–' + SUPPLY.moveYears[SUPPLY.moveYears.length - 1] + '</span></div>';
+    html += u4MoveChart(mv, SUPPLY.moveYears.map(String), mvMean, isGJ);
+    html += '<div class="mda-u4hr"></div>';
+    /* ② 부산 미분양 주택 — 준공 전(틸 민트)·준공 후(웜 앰버) 스택 막대 */
+    html += '<div class="mda-u4row"><div class="mda-u4lab"><span class="mda-u4sdot"><i class="sb"></i><i class="sa"></i></span>부산 미분양 주택 <span class="unit">(호)</span></div><span class="mda-u4right">월별 · 최근 12개월</span></div>';
+    html += '<div class="mda-u4leg"><span><i class="mda-u4sw sw-b"></i>준공 전 미분양</span><span><i class="mda-u4sw sw-a"></i>준공 후(악성) 미분양</span></div>';
+    html += u4UnsoldChart(SUPPLY.unsold, unMean);
+    html += u4Summary();
+    html += '<p class="mda-note">입주량 막대는 5개년 평균(' + nfmt(mvMean) + '세대) 이상이면 강조색, 미만이면 옅게 표시했습니다. <b>준공 전 미분양 = 전체 미분양 − 준공 후(공사완료 후) 미분양</b>이며, 미분양 막대의 점선은 최근 12개월 전체 미분양 평균(' + nfmt(unMean) + '호)입니다. 2026년 입주량은 예정, 2029년은 확인된 일정 기준입니다.' + (isGJ ? ' 미분양은 구·군별 공개 자료가 없어 부산 전체 값입니다.' : ' 입주량·미분양은 구·군별 공개 시계열이 없어 부산 전체 값입니다.') + '</p>';
+    html += '<p class="mda-src">출처 · 국토교통부 미분양주택현황보고·공사완료후 미분양현황(통계누리·KOSIS, 2026.10 기준, 2026-12-03 갱신) · 청약홈·한국부동산원 입주예정물량 공개 자료.</p>';
     return html + '</section>';
   }
 
@@ -1728,11 +1893,11 @@
             curvePanel(x, jv, [], 56, cy, CWD - 112, 340, '#5856D6', null, f1(jv[jv.length - 1]) + '%', { lo: jlo, hi: jhi, bandOk: 60, bandWarn: 70, pct: true });
           }
           cy += 340 + 26;
-          /* ④ 미분양 */
-          x.fillStyle = '#1D1D1F'; font(36, 800); x.fillText('④ 부산 미분양 주택 (호) · 월별', 56, cy + 24); cy += 46;
-          x.fillStyle = '#fff'; rr(x, 56, cy, CWD - 112, 300, 30); x.fill();
-          barsPanel(x, SUPPLY.unsold.map(function (d) { return d.v; }), SUPPLY.unsold.map(function (d) { return mmLabel(d.m); }), 56, cy, CWD - 112, 300, mean(SUPPLY.unsold.map(function (d) { return d.v; })));
-          cy += 300 + 26;
+          /* ④ 미분양 — v476: 준공 전·후 스택 막대 + 하단 가로 비율 막대 (B안) */
+          x.fillStyle = '#1D1D1F'; font(36, 800); x.fillText('④ 부산 미분양 주택 (호) · 준공 전 / 준공 후', 56, cy + 24); cy += 46;
+          x.fillStyle = '#fff'; rr(x, 56, cy, CWD - 112, 520, 30); x.fill();
+          unsoldPanel(x, SUPPLY.unsold, mean(SUPPLY.unsold.map(function (d) { return d.v; })), 56, cy, CWD - 112, 520);
+          cy += 520 + 26;
         } else {
           var A = econArrays(), last = A.labels.length - 1;
           var kp2 = [
@@ -1814,29 +1979,103 @@
           ctx.fillText(lbs[0], L, Y + Ht - 18); ctx.fillText(lbs[lbs.length - 1], R - 40, Y + Ht - 18);
         }
       }
-      function barsPanel(ctx, vals, lbs, X, Y, Wd, Ht, avg) {
-        var L = X + 40, R = X + Wd - 40, T = Y + 34, B = Y + Ht - 46;
-        var mx = Math.max.apply(null, vals) * 1.15;
-        var slot = (R - L) / vals.length, bw = Math.min(46, slot * .58);
-        vals.forEach(function (v, i) {
-          var h = Math.max(3, v / mx * (B - T)), x0 = L + slot * i + (slot - bw) / 2, y0 = B - h;
-          var over = v > avg, g = ctx.createLinearGradient(0, y0, 0, B);
-          if (over) { g.addColorStop(0, '#FF9500'); g.addColorStop(1, '#FF3B30'); } else { g.addColorStop(0, '#34C759'); g.addColorStop(1, '#00C7BE'); }
-          ctx.fillStyle = g; rr(ctx, x0, y0, bw, h, Math.min(12, bw / 2)); ctx.fill();
-          if (i % 2 === 0) { ctx.fillStyle = '#8E8E93'; ctx.font = '600 19px ' + FONT; ctx.fillText(lbs[i], x0 - 6, B + 26); }
+      function rrTopPath(ctx, px, py, pw, ph, r) {
+        r = Math.max(0, Math.min(r, pw / 2, ph));
+        ctx.beginPath(); ctx.moveTo(px, py + ph); ctx.lineTo(px, py + r);
+        ctx.arcTo(px, py, px + pw, py, r); ctx.lineTo(px + pw - r, py);
+        ctx.arcTo(px + pw, py, px + pw, py + ph, r); ctx.lineTo(px + pw, py + ph); ctx.closePath();
+      }
+      function rrBotPath(ctx, px, py, pw, ph, r) {
+        r = Math.max(0, Math.min(r, pw / 2, ph));
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + pw, py); ctx.lineTo(px + pw, py + ph - r);
+        ctx.arcTo(px + pw, py + ph, px, py + ph, r); ctx.lineTo(px + r, py + ph);
+        ctx.arcTo(px, py + ph, px, py, r); ctx.closePath();
+      }
+      /* v476 — 준공 전(틸 민트)·후(웜 앰버) 스택 막대 + 하단 가로 비율 막대 (화면 B안과 동일) */
+      function unsoldPanel(ctx, arr, avg, X, Y, Wd, Ht) {
+        var n = arr.length, GAP = 4;
+        var L = X + 70, R = X + Wd - 70, T = Y + 104, B = Y + Ht - 210;
+        var mx = Math.max.apply(null, arr.map(function (d) { return d.v; })) * 1.09;
+        var slot = (R - L) / n, bw = Math.max(18, Math.min(60, slot * .58));
+        /* 범례 */
+        var lx = X + 44, ly = Y + 62;
+        ctx.textAlign = 'left'; ctx.font = '700 24px ' + FONT;
+        var gb0 = ctx.createLinearGradient(0, ly - 24, 0, ly); gb0.addColorStop(0, '#32ADE6'); gb0.addColorStop(1, '#00C7BE');
+        rr(ctx, lx, ly - 24, 24, 24, 7); ctx.fillStyle = gb0; ctx.fill();
+        ctx.fillStyle = '#1D1D1F'; ctx.fillText('준공 전 미분양', lx + 34, ly - 4);
+        var tw1 = ctx.measureText('준공 전 미분양').width;
+        var lx2 = lx + 34 + tw1 + 44;
+        var ga0 = ctx.createLinearGradient(0, ly - 24, 0, ly); ga0.addColorStop(0, '#FFB340'); ga0.addColorStop(1, '#FF9500');
+        rr(ctx, lx2, ly - 24, 24, 24, 7); ctx.fillStyle = ga0; ctx.fill();
+        ctx.fillStyle = '#1D1D1F'; ctx.fillText('준공 후(악성) 미분양', lx2 + 34, ly - 4);
+        /* 최근 월 슬롯 하이라이트 */
+        rr(ctx, L + slot * (n - 1) + 3, T - 14, slot - 6, B - T + 16, 18); ctx.fillStyle = 'rgba(0,199,190,.08)'; ctx.fill();
+        /* 스택 막대 */
+        arr.forEach(function (d, i) {
+          var cx = L + slot * (i + .5), x0 = cx - bw / 2;
+          var totalH = d.v / mx * (B - T), afterH = d.after / mx * (B - T);
+          var yTop = B - totalH, seam = yTop + afterH;
+          var aH = Math.max(3, afterH - GAP / 2), by = seam + GAP / 2, bH = Math.max(3, B - by);
+          var ga2 = ctx.createLinearGradient(0, yTop, 0, yTop + aH); ga2.addColorStop(0, '#FFB340'); ga2.addColorStop(1, '#FF9500');
+          rrTopPath(ctx, x0, yTop, bw, aH, Math.min(18, aH / 2)); ctx.fillStyle = ga2; ctx.fill();
+          var gb2 = ctx.createLinearGradient(0, by, 0, by + bH); gb2.addColorStop(0, '#32ADE6'); gb2.addColorStop(1, '#00C7BE');
+          rrBotPath(ctx, x0, by, bw, bH, Math.min(18, bH / 2)); ctx.fillStyle = gb2; ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0, seam - GAP / 2, bw, GAP);
+          if (i % 2 === 0 || i === n - 1) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = i === n - 1 ? '#1D1D1F' : '#8E8E93';
+            ctx.font = (i === n - 1 ? '800 ' : '600 ') + '19px ' + FONT;
+            ctx.fillText(mmLabel(d.m), cx, B + 34);
+            ctx.textAlign = 'left';
+          }
         });
+        /* 평균 점선 + 미니멀 캡슐 */
         var ym = B - avg / mx * (B - T);
-        ctx.setLineDash([10, 8]); ctx.strokeStyle = '#48484A'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L, ym); ctx.lineTo(R, ym); ctx.stroke(); ctx.setLineDash([]);
-        ctx.font = '700 21px ' + FONT; var lt = '평균 ' + nfmt(avg) + '호';
-        ctx.fillStyle = '#48484A'; var tw = ctx.measureText(lt).width + 24;
-        rr(ctx, R - tw, Math.max(T - 2, ym - 34), tw, 34, 17); ctx.fill();
-        /* 캡슐 다시 밝은 글자 */
-        ctx.fillStyle = '#fff'; ctx.fillText(lt, R - tw + 12, Math.max(T - 2, ym - 34) + 24);
+        ctx.setLineDash([5, 8]); ctx.strokeStyle = '#D1D1D6'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(L, ym); ctx.lineTo(R, ym); ctx.stroke(); ctx.setLineDash([]);
+        var lt = '평균 ' + nfmt(avg) + '호'; ctx.font = '700 21px ' + FONT;
+        var lw = ctx.measureText(lt).width + 30, lh = 34;
+        rr(ctx, R - lw, ym - 48, lw, lh, lh / 2); ctx.fillStyle = '#F2F2F7'; ctx.fill();
+        ctx.fillStyle = '#6E6E73'; ctx.fillText(lt, R - lw + 15, ym - 24);
+        /* 하단 요약 · 가로 비율 막대 (3안) */
+        var SX = X + 40, SY = Y + Ht - 164, SW = Wd - 80, SH = 138;
+        rr(ctx, SX, SY, SW, SH, 26); ctx.fillStyle = '#F4F6FA'; ctx.fill();
+        var last = arr[n - 1], before = last.v - last.after;
+        var bp = (before / last.v * 100).toFixed(1), ap = (last.after / last.v * 100).toFixed(1);
+        ctx.font = '700 22px ' + FONT; ctx.fillStyle = '#6E6E73';
+        ctx.fillText(last.m.replace('-', '.') + ' 전체 미분양', SX + 28, SY + 44);
+        ctx.textAlign = 'right'; ctx.font = '800 46px ' + FONT; ctx.fillStyle = '#1D1D1F';
+        ctx.fillText(nfmt(last.v), SX + SW - 58, SY + 52);
+        ctx.font = '700 22px ' + FONT; ctx.fillStyle = '#6E6E73';
+        ctx.fillText('호', SX + SW - 28, SY + 52);
+        ctx.textAlign = 'left';
+        var BX = SX + 28, BY = SY + 66, BW = SW - 56, BH = 22, G = 3;
+        var wB = BW * before / last.v;
+        var gb3 = ctx.createLinearGradient(BX, 0, BX + wB, 0); gb3.addColorStop(0, '#32ADE6'); gb3.addColorStop(1, '#00C7BE');
+        rr(ctx, BX, BY, wB - G / 2, BH, 11); ctx.fillStyle = gb3; ctx.fill();
+        var gA3 = ctx.createLinearGradient(BX + wB, 0, BX + BW, 0); gA3.addColorStop(0, '#FFB340'); gA3.addColorStop(1, '#FF9500');
+        rr(ctx, BX + wB + G / 2, BY, BW - wB - G / 2, BH, 11); ctx.fillStyle = gA3; ctx.fill();
+        var yL = SY + SH - 22;
+        var runs = function (x0, y0, parts) {
+          ctx.textAlign = 'left';
+          parts.forEach(function (p) {
+            ctx.font = (p[2] || '700') + ' 20px ' + FONT; ctx.fillStyle = p[1];
+            ctx.fillText(p[0], x0, y0); x0 += ctx.measureText(p[0]).width;
+          });
+          return x0;
+        };
+        var runsW = function (parts) {
+          var w = 0; parts.forEach(function (p) { ctx.font = (p[2] || '700') + ' 20px ' + FONT; w += ctx.measureText(p[0]).width; });
+          return w;
+        };
+        runs(BX, yL, [['준공 전 ', '#6E6E73'], [nfmt(before) + '호', '#1D1D1F', '800'], [' · ' + bp + '%', '#0B7A73', '800']]);
+        var rightParts = [['준공 후(악성) ', '#6E6E73'], [nfmt(last.after) + '호', '#1D1D1F', '800'], [' · ' + ap + '%', '#A85A00', '800']];
+        runs(BX + BW - runsW(rightParts), yL, rightParts);
       }
       var rt = isE ? null : regionObj();
       var treeHgt = !rt ? 0 : (rt.treemap || []).length > 60 ? 1440 : (rt.treemap || []).length > 22 ? 960 : (rt.treemap || []).length > 14 ? 860 : 760;
       var H = isE ? (292 + 186 + 2 * (46 + 360 + 26) + 120)
-        : (292 + 186 + (46 + treeHgt + 30) + (46 + 340 + 26) + (46 + 340 + 26) + (46 + 300 + 26) + 120);
+        : (292 + 186 + (46 + treeHgt + 30) + (46 + 340 + 26) + (46 + 340 + 26) + (46 + 520 + 26) + 120);
       render(H);
       LAST = cv.toDataURL('image/png');
       return LAST;
@@ -1852,11 +2091,12 @@
     if (ST.tab !== 'econ') {
       var r = regionObj(), mo = r.monthly || [], je = r.jeonse || [], tl = r.treemap || [];
       var lat = latestOfmonthly(mo), jl = je.length ? je[je.length - 1] : null, wchg = avgChg(tl);
+      var uL = SUPPLY.unsold[SUPPLY.unsold.length - 1], uB = uL.v - uL.after;
       out += '· 지역: ' + ST.region + '\n'
         + '· 최근 84㎡ 매매 중위가: ' + (lat ? eok(lat.med84) : '—') + ' (' + (lat ? '2026.' + lat.m.slice(4) : '') + ')\n'
         + '· 전세가율: ' + (jl ? f1(jl.rate) + '%' : '—') + '\n'
         + '· 대표 단지 최근 6개월 평당가 등락: ' + sgn(wchg) + '%\n'
-        + '· 부산 미분양(2026.10): ' + nfmt(SUPPLY.unsold[SUPPLY.unsold.length - 1].v) + '호\n';
+        + '· 부산 미분양(' + uL.m.replace('-', '.') + '): ' + nfmt(uL.v) + '호 (준공 전 ' + nfmt(uB) + '호 ' + (uB / uL.v * 100).toFixed(1) + '% · 준공 후(악성) ' + nfmt(uL.after) + '호 ' + (uL.after / uL.v * 100).toFixed(1) + '%)\n';
     } else {
       var A = econArrays(), last = A.labels.length - 1;
       out += '· 전국 아파트 시가총액: ' + jo(A.cap[last]) + '조원 (' + ECON.lastLabel + ')\n'
