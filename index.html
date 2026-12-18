@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v454";
+      window.SG5_BUILD_VERSION = "v454.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -33570,7 +33570,13 @@ window.SG5_ZD_LOAD = function () {
     if (el.hidden) return false;
     var cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    if (parseFloat(cs.opacity || '1') < 0.05) return false;
+    /* v454.1 — 여는 모션(스크림 페이드 인)의 opacity 0 을 '닫힘'으로 오인하지 않는다.
+       앱이 open/is-open 으로 열어 둔 화면은 opacity 가 잠깐 0 이어도 열린 것이다.
+       (기사 모달은 연 뒤 v265 모션 클래스가 걷힐 때 .open 스크림 페이드가 다시 시작돼
+        opacity 0 이 한동안 생기는데, 그 순간 뒤로가기 기록에서 빠져
+        사진 확대 중 뒤로가기가 모달을 닫고 확대만 남기는 race 가 있었다) */
+    var openCls = el.classList.contains('open') || el.classList.contains('is-open');
+    if (!openCls && parseFloat(cs.opacity || '1') < 0.05) return false;
     var r = el.getBoundingClientRect();
     return r.width > 2 && r.height > 2;
   }
