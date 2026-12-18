@@ -11365,25 +11365,24 @@ window.SG5Share = (function () {
           tctx.font = '600 29px ' + SANS;
           var ptBlocks = pts.map(function (pt) { return wrapLines(tctx, pt, CW - 54); });
 
-          /* v451 — 모든 기사 공유 카드가 좌우 빈 공간(레터박스) 없이 꽉 차게.
-             폰 사진 뷰어(945×2048 = 세로:가로 2.167)가 카드를 세로에 맞춰 줄이면서
-             1080px 폭 카드의 높이가 2340px 을 넘으면 좌우에 검은 여백이 생긴다.
-             그래서 1080×2280(비율 2.11)을 목표 상한으로 두고:
-               1) 사진 박스 높이를 944×560(약 1.7:1)으로 묶어 세로 인포그래픽·가로 사진 모두
-                  카드 높이를 크게 줄인다. 560px 보다 짧은 사진은 원본 비율 그대로.
-                  560px 보다 긴 사진은 비율 그대로 윗부분 기준으로 채워 담는다(cover —
-                  인포그래픽 제목·인물 머리가 맨 위에 있어 잘리지 않는다). 세로로 긴
-                  인포그래픽은 잘린 아랫단을 종이색으로 부드럽게 풀어 준다.
-               2) 머리줄·제목·사진·본문·요약박스·푸터 사이 여백과 줄간격을 균형 있게 살짝 줄인다
-                  (글자 크기는 제목 44px·본문 34px·요약 29px 그대로 — 가독성 유지).
-               3) 안전장치: 그래도 2280px 을 넘으려 하면 사진 높이를 400px 까지 더 줄이고,
-                  줄간격·여백을 1~2단계 컴팩트하게 자동 조정해 어떤 기사도 2300px 을 넘지 않게 한다. */
+          /* v452 — 사진은 자르지 않는다(contain). 원본 전체가 1px 도 잘리지 않게.
+             v451 의 cover(윗부분 기준 채우기)는 세로 인포그래픽·도표의 아랫단을 잘라
+             "이미지가 짤려서 나온다"는 지적을 받았다. 그래서:
+               1) 사진 높이는 카드 상한(1080×2280) 안에서 고를 수 있는 만큼 크게 잡는다.
+                  가로형은 원본 비율 그대로 폭 944px 를 꽉 채우고, 정사각·세로형은 폭을
+                  다 못 채우는 좌우를 종이 매트(#f3ecdd)로 받쳐 원본 비율 그대로 보여 준다.
+                  카드에 여유가 있으면 세로형도 944×944(정사각)까지 키워 좌우 빈 매트를 줄인다.
+               2) 사진이 좁게 들어가 매트가 남을 때만 둥근 모서리·얇은 테두리로 다듬는다.
+                  잘린 아랫단을 덮던 종이색 페이드(v451)는 없앤다 — 가릴 것이 없다.
+               3) 머리줄·제목·사진·본문·요약박스·푸터의 여백·줄간격은 v451 의 균형 그대로
+                  (글자 크기는 제목 44px·본문 34px·요약 29px 유지).
+               4) 안전장치: 긴 기사는 사진을 240px(최후 200px)까지 줄이고, 그래도 넘으면
+                  여백표를 1~2단계 컴팩트하게 바꿔 어떤 기사도 2300px 을 넘지 않게 한다. */
           var MAX_CARD_H = 2280;     /* 목표 상한 — 1080×2280 = 비율 2.11 */
           var SAFE_CARD_H = 2300;    /* 절대 상한 — 비율 2.13 */
-          var IMG_MIN_H = 400;
-          var IMG_COVER_RATIO = 1.15; /* 세로:가로가 이보다 크면 세로 인포그래픽으로 보고 아랫단 페이드 */
+          var IMG_FLOOR = 240;       /* 사진 높이 하한 — 카드가 아주 길 때 */
+          var IMG_MAT_MAX = 944;     /* 사진 틀 최대 높이 = 카드 폭(정사각 944×944) */
           var natH = loadedImg ? Math.round(CW * (loadedImg.naturalHeight / loadedImg.naturalWidth)) : 0;
-          var imgRatio = loadedImg ? (loadedImg.naturalHeight / loadedImg.naturalWidth) : 0;
 
           /* 단계별 여백표 — 0: 기본, 1·2: 유독 긴 기사용 컴팩트 단계 (글자 크기는 그대로) */
           var STAGES = [
@@ -11419,35 +11418,44 @@ window.SG5Share = (function () {
             };
           }
 
-          /* 1) 기본 여백표로 재어 보고 2280px 을 넘으면 사진 높이를 먼저 줄이고(최소 400px),
-                그래도 넘으면 여백표를 한 단계씩 컴팩트하게 바꿔 본다. */
-          var P = null, L = null, si, k;
-          for (si = 0; si < STAGES.length && !P; si++) {
-            var cand = {};
-            for (k in STAGES[si]) cand[k] = STAGES[si][k];
-            var m = measureClip(cand);
-            if (m.H <= MAX_CARD_H) { P = cand; L = m; break; }
-            if (loadedImg && m.imgH > IMG_MIN_H) {
-              cand.boxMax = Math.max(IMG_MIN_H, Math.min(cand.boxMax, m.imgH - (m.H - MAX_CARD_H)));
-              var m2 = measureClip(cand);
-              if (m2.H <= MAX_CARD_H) { P = cand; L = m2; break; }
+          /* 2280px 상한 안에서 사진 높이를 최대한 크게 고른 뒤(자르지 않으므로 contain),
+             그래도 넘는 기사만 여백표를 한 단계씩 컴팩트하게 바꿔 가며 다시 고른다. */
+          function pickClip(base) {
+            var cand = {}, kk;
+            for (kk in base) cand[kk] = base[kk];
+            if (!loadedImg) { cand.boxMax = 0; return { P: cand, L: measureClip(cand) }; }
+            var ih = Math.min(natH, IMG_MAT_MAX);
+            for (var g = 0; g < 4; g++) {
+              cand.boxMax = ih;
+              var over = measureClip(cand).H - MAX_CARD_H;
+              if (over <= 0) break;
+              ih = Math.max(IMG_FLOOR, ih - over);
             }
+            cand.boxMax = ih;
+            return { P: cand, L: measureClip(cand) };
+          }
+
+          var P = null, L = null, si;
+          for (si = 0; si < STAGES.length && !P; si++) {
+            var r = pickClip(STAGES[si]);
+            if (r.L.H <= MAX_CARD_H) { P = r.P; L = r.L; }
           }
           if (!P) {
-            /* 마지막 안전장치 — 가장 컴팩트한 여백표에서 사진을 400px 까지 줄이고,
-               그래도 2300px 을 넘으면 사진을 더 줄여서 어떤 기사도 절대 넘지 않게 한다. */
-            var last = {};
-            for (k in STAGES[STAGES.length - 1]) last[k] = STAGES[STAGES.length - 1][k];
-            var m3 = measureClip(last);
-            if (loadedImg && m3.H > MAX_CARD_H && m3.imgH > 240) {
-              last.boxMax = Math.max(240, Math.min(last.boxMax, m3.imgH - (m3.H - MAX_CARD_H)));
-              m3 = measureClip(last);
+            /* 마지막 안전장치 — 가장 컴팩트한 여백표에서도 2280px 을 넘으면 사진을
+               SAFE_CARD_H(2300px)에 맞춰 더 줄여서 어떤 기사도 절대 넘지 않게 한다. */
+            var last = {}, kk2;
+            for (kk2 in STAGES[STAGES.length - 1]) last[kk2] = STAGES[STAGES.length - 1][kk2];
+            if (loadedImg) {
+              var ih2 = Math.min(natH, IMG_MAT_MAX);
+              for (var g2 = 0; g2 < 4; g2++) {
+                last.boxMax = ih2;
+                var over2 = measureClip(last).H - SAFE_CARD_H;
+                if (over2 <= 0) break;
+                ih2 = Math.max(200, ih2 - over2);
+              }
+              last.boxMax = ih2;
             }
-            if (loadedImg && m3.H > SAFE_CARD_H && m3.imgH > 200) {
-              last.boxMax = Math.max(200, m3.imgH - (m3.H - SAFE_CARD_H));
-              m3 = measureClip(last);
-            }
-            P = last; L = m3;
+            P = last; L = measureClip(last);
           }
 
           var H = L.H, imgH = L.imgH;
@@ -11505,33 +11513,47 @@ window.SG5Share = (function () {
           ctx.fillRect(PX, L.ruleY, CW, 1.5);
 
           if (loadedImg && imgH > 0) {
+            /* v452 — 사진은 contain(자르지 않음). 원본 전체가 보이고, 폭을 다 못 채우는
+               좌우는 종이 매트(#f3ecdd)로 받친다. */
+            var matR = 16;
+            try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (e) {}
             ctx.save();
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(PX, imgTop, CW, imgH, 16);
+            if (ctx.roundRect) ctx.roundRect(PX, imgTop, CW, imgH, matR);
             else ctx.rect(PX, imgTop, CW, imgH);
+            ctx.fillStyle = '#f3ecdd';
+            ctx.fill();
             ctx.clip();
-            if (imgH >= natH) {
-              /* 560px 이하 사진은 원본 비율 그대로 폭을 꽉 채운다 */
-              var scale = CW / loadedImg.naturalWidth;
-              var dh = loadedImg.naturalHeight * scale;
-              ctx.drawImage(loadedImg, PX, imgTop, CW, dh);
+            var dw, dh;
+            if (natH > 0 && imgH < natH) {
+              /* 정사각·세로형 — 높이를 기준으로 줄이고 좌우는 매트로 남긴다 */
+              dh = imgH;
+              dw = Math.max(1, Math.round(CW * (imgH / natH)));
             } else {
-              /* 560px 보다 긴 사진 — 비율 그대로 윗부분 기준으로 채워 담는다(cover).
-                 세로로 긴 인포그래픽은 잘린 아랫단을 종이색으로 부드럽게 풀어 절단선이 남지 않게 한다. */
-              var cscale = Math.max(CW / loadedImg.naturalWidth, imgH / loadedImg.naturalHeight);
-              var cdw = loadedImg.naturalWidth * cscale;
-              var cdh = loadedImg.naturalHeight * cscale;
-              ctx.drawImage(loadedImg, PX + (CW - cdw) / 2, imgTop, cdw, cdh);
-              if (imgRatio > IMG_COVER_RATIO) {
-                var fadeH = Math.min(92, Math.round(imgH * 0.16));
-                var fade = ctx.createLinearGradient(0, imgTop + imgH - fadeH, 0, imgTop + imgH);
-                fade.addColorStop(0, 'rgba(251,247,239,0)');
-                fade.addColorStop(1, 'rgba(251,247,239,0.96)');
-                ctx.fillStyle = fade;
-                ctx.fillRect(PX, imgTop + imgH - fadeH, CW, fadeH);
-              }
+              /* 가로형 — 원본 비율 그대로 폭을 꽉 채운다 */
+              dw = CW;
+              dh = Math.min(imgH, natH || imgH);
             }
+            var dx = PX + (CW - dw) / 2, dy = imgTop + (imgH - dh) / 2;
+            if (dw < CW - 1.5) {
+              /* 매트가 남는 사진은 모서리만 살짝 다듬는다 */
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, 10);
+              else ctx.rect(dx, dy, dw, dh);
+              ctx.clip();
+            }
+            ctx.drawImage(loadedImg, dx, dy, dw, dh);
             ctx.restore();
+            if (dw < CW - 1.5) {
+              ctx.save();
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, 10);
+              else ctx.rect(dx, dy, dw, dh);
+              ctx.strokeStyle = 'rgba(23,21,15,.13)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+            }
           }
 
           curY = L.bodyStart;
