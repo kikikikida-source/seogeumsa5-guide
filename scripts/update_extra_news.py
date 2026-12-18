@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """
 오늘의 신문 '부동산·사회' 추가 4건 + '국제' 4건을 공개 RSS에서 추출해
-data/extra-news.json 에 저장한다 (v465).
+data/extra-news.json 에 저장한다 (v465, 품질·지역 필터 v477).
+
+v477 — 사용자 기준(2026-12-19): 부산·울산·경남권 또는 전국 공통 기사만,
+  본문 3문단·핵심 포인트 3개·`...`/`…` 로 끊기지 않은 온전한 기사만 싣는다.
+  RSS 한 줄 요약(body 1문장)처럼 기준을 못 채우는 후보는 버린다(섹션이 비면 sections: []).
 
 - 부동산·사회 4건: 연합뉴스 경제 RSS + 서울경제 부동산 RSS에서
   부동산·재개발·정비사업·분양·청약·아파트·주택·전월세·주담대 관련 최신 기사를 고른다.
@@ -74,19 +78,58 @@ LOCAL_BRIEF_HEAD_RE = re.compile(
 NON_PLACE_HEAD_RE = re.compile(r"(?:증시|도시)$")
 LOCAL_GOV_ACTOR_RE = re.compile(r"구청장|군수|구청|군청|시청")
 
+# v477 — 부산·울산·경남권이 아닌 타 시·도(서울·경기·수도권 등) 기사 거르기
+#  예: "'압구정 현대' 계승 압구정3구역 통합심의…", "서울 전역·경기 12개 지역 토허구역 6개월 연장"
+#  부산·울산·경남권이 언급된 기사는 이 검사로 거르지 않는다.
+OTHER_REGION_RE = re.compile(
+    r"서울|경기(?:도)?|인천|대구|대전|광주|세종|제주|강원|충북|충남|전북|전남|경북|"
+    r"강남구|서초구|송파구|용산구|마포구|성동구|광진구|노원구|압구정|여의도|잠실|목동|"
+    r"분당|판교|수원|용인|고양|성남|부천|안양|산본|평촌|미사강변"
+)
+
+# v477 — 1~2줄 단신·잘린 본문 차단(본문 3문단 미만, `...`/끝이 `…`인 잘린 본문, 핵심 포인트 3개 미만)
+#  (제목·요약의 중간 `…`는 언론사 헤드라인 표기라 통과시키고, `...` 또는 끝이 `…`인 경우만 잘린 본문으로 본다)
+TRUNC_RE = re.compile(r"\.{3,}")
+ELLIPSIS_TAIL_RE = re.compile(r"…\s*$")
+MIN_BODY_PARAS = 3
+MIN_POINTS = 3
+
+
+def is_truncated_text(text):
+    s = str(text or "")
+    return bool(TRUNC_RE.search(s) or ELLIPSIS_TAIL_RE.search(s))
+
 
 def is_out_of_region_brief(it):
-    """다른 시·도 개별 지자체(시·군·구)의 단신이면 True. 부산·울산·경남권은 False."""
+    """다른 시·도 개별 지자체(시·군·구)·타 지역 단신이면 True. 부산·울산·경남권은 False."""
     title = str(it.get("title") or "").strip()
     summary = str(it.get("summary") or "")
-    if OUR_REGION_RE.search(title + " " + summary):
+    blob = title + " " + summary
+    if OUR_REGION_RE.search(blob):
         return False
+    if OTHER_REGION_RE.search(blob):
+        return True
     m = LOCAL_BRIEF_HEAD_RE.search(title)
     if m and not NON_PLACE_HEAD_RE.search(m.group(1)):
         return True
     return bool(LOCAL_GOV_ACTOR_RE.search(title)) and bool(
         re.search(r"[가-힣]{1,4}(?:시|군|구)", title)
     )
+
+
+def is_incomplete_or_brief(it):
+    """공개 item이 부실(3문단 미만·`...`/`…`로 끊김·포인트 3개 미만)이면 True."""
+    body = [str(p).strip() for p in (it.get("body") or []) if str(p).strip()]
+    if len(body) < MIN_BODY_PARAS:
+        return True
+    if any(is_truncated_text(p) for p in body):
+        return True
+    if is_truncated_text(it.get("summary") or ""):
+        return True
+    points = [str(p).strip() for p in (it.get("points") or []) if str(p).strip()]
+    if len(points) < MIN_POINTS:
+        return True
+    return False
 
 
 def fetch(url, timeout=15):
@@ -363,11 +406,24 @@ def main():
     intl_picks = pick_items(intl_pool, 4, today, gas_urls, gas_titles)
     enrich_items([it for it in intl_picks if not it["image"]], limit=4)
 
+    # v477 — RSS 한 줄 요약(1문장)은 3문단·포인트 3개·잘림 없음 기준을 못 채우므로 싣지 않는다.
+    def quality_items(picks):
+        kept = []
+        for it in picks:
+            pub = to_public_item(it)
+            if is_out_of_region_brief(pub) or is_incomplete_or_brief(pub):
+                print(f"[skip] 기준 미달: {pub['title']}", file=sys.stderr)
+                continue
+            kept.append(pub)
+        return kept
+
     sections = []
-    if realty_picks:
-        sections.append({"name": "부동산·사회", "items": [to_public_item(it) for it in realty_picks]})
-    if intl_picks:
-        sections.append({"name": "국제", "items": [to_public_item(it) for it in intl_picks]})
+    realty_public = quality_items(realty_picks)
+    intl_public = quality_items(intl_picks)
+    if realty_public:
+        sections.append({"name": "부동산·사회", "items": realty_public})
+    if intl_public:
+        sections.append({"name": "국제", "items": intl_public})
 
     payload = {"ok": True, "date": today.isoformat(), "sections": sections}
     TARGET.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

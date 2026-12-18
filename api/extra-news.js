@@ -21,13 +21,40 @@ const LOCAL_BRIEF_HEAD_RE = /^([가-힣]{1,4}(?:특별시|광역시|특별자치
 const NON_PLACE_HEAD_RE = /(?:증시|도시)$/;
 const LOCAL_GOV_ACTOR_RE = /구청장|군수|구청|군청|시청/;
 
+// v477 — 부산·울산·경남권이 아닌 타 시·도(서울·경기·수도권 등) 기사 거르기
+//  예: "'압구정 현대' 계승 압구정3구역 통합심의…", "서울 전역·경기 12개 지역 토허구역 6개월 연장"
+const OTHER_REGION_RE = /서울|경기(?:도)?|인천|대구|대전|광주|세종|제주|강원|충북|충남|전북|전남|경북|강남구|서초구|송파구|용산구|마포구|성동구|광진구|노원구|압구정|여의도|잠실|목동|분당|판교|수원|용인|고양|성남|부천|안양|산본|평촌|미사강변/;
+
+// v477 — 1~2줄 단신·잘린 본문 차단(본문 3문단 미만, `...`/끝이 `…`인 잘린 본문, 핵심 포인트 3개 미만)
+const TRUNC_RE = /\.{3,}/;
+const ELLIPSIS_TAIL_RE = /…\s*$/;
+const MIN_BODY_PARAS = 3;
+const MIN_POINTS = 3;
+
+function isTruncatedText(text) {
+  const s = String(text || '');
+  return TRUNC_RE.test(s) || ELLIPSIS_TAIL_RE.test(s);
+}
+
 function isOutOfRegionBrief(it) {
   const title = String(it.title || '').trim();
   const summary = String(it.summary || '');
-  if (OUR_REGION_RE.test(title + ' ' + summary)) return false;
+  const blob = title + ' ' + summary;
+  if (OUR_REGION_RE.test(blob)) return false;
+  if (OTHER_REGION_RE.test(blob)) return true;
   const m = title.match(LOCAL_BRIEF_HEAD_RE);
   if (m && !NON_PLACE_HEAD_RE.test(m[1])) return true;
   return LOCAL_GOV_ACTOR_RE.test(title) && /[가-힣]{1,4}(?:시|군|구)/.test(title);
+}
+
+function isIncompleteOrBrief(it) {
+  const body = (Array.isArray(it.body) ? it.body : []).map((p) => String(p || '').trim()).filter(Boolean);
+  if (body.length < MIN_BODY_PARAS) return true;
+  if (body.some((p) => isTruncatedText(p))) return true;
+  if (isTruncatedText(it.summary || '')) return true;
+  const points = (Array.isArray(it.points) ? it.points : []).map((p) => String(p || '').trim()).filter(Boolean);
+  if (points.length < MIN_POINTS) return true;
+  return false;
 }
 
 function getKstDateParts(dateObj) {
@@ -261,12 +288,17 @@ export default async function handler(req, res) {
 
     const realtyPicks = pickItems(realtyPool, 4, todayKst.iso);
 
+    // v477 — RSS 한 줄 요약(1문장)은 3문단·포인트 3개·잘림 없음 기준을 못 채우므로 싣지 않는다.
+    const quality = (items) => items.filter((it) => !isOutOfRegionBrief(it) && !isIncompleteOrBrief(it));
+    const realtyPublic = quality(realtyPicks.map(toPublicItem));
+    const intlPublic = quality(intlPicks.map(toPublicItem));
+
     const sections = [];
-    if (realtyPicks.length) {
-      sections.push({ name: '부동산·사회', items: realtyPicks.map(toPublicItem) });
+    if (realtyPublic.length) {
+      sections.push({ name: '부동산·사회', items: realtyPublic });
     }
-    if (intlPicks.length) {
-      sections.push({ name: '국제', items: intlPicks.map(toPublicItem) });
+    if (intlPublic.length) {
+      sections.push({ name: '국제', items: intlPublic });
     }
 
     return res.status(200).json({

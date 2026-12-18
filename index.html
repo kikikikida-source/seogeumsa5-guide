@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v476";
+      window.SG5_BUILD_VERSION = "v477";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11114,6 +11114,22 @@ window.SG5Share = (function () {
         for (k in gb) { if (!ga[k]) union++; }
         return union > 0 && (inter / union) >= 0.72;
       }
+      /* v477 — 추가 섹션 병합 가드: 본문 3문단 미만·`...`/`…`로 끊긴 본문·포인트 3개 미만인
+         부실 단신은 지면에 붙이지 않는다(사용자 기준 2026-12-19). */
+      function npIsPoorExtraNews(it) {
+        if (!it || !it.title) return true;
+        var body = Array.isArray(it.body) ? it.body : [];
+        var paras = [], i;
+        for (i = 0; i < body.length; i++) if (String(body[i] || '').trim()) paras.push(String(body[i]));
+        if (paras.length < 3) return true;
+        var isTrunc = function (s) { s = String(s || ''); return /\.{3,}/.test(s) || /…\s*$/.test(s); };
+        for (i = 0; i < paras.length; i++) if (isTrunc(paras[i])) return true;
+        if (isTrunc(it.summary || '')) return true;
+        var points = Array.isArray(it.points) ? it.points : [];
+        var n = 0;
+        for (i = 0; i < points.length; i++) if (String(points[i] || '').trim()) n++;
+        return n < 3;
+      }
       function npAppendUniqueNews(targetItems, incomingItems) {
         var seenUrl = {}, seenTitles = [], added = 0;
         (targetItems || []).forEach(function (it) {
@@ -11124,6 +11140,7 @@ window.SG5Share = (function () {
         });
         (incomingItems || []).forEach(function (it) {
           if (!it || !it.title) return;
+          if (npIsPoorExtraNews(it)) return;
           var u = npNewsUrlKey(it.url);
           if (u && seenUrl[u]) return;
           for (var i = 0; i < seenTitles.length; i++) {
