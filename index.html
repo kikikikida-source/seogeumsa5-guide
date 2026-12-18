@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=4001">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=4561">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v456";
+      window.SG5_BUILD_VERSION = "v456.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -23526,116 +23526,213 @@ var MYE_LUNAR_BITS = [
     function qsTrack() { return vp.querySelector('.an-quick-track'); }
     function qsPages() { return vp.querySelectorAll('.an-quick-page'); }
 
-    var qsOffX = 0;     /* 트랙 translateX(px). 0 = 1페이지, -width*i = i페이지 */
-    var qsAnim = null;  /* 진행 중인 안착 애니메이션 토큰 */
+    var qsOffX = 0;        /* 트랙에 지금 적용된 translateX(px). 0 = 1페이지, -width*i = i페이지 */
+    var qsSpring = null;   /* 진행 중인 rAF 스프링 */
+    var qsTrackEl = null, qsPageEls = [], qsDotEls = [];
+    var qsW = 0;           /* 캐시한 vp.clientWidth — 드래그 중에는 읽지 않는다 */
+    var qsHeights = [];    /* 페이지별 높이 캐시 */
+    var qsDragRaf = 0;
+    var qsDrag = null;     /* 진행 중인 드래그 */
 
-    function paint(i) {
-      var pages = vp.querySelectorAll('.an-quick-page');
+    /* ── v456 · iOS 홈 화면(SpringBoard)식 실시간 스프링 물리 캐러셀 ──────────
+       v454.2: CSS transition(고정 시간·고정 곡선) → 손가락을 뗀 순간의 속도를
+               이어받지 못하고, 드래그 중 paint() 가 offsetHeight·style.height 를
+               읽고 써서 리플로우를 일으켰다.
+       지금:  .an-quick-track 의 translate3d(x,0,0) 를 requestAnimationFrame 안에서
+               UIKit CASpringAnimation(UISpringTimingParameters) 과 같은 감쇠 스프링
+               (k=280, c=32, ζ≈0.956) 의 정확해로 매 프레임 직접 적분해 그린다.
+               · 드래그: touch 이벤트 1차(마우스만 pointer) · rAF 1틱에 1번만 쓰기
+                 · 높이/offsetHeight 읽기·쓰기 0회(점·is-cur 클래스만 토글)
+               · 릴리스: 최근 ~90ms 지수가중 회귀 속도 v0(px/s)를 그대로 초기 속도로
+               · 정지: |x-target|<0.25px && |v|<8px/s → 정확히 -i*W 안착 후 높이 반영
+               · < > · 점 · 키보드(goTo) 도 같은 스프링(이동 거리에 비례한 약한 부스트)
+               · prefers-reduced-motion / html[data-motion="reduce"] 에서만 즉시 이동 */
+    var QS_STIFF = 280;          /* 강성 k (질량 1) */
+    var QS_DAMP = 32;            /* 감쇠 c → ζ = c / (2√k) ≈ 0.956, 오버슈트 없음 */
+    var QS_W0 = Math.sqrt(QS_STIFF);
+    var QS_ZETA = QS_DAMP / (2 * QS_W0);
+    var QS_WD = QS_W0 * Math.sqrt(Math.max(0.0001, 1 - QS_ZETA * QS_ZETA));
+    var QS_VMAX = 6000;          /* px/s — 속도 추정 상한 */
+    var QS_REST_X = 0.25, QS_REST_V = 8;   /* 정지 임계값(px, px/s) */
+    var QS_SLOP = 5;             /* px — 이만큼 움직여야 가로/세로 축을 정한다 */
+    var QS_FLICK_V = 0.32;       /* px/ms — 이보다 빠른 플릭은 페이지를 넘긴다 */
+    var QS_DIST_RATIO = 0.25;    /* 페이지 폭의 25% 이상 끌면 넘긴다 */
+    var QS_RUBBER = 0.28;        /* 끝단 고무줄 시작 기울기 */
+
+    function qsApplyX(x) {
+      var tr = qsTrackEl || (qsTrackEl = vp.querySelector('.an-quick-track'));
+      if (!tr) return;
+      tr.style.transform = 'translate3d(' + (Math.round(x * 100) / 100) + 'px, 0, 0)';
+    }
+    /* 레이아웃 '읽기'만 모아서 한 번에 — 이 함수 안에서 style 쓰기를 하지 않는다 */
+    function qsMeasure() {
+      var tr = qsTrackEl = vp.querySelector('.an-quick-track');
+      qsPageEls = tr ? Array.prototype.slice.call(tr.querySelectorAll('.an-quick-page')) : [];
+      qsDotEls = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('.an-qdot')) : [];
+      qsW = vp.clientWidth || 0;
+      qsHeights = [];
+      for (var i = 0; i < qsPageEls.length; i++) qsHeights.push(qsPageEls[i].offsetHeight);
+      total = Math.max(1, qsPageEls.length);
+    }
+    function qsWidth() { if (!qsW) qsMeasure(); return qsW || 1; }
+    function qsPageCount() { if (!qsPageEls.length) qsMeasure(); return Math.max(1, qsPageEls.length); }
+    function qsNearestPage(x, w, n) {
+      return Math.max(0, Math.min(Math.max(1, n) - 1, Math.round(-x / (w || 1))));
+    }
+
+    /* 점 인디케이터 + is-cur + 화살표 활성만 — 레이아웃 읽기 없음(드래그 중 불려도 안전) */
+    function qsPaintDots(i) {
+      var pages = qsPageEls, dots = qsDotEls;
       total = Math.max(1, pages.length);
       i = Math.max(0, Math.min(total - 1, i));
+      if (i === cur) return;
       cur = i;
-      var nav = root.querySelector('.an-quick-nav');
-      if (nav) nav.style.display = total > 1 ? '' : 'none';
-      var dots = dotsWrap ? dotsWrap.querySelectorAll('.an-qdot') : [];
       for (var pk = 0; pk < pages.length; pk++) pages[pk].classList.toggle('is-cur', pk === i);
       for (var k = 0; k < dots.length; k++) {
         var on = Number(dots[k].getAttribute('data-page')) === i;
-        dots[k].classList.toggle('is-on', on);
-        if (on) dots[k].setAttribute('aria-current', 'true');
-        else dots[k].removeAttribute('aria-current');
+        if (dots[k].classList.contains('is-on') !== on) {
+          dots[k].classList.toggle('is-on', on);
+          if (on) dots[k].setAttribute('aria-current', 'true');
+          else dots[k].removeAttribute('aria-current');
+        }
       }
       if (prev) prev.disabled = i <= 0;
       if (next) next.disabled = i >= total - 1;
-      if (pages[i] && pages[i].offsetHeight) vp.style.height = pages[i].offsetHeight + 'px';
     }
-
-    /* ── v454.2 · iOS 홈 화면(SpringBoard)식 translate3d 물리 스와이프 ─────
-       예전: 네이티브 가로 scrollLeft + CSS scroll-snap + 140ms 뒤 qsSettle 순간이동
-             → 안드로이드 관성이 2~3페이지를 날아가거나 뚝 끊어져 '헐렁헐렁'.
-       지금: .an-quick-vp(overflow:hidden · touch-action:pan-y) 안의
-             .an-quick-track 만 translate3d(x,0,0) 로 직접 그린다.
-             · 손가락 1:1 추적(지연 0) · 끝단은 dx*0.28 고무줄
-             · 릴리스: 최근 80ms 속도 vx(px/ms) · |vx|>=0.32 또는 이동 25% 이상이면
-               그 방향으로 딱 ±1페이지, 아니면 제자리 복귀
-             · cubic-bezier(0.22, 1, 0.36, 1) · 220~320ms 로 미끄러지듯 쫀쫀하게 안착
-             · 안착 중 다시 만지면 getComputedStyle 의 현재 X 에서 바로 손끝에 붙는다 */
-    function qsSetTrackX(x, animate, dur) {
-      var tr = qsTrack();
-      if (!tr) return;
-      qsOffX = x;
-      if (animate && !qsIsReduced()) {
-        var d = Math.max(0, Math.round(dur == null ? 300 : dur));
-        tr.style.transition = 'transform ' + d + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
-        void tr.offsetWidth;   /* 전환을 먼저 굳힌 뒤 위치를 바꿔야 드래그 직후에도 이어서 미끄러진다 */
-      } else {
-        tr.style.transition = 'none';
+    /* 페이지 높이 맞춤 — 캐시한 높이만 쓴다(레이아웃 읽기 없음) */
+    function qsApplyHeight(i) {
+      if (!qsPageEls.length || !qsHeights.length) return;
+      i = Math.max(0, Math.min(qsPageEls.length - 1, i));
+      var h = qsHeights[i];
+      if (!h) return;
+      var same = true;
+      for (var k = 0; k < qsHeights.length; k++) {
+        if (Math.abs(qsHeights[k] - h) > 0.5) { same = false; break; }
       }
-      tr.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
+      if (same) return;   /* 모든 페이지가 같은 높이면 건드리지 않는다 */
+      var v = h + 'px';
+      if (vp.style.height !== v) vp.style.height = v;
+    }
+    /* 전체 반영(안착·즉시 이동·렌더·리사이즈에서만) — 높이 변경도 여기서만 */
+    function paint(i, withHeight) {
+      if (!qsPageEls.length) qsMeasure();
+      total = Math.max(1, qsPageEls.length);
+      i = Math.max(0, Math.min(total - 1, i));
+      var nav = root.querySelector('.an-quick-nav');
+      if (nav) nav.style.display = total > 1 ? '' : 'none';
+      cur = -1;             /* 강제로 다시 그리게 */
+      qsPaintDots(i);
+      if (withHeight !== false) qsApplyHeight(i);
     }
 
-    function qsCurrentX() {
-      var tr = qsTrack();
-      if (!tr) return qsOffX;
-      try {
-        var m = window.getComputedStyle(tr).transform;
-        if (m && m !== 'none') {
-          var mm = m.match(/matrix(3d)?\((.+)\)/);
-          if (mm) {
-            var parts = mm[2].split(',');
-            var tx = parseFloat(mm[1] === '3d' ? parts[12] : parts[4]);
-            if (isFinite(tx)) return tx;
-          }
-        }
-      } catch (e) {}
+    /* ── 스프링 엔진 ─────────────────────────────────────────────────────── */
+    /* ζ<1 감쇠 진동의 정확해: d(t) = e^{-a t}(A cos(wd t) + B sin(wd t))
+       프레임 간격과 무관하게 같은 물리량 — 60Hz·120Hz 모두 같은 궤적을 그린다 */
+    function qsSpringStep(d, v, dt) {
+      var a = QS_ZETA * QS_W0, wd = QS_WD;
+      var e = Math.exp(-a * dt), c = Math.cos(wd * dt), sn = Math.sin(wd * dt);
+      var A = d, B = (v + a * d) / wd;
+      return [e * (A * c + B * sn), e * ((B * wd - a * A) * c - (A * wd + a * B) * sn)];
+    }
+    function qsStopSpring() {
+      var s = qsSpring;
+      if (s) {
+        qsSpring = null;
+        if (s.raf) cancelAnimationFrame(s.raf);
+        qsOffX = s.x;
+        vp.classList.remove('is-settling');
+      }
       return qsOffX;
     }
-
-    function qsFreezeAnim() {
-      if (!qsAnim) return qsOffX;
-      var x = qsCurrentX();
-      clearTimeout(qsAnim.timer);
-      qsAnim = null;
-      var tr = qsTrack();
-      if (tr) {
-        tr.style.transition = 'none';
-        qsOffX = x;
-        tr.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
-      }
-      return x;
+    function qsFinishSpring(st, instant) {
+      if (qsSpring === st) qsSpring = null;
+      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      qsOffX = st.targetX;
+      qsApplyX(st.targetX);
+      vp.classList.remove('is-settling');
+      paint(st.page);      /* 스프링이 안착한 뒤에야 높이를 바꾼다 */
+      if (window.__qsTrace && window.__qsTrace.length < 205) window.__qsTrace.push({ t: Math.round(performance.now()), x: +st.targetX.toFixed(2), v: 0, k: 'settle' });
+      window.__qs = {
+        n: st.page, target: -st.targetX, x: +st.targetX.toFixed(1),
+        at: Math.round(performance.now()), mode: instant ? 'instant' : 'spring',
+        v0: Math.round(st.v0), frames: st.frames, source: st.source
+      };
     }
-
-    function qsAnimateTo(i, dur, smooth) {
-      var pgs = qsPages();
-      if (!pgs.length) return;
-      i = Math.max(0, Math.min(pgs.length - 1, i));
-      paint(i);
-      if (!vp.clientWidth) { cur = i; return; }
-      var targetX = -i * width();
-      if (qsAnim) { clearTimeout(qsAnim.timer); qsAnim = null; }
-      if (smooth === false || qsIsReduced()) {
-        qsSetTrackX(targetX, false, 0);
-        window.__qs = { n: i, target: -targetX, x: +targetX.toFixed(1), at: Math.round(performance.now()), mode: 'instant' };
-        return;
-      }
-      var d = dur == null ? 300 : dur;
-      qsSetTrackX(targetX, true, d);
-      var token = { i: i, targetX: targetX, timer: 0 };
-      qsAnim = token;
-      token.timer = setTimeout(function () {
-        if (qsAnim !== token) return;
-        qsAnim = null;
-        var tr = qsTrack();
-        if (tr) { tr.style.transition = 'none'; tr.style.transform = 'translate3d(' + targetX.toFixed(2) + 'px, 0, 0)'; }
-        qsOffX = targetX;
-        window.__qs = { n: i, target: -targetX, x: +targetX.toFixed(1), at: Math.round(performance.now()), mode: 'settle' };
-      }, Math.round(d) + 50);
+    function qsSpringTo(targetX, page, v0, fromX, opts) {
+      opts = opts || {};
+      qsStopSpring();
+      var st = {
+        targetX: targetX, page: page, x: fromX, v: v0 || 0,
+        lastT: performance.now(), raf: 0, frames: 0, v0: v0 || 0,
+        source: opts.source || 'spring'
+      };
+      qsSpring = st;
+      window.__qsTrace = [{ t: Math.round(st.lastT), x: +fromX.toFixed(2), v: Math.round(st.v), k: 'start' }];
+      if (qsIsReduced()) { qsFinishSpring(st, true); return; }
+      if (opts.settling) vp.classList.add('is-settling');
+      var tick = function (now) {
+        if (qsSpring !== st) return;
+        var dt = (now - st.lastT) / 1000;
+        if (!(dt > 0)) dt = 0;
+        if (dt > 0.032) dt = 0.032;      /* 60Hz·120Hz 모두 같은 물리량 */
+        st.lastT = now;
+        st.frames++;
+        if (dt > 0) {
+          var r = qsSpringStep(st.x - st.targetX, st.v, dt);
+          st.x = st.targetX + r[0];
+          st.v = r[1];
+        }
+        if (Math.abs(st.x - st.targetX) < QS_REST_X && Math.abs(st.v) < QS_REST_V) {
+          qsFinishSpring(st, false);
+          return;
+        }
+        qsOffX = st.x;
+        qsApplyX(st.x);
+        if (window.__qsTrace && window.__qsTrace.length < 200) window.__qsTrace.push({ t: Math.round(now), x: +st.x.toFixed(2), v: Math.round(st.v), dt: Math.round(dt * 1000) });
+        var near = qsNearestPage(st.x, qsWidth(), qsPageCount());
+        if (near !== cur) qsPaintDots(near);
+        st.raf = requestAnimationFrame(tick);
+      };
+      st.raf = requestAnimationFrame(tick);
     }
 
     function goTo(i, smooth) {
-      i = Math.max(0, Math.min(total - 1, i));
-      qsAnimateTo(i, smooth === false ? 0 : 300, smooth !== false);
+      if (!qsPageEls.length) qsMeasure();
+      var n = qsPageCount();
+      i = Math.max(0, Math.min(n - 1, i));
+      var W = qsWidth();
+      var targetX = -i * W;
+      if (qsDrag) {
+        qsDrag = null;
+        vp.classList.remove('is-dragging');
+        if (qsDragRaf) { cancelAnimationFrame(qsDragRaf); qsDragRaf = 0; }
+      }
+      var fromX = qsSpring ? qsStopSpring() : qsOffX;
+      if (smooth === false || qsIsReduced() || !vp.clientWidth) {
+        qsStopSpring();
+        qsOffX = targetX;
+        qsApplyX(targetX);
+        paint(i);
+        window.__qs = { n: i, target: -targetX, x: +targetX.toFixed(1), at: Math.round(performance.now()), mode: 'instant' };
+        return;
+      }
+      /* < > · 점 · 키보드 — 같은 스프링에 이동 방향으로 약한 초기 속도만 실어 준다 */
+      var dist = targetX - fromX;
+      var v0 = 0;
+      if (Math.abs(dist) > 1) v0 = (dist > 0 ? 1 : -1) * Math.min(900, Math.abs(dist) * 2.4);
+      qsSpringTo(targetX, i, v0, fromX, { source: 'go' });
     }
     window.sg5QuickGo = goTo;
+    /* 테스트·진단용 읽기 전용 — 스프링 내부 상태를 그대로 보여 준다 */
+    window.sg5QuickDebug = function () {
+      var s = qsSpring;
+      return {
+        x: +qsOffX.toFixed(2), cur: cur, w: qsW, pages: qsPageEls.length, total: total,
+        spring: s ? { x: +s.x.toFixed(2), v: Math.round(s.v), targetX: +s.targetX.toFixed(2), page: s.page, frames: s.frames, source: s.source } : null,
+        drag: qsDrag ? { locked: qsDrag.locked, axis: qsDrag.axis, kind: qsDrag.kind, base: qsDrag.basePage, dx: qsDrag.dx, x0: qsDrag.x0, anchorC: qsDrag.anchorC, anchorX: qsDrag.anchorX, lastC: qsDrag.lastC } : null,
+        height: vp.style.height, reduced: qsIsReduced()
+      };
+    };
 
     function renderQuick() {
       var ids = loadOrder();
@@ -23684,14 +23781,17 @@ var MYE_LUNAR_BITS = [
         }
       }
       cur = 0;
-      if (qsAnim) { clearTimeout(qsAnim.timer); qsAnim = null; }
+      qsStopSpring();
       qsDrag = null;
-      vp.classList.remove('is-dragging');
+      if (qsDragRaf) { cancelAnimationFrame(qsDragRaf); qsDragRaf = 0; }
+      vp.classList.remove('is-dragging', 'is-settling');
       qsOffX = 0;
+      qsTrackEl = null; qsPageEls = []; qsDotEls = []; qsW = 0;
       requestAnimationFrame(function () {
-        var tr = qsTrack();
-        if (tr) { tr.style.transition = 'none'; tr.style.transform = 'translate3d(0, 0, 0)'; }
-        paint(0); goTo(0, false);
+        qsMeasure();          /* 한 번에 읽기 — 쓰기는 그 뒤에 */
+        qsApplyX(0);
+        paint(0);
+        goTo(0, false);
       });
     }
     window.sg5QuickRender = renderQuick;
@@ -23842,166 +23942,248 @@ var MYE_LUNAR_BITS = [
       if (m && !m.hidden) closeAllMenu();
     });
 
-    /* ══ v454.2 · 드래그·플릭·고무줄 물리 엔진 ══════════════════════════════
-       예전 v313 의 네이티브 스크롤 + 140ms qsSettle 순간이동을 대체한다. */
-    var QS_SLOP = 6;         /* 이만큼 움직여야 가로/세로 축을 정한다 */
-    var QS_FLICK_V = 0.32;        /* px/ms — 이보다 빠른 플릭은 페이지를 넘긴다 */
-    var QS_DIST_RATIO = 0.25;     /* 페이지 폭의 25% 이상 끌면 넘긴다 */
-    var QS_RUBBER = 0.28;         /* 끝단 고무줄 시작 기울기 */
-    var qsDrag = null;
+    /* ══ v456 · 드래그·플릭·고무줄 — touch 1차, 마우스만 pointer ═══════════
+       손가락 입력은 브라우저의 pointer 합성 단계를 거치지 않는 touch 이벤트로
+       바로 받는다. 좌표는 touchmove 에서 샘플만 쌓고, 트랙 transform 은
+       rAF 1틱에 1번만 쓴다(최신 좌표만 반영). 드래그 중에는 높이를 만지지
+       않으므로 리플로우가 0회다. */
     var qsSuppressClick = false, qsSuppressTimer = 0;
 
     function qsRubber(d, w) {
       /* d: 경계를 넘어간 거리(px). 시작 기울기 0.28, 아무리 당겨도 약 0.35w 에서 멈춘다 */
       return (d * QS_RUBBER) / (1 + d / (w * 1.25));
     }
-    function qsNearestPage(x) {
-      var pgs = qsPages();
-      if (!pgs.length) return 0;
-      return Math.max(0, Math.min(pgs.length - 1, Math.round(-x / width())));
+    function qsRubberSlope(over, w) {
+      var t = 1 + over / (w * 1.25);
+      return QS_RUBBER / (t * t);
+    }
+    function qsBoundX(raw, w, n) {
+      var minX = -(Math.max(1, n) - 1) * w;
+      if (raw > 0) return qsRubber(raw, w);
+      if (raw < minX) return minX - qsRubber(minX - raw, w);
+      return raw;
+    }
+    /* 최근 ~90ms 지수가중(τ=30ms) 최소제곱 회귀 → 손가락 속도 px/s.
+       손을 대고 있다가 멈춘 뒤(>100ms) 놓으면 0 */
+    function qsReleaseVelocity(samples, tNow) {
+      var n = samples.length;
+      if (n < 2) return 0;
+      var last = samples[n - 1];
+      if (tNow - last.t > 100) return 0;
+      var sw = 0, st = 0, sx = 0, stt = 0, stx = 0;
+      for (var i = n - 1; i >= 0; i--) {
+        var s = samples[i];
+        var age = last.t - s.t;
+        if (age > 90 && i < n - 1) break;
+        var wgt = Math.exp(-age / 30);
+        var tt = (s.t - last.t) / 1000;
+        sw += wgt; st += wgt * tt; sx += wgt * s.x;
+        stt += wgt * tt * tt; stx += wgt * tt * s.x;
+      }
+      var den = sw * stt - st * st;
+      if (den < 1e-12) return 0;
+      var v = (sw * stx - st * sx) / den;
+      if (!isFinite(v)) return 0;
+      if (v > QS_VMAX) v = QS_VMAX;
+      else if (v < -QS_VMAX) v = -QS_VMAX;
+      return v;
     }
     function qsArmClickSuppress() {
       qsSuppressClick = true;
       clearTimeout(qsSuppressTimer);
-      qsSuppressTimer = setTimeout(function () { qsSuppressClick = false; }, 140);
+      qsSuppressTimer = setTimeout(function () { qsSuppressClick = false; }, 160);
     }
 
-    window.addEventListener('pointerdown', function (e) {
-      if (!e.target || !vp.contains(e.target)) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target.closest && e.target.closest('.an-quick-nav')) return;
-      if (qsDrag) return;   /* 두 번째 손가락은 무시 — 먼저 잡은 손가락이 끝까지 몬다 */
-      var xNow = qsFreezeAnim();
+    function qsDragStart(clientX, clientY, id, kind) {
+      if (qsDrag) return;    /* 두 번째 손가락은 무시 — 먼저 잡은 손가락이 끝까지 몬다 */
+      qsW = vp.clientWidth || qsW || 1;
+      if (!qsPageEls.length) qsMeasure();
+      var W = qsWidth(), n = qsPageCount();
+      var xNow = qsStopSpring();   /* 날아가는 중이면 이 위치에서 얼어붙어 손끝에 붙는다 */
       qsDrag = {
-        id: e.pointerId, x0: e.clientX, y0: e.clientY, xStart: xNow,
-        basePage: qsNearestPage(xNow), locked: false, axis: '',
-        dx: 0, samples: [{ t: performance.now(), x: e.clientX }]
+        id: id, kind: kind,
+        x0: clientX, y0: clientY,
+        basePage: qsNearestPage(xNow, W, n),
+        anchorX: xNow, anchorC: clientX, lastC: clientX,
+        locked: false, axis: '', dx: 0,
+        samples: [{ t: performance.now(), x: clientX }]
       };
-    }, { passive: true });
-
-    window.addEventListener('pointermove', function (e) {
-      if (!qsDrag || e.pointerId !== qsDrag.id) return;
-      var dx = e.clientX - qsDrag.x0, dy = e.clientY - qsDrag.y0;
-      if (!qsDrag.locked) {
-        if (qsDrag.axis === 'y') return;
+    }
+    function qsDragMove(clientX, clientY, tNow) {
+      var d = qsDrag;
+      if (!d) return;
+      var dx = clientX - d.x0, dy = clientY - d.y0;
+      d.lastC = clientX;
+      if (!d.locked) {
+        if (d.axis === 'y') return;
         if (Math.abs(dx) < QS_SLOP && Math.abs(dy) < QS_SLOP) return;
-        if (Math.abs(dy) >= QS_SLOP && Math.abs(dy) >= Math.abs(dx) * 1.1) {
-          qsDrag.axis = 'y';   /* 세로 스크롤에 양보 */
-          return;
-        }
-        if (Math.abs(dx) >= QS_SLOP && Math.abs(dx) > Math.abs(dy) * 1.1) {
-          qsDrag.locked = true;
-          qsDrag.axis = 'x';
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) >= QS_SLOP) {
+          d.locked = true; d.axis = 'x';
+          /* 잠금 순간의 트랙 위치·좌표를 기준으로 삼는다 — 5px 이 뚝 점프하지 않는다 */
+          d.anchorX = qsOffX; d.anchorC = clientX;
           vp.classList.add('is-dragging');
-          homeLpClear();     /* 끌기 시작하면 꾹 눌러 편집(롱프레스)은 즉시 취소 */
+          homeLpClear();       /* 끌기 시작하면 꾹 눌러 편집(롱프레스)은 즉시 취소 */
+        } else if (Math.abs(dy) >= QS_SLOP) {
+          d.axis = 'y';        /* 세로 스크롤에 양보 */
+          return;
         } else {
           return;
         }
       }
-      if (qsDrag.axis !== 'x') return;
-      qsDrag.dx = dx;
-      var now = performance.now();
-      var s = qsDrag.samples;
-      s.push({ t: now, x: e.clientX });
-      while (s.length > 2 && now - s[0].t > 140) s.shift();
-
-      var W = width();
-      var pgN = qsPages().length;
-      var minX = -(Math.max(1, pgN) - 1) * W;
-      var raw = qsDrag.xStart + dx;
-      var vis = raw;
-      if (raw > 0) vis = qsRubber(raw, W);
-      else if (raw < minX) vis = minX - qsRubber(minX - raw, W);
-      qsSetTrackX(vis, false, 0);
-
-      /* 끌고 있는 동안에도 페이지가 절반을 넘으면 점 인디케이터를 바로 맞춘다 */
-      var near = qsNearestPage(vis);
-      if (near !== cur) paint(near);
-    }, { passive: true });
-
-    vp.addEventListener('touchmove', function (e) {
-      if (qsDrag && qsDrag.locked && e.cancelable) e.preventDefault();
-    }, { passive: false });
-    /* 데스크톱 마우스로 아이콘을 끌 때 링크 기본 끌기(드래그앤드롭)가 시작되면 스와이프가 취소된다 */
-    vp.addEventListener('dragstart', function (e) { e.preventDefault(); });
-
-    function qsEndDrag(e, cancelled) {
-      if (!qsDrag || e.pointerId !== qsDrag.id) return;
+      if (d.axis !== 'x') return;
+      d.dx = dx;
+      var s = d.samples;
+      s.push({ t: tNow, x: clientX });
+      while (s.length > 2 && tNow - s[0].t > 160) s.shift();
+      /* transform 은 이 프레임에 한 번만 — 좌표만 저장하고 rAF 예약 */
+      if (!qsDragRaf) qsDragRaf = requestAnimationFrame(qsDragTick);
+    }
+    function qsDragTick() {
+      qsDragRaf = 0;
       var d = qsDrag;
+      if (!d || !d.locked) return;
+      var W = qsWidth(), n = qsPageCount();
+      var raw = d.anchorX + (d.lastC - d.anchorC);
+      var vis = qsBoundX(raw, W, n);
+      qsOffX = vis;
+      qsApplyX(vis);
+      var near = qsNearestPage(vis, W, n);
+      if (near !== cur) qsPaintDots(near);
+    }
+    function qsDragEnd(cancelled) {
+      var d = qsDrag;
+      if (!d) return;
       qsDrag = null;
+      if (qsDragRaf) { cancelAnimationFrame(qsDragRaf); qsDragRaf = 0; }
       vp.classList.remove('is-dragging');
       if (!d.locked) return;
       qsArmClickSuppress();   /* 스와이프 직후 따라오는 클릭(아이콘 이동)은 삼킨다 */
-      var pgs = qsPages();
-      if (!pgs.length) return;
-      var W = width();
+      var W = qsWidth(), n = qsPageCount();
       var now = performance.now();
-      var xNow = qsOffX;
-      var near = qsNearestPage(xNow);
-
-      /* 최근 ~100ms 구간의 실제 이동 속도 vx(px/ms) — 손가락이 멈춘 뒤(>110ms) 놓았으면 0 */
-      var vx = 0;
-      var s = d.samples;
-      var nS = s.length;
-      if (nS >= 2) {
-        var lastS = s[nS - 1];
-        if (now - lastS.t <= 110) {
-          var j = nS - 1;
-          while (j > 0 && (lastS.t - s[j - 1].t) <= 100) j--;
-          /* 샘플 간격이 100ms 보다 듬성듬성해도(저사양·합성 이벤트) 직전 한 점으로 속도를 낸다 */
-          if (j === nS - 1 && (lastS.t - s[nS - 2].t) <= 200) j = nS - 2;
-          var dt = lastS.t - s[j].t;
-          if (dt >= 6) vx = (lastS.x - s[j].x) / dt;
-        }
-      }
-
+      var raw = d.anchorX + (d.lastC - d.anchorC);
+      var minX = -(n - 1) * W;
+      var over = raw > 0 ? raw : (raw < minX ? minX - raw : 0);
+      var vis = qsBoundX(raw, W, n);
+      qsOffX = vis;
+      qsApplyX(vis);
+      var v = cancelled ? 0 : qsReleaseVelocity(d.samples, now);
+      if (over > 0) v *= qsRubberSlope(over, W);   /* 고무줄은 손가락보다 덜 움직인다 */
+      var vx = v / 1000;                            /* px/ms (판정용) */
       var dir = 0;
       if (Math.abs(vx) >= QS_FLICK_V) dir = vx < 0 ? 1 : -1;
       else if (Math.abs(d.dx) >= W * QS_DIST_RATIO) dir = d.dx < 0 ? 1 : -1;
-      /* 한 번의 스와이프로는 딱 ±1페이지 — 과하게 2~3페이지 넘어가지 않는다 */
-      var target = Math.max(0, Math.min(pgs.length - 1, d.basePage + dir));
-      var speed = Math.abs(vx);
-      var dur;
-      if (target !== near) dur = 300 - Math.min(80, Math.max(0, speed - QS_FLICK_V) * 95); /* 220~300ms */
-      else dur = 300 + Math.min(20, Math.abs(xNow + target * W) / W * 20);            /* 300~320ms */
-      window.__qsDrag = { base: d.basePage, near: near, dx: +d.dx.toFixed(1), vx: +vx.toFixed(3), dir: dir, target: target, dur: Math.round(dur), cancel: !!cancelled, at: Math.round(now) };
-      qsAnimateTo(target, dur, true);
+      var target = Math.max(0, Math.min(n - 1, d.basePage + dir));   /* 한 번에 ±1페이지만 */
+      window.__qsDrag = {
+        base: d.basePage, near: qsNearestPage(vis, W, n), dx: +d.dx.toFixed(1),
+        vx: +vx.toFixed(3), v0: Math.round(v), dir: dir, target: target,
+        cancel: !!cancelled, at: Math.round(now),
+        sN: d.samples.length, age: Math.round(now - d.samples[d.samples.length - 1].t),
+        span: Math.round(d.samples[d.samples.length - 1].t - d.samples[0].t),
+        x0: d.x0, anchorC: d.anchorC, anchorX: +d.anchorX.toFixed(2), vis: +vis.toFixed(2)
+      };
+      /* 손가락을 뗀 순간의 속도 v(px/s)를 그대로 스프링의 초기 속도로 넘긴다 */
+      qsSpringTo(-target * W, target, v, vis, { source: 'release', settling: true });
     }
-    window.addEventListener('pointerup', function (e) { qsEndDrag(e, false); }, { passive: true });
-    window.addEventListener('pointercancel', function (e) { qsEndDrag(e, true); }, { passive: true });
+    function qsFindTouch(list, id) {
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+      return null;
+    }
+
+    /* ── 터치(1차) ──────────────────────────────────────────────────────── */
+    vp.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) {
+        if (qsDrag && qsDrag.kind === 'touch') qsDragEnd(true);
+        return;
+      }
+      var t = e.touches[0];
+      if (e.target && e.target.closest && e.target.closest('.an-quick-nav')) return;
+      if (qsDrag) return;
+      qsDragStart(t.clientX, t.clientY, t.identifier, 'touch');
+    }, { passive: true });
+
+    vp.addEventListener('touchmove', function (e) {
+      if (!qsDrag || qsDrag.kind !== 'touch') return;
+      var t = qsFindTouch(e.touches, qsDrag.id);
+      if (!t) return;
+      qsDragMove(t.clientX, t.clientY, performance.now());
+      /* 가로 잠금 뒤에만 브라우저 스크롤·뒤로가기 제스처를 막는다(세로는 그대로 통과) */
+      if (qsDrag && qsDrag.locked && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    function qsTouchEnd(e) {
+      if (!qsDrag || qsDrag.kind !== 'touch') return;
+      if (e.type === 'touchcancel') { qsDragEnd(true); return; }
+      var t = qsFindTouch(e.changedTouches, qsDrag.id);
+      if (!t) return;                 /* 다른 손가락이 떨어졌을 뿐 */
+      if (qsDrag.locked && t.clientX !== qsDrag.lastC) {
+        qsDragMove(t.clientX, t.clientY, performance.now());
+      }
+      qsDragEnd(false);
+    }
+    window.addEventListener('touchend', qsTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', qsTouchEnd, { passive: true });
+
+    /* ── 마우스(데스크톱 확인용) ─────────────────────────────────────────── */
+    window.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (!e.target || !vp.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('.an-quick-nav')) return;
+      if (qsDrag) return;
+      qsDragStart(e.clientX, e.clientY, e.pointerId, 'mouse');
+    }, { passive: true });
+    window.addEventListener('pointermove', function (e) {
+      if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
+      qsDragMove(e.clientX, e.clientY, performance.now());
+    }, { passive: true });
+    window.addEventListener('pointerup', function (e) {
+      if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
+      if (qsDrag.locked) qsDragMove(e.clientX, e.clientY, performance.now());
+      qsDragEnd(false);
+    }, { passive: true });
+    window.addEventListener('pointercancel', function (e) {
+      if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
+      qsDragEnd(true);
+    }, { passive: true });
+
+    /* 데스크톱 마우스로 아이콘을 끌 때 링크 기본 끌기(드래그앤드롭)가 시작되면 스와이프가 취소된다 */
+    vp.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     window.sg5QuickSettle = function () {
       if (qsDrag) return cur;
-      if (qsAnim) {
-        clearTimeout(qsAnim.timer);
-        qsAnim = null;
-        var x = qsCurrentX();
-        var tr0 = qsTrack();
-        if (tr0) { tr0.style.transition = 'none'; tr0.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)'; }
-        qsOffX = x;
-      }
-      var pgs = qsPages();
-      if (!pgs.length) return 0;
-      var n = qsNearestPage(qsOffX);
-      qsAnimateTo(n, 0, false);
-      return n;
+      qsStopSpring();
+      var n = qsPageCount(), W = qsWidth();
+      var p = qsNearestPage(qsOffX, W, n);
+      qsOffX = -p * W;
+      qsApplyX(qsOffX);
+      paint(p);
+      window.__qs = { n: p, target: p * W, x: +qsOffX.toFixed(1), at: Math.round(performance.now()), mode: 'settle' };
+      return p;
     };
 
-    if (prev) prev.addEventListener('click', function () { goTo(cur - 1); });
-    if (next) next.addEventListener('click', function () { goTo(cur + 1); });
+    function qsGoal() { return qsSpring ? qsSpring.page : cur; }
+    if (prev) prev.addEventListener('click', function () { goTo(qsGoal() - 1); });
+    if (next) next.addEventListener('click', function () { goTo(qsGoal() + 1); });
     root.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(qsGoal() + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(qsGoal() - 1); }
     });
     var rt = false;
     window.addEventListener('resize', function () {
-      if (rt || !vp.clientWidth) return;
+      /* v456 — 이 페이지에는 탭·지연 섹션이 마운트될 때마다 합성 resize 이벤트를 쏘는 코드가 있다.
+         폭이 그대로면 배치와 무관한 알림이므로 무시한다(스프링·드래그 중 강제 스냅 방지). */
+      var wNow = vp.clientWidth;
+      if (rt || !wNow || (qsW && wNow === qsW)) return;
       rt = true;
       setTimeout(function () {
         rt = false;
-        var pages = vp.querySelectorAll('.an-quick-page');
-        if (pages[cur] && pages[cur].offsetHeight) vp.style.height = pages[cur].offsetHeight + 'px';
-        goTo(cur, false);
+        if (qsDrag) return;
+        qsStopSpring();
+        qsMeasure();            /* 읽기 한 번 → 쓰기 */
+        var p = Math.max(0, Math.min(qsPageEls.length - 1, cur));
+        qsOffX = -p * (qsW || 1);
+        qsApplyX(qsOffX);
+        paint(p);
       }, 120);
     });
 
