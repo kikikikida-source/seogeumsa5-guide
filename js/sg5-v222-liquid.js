@@ -806,7 +806,7 @@
   /* ══════════════════════════════════════════════════════════════════════════
      6) 러버밴딩 + 헤더 아래 엣지 블러
      ══════════════════════════════════════════════════════════════════════════ */
-  var RAIL_SEL = '.ap-rail,.an-quick-vp,.rv-subtabs,.sg5-tbl-scroll,.sc-seg,.dtl,.ph-cards,'
+  var RAIL_SEL = '.ap-rail,.rv-subtabs,.sg5-tbl-scroll,.sc-seg,.dtl,.ph-cards,'
     + '.mye-dscroll,.cch-rail,.sg5ps-chips,.stepper-list,.ovx,[data-hscroll]';
 
   function initRubber() {

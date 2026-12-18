@@ -14591,18 +14591,29 @@ html:root[data-theme] .an-quick-all-btn::after {
     @keyframes sg5QeFadeIn { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
     .an-quick a.an-q { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
+    /* v454.2 — iOS 홈 화면(SpringBoard)식 translate3d 물리 캐러셀.
+       네이티브 가로 스크롤·scroll-snap 을 없애고(overflow hidden + touch-action pan-y),
+       안쪽 .an-quick-track 만 translate3d(x,0,0) 로 움직인다(스크립트가 속도·고무줄·±1페이지 제어). */
     :root[data-theme] .an-quick-vp {
-      display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; transition: height 0.22s ease;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
+      position: relative;
+      display: block; overflow: hidden; overflow-y: hidden; transition: height 0.22s ease;
+      touch-action: pan-y;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+      -webkit-user-select: none; user-select: none;
+      cursor: grab;
     }
+    :root[data-theme] .an-quick-vp.is-dragging { cursor: grabbing; }
+    :root[data-theme] .an-quick-vp.is-dragging .an-quick-page { opacity: 1 !important; }
     :root[data-theme] .an-quick-vp::-webkit-scrollbar { display: none; }
+    :root[data-theme] .an-quick-track {
+      display: flex; align-items: flex-start; width: 100%;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    }
     :root[data-theme] .an-quick-page {
       flex: 0 0 100%; width: 100%; min-width: 0; box-sizing: border-box;
-      scroll-snap-align: start; scroll-snap-stop: always;
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 15px 2px;
       padding: 16px 8px 10px;
@@ -20518,9 +20529,8 @@ html.sg5-december-xmas #rvHeader {
 :root[data-theme] .sg5-rank-item {
   animation: apTabFade 300ms var(--ap-ease) both;
 }
-/* 바로가기 1p~4p — 페이지 폭 이동은 스무스 스크롤, 높이와 흐림은 감속 곡선으로 */
+/* 바로가기 1p~4p — 페이지 폭 이동은 트랙 transform(스크립트), 높이와 흐림은 감속 곡선으로 */
 :root[data-theme] .an-quick-vp {
-  scroll-behavior: smooth;
   transition: height var(--ap-dur) var(--ap-ease);
 }
 :root[data-theme] .an-quick-page {
@@ -20605,7 +20615,10 @@ html.sg5-december-xmas #rvHeader {
     animation: none !important;
   }
   :root[data-theme] .an-quick-page { opacity: 1; }
+  :root[data-theme] .an-quick-track { transition: none !important; }
 }
+html[data-motion="reduce"] :root[data-theme] .an-quick-track,
+html[data-motion="reduce"] .an-quick-track { transition: none !important; }
 
 /* ── 원래 인라인 블록 #32 · apExtCss ── */
 /* v169 — 애플 디자인 확장 (나머지 탭 투톤 · 세그먼트 · 글래스 검색 · 시트 손잡이) */

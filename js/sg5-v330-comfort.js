@@ -337,7 +337,7 @@
      ═════════════════════════════════════════════════════════════════════════ */
   var RAIL_SEL = [
     '.ice-rail', '.a120-rail', '.sg5-rail', '.bx-chips', '.zc-chips', '.dtl', '.v256-seg',
-    '.sg5cm-tabs', '.dsr-chips', '.txc-chips', '.sm-types', '.an-quick-vp', '.sg5-rank-list',
+    '.sg5cm-tabs', '.dsr-chips', '.txc-chips', '.sm-types', '.sg5-rank-list',
     '.news-rail', '.ap-chipbar', '.sg5x-seg', '.seg-row', '.m-tabs', '.type-tabs',
     '.rv-subtabs', '.v250-nav', '.rv-tabbar-in', '.sg5cm-tabs', '.ice-center', '.sg5c2-pick'
   ].join(',');

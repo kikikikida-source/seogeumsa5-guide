@@ -334,7 +334,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
   var CAND = [
     '.a120-rail', '.v250-chips', '.v250-chips-in', '.wk-tabs', '.ph-chips',
     '.um-rail', '.jb-rail', '.rg-rail', '.cmps-scroll', '.np-rail',
-    '#anQuickVp', '#anQuickDots', '.a246-chips', '.nw-rail', '.xh-rail'
+    '#anQuickDots', '.a246-chips', '.nw-rail', '.xh-rail'
   ].join(',');
 
   var lastSig = '';
@@ -375,6 +375,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
     for (var k = 0; k < nodes.length && k < 60; k++) {
       var r = nodes[k];
       if (r.__ice || !r.isConnected) continue;
+      if (r.id === 'anQuickVp') continue;   /* v454.2 — 자주 쓰는 메뉴는 translate3d 물리 캐러셀이 직접 다룬다 */
       if (r.id === 'newsFlipStage' || (r.closest && r.closest('#newsModal'))) continue;
       if (r.scrollWidth - r.clientWidth < 12) continue;
       if (r.clientHeight > 900) continue;
