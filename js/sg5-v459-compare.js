@@ -773,7 +773,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     svg += lineOf(rA, 'var(--cmp-a)');
     svg += lineOf(rB, 'var(--cmp-b)');
     var xs = []; for (var xi = 0; xi < MONTHS.length; xi++) xs.push(X(xi));
-    S.chart = { wd: Wd, h: H, T: T, B: T + plotH, xs: xs, A: A, B: B, idx: 0, mn: mn, mx: mx };
+    S.chart = { wd: Wd, h: H, T: T, Bot: T + plotH, xs: xs, A: A, B: B, idx: 0, mn: mn, mx: mx };
     var aria = S.a.n + '와 ' + S.b.n + '의 ' + BANDS[S.band] + ' ' + KINDS[S.kind] + ' 월별 중위가 비교 차트. 좌우 화살표로 달을 옮겨 값을 볼 수 있습니다.';
     slot.innerHTML = '<div class="cmp-chart" id="cmpChart" data-cmp-chart="1" tabindex="0" role="img" aria-label="' + esc(aria) + '">'
       + '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="100%" style="display:block;width:100%;height:auto">' + svg + '</svg>'
@@ -800,7 +800,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     var dA = $('cmpDotA'), dB = $('cmpDotB');
     if (!rule || !tip) return;
     var x = S.chart.xs[idx] * sc;
-    rule.style.left = x + 'px'; rule.style.top = (S.chart.T * sc) + 'px'; rule.style.height = ((S.chart.B - S.chart.T) * sc) + 'px'; rule.style.opacity = '1';
+    rule.style.left = x + 'px'; rule.style.top = (S.chart.T * sc) + 'px'; rule.style.height = ((S.chart.Bot - S.chart.T) * sc) + 'px'; rule.style.opacity = '1';
     var a = S.chart.A[idx], b = S.chart.B[idx];
     function placeDot(el, p, yv) {
       if (!el) return;
@@ -808,7 +808,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       el.style.left = x + 'px'; el.style.top = (yv * sc) + 'px'; el.style.opacity = '1';
     }
     var rng = S.chart.mx - S.chart.mn || 1;
-    function yOf(p) { return S.chart.T + (1 - (p.v - S.chart.mn) / rng) * (S.chart.B - S.chart.T); }
+    function yOf(p) { return S.chart.T + (1 - (p.v - S.chart.mn) / rng) * (S.chart.Bot - S.chart.T); }
     var yA = a ? yOf(a) : null;
     var yB = b ? yOf(b) : null;
     placeDot(dA, a, yA); placeDot(dB, b, yB);
