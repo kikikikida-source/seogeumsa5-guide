@@ -426,6 +426,10 @@ html[data-theme="dark"] .ig3-flame { color: #ffcf7a; background: rgba(255,159,10
 .ig3-quiz-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 11px; font-weight: 800; color: var(--i3-sub); }
 .ig3-quiz-h b { color: var(--i3-ink); font-size: 11px; }
 .ig3-quiz-card .ig3-src { font-size: 11px; }
+/* v458.1 — 이 카드의 각주 접기(v374 가 나중에 끼워 넣는 summary)도 처음부터 11px 로 —
+   11.5px·10px 이었다가 v359 스냅(11px)이 나중에 붙는 0.5~1px 변화까지 없엠 */
+html:root[data-theme] .ig3-quiz-card .sg5src > summary { font-size: 11px; }
+html:root[data-theme] .ig3-quiz-card .sg5src > summary i { font-size: 11px; }
 .ig3-quiz-track { height: 9px; border-radius: 999px; background: var(--i3-track); overflow: hidden; }
 .ig3-quiz-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #34c759, #30d158); transition: width .55s cubic-bezier(.2,.9,.3,1); }
 .ig3-quiz-track.b .ig3-quiz-fill { background: linear-gradient(90deg, #0a84ff, #5ac8fa); }
