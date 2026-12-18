@@ -12,7 +12,7 @@
    무엇을 하나
      · 통합 지도(.um-card) 머리줄에 `3D` / `2D` 토글 버튼 하나를 붙인다.
      · 처음 `3D` 를 누른 순간에만 `#um3dWrap` 안에 정적 페이지
-       <iframe id="um3dFrame" src="/vworld-3d.html?v=4052"> 를 만들어 3D 지도를 띄운다.
+       <iframe id="um3dFrame" src="vworld-3d.html?v=4052"> 를 만들어 3D 지도를 띄운다.
        첫 화면·기본 2D 상태에서는 iframe·브이월드 요청 0건.
      · 3D 위에 서금사5구역(강조)과 주변 정비구역 경계·이름표를 올린다.
        (자료: window.SG5_BUSAN_ZONES — 2D 지도와 같은 데이터. 그리기는 iframe 안에서 한다)
@@ -54,7 +54,7 @@
   /* 안내·디버그용 표기 (실제 요청은 /vworld-3d.html 의 정적 <script> 가 보낸다) */
   var API_SRC = 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0'
     + '&apiKey=' + encodeURIComponent(KEY) + '&domain=' + encodeURIComponent(DOMAIN_PARAM);
-  var FRAME_SRC = '/vworld-3d.html?v=4350';
+  var FRAME_SRC = 'vworld-3d.html?v=4350';
 
   /* 서금사5구역 중심(2D 지도 데이터 SG5_BUSAN_ZONES 의 me 구역과 같은 값) */
   var SITE = { lon: 129.097048, lat: 35.216347 };

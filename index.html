@@ -152,14 +152,14 @@
        그래서 og/twitter 설명과 검색용 description 모두 같은 한 줄로 채운다. -->
   <meta name="description" content="매일 아침 7시 · 서금사5구역 핵심 브리핑" />
   <meta name="theme-color" content="#1688F0" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="서금사5 안내" />
   <meta name="application-name" content="서금사5 안내" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%231688F0%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2745%27%20width%3D%2736%27%20height%3D%275%27%20rx%3D%272.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2741%27%20font-family%3D%27sans-serif%27%20font-size%3D%2736%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%23FFFFFF%27%3E5%3C%2Ftext%3E%3C%2Fsvg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="서금사5구역 조합원 정보소통공간" />
@@ -229,8 +229,8 @@
        본문은 Pretendard 서브셋(0.50MB)으로 통일됐고(v252), 신문 지면의 명조체도 v252 가
        이미 산세리프로 바꿔 두어 두 폰트는 화면에 쓰이지 않았다. 폴백은 기기 기본 한글 폰트
        (Apple SD Gothic Neo · 맑은 고딕 · 시스템 sans)로 이어져 두부(□)가 없다. -->
-  <link rel="preload" href="/assets/PretendardVariable-subset.woff2?v=356.2" as="font" type="font/woff2" crossorigin>
-  <style id="sg5FontFace">@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url('/assets/PretendardVariable-subset.woff2?v=356.2') format('woff2-variations')}</style>
+  <link rel="preload" href="assets/PretendardVariable-subset.woff2?v=356.2" as="font" type="font/woff2" crossorigin>
+  <style id="sg5FontFace">@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url('assets/PretendardVariable-subset.woff2?v=356.2') format('woff2-variations')}</style>
   <style id="sg5V384Css">
   /* v383 · 속보 띠 — 우리 구역 항목은 고정, 나머지는 '외 N건' 으로 알리고 모달에서 한 번에 */
   #sg5TickerBar .sg5tk-more{flex:0 0 auto;font-size:.6rem;font-weight:800;color:var(--muted,#8b95a1);letter-spacing:-.01em;margin-right:1px;}
@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=4580">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4580">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v461.1";
+      window.SG5_BUILD_VERSION = "v462";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -10397,7 +10397,7 @@ window.SG5Share = (function () {
       // 서비스워커 등록 (설치 조건 충족 + 오프라인 대비). HTTPS에서만.
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+          navigator.serviceWorker.register('sw.js').then(function (reg) {
             try { if (reg && reg.update) reg.update(); } catch (e) {}
           }).catch(function () {});
         });
@@ -17537,7 +17537,7 @@ var MYE_LUNAR_BITS = [
         { id: 'busanPreSaleCal', t: '부산 전체 분양 캘린더', k: '분양 캘린더 부산 전체 청약 일정 분양예정 분양완료 접수 중 발표 대기 선착순 무순위 분양가 기장 해운대 수영 남구 동구 부산진 서구 사상 사하 북구 강서 연제 동래 금정', sub: '시세·뉴스 · 분양' },
         /* v410 · 부산 신규 분양 아파트 분석 (4종 인포그래픽) */
         { id: 'sg5PresaleAnalysis', t: '부산 신규 분양 아파트 분석', k: '대신해모로클래시움 대신 해모로 클래시움 클래시움 서대신4구역 서대신 e편한세상 센텀 리버루체 반여4 양정엘리온 양정1 신규 분양 분양가 청약 일정 입주자모집공고 계약금 중도금 잔금 무이자 실거래 비교 분양 캘린더 4장 인포그래픽', sub: '시세·뉴스 · 분양' },
-        { id: 'sg5MarketDataAnalysis', t: '부산 부동산 데이터 분석', k: '리치고 데이터 분석 지역분석 경제지표 부산 부동산 히트맵 트리맵 실거래가 추이 거래량 전세가율 주택구매력지수 K-HAI 입주물량 미분양 통화량 M2 GDP 아파트 시가총액 금정구 부산진구 해운대구 16개 구군', sub: '분양·빅데이터' },
+        { id: 'sg5MarketDataAnalysis', t: '부산 부동산 데이터 분석', k: '분양 빅데이터 리치고 데이터 분석 지역분석 경제지표 부산 부동산 히트맵 트리맵 실거래가 추이 거래량 전세가율 주택구매력지수 K-HAI 입주물량 미분양 통화량 M2 GDP 아파트 시가총액 금정구 부산진구 해운대구 16개 구군', sub: '분양·빅데이터' },
         { id: 'sg5QaBox', t: 'Q&A 답변함', k: '질문 답변 qna 운영자 답변함 조합원 질문', sub: '소통 · Q&A' },
         { id: 'v4pollBoard', t: '총회 모의투표', k: '총회 모의투표 안건 준비물 체크', sub: '소통 · 자료실' },
         { id: 'asilNationalBox', t: '전국 매물·거래', k: '전국 아파트 실거래 거래량 매물 아실 순위 시세', sub: '시세·뉴스 · 전국' },
@@ -17591,10 +17591,70 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5TenantComp', t: '세입자 몫', k: '세입자 주거이전비 4개월 2개월 이사비 별표4 보증금 토지보상법 시행규칙 54조 55조 노임 차량운임 포장비', sub: '사업·계산 · 계산기' },
         { id: 'sg5TempHome', t: '이주 4년 살 곳 비교', k: '순환임대 순환용 임대주택 전세 매수 4년 48개월 거주비 이사 2회 살 집 전세대출', sub: '사업·계산 · 계산기' },
         { id: 'sg5HelpPath', t: '막혔을 때 창구 4단계', k: '이의신청 공람 의견 구청 금정구청 051-519-4611 분쟁조정 도시분쟁조정위원회 행정소송 가처분 60일 15일', sub: '소통 · 도움' },
+        /* v462 · 검색 전수 확장 — 시세 › 분양·빅데이터 세부 기능을 독립 항목으로 (누르면 그 카드·탭으로 직행) */
+        { id: 'mdaHeatmap', t: '부산 100대 아파트 시황 히트맵', k: '분양 빅데이터 부산 히트맵 부산아파트시황히트맵 100대 아파트 시황 히트맵 등락률 트리맵 105개 대표 단지 평당가 상승 하락 권역 법정동 구군', sub: '분양·빅데이터 · 히트맵', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaPrice21', t: '실거래가 추이 · 21년치 (1년·3년·5년·전체)', k: '분양 빅데이터 실거래 실거래가 추이 21년치 21년 1년 3년 5년 전체 2006 84㎡ 중위가 가격 추이 거래', sub: '분양·빅데이터 · 실거래 추이', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaVolume', t: '부산 매물·거래량', k: '분양 빅데이터 부산 매물 거래량 매매 거래 건수 아실 아파트 거래량 추이', sub: '분양·빅데이터 · 거래량', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaJeonse', t: '전세가율·구매력지수(K-HAI)', k: '분양 빅데이터 전세가율 입주 공급률 주택구매력지수 K-HAI 케이하이 한국주택금융공사 전세 보증금 비율 전세가율 추이', sub: '분양·빅데이터 · 전세가율', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaSupply', t: '입주·공급률·미분양', k: '분양 빅데이터 입주 입주물량 입주예정물량 공급률 미분양 호 세대 부산 전체 금정구 2029', sub: '분양·빅데이터 · 입주·미분양', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s4'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaCompare', t: '두 단지 시세 겹쳐보기', k: '분양 빅데이터 두 단지 시세 겹쳐보기 두단지겹쳐보기 동시 비교 차트 아실 단지 비교 매매 전세 84 59 전체 프리셋', sub: '분양·빅데이터 · 두 단지 비교', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.compare(); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaEcon', t: '부동산 경제지표 (M2·GDP·시가총액)', k: '분양 빅데이터 부동산 경제지표 통화량 M2 명목 GDP 아파트 시가총액 한국은행 ECOS 비율', sub: '분양·빅데이터 · 경제지표', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('econ', 'mda-m2'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaM2', t: '통화량(M2) 대비 아파트 시가총액', k: '분양 빅데이터 통화량 M2 대비 아파트 시가총액 비율 유의 좋음 구간', sub: '분양·빅데이터 · 경제지표', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('econ', 'mda-m2'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaGdp', t: 'GDP 대비 아파트 시가총액', k: '분양 빅데이터 GDP 대비 아파트 시가총액 명목 GDP 비율 유의 좋음 구간', sub: '분양·빅데이터 · 경제지표', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('econ', 'mda-gdp'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaAptSearch', t: '부산 아파트 단지 검색·상세 시트', k: '분양 빅데이터 아파트 단지 검색 초성 부분일치 법정동 칩 리치고 상세 시트 매매 전세 월세 전세가율 산점도 추세선 실거래 표', sub: '분양·빅데이터 · 단지 검색', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mdaSearchWrap'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaRegionMode', t: '시도·시군구·읍면동 지역 조회', k: '분양 빅데이터 지역 조회 시도별 시군구별 읍면동 법정동 브레드크럼 3단계 지역분석', sub: '분양·빅데이터 · 지역 조회', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mdaModeBar'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'asilBusan', t: '아실 부산 매물·거래 순위', k: '전국 부산 매물 거래 거래량 실거래 순위 아실 매물 부산 아파트 시세', sub: '시세·뉴스 · 전국', act: function () { phGo('asilNationalBox'); } },
+        /* v462 · 빠져 있던 기능 섹션 전수 등록 (계산기·차트·도우미·인포그래픽) */
+        { id: 'sg5PaymentLedger', t: '납부 영수증 대장', k: '납부 영수증 대장 분담금 납부 낸 돈 기록 누적 납부율 남은 금액 영수증 사진', sub: '사업·계산 · 계산기' },
+        { id: 'sg5MoveLoanBlockCheck', t: '이주비 사전 점검', k: '이주비 사전 점검 막힘 요인 등기 신호등 7문항 할 일 이주비 대출', sub: '사업·계산 · 계산기' },
+        { id: 'movePrep', t: '이주 준비 10단계', k: '이주 준비 10단계 관리처분 인가 공가확인서 이사 체크리스트 이주', sub: '사업·계산 · 계산기' },
+        { id: 'rightsPack', t: '권리·세입자·총회 서류 도우미', k: '권리 세입자 총회 서류 도우미 등기 신고 분양신청', sub: '사업·계산 · 쟁점' },
+        { id: 'sg5BusanSupport', t: '부산시 정비사업 지원금', k: '부산시 정비사업 지원금 이주비 이자 1% 기반시설 50% 최대 10억 지원금 찾기', sub: '사업·계산 · 계산기' },
+        { id: 'sg5MoveMoney4Y', t: '이주비 4년의 돈', k: '이주비 4년의 돈 3개월마다 이자 1% 부산시 48개월', sub: '사업·계산 · 계산기' },
+        { id: 'sg5QuorumCalc', t: '총회 정족수 계산기', k: '총회 정족수 계산기 정족수 출석 직접출석 찬성 2301 통과 시뮬레이션 의결', sub: '사업·계산 · 쟁점' },
+        { id: 'sg5MailCheck', t: '통지서 도착 점검', k: '통지서 도착 점검 우편 주소 연락처 조합 명부 관리처분 통지서 분양 통지', sub: '홈 · 내 서류' },
+        { id: 'sg5VoteRoute', t: '총회 참석 방법 고르기', k: '총회 참석 방법 고르기 직접 서면 위임 철회 위임장 인쇄', sub: '소통 · 자료실' },
+        { id: 'v252Jeonse', t: '전세가율·월세 수익률 계산기', k: '전세가율 실투자금 월세 수익률 계산기 전세 보증금 전환율', sub: '사업·계산 · 계산기' },
+        { id: 'sg5Density', t: '땅 1㎡에 지상 2.89㎡ (밀도)', k: '밀도 용적률 건폐율 땅 1㎡ 지상 2.89 289% 13 21', sub: '사업·계산 · 사업 현황' },
+        { id: 'sg5LandMix', t: '땅의 구성 트리맵', k: '땅의 구성 토지 트리맵 국공유지 25% 사유지 19만㎡', sub: '사업·계산 · 사업 현황' },
+        { id: 'sg5Tornado', t: '분담금 토네이도', k: '분담금 토네이도 민감도 공사비 분담금 흔드는 것', sub: '사업·계산 · 계산기' },
+        { id: 'sg5WhoOwns', t: '3,802세대의 주인', k: '3802 세대 주인 조합원 2301 일반분양 1115 임대 386 와플', sub: '사업·계산 · 사업 현황' },
+        { id: 'sg5Cohort', t: '2022년 함께 출발한 37곳', k: '2022 코호트 37곳 동기 같은 단계 함께 출발', sub: '사업·계산 · 사업 현황' },
+        { id: 'sg5IncomeMatrix', t: '내 소득으로 어느 평형까지', k: '소득 평형 격자 7평형 5소득 대출 한도 내 소득', sub: '사업·계산 · 계산기' },
+        { id: 'sg5MyYears', t: '내 나이로 보기', k: '내 나이 출생연도 2027 2034 관문 나이', sub: '사업·계산 · 사업 현황' },
+        { id: 'sg5HoneycombBox', t: '평형 구성 벌집', k: '평형 구성 벌집 3802 세대 100칸 허니콤', sub: '사업·계산 · 그림' },
+        { id: 'sg5FanChartBox', t: '분담금 시나리오 팬 차트', k: '분담금 시나리오 팬 차트 공사비 0 3 6% 이주 24 36 48개월', sub: '사업·계산 · 그림' },
+        { id: 'sg5SwimlaneBox', t: '자금 스윔레인', k: '자금 스윔레인 나 조합 은행 시공사 4레인 6단계', sub: '사업·계산 · 그림' },
+        { id: 'sg5ActivityHeatmap', t: '사업 활동 히트맵', k: '사업 활동 히트맵 2018 2026 12개월 9년 조용했던 달', sub: '사업·계산 · 그림' },
+        { id: 'sg5IgIndex', t: '그림 28장 인덱스', k: '그림 인덱스 인포그래픽 28장 목차', sub: '사업·계산 · 그림' },
+        { id: 'sg5ComicCard', t: '오늘의 재개발 4컷 만화', k: '만화 4컷 재개발 만화 오늘의 만화 웹툰', sub: '시세·뉴스 · 만화', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.comic(); else phGo('news'); } },
+        { id: 'weatherToday', t: '오늘의 날씨', k: '날씨 오늘 날씨 기온 미세먼지 주간 예보 부산 금정구', sub: '시세·뉴스 · 날씨', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.weather('today'); else phGo('news'); } },
+        { id: 'weatherMap', t: '전국 날씨 지도', k: '전국 날씨 지도 주간 예보 요일별 기온 강수확률 날씨 지도', sub: '시세·뉴스 · 날씨', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.weather('map'); else phGo('news'); } },
       ];
 
       var TOOLS = [
-        { t: '정비구역 지도', sub: '지도 · 부산 385곳 경계', k: '지도 정비구역 부산 지도 경계 보기 통합지도', act: goBusanMap },
+        { t: '정비구역 지도', sub: '지도 · 부산 385곳 경계', k: '지도 정비구역 부산 지도 경계 보기 통합지도 2d', act: goBusanMap },
+        { t: '통합 지도', sub: '기능 · 2D 전체화면 지도', k: '통합 지도 전체화면 2d 지도 정비구역 경계 지도 열기', act: function () {
+          if (window.sg5SearchGo) window.sg5SearchGo.map('2d'); else phGo('location');
+        } },
+        { t: '3D 지도 모드', sub: '기능 · 브이월드 3D 지도', k: '3d 지도 모드 브이월드 3d지도 입체 건물 항공 뷰', act: function () {
+          if (window.sg5SearchGo) window.sg5SearchGo.map('3d'); else phGo('location');
+        } },
+        { t: '공지사항', sub: '기능 · 공지 목록', k: '공지사항 공지 알림 공고 소식', act: function () {
+          if (typeof window.sg5OpenNoticeModal === 'function') window.sg5OpenNoticeModal();
+        } },
+        { t: '부산 인기순위', sub: '기능 · 인기 아파트 순위', k: '부산 인기순위 랭킹 아파트 순위 호갱노노', act: function () {
+          if (typeof window.sg5OpenRankModal === 'function') window.sg5OpenRankModal();
+        } },
+        { t: '마이페이지', sub: '기능 · 내 정보', k: '마이페이지 내 정보 프로필 회원 로그인', act: function () {
+          if (typeof window.sg5OpenMyPage === 'function') window.sg5OpenMyPage(); else phGo('v185MyCards');
+        } },
+        { t: '회원관리', sub: '기능 · 운영자 회원 관리', k: '회원관리 운영자 관리자 회원 목록 승인', act: function () {
+          if (typeof window.sg5OpenMemberAdmin === 'function') window.sg5OpenMemberAdmin(); else phGo('v185MyCards');
+        } },
+        { t: '설정', sub: '기능 · 화면·알림·백업', k: '설정 환경 설정 글자크기 밝기 알림 백업 복원', act: function () {
+          if (typeof window.sg5OpenSettings === 'function') window.sg5OpenSettings();
+        } },
         { t: '앱 설치', sub: '기능 · 홈 화면에 추가', k: '앱 설치 pwa 홈화면 추가 다운로드 apk 안드로이드 아이폰', act: function () {
           if (typeof window.openInstallGuide === 'function') window.openInstallGuide();
           else phGo('share');
@@ -17736,7 +17796,16 @@ var MYE_LUNAR_BITS = [
         fortune: 30, attendance: 28, busanRdev: 26, busanEdu: 24, market: 22, fundPlan: 20,
         zoneCompare: 19, docTimeline: 17, rightValueCalc: 18, taxDiagnosis: 18,
         taxCalc: 18,
-        facts: 16, design: 14, share: 12, loungeHealthQuiz: 12, lesson: 10
+        facts: 16, design: 14, share: 12, loungeHealthQuiz: 12, lesson: 10,
+        /* v462 · 새 세부 항목 */
+        mdaCompare: 27, mdaHeatmap: 25, mdaPrice21: 25, sg5MarketDataAnalysis: 24,
+        mdaJeonse: 24, mdaSupply: 23, mdaVolume: 22, mdaEcon: 22, sg5PresaleAnalysis: 21,
+        sun3d: 22, loanDsrCalc: 22, sg5Feasibility: 20, sg5LegalCheckboard: 19,
+        sg5PaymentLedger: 18, sg5MoveLoanBlockCheck: 17, sg5NoticeVerify: 16,
+        sg5BreakevenChart: 15, sg5Budget100: 15, sg5TempHome: 16, sg5AgendaImpact: 16,
+        sg5DelayMap: 17, liquidationVsSale: 18, typeAssetCompare: 18, sg5PrintForms: 16,
+        sg5MoveCountdown: 17, sg5Succession: 16, sg5TenantComp: 16, sg5HelpPath: 15,
+        mdaAptSearch: 21, mdaRegionMode: 18, weatherToday: 16, weatherMap: 15, sg5ComicCard: 14
       };
       var TYPE_WEIGHT = { tool: 95, menu: 85, zone: 55, notice: 52, faq: 48, gloss: -560, archive: 42, edu: 36, news: 32, apt: 30 };
       var INDEX = [], INDEX_AT = 0;
@@ -17931,7 +18000,7 @@ var MYE_LUNAR_BITS = [
         }
         out.sort(function (a, b) { return b.score - a.score; });
         var total = out.length;
-        var top = out.slice(0, 9);
+        var top = out.slice(0, 12);
         top.total = total;
         return top;
       }
@@ -23443,7 +23512,30 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5PaymentLedger', label: '납부 영수증 대장', color: 'q-g', icon: 'i-calc', go: 'sg5PaymentLedger' },
       { id: 'sg5MoveLoanBlockCheck', label: '이주비 사전 점검', color: 'q-o', icon: 'i-alert', go: 'sg5MoveLoanBlockCheck' },
       /* v237 · 고도화 R3 2차 (편집에서 추가) */
-      { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' }
+      { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' },
+      /* v462 · 최근 추가된 유용한 기능 22종 (편집·전체 메뉴에서 홈으로 추가) */
+      { id: 'mdaHeatmap', label: '부산 100대 히트맵', color: 'q-o', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'mdaPrice21', label: '실거래가 21년 추이', color: 'q-b', icon: 'i-trend', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'mdaCompare', label: '두 단지 시세 겹쳐보기', color: 'q-v', icon: 'i-scale', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.compare(); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'mdaJeonse', label: '전세가율·입주공급률', color: 'q-p', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'sg5PresaleAnalysis', label: '부산 신규 분양 분석', color: 'q-s', icon: 'i-buildings', go: 'sg5PresaleAnalysis' },
+      { id: 'sun3d', label: '3D 일조량 체감', color: 'q-b', icon: 'i-sun', go: 'sun3d' },
+      { id: 'loanDsrCalc', label: '잔금대출·DSR 계산기', color: 'q-g', icon: 'i-calc', go: 'loanDsrCalc' },
+      { id: 'sg5Feasibility', label: '공사비 10%·분담금 20% 검증', color: 'q-o', icon: 'i-shield-check', go: 'sg5Feasibility' },
+      { id: 'sg5LegalCheckboard', label: '법정 정보공개 체크보드', color: 'q-v', icon: 'i-check-circle', go: 'sg5LegalCheckboard' },
+      { id: 'sg5NoticeVerify', label: '통지서 검산', color: 'q-b', icon: 'i-doc', go: 'sg5NoticeVerify' },
+      { id: 'sg5BreakevenChart', label: '손익분기 분양가', color: 'q-g', icon: 'i-trend', go: 'sg5BreakevenChart' },
+      { id: 'sg5Budget100', label: '사업수지 100원', color: 'q-p', icon: 'i-scale', go: 'sg5Budget100' },
+      { id: 'sg5AgendaImpact', label: '안건 영향 시뮬레이터', color: 'q-o', icon: 'i-vote', go: 'sg5AgendaImpact' },
+      { id: 'sg5DelayMap', label: '단계별 지연 지도', color: 'q-s', icon: 'i-clock', go: 'sg5DelayMap' },
+      { id: 'liquidationVsSale', label: '분양 vs 현금청산', color: 'q-b', icon: 'i-scale', go: 'liquidationVsSale' },
+      { id: 'typeAssetCompare', label: '평형별 입주 자산가치', color: 'q-g', icon: 'i-buildings', go: 'typeAssetCompare' },
+      { id: 'sg5PrintForms', label: '서면결의·이의신청 양식', color: 'q-v', icon: 'i-print', go: 'sg5PrintForms' },
+      { id: 'sg5MoveCountdown', label: '이사일 역산 플래너', color: 'q-p', icon: 'i-calendar', go: 'sg5MoveCountdown' },
+      { id: 'sg5Succession', label: '조합원 지위 승계', color: 'q-s', icon: 'i-doc', go: 'sg5Succession' },
+      { id: 'sg5TenantComp', label: '세입자 몫', color: 'q-o', icon: 'i-tag', go: 'sg5TenantComp' },
+      { id: 'sg5TempHome', label: '이주 4년 살 곳 비교', color: 'q-g', icon: 'i-home', go: 'sg5TempHome' },
+      { id: 'sg5HelpPath', label: '막혔을 때 창구 4단계', color: 'q-v', icon: 'i-help', go: 'sg5HelpPath' }
     ];
     /* v358 · 자주 쓰는 메뉴 — 33개 5페이지 → 핵심 12개 1페이지(4×3)
        나머지 21개는 머리 오른쪽 '전체 33개 ›' 시트에서 카테고리별로 찾는다(편집 가능 그대로). */
@@ -23467,9 +23559,9 @@ var MYE_LUNAR_BITS = [
       .filter(function (id) { return ALL_MENU_IDS.indexOf(id) === -1; }));
     /* 전체 33개 시트의 카테고리 — CATALOG 에 없는 id 가 생기면 '그 밖에'로 모아 보여 준다 */
     var ALL_GROUPS = [
-      { k: '매일 보는 소식', ids: ['notice','news','daily','market','busanRdev','neighbor','busanRank','busanPreSaleCal','bigdata','asilNationalBox'] },
-      { k: '내 돈 · 사업', ids: ['calc','rightValueCalc','taxDiagnosis','taxCalc','moveLoanCalc','fundPlan','safetyMargin','delay','design','progress','timeline','facts','rights','action','docTimeline','zoneCompare','resolution','sg5LeaseTimeline','sg5JointOwnerCalc','sg5DdayCalendar','sg5PaymentLedger','sg5MoveLoanBlockCheck','sg5StoreOwnerCalc','lesson'] },
-      { k: '자료 · 총회', ids: ['archive','vault','v4poll','v4pollBoard','v4meeting','faq','glossary','busanEdu'] },
+      { k: '매일 보는 소식', ids: ['notice','news','daily','market','busanRdev','neighbor','busanRank','busanPreSaleCal','bigdata','asilNationalBox','mdaHeatmap','mdaPrice21','mdaCompare','mdaJeonse','sg5PresaleAnalysis'] },
+      { k: '내 돈 · 사업', ids: ['calc','rightValueCalc','taxDiagnosis','taxCalc','moveLoanCalc','fundPlan','safetyMargin','delay','design','progress','timeline','facts','rights','action','docTimeline','zoneCompare','resolution','sg5LeaseTimeline','sg5JointOwnerCalc','sg5DdayCalendar','sg5PaymentLedger','sg5MoveLoanBlockCheck','sg5StoreOwnerCalc','lesson','sun3d','loanDsrCalc','sg5Feasibility','sg5NoticeVerify','sg5BreakevenChart','sg5Budget100','sg5AgendaImpact','sg5DelayMap','liquidationVsSale','typeAssetCompare','sg5MoveCountdown','sg5Succession','sg5TenantComp','sg5TempHome'] },
+      { k: '자료 · 총회', ids: ['archive','vault','v4poll','v4pollBoard','v4meeting','faq','glossary','busanEdu','sg5LegalCheckboard','sg5PrintForms','sg5HelpPath'] },
       { k: '소통 · 지도 · 쉼터', ids: ['comments','sg5QaBox','lounge','loungeDirections','loungeHealthQuiz','attendance','fortune','locationSite','locationBusan','share','brief'] },
       { k: '내 정보', ids: ['mypage','memberAdmin'] }
     ];
@@ -23868,6 +23960,9 @@ var MYE_LUNAR_BITS = [
           } else if (it.action === 'share') {
             /* 공유 시트(#rvShareSheet)는 숨겨진 시트라 #share 로 스크롤하면 안 된다 — 시트를 직접 연다. */
             attrs = 'href="#rvShareSheet" onclick="if (window.rvOpenShare) { window.rvOpenShare(); } return false;"';
+          } else if (typeof it.act === 'function') {
+            /* v462 · 세부 카드·탭·시트로 직행하는 기능 (분양·빅데이터 세부, 두 단지 겹쳐보기 등) */
+            attrs = 'href="#' + (it.go || it.id) + '" data-qact="' + it.id + '"';
           } else {
             attrs = 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
           }
@@ -23908,6 +24003,19 @@ var MYE_LUNAR_BITS = [
     window.sg5QuickRender = renderQuick;
     renderQuick();
 
+    /* v462 · 자주 쓰는 메뉴·전체 메뉴 시트에서 act 기능을 가진 항목을 누르면 그 기능으로 직행 */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-qact]') : null;
+      if (!a) return;
+      var it = MAP[a.getAttribute('data-qact')];
+      if (!it || typeof it.act !== 'function') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (a.closest && a.closest('#sg5AllMenuSheet') && typeof window.sg5CloseAllMenu === 'function') { try { window.sg5CloseAllMenu(); } catch (err2) {} }
+      try { it.act(); } catch (err) {}
+    }, true);
+
+
     /* ══ v358 · '전체 33개' 메뉴 시트 ═════════════════════════════════════
        핵심 12개 밖의 메뉴도 손가락 한 번으로 — 카테고리별로 정돈해 보여 준다.
        (편집 모달은 그대로: 숨겨진 메뉴 22개도 거기서 추가할 수 있다) */
@@ -23918,6 +24026,7 @@ var MYE_LUNAR_BITS = [
       if (it.action === 'memberAdmin') return 'href="#memberAdmin" onclick="window.sg5OpenMemberAdmin && window.sg5OpenMemberAdmin(); return false;"';
       if (it.action === 'brief') return 'href="#brief" onclick="if (window.sg5OpenBrief) { window.sg5OpenBrief(); } return false;"';
       if (it.action === 'share') return 'href="#rvShareSheet" onclick="if (window.rvOpenShare) { window.rvOpenShare(); } return false;"';
+      if (typeof it.act === 'function') return 'href="#' + (it.go || it.id) + '" data-qact="' + it.id + '"';
       return 'href="#' + it.go + '" data-go="' + it.go + '"' + (it.umMode ? ' data-um-mode="' + it.umMode + '"' : '');
     }
 
@@ -26287,7 +26396,7 @@ window.SG5_ZD = null;
 window.SG5_ZD_LOAD = function () {
   if (window.SG5_ZD) return Promise.resolve(window.SG5_ZD);
   if (window.__sg5zdP) return window.__sg5zdP;
-  window.__sg5zdP = fetch('/data/busan_zone_detail.json', { cache: 'force-cache' })
+  window.__sg5zdP = fetch('data/busan_zone_detail.json', { cache: 'force-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (d && d.zones) {
@@ -28420,7 +28529,7 @@ window.SG5_ZD_LOAD = function () {
       var now = Date.now();
       if (now - lastRedevFetchAt < 300000) return;
       lastRedevFetchAt = now;
-      fetch('/data/redev-trades.json', { cache: 'no-store' })
+      fetch('data/redev-trades.json', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (res) {
           if (!res || !res.zones) return;
@@ -30071,7 +30180,7 @@ window.SG5_ZD_LOAD = function () {
     window.sg5CloseSettings();
     /* v183 — 바로 파일 하나를 받지 않고, 아이콘 3종을 미리 보고 골라 설치한다. */
     if (typeof window.sg5OpenApkSheet === 'function') window.sg5OpenApkSheet();
-    else location.href = '/app.apk';
+    else location.href = 'app.apk';
   });
   document.getElementById('sg5SetShareRow').addEventListener('click', function () {
     /* v327 — 제보: 이 행을 눌러도 아무 일이 없었다.
@@ -30113,7 +30222,7 @@ window.SG5_ZD_LOAD = function () {
     });
   });
   document.getElementById('sg5SetPrivacyRow').addEventListener('click', function () {
-    window.open('/privacy.html', '_blank');
+    window.open('privacy.html', '_blank');
   });
   document.getElementById('sg5SetVerRow').addEventListener('click', function () {
     window.sg5CloseSettings();
@@ -32470,8 +32579,8 @@ window.SG5_ZD_LOAD = function () {
       return registration().then(function (reg) {
         return reg.showNotification(title, {
           body: body,
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
+          icon: 'icon-192.png',
+          badge: 'icon-192.png',
           tag: tag || 'sg5-test',
           data: { url: '/?view=news' }
         });
@@ -36300,7 +36409,7 @@ window.SG5_ZD_LOAD = function () {
       if (el.textContent.trim() !== v) el.textContent = v;
     }
     apply(window.SG5_BUILD_VERSION);
-    fetch('/sw.js', { cache: 'no-store' })
+    fetch('sw.js', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (t) {
         var m = /CACHE_NAME\s*=\s*['"]sg5-pwa-(v\d+)['"]/.exec(t || '');
@@ -36767,19 +36876,19 @@ window.SG5_ZD_LOAD = function () {
     <div class="sg5-aps-note"><span aria-hidden="true">💡</span><span>아이콘만 다른 <b>같은 앱</b>이라, 원하는 하나를 설치하면 업데이트로 바로 적용됩니다.</span></div>
     <div class="sg5-aps-list">
       <div class="sg5-aps-item">
-        <img src="/icons/apk-color.png" alt="컬러 링 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
+        <img src="icons/apk-color.png" alt="컬러 링 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
         <div class="sg5-aps-tx"><b>컬러 링 5</b><span>다섯 색이 겹쳐 만드는 화합의 링</span></div>
-        <a class="sg5-aps-go" href="/app-color.apk" data-apk-style="color">설치 (.apk)</a>
+        <a class="sg5-aps-go" href="app-color.apk" data-apk-style="color">설치 (.apk)</a>
       </div>
       <div class="sg5-aps-item">
-        <img src="/icons/apk-home.png" alt="따뜻한 새 집 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
+        <img src="icons/apk-home.png" alt="따뜻한 새 집 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
         <div class="sg5-aps-tx"><b>따뜻한 새 집 5<i class="sg5-aps-pick">추천</i></b><span>새 집을 닮은 따뜻한 주황빛</span></div>
-        <a class="sg5-aps-go" href="/app-home.apk" data-apk-style="home">설치 (.apk)</a>
+        <a class="sg5-aps-go" href="app-home.apk" data-apk-style="home">설치 (.apk)</a>
       </div>
       <div class="sg5-aps-item">
-        <img src="/icons/apk-tower.png" alt="새 아파트 단지 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
+        <img src="icons/apk-tower.png" alt="새 아파트 단지 5 아이콘" width="54" height="54" loading="lazy" decoding="async">
         <div class="sg5-aps-tx"><b>새 아파트 단지 5</b><span>하늘빛으로 빛나는 새 단지</span></div>
-        <a class="sg5-aps-go" href="/app-tower.apk" data-apk-style="tower">설치 (.apk)</a>
+        <a class="sg5-aps-go" href="app-tower.apk" data-apk-style="tower">설치 (.apk)</a>
       </div>
     </div>
     <p class="sg5-aps-ft">안드로이드 전용 · v1.0.4 · 설치 후 앱 서랍에서 ‘서금사’로 찾을 수 있어요</p>
@@ -37466,6 +37575,8 @@ window.SG5_ZD_LOAD = function () {
 <!-- v461 · 라이브 UI/UX 6대 고도화 — ① 소통 활성 칩 흰 글자(라이트 1.07→5.6:1) ② 맨 위로 fixed 복구
      ③ 1차 서브탭 13개 44px 터치 ④ 소통 6칩+목차 360·390 한 줄 ⑤ 3D 일조량 상단 버튼 44px ⑥ 저대비 AA(공급률 눈금·날씨 출처·기준선) -->
 <script src="js/sg5-v461-uiux9.js?v=4611" defer></script>
+<!-- v462 · 검색 전수 확장 + 자주 쓰는 메뉴 확장 — 모든 유용한 기능을 독립 검색 항목으로(분양·빅데이터 세부 카드/탭 직행·두 단지 시세 겹쳐보기 시트·3D 지도·날씨 지도) -->
+<script src="js/sg5-v462-search-go.js?v=4620" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

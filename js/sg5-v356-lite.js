@@ -23,7 +23,7 @@
   try { if (/[?&]nov356=1/.test(location.search)) return; } catch (e) {}
 
   var W = window, D = document;
-  var GLOSS = '/js/sg5-glossary-extra.js?v=191';
+  var GLOSS = 'js/sg5-glossary-extra.js?v=191';
   var state = {};          /* src → 'done' | [callbacks] */
 
   function load(src, cb) {

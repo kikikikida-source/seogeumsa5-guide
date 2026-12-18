@@ -194,7 +194,7 @@
     }
     try {
       var s = D.createElement('script');
-      s.src = '/assets/three.min.js';
+      s.src = 'assets/three.min.js';
       s.async = true;
       s.onload = fire; s.onerror = fire;
       D.head.appendChild(s);

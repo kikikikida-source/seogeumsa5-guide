@@ -357,7 +357,7 @@ body.sg5cc-lock{overflow:hidden}
   }
 
   function loadComics() {
-    return fetch('/data/comics.json', { cache: 'no-store' })
+    return fetch('data/comics.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (j) {

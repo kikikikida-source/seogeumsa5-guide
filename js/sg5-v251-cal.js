@@ -200,7 +200,7 @@
     if (ZONE_DATA || ZONE_ST === 1 || ZONE_ST === -1) { flushZoneWait(); return; }
     ZONE_ST = 1;
     try {
-      fetch('/data/busan_zone_detail.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
+      fetch('data/busan_zone_detail.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
         .then(function (d) {
           ZONE_DATA = (d && d.zones) || [];
           ZONE_DATA.forEach(function (z) { ZONE_MAP[z.n + '|' + (z.g || '')] = z; });

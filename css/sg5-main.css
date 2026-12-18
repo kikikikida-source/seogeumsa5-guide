@@ -4793,10 +4793,10 @@
       z-index: 9;
       width: 100%;
       aspect-ratio: 1000 / 410;
-      background-image: url("/assets/news-watermark.png");
+      background-image: url("../assets/news-watermark.png");
       background-image: image-set(
-        url("/assets/news-watermark.webp") type("image/webp"),
-        url("/assets/news-watermark.png") type("image/png")
+        url("../assets/news-watermark.webp") type("image/webp"),
+        url("../assets/news-watermark.png") type("image/png")
       );
       background-repeat: no-repeat;
       background-position: center top;

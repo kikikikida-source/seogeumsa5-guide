@@ -162,7 +162,7 @@
     }
     try {
       var el = D.createElement('script');
-      el.src = '/assets/three.min.js';
+      el.src = 'assets/three.min.js';
       el.async = true;
       el.onload = fire;
       el.onerror = fire;

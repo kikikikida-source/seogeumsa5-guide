@@ -657,9 +657,9 @@
       navigator.serviceWorker.controller.postMessage({
         type: 'sg5-precache-assembly',
         urls: [
-          '/', '/index.html', '/js/sg5-v213.js', '/js/sg5-v212.js', '/js/sg5-v199.js', '/js/sg5-v200.js',
-          '/js/sg5-v185.js', '/js/sg5-glossary-extra.js',
-          '/data/busan_zone_detail.json', '/js/redev-zones-data.js'
+          './', 'index.html', 'js/sg5-v213.js', 'js/sg5-v212.js', 'js/sg5-v199.js', 'js/sg5-v200.js',
+          'js/sg5-v185.js', 'js/sg5-glossary-extra.js',
+          'data/busan_zone_detail.json', 'js/redev-zones-data.js'
         ]
       });
     } catch (e) {}

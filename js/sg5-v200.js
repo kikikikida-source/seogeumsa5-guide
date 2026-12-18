@@ -1135,7 +1135,7 @@
     try {
       var n = new Notification('서금사5구역 새 소식 ' + fresh.total + '건', {
         body: body.join(' · ') + ' — 앱을 열어 둔 동안 감지했습니다.',
-        icon: '/icon-192.png', badge: '/icon-192.png', tag: 'sg5-v200-new', lang: 'ko-KR'
+        icon: 'icon-192.png', badge: 'icon-192.png', tag: 'sg5-v200-new', lang: 'ko-KR'
       });
       n.onclick = function () { try { window.focus(); openNoti(); } catch (e) {} };
     } catch (e) {}
@@ -1186,7 +1186,7 @@
         if (p === 'granted') {
           LSset(NOTI_KEY, '1'); sw.classList.add('is-on'); sw.setAttribute('aria-checked', 'true');
           toast('켜짐 · 앱을 열어 둔 동안 새 소식을 알려 드립니다.');
-          try { new Notification('서금사5구역 알림', { body: '이제 새 고시·뉴스·실거래가 올라오면 알려 드립니다.', icon: '/icon-192.png', tag: 'sg5-v200-hello' }); } catch (e) {}
+          try { new Notification('서금사5구역 알림', { body: '이제 새 고시·뉴스·실거래가 올라오면 알려 드립니다.', icon: 'icon-192.png', tag: 'sg5-v200-hello' }); } catch (e) {}
         } else {
           LSset(NOTI_KEY, '0');
           toast(p === 'denied' ? '브라우저 설정에서 이 사이트 알림을 허용해 주세요.' : '알림 권한이 허용되지 않았습니다.', 'err');
@@ -1754,7 +1754,7 @@
   function checkVer() {
     if (!navigator.onLine) return;
     try {
-      fetch('/sw.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         var m = String(t).match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
         if (!m) return;
         var ver = m[1].replace(/^sg5-pwa-/, '');
@@ -1789,7 +1789,7 @@
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (hadController) setTimeout(function () { fetch('/sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (hadController) setTimeout(function () { fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
           var m = String(t).match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
           if (m) showVerBanner(m[1].replace(/^sg5-pwa-/, ''));
         })['catch'](function () {}); }, 400);

@@ -8,7 +8,7 @@
   v405.2 · 통합 지도 `3D` 모드 전용 정적 페이지 (부모 index.html 의 #um3dWrap 안 iframe)
   ────────────────────────────────────────────────────────────────────────────
   · 이 파일은 평소 첫 화면·2D 지도에서 절대 불리지 않는다. `3D` 를 처음 누른 순간에만
-    부모가 <iframe id="um3dFrame" src="/vworld-3d.html?v=4350"> 를 만들어 불러온다.
+    부모가 <iframe id="um3dFrame" src="vworld-3d.html?v=4350"> 를 만들어 불러온다.
   · 브이월드 webglMapInit.js.do 는 내부에서 document.write() 로 Cesium·하위 스크립트를
     동기 로드한다. 그래서 예전처럼 document.createElement('script') + async 동적 로드로는
     document.write() 가 무시되어 window.vw 가 생기지 않는다.

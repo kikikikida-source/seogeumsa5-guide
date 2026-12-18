@@ -52,7 +52,7 @@
        DCL·파싱 시간을 키웠다. 이제 카드/껍데기만 만들고,
        ⓐ 3D 를 누른 순간  ⓑ 첫 화면이 조용해진 뒤(유휴, 데이터 절약 모드 제외)
        두 경우에만 받는다. 받는 동안은 이미 있는 로딩 스피너가 그대로 보인다. */
-  var PAYLOAD_SRC = '/js/sg5-v320-sun3d.js?v=405';
+  var PAYLOAD_SRC = 'js/sg5-v320-sun3d.js?v=405';
   var payloadReq = null;
   function loadPayload(cb) {
     if (window.__SG5_SUN3D) { try { cb(true); } catch (e) {} return; }
@@ -233,7 +233,7 @@
     }
     try {
       var s = D.createElement('script');
-      s.src = '/assets/three.min.js';
+      s.src = 'assets/three.min.js';
       s.async = true;
       s.onload = fire; s.onerror = fire;
       D.head.appendChild(s);
