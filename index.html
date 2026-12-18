@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v480";
+      window.SG5_BUILD_VERSION = "v481";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -38259,6 +38259,8 @@ window.SG5_ZD_LOAD = function () {
      ③ 사주 '오늘의 기운' 라벨 64px 그리드 ④ 고시·공문 타임라인 높이를 현재 슬라이드에 맞춤
      ⑥ 남은 저대비 미세 텍스트 AA ⑦ 날씨 요약 부산 우선 -->
 <script src="js/sg5-v478-uiux.js?v=4781" defer></script>
+<!-- v481 · 사이트 전반 좌우 여백 확대(.rv-app 16→10px) + 스티키 서브탭·목차 바 화면 끝까지 · 아래 모서리 22px 라운딩 · 목차 버튼 잘림 방지 -->
+<script src="js/sg5-v481-layout.js?v=4810" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
