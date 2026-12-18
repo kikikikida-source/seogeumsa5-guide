@@ -1,5 +1,17 @@
-// 서금사5구역 조합원 정보소통공간 — 국제 뉴스 자동 갱신 API (/api/extra-news)
-// 연합뉴스 세계 최신기사 RSS에서 당일 기사를 우선 추출해 반환합니다.
+// 서금사5구역 조합원 정보소통공간 — 추가 뉴스 자동 갱신 API (/api/extra-news)
+// v465 — 국제 4건(연합뉴스 세계 RSS) + 부동산·사회 4건(연합뉴스 경제 RSS · 서울경제 부동산 RSS)
+// 정적 GitHub Pages 에서는 이 API 대신 scripts/update_extra_news.py 가 만들어 둔
+// data/extra-news.json 을 상대 경로로 읽는다(형식 동일).
+
+const FEEDS = {
+  ynaEconomy: 'https://www.yna.co.kr/rss/economy.xml',
+  sedailyRealty: 'https://www.sedaily.com/rss/realestate',
+  ynaInternational: 'https://www.yna.co.kr/rss/international.xml'
+};
+
+const REALTY_KW = /부동산|재개발|재건축|정비사업|정비구역|정비계획|도시정비|재정비|분양|청약|아파트|주택|전세|월세|전월세|월셋값|전셋값|주담대|주택담보|토지거래|토허|입주권|분담금|이주비|리모델링|관리처분|공시지가|매매가|집값|임대주택|가로주택|소규모재건축|오피스텔|분양가|청약통장|재초환|주택연금|보유세|재산세|종부세|취득세|양도세|집슐랭|대단지|주거|공급대책|주택공급|세대주택|가구/;
+const NOISE_RE = /^\[?(?:인사|부고|동정|알림|정정|사고|지면뉴스)\]?|헤드라인|화재|기부|기탁|나눔|헌혈|연탄|개인정보|온정|봉사|어르신|채용|축제|포럼|컨퍼런스|협약식|수상|자율주행|무인주행|세계유산|데이터센터|국가간선도로|고속도로|어린이재단/;
+const INTL_SKIP_RE = /^(?:\[?(?:오늘의\s*)?날씨\]?|세계의\s*날씨|\[?(?:부고|인사|알림)\]?)/i;
 
 function getKstDateParts(dateObj) {
   const kst = new Date(dateObj.getTime() + 9 * 3600 * 1000);
@@ -18,25 +30,173 @@ function decodeCdata(str) {
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&#x27;/gi, "'")
-    .replace(/&#39;/g, "'")
+    .replace(/&#39;/gi, "'")
     .replace(/&#(\d+);/g, (m, n) => {
       const code = Number(n);
       try { return String.fromCodePoint(code); } catch (e) { return m; }
     })
+    .replace(/\u00a0|\u3000/g, ' ')
     .trim();
 }
 
 function extractTag(block, tagName) {
-  const re = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)</${tagName}>`, 'i');
+  const re = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)</${tagName}>`, 'i');
   const m = block.match(re);
   return m ? decodeCdata(m[1]) : '';
 }
 
-function cleanDesc(desc) {
-  return String(desc || '')
-    .replace(/^\([^)]*연합뉴스\)\s*[^=]{1,20}=\s*/, '')
+function stripTags(text) {
+  return String(text || '').replace(/<[^>]+>/g, ' ');
+}
+
+function cleanYnaDesc(desc) {
+  return stripTags(desc)
+    .replace(/^\s*\([^)]{1,24}연합뉴스\)\s*(?:[^=]{1,30}=\s*)?/, '')
+    .replace(/^\s*\([^)]{1,24}=연합뉴스\)\s*/, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function parsePubDate(raw) {
+  if (!raw) return null;
+  const dt = new Date(raw);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function parseRss(xml, sourceName, isYna) {
+  const out = [];
+  const blocks = String(xml || '').match(/<item>[\s\S]*?<\/item>/gi) || [];
+  for (const block of blocks) {
+    const title = extractTag(block, 'title').replace(/\s+/g, ' ').trim();
+    const url = extractTag(block, 'link').trim();
+    const descRaw = extractTag(block, 'description');
+    const pubRaw = extractTag(block, 'pubDate');
+    const mediaMatch = block.match(/<media:content[^>]+url=["']([^"']+)["']/i);
+    const image = mediaMatch ? decodeCdata(mediaMatch[1]) : '';
+    if (!title || !url) continue;
+    const pub = parsePubDate(pubRaw) || new Date();
+    const summary = (isYna ? cleanYnaDesc(descRaw) : stripTags(descRaw).replace(/\s+/g, ' ').trim());
+    out.push({ sourceName, title, url, summary, image, pub, isToday: getKstDateParts(pub).iso });
+  }
+  return out;
+}
+
+function normUrl(url) {
+  return String(url || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '');
+}
+
+function normTitle(title) {
+  return String(title || '')
+    .replace(/^\s*\[[^\]]{1,14}\]\s*/g, ' ')
+    .replace(/\(\s*(?:종합|속보|[1-3]보|상보|확대)\s*\)/g, ' ')
+    .replace(/^\s*(?:종합|속보|[1-3]보)\s*/, ' ')
+    .replace(/[^0-9A-Za-z가-힣]/g, '')
+    .toLowerCase();
+}
+
+function bigrams(s) {
+  const out = new Set();
+  if (!s) return out;
+  if (s.length === 1) { out.add(s); return out; }
+  for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2));
+  return out;
+}
+
+function titleSimilar(a, b) {
+  const na = normTitle(a);
+  const nb = normTitle(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.length >= 12 && nb.length >= 12 && (na.includes(nb) || nb.includes(na))) return true;
+  const ga = bigrams(na);
+  const gb = bigrams(nb);
+  if (!ga.size || !gb.size) return false;
+  let inter = 0;
+  for (const g of ga) if (gb.has(g)) inter++;
+  const union = ga.size + gb.size - inter;
+  return union > 0 && (inter / union) >= 0.72;
+}
+
+async function fetchText(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SG5NewsBot/1.0)' },
+      signal: controller.signal
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchArticleMeta(url, title) {
+  const meta = { summary: '', image: '' };
+  try {
+    const page = await fetchText(url, 4500);
+    const attrs = {};
+    const tags = page.match(/<meta\b[^>]*>/gi) || [];
+    for (const tag of tags) {
+      const k = tag.match(/(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i);
+      const v = tag.match(/content\s*=\s*["']([^"']*)["']/i);
+      if (!k || !v) continue;
+      const key = k[1].trim().toLowerCase();
+      if (!(key in attrs)) attrs[key] = decodeCdata(v[1]);
+    }
+    const normT = normTitle(title);
+    for (const key of ['og:description', 'description', 'twitter:description']) {
+      const cand = String(attrs[key] || '').replace(/\s+/g, ' ').trim();
+      if (cand && normTitle(cand) !== normT) { meta.summary = cand; break; }
+    }
+    meta.image = attrs['og:image'] || attrs['twitter:image'] || '';
+  } catch (e) {}
+  return meta;
+}
+
+async function enrichItems(items, limit) {
+  const targets = items.filter((it) => !it.summary || !it.image).slice(0, limit || 6);
+  if (!targets.length) return;
+  const metas = await Promise.all(targets.map((it) => fetchArticleMeta(it.url, it.title)));
+  targets.forEach((it, i) => {
+    if (metas[i].summary && !it.summary) it.summary = metas[i].summary;
+    if (metas[i].image && !it.image) it.image = metas[i].image;
+  });
+}
+
+function pickItems(candidates, count, todayIso) {
+  const todayItems = candidates
+    .filter((it) => it.isToday === todayIso)
+    .sort((a, b) => b.pub - a.pub);
+  const olderItems = candidates
+    .filter((it) => it.isToday !== todayIso)
+    .sort((a, b) => b.pub - a.pub);
+  const picks = [];
+  for (const it of todayItems.concat(olderItems)) {
+    if (picks.some((p) => normUrl(p.url) === normUrl(it.url))) continue;
+    if (picks.some((p) => titleSimilar(p.title, it.title))) continue;
+    picks.push(it);
+    if (picks.length >= count) break;
+  }
+  return picks;
+}
+
+function toPublicItem(it) {
+  const parts = getKstDateParts(it.pub);
+  return {
+    title: it.title,
+    summary: it.summary || '',
+    source: `${it.sourceName} · ${parts.dot}`,
+    url: it.url,
+    image: it.image || '',
+    body: it.summary ? [it.summary] : [],
+    points: []
+  };
 }
 
 export default async function handler(req, res) {
@@ -44,62 +204,56 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    const r = await fetch('https://www.yna.co.kr/rss/international.xml', {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SG5NewsBot/1.0)' },
-      signal: controller.signal
+    const now = new Date();
+    const todayKst = getKstDateParts(now);
+    const [intlXml, ecoXml, sedXml] = await Promise.all([
+      fetchText(FEEDS.ynaInternational, 6000).catch(() => ''),
+      fetchText(FEEDS.ynaEconomy, 6000).catch(() => ''),
+      fetchText(FEEDS.sedailyRealty, 6000).catch(() => '')
+    ]);
+
+    if (!intlXml && !ecoXml && !sedXml) {
+      return res.status(502).json({ ok: false, error: 'RSS feeds unavailable' });
+    }
+
+    // ── 국제 4건 ──
+    const intlPool = parseRss(intlXml, '연합뉴스', true).filter((it) => {
+      if (INTL_SKIP_RE.test(it.title)) return false;
+      if (it.summary.length < 15) return false;
+      return true;
     });
-    clearTimeout(timer);
+    const intlPicks = pickItems(intlPool, 4, todayKst.iso);
 
-    if (!r.ok) {
-      return res.status(502).json({ ok: false, error: `RSS HTTP ${r.status}` });
+    // ── 부동산·사회 4건 ──
+    const realtyPool = [];
+    for (const it of parseRss(ecoXml, '연합뉴스', true)) {
+      if (NOISE_RE.test(it.title)) continue;
+      if (!REALTY_KW.test(it.title + ' ' + it.summary)) continue;
+      realtyPool.push(it);
     }
-
-    const xml = await r.text();
-    const todayKst = getKstDateParts(new Date());
-    const itemBlocks = xml.match(/<item>[\s\S]*?<\/item>/gi) || [];
-
-    const parsed = [];
-    for (const block of itemBlocks) {
-      const title = extractTag(block, 'title');
-      const url = extractTag(block, 'link');
-      const pubRaw = extractTag(block, 'pubDate');
-      const desc = cleanDesc(extractTag(block, 'description'));
-      const mediaMatch = block.match(/<media:content[^>]+url=["']([^"']+)["']/i);
-      const image = mediaMatch ? decodeCdata(mediaMatch[1]) : '';
-
-      if (!title || !url) continue;
-      if (/^(?:\[?(?:오늘의\s*)?날씨\]?|세계의\s*날씨|\[?(?:부고|인사|알림)\]?)/i.test(title) || desc.length < 15) continue;
-
-      let pubParts = todayKst;
-      if (pubRaw) {
-        const dt = new Date(pubRaw);
-        if (!isNaN(dt.getTime())) {
-          pubParts = getKstDateParts(dt);
-        }
-      }
-
-      parsed.push({
-        isToday: pubParts.iso === todayKst.iso,
-        title,
-        summary: desc,
-        source: `연합뉴스 · ${pubParts.dot}`,
-        url,
-        image,
-        body: desc ? [desc] : [],
-        points: []
-      });
+    const sedCandidates = parseRss(sedXml, '서울경제', false)
+      .filter((it) => !NOISE_RE.test(it.title))
+      .slice(0, 10);
+    await enrichItems(sedCandidates, 10);
+    for (const it of sedCandidates) {
+      if (REALTY_KW.test(it.title + ' ' + it.summary)) realtyPool.push(it);
     }
+    await enrichItems(realtyPool.filter((it) => !it.summary || !it.image), 6);
 
-    const todayItems = parsed.filter((x) => x.isToday);
-    const otherItems = parsed.filter((x) => !x.isToday);
-    const picked = todayItems.concat(otherItems).slice(0, 4).map(({ isToday, ...rest }) => rest);
+    const realtyPicks = pickItems(realtyPool, 4, todayKst.iso);
+
+    const sections = [];
+    if (realtyPicks.length) {
+      sections.push({ name: '부동산·사회', items: realtyPicks.map(toPublicItem) });
+    }
+    if (intlPicks.length) {
+      sections.push({ name: '국제', items: intlPicks.map(toPublicItem) });
+    }
 
     return res.status(200).json({
       ok: true,
       date: todayKst.iso,
-      sections: picked.length ? [{ name: '국제', items: picked }] : []
+      sections
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err && err.message ? err.message : err) });

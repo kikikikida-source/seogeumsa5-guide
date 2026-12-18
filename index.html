@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v464";
+      window.SG5_BUILD_VERSION = "v465";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11060,6 +11060,81 @@ window.SG5Share = (function () {
         if (el.setAttribute) el.setAttribute('aria-label', (el.getAttribute('aria-label') || '').replace(' — 기사 자세히 보기', '') + ' — 읽음, 다시 보기');
       }
 
+      /* v465 — 추가 섹션(부동산·사회 4건·국제 4건) 병합 도우미.
+         같은 이름의 섹션이 이미 있으면 새 섹션을 만들지 않고 기존 items 뒤에
+         URL·제목이 겹치지 않는 기사만 덧붙인다(부동산 4건이 합쳐져 26 → 30건). */
+      function npNewsUrlKey(url) {
+        return String(url || '').trim().toLowerCase()
+          .replace(/^https?:\/\//, '').replace(/^www\./, '')
+          .replace(/[?#].*$/, '').replace(/\/+$/, '');
+      }
+      function npNewsTitleKey(title) {
+        return String(title || '')
+          .replace(/^\s*\[[^\]]{1,14}\]\s*/g, ' ')
+          .replace(/\(\s*(?:종합|속보|[1-3]보|상보|확대)\s*\)/g, ' ')
+          .replace(/[^0-9A-Za-z가-힣]/g, '').toLowerCase();
+      }
+      function npNewsBigrams(s) {
+        var out = {};
+        if (!s) return out;
+        if (s.length === 1) { out[s] = 1; return out; }
+        for (var i = 0; i < s.length - 1; i++) out[s.slice(i, i + 2)] = 1;
+        return out;
+      }
+      function npNewsTitleSimilar(a, b) {
+        var na = npNewsTitleKey(a), nb = npNewsTitleKey(b);
+        if (!na || !nb) return false;
+        if (na === nb) return true;
+        if (na.length >= 12 && nb.length >= 12 && (na.indexOf(nb) !== -1 || nb.indexOf(na) !== -1)) return true;
+        var ga = npNewsBigrams(na), gb = npNewsBigrams(nb);
+        var inter = 0, union = 0, k;
+        for (k in ga) { union++; if (gb[k]) inter++; }
+        for (k in gb) { if (!ga[k]) union++; }
+        return union > 0 && (inter / union) >= 0.72;
+      }
+      function npAppendUniqueNews(targetItems, incomingItems) {
+        var seenUrl = {}, seenTitles = [], added = 0;
+        (targetItems || []).forEach(function (it) {
+          if (!it) return;
+          var u = npNewsUrlKey(it.url);
+          if (u) seenUrl[u] = true;
+          if (it.title) seenTitles.push(it.title);
+        });
+        (incomingItems || []).forEach(function (it) {
+          if (!it || !it.title) return;
+          var u = npNewsUrlKey(it.url);
+          if (u && seenUrl[u]) return;
+          for (var i = 0; i < seenTitles.length; i++) {
+            if (npNewsTitleSimilar(seenTitles[i], it.title)) return;
+          }
+          targetItems.push(it);
+          if (u) seenUrl[u] = true;
+          seenTitles.push(it.title);
+          added++;
+        });
+        return added;
+      }
+      function npMergeExtraSections(allSections, extraSource) {
+        (extraSource || []).forEach(function (ex) {
+          if (!ex || !ex.name || ex.name === '우리동네') return;
+          var target = null;
+          for (var i = 0; i < allSections.length; i++) {
+            if (allSections[i] && allSections[i].name === ex.name) { target = allSections[i]; break; }
+          }
+          if (!target) {
+            target = { name: ex.name, items: [] };
+            allSections.push(target);
+          }
+          npAppendUniqueNews(target.items, ex.items || []);
+        });
+        return allSections;
+      }
+      function npCloneSections(sections) {
+        return (sections || []).map(function (s) {
+          return s ? { name: s.name, items: (s.items || []).slice() } : s;
+        }).filter(function (s) { return s && s.name; });
+      }
+
       function renderNewspaperScrap(data) {
         var root = document.getElementById('newsPaperRoot');
         var meta = normalizeNews(data);
@@ -11096,19 +11171,13 @@ window.SG5Share = (function () {
             지면 위·아래에 두 번 찍히고 닫는 태그도 하나 남았다 — 3차 UI/UX 1번) */
         html += '<!--NP_SUBHEAD-->';
 
-        var existingNames = {};
-        meta.sections.forEach(function (s) { if (s && s.name) existingNames[s.name] = true; });
         var allSections = meta.sections.map(function (s) {
           return s ? { name: s.name, items: (s.items || []).slice() } : s;
         }).filter(function (s) { return s && s.name !== '우리동네'; });
         var extraSource = (window._SG5_LIVE_EXTRA_SECTIONS && Array.isArray(window._SG5_LIVE_EXTRA_SECTIONS))
           ? window._SG5_LIVE_EXTRA_SECTIONS
           : (typeof SG5_EXTRA_SECTIONS !== 'undefined' && Array.isArray(SG5_EXTRA_SECTIONS) ? SG5_EXTRA_SECTIONS : []);
-        extraSource.forEach(function (ex) {
-          if (ex && ex.name && ex.name !== '우리동네' && !existingNames[ex.name]) {
-            allSections.push({ name: ex.name, items: (ex.items || []).slice() });
-          }
-        });
+        npMergeExtraSections(allSections, extraSource);
         var targetDot = String(meta.date || todayKey()).replace(/-/g, '.');
         allSections.forEach(function (sec) {
           if (!sec || !Array.isArray(sec.items)) return;
@@ -12863,15 +12932,56 @@ window.SG5Share = (function () {
 
         var lastJson = cached && cached.sections ? cached : SG5_NEWS_TODAY;
         renderNewspaperScrap(lastJson);
-        fetch('/api/extra-news', { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (ex) {
-            if (ex && ex.ok && Array.isArray(ex.sections) && ex.sections.length) {
-              window._SG5_LIVE_EXTRA_SECTIONS = ex.sections;
-              renderNewspaperScrap(lastJson);
+        /* v465 — 추가 섹션(부동산·사회 4건 + 국제 4건).
+           Vercel 에서는 /api/extra-news 를 먼저 쓰고, 실패(404·405·네트워크 오류)하거나
+           ok 가 아니거나 부동산·사회 항목이 빠졌으면 data/extra-news.json 상대 경로를
+           폴백(보완)으로 읽는다. GitHub Pages(github.io)는 /api 자체가 없으므로
+           정적 JSON 을 바로 읽어 같은 결과를 콘솔 404 없이 받는다. */
+        function npExtraFromJson(json) {
+          return (json && json.ok && Array.isArray(json.sections) && json.sections.length) ? json.sections : null;
+        }
+        function npExtraHasRealty(sections) {
+          return Array.isArray(sections) && sections.some(function (s) {
+            return s && s.name === '부동산·사회' && Array.isArray(s.items) && s.items.length > 0;
+          });
+        }
+        function applyExtraSections(sections) {
+          if (!sections || !sections.length) return;
+          window._SG5_LIVE_EXTRA_SECTIONS = sections;
+          renderNewspaperScrap(lastJson);
+        }
+        function fetchStaticExtra() {
+          return fetch('data/extra-news.json', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(npExtraFromJson)
+            .catch(function () { return null; });
+        }
+        function finishExtra(apiSections) {
+          if (apiSections && npExtraHasRealty(apiSections)) {
+            applyExtraSections(apiSections);
+            return;
+          }
+          fetchStaticExtra().then(function (staticSections) {
+            if (apiSections && apiSections.length && staticSections && staticSections.length) {
+              applyExtraSections(npMergeExtraSections(npCloneSections(apiSections), staticSections));
+            } else if (apiSections && apiSections.length) {
+              applyExtraSections(apiSections);
+            } else if (staticSections && staticSections.length) {
+              applyExtraSections(staticSections);
             }
-          })
-          .catch(function () {});
+          });
+        }
+        if (typeof sg5IsGithubPagesHost === 'function' && sg5IsGithubPagesHost()) {
+          fetchStaticExtra().then(function (staticSections) {
+            if (staticSections && staticSections.length) applyExtraSections(staticSections);
+          });
+        } else {
+          fetch('/api/extra-news', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(npExtraFromJson)
+            .catch(function () { return null; })
+            .then(finishExtra);
+        }
         fetchNews(endpoint).then(function (json) {
           lastJson = json;
           if (renderNewspaperScrap(json)) {
