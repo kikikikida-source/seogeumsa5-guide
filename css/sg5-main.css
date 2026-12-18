@@ -14635,6 +14635,23 @@ html:root[data-theme] .an-quick-all-btn::after {
     html.qs-busy .sg5star, html.qs-busy .sg5s-aurora, html.qs-busy .sg5-holi-badge {
       animation-play-state: paused !important;
     }
+    /* v456.4 — 끄는 동안·스프링 안착 중(html.qs-busy)에는 화면에 떠 있는 유리(backdrop-filter)를 끈다.
+       자주 쓰는 메뉴 카드는 하단 탭바 바로 뒤를 지나가는데, 움직이는 트랙 뒤로 탭바 블러를
+       매 프레임 다시 계산하면 안드로이드 GPU가 120Hz를 30~40fps로 떨어뜨린다.
+       그동안은 불투명에 가까운 배경으로 같은 유리 느낌만 유지한다(재합성 0). */
+    html.qs-busy body .rv-tabbar.sg5-liq-bar .rv-tabbar-in {
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      background: linear-gradient(180deg, rgba(250, 252, 255, 0.97) 0%, rgba(238, 246, 255, 0.95) 100%) !important;
+    }
+    html.qs-busy:root[data-theme="dark"] body .rv-tabbar.sg5-liq-bar .rv-tabbar-in {
+      background: linear-gradient(180deg, rgba(44, 62, 88, 0.97) 0%, rgba(12, 22, 38, 0.96) 100%) !important;
+    }
+    html.qs-busy body .rv-tabbar.sg5-liq-bar .rv-tabbar-in::before { mix-blend-mode: normal !important; opacity: .3 !important; }
+    html.qs-busy .rv-tabbar-in,
+    html.qs-busy .to-top,
+    html.qs-busy .rv-header {
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
     :root[data-theme] .an-q {
       display: flex; flex-direction: column; align-items: center; gap: 7px;
       padding: 2px 0; border-radius: 12px;

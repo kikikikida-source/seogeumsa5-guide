@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=4563">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=4564">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v456.3";
+      window.SG5_BUILD_VERSION = "v456.4";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -3671,6 +3671,8 @@ window.SG5Share = (function () {
         });
 
         bar.addEventListener('pointermove', function (e) {
+          /* v456.4 — 자주 쓰는 메뉴 스프링·드래그 중에는 다른 포인터 작업을 멈춘다 */
+          if (window.__qsBusy) return;
           if (!dragWhich) return;
           if (!dragLive) {
             var dx = Math.abs(e.clientX - dragX);
@@ -9378,6 +9380,7 @@ window.SG5Share = (function () {
         maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       }
       function onScroll() {
+        if (window.__qsBusy) return;   /* v456.4 — 자주 쓰는 메뉴 조작 중에는 진행바를 건드리지 않는다 */
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(function () {
@@ -23534,24 +23537,26 @@ var MYE_LUNAR_BITS = [
     var qsDragRaf = 0;
     var qsDrag = null;     /* 진행 중인 드래그 */
 
-    /* ── v456 · iOS 홈 화면(SpringBoard)식 실시간 스프링 물리 캐러셀 ──────────
+    /* ── v456 · iOS 홈 화면(SpringBoard)식 스프링 물리 캐러셀 (v456.4 WAAPI 컴포지터) ──
        v454.2: CSS transition(고정 시간·고정 곡선) → 손가락을 뗀 순간의 속도를
                이어받지 못하고, 드래그 중 paint() 가 offsetHeight·style.height 를
                읽고 써서 리플로우를 일으켰다.
-       지금:  .an-quick-track 의 translate3d(x,0,0) 를 requestAnimationFrame 안에서
-               UIKit CASpringAnimation(UISpringTimingParameters) 과 같은 감쇠 스프링의
-               정확해로 매 프레임 직접 적분해 그린다.
-               · v456.3 — iOS SpringBoard/UIScrollView 감속감에 맞춰 k=195, c=27.2
-                 (ζ≈0.974, 오버슈트 0)로 낮췄다. 120Hz에서 눈에 보이는 이동(|d|<1px)이
-                 ~400~530ms(48~64프레임)에 걸쳐 비단결처럼 길게 미끄러지고, 꼬리가
-                 스르륵 안착(수치적 정지 0.15px/4px/s까지 ~500~660ms, 60~79프레임).
-               · 드래그: touch 이벤트 1차(마우스만 pointer) · touchmove 콜백에서
-                 즉시 transform 적용(입력 지연 0 — rAF 1프레임 대기 없음)
+       v456.4: 손을 뗀 뒤의 스프링을 JS rAF 루프로 매 프레임 style.transform 에 쓰던 것을
+               → 손을 뗀 순간 스프링 정확해로 32~120개의 키프레임을 0.1ms 안에 미리
+                 샘플링해 `track.animate(keyframes, { duration, easing:'linear', fill:'forwards' })`
+                 (Web Animations API) 로 넘긴다. 애니메이션은 브라우저 GPU 컴포지터
+                 스레드가 JS 메인 스레드와 무관하게 120Hz Vsync 그대로 밀어 준다 —
+                 안착 중 메인 스레드 rAF 호출 0회, GC·타이머가 끼어도 프레임이 안 튄다.
+               · 중간에 다시 터치(touchstart)하면 anim.currentTime 시점의 스프링 위치를
+                 정확히 계산해 기준 스타일을 그 자리에 고정한 뒤 anim.cancel() — 0px 점프로
+                 손끝에 그대로 붙는다.
+               · 드래그: touch 이벤트 1차(마우스만 pointer) · touchmove 는 좌표·속도만 쌓고
+                 rAF 1틱에 1번만 translate3d 갱신(Vsync 정렬 — 한 프레임 2쓰기/0쓰기 방지)
                  · 높이/offsetHeight 읽기·쓰기 0회(점·is-cur 클래스만 토글)
                · 릴리스: 최근 ~90ms 지수가중 회귀 속도 v0(px/s)를 그대로 초기 속도로
-               · 정지: |x-target|<0.15px && |v|<4px/s → 정확히 -i*W 안착 후 높이 반영
-               · < > · 점 · 키보드(goTo) 도 같은 스프링(이동 거리에 비례한 약한 부스트)
-               · 드래그·스프링 중 html.qs-busy / window.__qsBusy 로 장식 애니메이션 양보
+               · 정지: |x-target|<0.15px && |v|<4px/s 지점까지 샘플 → 목표에 정확히 안착
+               · < > · 점 · 키보드(goTo) 도 같은 WAAPI 스프링(이동 거리에 비례한 약한 부스트)
+               · 드래그·스프링 중 html.qs-busy / window.__qsBusy 로 장식·블러 양보
                · prefers-reduced-motion / html[data-motion="reduce"] 에서만 즉시 이동 */
     var QS_STIFF = 195;          /* 강성 k (질량 1) — iOS 감속 여운 (v456.3: 280→195) */
     var QS_DAMP = 27.2;          /* 감쇠 c → ζ = c / (2√k) ≈ 0.974, 오버슈트 0 */
@@ -23564,6 +23569,8 @@ var MYE_LUNAR_BITS = [
     var QS_FLICK_V = 0.32;       /* px/ms — 이보다 빠른 플릭은 페이지를 넘긴다 */
     var QS_DIST_RATIO = 0.25;    /* 페이지 폭의 25% 이상 끌면 넘긴다 */
     var QS_RUBBER = 0.28;        /* 끝단 고무줄 시작 기울기 */
+    var QS_WAAPI_HZ = 120;       /* 키프레임 샘플 간격 — 120Hz Vsync 프레임마다 한 장 */
+    var QS_WAAPI_MAX = 120;      /* 키프레임 상한(≈1초) */
 
     function qsApplyX(x) {
       var tr = qsTrackEl || (qsTrackEl = vp.querySelector('.an-quick-track'));
@@ -23640,21 +23647,78 @@ var MYE_LUNAR_BITS = [
       if (withHeight !== false) qsApplyHeight(i);
     }
 
-    /* ── 스프링 엔진 ─────────────────────────────────────────────────────── */
+    /* ── 스프링 엔진 (해석해 → WAAPI 키프레임) ─────────────────────────────── */
     /* ζ<1 감쇠 진동의 정확해: d(t) = e^{-a t}(A cos(wd t) + B sin(wd t))
-       프레임 간격과 무관하게 같은 물리량 — 60Hz·120Hz 모두 같은 궤적을 그린다 */
-    function qsSpringStep(d, v, dt) {
+       t=0 위치 fromX 기준의 변위 d0, 초기 속도 v0 를 넣으면 임의 시각 t의 위치·속도가
+       프레임 간격과 무관하게 닫힌 식으로 나온다(60Hz·120Hz·키프레임 모두 같은 궤적). */
+    function qsSpringAt(d0, v0, t) {
       var a = QS_ZETA * QS_W0, wd = QS_WD;
-      var e = Math.exp(-a * dt), c = Math.cos(wd * dt), sn = Math.sin(wd * dt);
-      var A = d, B = (v + a * d) / wd;
-      return [e * (A * c + B * sn), e * ((B * wd - a * A) * c - (A * wd + a * B) * sn)];
+      var e = Math.exp(-a * t), c = Math.cos(wd * t), sn = Math.sin(wd * t);
+      var B = (v0 + a * d0) / wd;
+      return e * (d0 * c + B * sn);
+    }
+    function qsSpringVelAt(d0, v0, t) {
+      var a = QS_ZETA * QS_W0, wd = QS_WD;
+      var e = Math.exp(-a * t), c = Math.cos(wd * t), sn = Math.sin(wd * t);
+      var B = (v0 + a * d0) / wd;
+      return e * ((B * wd - a * d0) * c - (d0 * wd + a * B) * sn);
+    }
+    /* 정지 임계(|d|<0.15px && |v|<4px/s)까지 걸리는 시간 — 최대 2.4초 */
+    function qsSpringRestT(d0, v0) {
+      for (var t = 1 / 240; t <= 2.4; t += 1 / 240) {
+        if (Math.abs(qsSpringAt(d0, v0, t)) < QS_REST_X && Math.abs(qsSpringVelAt(d0, v0, t)) < QS_REST_V) return t;
+      }
+      return 0.6;
+    }
+    /* 키프레임 배열: 1/120초 간격(최소 8, 최대 120장). 첫 장은 지금 위치, 마지막 장은 목표.
+       전부 transform 하나만 바뀌므로 GPU 컴포지터 스레드에서 통째로 실행된다. */
+    function qsBuildFrames(fromX, targetX, v0) {
+      var d0 = fromX - targetX;
+      var T = qsSpringRestT(d0, v0);
+      var N = Math.max(8, Math.min(QS_WAAPI_MAX, Math.ceil(T * QS_WAAPI_HZ)));
+      var step = T / N;
+      var frames = [];
+      for (var i = 0; i <= N; i++) {
+        var x = i === 0 ? fromX : (i === N ? targetX : targetX + qsSpringAt(d0, v0, i * step));
+        frames.push({ transform: 'translate3d(' + (Math.round(x * 100) / 100) + 'px, 0, 0)' });
+      }
+      return { frames: frames, T: T, N: N, d0: d0 };
+    }
+    function qsClearSpringTimers(st) {
+      if (!st) return;
+      if (st.timers && st.timers.length) {
+        for (var i = 0; i < st.timers.length; i++) clearTimeout(st.timers[i]);
+        st.timers.length = 0;
+      }
+    }
+    /* 진행 중인 WAAPI 애니메이션의 지금 시각(로컬 타임라인 기준) */
+    function qsAnimT(st) {
+      var t = (performance.now() - st.t0) / 1000;
+      if (st.anim) {
+        try {
+          var ct = st.anim.currentTime;
+          if (typeof ct === 'number') t = ct / 1000;
+        } catch (e) {}
+      }
+      if (!(t > 0)) t = 0;
+      return t > st.T ? st.T : t;
+    }
+    function qsAnimX(st) {
+      return st.targetX + qsSpringAt(st.d0, st.v0, qsAnimT(st));
     }
     function qsStopSpring() {
-      var s = qsSpring;
-      if (s) {
+      var st = qsSpring;
+      if (st) {
         qsSpring = null;
-        if (s.raf) cancelAnimationFrame(s.raf);
-        qsOffX = s.x;
+        qsClearSpringTimers(st);
+        /* WAAPI 가 그리는 바로 그 위치를 먼저 기준 스타일에 고정한 뒤 cancel — 0px 점프 */
+        var x = qsAnimX(st);
+        qsOffX = x;
+        qsApplyX(x);
+        if (st.anim) {
+          st.anim.onfinish = null; st.anim.oncancel = null;
+          try { st.anim.cancel(); } catch (e) {}
+        }
         vp.classList.remove('is-settling');
         qsSyncBusy();
       }
@@ -23662,9 +23726,13 @@ var MYE_LUNAR_BITS = [
     }
     function qsFinishSpring(st, instant) {
       if (qsSpring === st) qsSpring = null;
-      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      qsClearSpringTimers(st);
       qsOffX = st.targetX;
-      qsApplyX(st.targetX);
+      qsApplyX(st.targetX);          /* 기준 스타일을 먼저 목표로 → cancel 순간에도 같은 자리 */
+      if (st.anim) {
+        st.anim.onfinish = null; st.anim.oncancel = null;
+        try { st.anim.cancel(); } catch (e) {}
+      }
       vp.classList.remove('is-settling');
       qsSyncBusy();
       paint(st.page);      /* 스프링이 안착한 뒤에야 높이를 바꾼다 */
@@ -23672,8 +23740,33 @@ var MYE_LUNAR_BITS = [
       window.__qs = {
         n: st.page, target: -st.targetX, x: +st.targetX.toFixed(1),
         at: Math.round(performance.now()), mode: instant ? 'instant' : 'spring',
-        v0: Math.round(st.v0), frames: st.frames, source: st.source
+        v0: Math.round(st.v0), frames: st.frames, source: st.source,
+        waapi: !!st.waapi, dur: Math.round(st.T * 1000)
       };
+    }
+    /* 스프링이 지나가는 페이지 경계(±0.5W) 시각을 해석해로 찾아 그 순간에만 점을 갱신 —
+       프레임 루프 없이 setTimeout 한두 번으로 끝난다 */
+    function qsScheduleDots(st) {
+      st.timers = [];
+      var W = qsWidth(), n = qsPageCount();
+      if (!W || n < 2 || !(st.T > 0)) return;
+      var x0 = st.targetX + st.d0;
+      var p0 = qsNearestPage(x0, W, n), p1 = st.page;
+      if (p0 === p1) return;
+      var lo = Math.min(p0, p1), hi = Math.max(p0, p1);
+      var dir = p1 > p0 ? -1 : 1;
+      for (var p = lo + 1; p <= hi; p++) {
+        var midX = -(p - 0.5) * W;
+        var a = 0, b = st.T;
+        for (var it = 0; it < 18; it++) {
+          var m = (a + b) / 2;
+          var xm = st.targetX + qsSpringAt(st.d0, st.v0, m);
+          if ((xm - midX) * dir < 0) a = m; else b = m;
+        }
+        (function (pg, ms) {
+          st.timers.push(setTimeout(function () { if (qsSpring === st) qsPaintDots(pg); }, ms));
+        })(p, Math.round(((a + b) / 2) * 1000));
+      }
     }
     function qsSpringTo(targetX, page, v0, fromX, opts) {
       opts = opts || {};
@@ -23687,39 +23780,29 @@ var MYE_LUNAR_BITS = [
         var vLim = 0.9 * QS_ZETA * QS_W0 * Math.abs(d0);
         if (Math.abs(vRaw) > vLim) vRaw = (vRaw > 0 ? 1 : -1) * vLim;
       }
+      var tr = qsTrackEl || (qsTrackEl = vp.querySelector('.an-quick-track'));
       var st = {
-        targetX: targetX, page: page, x: fromX, v: vRaw,
-        lastT: performance.now(), raf: 0, frames: 0, v0: vRaw, vRaw: v0 || 0,
-        source: opts.source || 'spring'
+        targetX: targetX, page: page, x: fromX, d0: d0, v: vRaw, v0: vRaw, vRaw: v0 || 0,
+        t0: performance.now(), T: 0, anim: null, timers: null, frames: 0,
+        source: opts.source || 'spring', waapi: false
       };
       qsSpring = st;
-      window.__qsTrace = [{ t: Math.round(st.lastT), x: +fromX.toFixed(2), v: Math.round(st.v), vRaw: Math.round(v0 || 0), k: 'start' }];
-      if (qsIsReduced()) { qsFinishSpring(st, true); return; }
+      window.__qsTrace = [{ t: Math.round(st.t0), x: +fromX.toFixed(2), v: Math.round(st.v), vRaw: Math.round(v0 || 0), k: 'start' }];
+      if (qsIsReduced() || !tr || typeof tr.animate !== 'function') { qsFinishSpring(st, true); return; }
+      var b = qsBuildFrames(fromX, targetX, vRaw);
+      st.d0 = b.d0; st.T = b.T; st.frames = b.N;
+      var anim;
+      try {
+        anim = tr.animate(b.frames, { duration: Math.max(1, Math.round(b.T * 1000)), easing: 'linear', fill: 'forwards' });
+      } catch (e) { qsFinishSpring(st, true); return; }
+      st.anim = anim; st.waapi = true;
+      st.t0 = performance.now();
+      anim.onfinish = function () { if (qsSpring === st) qsFinishSpring(st, false); };
+      anim.oncancel = function () { if (qsSpring === st) qsFinishSpring(st, true); };
       vp.classList.add('is-settling');
       qsSyncBusy();
-      var tick = function (now) {
-        if (qsSpring !== st) return;
-        var dt = (now - st.lastT) / 1000;
-        /* 첫 프레임(dt=0 또는 타임스탬프 역전)이 빈 프레임으로 새지 않게 1/120로 보정 */
-        if (!(dt > 0)) dt = 1 / 120;
-        if (dt > 0.032) dt = 0.032;      /* 60Hz·120Hz 모두 같은 물리량 */
-        st.lastT = now;
-        st.frames++;
-        var r = qsSpringStep(st.x - st.targetX, st.v, dt);
-        st.x = st.targetX + r[0];
-        st.v = r[1];
-        if (Math.abs(st.x - st.targetX) < QS_REST_X && Math.abs(st.v) < QS_REST_V) {
-          qsFinishSpring(st, false);
-          return;
-        }
-        qsOffX = st.x;
-        qsApplyX(st.x);
-        if (window.__qsTrace && window.__qsTrace.length < 200) window.__qsTrace.push({ t: Math.round(now), x: +st.x.toFixed(2), v: Math.round(st.v), dt: Math.round(dt * 1000) });
-        var near = qsNearestPage(st.x, qsWidth(), qsPageCount());
-        if (near !== cur) qsPaintDots(near);
-        st.raf = requestAnimationFrame(tick);
-      };
-      st.raf = requestAnimationFrame(tick);
+      qsScheduleDots(st);
+      window.__qsAnim = anim;
     }
 
     function goTo(i, smooth) {
@@ -23755,9 +23838,9 @@ var MYE_LUNAR_BITS = [
       var s = qsSpring;
       return {
         x: +qsOffX.toFixed(2), cur: cur, w: qsW, pages: qsPageEls.length, total: total,
-        spring: s ? { x: +s.x.toFixed(2), v: Math.round(s.v), targetX: +s.targetX.toFixed(2), page: s.page, frames: s.frames, source: s.source } : null,
+        spring: s ? { x: +(s.anim ? qsAnimX(s) : s.x).toFixed(2), v: Math.round(s.v), targetX: +s.targetX.toFixed(2), page: s.page, frames: s.frames, source: s.source, waapi: !!s.waapi, T: +(s.T * 1000).toFixed(0) } : null,
         drag: qsDrag ? { locked: qsDrag.locked, axis: qsDrag.axis, kind: qsDrag.kind, base: qsDrag.basePage, dx: qsDrag.dx, x0: qsDrag.x0, anchorC: qsDrag.anchorC, anchorX: qsDrag.anchorX, lastC: qsDrag.lastC } : null,
-        height: vp.style.height, reduced: qsIsReduced()
+        height: vp.style.height, reduced: qsIsReduced(), dragRaf: qsDragRaf
       };
     };
 
@@ -24027,9 +24110,10 @@ var MYE_LUNAR_BITS = [
       qsW = vp.clientWidth || qsW || 1;
       if (!qsPageEls.length) qsMeasure();
       var W = qsWidth(), n = qsPageCount();
+      var wasFlying = !!qsSpring;
       var xNow = qsStopSpring();   /* 날아가는 중이면 이 위치에서 얼어붙어 손끝에 붙는다 */
       qsDrag = {
-        id: id, kind: kind,
+        id: id, kind: kind, froze: wasFlying,
         x0: clientX, y0: clientY,
         basePage: qsNearestPage(xNow, W, n),
         anchorX: xNow, anchorC: clientX, lastC: clientX,
@@ -24064,10 +24148,10 @@ var MYE_LUNAR_BITS = [
       var s = d.samples;
       s.push({ t: tNow, x: clientX });
       while (s.length > 2 && tNow - s[0].t > 160) s.shift();
-      /* v456.3 — rAF를 기다리지 않고 touchmove 콜백 안에서 즉시 반영(입력 지연 0).
-         캐시한 페이지 폭만 쓰고 레이아웃 읽기가 없어 reflow 0 — 다음 페인트 전에
-         손가락 끝과 아이콘이 같은 자리에서 움직인다. */
-      qsDragTick();
+      /* v456.4 — touchmove 는 좌표·속도만 기록하고 transform 은 Vsync 에 맞춘 rAF 1틱에
+         1번만 쓴다. 삼성인터넷에서 touchmove 마다 style.transform 을 쓰면 Vsync(8.3ms)와
+         어긋나 한 프레임에 2번/0번 쓰며 생기는 미세한 떨림(jitter)을 없앤다. */
+      if (!qsDragRaf) qsDragRaf = requestAnimationFrame(qsDragTick);
     }
     function qsDragTick() {
       qsDragRaf = 0;
@@ -24088,7 +24172,16 @@ var MYE_LUNAR_BITS = [
       if (qsDragRaf) { cancelAnimationFrame(qsDragRaf); qsDragRaf = 0; }
       vp.classList.remove('is-dragging');
       qsSyncBusy();
-      if (!d.locked) return;
+      if (!d.locked) {
+        /* 드래그 없이 톡 치기만 한 경우 — 비행 중에 잡았으면 가까운 페이지로 다시 안착시키고,
+           움직이던 아이콘을 잘못 눌러 화면이 넘어가지 않게 그 클릭은 삼킨다. */
+        if (d.froze) qsArmClickSuppress();
+        var Wt = qsWidth(), nt = qsPageCount();
+        var pt = qsNearestPage(qsOffX, Wt, nt), txt = -pt * Wt;
+        if (Math.abs(qsOffX - txt) > 0.5 && !qsIsReduced()) qsSpringTo(txt, pt, 0, qsOffX, { source: 'tap' });
+        else if (Math.abs(qsOffX - txt) > 0.01) { qsOffX = txt; qsApplyX(txt); paint(pt); }
+        return;
+      }
       qsArmClickSuppress();   /* 스와이프 직후 따라오는 클릭(아이콘 이동)은 삼킨다 */
       var W = qsWidth(), n = qsPageCount();
       var now = performance.now();
@@ -24124,6 +24217,7 @@ var MYE_LUNAR_BITS = [
 
     /* ── 터치(1차) ──────────────────────────────────────────────────────── */
     vp.addEventListener('touchstart', function (e) {
+      window.__qsDragTouch = true;      /* 이 터치는 자주 쓰는 메뉴 조작 — 다른 터치 리스너가 양보 */
       if (!e.touches || e.touches.length !== 1) {
         if (qsDrag && qsDrag.kind === 'touch') qsDragEnd(true);
         return;
@@ -24139,11 +24233,13 @@ var MYE_LUNAR_BITS = [
       var t = qsFindTouch(e.touches, qsDrag.id);
       if (!t) return;
       qsDragMove(t.clientX, t.clientY, performance.now());
+      if (homeLpXY && (Math.abs(t.clientX - homeLpXY.x) >= 6 || Math.abs(t.clientY - homeLpXY.y) >= 6)) homeLpClear();
       /* 가로 잠금 뒤에만 브라우저 스크롤·뒤로가기 제스처를 막는다(세로는 그대로 통과) */
       if (qsDrag && qsDrag.locked && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     function qsTouchEnd(e) {
+      window.__qsDragTouch = false;
       if (!qsDrag || qsDrag.kind !== 'touch') return;
       if (e.type === 'touchcancel') { qsDragEnd(true); return; }
       var t = qsFindTouch(e.changedTouches, qsDrag.id);
@@ -24156,7 +24252,7 @@ var MYE_LUNAR_BITS = [
     window.addEventListener('touchend', qsTouchEnd, { passive: true });
     window.addEventListener('touchcancel', qsTouchEnd, { passive: true });
 
-    /* ── 마우스(데스크톱 확인용) ─────────────────────────────────────────── */
+    /* ── 마우스(데스크톱 확인용) — 터치 기기에서 합성되는 pointermove 는 즉시 무시 ── */
     window.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       if (!e.target || !vp.contains(e.target)) return;
@@ -24165,15 +24261,18 @@ var MYE_LUNAR_BITS = [
       qsDragStart(e.clientX, e.clientY, e.pointerId, 'mouse');
     }, { passive: true });
     window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
       if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
       qsDragMove(e.clientX, e.clientY, performance.now());
     }, { passive: true });
     window.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'mouse') return;
       if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
       if (qsDrag.locked) qsDragMove(e.clientX, e.clientY, performance.now());
       qsDragEnd(false);
     }, { passive: true });
     window.addEventListener('pointercancel', function (e) {
+      if (e.pointerType !== 'mouse') return;
       if (!qsDrag || qsDrag.kind !== 'mouse' || e.pointerId !== qsDrag.id) return;
       qsDragEnd(true);
     }, { passive: true });
@@ -24238,23 +24337,32 @@ var MYE_LUNAR_BITS = [
       }, 520);
     });
     vp.addEventListener('pointermove', function (e) {
+      /* v456.4 — 터치는 touchmove 에서만 취소를 본다(같은 이동을 pointermove 와
+         touchmove 두 번 처리하지 않는다). 여기는 마우스 전용. */
+      if (e.pointerType === 'touch') return;
       if (!homeLpXY) return;
       if (Math.abs(e.clientX - homeLpXY.x) >= 6 || Math.abs(e.clientY - homeLpXY.y) >= 6) homeLpClear();
     }, { passive: true });
     vp.addEventListener('pointerup', homeLpClear);
     vp.addEventListener('pointercancel', homeLpClear);
-    vp.addEventListener('click', function (e) {
+    /* v456.4 — 스와이프·비행 중 잡기 직후 따라오는 클릭은 window 캐시처에서 먼저 삼킨다.
+       vp 캐시처에서는 document 캡시처의 [data-go] 탭 이동 핸들러보다 늦어 막지 못했다. */
+    window.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !(t === vp || (vp.contains && vp.contains(t)))) return;
       if (qsSuppressClick) {
         qsSuppressClick = false;
         clearTimeout(qsSuppressTimer);
         e.preventDefault();
         e.stopPropagation();
+        try { e.stopImmediatePropagation(); } catch (e0) {}
         return;
       }
       if (!homeLpFired) return;
       homeLpFired = false;
       e.preventDefault();
       e.stopPropagation();
+      try { e.stopImmediatePropagation(); } catch (e0) {}
     }, true);
     vp.addEventListener('contextmenu', function (e) {
       if (homeLpXY || homeLpFired) e.preventDefault();
@@ -24460,6 +24568,7 @@ var MYE_LUNAR_BITS = [
     }
 
     function onMove(e) {
+      if (window.__qsBusy) return;   /* v456.4 — 자주 쓰는 메뉴 스프링·드래그 중 양보 */
       if (!drag || e.pointerId !== drag.pid) return;
       var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       drag.lx = e.clientX; drag.ly = e.clientY;
@@ -34153,6 +34262,7 @@ window.SG5_ZD_LOAD = function () {
 
   /* 지금 보고 있는 기록의 스크롤 위치를 계속 맞춰 둔다 (뒤로가기 때 그 자리로) */
   window.addEventListener('scroll', function () {
+    if (window.__qsBusy) return;   /* v456.4 — 자주 쓰는 메뉴 조작 중 레이아웃 읽기 없음 */
     /* v274 — 전환 모션 중에는 pageYOffset 을 읽지 않는다(문서 전체 재배치).
        SG5Smooth 가 마지막으로 알던 위치를 대신 답한다. */
     var y = window.SG5Smooth ? SG5Smooth.y() : (window.pageYOffset || window.scrollY || 0);
@@ -34853,6 +34963,7 @@ window.SG5_ZD_LOAD = function () {
       document.body.classList.toggle('ap-scrolled', yNow > 24);
     }
     window.addEventListener('scroll', function () {
+      if (window.__qsBusy) return;   /* v456.4 — 자주 쓰는 메뉴 조작 중 헤더 재배치 양보 */
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(update);
@@ -37149,9 +37260,9 @@ window.SG5_ZD_LOAD = function () {
 
 
 
-<script src="js/sg5-v184.js?v=227" defer></script>
+<script src="js/sg5-v184.js?v=4564" defer></script>
 <script src="js/sg5-v185.js?v=356.2" defer></script>
-<script src="js/sg5-v186.js?v=191" defer></script>
+<script src="js/sg5-v186.js?v=4564" defer></script>
 <script src="js/sg5-v198.js?v=198" defer></script>
 <script src="js/sg5-v199.js?v=199" defer></script>
 <script src="js/sg5-v200.js?v=200" defer></script>
@@ -37224,7 +37335,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v297 · 전환을 한 박자로 — 무거운 일은 막 뒤에서 끝내고 걷기는 그 뒤에 (가장 바깥) -->
 <script src="js/sg5-v297-smooth.js?v=297" defer></script>
 <!-- v309 · 홈 이어서하기 제거 · 하단탭바 단일 반투명 · 지도 구역단계 · 지구비중 카드 제거 -->
-<script src="js/sg5-v309-polish.js?v=4060" defer></script>
+<script src="js/sg5-v309-polish.js?v=4564" defer></script>
 <!-- v310 · 단지정보 카드·A4 요약·단톡방 1장 요약·상단 요약 알약 제거 · 핵심 수치에 안전마진 · 태그 카드 이동 -->
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>

@@ -334,6 +334,9 @@
   function perfScrollState() {
     var t = 0, on = false;
     function start() {
+      /* v456.4 — 자주 쓰는 메뉴를 끄는 동안에는 스크롤 상태로 보지 않는다.
+         (touchmove 마다 body 클래스가 바뀌며 .an-quick 그림자·유리 블러를 껐다 켜던 원인) */
+      if (window.__qsBusy || window.__qsDragTouch) return;
       if (!on) { on = true; document.body.classList.add('sg5-scrolling'); }
       clearTimeout(t);
       t = setTimeout(function () { on = false; document.body.classList.remove('sg5-scrolling'); }, 160);

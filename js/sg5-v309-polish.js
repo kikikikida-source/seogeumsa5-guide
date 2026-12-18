@@ -126,17 +126,22 @@
     var inner = bar.querySelector('.rv-tabbar-in');
     if (inner) {
       var I = inner.style;
+      /* v456.4 — 자주 쓰는 메뉴를 끄는·날아가는 동안(html.qs-busy)에는 탭바 유리 블러를 끈다.
+         움직이는 트랙이 탭바 바로 뒤를 지나가는데, 매 프레임 블러를 다시 계산하면
+         안드로이드 GPU가 120Hz를 지키지 못한다(30~40fps). 그동안은 불투명 배경으로 대신한다. */
+      var qsBusy = false;
+      try { qsBusy = document.documentElement.classList.contains('qs-busy'); } catch (e) {}
       I.setProperty('background-color', 'transparent', 'important');
       /* v406 · 유리 탭바 비침 해소 — 라이트 .86/.80 · 다크 .92/.88 로 알파를 올린다(유리 질감은 inset 하이라이트로 유지) */
-      I.setProperty('background-image', d
-        ? 'linear-gradient(180deg,rgba(28,40,60,.92) 0%,rgba(18,26,40,.88) 100%)'
-        : 'linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(238,246,255,.80) 100%)', 'important');
+      I.setProperty('background-image', qsBusy
+        ? (d ? 'linear-gradient(180deg,rgba(28,40,60,.97) 0%,rgba(18,26,40,.96) 100%)' : 'linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(238,246,255,.95) 100%)')
+        : (d ? 'linear-gradient(180deg,rgba(28,40,60,.92) 0%,rgba(18,26,40,.88) 100%)' : 'linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(238,246,255,.80) 100%)'), 'important');
       I.setProperty('border', d ? '1px solid rgba(255,255,255,.20)' : '1px solid rgba(255,255,255,.72)', 'important');
       I.setProperty('box-shadow', d
         ? '0 14px 32px -16px rgba(2,10,26,.7), inset 0 1px 0 rgba(255,255,255,.22)'
         : '0 12px 30px -16px rgba(12,32,64,.42), inset 0 1px 0 rgba(255,255,255,.9)', 'important');
-      I.setProperty('-webkit-backdrop-filter', 'blur(24px) saturate(180%)', 'important');
-      I.setProperty('backdrop-filter', 'blur(24px) saturate(180%)', 'important');
+      I.setProperty('-webkit-backdrop-filter', qsBusy ? 'none' : 'blur(24px) saturate(180%)', 'important');
+      I.setProperty('backdrop-filter', qsBusy ? 'none' : 'blur(24px) saturate(180%)', 'important');
     }
     /* 이동하는 파란 물방울은 DOM 에서도 없앤다 */
     $$('.sg5-liq-drop', bar).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
@@ -149,6 +154,14 @@
         .observe(bar, { childList: true });
       new MutationObserver(function () { safe('theme-repaint', paintTabbar); })
         .observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      /* v456.4 — html.qs-busy 토글 때만 탭바 유리 on/off */
+      var lastBusy = D.documentElement.classList.contains('qs-busy');
+      new MutationObserver(function () {
+        var b2 = D.documentElement.classList.contains('qs-busy');
+        if (b2 === lastBusy) return;
+        lastBusy = b2;
+        safe('busy-repaint', paintTabbar);
+      }).observe(D.documentElement, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
   }
 

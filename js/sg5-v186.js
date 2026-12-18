@@ -226,6 +226,9 @@
     /* 사이트 스크립트가 늦게 붙는 경우를 대비해 우리도 같은 신호를 만든다 */
     var t = 0;
     function mine() {
+      /* v456.4 — 자주 쓰는 메뉴 조작(가로 드래그·스프링 안착)은 스크롤이 아니다.
+         touchmove 마다 body.sg5-scrolling + 요소 클래스 토글(레이아웃·페인트)을 피한다. */
+      if (window.__qsBusy || window.__qsDragTouch) return;
       if (!state) setScrollOff(true), state = true;
       clearTimeout(t);
       t = setTimeout(function () { state = false; setScrollOff(false); }, 180);
