@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="/css/sg5-main.css?v=4561">
+  <link rel="stylesheet" href="/css/sg5-main.css?v=4562">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v456.1";
+      window.SG5_BUILD_VERSION = "v456.2";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -23661,13 +23661,22 @@ var MYE_LUNAR_BITS = [
     function qsSpringTo(targetX, page, v0, fromX, opts) {
       opts = opts || {};
       qsStopSpring();
+      /* 목표를 향하는 초기 속도가 남은 거리에 비해 너무 크면(페이지 끝까지 끌고 빠르게 놓은 경우)
+         스프링이 목표를 지나쳤다 되돌아온다. 오버슈트 없이 단조 감속으로 안착하도록
+         임계 속도 0.9·ζω0·|d0| 로만 제한한다(그보다 작은 보통 플릭은 손가락 속도 그대로). */
+      var vRaw = v0 || 0;
+      var d0 = fromX - targetX;
+      if (d0 !== 0 && vRaw !== 0 && vRaw * d0 < 0) {
+        var vLim = 0.9 * QS_ZETA * QS_W0 * Math.abs(d0);
+        if (Math.abs(vRaw) > vLim) vRaw = (vRaw > 0 ? 1 : -1) * vLim;
+      }
       var st = {
-        targetX: targetX, page: page, x: fromX, v: v0 || 0,
-        lastT: performance.now(), raf: 0, frames: 0, v0: v0 || 0,
+        targetX: targetX, page: page, x: fromX, v: vRaw,
+        lastT: performance.now(), raf: 0, frames: 0, v0: vRaw, vRaw: v0 || 0,
         source: opts.source || 'spring'
       };
       qsSpring = st;
-      window.__qsTrace = [{ t: Math.round(st.lastT), x: +fromX.toFixed(2), v: Math.round(st.v), k: 'start' }];
+      window.__qsTrace = [{ t: Math.round(st.lastT), x: +fromX.toFixed(2), v: Math.round(st.v), vRaw: Math.round(v0 || 0), k: 'start' }];
       if (qsIsReduced()) { qsFinishSpring(st, true); return; }
       if (opts.settling) vp.classList.add('is-settling');
       var tick = function (now) {
