@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v469";
+      window.SG5_BUILD_VERSION = "v470";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -19600,10 +19600,16 @@ var MYE_LUNAR_BITS = [
       function myRead() {
         try {
           var d = JSON.parse(localStorage.getItem(MY_KEY) || 'null');
-          if (d && typeof d.right === 'number' && d.right > 0 && d.price) return d;
+          /* v466 — 저장 기준은 rvSaveMy 와 같은 100만 원 이상. 입력 중 부분값(1원 등)은 카드로 읽지 않는다 */
+          if (d && typeof d.right === 'number' && d.right >= 1000000 && d.price) return d;
         } catch (e) {}
         return null;
       }
+      /* v466 — 예전 버그가 남긴 100만 원 미만 부분값이 저장돼 있으면 지운다 */
+      try {
+        var _myRaw = JSON.parse(localStorage.getItem(MY_KEY) || 'null');
+        if (_myRaw && !(Number(_myRaw.right) >= 1000000)) localStorage.removeItem(MY_KEY);
+      } catch (e) {}
       function typeOf(price) {
         for (var i = 0; i < TYPES.length; i++) if (String(TYPES[i][1]) === String(price)) return TYPES[i];
         return TYPES[1];
@@ -19635,10 +19641,12 @@ var MYE_LUNAR_BITS = [
         if (!card || !setup || !view) return;
         var data = myRead();
         paintStage();
-        if (!data) {
+        /* v466 — 설정 폼을 펼쳐 편집 중(an-open)에는 저장된 값이 있어도 폼을 닫지 않는다.
+           (입력 중 다른 모듈이 rvPaintMy()를 불러 폼이 접히며 포커스가 튕기던 문제) */
+        if (!data || card.classList.contains('an-open')) {
           setup.hidden = false;
           view.hidden = true;
-          card.classList.remove('is-set');
+          card.classList.toggle('is-set', !!data);
           var sel = card.querySelector('.rv-type[data-price="' + myPrice + '"]');
           var all = card.querySelectorAll('.rv-type');
           for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-sel', all[i] === sel);
@@ -19672,20 +19680,21 @@ var MYE_LUNAR_BITS = [
       window.rvSaveMy = function () {
         var input = $('rvRight');
         var card = $('rvMy');
-        if (!input || !card) return;
+        if (!input || !card) return false;
         var digits = String(input.value || '').replace(/[^0-9]/g, '');
         var right = parseInt(digits, 10) || 0;
         if (right < 1000000) {
           myMsg('권리가액을 100만 원 이상 숫자로 입력해 주세요. (예: 200,000,000)');
           try { input.focus(); } catch (e) {}
-          return;
+          return false;
         }
         var sel = card.querySelector('.rv-type.is-sel');
         myPrice = sel ? sel.getAttribute('data-price') : myPrice;
         try { localStorage.setItem(MY_KEY, JSON.stringify({ right: right, price: String(myPrice), ts: Date.now() })); } catch (e) {}
         myMsg('');
-        paintMy();
         card.classList.remove('an-open');
+        paintMy();
+        return true;
       };
 
       window.rvEditMy = function () {
@@ -20687,6 +20696,9 @@ var MYE_LUNAR_BITS = [
         if (open) {
           var input = $('rvRight');
           if (input) { try { input.focus(); } catch (e) {} }
+        } else if (typeof window.rvPaintMy === 'function') {
+          /* v466 — 접을 때 저장된 카드가 있으면 보기 모드로 되돌린다 */
+          try { window.rvPaintMy(); } catch (e) {}
         }
       };
 
@@ -37883,7 +37895,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v329-tidy.js?v=329" defer></script>
 <!-- v330 · 쾌적한 사용환경 2차 — 내 조건 전 계산기 연동 · 터치 44px · 가로 페이드 · 스켈레톤 · 저대비 회색 교정 · 첫 방문 탭 프리워밍 -->
 <!-- v331 · 전체 카드 3중 중복 복제 제거(키커·큰 숫자 ×3) + 전수 정리 · 홈 핵심 수치 빈칸에 총 세대수 -->
-<script src="js/sg5-v330-comfort.js?v=332" defer></script>
+<script src="js/sg5-v330-comfort.js?v=4660" defer></script>
 <script src="js/sg5-v331-dedupe.js?v=362" defer></script>
 <script src="js/sg5-v332-quiet.js?v=332" defer></script>
 <!-- v333 · 네이버 뉴스식 부드러운 좌우 슬라이드 전환 — 탭·서브탭·안쪽 화면이 오른쪽에서 밀려 들어오고 오른쪽으로 밀려 나간다 -->
@@ -37900,7 +37912,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
 <script src="js/sg5-v352-stable.js?v=352.3" defer></script>
-<script src="js/sg5-v358-home.js?v=358.1" defer></script>
+<script src="js/sg5-v358-home.js?v=4661" defer></script>
 <!-- v359 · UI/UX 2차 배치 — 자료·투표 서브탭 3개 · 지도 핵심 보기/가격 확대 · iOS 토큰 · 44px 터치 · FAB 여백 -->
 <script src="js/sg5-v359-uiux2.js?v=3810" defer></script>
 <script src="js/sg5-v360-uiux3.js?v=360" defer></script>

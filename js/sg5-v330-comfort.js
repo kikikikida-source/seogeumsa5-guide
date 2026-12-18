@@ -158,12 +158,15 @@
   function readMy() {
     try {
       var d = JSON.parse(LS(MY_KEY) || 'null');
-      if (d && +d.right > 0) return { right: +d.right, price: String(d.price || '627780000') };
+      /* v466 — 100만 원 미만은 입력 중 부분값(1원 등)으로 보고 내 조건으로 읽지 않는다 */
+      if (d && +d.right >= 1000000) return { right: +d.right, price: String(d.price || '627780000') };
     } catch (e) {}
     return null;
   }
   function writeMy(right, price) {
     right = Math.max(0, Math.round(right || 0));
+    /* v466 — 저장 버튼(rvSaveMy)과 같은 100만 원 기준. 입력 중 부분값으로 저장값을 덮어쓰지 않는다 */
+    if (right < 1000000) return;
     price = String(+price || 627780000);
     LSset(MY_KEY, JSON.stringify({ right: right, price: price, ts: Date.now() }));
     /* 다른 모듈(내보내기·백업·마이페이지)이 읽는 계산기 저장값도 같은 값으로 */
@@ -184,17 +187,29 @@
     if (my) price = my.price;
 
     if (id === 'rvRight') {
+      /* v466 — 입력 중 한 글자('1' 등)를 저장·반영하면 MY BOX 설정 폼이 카드 보기로 바뀌며
+         포커스와 키보드가 튕겼다. 100만 원 이상이 될 때까지는 아무것도 하지 않는다. */
+      var rvVal = num(el.value);
+      if (rvVal < 1000000) return;
       var t = D.querySelector('#rvMy .rv-type.is-sel');
-      writeMy(num(el.value), t ? t.getAttribute('data-price') : (price || '627780000'));
+      writeMy(rvVal, t ? t.getAttribute('data-price') : (price || '627780000'));
     } else if (id === 'assetInput') {
       var act = D.querySelector('.type-tab.active');
-      writeMy(num(el.value), act ? act.getAttribute('data-price') : (price || '627780000'));
+      var asVal = num(el.value);
+      if (asVal < 1000000) return;
+      writeMy(asVal, act ? act.getAttribute('data-price') : (price || '627780000'));
     } else if (id === 'mlcAsset') {
-      writeMy(num(el.value), price || '627780000');
+      var mlcVal = num(el.value);
+      if (mlcVal < 1000000) return;
+      writeMy(mlcVal, price || '627780000');
     } else if (id === 'txcRight') {
-      writeMy(num(el.value) * 10000, price || '627780000');
+      var txcVal = num(el.value) * 10000;
+      if (txcVal < 1000000) return;
+      writeMy(txcVal, price || '627780000');
     } else if (id === 'v4bRight') {
-      writeMy(num(el.value), price || '627780000');
+      var v4Val = num(el.value);
+      if (v4Val < 1000000) return;
+      writeMy(v4Val, price || '627780000');
     } else {
       return;
     }
@@ -234,8 +249,8 @@
       var t = typeByPrice(my.price) || TYPES[1];
       var right = my.right, price = t.price;
 
-      /* MY BOX */
-      if (src !== 'rv' && src !== 'rv-type') {
+      /* MY BOX — rvRight 입력 중에는 설정 폼을 그대로 두고 다른 계산기만 맞춘다(v466) */
+      if (src !== 'rv' && src !== 'rv-type' && src !== 'rvRight') {
         var rv = $('rvRight');
         if (rv && D.activeElement !== rv) rv.value = comma(right);
         var chips = qsa('#rvMy .rv-type');

@@ -153,7 +153,8 @@
   function myData() {
     try {
       var d = JSON.parse(W.localStorage.getItem('sg5_my_home_v1') || 'null');
-      if (d && typeof d.right === 'number' && d.right > 0 && d.price) return d;
+      /* v466 — rvSaveMy 와 같은 100만 원 기준(입력 중 부분값은 내 조건으로 보지 않는다) */
+      if (d && typeof d.right === 'number' && d.right >= 1000000 && d.price) return d;
     } catch (e) {}
     return null;
   }
@@ -657,7 +658,8 @@
       W.rvSaveMy = function () {
         var r = origSave.apply(this, arguments);
         try {
-          if (myData()) {
+          /* v466 — 저장이 막혔을 때(rvSaveMy 가 false)는 시트를 닫지 않는다 */
+          if (r !== false && myData()) {
             var sh = $('sg5MySheet');
             if (sh && !sh.hidden) {
               closeMySheet();
