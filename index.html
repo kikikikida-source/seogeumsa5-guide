@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v463";
+      window.SG5_BUILD_VERSION = "v464";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11213,16 +11213,57 @@ window.SG5Share = (function () {
         return true;
       }
       window.renderNewspaperScrap = renderNewspaperScrap;
+      /* v464 — 검증·다른 스크립트에서도 기사 카드 렌더러를 부를 수 있게 공개한다 */
+      window.sg5RenderArticleClip = renderArticleClip;
+      if (window.SG5Share) window.SG5Share.renderArticleClip = renderArticleClip;
 
       /* ── 상세 모달 ─────────────────────────────────── */
 
       /* ============================================================
          📰 SG5NewsClip — '자세히 보기' 기사 통째로 신문 스크랩 이미지(1080px) 여러 장 생성
          ============================================================ */
+      /* v464 — 이미지 프록시 폴백.
+         GitHub Pages(github.io)는 정적 호스팅이라 /api/img-proxy 가 404 다.
+         그래서 github.io 에서는 CORS(Access-Control-Allow-Origin: *)를 열어 주는 공개 이미지
+         프록시 wsrv.nl 을 먼저 쓰고, 실패하면 images.weserv.nl → 원본(crossOrigin=anonymous) 순서로
+         넘어간다. Vercel 에서는 기존대로 /api/img-proxy 를 먼저 쓰고 실패할 때 같은 폴백을 탄다.
+         · 원본 주소에 ?·& 쿼리가 있으면 encodeURIComponent 로 통째로 감싼다.
+         · 프로토콜 없는 //... 주소는 https://... 로 맞춘다. */
+      function sg5NormalizeImgUrl(url) {
+        var u = String(url == null ? '' : url).trim();
+        if (!u) return '';
+        if (u.indexOf('//') === 0) u = 'https:' + u;
+        return u;
+      }
+
+      function sg5IsGithubPagesHost() {
+        try {
+          return /\.github\.io$/i.test(location.hostname);
+        } catch (e) { return false; }
+      }
+
+      function sg5WsrvImgUrl(url, host) {
+        var u = sg5NormalizeImgUrl(url);
+        if (!/^https?:\/\//i.test(u)) return '';
+        return (host || 'https://wsrv.nl') + '/?url=' + encodeURIComponent(u) + '&n=-1';
+      }
+
+      /* 프록시 후보 목록 — proxyOnly=true 면 원본 주소는 뺀다(<img> onerror 폴백용) */
+      function sg5ImgProxyCandidates(url, proxyOnly) {
+        var u = sg5NormalizeImgUrl(url);
+        if (!u) return [];
+        if (!/^https?:\/\//i.test(u)) return proxyOnly ? [] : [u];
+        var out = [];
+        if (!sg5IsGithubPagesHost()) out.push('/api/img-proxy?url=' + encodeURIComponent(u));
+        out.push(sg5WsrvImgUrl(u, 'https://wsrv.nl'));
+        out.push(sg5WsrvImgUrl(u, 'https://images.weserv.nl'));
+        if (!proxyOnly) out.push(u);
+        return out;
+      }
+
       function sg5ProxyImgUrl(url) {
-        if (!url) return '';
-        if (/^https?:\/\//i.test(url)) return '/api/img-proxy?url=' + encodeURIComponent(url);
-        return url;
+        var c = sg5ImgProxyCandidates(url);
+        return c.length ? c[0] : '';
       }
 
       function sg5EnrichNewsImages(items) {
@@ -11240,6 +11281,7 @@ window.SG5Share = (function () {
         function run(attempt) {
           var missing = pending();
           if (!missing.length) return Promise.resolve();
+          if (sg5IsGithubPagesHost()) return Promise.resolve();   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 */
           // 앞선 조회가 진행 중이면 그 결과가 SG5_NEWS_IMAGE_MAP에 반영된 뒤 다시 계산한다.
           // (그냥 기다리기만 하면 이번에 넘어온 목록은 채워지지 않아 사진이 빠진다)
           if (window._SG5_META_PROMISE) {
@@ -11278,6 +11320,7 @@ window.SG5Share = (function () {
         return new Promise(function (resolve) {
           var img = new Image();
           img.crossOrigin = 'anonymous';
+          try { img.referrerPolicy = 'no-referrer'; } catch (e) {}
           var done = false;
           var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, timeoutMs || 8500);
           img.onload = function () {
@@ -11295,12 +11338,26 @@ window.SG5Share = (function () {
       }
 
       function loadCorsImage(url) {
-        if (!url) return Promise.resolve(null);
-        var proxied = sg5ProxyImgUrl(url);
-        return loadCorsImageOnce(proxied, 8500).then(function (img) {
-          if (img) return img;
-          return loadCorsImageOnce(proxied, 8500);
-        });
+        var cands = sg5ImgProxyCandidates(url);
+        if (!cands.length) return Promise.resolve(null);
+        var idx = 0;
+        function attempt() {
+          if (idx >= cands.length) return Promise.resolve(null);
+          var src = cands[idx];
+          var isFirst = idx === 0;
+          idx++;
+          return loadCorsImageOnce(src, 8500).then(function (img) {
+            if (img) return img;
+            /* 첫 후보(프록시)는 일시적 지연에 대비해 한 번 더 — 그 뒤엔 다음 후보로 넘어간다 */
+            if (isFirst) {
+              return loadCorsImageOnce(src, 7000).then(function (img2) {
+                return img2 || attempt();
+              });
+            }
+            return attempt();
+          });
+        }
+        return attempt();
       }
 
       function wrapLines(ctx, text, maxW) {
@@ -12364,17 +12421,23 @@ window.SG5Share = (function () {
         return html;
       }
 
-      /* 원문 사진이 막혀 있으면 프록시로 한 번 더 시도하고, 그래도 안 되면 사진 칸을 접는다. */
+      /* 원문 사진이 막혀 있으면 프록시(wsrv.nl → images.weserv.nl, Vercel 은 /api/img-proxy 먼저)로
+         차례로 시도하고, 그래도 안 되면 사진 칸을 접는다. */
       function nmWireImage(container, item) {
         if (!container) return;
         var img = container.querySelector('.nm-img');
         var fig = container.querySelector('.nm-figure');
         if (!img || !fig) return;
-        var direct = item && (item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]));
+        var direct = sg5NormalizeImgUrl(item && (item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url])));
         img.onerror = function () {
-          if (direct && !img.dataset.px) {
-            img.dataset.px = '1';
-            img.src = sg5ProxyImgUrl(direct);
+          if (!direct) { fig.hidden = true; return; }
+          var fb = sg5ImgProxyCandidates(direct, true);
+          var idx = parseInt(img.dataset.px || '0', 10) || 0;
+          var cur = img.getAttribute('src') || '';
+          while (idx < fb.length && fb[idx] === cur) idx++;
+          if (idx < fb.length) {
+            img.dataset.px = String(idx + 1);
+            img.src = fb[idx];
           } else {
             fig.hidden = true;
           }
@@ -12385,6 +12448,7 @@ window.SG5Share = (function () {
       function nmEnsureImage(item, container) {
         if (!item || !item.url || !container) return;
         if (item.image || item.img || item.thumbnail || SG5_NEWS_IMAGE_MAP[item.url]) return;
+        if (sg5IsGithubPagesHost()) return;   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 */
         fetch('/api/article-meta?url=' + encodeURIComponent(item.url))
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
