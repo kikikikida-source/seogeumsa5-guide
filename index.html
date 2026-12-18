@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v479.1";
+      window.SG5_BUILD_VERSION = "v480";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -4695,8 +4695,13 @@ window.SG5Share = (function () {
     </section>
   <script>
   /* ── 아실(asil.kr) 전국 실거래·거래량 카드 ─────────────────────────────
-     · 값은 /api/busan-ranking?mode=asil 이 중계한 아실 공개 데이터만 씁니다.
-     · 단지명 검색은 아실 응답 안에서만 거릅니다(서버에서 q 로 넘김).
+     · 값은 아실 공개 데이터만 씁니다. 가공·추정 없음.
+     · Vercel 처럼 서버 함수가 있는 호스트: /api/busan-ranking?mode=asil 중계.
+     · GitHub Pages 처럼 정적 호스팅: 같은 이름의 data/asil/{deal}-{kind}-{area}.json
+       스냅샷을 읽습니다(scripts/update_asil_ranking.py + GitHub Actions 가 하루 1회 갱신).
+       정적 스냅샷은 상위 40(전국 25)으로 자르기 전 아실 전체 행이라, 단지명 검색은
+       화면에서 거른 뒤 자릅니다 — 서버 중계와 같은 결과.
+     · 브라우저가 아실을 직접 부르면 빈 응답이 옵니다(Referer 검사 + CORS 없음) → 정적 파일 경로.
      ─────────────────────────────────────────────────────────────────── */
   (function () {
     'use strict';
@@ -4720,6 +4725,69 @@ window.SG5Share = (function () {
     var ttl = 10 * 60 * 1000;
     var seq = 0;
     var timer = null;
+    /* v480 · GitHub Pages(정적)에서는 서버 함수(/api/*)가 없다 → 정적 스냅샷을 먼저 읽는다. */
+    var ASIL_STATIC = 'data/asil/';
+    var STATIC_HOST = /(^|\.)github\.io$/.test(location.hostname)
+      || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+      || location.protocol === 'file:';
+    var areasStatic = null;
+
+    function asilJson(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    }
+    /* 정적 스냅샷 행 [seq,name,addr,price,priceWon,count,value,yyyymm,m2,floor,delta] → 서버 응답과 같은 모양 */
+    function staticRow(a) {
+      return {
+        seq: a[0], name: a[1], addr: a[2], price: a[3], priceWon: a[4], count: a[5],
+        value: a[6], yyyymm: a[7], m2: a[8], floor: a[9],
+        delta: (typeof a[10] === 'number') ? a[10] : null
+      };
+    }
+    function loadStaticAreas() {
+      if (areasStatic) return Promise.resolve(areasStatic);
+      return asilJson(ASIL_STATIC + 'areas.json').then(function (j) {
+        areasStatic = (j && j.sidos) || [];
+        return areasStatic;
+      });
+    }
+    function staticGugun(sido, cb) {
+      loadStaticAreas().then(function (areas) {
+        for (var i = 0; i < areas.length; i++) {
+          if (areas[i].code === sido) {
+            cb((areas[i].gugun || []).map(function (g) { return { seq: g[0], name: g[1] }; }));
+            return;
+          }
+        }
+      }).catch(function () {});
+    }
+    function loadStatic() {
+      var area = areaCode();
+      var url = ASIL_STATIC + state.deal + '-' + state.kind + '-' + area + '.json';
+      return asilJson(url).then(function (raw) {
+        if (!raw || !raw.ok || !raw.items) throw new Error('empty');
+        var items = raw.items.map(staticRow);
+        var qtext = String(state.q || '').replace(/\s+/g, '').toLowerCase();
+        if (qtext) {
+          items = items.filter(function (it) {
+            return String(it.name || '').replace(/\s+/g, '').toLowerCase().indexOf(qtext) >= 0;
+          });
+        }
+        if (raw.kind === 'count') items.sort(function (a, b) { return b.count - a.count; });
+        else items.sort(function (a, b) { return b.priceWon - a.priceWon; });
+        var top = items.slice(0, area === 'all' ? 25 : 40).map(function (m, i) {
+          return Object.assign({ rank: i + 1 }, m);
+        });
+        return {
+          /* 검색 결과가 0곳이어도 받아 오기는 성공이다 → 응답 없음 대신 ‘결과 없음’ 안내를 띄운다 */
+          ok: true, source: 'asil.kr', kind: raw.kind, deal: raw.deal, area: raw.area,
+          areaLabel: raw.areaLabel || '', period: raw.period, countWindow: raw.countWindow,
+          deltaCompared: raw.deltaCompared, partial: raw.partial, items: top, fetchedAt: raw.fetchedAt
+        };
+      });
+    }
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -4815,9 +4883,17 @@ window.SG5Share = (function () {
       meta.innerHTML = '<span>불러오는 중…</span>';
       skeleton();
       list.setAttribute('aria-busy', 'true');
-      fetch(url, { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
+      var req;
+      if (STATIC_HOST) {
+        /* GitHub Pages — 서버 함수가 없으니 /api 를 부르지 않고 바로 정적 스냅샷 */
+        req = loadStatic();
+      } else {
+        req = fetch(url, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (res) { if (res && res.ok) return res; return loadStatic(); })
+          .catch(function () { return loadStatic(); });
+      }
+      req.then(function (res) {
           if (my !== seq) return;
           if (!res || !res.ok) {
             meta.innerHTML = '<span>' + esc(areaLabel()) + '</span><span>응답 없음</span>';
@@ -4843,16 +4919,24 @@ window.SG5Share = (function () {
       sel.disabled = false;
       var hit = gugunCache[sido];
       if (hit && Date.now() - hit.at < 24 * 3600 * 1000) { fillGugun(hit.list); return; }
+      function applyGugun(res) {
+        if (!res || !res.ok || !res.gugun) return;
+        var list2 = res.gugun;
+        if (sido === '12') list2 = list2.filter(function (g) { return String(g.seq).indexOf('29') === 0; });
+        gugunCache[sido] = { at: Date.now(), list: list2 };
+        if (state.sido === sido) fillGugun(list2);
+      }
+      if (STATIC_HOST) {
+        staticGugun(sido, function (g) { applyGugun({ ok: true, sido: sido, gugun: g }); });
+        return;
+      }
       fetch('/api/busan-ranking?mode=asil&list=1&sido=' + encodeURIComponent(sido), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (!res || !res.ok || !res.gugun) return;
-          var list2 = res.gugun;
-          if (sido === '12') list2 = list2.filter(function (g) { return String(g.seq).indexOf('29') === 0; });
-          gugunCache[sido] = { at: Date.now(), list: list2 };
-          if (state.sido === sido) fillGugun(list2);
-        })
-        .catch(function () {});
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(applyGugun)
+        .catch(function () {
+          /* 서버 함수가 없을 때 — 정적 목록으로 */
+          staticGugun(sido, function (g) { applyGugun({ ok: true, sido: sido, gugun: g }); });
+        });
     }
     function fillGugun(arr) {
       sel.innerHTML = '<option value="">구·군 전체</option>' + arr.map(function (g) {
@@ -29050,6 +29134,8 @@ window.SG5_ZD_LOAD = function () {
     }
 
     function loadLiveRanking(force) {
+      /* v480 — GitHub Pages(정적)에는 /api/busan-ranking 함수가 없다. 404 콘솔 오류를 만들지 않고 내장 목록을 그대로 쓴다. */
+      if (/(^|\.)github\.io$/i.test(location.hostname) || location.protocol === 'file:') return;
       var now = Date.now();
       if (liveFetching) return;
       if (lastLiveFetchAt && now - lastLiveFetchAt < LIVE_COOLDOWN_MS) return;
