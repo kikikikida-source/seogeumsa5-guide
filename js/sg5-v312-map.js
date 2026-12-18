@@ -14,6 +14,8 @@
    ③ 섹션(#location)에 남는 것은 진입 카드 하나 — 지도 카드(.um-card)는 화면 밖에
       전체 크기로 두어 Leaflet 이 크기를 잃지 않게 하고(투명·클릭 차단), 열 때만
       body 로 옮겨 전체화면(.is-fs)으로 보여 줍니다.
+   v457 (2026-12-18) — 진입 카드 일러스트를 사용자 선택 3안(미니멀 3D 단지 블록·교차로 이미지,
+      assets/map-entry-hero.webp)으로 교체하고 다크 모드 밝기·하단 블렌드를 맞췄습니다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -44,8 +46,11 @@
     '  -webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(0.34,1.56,0.64,1);',
     '}',
     '#sg5MapEntryCard:active{transform:scale(.986)}',
-    '#sg5MapEntryCard .mec-art{position:relative;display:block;height:112px;overflow:hidden;background:#EAF1FA}',
-    '#sg5MapEntryCard .mec-art svg{display:block;width:100%;height:100%}',
+    /* v457 · 1안 → 3안(미니멀 3D 단지 블록·교차로 이미지) — 좌상단 배지·중앙 3D 핀·5개 블록이 가려지지 않는 비율
+       (모바일 clamp 하한 116px · 데스크톱 상한 208px 이면 센터 크롭 밴드에 5개 블록이 모두 들어온다) */
+    '#sg5MapEntryCard .mec-art{position:relative;display:block;height:clamp(116px,30vw,208px);overflow:hidden;background:#EAF1FA}',
+    '#sg5MapEntryCard .mec-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}',
+    '#sg5MapEntryCard .mec-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(180deg,rgba(255,255,255,0),var(--card-solid,#fff));pointer-events:none}',
     '#sg5MapEntryCard .mec-tag{',
     '  position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:999px;',
     '  background:rgba(15,41,92,.82);color:#fff;font-size:.56rem;font-weight:900;letter-spacing:-.02em;',
@@ -63,7 +68,9 @@
     '}',
     '#sg5MapEntryCard .mec-cta i{font-style:normal;font-size:.9rem;line-height:1;opacity:.9}',
     ':root[data-theme="dark"] #sg5MapEntryCard{background:#101A2C;border-color:rgba(255,255,255,.1)}',
-    ':root[data-theme="dark"] #sg5MapEntryCard .mec-art{background:#0B1424}',
+    ':root[data-theme="dark"] #sg5MapEntryCard .mec-art,body.dark #sg5MapEntryCard .mec-art{background:#0B1424}',
+    ':root[data-theme="dark"] #sg5MapEntryCard .mec-art img,body.dark #sg5MapEntryCard .mec-art img{filter:brightness(.76) saturate(.9)}',
+    ':root[data-theme="dark"] #sg5MapEntryCard .mec-art::after,body.dark #sg5MapEntryCard .mec-art::after{background:linear-gradient(180deg,rgba(16,26,44,0),#101A2C)}',
 
     /* 상세 시트 — 재개발닷컴 스타일 표 */
     '.jb-kpis.jb-kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}',
@@ -99,40 +106,9 @@
   stageCard();
 
   /* ── 1) 진입 카드 ──────────────────────────────────────────────────── */
-  var ART = '<svg viewBox="0 0 340 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-    + '<defs>'
-    + '<linearGradient id="mecSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEAF9"/><stop offset="1" stop-color="#F2F7FD"/></linearGradient>'
-    + '<linearGradient id="mecSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4F7"/><stop offset="1" stop-color="#E8F2FC"/></linearGradient>'
-    + '</defs>'
-    + '<rect width="340" height="112" fill="url(#mecSky)"/>'
-    + '<path d="M0 84c46-16 78-4 116 6 40 10 78-10 118-14 36-4 68 6 106 14v22H0z" fill="url(#mecSea)"/>'
-    + '<g stroke="#C6D9EE" stroke-width="1.2" fill="none">'
-    + '<path d="M-4 66c52 14 96 6 142-2s96-6 144 4 62 6 92 0"/>'
-    + '<path d="M-4 96c60-12 104 4 152 6s92-12 148-14 46 6 62 8"/>'
-    + '<path d="M58 -6c14 26 10 48 4 70"/><path d="M212 -6c-12 24-8 46-2 68"/>'
-    + '</g>'
-    + '<g>'
-    + '<rect x="86" y="46" width="30" height="34" rx="3" fill="#FFFFFF" stroke="#BBD3EC"/>'
-    + '<rect x="122" y="34" width="34" height="46" rx="3" fill="#F7FBFF" stroke="#B7D0EB"/>'
-    + '<rect x="160" y="50" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#BBD3EC"/>'
-    + '<rect x="190" y="40" width="30" height="40" rx="3" fill="#F2F8FF" stroke="#B7D0EB"/>'
-    + '<rect x="224" y="54" width="24" height="26" rx="3" fill="#FFFFFF" stroke="#BBD3EC"/>'
-    + '</g>'
-    + '<g fill="#8FB6DD" opacity=".7">'
-    + '<rect x="92" y="54" width="5" height="6" rx="1"/><rect x="102" y="54" width="5" height="6" rx="1"/>'
-    + '<rect x="92" y="65" width="5" height="6" rx="1"/><rect x="102" y="65" width="5" height="6" rx="1"/>'
-    + '<rect x="129" y="42" width="6" height="7" rx="1"/><rect x="141" y="42" width="6" height="7" rx="1"/>'
-    + '<rect x="129" y="55" width="6" height="7" rx="1"/><rect x="141" y="55" width="6" height="7" rx="1"/>'
-    + '<rect x="197" y="48" width="6" height="7" rx="1"/><rect x="208" y="48" width="6" height="7" rx="1"/>'
-    + '<rect x="197" y="60" width="6" height="7" rx="1"/><rect x="208" y="60" width="6" height="7" rx="1"/>'
-    + '</g>'
-    + '<g fill="none" stroke="#2F7BF0" stroke-width="2.2" stroke-linejoin="round">'
-    + '<path d="M143 22c0-5.2 4.2-9.4 9.4-9.4S162 16.8 162 22c0 6.6-9.6 14-9.6 14S143 28.6 143 22z"/>'
-    + '<circle cx="152.4" cy="21.4" r="3" fill="#2F7BF0"/>'
-    + '</g>'
-    + '<g fill="#2F7BF0" opacity=".85"><circle cx="70" cy="74" r="3"/><circle cx="242" cy="70" r="3"/><circle cx="278" cy="84" r="3"/><circle cx="52" cy="96" r="2.4"/></g>'
-    + '<g fill="#F97316" opacity=".9"><circle cx="108" cy="88" r="2.6"/><circle cx="196" cy="92" r="2.6"/><circle cx="262" cy="60" r="2.4"/></g>'
-    + '</svg>';
+  /* v457 — 평면 SVG 일러스트를 사용자가 고른 3안(미니멀 3D 단지 블록 & 교차로, sample-f)으로 교체.
+     960×540 WebP(약 11KB) · object-fit:cover 로 꽉 채우고 센터 크롭에서 5개 블록·3D 핀이 모두 보인다. */
+  var ART = '<img class="mec-img" src="assets/map-entry-hero.webp" alt="교차로와 5개 단지 블록, 파란 위치 핀으로 표현한 통합 지도" width="960" height="540" decoding="async" />';
 
   function buildEntry() {
     if (D.getElementById('sg5MapEntryCard')) return;
