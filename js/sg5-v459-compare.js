@@ -12,13 +12,17 @@
        · 59㎡ = 전용 55~63㎡, 그 달 3건 이상일 때 중위가 (원자료 s·j 에서 계산)
        · 전체  = 매매 ms[2](거래가 있는 달) · 전세 mj[2](그 달 3건 이상)
        · 계약해제 거래는 원자료(국토부 CSV)에서 이미 빠져 있다.
+       · 평당가(v460) = 공급면적 환산 기준(전용률 73%). 전용면적만 있는 국토부 실거래에서
+         공급평 = 전용㎡ ÷ 0.73 ÷ 3.3058 로 환산하고, 선택한 평형대(84㎡·59㎡·전체)의
+         최근 6개월(2026.06~11) 매매 거래만으로 중위 평당가와 직전 6개월 대비 등락률을 계산한다.
+       · 최근 거래가(v460) = 선택 평형대의 가장 최근 계약 1건(계약일 최신, 같은 날은 높은 금액).
      거래가 없거나 표본이 부족한 달은 선을 억지로 잇지 않고 빈 구간으로 둔다.
 
    ─ 기능
      · 초성(ㄹㅁㅇㅍㄹㅅㅌㅈ → 래미안포레스티지)·부분일치 단지 선택기 + 추천 프리셋 3쌍
      · 매매 추이 | 전세 추이 × 84㎡ | 59㎡ | 전체 — Catmull-Rom 베이지 곡선 두 겹
      · 차트를 짚거나 옆으로 끌면 그 달의 두 단지 시세 + 가격 갭 플로팅 툴팁
-     · 핵심 지표 비교 — 최근 3개월 중위가 격차, 6개월 평당가·등락률, 전세가율, 세대수, 준공, 거래량
+     · 핵심 지표 비교 — 최근 거래가 격차(선택 평형의 최신 계약), 6개월 평당가(공급면적 환산)·등락률, 전세가율, 세대수, 준공, 거래량
      · 노란 `카톡으로 공유` — 1080px PNG 카드(겹친 차트 + 비교표) 미리보기 → 카톡 보내기/저장
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -175,6 +179,43 @@
     return o.n ? '표본 부족 (' + o.n + '건)' : '거래 없음';
   }
 
+  /* ── v460 · 공급면적 환산 평당가 · 최근 거래가 ───────────────────────── */
+  /* 전용률 73% — 사이트 전체 평당가 단일 상수(scripts/build_market_treemap.py·data/apts 와同一) */
+  var SUPPLY_EFF = 0.73;
+  function wonPerPyeong(priceMan, areaM2) {
+    return priceMan / (areaM2 / SUPPLY_EFF / 3.3058);
+  }
+  /* 최근 거래가 — 선택 평형대의 가장 최근 실거래 1건 (계약일 최신, 같은 날은 높은 금액) */
+  function latestTx(apt, kind, band) {
+    var raw = rawOf(apt, kind), best = null;
+    for (var i = 0; i < raw.length; i++) {
+      var r = raw[i];
+      if (!inBand(r[2], band)) continue;
+      if (!best || r[0] > best[0] || (r[0] === best[0] && r[1] > best[1])) best = r;
+    }
+    if (!best) return { v: null, date: null, a: null, floor: null, n: 0 };
+    return { v: best[1] / 10000, date: best[0], a: best[2], floor: best[3], n: 1 };
+  }
+  function txSub(t) {
+    if (t.v == null) return '거래 없음';
+    var out = t.date.replace(/-/g, '.') + ' · ' + trimNum(t.a, 1) + '㎡';
+    if (t.floor) out += '\n' + t.floor + '층';
+    return out;
+  }
+  /* 최근 6개월 평당가(공급면적 환산) — 선택 평형대 매매 거래만 (최근 2026.06~11 / 직전 ~2026.05) */
+  function pyeongStats(apt, band) {
+    var raw = rawOf(apt, 'sale'), late = [], early = [];
+    for (var i = 0; i < raw.length; i++) {
+      var r = raw[i];
+      if (!inBand(r[2], band)) continue;
+      if (r[0] >= '2026-06-01' && r[0] <= '2026-11-30') late.push(wonPerPyeong(r[1], r[2]));
+      else if (r[0] >= '2025-12-18' && r[0] <= '2026-05-31') early.push(wonPerPyeong(r[1], r[2]));
+    }
+    var pp = late.length ? median(late) : null, ppPre = early.length ? median(early) : null;
+    var chg = (pp != null && ppPre) ? Math.round((pp / ppPre - 1) * 1000) / 10 : null;
+    return { pp: pp, ppPre: ppPre, chg: chg, nLate: late.length, nPre: early.length };
+  }
+
   /* ── 비교 수치 ───────────────────────────────────────────────────────── */
   function cmpDiff(av, bv, unit, digits, noRel) {
     if (av == null || bv == null) return null;
@@ -189,24 +230,24 @@
   function computeMetrics() {
     if (!S.aptA || !S.aptB || !S.a || !S.b) return null;
     var a = S.aptA, b = S.aptB, ia = S.a, ib = S.b, band = S.band, bl = BANDS[band] || band;
-    var last3 = MONTHS.slice(-3);
-    var sa = pooled(a, 'sale', band, last3), sb = pooled(b, 'sale', band, last3);
-    var ja = pooled(a, 'jeonse', band, last3), jb = pooled(b, 'jeonse', band, last3);
-    var pa = ia.p, pb = ib.p, ca = ia.ch, cb = ib.ch;
+    var sa = latestTx(a, 'sale', band), sb = latestTx(b, 'sale', band);
+    var ja = latestTx(a, 'jeonse', band), jb = latestTx(b, 'jeonse', band);
+    var psa = pyeongStats(a, band), psb = pyeongStats(b, band);
+    var pa = psa.pp, pb = psb.pp, ca = psa.chg, cb = psb.chg;
     var ra = a.st ? a.st.avgJR : null, rb = b.st ? b.st.avgJR : null;
     var ha = (a.k && a.k.hh) || ia.hh || null, hb = (b.k && b.k.hh) || ib.hh || null;
     var ua = (a.k && a.k.ud) || (ia.y ? ia.y : null), ub = (b.k && b.k.ud) || (ib.y ? ib.y : null);
     var rows = [];
-    rows.push({ l: '최근 3개월 매매 중위가', sub: bl + ' · 2026.09~11',
-      a: sa.v != null ? fmtEok(sa.v) : null, aSub: subOf(sa), b: sb.v != null ? fmtEok(sb.v) : null, bSub: subOf(sb),
+    rows.push({ l: '최근 매매 거래가', sub: bl + ' · 최신 계약일',
+      a: sa.v != null ? fmtEok(sa.v) : null, aSub: txSub(sa), b: sb.v != null ? fmtEok(sb.v) : null, bSub: txSub(sb),
       diff: cmpDiff(sa.v, sb.v, '억', 2) });
-    rows.push({ l: '최근 3개월 전세 중위가', sub: bl + ' · 2026.09~11',
-      a: ja.v != null ? fmtEok(ja.v) : null, aSub: subOf(ja), b: jb.v != null ? fmtEok(jb.v) : null, bSub: subOf(jb),
+    rows.push({ l: '최근 전세 거래가', sub: bl + ' · 최신 계약일',
+      a: ja.v != null ? fmtEok(ja.v) : null, aSub: txSub(ja), b: jb.v != null ? fmtEok(jb.v) : null, bSub: txSub(jb),
       diff: cmpDiff(ja.v, jb.v, '억', 2) });
-    rows.push({ l: '최근 6개월 평당가', sub: '매매 거래 중위',
-      a: pa != null ? nfmt(pa) + '만원' : null, aSub: pa != null ? '만원/평' : '', b: pb != null ? nfmt(pb) + '만원' : null, bSub: pb != null ? '만원/평' : '',
+    rows.push({ l: '최근 6개월 평당가', sub: bl + ' · 매매 거래 중위',
+      a: pa != null ? nfmt(pa) + '만원' : null, aSub: pa != null ? '만원/평 · 공급면적' : '표본 없음', b: pb != null ? nfmt(pb) + '만원' : null, bSub: pb != null ? '만원/평 · 공급면적' : '표본 없음',
       diff: cmpDiff(pa, pb, '만원', 0) });
-    rows.push({ l: '최근 6개월 평당가 등락률', sub: '직전 6개월 대비',
+    rows.push({ l: '최근 6개월 평당가 등락률', sub: bl + ' · 직전 6개월 대비',
       a: ca != null ? sgn(ca) + '%' : null, aSub: '', b: cb != null ? sgn(cb) + '%' : null, bSub: '',
       diff: cmpDiff(ca, cb, '%p', 1, true) });
     rows.push({ l: '전세가율', sub: '84㎡ 월별 평균',
@@ -222,7 +263,7 @@
       a: ia.k != null ? nfmt(ia.k) + '건' : null, aSub: '', b: ib.k != null ? nfmt(ib.k) + '건' : null, bSub: '',
       diff: cmpDiff(ia.k, ib.k, '건', 0) });
     var ga = S.kind === 'sale' ? sa : ja, gb = S.kind === 'sale' ? sb : jb;
-    return { rows: rows, gap: { a: ga.v, b: gb.v, nA: ga.n, nB: gb.n, diff: cmpDiff(ga.v, gb.v, '억', 2), kind: S.kind, band: band, bandLabel: bl } };
+    return { rows: rows, gap: { a: ga.v, b: gb.v, dateA: ga.date, dateB: gb.date, diff: cmpDiff(ga.v, gb.v, '억', 2), kind: S.kind, band: band, bandLabel: bl } };
   }
 
   /* ── 스타일 ─────────────────────────────────────────────────────────── */
@@ -491,7 +532,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       + '<button type="button" class="ghost" id="cmpSaveBtn">이미지 저장</button>'
       + '<div class="cmp-msg" id="cmpMsg" role="status" aria-live="polite"></div>'
       + '</div>'
-      + '<p class="cmp-foot">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025-12-18~2026-12-17, 계약해제 제외) · K-apt 공개 단지정보 · 2026.12.17 기준. 월별 중위가는 그 달 전용 80~86㎡(84㎡)·55~63㎡(59㎡) 거래가 3건 이상일 때만 표시하며, 거래가 없거나 표본이 부족한 달은 선을 잇지 않고 비워 둡니다.</p>'
+      + '<p class="cmp-foot">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025-12-18~2026-12-17, 계약해제 제외) · K-apt 공개 단지정보 · 2026.12.17 기준. 평당가는 공급면적 환산 기준(전용률 73% 적용: 공급평 = 전용㎡ ÷ 0.73 ÷ 3.3058)의 3.3㎡당 가격이며, 거래가 없거나 표본이 부족한 달은 차트 선을 잇지 않고 비워 둡니다.</p>'
       + '</div></div>';
     D.body.appendChild(el);
     watchLock(el);
@@ -653,7 +694,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     }
     var t = $('cmpChartTitle'), sub = $('cmpChartSub');
     if (t) t.textContent = KINDS[S.kind] + ' 추이 · ' + BANDS[S.band];
-    if (sub) sub.textContent = '2026.01~11 월별 중위 · 억';
+    if (sub) sub.textContent = '2026.01~11 월별 시세 · 억';
   }
   function lastVal(series) { for (var i = series.length - 1; i >= 0; i--) if (series[i]) return series[i]; return null; }
   function renderLegend() {
@@ -713,10 +754,10 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     var vals = [];
     for (var i = 0; i < A.length; i++) if (A[i]) vals.push(A[i].v);
     for (var j = 0; j < B.length; j++) if (B[j]) vals.push(B[j].v);
-    var noteTxt = '선은 그 달 <b>중위가</b>입니다(84㎡·59㎡는 그 달 3건 이상, 매매 전체는 거래가 있는 달, 전세 전체는 3건 이상). 거래가 없거나 표본이 부족한 달은 선을 잇지 않고 비워 두며, 표본이 한 달만 있는 곳은 점 하나로만 표시합니다. <b>차트를 짚거나 옆으로 끌면</b> 그 달의 두 단지 시세와 가격 갭이 뜹니다.';
+    var noteTxt = '<b>차트를 짚거나 옆으로 끌면</b> 그 달의 시세와 가격 갭이 뜹니다.';
     if (!vals.length) {
       S.chart = null;
-      slot.innerHTML = '<div class="cmp-empty">2026년 1~11월에 두 단지 모두 <b>' + esc(BANDS[S.band]) + ' ' + KINDS[S.kind] + '</b> 표본(월 3건 이상)이 없어 추이를 그리지 않습니다.<br>다른 평형이나 전세 탭을 눌러 보세요.</div>';
+      slot.innerHTML = '<div class="cmp-empty">2026년 1~11월에 두 단지 모두 <b>' + esc(BANDS[S.band]) + ' ' + KINDS[S.kind] + '</b> 표본이 없어 추이를 그리지 않습니다.<br>다른 평형이나 전세 탭을 눌러 보세요.</div>';
       if (note) note.innerHTML = noteTxt;
       return;
     }
@@ -774,7 +815,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     svg += lineOf(rB, 'var(--cmp-b)');
     var xs = []; for (var xi = 0; xi < MONTHS.length; xi++) xs.push(X(xi));
     S.chart = { wd: Wd, h: H, T: T, Bot: T + plotH, xs: xs, A: A, B: B, idx: 0, mn: mn, mx: mx };
-    var aria = S.a.n + '와 ' + S.b.n + '의 ' + BANDS[S.band] + ' ' + KINDS[S.kind] + ' 월별 중위가 비교 차트. 좌우 화살표로 달을 옮겨 값을 볼 수 있습니다.';
+    var aria = S.a.n + '와 ' + S.b.n + '의 ' + BANDS[S.band] + ' ' + KINDS[S.kind] + ' 월별 시세 비교 차트. 좌우 화살표로 달을 옮겨 값을 볼 수 있습니다.';
     slot.innerHTML = '<div class="cmp-chart" id="cmpChart" data-cmp-chart="1" tabindex="0" role="img" aria-label="' + esc(aria) + '">'
       + '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="100%" style="display:block;width:100%;height:auto">' + svg + '</svg>'
       + '<div class="cmp-rule" aria-hidden="true"></div>'
@@ -851,18 +892,17 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     var M = computeMetrics();
     if (!M) { box.innerHTML = ''; return; }
     var g = M.gap, bl = g.bandLabel;
-    var kindLbl = g.kind === 'sale' ? '매매' : '전세 보증금';
     var html = '<div class="cmp-card-h"><h3>핵심 지표 비교</h3><span>2026.12.17 기준 · 계약해제 제외</span></div>';
-    html += '<div class="cmp-gapbox"><small>최근 3개월 ' + kindLbl + ' 중위가 격차 · ' + esc(bl) + '</small>';
+    html += '<div class="cmp-gapbox"><small>최근 ' + (g.kind === 'sale' ? '매매' : '전세') + ' 거래가 격차 · ' + esc(bl) + '</small>';
     if (g.a != null && g.b != null) {
-      html += '<b class="big">' + (g.diff && g.diff.dir !== 0 ? esc(g.diff.txtPlain) : '두 단지 중위가가 같아요') + '</b>';
+      html += '<b class="big">' + (g.diff && g.diff.dir !== 0 ? esc(g.diff.txtPlain) : '두 단지 거래가가 같아요') + '</b>';
       var mxn = Math.max(g.a, g.b) || 1;
       html += '<div class="cmp-gapbars">'
         + '<div class="cmp-gbar"><span>' + esc(shortName(S.a.n)) + '</span><div class="trk"><i class="fil" style="width:' + Math.max(6, g.a / mxn * 100).toFixed(1) + '%;background:var(--cmp-a)"></i></div><b>' + fmtEok(g.a) + '</b></div>'
         + '<div class="cmp-gbar"><span>' + esc(shortName(S.b.n)) + '</span><div class="trk"><i class="fil" style="width:' + Math.max(6, g.b / mxn * 100).toFixed(1) + '%;background:var(--cmp-b)"></i></div><b>' + fmtEok(g.b) + '</b></div>'
         + '</div>';
     } else {
-      html += '<b class="big na">한쪽 표본이 부족해 격차를 계산하지 못했어요</b>';
+      html += '<b class="big na">한쪽 최근 거래가 없어 격차를 계산하지 못했어요</b>';
       html += '<div class="cmp-gapbars">'
         + '<div class="cmp-gbar"><span>' + esc(shortName(S.a.n)) + '</span><div class="trk"><i class="fil" style="width:' + (g.a != null ? Math.max(6, g.a / Math.max(g.a, g.b || 0) * 100).toFixed(1) : 0) + '%;background:var(--cmp-a)"></i></div><b>' + (g.a != null ? fmtEok(g.a) : '—') + '</b></div>'
         + '<div class="cmp-gbar"><span>' + esc(shortName(S.b.n)) + '</span><div class="trk"><i class="fil" style="width:' + (g.b != null ? Math.max(6, g.b / Math.max(g.a || 0, g.b) * 100).toFixed(1) : 0) + '%;background:var(--cmp-b)"></i></div><b>' + (g.b != null ? fmtEok(g.b) : '—') + '</b></div>'
@@ -876,12 +916,13 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     M.rows.forEach(function (r) {
       html += '<div class="cmp-trow" role="row">'
         + '<div class="cmp-tl" role="rowheader">' + esc(r.l) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>'
-        + '<div class="cmp-tv a" role="cell"><b' + (r.a == null ? ' class="na"' : '') + '>' + esc(r.a == null ? '—' : r.a) + '</b>' + (r.aSub ? '<small>' + esc(r.aSub) + '</small>' : '') + '</div>'
-        + '<div class="cmp-tv b" role="cell"><b' + (r.b == null ? ' class="na"' : '') + '>' + esc(r.b == null ? '—' : r.b) + '</b>' + (r.bSub ? '<small>' + esc(r.bSub) + '</small>' : '') + '</div>'
+        + '<div class="cmp-tv a" role="cell"><b' + (r.a == null ? ' class="na"' : '') + '>' + esc(r.a == null ? '—' : r.a) + '</b>' + (r.aSub ? '<small>' + esc(r.aSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
+        + '<div class="cmp-tv b" role="cell"><b' + (r.b == null ? ' class="na"' : '') + '>' + esc(r.b == null ? '—' : r.b) + '</b>' + (r.bSub ? '<small>' + esc(r.bSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
         + (r.diff ? '<div class="cmp-tdiff">' + esc(r.diff.txtPlain) + '</div>' : '')
         + '</div>';
     });
     html += '</div>';
+    html += '<p class="cmp-note">최근 거래가는 선택한 평형의 가장 최근 계약 1건입니다. 평당가는 공급면적 환산 기준(전용률 73% 적용)입니다.</p>';
     box.innerHTML = html;
   }
 
@@ -1020,7 +1061,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       /* 푸터 문구는 폭(968)에 맞춰 줄바꿈 */
       font(21, 600);
       var footLines = wrapText('출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025.12.18~2026.12.17, 계약해제 제외) · K-apt 공개 단지정보 · 2026.12.17 기준', 968)
-        .concat(wrapText('월별 중위가는 그 달 전용 80~86㎡(84㎡)·55~63㎡(59㎡) 거래가 3건 이상일 때만 표시하며, 거래가 없거나 표본이 부족한 달은 선을 잇지 않습니다.', 968));
+        .concat(wrapText('평당가는 공급면적 환산 기준(전용률 73% 적용: 공급평 = 전용㎡ ÷ 0.73 ÷ 3.3058)이며, 거래가 없거나 표본이 부족한 달은 차트 선을 잇지 않습니다.', 968));
       var total = FOOT_Y + 28 + (footLines.length + 1) * 32 + 14;
       cv.width = CWD; cv.height = total;
       ctx = cv.getContext('2d');
@@ -1039,11 +1080,11 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
         font(44, 800); ctx.fillText(ellipsis(aFull, 968), 56, 138);
         font(40, 800); ctx.fillText(ellipsis('vs ' + bFull, 968), 56, 194);
         font(24, 600); ctx.fillStyle = 'rgba(255,255,255,.92)';
-        ctx.fillText(kindTxt + ' 추이 · ' + bandTxt + ' 월별 중위가 · 2026.01~11 · 국토교통부 실거래(계약일 기준)', 56, 236);
+        ctx.fillText(kindTxt + ' 추이 · ' + bandTxt + ' 월별 시세 · 2026.01~11 · 국토교통부 실거래(계약일 기준)', 56, 236);
       } else {
         ctx.fillText(title, 56, 152);
         font(24, 600); ctx.fillStyle = 'rgba(255,255,255,.92)';
-        ctx.fillText(kindTxt + ' 추이 · ' + bandTxt + ' 월별 중위가 · 2026.01~11 · 국토교통부 실거래(계약일 기준)', 56, 206);
+        ctx.fillText(kindTxt + ' 추이 · ' + bandTxt + ' 월별 시세 · 2026.01~11 · 국토교통부 실거래(계약일 기준)', 56, 206);
       }
       /* 범례 카드 */
       ctx.fillStyle = '#fff'; rr(56, LEG_Y, 968, LEG_H, 30); ctx.fill();
@@ -1056,19 +1097,19 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
         ctx.textAlign = 'right';
         font(34, 800); ctx.fillStyle = '#1D1D1F'; ctx.fillText(valTxt, 992, yy);
         var vw = ctx.measureText(valTxt).width;
-        font(21, 700); ctx.fillStyle = '#6E6E73'; ctx.fillText('최근 3개월 중위', 992 - vw - 14, yy - 2);
+        font(21, 700); ctx.fillStyle = '#6E6E73'; ctx.fillText('최근 거래가', 992 - vw - 14, yy - 2);
         ctx.textAlign = 'left';
       }
-      var sA = pooled(S.aptA, 'sale', S.band, MONTHS.slice(-3)), sB = pooled(S.aptB, 'sale', S.band, MONTHS.slice(-3));
-      var jA = pooled(S.aptA, 'jeonse', S.band, MONTHS.slice(-3)), jB = pooled(S.aptB, 'jeonse', S.band, MONTHS.slice(-3));
+      var sA = latestTx(S.aptA, 'sale', S.band), sB = latestTx(S.aptB, 'sale', S.band);
+      var jA = latestTx(S.aptA, 'jeonse', S.band), jB = latestTx(S.aptB, 'jeonse', S.band);
       var gA = S.kind === 'sale' ? sA : jA, gB = S.kind === 'sale' ? sB : jB;
-      legRow(LEG_Y + 46, 'A', aFull, '#007AFF', '#0066CC', '#FFFFFF', gA.v != null ? fmtEok(gA.v) : '표본 부족');
-      legRow(LEG_Y + 94, 'B', bFull, '#FF9500', '#FF9500', '#1D1D1F', gB.v != null ? fmtEok(gB.v) : '표본 부족');
+      legRow(LEG_Y + 46, 'A', aFull, '#007AFF', '#0066CC', '#FFFFFF', gA.v != null ? fmtEok(gA.v) : '거래 없음');
+      legRow(LEG_Y + 94, 'B', bFull, '#FF9500', '#FF9500', '#1D1D1F', gB.v != null ? fmtEok(gB.v) : '거래 없음');
       /* 차트 제목 */
       font(32, 800); ctx.fillStyle = '#1D1D1F'; ctx.textAlign = 'left';
-      ctx.fillText('① ' + kindTxt + ' 월별 중위가 (억)', 56, CH_TITLE_Y);
+      ctx.fillText('① ' + kindTxt + ' 월별 시세 (억)', 56, CH_TITLE_Y);
       font(22, 700); ctx.fillStyle = '#6E6E73'; ctx.textAlign = 'right';
-      ctx.fillText('2026.01~11 · ' + bandTxt + ' · 월별 중위', 1024, CH_TITLE_Y);
+      ctx.fillText('2026.01~11 · ' + bandTxt, 1024, CH_TITLE_Y);
       ctx.textAlign = 'left';
       /* 차트 패널 */
       ctx.fillStyle = '#fff'; rr(56, CH_Y, 968, CH_H, 30); ctx.fill();
@@ -1081,11 +1122,11 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       /* 격차 카드 */
       ctx.fillStyle = '#fff'; rr(56, GAP_Y, 968, GAP_H, 30); ctx.fill();
       font(24, 700); ctx.fillStyle = '#6E6E73'; ctx.textAlign = 'left';
-      ctx.fillText('최근 3개월 ' + (S.kind === 'sale' ? '매매' : '전세 보증금') + ' 중위가 격차 · ' + bandTxt, 88, GAP_Y + 52);
+      ctx.fillText('최근 ' + (S.kind === 'sale' ? '매매' : '전세') + ' 거래가 격차 · ' + bandTxt, 88, GAP_Y + 52);
       var gdiff = M.gap.diff;
       if (gA.v != null && gB.v != null) {
         font(54, 800); ctx.fillStyle = '#1D1D1F';
-        var gapAmt = gdiff && gdiff.dir !== 0 ? fmtEok(Math.abs(S.kind === 'sale' ? sA.v - sB.v : jA.v - jB.v)) : '0억';
+        var gapAmt = gdiff && gdiff.dir !== 0 ? fmtEok(Math.abs(gA.v - gB.v)) : '0억';
         ctx.fillText(gdiff && gdiff.dir !== 0 ? gapAmt : '두 단지 같음', 88, GAP_Y + 118);
         if (gdiff && gdiff.dir !== 0) {
           var gw = ctx.measureText(gapAmt).width;
@@ -1097,7 +1138,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
         ctx.fillText('A ' + fmtEok(gA.v) + ' · B ' + fmtEok(gB.v), 992, GAP_Y + 118);
         ctx.textAlign = 'left';
       } else {
-        font(36, 800); ctx.fillStyle = '#1D1D1F'; ctx.fillText('한쪽 표본이 부족해 격차를 계산하지 못했어요', 88, GAP_Y + 114);
+        font(36, 800); ctx.fillStyle = '#1D1D1F'; ctx.fillText('한쪽 최근 거래가 없어 격차를 계산하지 못했어요', 88, GAP_Y + 114);
       }
       /* 핵심 지표 표 */
       font(32, 800); ctx.fillStyle = '#1D1D1F'; ctx.textAlign = 'left';
@@ -1110,17 +1151,20 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       var hy = MT_Y + 54;
       font(25, 800); ctx.fillStyle = '#1D1D1F';
       ctx.fillText('지표', COL_L, hy);
-      /* A · B 머리글 (태그 + 이름) */
-      ctx.textAlign = 'right';
-      font(25, 800); ctx.fillText(ellipsis(aShort, 300), COL_A, hy);
-      var aw = ctx.measureText(ellipsis(aShort, 300)).width;
-      ctx.fillStyle = '#0066CC'; rr(COL_A - aw - 44, hy - 26, 36, 34, 10); ctx.fill();
-      font(21, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('A', COL_A - aw - 26, hy - 2);
-      ctx.textAlign = 'right'; font(25, 800); ctx.fillStyle = '#1D1D1F'; ctx.fillText(ellipsis(bShort, 300), COL_B, hy);
-      var bw = ctx.measureText(ellipsis(bShort, 300)).width;
-      ctx.fillStyle = '#FF9500'; rr(COL_B - bw - 44, hy - 26, 36, 34, 10); ctx.fill();
-      font(21, 800); ctx.fillStyle = '#1D1D1F'; ctx.textAlign = 'center'; ctx.fillText('B', COL_B - bw - 26, hy - 2);
-      ctx.textAlign = 'left';
+      /* A · B 머리글 (태그 + 이름) — 이름이 길면 칸 안에 들어오도록 글자를 줄이고, 그래도 넘치면 말줄임 */
+      function headCell(txt, rightX, maxW, tag, tagBg, tagInk, ink) {
+        var sz = 25;
+        font(sz, 800);
+        while (sz > 13 && ctx.measureText(txt).width > maxW) { sz -= 1; font(sz, 800); }
+        var t = ctx.measureText(txt).width > maxW ? ellipsis(txt, maxW) : txt;
+        var w = ctx.measureText(t).width;
+        ctx.textAlign = 'right'; font(sz, 800); ctx.fillStyle = ink; ctx.fillText(t, rightX, hy);
+        ctx.fillStyle = tagBg; rr(rightX - w - 44, hy - 26, 36, 34, 10); ctx.fill();
+        font(21, 800); ctx.fillStyle = tagInk; ctx.textAlign = 'center'; ctx.fillText(tag, rightX - w - 26, hy - 2);
+        ctx.textAlign = 'left';
+      }
+      headCell(aShort, COL_A, 270, 'A', '#0066CC', '#FFFFFF', '#1D1D1F');
+      headCell(bShort, COL_B, 230, 'B', '#FF9500', '#1D1D1F', '#1D1D1F');
       M.rows.forEach(function (r, i) {
         var ry = MT_Y + 92 + i * ROW_H;
         ctx.strokeStyle = '#EFEFF4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(COL_L, ry); ctx.lineTo(992, ry); ctx.stroke();
@@ -1251,9 +1295,10 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     var out = '[두 단지 시세 겹쳐보기 · 2026.12.17 기준]\n';
     out += '· A ' + S.a.n + ' (' + S.a.g + ' ' + S.a.d + ')\n';
     out += '· B ' + S.b.n + ' (' + S.b.g + ' ' + S.b.d + ')\n';
-    var r0 = M.rows[0], r1 = M.rows[1], r3 = M.rows[3], r4 = M.rows[4];
-    out += '· 최근 3개월 매매 중위가(' + bl + '): A ' + (r0.a || '—') + ' · B ' + (r0.b || '—') + (r0.diff ? ' → ' + r0.diff.txtPlain : '') + '\n';
-    out += '· 최근 3개월 전세 중위가(' + bl + '): A ' + (r1.a || '—') + ' · B ' + (r1.b || '—') + '\n';
+    var r0 = M.rows[0], r1 = M.rows[1], r2 = M.rows[2], r3 = M.rows[3], r4 = M.rows[4];
+    out += '· 최근 매매 거래가(' + bl + '): A ' + (r0.a || '—') + ' · B ' + (r0.b || '—') + (r0.diff ? ' → ' + r0.diff.txtPlain : '') + '\n';
+    out += '· 최근 전세 거래가(' + bl + '): A ' + (r1.a || '—') + ' · B ' + (r1.b || '—') + (r1.diff ? ' → ' + r1.diff.txtPlain : '') + '\n';
+    out += '· 최근 6개월 평당가(' + bl + ', 공급면적 환산): A ' + (r2.a || '—') + ' · B ' + (r2.b || '—') + '\n';
     out += '· 평당가 등락률(6개월): A ' + (r3.a || '—') + ' · B ' + (r3.b || '—') + '\n';
     out += '· 전세가율(84㎡): A ' + (r4.a || '—') + ' · B ' + (r4.b || '—') + '\n';
     out += '출처: 국토교통부 실거래가 공개시스템(계약해제 제외) · K-apt\n';

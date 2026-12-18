@@ -513,7 +513,7 @@
     html += treemapHtml(tl);
     html += '<div class="md-legend"><span><i style="background:#FF5E3A"></i>상승 1%↑</span><span><i style="background:#FF9500"></i>상승</span><span><i style="background:#8E8E93"></i>보합</span><span><i style="background:#007AFF"></i>하락</span><span><i style="background:#5856D6"></i>하락 6%↓</span></div>';
     html += '<p class="md-note"><b>블록 크기 = 최근 12개월 거래 건수</b>, 색 = 직전 6개월(2025.12.18~2026.05) 대비 최근 6개월(2026.06~11) 평당가 중위값 등락률. '
-      + '전용면적 전체 거래의 평당가 기준이며 계약해제 건은 뺐습니다.</p>';
+      + '공급면적 환산 기준(전용률 73% 적용)의 전용면적 전체 거래 평당가 기준이며 계약해제 건은 뺐습니다.</p>';
     html += '<p class="md-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 2026-12-17 내려받음). '
       + '시도별 자료제공 계약일자 범위가 최대 1년이라 등락률은 6개월 대 6개월로 산출했습니다.</p>';
     html += '</section>';

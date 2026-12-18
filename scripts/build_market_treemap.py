@@ -16,7 +16,8 @@
 ■ 집계 규칙 (기존 28개 값과 같은 기준 — 2026-12-18 기존 28개 전부 대조해 일치 확인)
   · 계약해제(해제사유발생일이 '-' 가 아닌 건) 제외
   · 단지 = 구·군 + 법정동 + 단지명 (같은 이름이 다른 동에 있으면 다른 단지)
-  · 평당가 = 전용면적 전체 거래의 `거래금액 ÷ (전용면적/3.3058)` 중위값
+  · 평당가 = 공급면적 환산 기준(전용률 73%) — 전용면적 전체 거래의
+              `거래금액 ÷ (전용면적 ÷ 0.73 ÷ 3.3058)` 중위값 (v460)
   · 직전 6개월 = 2025-12-18 ~ 2026-05-31, 최근 6개월 = 2026-06-01 ~ 2026-11-30
   · 등락률 = (최근 중위값 ÷ 직전 중위값 − 1) × 100, 소수 1자리 (반올림 전 값으로 계산)
   · n(블록 크기) = 최근 12개월(2025-12-18 ~ 2026-12-17) 전체 면적 거래 건수
@@ -45,6 +46,8 @@ G2 = {'동래구', '연제구', '금정구', '부산진구'}
 GROUPS = ['해운대·수영·남구·기장', '동래·연제·금정·부산진', '북·사하·사상·강서·원도심']
 TARGET = {GROUPS[0]: 34, GROUPS[1]: 33, GROUPS[2]: 33}
 MIN_N = 10          # 구간별 최소 거래 건수
+SUPPLY_EFF = 0.73   # v460 — 공급면적 환산 전용률(단일 상수). 공급면적(평) = 전용면적(㎡) ÷ 0.73 ÷ 3.3058
+PYEONG_NOTE = '평당가는 공급면적 환산 기준(전용률 73% 적용: 공급면적 = 전용면적 ÷ 0.73)의 3.3㎡당 가격'
 EXTRA_GU = {'동구'}   # v456 — 권역 상위에 밀려 빠진 구·군도 두 구간 10건 이상 단지는 모두 더한다
 
 
@@ -107,7 +110,7 @@ def collect(src):
             c['all'] += 1
             if ym == '202512' and int(day or 0) < 18:
                 continue                                   # 12월 1~17일은 창 밖
-            p = amt / (area / 3.3058)
+            p = amt / (area / SUPPLY_EFF / 3.3058)
             if '202512' <= ym <= '202605':
                 c['pre'].append(p)
                 c['n'] += 1
@@ -175,9 +178,11 @@ def main():
             print(f'  ! 기존 단지 재현 실패: {name}')
             bad += 1
             continue
-        if (c['pre'], c['late'], c['nPre'], c['nLate'], c['n']) != (o['pre'], o['late'], o['nPre'], o['nLate'], o['n']):
-            print(f'  ! 값 불일치: {name} 기존 {(o["pre"], o["late"], o["nPre"], o["nLate"], o["n"])} '
-                  f'계산 {(c["pre"], c["late"], c["nPre"], c["nLate"], c["n"])}')
+        # v460 — 평당가 기준이 공급면적 환산으로 바뀌어 pre/late 는 새 기준으로 다시 쓰고,
+        # 거래 건수·등락률이 그대로 재현되는지로 대조한다.
+        if (c['chg'], c['nPre'], c['nLate'], c['n']) != (o['chg'], o['nPre'], o['nLate'], o['n']):
+            print(f'  ! 값 불일치: {name} 기존 {(o["chg"], o["nPre"], o["nLate"], o["n"])} '
+                  f'계산 {(c["chg"], c["nPre"], c["nLate"], c["n"])}')
             bad += 1
     print(f'기존 {len(old)}개 대조 — 불일치 {bad}건')
 
@@ -196,7 +201,11 @@ def main():
         'count': len(chosen),
         'basis': f'부산 16개 구·군 거래 건수 상위 · 두 구간 각 {MIN_N}건 이상 · 세 권역 34/33/33 + 동구 대표 {len(chosen) - sum(TARGET.values())}개(총 {len(chosen)})',
         'window': '2025-12-18~2026-11-30 (직전 2025-12-18~2026-05-31 / 최근 2026-06-01~2026-11-30)',
+        'pyeong': PYEONG_NOTE,
     }
+    note = data['meta'].get('note', '')
+    if ' 공급면적 환산' not in note:
+        data['meta']['note'] = note.rstrip('. ') + '. ' + PYEONG_NOTE + '.'
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f'{DATA} · busan.treemap {len(chosen)}개로 갱신')
 

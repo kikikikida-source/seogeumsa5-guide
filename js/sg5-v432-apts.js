@@ -432,7 +432,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     });
     html += '</div>';
     html += '<p class="mda-note">블록 크기는 단지 순서이며 색은 <b>직전 6개월 대비 최근 6개월 평당가 중위 등락률</b>입니다. 단지를 누르면 상세 시트가 열립니다. 아래 실거래 추이·전세가율·입주/미분양 카드는 <b>' + esc(gu) + ' 전체</b> 기준입니다.</p>';
-    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025-12-18~2026-12-17, 계약해제 제외). 세대수는 K-apt 공개 단지에 한해 표시합니다.</p>';
+    html += '<p class="mda-src">출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025-12-18~2026-12-17, 계약해제 제외). 세대수는 K-apt 공개 단지에 한해 표시합니다. 평당가는 공급면적 환산 기준(전용률 73% 적용)의 3.3㎡당 가격입니다.</p>';
     html += '</section>';
     var el = D.createElement('div');
     el.innerHTML = html;
@@ -619,7 +619,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     cells.forEach(function (c) {
       html += '<div class="apt-cell' + (c.w ? ' w' : '') + '"><small>' + esc(c.l) + '</small><b' + (c.na ? ' class="na"' : '') + '>' + esc(c.v) + '</b>' + (c.e ? '<em>' + esc(c.e) + '</em>' : '') + '</div>';
     });
-    html += '</div><p class="apt-note">세대수·동수·주차·난방·시공사·준공일은 <b>K-apt 공동주택관리정보시스템</b>에 공개된 단지에 한해 표시합니다. 공개되지 않은 항목은 추측하지 않고 <b>미확인</b>으로 둡니다.</p></div>';
+    html += '</div><p class="apt-note">세대수·동수·주차·난방·시공사·준공일은 <b>K-apt 공동주택관리정보시스템</b>에 공개된 단지에 한해 표시합니다. 공개되지 않은 항목은 추측하지 않고 <b>미확인</b>으로 둡니다. <b>평당가는 공급면적 환산 기준(전용률 73% 적용)</b>의 3.3㎡당 가격입니다.</p></div>';
     return html;
   }
   function compareHtml() {
@@ -647,7 +647,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
       html += '<div class="apt-bar mine"><span>이 단지</span><span class="trk"><span class="fil" style="width:' + Math.max(4, mine / mxv * 100).toFixed(1) + '%"></span></span><b>' + nfmt(mine) + '만</b></div>';
       if (dongMed != null) html += '<div class="apt-bar"><span>' + esc(a.d) + ' 중위</span><span class="trk"><span class="fil" style="width:' + Math.max(4, dongMed / mxv * 100).toFixed(1) + '%;background:#8E8E93"></span></span><b>' + nfmt(dongMed) + '만</b></div>';
       if (guMed != null) html += '<div class="apt-bar"><span>' + esc(it.g) + ' 중위</span><span class="trk"><span class="fil" style="width:' + Math.max(4, guMed / mxv * 100).toFixed(1) + '%;background:#C7C7CC"></span></span><b>' + nfmt(guMed) + '만</b></div>';
-      html += '<p class="apt-note">최근 6개월 매매 거래의 <b>평당가 중위값</b> 기준입니다. 같은 법정동 단지 가운데 이 단지의 위치를 막대로 비교합니다.</p>';
+      html += '<p class="apt-note">최근 6개월 매매 거래의 <b>평당가 중위값</b> 기준입니다(공급면적 환산 · 전용률 73% 적용). 같은 법정동 단지 가운데 이 단지의 위치를 막대로 비교합니다.</p>';
     } else {
       html += '<p class="apt-note">최근 6개월 매매 거래가 없어 평당가 비교를 표시하지 않습니다.</p>';
     }
@@ -883,7 +883,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     var st = a.st || {};
     var lines = ['[' + a.n + ' · ' + it.g + ' ' + a.d + ']'];
     if (st.latest) lines.push('최근 실거래 ' + eok(st.latest[0]) + ' (' + st.latest[2] + '㎡, ' + st.latest[1] + ')');
-    if (st.pp) lines.push('최근 6개월 평당가 ' + nfmt(st.pp) + '만원' + (st.chg != null ? ' (' + sgn(st.chg) + '%)' : ''));
+    if (st.pp) lines.push('최근 6개월 평당가 ' + nfmt(st.pp) + '만원 (공급면적 환산)' + (st.chg != null ? ' · ' + sgn(st.chg) + '%' : ''));
     if (st.avgJR != null) lines.push('평균 전세가율 ' + f1(st.avgJR) + '%');
     lines.push('https://seogeumsa5-guide.vercel.app/#sg5MarketDataAnalysis');
     var text = lines.join('\n');
