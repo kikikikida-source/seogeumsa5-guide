@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4720">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4780">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v477";
+      window.SG5_BUILD_VERSION = "v478";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -17929,7 +17929,8 @@ var MYE_LUNAR_BITS = [
         { id: 'action',    t: '정상화 체크리스트', k: '정상화 체크리스트 참여 실천 점검', sub: '소통 · 자료실' },
         { id: 'v4meeting', t: '총회·서면결의 절차', k: '총회 절차 서면결의 의결권 일정 철회', sub: '소통 · 자료실' },
         { id: 'v4poll',    t: '조합원 투표',       k: '투표 조합원투표 의견 설문 찬성 반대', sub: '소통 · 자료실' },
-        { id: 'faq',       t: 'FAQ·용어사전',      k: 'faq 질문 용어사전 용어 뜻 자주묻는질문', sub: '소통 · 자료실' },
+        { id: 'faq',       t: '재개발 FAQ (자주 묻는 질문 50)', k: 'faq 자주묻는질문 질문 답변 팩트체크', sub: '소통 · FAQ' },
+        { id: 'glossary',  t: '재개발 용어 사전 (1,147개)', k: '용어사전 용어 사전 뜻 검색 비례율 권리가액 보류지 물딱지 1+1 재개발 용어', sub: '소통 · FAQ' },
         { id: 'archive',   t: '고시·자료실',       k: '자료실 고시 공고 고시문 pdf 다운로드 설계변경도 회의록 임원회의 제86차', sub: '소통 · 자료실' },
         { id: 'docTimeline', t: '고시·공문 수치 타임라인', k: '고시 공문 타임라인 변경 전 후 수치 설계변경 28쪽 공사비 회신 2026 12 31 세대수 주차 층고 상가', sub: '소통 · 자료실' },
         /* v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 (자료실 최상단) */
@@ -18008,7 +18009,7 @@ var MYE_LUNAR_BITS = [
         { id: 'sg5TempHome', t: '이주 4년 살 곳 비교', k: '순환임대 순환용 임대주택 전세 매수 4년 48개월 거주비 이사 2회 살 집 전세대출', sub: '사업·계산 · 계산기' },
         { id: 'sg5HelpPath', t: '막혔을 때 창구 4단계', k: '이의신청 공람 의견 구청 금정구청 051-519-4611 분쟁조정 도시분쟁조정위원회 행정소송 가처분 60일 15일', sub: '소통 · 도움' },
         /* v462 · 검색 전수 확장 — 시세 › 분양·빅데이터 세부 기능을 독립 항목으로 (누르면 그 카드·탭으로 직행) */
-        { id: 'mdaHeatmap', t: '부산 100대 아파트 시황 히트맵', k: '분양 빅데이터 부산 히트맵 부산아파트시황히트맵 100대 아파트 시황 히트맵 등락률 트리맵 105개 대표 단지 평당가 상승 하락 권역 법정동 구군', sub: '분양·빅데이터 · 히트맵', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaHeatmap', t: '부산 부동산 히트맵', k: '분양 빅데이터 부산 히트맵 부동산 히트맵 부산아파트시황히트맵 100대 아파트 시황 히트맵 등락률 트리맵 105개 대표 단지 평당가 상승 하락 권역 법정동 구군', sub: '분양·빅데이터 · 히트맵', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaPrice21', t: '실거래가 추이 · 21년치 (1년·3년·5년·전체)', k: '분양 빅데이터 실거래 실거래가 추이 21년치 21년 1년 3년 5년 전체 2006 84㎡ 중위가 가격 추이 거래', sub: '분양·빅데이터 · 실거래 추이', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaVolume', t: '부산 매물·거래량', k: '분양 빅데이터 부산 매물 거래량 매매 거래 건수 아실 아파트 거래량 추이', sub: '분양·빅데이터 · 거래량', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaJeonse', t: '전세가율·구매력지수(K-HAI)', k: '분양 빅데이터 전세가율 입주 공급률 주택구매력지수 K-HAI 케이하이 한국주택금융공사 전세 보증금 비율 전세가율 추이', sub: '분양·빅데이터 · 전세가율', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
@@ -18255,7 +18256,7 @@ var MYE_LUNAR_BITS = [
         }, 640);
       }
       function goTerm(term) {
-        phGo('faq');
+        phGo('glossary');
         setTimeout(function () {
           var chip = document.querySelector('.gloss-chip[data-term="' + term + '"]');
           if (chip) { try { chip.click(); } catch (e) {} }
@@ -18322,7 +18323,7 @@ var MYE_LUNAR_BITS = [
             if (!desc && v.d) desc = String(v.d);
             if (!desc && v.desc) desc = String(v.desc);
           }
-          addIndex('gloss', term, '용어사전 · ' + desc.slice(0, 40), desc, function () { goTerm(term); });
+          addIndex('gloss', term, '소통 · FAQ · 용어사전', desc, function () { goTerm(term); });
         });
 
         /* 자료실 */
@@ -23942,7 +23943,7 @@ var MYE_LUNAR_BITS = [
       /* v237 · 고도화 R3 2차 (편집에서 추가) */
       { id: 'sg5StoreOwnerCalc', label: '상가 조합원', color: 'q-v', icon: 'i-tag', go: 'sg5StoreOwnerCalc' },
       /* v462 · 최근 추가된 유용한 기능 22종 (편집·전체 메뉴에서 홈으로 추가) */
-      { id: 'mdaHeatmap', label: '부산 100대 히트맵', color: 'q-o', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
+      { id: 'mdaHeatmap', label: '부산 부동산 히트맵', color: 'q-o', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s1'); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'mdaPrice21', label: '실거래가 추이', color: 'q-b', icon: 'i-trend', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'mdaCompare', label: '두 단지 시세 겹쳐보기', color: 'q-v', icon: 'i-scale', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.compare(); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'mdaJeonse', label: '전세가율·입주공급률', color: 'q-p', icon: 'i-chart', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
@@ -37997,7 +37998,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
 <!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=4710" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=4780" defer></script>
 <script src="js/sg5-v338-comic.js?v=367.2" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
@@ -38102,6 +38103,10 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v461-uiux9.js?v=4611" defer></script>
 <!-- v462 · 검색 전수 확장 + 자주 쓰는 메뉴 확장 — 모든 유용한 기능을 독립 검색 항목으로(분양·빅데이터 세부 카드/탭 직행·두 단지 시세 겹쳐보기 시트·3D 지도·날씨 지도) -->
 <script src="js/sg5-v462-search-go.js?v=4620" defer></script>
+<!-- v478 · UI/UX 7대 고도화 — ① 브랜드 지도·전화 버튼 AA ② 내 돈 계산 첫 화면(배너 1줄·내 조건 접힘 요약·첫 입력 위로)
+     ③ 사주 '오늘의 기운' 라벨 64px 그리드 ④ 고시·공문 타임라인 높이를 현재 슬라이드에 맞춤
+     ⑥ 남은 저대비 미세 텍스트 AA ⑦ 날씨 요약 부산 우선 -->
+<script src="js/sg5-v478-uiux.js?v=4780" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

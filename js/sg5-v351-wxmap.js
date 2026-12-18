@@ -560,6 +560,9 @@
     + '.wxm-retry{margin-top:9px;border:0;background:var(--wxm-blue);color:#fff;font:inherit;font-size:12px;'
     + 'font-weight:800;padding:8px 14px;border-radius:9px;cursor:pointer}'
     + '.wxm{container-type:inline-size}'
+    /* v478 — 360px 폰(카드 폭 ~268px)에서는 제목 글자를 빼고 🌦 + 부산·서울 기온 + 펼치기만.
+       390px(카드 폭 ~298px)에서는 `전국날씨 부산 1°/8° · 서울 -5°/1°` 가 말줄임 없이 들어간다. */
+    + '@container (max-width:288px){.wxm-st b{display:none}}'
     + '@container (max-width:250px){'
     /* v353 — 아이콘이 2배가 되면서 라벨을 키우면 겹친다. 좁은 카드에서도 라벨 크기는
        그대로 두고(지도가 작아지는 만큼 함께 작아진다) 날짜 표기만 바꾼다. */
@@ -601,11 +604,12 @@
     return h + '</div>';
   }
 
-  /* v356 — 접힌 줄에 쓸 한 줄 요약: `서울 1°/6° · 부산 9°/11°` (오늘 일 최저/최고) */
+  /* v356 — 접힌 줄에 쓸 한 줄 요약: `서울 1°/6° · 부산 9°/11°` (오늘 일 최저/최고)
+     v478 — 부산 금정구 조합원용이므로 부산을 맨 앞에: `부산 1°/8° · 서울 -5°/1°` */
   function summaryText() {
     if (!S.data) return '';
     var out = [];
-    [['seoul', '서울'], ['busan', '부산']].forEach(function (x) {
+    [['busan', '부산'], ['seoul', '서울']].forEach(function (x) {
       var c = S.data[x[0]];
       var day = c && c.days && c.days[0];
       if (!day) return;
@@ -626,7 +630,7 @@
       + '<button type="button" class="wxm-sum" data-wxm-toggle aria-expanded="' + (S.open ? 'true' : 'false')
       + '" aria-controls="wxmBody" aria-label="전국날씨 지도 ' + (S.open ? '접기' : '펼치기') + '">'
       + '<span class="wxm-ico" aria-hidden="true">🌦</span>'
-      + '<span class="wxm-st"><b>오늘 전국날씨</b><em>' + (sum ? '<span class="wxm-dot">· </span>' : '') + esc(sumTxt) + '</em></span>'
+      + '<span class="wxm-st"><b>전국날씨</b><em>' + esc(sumTxt) + '</em></span>'
       + '<span class="wxm-cta"><span class="wxm-cta-l">' + (S.open ? '접기' : '펼치기') + '</span>'
       + '<i class="wxm-cv" aria-hidden="true">▾</i></span>'
       + '</button>'

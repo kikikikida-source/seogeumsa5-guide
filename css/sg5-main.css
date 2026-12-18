@@ -23027,3 +23027,149 @@ html:root .rv-subtabs { scroll-behavior: auto; -webkit-overflow-scrolling: touch
   .v200-toast.v200-toast, .dsr-toast, .jb-toast,
   html:root .rv-tab, html:root .to-top { animation: none !important; transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v478 · UI/UX 7대 고도화
+   ① 브랜드 지도·전화 버튼 AA(라이트·다크 링크 토큰에 안 덮임)
+   ② 내 돈 계산 첫 화면 — 상단 배너 1줄 · 내 조건 접힘 요약 · 첫 입력 위로
+   ③ 사주 '오늘의 기운' 라벨 64px 고정 그리드
+   ④ 고시·공문 타임라인 높이 동기화(JS 가 현재 슬라이드 높이로)
+   ⑥ 남은 저대비 미세 텍스트 AA
+   ⑦ 날씨 요약 '펼치기' 라벨 대비
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 브랜드 버튼 — 배경은 CSS, 글자색은 다크 링크 토큰(a{color:#6FAEFF})을 이긴다 ── */
+html:root[data-theme] a.loc-btn.kakao,
+html:root[data-theme="dark"] a.loc-btn.kakao,
+html:root[data-theme="light"] a.loc-btn.kakao {
+  background: #FEE500 !important;
+  color: #191919 !important;
+  border: 1px solid #F2D800 !important;
+}
+html:root[data-theme] a.loc-btn.kakao:hover { background: #F5DC00 !important; }
+html:root[data-theme] a.loc-btn.naver,
+html:root[data-theme="dark"] a.loc-btn.naver,
+html:root[data-theme="light"] a.loc-btn.naver {
+  background: #028540 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #026E35 !important;
+}
+html:root[data-theme] a.loc-btn.naver:hover { background: #027A3A !important; }
+html:root[data-theme] .loc-btns .loc-btn.kakao svg.ic { color: #191919 !important; fill: #191919 !important; }
+html:root[data-theme] .loc-btns .loc-btn.naver svg.ic { color: #FFFFFF !important; fill: #FFFFFF !important; }
+html:root[data-theme] a.ct-call,
+html:root[data-theme="dark"] a.ct-call,
+html:root[data-theme="light"] a.ct-call {
+  background: #0369A1 !important;
+  color: #FFFFFF !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 6px 14px rgba(3, 105, 161, 0.24) !important;
+}
+html:root[data-theme] a.ct-call svg.ic { color: #FFFFFF !important; }
+
+/* ── ② 내 돈 계산 첫 화면 ─────────────────────────────────────────── */
+/* 고정 전 상단 배너 — 1줄(44px) */
+html:root body #pane-biz .v252-pinbar.is-empty {
+  display: flex !important; align-items: center;
+  padding: 8px 14px !important; min-height: 44px; box-sizing: border-box;
+  margin: 0 0 8px !important;
+}
+html:root body #pane-biz .v252-pinbar.is-empty .v252-pinbar-top { margin-bottom: 0 !important; width: 100%; min-width: 0; }
+html:root body #pane-biz .v252-pinbar.is-empty .v252-pinbar-top b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html:root body #pane-biz .v252-pinbar.is-empty .v252-pinbar-top .v252-pin-go { flex: 0 0 auto; white-space: nowrap; }
+html:root body #pane-biz .v252-pinbar.is-empty .v252-pinbar-line,
+html:root body #pane-biz .v252-pinbar.is-empty .v252-pin-foot { display: none !important; }
+
+/* 내 조건 — 값이 없어도 한 줄 요약으로 접고, 누르면 편집칸이 열린다 */
+html:root body #biz-calc #sg5MyCond { margin-top: 6px !important; margin-bottom: 2px !important; }
+html:root body #biz-calc #sg5MyCond > .sg5cond-sum {
+  display: flex !important; align-items: center; gap: 8px; width: 100%;
+  min-height: 46px; box-sizing: border-box; padding: 0 12px 0 14px;
+  border: 0; background: none; font-family: inherit; text-align: left; color: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html:root body #biz-calc #sg5MyCond:not(.is-open) > .sg5cond-h,
+html:root body #biz-calc #sg5MyCond:not(.is-open) > .sg5cond-row,
+html:root body #biz-calc #sg5MyCond:not(.is-open) > .sg5cond-msg,
+html:root body #biz-calc #sg5MyCond:not(.is-open) > .sg5cond-link { display: none !important; }
+html:root body #biz-calc #sg5MyCond > .sg5cond-sum .sg5cond-sum-v:empty::before {
+  content: attr(data-unset); color: #4B5563; font-weight: 700;
+}
+html:root[data-theme="dark"] body #biz-calc #sg5MyCond > .sg5cond-sum .sg5cond-sum-v:empty::before { color: #C4CEDB; }
+
+/* 계산기 탭·첫 섹션 — 중복 킥커 제거, 여백 조정으로 첫 입력칸을 첫 화면 안으로 */
+html:root body #biz-calc .sg5calc-tabs { margin-top: 8px !important; margin-bottom: 10px !important; }
+html:root body #biz-calc #sg5calc-pay > .sg5c3 { margin-bottom: 8px !important; }
+html:root body #biz-calc #calc.section { padding-top: 10px !important; }
+html:root body #biz-calc #calc.section > .section-kicker:first-child { display: none !important; }
+html:root body #biz-calc #calc.section > h2 { margin-bottom: 6px !important; }
+html:root body #biz-calc #calc.section > .section-desc { margin-bottom: 8px !important; }
+html:root body #biz-calc #calc .v4-mode-tabs { margin-bottom: 10px !important; }
+html:root body #biz-calc #calc .input-group > .input-label { margin-bottom: 4px !important; }
+html:root body #biz-calc #calc .input-group > .input-sub { margin-bottom: 6px !important; }
+html:root body #biz-calc #calc .input-group > .sg5-same-tag { margin-bottom: 4px !important; }
+@media (max-width: 379px) {
+  html:root body #biz-calc #sg5calc-pay > .sg5c3 { margin-bottom: 6px !important; }
+  html:root body #biz-calc #calc.section { padding-top: 8px !important; }
+  html:root body #biz-calc #calc.section > .section-desc { margin-bottom: 6px !important; }
+  html:root body #biz-calc #calc .v4-mode-tabs { margin-bottom: 6px !important; }
+  html:root body #biz-calc #calc .input-group > .sg5-same-tag { display: none !important; }
+  html:root body #biz-calc #calc .input-group > .input-sub { margin-bottom: 4px !important; }
+}
+
+/* ── ③ 사주 '오늘의 기운'(#ftGz) — 라벨 64px 고정 그리드, 한 줄·일직선 ── */
+html:root body .ft-gz {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important;
+}
+html:root body .ft-gz > span {
+  display: grid !important; grid-template-columns: 64px minmax(0, 1fr) !important;
+  gap: 6px !important; align-items: baseline !important; white-space: nowrap;
+}
+html:root body .ft-gz > span > b { white-space: normal; min-width: 0; }
+
+/* ── ④ 고시·공문 타임라인 — 높이는 JS 가 현재 슬라이드에 맞춘다 ─────── */
+html:root[data-theme] #docTimeline.ap-snap .dtl {
+  height: auto; transition: height .22s cubic-bezier(.22,.9,.24,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-theme] #docTimeline.ap-snap .dtl { transition: none; }
+}
+
+/* ── ⑥ 저대비 미세 텍스트 AA ───────────────────────────────────────── */
+/* 11px 섹션 킥커 — 라이트 #5A6572(3.3:1, 페이드 중) → #44506A, 다크는 #D2DCE8 */
+html:root[data-theme="light"] body .section:not(.sky-att):not(.ai-lounge-sec) .section-kicker { color: #44506A !important; }
+html:root[data-theme="dark"] body .section:not(.sky-att):not(.ai-lounge-sec) .section-kicker { color: #D2DCE8 !important; }
+/* FAQ 번호 01~10 — opacity .8 제거 + 진한 파랑 */
+html:root body .faq-num { opacity: 1 !important; }
+html:root[data-theme="light"] body .faq-num { color: #1657C4 !important; }
+html:root[data-theme="dark"] body .faq-num { color: #8CC0FF !important; }
+/* 사주 보기 — #0A84FF(3.65:1) → #0066CC(5.57:1) */
+html:root body #fortune .ft1-go { background: #0066CC !important; }
+/* 소유주 인증 신청 — #3182F6/#4C9BFF(3.71/2.82:1) → #0369A1(5.93:1) */
+html:root body [data-sg5-owner-apply] { background: #0369A1 !important; color: #FFFFFF !important; }
+/* 권리·팩트 안건 유형 칩 — 설명 span 의 inline opacity .75 제거 */
+html:root body #sg5QuorumCalc .v242-ag button > span { opacity: 1 !important; color: #33415C !important; }
+html:root body #sg5QuorumCalc .v242-ag button.is-on > span { color: #FFFFFF !important; }
+html:root[data-theme="dark"] body #sg5QuorumCalc .v242-ag button > span { color: #C9D3DF !important; }
+html:root[data-theme="dark"] body #sg5QuorumCalc .v242-ag button.is-on > span { color: #FFFFFF !important; }
+/* 계산 결과 복사하기 — #0284C7(4.10:1) → #0369A1(5.93:1) */
+html:root body .copy-btn.btn-copy { background: #0369A1 !important; border-color: #0369A1 !important; color: #FFFFFF !important; }
+/* ＋ 비교 칩 — opacity .9 제거 + 진한 파랑 */
+html:root body .sg5-cmp-add:not(.is-on) { opacity: 1 !important; }
+html:root[data-theme="light"] body .sg5-cmp-add:not(.is-on) { color: #0A56B8 !important; }
+html:root[data-theme="dark"] body .sg5-cmp-add:not(.is-on) { color: #9CC8FF !important; }
+/* 15일 전 확인 칩 */
+html:root[data-theme="light"] body .v184-chip.is-warn { color: #854D0E !important; }
+/* 속보 배지 */
+html:root[data-theme="light"] body .sg5tk-live { color: #BE123C !important; }
+/* 용어사전 예시 머리 · 사주 빈 상태 보조문 */
+html:root[data-theme="light"] body .gloss-ex-t { color: #92400E !important; }
+html:root body .mye-empty-sub { opacity: 1 !important; }
+html:root[data-theme="light"] body .mye-empty-sub { color: #4B5563 !important; }
+html:root[data-theme="dark"] body .mye-empty-sub { color: #A7B2BF !important; }
+/* 고시 타임라인 배지 */
+html:root[data-theme="light"] body .dtl-badge.b-done { color: #156E36 !important; }
+html:root[data-theme="light"] body .dtl-badge.b-plan { color: #92400E !important; }
+/* 날씨 요약 '펼치기' 라벨 */
+html:root[data-theme="light"] body .wxm-cta { color: #0066CC !important; }
+html:root[data-theme="dark"] body .wxm-cta { color: #4DA3FF !important; }
