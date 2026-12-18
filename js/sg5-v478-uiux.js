@@ -75,6 +75,38 @@
     var sum = qs(':scope > .sg5cond-sum', box);
     if (sum) sum.setAttribute('aria-expanded', box.classList.contains('is-open') ? 'true' : 'false');
   }
+  /* 저장·적용(sg5:mycond) 직후 — v390 의 다음 pass 를 기다리지 않고 바로 접힌 요약으로 맞춘다 */
+  function eokNoUnit(n) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    var a = Math.floor(n / 100000000), b = Math.round((n % 100000000) / 10000);
+    if (a && b) return a + '억 ' + b.toLocaleString('ko-KR') + '만';
+    if (a) return a + '억';
+    return b.toLocaleString('ko-KR') + '만';
+  }
+  function onMyCond() {
+    var box = $('sg5MyCond');
+    if (!box) return;
+    var d = null;
+    try { d = JSON.parse(W.localStorage.getItem('sg5_my_home_v1') || 'null'); } catch (e) {}
+    if (d && Number(d.right) > 0) {
+      box.classList.add('is-set');
+      var v = qs(':scope > .sg5cond-sum .sg5cond-sum-v', box);
+      if (v) {
+        var sel = $('sg5CondType'), tn = '';
+        if (sel) {
+          var o = qsa('option', sel).filter(function (x) { return x.value === String(d.price); })[0];
+          if (o) tn = (o.textContent || '').trim();
+        }
+        var t = '권리가액 ' + eokNoUnit(d.right) + '원' + (tn ? ' · ' + tn : '');
+        if (v.textContent !== t) v.textContent = t;
+      }
+      if (!box.getAttribute('data-v390-init')) {
+        box.setAttribute('data-v390-init', '1');
+        box.classList.remove('is-open');
+      }
+    }
+    syncCond();
+  }
   function wireBiz() {
     var pane = $('pane-biz');
     if (!pane) return false;
@@ -240,6 +272,7 @@
     D.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'assetInput') setTimeout(syncCond, 20);
     }, true);
+    D.addEventListener('sg5:mycond', function () { setTimeout(onMyCond, 30); });
   }
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
