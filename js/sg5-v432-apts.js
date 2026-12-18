@@ -883,7 +883,7 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     var st = a.st || {};
     var lines = ['[' + a.n + ' · ' + it.g + ' ' + a.d + ']'];
     if (st.latest) lines.push('최근 실거래 ' + eok(st.latest[0]) + ' (' + st.latest[2] + '㎡, ' + st.latest[1] + ')');
-    if (st.pp) lines.push('최근 6개월 평당가 ' + nfmt(st.pp) + '만원 (공급면적 환산)' + (st.chg != null ? ' · ' + sgn(st.chg) + '%' : ''));
+    if (st.pp) lines.push('최근 6개월 평당가 ' + nfmt(st.pp) + '만원 (공급면적 환산 · 전용률 73%)' + (st.chg != null ? ' · ' + sgn(st.chg) + '%' : ''));
     if (st.avgJR != null) lines.push('평균 전세가율 ' + f1(st.avgJR) + '%');
     lines.push('https://seogeumsa5-guide.vercel.app/#sg5MarketDataAnalysis');
     var text = lines.join('\n');
