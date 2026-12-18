@@ -195,7 +195,7 @@ html:root[data-theme] body .ios-desc:not(.is-open) {
 }
 
 /* ══ 4. 활성 서브탭 알약 — 여유(스크립트가 실제 글자 폭으로 패딩을 정한다) ══ */
-html:root[data-theme] .sg5-uni-t.sg5-h44 { height: 36px; }
+html:root[data-theme] .sg5-uni-t.sg5-h44 { height: 44px; }
 /* 44px 터치는 세로만 늘린다(가로로 삐져나온 ::after 가 scrollWidth 를 키워
    다른 모듈이 '넘침'으로 오판하고 여백을 다시 줄이던 것) */
 html:root body .sg5-uni-t.sg5-h44::after,
@@ -253,42 +253,57 @@ html:root body #pane-market .v250-nav > .rv-subtabs .rv-subtab.sg5-h44::after {
     return el.scrollWidth;
   }
 
+  /* 같은 값을 다시 쓰면 MutationObserver 가 헛돌므로 바뀔 때만 쓴다 */
+  function setImp(el, prop, val) {
+    if (el.style.getPropertyValue(prop) === val && el.style.getPropertyPriority(prop) === 'important') return;
+    el.style.setProperty(prop, val, 'important');
+  }
+
+  /* v460 · 소통 6칩 — 44px 터치(높이·폭)를 지키면서 360px 에서도 6칩+목차가 한 줄에 다 들어오게.
+     실제 글자 폭(11px · 자간 -.035em)으로 간격·좌우 여백을 푼다. 높이는 항상 44px. */
   function fitUniRow(row) {
     if (!row) return;
     var chips = [].slice.call(row.querySelectorAll('.sg5-uni-t'));
     if (!chips.length || !row.clientWidth) return;
     var n = chips.length;
-    var ws = [], bs = [];
-    for (var i = 0; i < n; i++) {
-      ws.push(textWidth(chips[i]));
-      var cs = W.getComputedStyle(chips[i]);
-      bs.push((parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0));
-    }
-    var fixed = 0;
-    for (i = 0; i < n; i++) fixed += ws[i] + bs[i];
     var avail = row.clientWidth;
-    var extra = 3;             /* 활성 알약에 더 주는 좌우 여백(px) */
-    var g = 4, p = 0;
-    for (var t = 0; t < 3; t++) {
-      g = [4, 3, 2][t];
-      p = (avail - fixed - g * (n - 1) - 2 * extra) / (2 * n);
-      if (p >= 4) break;
+    var MINW = 44;            /* 손가락 터치 최소 폭 */
+    var i;
+    var base = [];
+    for (i = 0; i < n; i++) {
+      var c0 = chips[i];
+      setImp(c0, 'font-size', '11px');
+      setImp(c0, 'letter-spacing', '-.035em');
+      setImp(c0, 'padding-left', '0px');
+      setImp(c0, 'padding-right', '0px');
+      setImp(c0, 'height', '44px');
+      var cs = W.getComputedStyle(c0);
+      var bw = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+      base.push(Math.ceil(textWidth(c0) + bw));
     }
-    if (p < 2) p = 2;
-    p = Math.floor(p * 2) / 2;
-    row.style.setProperty('gap', g + 'px', 'important');
+    /* 좌우 여백 8→0 · 간격 5→1 — 한 줄에 들어오는 첫 조합을 고른다 */
+    var best = { g: 1, p: 0 };
+    outer:
+    for (var p = 8; p >= 0; p--) {
+      for (var gi = 0; gi < 5; gi++) {
+        var g = 5 - gi;
+        var total = g * (n - 1);
+        for (i = 0; i < n; i++) total += Math.max(MINW, base[i] + p * 2);
+        if (total <= avail) { best = { g: g, p: p }; break outer; }
+      }
+    }
+    setImp(row, 'gap', best.g + 'px');
+    var pad = best.p + 'px';
     for (i = 0; i < n; i++) {
       var c = chips[i];
-      var act = c.classList.contains('is-active');
-      var pad = (p + (act ? extra : 0)) + 'px';
-      c.style.setProperty('padding-left', pad, 'important');
-      c.style.setProperty('padding-right', pad, 'important');
-      c.style.setProperty('font-size', '11px', 'important');
-      c.style.setProperty('letter-spacing', '-.015em', 'important');
-      c.style.setProperty('height', '36px', 'important');
+      setImp(c, 'padding-left', pad);
+      setImp(c, 'padding-right', pad);
+      setImp(c, 'height', '44px');
     }
   }
 
+  /* v460 · 시세 서브탭 4개 — 44px 터치 높이·폭(최소 폭 44)을 지키면서
+     360·390 에서 한 줄에 들어오게 간격·좌우 여백을 실제 글자 폭으로 푼다. */
   function fitMarketBar() {
     var pane = D.getElementById('pane-market');
     if (!pane) return;
@@ -298,31 +313,39 @@ html:root body #pane-market .v250-nav > .rv-subtabs .rv-subtab.sg5-h44::after {
       if (!bar.clientWidth) continue;
       var tabs = [].slice.call(bar.querySelectorAll('.rv-subtab'));
       if (!tabs.length) continue;
-      var n = tabs.length, ws = [], bs = [];
-      for (var i = 0; i < n; i++) {
-        ws.push(textWidth(tabs[i]));
-        var cs = W.getComputedStyle(tabs[i]);
-        bs.push((parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0));
-      }
-      var fixed = 0;
-      for (i = 0; i < n; i++) fixed += ws[i] + bs[i];
-      var avail = bar.clientWidth;
-      var extra = 2;
-      var g = 4, p = 0;
-      for (var t = 0; t < 3; t++) {
-        g = [4, 3, 2][t];
-        p = (avail - fixed - g * (n - 1) - 2 * extra) / (2 * n);
-        if (p >= 4) break;
-      }
-      if (p < 2) p = 2;
-      p = Math.floor(p * 2) / 2;
-      bar.style.setProperty('gap', g + 'px', 'important');
+      var n = tabs.length;
+      var i;
+      var bcs = W.getComputedStyle(bar);
+      var padL = parseFloat(bcs.paddingLeft) || 0, padR = parseFloat(bcs.paddingRight) || 0;
+      var avail = bar.clientWidth - padL - padR;
+      var MINW = 44;
+      var base = [];
       for (i = 0; i < n; i++) {
-        var c = tabs[i];
-        var act = c.classList.contains('is-active') || c.classList.contains('is-here');
-        var pad = (p + (act ? extra : 0)) + 'px';
-        c.style.setProperty('padding-left', pad, 'important');
-        c.style.setProperty('padding-right', pad, 'important');
+        var c0 = tabs[i];
+        setImp(c0, 'padding-left', '0px');
+        setImp(c0, 'padding-right', '0px');
+        setImp(c0, 'height', '44px');
+        setImp(c0, 'min-height', '44px');
+        var cs = W.getComputedStyle(c0);
+        var bw = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+        base.push(Math.ceil(textWidth(c0) + bw));
+      }
+      /* 좌우 여백 8→0 · 간격 4→1 */
+      var best = { g: 1, p: 0 };
+      outer:
+      for (var p = 8; p >= 0; p--) {
+        for (var gi = 0; gi < 4; gi++) {
+          var g = 4 - gi;
+          var total = g * (n - 1);
+          for (i = 0; i < n; i++) total += Math.max(MINW, base[i] + p * 2);
+          if (total <= avail) { best = { g: g, p: p }; break outer; }
+        }
+      }
+      setImp(bar, 'gap', best.g + 'px');
+      var pad = best.p + 'px';
+      for (i = 0; i < n; i++) {
+        setImp(tabs[i], 'padding-left', pad);
+        setImp(tabs[i], 'padding-right', pad);
       }
     }
   }

@@ -144,7 +144,9 @@
     ':root[data-theme="light"] .sg5-liq-drop::after{background:linear-gradient(180deg,rgba(120,187,255,.42) 0%,rgba(40,140,255,.26) 100%);}',
 
     /* ── 3) 플로팅 글래스 툴바 ────────────────────────────────────────── */
-    'html body .rv-util,html body .to-top,html body .um-hk,html body .um-tg,html body .bx-map-btn{position:relative;',
+    /* v460 · `.to-top`(맨 위로)은 fixed 플로팅 버튼 — position:relative 를 주면 문서 끝으로 떨어진다(제외) */
+    'html body .rv-util,html body .um-hk,html body .um-tg,html body .bx-map-btn{position:relative;}',
+    'html body .rv-util,html body .to-top,html body .um-hk,html body .um-tg,html body .bx-map-btn{',
     'background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 100%) !important;',
     '-webkit-backdrop-filter:blur(14px) saturate(175%);backdrop-filter:blur(14px) saturate(175%);',
     'border:1px solid rgba(255,255,255,.34) !important;color:#f2f8ff !important;',

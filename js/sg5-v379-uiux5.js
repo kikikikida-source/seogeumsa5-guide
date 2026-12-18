@@ -54,8 +54,8 @@
 
     /* ④ 시세 서브탭 — 4개 라벨이 목차 옆에서 잘리지 않게(JS 가 폭을 재어 더 줄인다) */
     '#pane-market .v250-nav > .rv-subtabs{gap:4px;padding:0 2px 2px 0;scroll-padding-inline:4px;}',
-    'html:root body #pane-market .v250-nav > .rv-subtabs .rv-subtab{flex:0 0 auto !important;height:34px !important;',
-    '  min-height:34px !important;padding:0 7px !important;font-size:12px !important;letter-spacing:-.04em !important;',
+    'html:root body #pane-market .v250-nav > .rv-subtabs .rv-subtab{flex:0 0 auto !important;height:44px !important;',
+    '  min-height:44px !important;padding:0 7px !important;font-size:12px !important;letter-spacing:-.04em !important;',
     '  white-space:nowrap !important;}',
 
     /* ④ 실거래 월간 요약 카드 */
@@ -100,7 +100,7 @@
     '.sg5-uni{display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;',
     '  scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-inline:4px;padding:0 0 2px;margin:0;}',
     '.sg5-uni::-webkit-scrollbar{display:none;}',
-    '.sg5-uni-t{flex:0 0 auto;height:34px;padding:0 9px;border-radius:999px;cursor:pointer;',
+    '.sg5-uni-t{flex:0 0 auto;height:44px;padding:0 9px;border-radius:999px;cursor:pointer;',
     '  border:1px solid var(--sky-line,rgba(15,23,42,.12));background:var(--sky-card,#fff);',
     '  color:var(--sky-ink-3,#54657c);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.04em;',
     '  white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .16s ease,color .16s ease;}',
@@ -241,8 +241,8 @@
           b.style.setProperty('font-size', s[0] + 'px', 'important');
           b.style.setProperty('padding', '0 ' + s[1] + 'px', 'important');
           b.style.setProperty('letter-spacing', '-.04em', 'important');
-          b.style.setProperty('height', '34px', 'important');
-          b.style.setProperty('min-height', '34px', 'important');
+          b.style.setProperty('height', '44px', 'important');
+          b.style.setProperty('min-height', '44px', 'important');
           b.style.setProperty('flex', '0 0 auto', 'important');
         });
       };
