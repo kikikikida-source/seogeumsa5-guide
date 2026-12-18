@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v458.1";
+      window.SG5_BUILD_VERSION = "v459";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -37430,6 +37430,11 @@ window.SG5_ZD_LOAD = function () {
 <!-- v433 · 시도별 · 시군구별 · 읍면동 3단계 지역 조회 — `지역분석` 바로 아래 2단 전환 바(시도별/시군구별),
      3단계 브레드크럼 지역 선택 시트(부산 › 구·군 › 읍/면/동 + 지역 조회 CTA), 개별 동 실거래 요약·추이 카드 -->
 <script src="js/sg5-v433-regions.js?v=4550" defer></script>
+<!-- v459 · 아실식 두 단지 시세 겹쳐보기 — ① 시세 › 분양·빅데이터 #sg5MarketDataAnalysis 맨 위 진입 카드
+     · ② 아파트 상세 시트(#mdaAptSheet) [+ 다른 단지와 비교] → A단지 자동 선택 → B단지만 고르면 즉시 비교
+     초성·부분일치 단지 선택기 · 매매|전세 × 84㎡|59㎡|전체 · Catmull-Rom 두 겹 곡선 + 터치 스크러빙(월별 갭)
+     핵심 지표 비교(3개월 중위가 격차·6개월 평당가 등락률·전세가율·세대수·준공) · 1080px PNG 카톡 공유 카드 -->
+<script src="js/sg5-v459-compare.js?v=4590" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11 입주자모집공고 3곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
 <!-- v414 · UI/UX 7대 고도화 2차 배치 — 분양·빅데이터 한 패널의 4주제(9,635px)를 주제별 `펼쳐보기` 접기로
