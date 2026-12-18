@@ -193,10 +193,11 @@ html:root[data-theme="light"] body #biz-status .sg5f-all b {
   color: #0B5CD6 !important;
 }
 html:root[data-theme="light"] body .v256-link,
-html:root[data-theme="light"] body .v260-link,
-html:root[data-theme="dark"] body #pane-biz .v260-link {
-  color: #0B5CD6 !important;
+html:root[data-theme="light"] body .v260-link {
+  /* #0A55C7 — 카드 나타남 전환(opacity 0.83) 중에도 4.51:1 이상 */
+  color: #0A55C7 !important;
 }
+/* 다크 모드에서 밝은 알약 배경 위 링크는 JS(guardBizLinks)가 배경 밝기를 보고 #0A55C7 로 맞춘다 */
 html:root[data-theme="light"] body .sky-att-cta {
   color: #B01F5C !important;
 }
@@ -240,14 +241,42 @@ html:root[data-theme="light"] body .sg5c-eb {
       }
     }
   }
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', guardActiveChips);
-  else guardActiveChips();
-  [200, 700, 1500, 3000, 6000].forEach(function (ms) { setTimeout(guardActiveChips, ms); });
+  /* 다크 모드에서 사업 탭의 파란 링크(.v256-link·.v260-link) 일부는 밝은 알약 배경
+     (#F6F9FD) 위에 놓여 색이 옅으면 4.5:1 미만이 된다(#1688F0 3.42, #116BB9 3.81).
+     요소 자신의 배경 밝기를 보고, 밝은 배경일 때만 #0A55C7(전환 중 0.83 opacity 에도
+     4.51:1)로 맞춘다 — 어두운 카드 위 링크는 그대로 둔다. */
+  function guardBizLinks() {
+    var els = D.querySelectorAll('#pane-biz .v256-link, #pane-biz .v260-link');
+    for (var i = 0; i < els.length; i++) {
+      var c = els[i], col = '', bg = '';
+      try {
+        var cs = window.getComputedStyle(c);
+        col = (cs.color || '').replace(/\s+/g, '');
+        bg = cs.backgroundColor || '';
+      } catch (e) { continue; }
+      var m = bg.match(/rgba?\(([^)]+)\)/);
+      if (!m) continue;
+      var p = m[1].split(',').map(parseFloat);
+      if (p.length > 3 && p[3] < 0.5) continue;
+      var f = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      var lum = 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]);
+      if (lum < 0.55) continue;              /* 어두운 배경 — 기존 색 유지 */
+      if (col !== 'rgb(10,85,199)') {
+        c.style.setProperty('color', '#0A55C7', 'important');
+      }
+    }
+  }
+
+  function guards() { guardActiveChips(); guardBizLinks(); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', guards);
+  else guards();
+  [200, 700, 1500, 3000, 6000, 10000].forEach(function (ms) { setTimeout(guards, ms); });
   try {
     D.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('.sg5-uni-t, .rv-subtab')) {
-        setTimeout(guardActiveChips, 30);
-        setTimeout(guardActiveChips, 300);
+      if (e.target && e.target.closest && e.target.closest('.sg5-uni-t, .rv-subtab, .rv-tab')) {
+        setTimeout(guards, 30);
+        setTimeout(guards, 300);
+        setTimeout(guards, 1000);
       }
     }, true);
   } catch (e) {}
