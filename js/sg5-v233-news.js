@@ -504,7 +504,7 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     d.setAttribute('aria-label', '기사 사진 확대');
     d.innerHTML = ''
       + '<div class="nmz-frame">'
-      + '<button type="button" class="nmz-x" aria-label="확대 닫기">'
+      + '<button type="button" class="nmz-x" data-nmz-close="1" aria-label="확대 닫기">'
       + '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>'
       + '<img alt="기사 사진 확대 보기" />'
       + '</div>'
@@ -524,6 +524,18 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     });
     zoomImg.addEventListener('load', function () { if (zOpen) { nzCapture(); nzApply(); } });
     bindGestures(d);
+    /* v454 — 다른 경로(뒤로가기 처리의 hideDirect 등)가 open 클래스만 떼어도
+       내부 상태(zOpen·body.nmz-on·변형)를 반드시 함께 푼다.
+       예전에는 ✕ 를 찾지 못해 hideDirect 로 클래스만 떼어, zOpen=true 와 body.nmz-on
+       (overflow:hidden) 이 남아 뒤로가기 뒤 기사·화면 스크롤과 터치가
+       먹통이 됐다 (2026-12-18 사용자 제보). */
+    if ('MutationObserver' in window) {
+      try {
+        new MutationObserver(function () {
+          if (zOpen && zoomRoot && !zoomRoot.classList.contains('open')) closeZoom();
+        }).observe(d, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
     return d;
   }
 
@@ -540,6 +552,8 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     zoomRoot.classList.remove('nmz-zoom');
     zoomImg.style.transform = '';
     nzLastTr = ''; nzLastZoom = false;
+    zoomRoot.style.display = '';
+    zoomRoot.removeAttribute('aria-hidden');
     zoomRoot.classList.add('open');
     document.body.classList.add('nmz-on');
     zOpen = true;
@@ -558,6 +572,8 @@ body:has(#nmImgZoom.open) .rv-app { filter: none; }
     if (zoomImg) zoomImg.style.transform = '';
     nzLastTr = ''; nzLastZoom = false;
     zoomRoot.classList.remove('open');
+    zoomRoot.style.display = '';
+    zoomRoot.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('nmz-on');
     nmzShieldUntil = performance.now() + 380;
     setTimeout(function () { if (!zOpen && zoomImg) { zoomImg.removeAttribute('src'); } }, 220);

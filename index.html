@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v453";
+      window.SG5_BUILD_VERSION = "v454";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -33530,7 +33530,11 @@ window.SG5_ZD_LOAD = function () {
     + '[data-sg5v-close],[data-apt-close],[aria-label="닫기"],[aria-label="상세 닫기"],'
     + '.news-modal-close,.pdf-modal-close,.sens-modal-x,.sg5is-x,.jb-x,.sky-sheet-x,'
     + '.rv-sheet-x,.sg5-qe-close,.att-zoom-x,.cmt-photo-close,.arc-modal-x,.sg5-auth-x,'
-    + '.mye-cap-x,.sg5-vclose,.sg5-dz-btn.close,#jbFs';
+    + '.mye-cap-x,.sg5-vclose,.sg5-dz-btn.close,#jbFs,'
+    /* v454 — 기사 사진 확대(#nmImgZoom)는 ✕ 를 눌러 closeZoom() 이 상태(body.nmz-on·zOpen·변형)를
+       함께 풀게 한다. 예전에는 닫기 버튼을 못 찾아 hideDirect 로 클래스만 떼어, 뒤로가기 뒤에
+       body.nmz-on(스크롤 잠금)과 zOpen 이 남아 터치·스크롤이 먹통이 됐다. */
+    + '.nmz-x,[data-nmz-close]';
 
   var body = document.body;
   var stack = [];          /* 지금 열려 있는 화면 (아래 → 위) */
@@ -33883,7 +33887,11 @@ window.SG5_ZD_LOAD = function () {
     el.classList.remove('is-open');
     if (getComputedStyle(el).display !== 'none') el.style.display = 'none';
     el.setAttribute('aria-hidden', 'true');
-    body.classList.remove('news-modal-open', 'att-open');
+    /* v454 — 기사 모달이 열려 있는 동안에는 뉴스 스크롤 잠금(body.news-modal-open)을
+       함부로 풀지 않는다 (사진 확대처럼 그 안에 겹쳐 열린 오버레이만 닫힐 때) */
+    var nmOpenEl = document.getElementById('newsModal');
+    if (!(nmOpenEl && nmOpenEl.classList.contains('open'))) body.classList.remove('news-modal-open');
+    body.classList.remove('att-open');
     if (body.style.overflow === 'hidden') body.style.overflow = '';
     /* v441 — 앱이 스스로 닫기를 못 한 채 여기서 강제로 숨긴 화면의 잠금을 함께 푼다.
        단지 상세 시트(#mdaAptSheet)는 html.apt-sheet-open·body.sg5-modal-open 으로
@@ -36761,7 +36769,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v231-applemaps.js?v=3820" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
 <script src="js/sg5-v233-ios.js?v=326" defer></script>
-<script src="js/sg5-v233-news.js?v=249" defer></script>
+<script src="js/sg5-v233-news.js?v=454" defer></script>
 <script src="js/sg5-v235-r3a.js?v=321" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=290" defer></script>
 <script src="js/sg5-v237-r3b.js?v=3990" defer></script>
