@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v468";
+      window.SG5_BUILD_VERSION = "v468.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -10533,7 +10533,8 @@ window.SG5Share = (function () {
       };
 
       var SG5_NEWS_IMAGE_MAP = {"https://stock.mk.co.kr/news/view/1208554": "https://wimg.mk.co.kr/news/cms/202612/01/news-p.v1.20261130.96f29e693915462b81a74550de7d7de9_P1.jpg", "https://stock.mk.co.kr/news/view/1208605": "https://stock.mk.co.kr/photos/20261201/PUP20261201004701009_P4.jpg", "https://stock.mk.co.kr/news/view/1208555": "https://wimg.mk.co.kr/news/cms/202612/01/news-p.v1.20261130.a9ec00c2f28848ff9422bddedbce5469_P1.jpg", "https://stock.mk.co.kr/news/view/1208556": "https://wimg.mk.co.kr/news/cms/202612/01/rcv.YNA.20261001.PYH2026100112410001300_P1.jpg", "https://stock.mk.co.kr/news/view/1208557": "https://stock.mk.co.kr/photos/20261201/AKR20261201007200072_01_i_P4.jpg", "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611301208190420188": "https://image.dnews.co.kr/photo/photo/2026/11/30/202611301208190420188-2-709478.jpg", "https://www.yna.co.kr/view/AKR20261130148600003": "https://img8.yna.co.kr/photo/cms/2026/05/30/15/PCM20260530000015990_P4.jpg", "https://stock.mk.co.kr/news/view/1208550": "https://stock.mk.co.kr/photos/20261201/PRU20261130288601009_P4.jpg", "https://stock.mk.co.kr/news/view/1208564": "https://stock.mk.co.kr/photos/20261201/PYH2026092126220001300_P4.jpg", "https://stock.mk.co.kr/news/view/1208565": "https://stock.mk.co.kr/photos/20261201/PYH2025080305650001300_P4.jpg", "https://stock.mk.co.kr/news/view/1208549": "https://stock.mk.co.kr/photos/20261201/PAF20261120159001009_P4.jpg", "https://www.hankyung.com/article/2026120104466": "https://img.hankyung.com/photo/202612/01.46463479.1.jpg", "https://it.chosun.com/news/articleView.html?idxno=3000000002146": "https://cdn.it.chosun.com/news/photo/202611/3000000002146_502443_2024.jpg", "https://www.chosun.com/economy/real_estate/2026/12/01/MVQWKZRVGE4DONJZGEZWIMBRMM/": "https://www.chosun.com/resizer/v2/HE2TIMJRMQ3WIMBWGA3DKZDBG4.jpg?auth=9ec336a715aa33ed661ad0656a7511e86d15767a6d9a8a6e5d275a9e795b0d0e&width=1200&height=630&smart=true", "https://www.chosun.com/economy/real_estate/2026/12/01/MEYGMMJQMJSDEYZXMZSTAOJVGM/": "https://www.chosun.com/resizer/v2/GM2DSNRWGFSWCYLGGE3WEZBVG4.jpg?auth=2f1eae21c4c76abb00a958ffd36466adc3dd4b41954946dc4574ca8c68d2b0f4&width=640&height=336&smart=true", "https://www.hankyung.com/article/2026113090646": "https://img.hankyung.com/photo/202611/ZA.46440326.1.jpg", "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611291347543910089": "https://image.dnews.co.kr/photo/photo/2026/11/29/202611291347543910089-2-709308.png", "https://m.dnews.co.kr/m_home/view.jsp?idxno=202611301542354190273": "https://image.dnews.co.kr/photo/photo/2026/11/30/202611301542354190273-2-709601.jpg", "https://www.mk.co.kr/news/realestate/12222102": "https://pimg.mk.co.kr/news/cms/202611/30/news-p.v1.20261126.23be4965927a40089f35269ba5e4da29_R.jpg", "https://www.yna.co.kr/view/AKR20261130153251002": "https://img0.yna.co.kr/photo/yna/YH/2026/11/30/PYH2026113007840001300_P4.jpg", "https://www.yna.co.kr/view/AKR20261201008500051": "https://img9.yna.co.kr/photo/cms/2026/10/19/91/PCM20261019000191990_P4.jpg", "https://www.yna.co.kr/view/AKR20261201169051083": "https://img0.yna.co.kr/photo/yna/YH/2026/06/09/PYH2026060902340004200_P4.jpg", "https://www.yna.co.kr/view/AKR20261130118000009": "https://img3.yna.co.kr/etc/inner/KR/2026/11/30/AKR20261130118000009_01_i_P4.jpg", "https://www.yna.co.kr/view/AKR20261130008651085": "https://img5.yna.co.kr/photo/etc/epa/2026/11/30/PEP20261130124601009_P4.jpg", "https://www.yna.co.kr/view/AKR20261201007200072": "https://img2.yna.co.kr/etc/inner/KR/2026/12/01/AKR20261201007200072_01_i_P4.jpg", "https://www.yna.co.kr/view/MYH20261129002300038": "https://img1.yna.co.kr/mpic/YH/2026/11/29/MYH20261129002300038_P1.jpg", "http://news.lghellovision.net/news/articleView.html?idxno=564250": "https://cdn.news.lghellovision.net/news/thumbnail/202611/564250_207650_1431_v150.jpg", "https://www.nocutnews.co.kr/news/6615277": "https://file2.nocutnews.co.kr/newsroom/image/2026/12/01/202612011423295832_0.jpg", "https://www.yna.co.kr/view/AKR20261123023100051": "https://img8.yna.co.kr/photo/cms/2018/12/31/64/PCM20181231004864990_P4.jpg", "https://www.yna.co.kr/view/AKR20261201021400051": "https://img9.yna.co.kr/etc/inner/KR/2026/12/01/AKR20261201021400051_01_i_P4.jpg", "https://www.yna.co.kr/view/AKR20261126110700051": "https://img1.yna.co.kr/photo/yna/YH/2026/11/26/PYH2026112619440005100_P4.jpg"};
-      var SG5_EXTRA_SECTIONS = [{"name": "국제", "items": [{"title": "시진핑, 베이징서 김정은 국빈방문 환영행사 이어 회담", "summary": "6개월 만의 북중 정상 만남…집권 후 첫 국빈 방중, 북중 경협·한반도 정세 논의", "source": "연합뉴스 · 2026.12.01", "url": "https://www.yna.co.kr/view/AKR20261201169051083", "image": "https://img0.yna.co.kr/photo/yna/YH/2026/06/09/PYH2026060902340004200_P4.jpg", "body": ["중국을 국빈 방문한 김정은 북한 국무위원장이 1일 오후 베이징 인민대회당에서 시진핑 중국 국가주석과 회담했다. 두 정상의 회담은 지난 6월 시 주석의 방북 이후 약 6개월 만이다.", "김 위원장의 국빈 방중은 2011년 집권 이후 처음으로, 북한 최고지도자의 국빈 방중으로는 1982년 이후 44년 만이다. 이번 방문에는 조용원 노동당 조직비서와 최선희 외무상, 김여정 부부장 등이 수행했다.", "양국 정상은 북중 경제협력 확대와 한반도 정세, 향후 대미 협상 전략 등 공동 관심사를 폭넓게 논의한 것으로 전해졌다."], "points": ["김정은 위원장 집권 후 첫 중국 국빈 방문, 인민대회당서 시진핑 주석과 회담", "북중 교역 확대·한반도 정세·대미 협상 구도 등 논의 주목"]}, {"title": "스페인 주거난·이민 문제에 우향우…8년 만에 정권교체 확실시", "summary": "국민당·극우 복스 합쳐 184석 과반 확보…산체스 총리 패배 인정·대표직 사임", "source": "연합뉴스 · 2026.11.30", "url": "https://www.yna.co.kr/view/AKR20261130008651085", "image": "https://img5.yna.co.kr/photo/etc/epa/2026/11/30/PEP20261130124601009_P4.jpg", "body": ["지난 29일 치러진 스페인 조기총선에서 중도우파 국민당(PP·132석)과 극우 복스(Vox·52석)가 합계 184석을 확보하며 하원 과반(176석)을 넘어섰다.", "8년간 집권해 온 페드로 산체스 총리는 선거 패배를 인정하고 사회노동당(PSOE) 대표직과 하원의원직 사임을 선언했다.", "이번 총선에서는 치솟는 월세·주거난과 이민 문제가 최대 쟁점으로 떠올랐으며, 투표율은 79.5%로 40여 년 만에 최고치를 기록했다."], "points": ["보수 국민당·극우 복스 연합 184석으로 과반 달성, 8년 만에 정권 교체", "주거난·이민 이슈가 표심 갈라…내년 1월 중순 새 총리 선출 전망"]}, {"title": "미군 “호르무즈서 기뢰 부설하려던 이란 무인정 파괴”", "summary": "미 중부사령부 “기뢰 부설 전 정밀타격”…상선 호위·해상 감시 지속", "source": "연합뉴스 · 2026.11.30", "url": "https://www.yna.co.kr/view/AKR20261130118000009", "image": "https://img3.yna.co.kr/etc/inner/KR/2026/11/30/AKR20261130118000009_01_i_P4.jpg", "body": ["미 중부사령부(CENTCOM)는 호르무즈 해협에 기뢰를 부설하려던 이란 이슬람혁명수비대(IRGC)의 무인 수상정 1척을 공습으로 파괴했다고 밝혔다.", "미군은 현재 호르무즈 해협 주요 국제 항로에 기뢰가 없는 상태가 유지되고 있으며, 상선 호위와 해협 감시 작전을 이어가고 있다고 강조했다.", "호르무즈 해협 일대 긴장이 높아지면서 중동발 원유 수송 차질 우려도 국제 원유시장의 주요 변수로 남아 있다."], "points": ["미군, 호르무즈 해협 기뢰 부설 시도 이란 무인정 정밀 타격", "중동 해협 긴장 속 국제 항로 안전·원유 수송 변수 지속"]}, {"title": "뉴욕유가, 중동 원유 수출 지속에 하락…WTI 0.82%↓", "summary": "WTI 배럴당 82.40달러 마감…걸프 지역 수출 증가에 11월 월간 21% 급락", "source": "연합뉴스 · 2026.12.01", "url": "https://www.yna.co.kr/view/AKR20261201007200072", "image": "https://img2.yna.co.kr/etc/inner/KR/2026/12/01/AKR20261201007200072_01_i_P4.jpg", "body": ["국제유가는 중동 지역의 군사적 긴장 고조에도 주요 산유국들의 원유 수출이 이어지면서 하락 마감했다. 뉴욕상업거래소에서 1월 인도분 WTI는 0.82% 내린 배럴당 82.40달러에 거래를 마쳤다.", "아랍에미리트(UAE)를 중심으로 걸프 지역 원유 수출량이 늘어난 데다, 내년 글로벌 원유 시장의 공급 과잉 전망이 겹치며 유가 하방 압력을 키웠다.", "다만 중동 내 에너지 시설과 선박 공격 위험이 남아 있어 당분간 유가 변동성은 이어질 전망이다."], "points": ["WTI 배럴당 82.40달러(0.82%↓), 11월 월간 약 21% 하락", "중동 긴장에도 걸프 지역 수출량 유지·공급 과잉 전망 영향"]}]}];
+      /* v468.1 — 2026-11-30~12-01 고정 추가 섹션은 지면 날짜와 맞지 않아 비운다(data/extra-news.json 은 그날 지면 날짜와 같을 때만 붙는다). */
+      var SG5_EXTRA_SECTIONS = [];
       var SG5_NEWS_TODAY = {
         date: '2026-11-26',
         issueLabel: '오늘 아침 주요 11건',
@@ -11174,8 +11175,13 @@ window.SG5Share = (function () {
         var allSections = meta.sections.map(function (s) {
           return s ? { name: s.name, items: (s.items || []).slice() } : s;
         }).filter(function (s) { return s && s.name !== '우리동네'; });
-        var extraSource = (window._SG5_LIVE_EXTRA_SECTIONS && Array.isArray(window._SG5_LIVE_EXTRA_SECTIONS))
-          ? window._SG5_LIVE_EXTRA_SECTIONS
+        var liveExtra = (window._SG5_LIVE_EXTRA_SECTIONS && Array.isArray(window._SG5_LIVE_EXTRA_SECTIONS))
+          ? window._SG5_LIVE_EXTRA_SECTIONS : null;
+        /* v468.1 — 추가 섹션은 이 지면과 날짜가 같을 때만 붙인다(어제 추가 기사가 오늘 지면에 섞이지 않게). */
+        var liveExtraDate = window._SG5_LIVE_EXTRA_DATE || '';
+        if (liveExtra && liveExtraDate && meta.date && liveExtraDate !== meta.date) liveExtra = null;
+        var extraSource = liveExtra
+          ? liveExtra
           : (typeof SG5_EXTRA_SECTIONS !== 'undefined' && Array.isArray(SG5_EXTRA_SECTIONS) ? SG5_EXTRA_SECTIONS : []);
         npMergeExtraSections(allSections, extraSource);
         var targetDot = String(meta.date || todayKey()).replace(/-/g, '.');
@@ -13132,16 +13138,18 @@ window.SG5Share = (function () {
            폴백(보완)으로 읽는다. GitHub Pages(github.io)는 /api 자체가 없으므로
            정적 JSON 을 바로 읽어 같은 결과를 콘솔 404 없이 받는다. */
         function npExtraFromJson(json) {
-          return (json && json.ok && Array.isArray(json.sections) && json.sections.length) ? json.sections : null;
+          return (json && json.ok && Array.isArray(json.sections) && json.sections.length) ? json : null;
         }
-        function npExtraHasRealty(sections) {
+        function npExtraHasRealty(json) {
+          var sections = json && json.sections;
           return Array.isArray(sections) && sections.some(function (s) {
             return s && s.name === '부동산·사회' && Array.isArray(s.items) && s.items.length > 0;
           });
         }
-        function applyExtraSections(sections) {
+        function applyExtraSections(sections, date) {
           if (!sections || !sections.length) return;
           window._SG5_LIVE_EXTRA_SECTIONS = sections;
+          window._SG5_LIVE_EXTRA_DATE = String(date || '');
           renderNewspaperScrap(lastJson);
         }
         function fetchStaticExtra() {
@@ -13150,24 +13158,26 @@ window.SG5Share = (function () {
             .then(npExtraFromJson)
             .catch(function () { return null; });
         }
-        function finishExtra(apiSections) {
-          if (apiSections && npExtraHasRealty(apiSections)) {
-            applyExtraSections(apiSections);
+        function finishExtra(apiJson) {
+          if (apiJson && npExtraHasRealty(apiJson)) {
+            applyExtraSections(apiJson.sections, apiJson.date);
             return;
           }
-          fetchStaticExtra().then(function (staticSections) {
+          fetchStaticExtra().then(function (staticJson) {
+            var apiSections = apiJson && apiJson.sections;
+            var staticSections = staticJson && staticJson.sections;
             if (apiSections && apiSections.length && staticSections && staticSections.length) {
-              applyExtraSections(npMergeExtraSections(npCloneSections(apiSections), staticSections));
+              applyExtraSections(npMergeExtraSections(npCloneSections(apiSections), staticSections), (apiJson && apiJson.date) || (staticJson && staticJson.date));
             } else if (apiSections && apiSections.length) {
-              applyExtraSections(apiSections);
+              applyExtraSections(apiSections, apiJson.date);
             } else if (staticSections && staticSections.length) {
-              applyExtraSections(staticSections);
+              applyExtraSections(staticSections, staticJson.date);
             }
           });
         }
         if (typeof sg5IsGithubPagesHost === 'function' && sg5IsGithubPagesHost()) {
-          fetchStaticExtra().then(function (staticSections) {
-            if (staticSections && staticSections.length) applyExtraSections(staticSections);
+          fetchStaticExtra().then(function (staticJson) {
+            if (staticJson && staticJson.sections && staticJson.sections.length) applyExtraSections(staticJson.sections, staticJson.date);
           });
         } else {
           fetch('/api/extra-news', { cache: 'no-store' })
