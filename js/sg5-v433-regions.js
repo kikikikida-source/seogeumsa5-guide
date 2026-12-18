@@ -16,6 +16,9 @@
         그 아래는 `{구·군} 전체 기준` 구분선을 두어 기존 구 단위 카드(②③④)와 섞이지 않게 했다.
      ④ 기존 v432의 단지 검색바·주요 생활권 칩(서금사5구역 인근·서면·센텀·광안·연산)·법정동 칩은 그대로 살아 있고,
         이 화면의 상태(구·군·동)와 서로 맞춰진다.
+   ─ v455: 시트 그리드에서 이미 선택된 구·군 / 읍·면·동을 한 번 더 누르면 선택이 취소된다(토글).
+        · 구·군 재탭 → 구·군·동 선택 비움, 시트는 부산 전체(1단계)로 복귀
+        · 읍/면/동 재탭 → 동 선택 비움, 그 구·군 전체(전체 버튼 선택)로 복귀
    ─ 원칙: 확인되지 않은 값은 넣지 않는다. 표본이 얇으면 추이를 그리지 않고 실제 거래만 보여 준다.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -720,7 +723,16 @@
 
     var g = t.closest('[data-bc-gu]');
     if (g) {
-      SH.gu = g.getAttribute('data-bc-gu'); SH.dong = '';
+      var guPick = g.getAttribute('data-bc-gu');
+      /* v455 — 이미 선택된 구·군을 한 번 더 누르면 선택 취소: 동 선택도 비우고 부산 전체 상태로 되돌린다 */
+      if (SH.gu && SH.gu === guPick) {
+        SH.gu = ''; SH.dong = ''; SH.step = 1;
+        renderSheet();
+        var grid0 = $('bcGrid');
+        if (grid0) grid0.scrollTop = 0;
+        return;
+      }
+      SH.gu = guPick; SH.dong = '';
       SH.step = 3; renderSheet();
       var grid = $('bcGrid');
       if (grid) grid.scrollTop = 0;
@@ -730,7 +742,10 @@
     var d = t.closest('[data-bc-dong]');
     if (d) {
       if (!SH.gu) { SH.step = 2; renderSheet(); return; }
-      SH.dong = d.getAttribute('data-bc-dong') || '';
+      var dongPick = d.getAttribute('data-bc-dong') || '';
+      /* v455 — 이미 선택된 읍/면/동을 한 번 더 누르면 선택 취소: 그 구·군 전체(전체 버튼 선택)로 되돌린다 */
+      if (dongPick && SH.dong === dongPick) { SH.dong = ''; renderSheet(); return; }
+      SH.dong = dongPick;
       renderSheet(); return;
     }
 
