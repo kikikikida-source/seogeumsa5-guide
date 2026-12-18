@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v479";
+      window.SG5_BUILD_VERSION = "v479.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -12618,7 +12618,39 @@ window.SG5Share = (function () {
           var arts = results;
           var dropped = 0;
           if (room < 1) room = 1;
-          if (arts.length > room) { dropped = arts.length - room; arts = arts.slice(0, room); }
+          if (arts.length > room) {
+            dropped = arts.length - room;
+            /* v479 — 30장 한도에 걸려도 카테고리(정치·세계·IT 포함 6개)가 통째로 잘리지 않도록
+               섹션별로 비례 배분(섹션마다 최소 1장)해 고르고, 지면 순서는 그대로 둔다. */
+            var npSelOrder = [], npSelCount = {}, i0;
+            picked.forEach(function (it) {
+              var cn0 = it.categoryName || '';
+              if (!(cn0 in npSelCount)) { npSelCount[cn0] = 0; npSelOrder.push(cn0); }
+              npSelCount[cn0]++;
+            });
+            var npBalanced = false;
+            if (npSelOrder.length > 1) {
+              var quota = {}, fracs = [], used = 0;
+              for (i0 = 0; i0 < npSelOrder.length; i0++) {
+                var cn1 = npSelOrder[i0], exact = room * npSelCount[cn1] / picked.length;
+                quota[cn1] = Math.max(1, Math.floor(exact));
+                used += quota[cn1];
+                fracs.push({ c: cn1, f: exact - Math.floor(exact), n: npSelCount[cn1] });
+              }
+              fracs.sort(function (a, b) { return (b.f - a.f) || (b.n - a.n); });
+              var g1 = 0;
+              while (used < room && g1 < 200) { var qa = fracs[g1 % fracs.length]; if (quota[qa.c] < npSelCount[qa.c]) { quota[qa.c]++; used++; } g1++; }
+              g1 = 0;
+              while (used > room && g1 < 200) { var qb = fracs[fracs.length - 1 - (g1 % fracs.length)]; if (quota[qb.c] > 1) { quota[qb.c]--; used--; } g1++; }
+              var taken = {}, sel = [];
+              picked.forEach(function (it, idx) {
+                var cn2 = it.categoryName || '';
+                if ((taken[cn2] || 0) < (quota[cn2] || 0)) { taken[cn2] = (taken[cn2] || 0) + 1; sel.push(idx); }
+              });
+              if (sel.length === room) { arts = sel.map(function (idx) { return results[idx]; }); npBalanced = true; }
+            }
+            if (!npBalanced) arts = arts.slice(0, room);
+          }
           /* 순서: 신문 지면(1~N번) → 오늘의 만화 → 전국날씨 오전·오후(맨 마지막)
              v439.2 — 핵심 리포트 이미지는 묶음에서 빼고 사이트 링크의 미리보기로만 쓴다 */
           var all = arts.slice();
