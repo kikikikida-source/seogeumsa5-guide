@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4670">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4710">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v470";
+      window.SG5_BUILD_VERSION = "v471";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -9376,6 +9376,27 @@ window.SG5Share = (function () {
       }
       /* v186 — 스크롤 높이는 캐시하고, 진행바는 transform(합성)만 쓴다 */
       var ticking = false, maxScroll = 0;
+      /* v471 — 맨 위로: iOS식 스크롤 방향 감지 — 위로 스크롤할 때만 보이고 아래로 내리는 동안은 숨긴다 */
+      var topAnchor = -1, topDir = 0, topIdle = 0;
+      function topSet(on) {
+        if (!top) return;
+        top.classList.toggle('show', !!on);
+        if (!on) top.classList.remove('is-idle');
+      }
+      function topSync(yNow) {
+        if (!top) return;
+        if (topAnchor < 0) { topAnchor = yNow; topSet(false); return; }
+        var dy = yNow - topAnchor;
+        if (yNow <= 560) { topAnchor = yNow; topDir = 0; clearTimeout(topIdle); topSet(false); return; }
+        if (dy > 6) { topDir = 1; topAnchor = yNow; clearTimeout(topIdle); topSet(false); }
+        else if (dy < -6) { topDir = -1; topAnchor = yNow; topSet(true); }
+        if (topDir < 0) {
+          clearTimeout(topIdle);
+          topIdle = setTimeout(function () {
+            if (topDir < 0 && (window.scrollY || 0) > 560) topSet(true);
+          }, 140);
+        }
+      }
       function measureMax() {
         maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       }
@@ -9391,7 +9412,7 @@ window.SG5Share = (function () {
             if (!bar.__sx) { bar.__sx = 1; bar.style.width = ''; }
             bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
           }
-          if (top) top.classList.toggle('show', yNow > 560);
+          topSync(yNow);
           ticking = false;
         });
       }
@@ -24445,8 +24466,13 @@ var MYE_LUNAR_BITS = [
           '<div class="rv-sheet-grab" aria-hidden="true"></div>' +
           '<button class="rv-sheet-x" type="button" data-am-close aria-label="닫기">✕</button>' +
           '<div class="sg5am-h">' +
-            '<div><h2 id="sg5AmT">전체 메뉴 <span>' + SHEET_IDS.length + '개</span></h2>' +
-            '<p>아이콘을 0.5초 꾹 누르면 편집 · 누르면 바로 이동</p></div>' +
+            '<div class="sg5am-t"><h2 id="sg5AmT">전체 메뉴 <span id="sg5AmCnt">' + SHEET_IDS.length + '개</span></h2></div>' +
+            /* v471 — 안내 문구를 지우고 그 자리에 반투명 글래스 메뉴 검색창 */
+            '<div class="sg5am-search" role="search">' +
+              '<svg class="sg5am-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+              '<input id="sg5AmSearch" class="sg5am-sinput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="메뉴 찾기 (예: 분담금, 히트맵, 만화)" aria-label="메뉴 찾기">' +
+              '<button type="button" id="sg5AmClear" class="sg5am-sclr" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+            '</div>' +
           '</div>' +
           '<div class="sg5am-body">' +
             groups.map(function (g) {
@@ -24459,11 +24485,55 @@ var MYE_LUNAR_BITS = [
                 }).join('') +
               '</div></div>';
             }).join('') +
+            '<div class="sg5am-empty" id="sg5AmEmpty" hidden><b id="sg5AmEmptyQ"></b>에 맞는 메뉴가 없어요.<span>다른 낱말로 찾아보세요.</span></div>' +
           '</div>' +
         '</div>';
       document.body.appendChild(wrap);
 
       wireSheetLongPress(wrap);
+
+      /* v471 — 메뉴 찾기: 입력할 때마다 77개 메뉴를 실시간 필터(그룹 제목도 결과 없으면 숨김) */
+      function sheetSearchFilter() {
+        var box = wrap.querySelector('#sg5AmSearch'), clr = wrap.querySelector('#sg5AmClear');
+        var cnt = wrap.querySelector('#sg5AmCnt'), empty = wrap.querySelector('#sg5AmEmpty');
+        if (!box) return;
+        var raw = String(box.value || '').replace(/^\s+|\s+$/g, '');
+        var q = raw.toLowerCase();
+        var shown = 0;
+        Array.prototype.forEach.call(wrap.querySelectorAll('.sg5am-g'), function (g) {
+          var any = 0;
+          Array.prototype.forEach.call(g.querySelectorAll('.sg5am-it'), function (a) {
+            var label = String(a.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').toLowerCase();
+            var id = String(a.getAttribute('data-id') || '').toLowerCase();
+            var hit = !q || label.indexOf(q) !== -1 || id.indexOf(q) !== -1;
+            if (hit) { a.removeAttribute('hidden'); any++; } else { a.setAttribute('hidden', ''); }
+          });
+          if (any) g.removeAttribute('hidden'); else g.setAttribute('hidden', '');
+          shown += any;
+        });
+        if (clr) clr.hidden = !q;
+        if (cnt) cnt.textContent = q ? (shown + '개 / ' + SHEET_IDS.length + '개') : (SHEET_IDS.length + '개');
+        if (empty) {
+          empty.hidden = !(q && shown === 0);
+          var eq = wrap.querySelector('#sg5AmEmptyQ');
+          if (eq) eq.textContent = '‘' + raw + '’ ';
+        }
+        wrap.__amShown = shown;
+      }
+      wrap.__amFilter = sheetSearchFilter;
+      var sBox = wrap.querySelector('#sg5AmSearch');
+      if (sBox) {
+        sBox.addEventListener('input', sheetSearchFilter);
+        sBox.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            if (sBox.value) { sBox.value = ''; sheetSearchFilter(); }
+            else if (typeof closeAllMenu === 'function') closeAllMenu();
+          }
+        });
+      }
+      var sClr = wrap.querySelector('#sg5AmClear');
+      if (sClr && sBox) sClr.addEventListener('click', function () { sBox.value = ''; sheetSearchFilter(); try { sBox.focus(); } catch (e) {} });
 
       wrap.addEventListener('click', function (e) {
         if (e.target.closest('[data-am-close]')) { closeAllMenu(); return; }
@@ -24527,6 +24597,10 @@ var MYE_LUNAR_BITS = [
       var m = buildAllMenuSheet();
       m.hidden = false;
       document.body.classList.add('rv-sheet-open');
+      /* v471 — 열 때마다 검색어를 비워 77개 전체를 보여 준다 */
+      var sb = m.querySelector('#sg5AmSearch');
+      if (sb && sb.value) sb.value = '';
+      if (typeof m.__amFilter === 'function') { try { m.__amFilter(); } catch (e0) {} }
       var card = m.querySelector('.sg5am-body');
       if (card) card.scrollTop = 0;
       try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
@@ -37816,7 +37890,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v215.js?v=216" defer></script>
 <script src="js/sg5-v219-ios.js?v=218" defer></script>
 <script src="js/sg5-v220.js?v=220" defer></script>
-<script src="js/sg5-v222-liquid.js?v=4610" defer></script>
+<script src="js/sg5-v222-liquid.js?v=4710" defer></script>
 <script src="js/sg5-v223.js?v=225" defer></script>
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=362" defer></script>
@@ -37829,14 +37903,14 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v237-r3b.js?v=3990" defer></script>
 <script src="js/sg5-v239-ios2.js?v=356.3" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
-<script src="js/sg5-v240-ios3.js?v=4581" defer></script>
+<script src="js/sg5-v240-ios3.js?v=4710" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=296" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
 <script src="js/sg5-v243-r4b.js?v=243" defer></script>
 <script src="js/sg5-v245-apple120.js?v=3820" defer></script>
-<script src="js/sg5-v246-apple-motion.js?v=344" defer></script>
-<script src="js/sg5-v247-searchdock.js?v=247.2" defer></script>
+<script src="js/sg5-v246-apple-motion.js?v=4710" defer></script>
+<script src="js/sg5-v247-searchdock.js?v=4710" defer></script>
 <script src="js/sg5-v248-motion.js?v=322" defer></script>
 <script src="js/sg5-v248-infographic.js?v=248.2" defer></script>
 <script src="js/sg5-v248-util.js?v=248.2" defer></script>
@@ -37844,8 +37918,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v250-polish.js?v=250" defer></script>
 <script src="js/sg5-v356-lite.js?v=356.2" defer></script>
 <script src="js/sg5-v320-sun3d-mount.js?v=388" defer></script>
-<script src="js/sg5-v302-ios.js?v=4310" defer></script>
-<script src="js/sg5-v304-ios2.js?v=326" defer></script>
+<script src="js/sg5-v302-ios.js?v=4710" defer></script>
+<script src="js/sg5-v304-ios2.js?v=4710" defer></script>
 <script src="js/sg5-v324-ios3.js?v=327" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v361-calapp.js?v=361.1" defer></script>
@@ -37870,7 +37944,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v270-transition.js?v=270.1" defer></script>
 <script src="js/sg5-v274-smooth.js?v=274" defer></script>
 <!-- v276 · 경량화 · 쫀쫀한 터치 · 뉴스 초경량 격리 (가장 마지막에 얹는다) -->
-<script src="js/sg5-v276-perf.js?v=281" defer></script>
+<script src="js/sg5-v276-perf.js?v=4710" defer></script>
 <script src="js/sg5-v281-header.js?v=281" defer></script>
 <script src="js/sg5-v289-lazy.js?v=290" defer></script>
 <!-- v292 · 네이버 카페 앱 수준 무중단 화면 전환 (가장 바깥에서 전환을 지휘한다) -->
@@ -37906,7 +37980,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
 <!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=365.1" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=4710" defer></script>
 <script src="js/sg5-v338-comic.js?v=367.2" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
@@ -37914,7 +37988,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v352-stable.js?v=352.3" defer></script>
 <script src="js/sg5-v358-home.js?v=4661" defer></script>
 <!-- v359 · UI/UX 2차 배치 — 자료·투표 서브탭 3개 · 지도 핵심 보기/가격 확대 · iOS 토큰 · 44px 터치 · FAB 여백 -->
-<script src="js/sg5-v359-uiux2.js?v=3810" defer></script>
+<script src="js/sg5-v359-uiux2.js?v=4710" defer></script>
 <script src="js/sg5-v360-uiux3.js?v=360" defer></script>
 <!-- v374 · UI/UX 2차 배치(5~8번) — 계산기 4탭 한 장씩 · 출처 각주 접힘 · 가로 페이드·검색 딤·44px · 기사 지면은 보는 기사±2장만 -->
 <script src="js/sg5-v374-audit2.js?v=3741" defer></script>
@@ -37939,7 +38013,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v390 · UI/UX 6대 관점 2차 고도화 5건 — MY 시트 중복 카드 정리 · 내 조건 접힘+두 입력칸 양방향 연동 ·
      다른 계산기 보기 문구 · 지도 닫으면 직전 탭 복귀 + 전체화면 유형·구·군·단계 필터 · 사업 현황 ▾ 통일 ·
      시뮬레이터 유의사항 기본 접힘 -->
-<script src="js/sg5-v390-uiux7.js?v=3900" defer></script>
+<script src="js/sg5-v390-uiux7.js?v=4710" defer></script>
 <!-- v399 · 3차 UI/UX 5건 — 옆 동네 속보 제목·신문 출처 줄 하나·지연 지도 385곳 표기·로그인/코호트 36px 터치·탭별 목차·모달 해시(#anNotice) -->
 <script src="js/sg5-v399-uiux3.js?v=3993" defer></script>
 <script src="js/sg5-v400-uiux1.js?v=4000" defer></script>
@@ -37947,14 +38021,14 @@ window.SG5_ZD_LOAD = function () {
      내 조건 2열 46px · FAQ 카테고리 2열 카드 버튼 · 폰트 2장 정리(Noto Sans/Serif KR) · 3D·용어사전 지연 로드 -->
 <script src="js/sg5-v401-uiux2.js?v=4010" defer></script>
 <!-- v402 · UI/UX 7대 고도화 3차 — 다크 AA 대비 복구 · 신문 첫 화면(카테고리 접힘+마스트헤드) · 소개문 2줄 · 활성 서브탭 알약 여백 -->
-<script src="js/sg5-v402-uiux3.js?v=4610" defer></script>
+<script src="js/sg5-v402-uiux3.js?v=4710" defer></script>
 <!-- v403 · UI/UX 7대 고도화 2차 배치 — 지도 이름표 안전 구역 정리 · 분양/용어사전 칩 44px 알약 · FAQ 질문 주제 비중 카드 숨김 -->
 <script src="js/sg5-v403-uiux4.js?v=4031" defer></script>
 <!-- v406 · UI/UX 7대 고도화 1차 배치 — 하단 유리 탭바 비침 해소(알파 상향+24px 스크림) · 지도 유형 칩 레일 좌우 페이드 & 레이어 시트 유형 칩 44px 테두리 알약 · 사업 현황 부제 2줄 클램프 -->
 <script src="js/sg5-v406-uiux5.js?v=4061" defer></script>
 <!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
-<script src="js/sg5-v407-uiux6.js?v=4072" defer></script>
+<script src="js/sg5-v407-uiux6.js?v=4710" defer></script>
 <script src="js/sg5-v408-feasibility.js?v=4230" defer></script>
 <!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
 <!-- v409 · UI/UX 7대 고도화 1차 배치 — 분양 분포 바 글자 대비(AA 4.8:1) · 지도 전체화면 조작 44px(닫기·3D·레이어·필터·줌)
@@ -37963,7 +38037,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v410-presale.js?v=4270" defer></script>
 <!-- v430 · 부산 부동산 히트맵 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
      부산 전체 28단지 3권역 / 구·군 18단지 법정동 그룹 · 탭 상세 카드 · 1080px 공유 카드 동일 디자인 -->
-<script src="js/sg5-v430-marketdata.js?v=4600" defer></script>
+<script src="js/sg5-v430-marketdata.js?v=4710" defer></script>
 <!-- v431 · UI/UX 5대 고도화 — 앵커 칩 카드 제목 가림 해소(scroll-margin 132px) · 히트맵 전체 표 모바일 폭 맞춤(+만원 단위)
      · 분양·빅데이터 맨 위 시세 요약 4칸(눌러서 카드로 이동) · 기간 탭 44px · 히트맵 최소 블록 글자 맞춤
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->

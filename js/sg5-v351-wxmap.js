@@ -517,16 +517,16 @@
     + '.wxm-tt{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px;'
     + 'min-width:0;white-space:nowrap}'
     + '.wxm-tt em{font-style:normal;font-size:10px;font-weight:700;color:var(--wxm-mu);letter-spacing:-.01em}'
-    + '.wxm-sh{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:.5px solid var(--wxm-line);'
+    + '.wxm-sh{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:.5px solid var(--wxm-line);'
     + 'background:transparent;color:var(--wxm-ink2);display:grid;place-items:center;cursor:pointer;padding:0}'
-    + '.wxm-sh svg{width:14px;height:14px}'
+    + '.wxm-sh svg{width:18px;height:18px}'
     + '.wxm-sh:active{transform:scale(.94)}'
-    + '.wxm-segs{position:absolute;left:8px;top:8px;z-index:2;display:flex;gap:2px;padding:2px;border-radius:10px;'
+    + '.wxm-segs{position:absolute;left:8px;top:8px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:12px;'
     + 'background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(10,44,76,.20)}'
     + '.wxm-segs[hidden]{visibility:hidden}'
     + ':root[data-theme="dark"] .wxm-segs{background:rgba(9,24,40,.86)}'
-    + '.wxm-seg{border:0;background:transparent;color:#2B5F87;font:inherit;font-size:11.5px;'
-    + 'font-weight:800;letter-spacing:-.02em;padding:5px 9px;border-radius:8px;cursor:pointer;'
+    + '.wxm-seg{min-width:44px;min-height:44px;border:0;background:transparent;color:#2B5F87;font:inherit;font-size:11.5px;'
+    + 'font-weight:800;letter-spacing:-.02em;padding:0 8px;border-radius:9px;cursor:pointer;'
     + 'transition:background .16s ease,color .16s ease}'
     + ':root[data-theme="dark"] .wxm-seg{color:#BFDCF3}'
     + '.wxm-seg.on{background:var(--wxm-blue);color:#fff;box-shadow:0 1px 4px rgba(12,80,150,.28)}'
@@ -571,8 +571,8 @@
     /* v353 — 좁은 카드에서는 지도가 작아져 알약이 지도 위를 더 많이 덮는다
        (아주 크게 360px 에서 백령·서울 아이콘을 가림). 알약을 줄여 지도 차지 면적을
        지도 좌표 150 아래로 유지한다. */
-    + '.wxm-segs{left:6px;top:6px;padding:2px}'
-    + '.wxm-seg{font-size:10.5px;padding:4px 7px;border-radius:7px}'
+    + '.wxm-segs{left:6px;top:6px;padding:3px;gap:3px}'
+    + '.wxm-seg{font-size:10.5px;padding:0 7px;min-width:44px;min-height:44px;border-radius:8px}'
     /* v356 — 아주 좁은 카드(아주 크게 360px 등)에서는 '펼치기' 글자와 제목을 빼고
        🌦 + 오늘 기온 + 화살표만 한 줄로 — 기온이 두 줄로 쪼개지지 않게. */
     + '.wxm-cta .wxm-cta-l{display:none}'

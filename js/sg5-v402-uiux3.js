@@ -178,7 +178,7 @@ html:root[data-theme] #news .np-wbody { line-height: 1.08 !important; }
 html:root[data-theme] #news .np-badges { gap: 2px !important; }
 html:root[data-theme] #news .np-badge { padding: 1px 5px !important; line-height: 1.2 !important; }
 html:root[data-theme] #news .np-date { padding-bottom: 0 !important; }
-html:root[data-theme] #news .np-date > button { height: 28px !important; width: 28px !important; }
+html:root[data-theme] #news .np-date > button { height: 44px !important; width: 44px !important; border-radius: 12px !important; }
 html:root[data-theme] #news .np-subhead { margin-top: 5px !important; padding-bottom: 4px !important; line-height: 1.35 !important; }
 html:root[data-theme] #news .wxm-hd { padding: 3px 7px !important; }
 html:root[data-theme] #news .sg5cc-card-b { padding: 8px 10px !important; }

@@ -173,9 +173,11 @@
       '#sg5MarketDataAnalysis .mda-quick button{min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--mda-line);background:var(--mda-card);color:var(--mda-ink2);font-weight:700;font-size:13px;line-height:1;cursor:pointer;transition:background .18s,color .18s;}',
       '#sg5MarketDataAnalysis .mda-quick button.on{background:var(--mda-blue);border-color:var(--mda-blue);color:#fff;}',
       ':root[data-theme="dark"] #sg5MarketDataAnalysis .mda-quick button.on{background:var(--mda-blue);color:#04121F;}',
-      '#sg5MarketDataAnalysis .mda-anchors{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:2px;scrollbar-width:none;}',
+      /* v471 — 빠른 이동 4칩: 390+ 한 줄에 4칩 다 보이게(페이드·가로스크롤 제거), ≤380은 2×2 그리드 44px */
+      '#sg5MarketDataAnalysis .mda-anchors{display:flex;gap:4px;overflow:visible;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:2px;scrollbar-width:none;-webkit-mask-image:none !important;mask-image:none !important;}',
       '#sg5MarketDataAnalysis .mda-anchors::-webkit-scrollbar{display:none;}',
-      '#sg5MarketDataAnalysis .mda-anchors button{flex:0 0 auto;min-height:40px;padding:0 13px;border-radius:999px;border:0;background:var(--mda-soft);color:var(--mda-ink2);font-weight:700;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s;}',
+      '#sg5MarketDataAnalysis .mda-anchors button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border-radius:999px;border:0;background:var(--mda-soft);color:var(--mda-ink2);font-weight:700;font-size:11.5px;letter-spacing:-.02em;line-height:1;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s;}',
+      '@media (max-width:380px){#sg5MarketDataAnalysis .mda-anchors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}#sg5MarketDataAnalysis .mda-anchors button{width:100%;min-height:44px;padding:0 8px;font-size:12.5px;}}',
       '#sg5MarketDataAnalysis .mda-anchors button:active{background:rgba(0,122,255,.14);color:var(--mda-blue);}',
       /* 카드 */
       /* v431 — 앵커 칩·칩 이동도 카드 번호·제목을 온전히 보이게(고정 헤더 66 + 서브탭 47~56 + 여유) */

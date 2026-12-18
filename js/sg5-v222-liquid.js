@@ -158,6 +158,8 @@
     'html body .rv-util.is-glow::before,html body .to-top.is-glow::before,html body .um-hk.is-glow::before,',
     'html body .um-tg.is-glow::before,html body .bx-map-btn.is-glow::before{opacity:1;}',
     'html body .to-top{color:#eaf6ff !important;}',
+    /* v471 — 라이트 모드: 흰 유리 위 흰 화살표(#eaf6ff, 대비 1.1:1)를 고대비 파랑으로 보정 */
+    ':root[data-theme="light"] body .to-top{background:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(240,247,255,.86) 100%) !important;border-color:rgba(15,23,42,.10) !important;color:#007AFF !important;box-shadow:0 8px 18px -10px rgba(20,50,100,.45),inset 0 1px 0 rgba(255,255,255,.95) !important;}',
     'html body .to-top svg.ic{position:relative;z-index:1;}',
     'html body .um-hk{border-color:rgba(255,255,255,.4) !important;color:#eaf6ff !important;}',
     'html body .um-hk[aria-expanded="true"]{background:linear-gradient(180deg,rgba(56,160,255,.8),rgba(18,110,220,.72)) !important;color:#fff !important;}',
@@ -170,7 +172,8 @@
     ':root[data-theme="light"] html body .um-hk[aria-expanded="true"],:root[data-theme="light"] html body .um-tg.is-on{color:#fff !important;}',
 
     /* ── 6) Progressive Edge Blur ────────────────────────────────────── */
-    '.sg5-liq-edge{position:fixed;top:0;left:0;right:0;height:30px;z-index:79;pointer-events:none;opacity:0;',
+    /* v471 — 상단 가장자리 페이드 막(blur/그라데이션)은 스크롤 시 글자를 뿌옇게 덮어 제거 */
+    '.sg5-liq-edge{display:none !important;position:fixed;top:0;left:0;right:0;height:30px;z-index:79;pointer-events:none;opacity:0;',
     '-webkit-backdrop-filter:blur(9px) saturate(140%);backdrop-filter:blur(9px) saturate(140%);',
     '-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 46%,rgba(0,0,0,0) 100%);',
     'mask-image:linear-gradient(to bottom,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 46%,rgba(0,0,0,0) 100%);',

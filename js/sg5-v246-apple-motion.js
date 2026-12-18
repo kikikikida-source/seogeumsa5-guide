@@ -329,6 +329,15 @@ html[data-theme="dark"] .a246-spec .v.lose { color: #ffcf7a; }
         · 모달·고정 레이어가 든 섹션은 제외(위치 기준이 바뀔 수 있음)
      ═══════════════════════════════════════════════════════════════════ */
   function initHeroScale() {
+    /* v471 — 스크롤하면 탭 첫 카드(히어로)가 opacity 0.6·scale .96 으로 뿌옇게 바래던 효과 제거.
+       사용자 요청: "글을 내리면 왜 뿌옇게 변하지? 굳이 그럴 필요가 있을까?" · 전역 적용 */
+    var stale = document.querySelectorAll('.a246-hero-on');
+    for (var i = 0; i < stale.length; i++) {
+      stale[i].classList.remove('a246-hero-on');
+      stale[i].style.opacity = ''; stale[i].style.transform = ''; stale[i].style.willChange = '';
+    }
+    return;
+    /* eslint-disable no-unreachable */
     var cur = null, curP = -1, raf = 0, lastTab = '';
 
     function pick() {

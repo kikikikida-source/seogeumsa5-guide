@@ -215,7 +215,8 @@
 
     /* ══ #19 더보기 — 2줄 클램프 + 흐림, 회색 13px ═════════════════ */
     'html:root body .ios-desc{-webkit-line-clamp:2 !important;position:relative;max-height:calc(2 * 1.55em);}',
-    'html:root body .ios-desc:not(.is-open){-webkit-mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,.22) 100%);mask-image:linear-gradient(180deg,#000 55%,rgba(0,0,0,.22) 100%);}',
+    /* v471 — 접힌 설명 끝을 뿌옇게 바래게 하던 세로 mask-image 제거(줄 클램프만 유지) */
+    'html:root body .ios-desc:not(.is-open){-webkit-mask-image:none;mask-image:none;}',
     'html:root body .ios-desc.is-open{-webkit-mask-image:none !important;mask-image:none !important;max-height:none;}',
     'html:root body .ios-desc-more{color:var(--ios2-gray) !important;font-size:13px !important;font-weight:600 !important;margin:-2px 0 10px !important;padding:6px 0 !important;letter-spacing:-.01em;display:inline-flex !important;align-items:center;gap:3px;width:max-content !important;}',
     'html:root body .ios-desc-more::after{content:"›";display:inline-block;position:static !important;transform:none !important;color:var(--ios2-gray);font-size:13px;line-height:1;margin:0 0 0 3px;}',

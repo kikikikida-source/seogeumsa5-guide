@@ -53,8 +53,9 @@
     'html:root[data-theme="dark"] body #news .np-wcard{background:rgba(255,255,255,.07) !important;border-color:rgba(255,255,255,.14) !important;}',
 
     /* ── O. 신문 공유 아이콘 · 날짜 줄 ──────────────────────────────── */
-    'html:root body #news .np-date{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:flex-end !important;gap:7px !important;min-width:0;position:relative;z-index:3;}',
-    'html:root body #news .np-date>button{flex:0 0 32px !important;width:32px !important;height:32px !important;}',
+    /* v471 — 머리줄 아잍콘 3개를 44×44 로(버튼 간격 4px, 44px 히트가 서로 겹치지 않게) */
+    'html:root body #news .np-date{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:flex-end !important;gap:4px !important;min-width:0;position:relative;z-index:3;}',
+    'html:root body #news .np-date>button{flex:0 0 44px !important;width:44px !important;height:44px !important;}',
     'html:root body #news .np-date>span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
     'html:root body #news .np-masthead{row-gap:6px;}',
 
@@ -65,7 +66,8 @@
     'html:root body #rvHeader .sg5-xmas-garland-wrap{z-index:0 !important;pointer-events:none;}',
     'html:root body #rvHeader .rv-head,html:root body #rvHeader .an-hd-l{position:relative;z-index:2;}',
     'html:root body #rvHeader .an-title{text-shadow:0 1px 3px rgba(4,30,60,.30);}',
-    'html:root body .sg5-scrolledge{position:fixed;left:0;right:0;top:0;height:0;z-index:79;pointer-events:none;transition:opacity 240ms ease;background:linear-gradient(180deg,rgba(18,96,190,.15),rgba(18,96,190,0));opacity:0;}',
+    /* v471 — 상단 파란 페이드 막은 스크롤 시 글자를 뿌옇게 덮어 제거 */
+    'html:root body .sg5-scrolledge{display:none !important;position:fixed;left:0;right:0;top:0;height:0;z-index:79;pointer-events:none;transition:opacity 240ms ease;background:linear-gradient(180deg,rgba(18,96,190,.15),rgba(18,96,190,0));opacity:0;}',
     'html:root[data-theme="dark"] body .sg5-scrolledge{background:linear-gradient(180deg,rgba(4,26,58,.55),rgba(4,26,58,0));}',
     'html:root body.ap-scrolled .sg5-scrolledge{opacity:1;}',
     /* 탭 라벨 — 제목 옆 인라인 대신 제목 아래 유리 캡슐 한 줄 */

@@ -133,6 +133,8 @@
     form.classList.add('sg5-dock');
     state = 'on';
     applyBottom();
+    /* v471 — 홈이 아닌 탭에서는 도킹 클래스가 붙은 뒤에야 보이므로 여기서 다시 포커스 */
+    try { if (document.activeElement !== input) input.focus(); } catch (e0) {}
     if (sug && sug.classList.contains('open')) fitSug();
     else resetShift();
     var r1 = form.getBoundingClientRect();
@@ -278,6 +280,8 @@
     st.textContent = [
       /* v245 의 .ph-search z-index 61 !important 보다 우선(id+class) — 도킹 중에만 */
       '#phSearchForm.sg5-dock{',
+      /* v471 — 홈이 아닌 탭에서도 도킹 상태면 보이게(열 때 입력칸 포커스 가능) */
+      'display:flex !important;',
       'position:fixed !important;left:50% !important;right:auto !important;top:auto !important;',
       'bottom:var(--sg5-dock-bottom,74px) !important;',
       'width:min(calc(100vw - 32px),848px) !important;max-width:none;',

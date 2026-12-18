@@ -58,8 +58,12 @@ html:root body #newsPaperRoot .np-item.v407-acts > .np-no { grid-column: 1; grid
 html:root body #newsPaperRoot .np-item.v407-acts > .np-body { grid-column: 2 / -1; grid-row: 1; }
 html:root body #newsPaperRoot .np-item.v407-acts > .v199-star {
   grid-column: 3; grid-row: 2; align-self: center; margin: 0;
+  position: relative; /* v471 — .sg5-h44::after 44×44 히트 박스가 별표 정중앙에 놓이도록 */
   width: 30px; height: 30px; background: transparent; box-shadow: none;
 }
+/* v471 — 별표·듣기 44px 히트가 6px 겹치지 않도록 각각 3px씩 바깥으로(중심 간격 44px) */
+html:root body #newsPaperRoot .np-item.v407-acts > .v199-star::after { left: 40%; }
+html:root body #newsPaperRoot .np-item.v407-acts > .np-listen::after { left: 60%; }
 html:root body #newsPaperRoot .np-item.v407-acts > .v199-star.is-on { background: transparent; }
 html:root body #newsPaperRoot .np-item.v407-acts > .np-listen {
   grid-column: 4; grid-row: 2; align-self: center; margin: 0;

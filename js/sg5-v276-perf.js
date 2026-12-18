@@ -72,7 +72,7 @@
      되돌린다. v278 이 인라인으로 유리를 끄고 v279 가 이 목록에서 빼 두었던 것을 복원하고,
      헤더는 js/sg5-v281-header.js 가 스크롤 전/후 같은 유리판으로 고정한다. */
   var KEEP = '#rvHeader,.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
-             '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop';
+             '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop,.sg5am-search';
   var CSS = [
     /* 1-a. 전부 끄고, 유리 3곳만 되살린다(백드롭 필터는 GPU 합성 레이어를 하나씩 만든다) */
     'html body *:not(' + KEEP.split(',').join('):not(') + '){' +

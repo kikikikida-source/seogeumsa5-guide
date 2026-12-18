@@ -363,17 +363,20 @@ html[data-theme="dark"] .ig3-gapfill .go { color: #64d2ff; }
 .ig3-chip.on { background: rgba(10,132,255,.12); border-color: rgba(10,132,255,.34); color: #0a63c4; }
 html[data-theme="dark"] .ig3-chip.on { color: #8fd0ff; }
 .ig3-chip em { font-style: normal; color: var(--i3-sub); font-weight: 700; }
-.np-cat.ig3-off { display: none !important; }
+/* v471 — 카테고리 머리글뿐 아니라 기사 목록(.np-list)도 함께 숨긴다 */
+.np-cat.ig3-off, .np-list.ig3-off { display: none !important; }
 
 /* ── ⑦ 스파크라인 ─────────────────────────────────────────────────── */
 .ig3-sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 7px; }
-.ig3-spark { padding: 9px 9px 7px; border-radius: 14px; background: var(--i3-soft); min-width: 0; }
+/* v471 — 3지표(매매·전세·전세가율)일 때는 폭과 관계없이 3등분 한 줄 */
+.ig3-sparks.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ig3-spark { padding: 9px 8px 7px; border-radius: 14px; background: var(--i3-soft); min-width: 0; box-sizing: border-box; }
 .ig3-spark .k { display: block; font-size: .57rem; font-weight: 800; color: var(--i3-sub); letter-spacing: -.01em; white-space: nowrap; }
 .ig3-spark .v { display: block; margin: 2px 0 0; font-size: .78rem; font-weight: 800; letter-spacing: -.03em; color: var(--i3-ink); white-space: nowrap; }
 .ig3-spark .v em { font-style: normal; font-size: .55rem; font-weight: 800; color: var(--i3-sub); margin-left: 1px; }
 .ig3-spark .sp { display: block; width: 100%; height: 30px; margin: 4px 0 0; overflow: visible; }
 .ig3-spark .sp path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ig3-spark .d { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; font-size: .55rem; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.ig3-spark .d { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; font-size: .52rem; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; max-width: 100%; }
 .ig3-spark .d.up { color: #1f7a35; } .ig3-spark .d.down { color: #bd1a15; } .ig3-spark .d.flat { color: var(--i3-sub); }
 html[data-theme="dark"] .ig3-spark .d.up { color: #7ee89b; }
 html[data-theme="dark"] .ig3-spark .d.down { color: #ff9c94; }
@@ -499,6 +502,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   .ig3-rings { grid-template-columns: 1fr; }
   .ig3-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ig3-sparks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ig3-sparks.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ig3-oh-row { grid-template-columns: 22px 1fr 56px; }
   .ig3-tl-row { grid-template-columns: 50px 1fr 58px; }
 }
@@ -508,6 +512,14 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   .ig3-tl-row { grid-template-columns: 52px 1fr 60px; gap: 6px; padding: 7px 8px; }
   .ig3-tile .ig3-tn { font-size: .94rem; }
   .ig3-sparks { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  /* v471 — 360px 3카드: 패딩·폰트를 줄이고 증감 문구는 두 줄로 감싼다(넘침 0) */
+  .ig3-sparks.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ig3-sparks.is-3 .ig3-spark { padding: 8px 5px 6px; }
+  .ig3-sparks.is-3 .ig3-spark .k { font-size: .54rem; letter-spacing: -.03em; }
+  .ig3-sparks.is-3 .ig3-spark .v { font-size: .72rem; letter-spacing: -.04em; }
+  .ig3-sparks.is-3 .ig3-spark .v em { font-size: .5rem; }
+  .ig3-sparks.is-3 .ig3-spark .d { flex-wrap: wrap; flex-direction: column; align-items: flex-start; gap: 0; font-size: .5rem; line-height: 1.15; letter-spacing: -.03em; }
+  .ig3-sparks.is-3 .ig3-spark .d > span { display: block; max-width: 100%; }
   .ig3-spec { grid-template-columns: 1fr; }
   .ig3-rings { grid-template-columns: 1fr; }
   .ig3-oh-row { grid-template-columns: 24px 1fr 50px; gap: 6px; }
@@ -1030,6 +1042,18 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
             g.nodes.forEach(function (nd) { nd.classList.toggle('ig3-off', String(i) !== key); });
           });
         }
+        /* v471 — 상단 `오늘 아침 주요 N건`을 선택한 카테고리 건수로 맞추고, 전체로 돌아오면 복원 */
+        var subHead = paper ? paper.querySelector('.np-subhead b') : null;
+        if (subHead) {
+          if (!subHead.getAttribute('data-base')) subHead.setAttribute('data-base', subHead.textContent || '');
+          var baseTxt = subHead.getAttribute('data-base') || '';
+          if (key === 'all' || (wasOn && key !== 'all')) {
+            subHead.textContent = baseTxt;
+          } else {
+            var gi = parseInt(key, 10), gsel = live[gi];
+            subHead.textContent = gsel ? baseTxt.replace(/\d+건/, gsel.n + '건') : baseTxt;
+          }
+        }
         haptic();
       }, true);
     }
@@ -1146,6 +1170,9 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
     if (cnt) h += '<p class="ig3-src">이번 달 금정구 매매 <b>' + esc(cnt) + '건</b> · 평균 <b>' + esc(avg) + '</b> · 최고 <b>' + esc(mx) + '</b></p>';
     h += '<p class="ig3-src">값은 실거래 그래프의 <b>마지막 두 구간</b>을 비교한 것입니다. 전월 대비는 그래프 표본 간격(1년·6개월)에 따릅니다.</p>';
     b.innerHTML = h;
+    /* v471 — 카드가 3개면 3등분 한 줄로 고정 */
+    var sparksEl = b.querySelector('.ig3-sparks');
+    if (sparksEl && sparksEl.children.length === 3) sparksEl.classList.add('is-3');
     return true;
   }
 

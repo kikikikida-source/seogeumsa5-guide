@@ -129,7 +129,10 @@
     'html[data-theme="dark"] .um-card.is-fs .um-fsf-btn{background:#1B2027;color:#E8EEF6;',
     '  box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.10);}',
     /* 패널 — 지도 위에 뜨는 카드, 지도는 그대로 보인다 */
-    '.um-card .um-fsp{position:absolute;left:12px;right:12px;top:104px;z-index:647;box-sizing:border-box;',
+    /* v471 — 필터 시트를 좌측 지도 도구 레일(930)·필터 버튼(646)보다 위 레이어로 올린다(토스트 960 아래) */
+    '.um-card .um-fsp{position:absolute;left:12px;right:12px;top:104px;z-index:955;box-sizing:border-box;',
+    /* v471 — 필터 시트가 열려 있는 동안은 좌측 레일 6개를 감춰 시트 제목·칩을 가리지 않게 */
+    '.um-card.is-fs:has(#umFsPanel.is-open) .v420-rail{display:none !important;}',
     '  max-height:calc(100vh - 300px);overflow:auto;-webkit-overflow-scrolling:touch;',
     '  padding:0 0 8px;border-radius:18px;background:#fff;color:#0F172A;',
     '  box-shadow:0 18px 44px -18px rgba(9,23,48,.55),0 0 0 1px rgba(15,23,42,.07);display:none;}',
@@ -513,6 +516,9 @@
     var p = $('umFsPanel'), b = $('umFsFilterBtn');
     if (!p) return;
     p.classList.toggle('is-open', !!on);
+    /* v471 — 필터 시트가 열리면 좌측 도구 레일(나침반·줌·더보기)을 숨긴다 */
+    var rail = qs('.v420-rail');
+    if (rail) rail.style.display = on ? 'none' : '';
     if (on) { moveChips(true); paintFsp(); }
     else { moveChips(false); }
     if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');

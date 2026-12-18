@@ -14369,12 +14369,48 @@ html:root[data-theme] .an-quick-all-btn::after {
     /* v358 — 전체 메뉴 바텀시트 */
     .sg5am-card { padding: 14px 0 calc(18px + env(safe-area-inset-bottom, 0px)); }
     .sg5am-h {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 2px 54px 10px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      display: block; padding: 2px 14px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     }
+    .sg5am-t { padding-right: 48px; }
     .sg5am-h h2 { margin: 0; font-size: 1.02rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink, #191f28); }
     .sg5am-h h2 span { font-size: 0.78rem; font-weight: 700; color: var(--muted, #6b7684); margin-left: 4px; }
     .sg5am-h p { margin: 3px 0 0; font-size: 0.72rem; line-height: 1.4; color: var(--muted, #6b7684); word-break: keep-all; }
+    /* v471 — 반투명 글래스 메뉴 찾기 입력창 */
+    .sg5am-search {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 48px;
+      padding: 0 7px 0 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 16px -10px rgba(15, 23, 42, 0.28);
+    }
+    .sg5am-sic { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: #7B8A9C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sg5am-sinput {
+      flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; outline: 0;
+      background: transparent; color: var(--ink, #191f28); font: inherit; font-size: 0.84rem; font-weight: 700;
+      letter-spacing: -0.02em; -webkit-appearance: none; appearance: none;
+    }
+    .sg5am-sinput::placeholder { color: #8090A3; font-weight: 600; letter-spacing: -0.02em; }
+    .sg5am-sinput:focus-visible { outline: none; }
+    .sg5am-search:focus-within { border-color: rgba(10, 132, 255, 0.42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 3px rgba(10, 132, 255, 0.14); }
+    .sg5am-sclr {
+      flex: 0 0 auto; width: 36px; height: 36px; border: 0; border-radius: 50%; padding: 0;
+      background: rgba(100, 116, 139, 0.14); color: var(--ink, #333d4b); display: grid; place-items: center; cursor: pointer;
+    }
+    .sg5am-sclr[hidden] { display: none !important; }
+    .sg5am-sclr svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+    .sg5am-it[hidden], .sg5am-g[hidden] { display: none !important; }
+    .sg5am-empty {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 16px 42px;
+      font-size: 0.86rem; font-weight: 800; color: var(--ink, #333d4b); text-align: center; word-break: keep-all;
+    }
+    .sg5am-empty[hidden] { display: none !important; }
+    .sg5am-empty span { font-size: 0.72rem; font-weight: 600; color: var(--muted, #6b7684); }
+    :root[data-theme="dark"] .sg5am-search { background: rgba(30, 40, 56, 0.58); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px -10px rgba(0, 0, 0, 0.6); }
+    :root[data-theme="dark"] .sg5am-sinput { color: #EAF1FB; }
+    :root[data-theme="dark"] .sg5am-sinput::placeholder { color: #93A6BC; }
+    :root[data-theme="dark"] .sg5am-sic { stroke: #93A6BC; }
+    :root[data-theme="dark"] .sg5am-sclr { background: rgba(255, 255, 255, 0.12); color: #DCE7F6; }
+    :root[data-theme="dark"] .sg5am-empty { color: #EAF1FB; }
     .sg5am-edit {
       flex: 0 0 auto; min-height: 32px; padding: 6px 11px; border-radius: 10px; border: 0;
       background: rgba(100, 116, 139, 0.12); color: var(--ink, #333d4b);
@@ -15189,7 +15225,9 @@ html:root[data-theme] .an-quick-all-btn::after {
     
     /* v269 — 탭 상태(data-rv-tab)로 화면 안쪽을 다시 배치하지 않는다.
        (예전엔 홈을 벗어나는 순간 나가던 화면의 자주 쓰는 메뉴가 사라지고 본문이 4px 밀렸다) */
-    body:not([data-rv-tab="home"]) .an-search { display: none !important; }
+    /* v471 — v269 시절 홈 전용이던 검색창 숨김 규칙이 v360에서 상단 돋보기를 모든 탭 공통으로 바꾼 뒤에도 남아,
+       홈이 아닌 탭(사업 › 권리·팩트 등)에서 검색이 열리지 않았다. 도킹으로 열린 검색창(.sg5-dock)은 보이게 한다. */
+    body:not([data-rv-tab="home"]) .an-search:not(.sg5-dock) { display: none !important; }
     body:not([data-rv-tab="home"]) .rv-header { padding-bottom: 16px; }
     body .rv-pane:not(#pane-home) { padding-top: 4px; }
 
@@ -21190,9 +21228,9 @@ html:root[data-theme="dark"] #newsModalCard .nm-mini-rate.is-fast { background: 
   -ms-overflow-style: none;
   border-radius: 12px;
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%);
-  /* v467 · 스크롤한 글이 맨 위에서 칼로 자른 듯 끊기지 않고 10px 사이로 옅어지게 */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 10px, #000 100%);
+  /* v471 — 스크롤 상단 페이드 마스크 제거(글자 뿌옇게 잘리던 문제) */
+  -webkit-mask-image: none;
+  mask-image: none;
   contain: layout style paint;
   touch-action: auto;
   -webkit-tap-highlight-color: transparent;
@@ -21743,7 +21781,7 @@ html:root[data-theme="dark"] .to-top {
   background: rgba(28, 34, 44, 0.86); border-color: rgba(255, 255, 255, 0.12);
   color: #6CB2FF; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
-html:root[data-theme] .to-top.show.is-idle { opacity: 0.5; }
+html:root[data-theme] .to-top.show.is-idle { opacity: 0.92; }
 html:root[data-theme] .to-top.show:active { transform: scale(0.94); }
 /* 모달이 열리면 ↑·탭바는 물러난다 (v290 — :has() 대신 JS 클래스) */
 body.ap-sheet-open .to-top,

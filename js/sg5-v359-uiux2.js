@@ -97,9 +97,9 @@
     '.sg5cm-fab span{font-size:24px!important;margin:0!important;}',
     'body.sg5-fab-quiet .sg5cm-fab{opacity:0!important;transform:translateY(8px) scale(.94)!important;pointer-events:none!important;}',
     '#pane-lounge{padding-bottom:calc(var(--rv-tabbar-h,64px) + 84px);}',
-    /* 약도 버튼 줄 — 하단 유리 탭바에 마지막 줄이 깔리지 않게 */
+    /* 약도 버튼 줄 — v471: 카드 안쪽 아래 94px 빈 공간을 만들던 margin-bottom 제거(하단 여백은 .rv-app 패딩이 맡는다) */
     '#location .loc-facts{padding-bottom:8px;}',
-    '#location .loc-btns{margin-bottom:calc(var(--rv-tabbar-h,64px) + 22px);}',
+    '#location .loc-btns{margin-bottom:0;}',
     '#location .loc-btns .loc-btn[data-go="loungeDirections"]{scroll-margin-bottom:calc(var(--rv-tabbar-h,64px) + 24px);}',
 
     '@media (prefers-reduced-motion: reduce){.sg5-core-row .um-sw,.sg5-core-row .um-sw::after{transition:none;}}'
