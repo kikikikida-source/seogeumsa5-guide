@@ -53,6 +53,8 @@ html:root[data-theme="dark"] body .gloss-toggle { color: #7FB4FF; border-color: 
 html:root body #newsPaperRoot .np-item.v407-acts {
   grid-template-columns: 22px minmax(0, 1fr) 30px 30px auto !important;
   row-gap: 2px;
+  /* v471 — 카드 아래 7px 여유까지 44px 히트 박스가 잘리지 않도록 */
+  overflow: visible !important;
 }
 html:root body #newsPaperRoot .np-item.v407-acts > .np-no { grid-column: 1; grid-row: 1; }
 html:root body #newsPaperRoot .np-item.v407-acts > .np-body { grid-column: 2 / -1; grid-row: 1; }
