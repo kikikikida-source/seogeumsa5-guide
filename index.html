@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v466";
+      window.SG5_BUILD_VERSION = "v466.1";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11415,7 +11415,7 @@ window.SG5Share = (function () {
         function run(attempt) {
           var missing = pending();
           if (!missing.length) return Promise.resolve();
-          if (sg5IsGithubPagesHost()) return sg5JinaFillNewsImages(items, missing);   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 (v465 — 비어 있는 기사만 최후 보완) */
+          if (sg5IsGithubPagesHost()) return Promise.resolve();   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 */
           // 앞선 조회가 진행 중이면 그 결과가 SG5_NEWS_IMAGE_MAP에 반영된 뒤 다시 계산한다.
           // (그냥 기다리기만 하면 이번에 넘어온 목록은 채워지지 않아 사진이 빠진다)
           if (window._SG5_META_PROMISE) {
@@ -11448,6 +11448,21 @@ window.SG5Share = (function () {
           return window._SG5_META_PROMISE;
         }
         return run(0);
+      }
+
+      /* v465 — 공유 직전에만 이미지 주소가 빈 기사를 보완한다.
+         (페이지 첫 렌더·배경 갱신에서는 돌지 않게 해서 불필요한 외부 호출을 막는다)
+         GitHub Pages: r.jina.ai 로 원문의 첫 본문 사진을 찾고 /
+         Vercel: 기존 /api/article-meta 를 쓴다. 실패해도 공유는 그대로 진행한다. */
+      function sg5ShareEnrichImages(items) {
+        if (!Array.isArray(items) || !items.length) return Promise.resolve();
+        var missing = [];
+        items.forEach(function (it) {
+          if (it && it.url && !sg5NewsImgUrlOf(it) && missing.indexOf(it.url) === -1) missing.push(it.url);
+        });
+        if (!missing.length) return Promise.resolve();
+        if (sg5IsGithubPagesHost()) return sg5JinaFillNewsImages(items, missing);
+        return sg5EnrichNewsImages(items);
       }
 
       function loadCorsImageOnce(src, timeoutMs, noCrossOrigin) {
@@ -12192,7 +12207,7 @@ window.SG5Share = (function () {
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
-        Promise.all([sg5RenderArticleClipWithRetry(item, dateLabel, 1, 1), wxP]).then(function (both) {
+        Promise.all([sg5ShareEnrichImages([item]).then(function () { return sg5RenderArticleClipWithRetry(item, dateLabel, 1, 1); }), wxP]).then(function (both) {
           var res = both[0], wx = both[1] || [];
           var all = [res].concat(wx);
           if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지로 공유'; }
@@ -12490,7 +12505,7 @@ window.SG5Share = (function () {
         }
         var allIdx = [];
         for (var ii = 0; ii < picked.length; ii++) allIdx.push(ii);
-        var chain = sg5EnrichNewsImages(picked).then(function () { return renderRange(allIdx, 0); });
+        var chain = sg5ShareEnrichImages(picked).then(function () { return renderRange(allIdx, 0); });
         function retryPass(round) {
           if (round > 2) return Promise.resolve();
           var miss = [];
