@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v465";
+      window.SG5_BUILD_VERSION = "v466";
 
       /* v382 — 경과 일수는 이 함수 하나로만 센다.
          브라우저 시간대와 무관하게 KST(Asia/Seoul) 자정 기준으로 잘라 두 날짜의 차이만 낸다.
@@ -11291,11 +11291,12 @@ window.SG5Share = (function () {
       /* ============================================================
          📰 SG5NewsClip — '자세히 보기' 기사 통째로 신문 스크랩 이미지(1080px) 여러 장 생성
          ============================================================ */
-      /* v464 — 이미지 프록시 폴백.
+      /* v464 — 이미지 프록시 폴백. (v465 — 재시도·blob 폴백·캐시 변형 보강)
          GitHub Pages(github.io)는 정적 호스팅이라 /api/img-proxy 가 404 다.
          그래서 github.io 에서는 CORS(Access-Control-Allow-Origin: *)를 열어 주는 공개 이미지
-         프록시 wsrv.nl 을 먼저 쓰고, 실패하면 images.weserv.nl → 원본(crossOrigin=anonymous) 순서로
-         넘어간다. Vercel 에서는 기존대로 /api/img-proxy 를 먼저 쓰고 실패할 때 같은 폴백을 탄다.
+         프록시 wsrv.nl 을 먼저 쓰고, 실패하면 images.weserv.nl → (fetch CORS→blob) →
+         리사이즈 변형(새 캐시 키) → 원본(crossOrigin=anonymous) 순서로 넘어간다.
+         Vercel 에서는 기존대로 /api/img-proxy 를 먼저 쓰고 실패할 때 같은 폴백을 탄다.
          · 원본 주소에 ?·& 쿼리가 있으면 encodeURIComponent 로 통째로 감싼다.
          · 프로토콜 없는 //... 주소는 https://... 로 맞춘다. */
       function sg5NormalizeImgUrl(url) {
@@ -11311,10 +11312,25 @@ window.SG5Share = (function () {
         } catch (e) { return false; }
       }
 
-      function sg5WsrvImgUrl(url, host) {
+      function sg5WsrvImgUrl(url, host, extra) {
         var u = sg5NormalizeImgUrl(url);
         if (!/^https?:\/\//i.test(u)) return '';
-        return (host || 'https://wsrv.nl') + '/?url=' + encodeURIComponent(u) + '&n=-1';
+        return (host || 'https://wsrv.nl') + '/?url=' + encodeURIComponent(u) + '&n=-1' + (extra || '');
+      }
+
+      /* v465 — 리사이즈 변형(원본보다 크게 키우지 않음: &we). wsrv 는 주소+옵션이 캐시 키라,
+         앞선 시도가 오류 응답을 캐시했거나 업스트림이 잠깐 흔들렸을 때 새로 받아 온다. */
+      function sg5WsrvVariantImgUrl(url, host) {
+        return sg5WsrvImgUrl(url, host, '&w=1000&we');
+      }
+
+      /* v465 — 기사 대표 이미지 주소: image / img / thumbnail / 기사별 이미지 맵(과거 지면) */
+      function sg5NewsImgUrlOf(item) {
+        if (!item) return '';
+        return sg5NormalizeImgUrl(
+          item.image || item.img || item.thumbnail ||
+          (item.url && typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[item.url]) || ''
+        );
       }
 
       /* 프록시 후보 목록 — proxyOnly=true 면 원본 주소는 뺀다(<img> onerror 폴백용) */
@@ -11326,6 +11342,7 @@ window.SG5Share = (function () {
         if (!sg5IsGithubPagesHost()) out.push('/api/img-proxy?url=' + encodeURIComponent(u));
         out.push(sg5WsrvImgUrl(u, 'https://wsrv.nl'));
         out.push(sg5WsrvImgUrl(u, 'https://images.weserv.nl'));
+        if (proxyOnly) out.push(sg5WsrvVariantImgUrl(u, 'https://wsrv.nl'));   /* v465 — 캐시 변형 */
         if (!proxyOnly) out.push(u);
         return out;
       }
@@ -11335,13 +11352,61 @@ window.SG5Share = (function () {
         return c.length ? c[0] : '';
       }
 
+      /* v465 — 이미지 주소가 비어 있는 기사 보완(최후 수단).
+         r.jina.ai 는 원문 페이지를 마크다운으로 바꿔 주며 CORS(Access-Control-Allow-Origin: *)를
+         열어 준다. 본문의 첫 이미지 링크를 대표 사진으로 쓴다. 실패해도 조용히 넘어간다.
+         (오늘의 신문 26건처럼 데이터에 image 가 다 있으면 이 경로는 돌지 않는다) */
+      function sg5JinaFillNewsImages(items, missing) {
+        if (typeof window.SG5_JINA_ENRICH === 'undefined') window.SG5_JINA_ENRICH = {};
+        var urls = (missing || []).filter(function (u) { return u && !window.SG5_JINA_ENRICH[u]; });
+        if (!urls.length) return Promise.resolve();
+        return urls.reduce(function (chain, url) {
+          return chain.then(function () {
+            var ctrl = null;
+            try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+            var opts = { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' };
+            if (ctrl) opts.signal = ctrl.signal;
+            var timer = null;
+            var p = fetch('https://r.jina.ai/' + url, opts)
+              .then(function (r) { return r && r.ok ? r.text() : ''; })
+              .catch(function () { return ''; });
+            if (ctrl) {
+              var to = new Promise(function (res) {
+                timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} res(''); }, 9000);
+              });
+              p = Promise.race([p, to]);
+            }
+            return p.then(function (txt) {
+              if (timer) clearTimeout(timer);
+              window.SG5_JINA_ENRICH[url] = true;
+              /* 마크다운의 이미지 링크 중 광고·로고·기자 사진을 건너뛰고 첫 본문 사진을 고른다 */
+              var img = '';
+              var mAll = txt ? txt.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g) : null;
+              if (mAll) {
+                for (var mi = 0; mi < mAll.length; mi++) {
+                  var mu = /\((https?:\/\/[^)\s]+)\)/.exec(mAll[mi]);
+                  var cand = mu ? sg5NormalizeImgUrl(mu[1].replace(/\\/g, '')) : '';
+                  if (!cand) continue;
+                  if (/contentsfeed|\/ads?\/|reporter|logo|icon|favicon|banner|skinno|promotion|sprite|blank|noimage/i.test(cand)) continue;
+                  img = cand; break;
+                }
+              }
+              if (!img) return;
+              if (typeof SG5_NEWS_IMAGE_MAP === 'undefined') window.SG5_NEWS_IMAGE_MAP = {};
+              SG5_NEWS_IMAGE_MAP[url] = img;
+              items.forEach(function (it) { if (it && it.url === url) it.image = img; });
+            });
+          });
+        }, Promise.resolve());
+      }
+
       function sg5EnrichNewsImages(items) {
         if (!Array.isArray(items) || !items.length) return Promise.resolve();
         function pending() {
           var out = [];
           items.forEach(function (it) {
             if (!it || !it.url) return;
-            var has = it.image || it.img || it.thumbnail || (typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[it.url]);
+            var has = sg5NewsImgUrlOf(it);
             if (!has && out.indexOf(it.url) === -1) out.push(it.url);
           });
           return out;
@@ -11350,7 +11415,7 @@ window.SG5Share = (function () {
         function run(attempt) {
           var missing = pending();
           if (!missing.length) return Promise.resolve();
-          if (sg5IsGithubPagesHost()) return Promise.resolve();   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 */
+          if (sg5IsGithubPagesHost()) return sg5JinaFillNewsImages(items, missing);   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 (v465 — 비어 있는 기사만 최후 보완) */
           // 앞선 조회가 진행 중이면 그 결과가 SG5_NEWS_IMAGE_MAP에 반영된 뒤 다시 계산한다.
           // (그냥 기다리기만 하면 이번에 넘어온 목록은 채워지지 않아 사진이 빠진다)
           if (window._SG5_META_PROMISE) {
@@ -11385,13 +11450,13 @@ window.SG5Share = (function () {
         return run(0);
       }
 
-      function loadCorsImageOnce(src, timeoutMs) {
+      function loadCorsImageOnce(src, timeoutMs, noCrossOrigin) {
         return new Promise(function (resolve) {
           var img = new Image();
-          img.crossOrigin = 'anonymous';
+          if (!noCrossOrigin) img.crossOrigin = 'anonymous';
           try { img.referrerPolicy = 'no-referrer'; } catch (e) {}
           var done = false;
-          var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, timeoutMs || 8500);
+          var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, timeoutMs || 15000);
           img.onload = function () {
             if (done) return;
             done = true; clearTimeout(timer);
@@ -11406,24 +11471,88 @@ window.SG5Share = (function () {
         });
       }
 
-      function loadCorsImage(url) {
-        var cands = sg5ImgProxyCandidates(url);
-        if (!cands.length) return Promise.resolve(null);
+      /* v465 — <img crossOrigin> 가 어떤 환경(Android WebView 캐시 등)에서 멈춰도
+         fetch(CORS) → Blob → objectURL 로 같은 프록시 이미지를 받아 온다. */
+      function loadCorsImageViaFetch(src, timeoutMs) {
+        return new Promise(function (resolve) {
+          var done = false;
+          var ctrl = null, timer = null;
+          function finish(img) {
+            if (done) return;
+            done = true;
+            if (timer) clearTimeout(timer);
+            resolve(img || null);
+          }
+          timer = setTimeout(function () {
+            try { if (ctrl) ctrl.abort(); } catch (e) {}
+            finish(null);
+          }, timeoutMs || 15000);
+          try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+          var opts = { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' };
+          if (ctrl) opts.signal = ctrl.signal;
+          fetch(src, opts).then(function (r) {
+            if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+            var ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+            if (ct && ct.indexOf('image/') !== 0) throw new Error('not image');
+            return r.blob();
+          }).then(function (blob) {
+            if (done || !blob || !blob.size) { finish(null); return; }
+            var objUrl = '';
+            try { objUrl = URL.createObjectURL(blob); } catch (e) { finish(null); return; }
+            loadCorsImageOnce(objUrl, 6000, true).then(function (img) {
+              /* 그린 뒤 늦게라도 해제해 메모리를 돌려준다 */
+              setTimeout(function () { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 30000);
+              finish(img);
+            }, function () { finish(null); });
+          }).catch(function () { finish(null); });
+        });
+      }
+
+      /* v465 — 시도 후보 목록.
+         · round 0 : wsrv.nl(15초) → images.weserv.nl(10초) → wsrv fetch→blob(12초) → 원본(6초)
+                     (Vercel 은 /api/img-proxy 가 맨 앞)
+         · round≥1 : 1차에서 사진을 못 받은 기사만 다시 — wsrv 리사이즈 변형(새 캐시 키, 15초) →
+                     weserv 변형(10초) → wsrv fetch→blob(12초) → wsrv 원래 주소(10초) → 원본(6초)
+         wsrv 가 원문 서버(busan.com 등)에서 사진을 처음 받아 올 때 3~7초 이상 걸리거나
+         간헐적으로 실패해서, v464 의 8.5초·1회 시도로는 1건씩 빠지는 일이 있었다. */
+      var SG5_IMG_BUDGET = 30000;
+      function sg5ImgAttemptList(url, round) {
+        var u = sg5NormalizeImgUrl(url);
+        if (!u) return [];
+        if (!/^https?:\/\//i.test(u)) return [{ src: u, kind: 'img', timeout: 8000 }];
+        var w1 = sg5WsrvImgUrl(u, 'https://wsrv.nl');
+        var w2 = sg5WsrvImgUrl(u, 'https://images.weserv.nl');
+        var v1 = sg5WsrvVariantImgUrl(u, 'https://wsrv.nl');
+        var v2 = sg5WsrvVariantImgUrl(u, 'https://images.weserv.nl');
+        var list = [];
+        if (!sg5IsGithubPagesHost()) list.push({ src: '/api/img-proxy?url=' + encodeURIComponent(u), kind: 'img', timeout: 12000 });
+        if (round > 0) {
+          list.push({ src: v1, kind: 'img', timeout: 15000 });
+          list.push({ src: v2, kind: 'img', timeout: 10000 });
+          list.push({ src: v1, kind: 'fetch', timeout: 12000 });
+          list.push({ src: w1, kind: 'img', timeout: 10000 });
+          list.push({ src: w2, kind: 'img', timeout: 8000 });
+        } else {
+          list.push({ src: w1, kind: 'img', timeout: 15000 });
+          list.push({ src: w2, kind: 'img', timeout: 10000 });
+          list.push({ src: w1, kind: 'fetch', timeout: 12000 });
+        }
+        list.push({ src: u, kind: 'img', timeout: 6000 });
+        return list;
+      }
+
+      function loadCorsImage(url, retryRound) {
+        var list = sg5ImgAttemptList(url, retryRound || 0);
+        if (!list.length) return Promise.resolve(null);
+        var started = Date.now();
         var idx = 0;
         function attempt() {
-          if (idx >= cands.length) return Promise.resolve(null);
-          var src = cands[idx];
-          var isFirst = idx === 0;
-          idx++;
-          return loadCorsImageOnce(src, 8500).then(function (img) {
-            if (img) return img;
-            /* 첫 후보(프록시)는 일시적 지연에 대비해 한 번 더 — 그 뒤엔 다음 후보로 넘어간다 */
-            if (isFirst) {
-              return loadCorsImageOnce(src, 7000).then(function (img2) {
-                return img2 || attempt();
-              });
-            }
-            return attempt();
+          if (idx >= list.length) return Promise.resolve(null);
+          if (idx > 0 && Date.now() - started > SG5_IMG_BUDGET) return Promise.resolve(null);
+          var c = list[idx++];
+          var p = c.kind === 'fetch' ? loadCorsImageViaFetch(c.src, c.timeout) : loadCorsImageOnce(c.src, c.timeout);
+          return p.then(function (img) {
+            return img || attempt();
           });
         }
         return attempt();
@@ -11472,9 +11601,9 @@ window.SG5Share = (function () {
         } catch (e) { return Promise.resolve(); }
       }
 
-      function renderArticleClip(item, dateLabel, pageIdx, pageTotal) {
-        var imgUrl = item.image || item.img || item.thumbnail || (item.url && typeof SG5_NEWS_IMAGE_MAP !== 'undefined' && SG5_NEWS_IMAGE_MAP[item.url]) || '';
-        return Promise.all([loadCorsImage(imgUrl), sg5NewsFontsReady(item && item.title)]).then(function (__ready) {
+      function renderArticleClip(item, dateLabel, pageIdx, pageTotal, retryRound) {
+        var imgUrl = sg5NewsImgUrlOf(item);
+        return Promise.all([loadCorsImage(imgUrl, retryRound || 0), sg5NewsFontsReady(item && item.title)]).then(function (__ready) {
           var loadedImg = __ready[0];
           var W = 1080, PX = 68, CW = W - PX * 2;
           var SANS = '"Noto Sans KR","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -11745,13 +11874,36 @@ window.SG5Share = (function () {
           ctx.font = '600 20px ' + SANS;
           ctx.fillText('오늘의 신문 · 오른쪽 QR로 전체 기사 보기', PX, fy + 72);
 
+          var hasPhoto = !!(loadedImg && imgH > 0);
           return new Promise(function (res) {
             canvas.toBlob(function (blob) {
-              res({ blob: blob, dataUrl: canvas.toDataURL('image/png'), title: item.title || '기사' });
+              res({ blob: blob, dataUrl: canvas.toDataURL('image/png'), title: item.title || '기사',
+                    hasImg: hasPhoto, imgUrl: imgUrl, needImage: !!(imgUrl && !hasPhoto) });
             }, 'image/png');
           });
         });
       }
+
+      /* v465 — 기사 한 장 이미지 공유(상세 모달)도 사진을 못 받으면 잠시 뒤 다시 그려 본다. */
+      function sg5RenderArticleClipWithRetry(item, dateLabel, pageIdx, pageTotal, maxRounds) {
+        if (maxRounds == null) maxRounds = 2;
+        return renderArticleClip(item, dateLabel, pageIdx, pageTotal, 0).then(function (r) {
+          if (!r || !r.needImage || maxRounds <= 0) return r;
+          var round = 1;
+          function again() {
+            return new Promise(function (res) { setTimeout(res, round === 1 ? 600 : 1200); }).then(function () {
+              return renderArticleClip(item, dateLabel, pageIdx, pageTotal, round);
+            }).then(function (r2) {
+              if (r2 && r2.hasImg) return r2;
+              if (round >= maxRounds) return r2 || r;
+              round++;
+              return again();
+            });
+          }
+          return again();
+        });
+      }
+      window.sg5RenderArticleClipWithRetry = sg5RenderArticleClipWithRetry;
 
       /* ── v439 · 신문 함께 보내기에 사이트 주소를 같이 ────────────────────
          이미지 묶음(ACTION_SEND_MULTIPLE)을 받은 카톡은 text/url 을 버리는 경우가 있다.
@@ -12040,7 +12192,7 @@ window.SG5Share = (function () {
         var wxP = (window.sg5WxMap && typeof window.sg5WxMap.images === 'function')
           ? window.sg5WxMap.images().catch(function () { return []; })
           : Promise.resolve([]);
-        Promise.all([renderArticleClip(item, dateLabel, 1, 1), wxP]).then(function (both) {
+        Promise.all([sg5RenderArticleClipWithRetry(item, dateLabel, 1, 1), wxP]).then(function (both) {
           var res = both[0], wx = both[1] || [];
           var all = [res].concat(wx);
           if (btn) { btn.disabled = false; btn.textContent = '🖼️ 이미지로 공유'; }
@@ -12313,22 +12465,46 @@ window.SG5Share = (function () {
         var results = new Array(picked.length);
         var doneCnt = 0;
         var BATCH = 3;
-        var chain = sg5EnrichNewsImages(picked);
-        for (var b = 0; b < picked.length; b += BATCH) {
-          (function (start) {
-            chain = chain.then(function () {
-              var slice = picked.slice(start, start + BATCH);
-              return Promise.all(slice.map(function (it, off) {
-                var idx = start + off;
-                return renderArticleClip(it, dateLabel, idx + 1, picked.length).then(function (r) {
-                  results[idx] = r;
-                  doneCnt++;
-                  if (st) st.textContent = '전체 신문 스크랩을 만드는 중… (' + doneCnt + '/' + picked.length + ')';
-                });
-              }));
-            });
-          })(b);
+        /* v465 — 한 번에 3장씩(큐)만 그려 프록시 동시 연결·한도를 넘지 않게 한다.
+           round 0: 전체 / round 1·2: 1차에서 사진을 못 받은 기사만 600ms·1200ms 쉬었다가 다시. */
+        function renderRange(indices, round) {
+          var p = Promise.resolve();
+          for (var k = 0; k < indices.length; k += BATCH) {
+            (function (group) {
+              p = p.then(function () {
+                return Promise.all(group.map(function (idx) {
+                  return renderArticleClip(picked[idx], dateLabel, idx + 1, picked.length, round).then(function (r) {
+                    if (round === 0) {
+                      results[idx] = r;
+                      doneCnt++;
+                      if (st) st.textContent = '전체 신문 스크랩을 만드는 중… (' + doneCnt + '/' + picked.length + ')';
+                    } else if (r && r.hasImg) {
+                      results[idx] = r;   /* 재시도에서 사진을 받은 기사만 교체 */
+                    }
+                  });
+                }));
+              });
+            })(indices.slice(k, k + BATCH));
+          }
+          return p;
         }
+        var allIdx = [];
+        for (var ii = 0; ii < picked.length; ii++) allIdx.push(ii);
+        var chain = sg5EnrichNewsImages(picked).then(function () { return renderRange(allIdx, 0); });
+        function retryPass(round) {
+          if (round > 2) return Promise.resolve();
+          var miss = [];
+          for (var i = 0; i < results.length; i++) {
+            if (results[i] && results[i].needImage) miss.push(i);
+          }
+          if (!miss.length) return Promise.resolve();
+          if (st) st.textContent = '사진을 못 받은 기사 ' + miss.length + '건을 다시 불러오는 중… (' + round + '/2)';
+          return new Promise(function (res) { setTimeout(res, round === 1 ? 600 : 1200); }).then(function () {
+            return renderRange(miss, round);
+          }).then(function () { return retryPass(round + 1); });
+        }
+        /* v465 — 그래도 사진이 빠진 기사가 남으면 잠시 대기 후 최대 2회 다시 그린다 */
+        chain = chain.then(function () { return retryPass(1); });
 
         /* v351 — 오늘 전국날씨 지도 PNG 도 함께 보낸다(오전·오후 2장)
            v356 — 그리고 오늘의 재개발 만화 1장
@@ -12359,9 +12535,12 @@ window.SG5Share = (function () {
             var tagParts = [];
             if (wx.length) tagParts.push('전국날씨 ' + wx.length + '장');
             if (comic) tagParts.push('만화 1장');
+            var missedCards = 0;
+            results.forEach(function (r) { if (r && r.needImage) missedCards++; });
             st.textContent = '전체 ' + all.length + '장'
               + (tagParts.length ? ' (' + tagParts.join(' · ') + ' 포함)' : '')
               + (dropped ? ' · 기사 ' + dropped + '건은 30장 한도로 생략' : '')
+              + (missedCards ? ' · 사진 누락 ' + missedCards + '건' : '')
               + ' 완성! 아래 버튼을 눌러 카톡으로 보내세요.';
           }
           showBundleModal(all, dateStr);
@@ -12440,7 +12619,7 @@ window.SG5Share = (function () {
       function articleHTML(item, eager, priority, idx) {
         if (!item) return '';
         if (typeof idx !== 'number') idx = NEWS_ITEMS.indexOf(item);
-        var imgSrc = item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]) || '';
+        var imgSrc = sg5NewsImgUrlOf(item);
         var paragraphs = Array.isArray(item.body) && item.body.length ? item.body : (item.summary ? [item.summary] : []);
         var points = Array.isArray(item.points) ? item.points.filter(Boolean) : [];
         var primary = safeUrl(item.url);
@@ -12497,7 +12676,7 @@ window.SG5Share = (function () {
         var img = container.querySelector('.nm-img');
         var fig = container.querySelector('.nm-figure');
         if (!img || !fig) return;
-        var direct = sg5NormalizeImgUrl(item && (item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url])));
+        var direct = sg5NewsImgUrlOf(item);
         img.onerror = function () {
           if (!direct) { fig.hidden = true; return; }
           var fb = sg5ImgProxyCandidates(direct, true);
@@ -12516,7 +12695,7 @@ window.SG5Share = (function () {
       /* 사진 주소가 아직 없던 기사 — 메타를 한 번 받아 이 기사 칸에만 채운다. */
       function nmEnsureImage(item, container) {
         if (!item || !item.url || !container) return;
-        if (item.image || item.img || item.thumbnail || SG5_NEWS_IMAGE_MAP[item.url]) return;
+        if (sg5NewsImgUrlOf(item)) return;
         if (sg5IsGithubPagesHost()) return;   /* v464 — 정적 GitHub Pages 에는 /api/article-meta 가 없다 */
         fetch('/api/article-meta?url=' + encodeURIComponent(item.url))
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -12545,7 +12724,7 @@ window.SG5Share = (function () {
           var fig = slides[i].querySelector('.nm-figure');
           var img = slides[i].querySelector('.nm-img');
           if (!item || !fig || !img || !fig.hidden) continue;
-          var src = item.image || item.img || item.thumbnail || (item.url && SG5_NEWS_IMAGE_MAP[item.url]);
+          var src = sg5NewsImgUrlOf(item);
           if (!src) continue;
           img.dataset.px = '';
           img.src = src;
