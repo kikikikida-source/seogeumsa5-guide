@@ -48,7 +48,7 @@
   position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 9px 5px; border-radius: 999px;
   font-size: .62rem; font-weight: 700; letter-spacing: -.01em; color: #fff;
-  background: rgba(16,18,22,.52);
+  background: rgba(16,18,22,.68);   /* v500 — 사진 위 흰 글씨 4.5:1 이상 */
   -webkit-backdrop-filter: saturate(180%) blur(10px); backdrop-filter: saturate(180%) blur(10px);
   pointer-events: none;
 }

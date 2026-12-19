@@ -1160,10 +1160,11 @@
       gap: 7px;
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(17, 24, 39, 0.60);
-      -webkit-backdrop-filter: blur(8px) saturate(140%);
-      backdrop-filter: blur(8px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      /* v500 — 반투명도 강화: 0.48 + blur 4px 로 뒤 막대가 또렷이 비친다 */
+      background: rgba(17, 24, 39, 0.48);
+      -webkit-backdrop-filter: blur(4px) saturate(130%);
+      backdrop-filter: blur(4px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 12px 26px -14px rgba(9, 20, 38, 0.5), inset 0 1px 0 rgba(255,255,255,.18);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       color: #F8FAFC;
@@ -5211,8 +5212,12 @@
       color: #17150f;
       word-break: keep-all;
     }
-    /* v497 — 다크 테마에서 고정색(#17150f) 제목이 어두운 모달 바탕에 묻히던 것 */
+    /* v497 — 다크 테마에서 어두운 시트(단지 상세 등)의 제목은 밝게 */
     html[data-theme="dark"] .news-modal h3 { color: #F2F5FA; }
+    /* v500 — 오늘의 신문 기사 시트(#newsModalCard)는 다크에서도 지면(종이) 톤을 유지하므로
+       제목을 흰색으로 바꾸지 않는다. (v497 규칙 때문에 종이 위에서 제목이 사라지던 버그) */
+    html[data-theme="dark"] #newsModalCard h3,
+    html[data-theme="dark"] #newsModalCard .nm-title { color: #17150f; }
     /* v365 · 언론사 · 날짜 줄 — 왼쪽 텍스트, 오른쪽 도구 3종 */
     html:root body .news-modal .nm-metaline {
       display: flex;
@@ -17546,23 +17551,66 @@ html.sg5-december-xmas #rvHeader {
   color: var(--ink, #0f172a);
 }
 .apt-tbl td.num, .apt-tbl th.num { text-align: right; font-weight: 800; }
+/* v500 — 매물 분포 인포그래픽: 핵심 매물대 요약 + 구간별 개수 막대 + 저가·중간·고가 분포 비율 */
+.apt-dist-hero {
+  display: flex;
+  align-items: center;
+  gap: 5px 8px;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+  padding: 8px 11px 9px;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, .10);
+  border: 1px solid rgba(22, 163, 74, .24);
+}
+.apt-dist-hero.is-pick { background: rgba(10, 132, 255, .09); border-color: rgba(10, 132, 255, .26); }
+.apt-dist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 2px 8px 3px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.apt-dist-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.apt-dist-hero.is-pick .apt-dist-badge { background: #0A84FF; }
+.apt-dist-hero-r { font-size: 12.5px; font-weight: 800; color: var(--ink, #0f172a); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.apt-dist-hero-n { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #15803d; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.apt-dist-hero.is-pick .apt-dist-hero-n { color: #0A63D8; }
 .apt-dist-bars {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  height: 86px;
+  gap: 5px;
+  height: 94px;
   padding: 18px 4px 0;
   border-bottom: 1px solid var(--border, #cbd5e1);
 }
 .apt-dist-col {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  height: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+.apt-dist-col:focus-visible { outline: 2px solid #0A84FF; outline-offset: 2px; border-radius: 6px; }
 @keyframes sg5BarPop {
   0% { transform: scaleY(0); opacity: .25; }
   70% { transform: scaleY(1.1); opacity: 1; }
@@ -17590,19 +17638,59 @@ html.sg5-december-xmas #rvHeader {
   animation: sg5DotPop .4s cubic-bezier(.34, 1.56, .64, 1) both, sg5DotPulse 1.8s ease-in-out .5s infinite;
 }
 .apt-dist-bar {
+  display: block;
   width: 100%;
-  max-width: 24px;
-  border-radius: 5px 5px 0 0;
+  max-width: 22px;
+  border-radius: 6px 6px 2px 2px;
   background: #cbd5e1;
   transform-origin: bottom center;
   animation: sg5BarPop .55s cubic-bezier(.34, 1.56, .64, 1) both;
-  transition: background .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1);
+  transition: background .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1), opacity .15s;
 }
-.apt-dist-col.active .apt-dist-bar { transform: scaleY(1.06); }
-.apt-dist-col.active .apt-dist-bar { background: #16a34a; }
-.apt-dist-cnt { font-size: 10.5px; font-weight: 700; color: #16a34a; margin-bottom: 2px; min-height: 14px; }
-.apt-dist-range { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted, #64748b); margin-top: 5px; font-weight: 600; }
-
+.apt-dist-col.is-zero .apt-dist-bar { opacity: .55; }
+.apt-dist-col.is-peak .apt-dist-bar { background: linear-gradient(180deg, #22c55e, #16a34a); }
+.apt-dist-col.is-pick .apt-dist-bar { transform: scaleY(1.06); }
+.apt-dist-col.is-pick:not(.is-peak) .apt-dist-bar { background: linear-gradient(180deg, #38a1ff, #0A84FF); }
+.apt-dist-cnt {
+  display: block;
+  min-height: 14px;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted, #64748b);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.apt-dist-col.is-peak .apt-dist-cnt { color: #15803d; }
+.apt-dist-col.is-pick:not(.is-peak) .apt-dist-cnt { color: #0A63D8; }
+.apt-dist-col.is-zero .apt-dist-cnt { visibility: hidden; }
+.apt-dist-range { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted, #64748b); margin-top: 5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.apt-dist-range em { font-style: normal; font-weight: 800; color: var(--ink, #0f172a); margin-right: 2px; }
+.apt-dist-mix { margin: 10px 0 0; }
+.apt-dist-mixbar { display: flex; gap: 2px; height: 9px; border-radius: 999px; overflow: hidden; background: var(--bg-soft, #f1f5f9); }
+.apt-dist-mixbar i { display: block; min-width: 4px; height: 100%; border-radius: 999px; }
+.apt-dist-mixbar i.low, .apt-dist-mixleg i.low { background: #3b82f6; }
+.apt-dist-mixbar i.mid, .apt-dist-mixleg i.mid { background: #16a34a; }
+.apt-dist-mixbar i.high, .apt-dist-mixleg i.high { background: #f59e0b; }
+.apt-dist-mixleg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--muted, #64748b); }
+.apt-dist-mixleg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.apt-dist-mixleg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.apt-dist-mixleg b { font-weight: 800; color: var(--ink, #0f172a); font-variant-numeric: tabular-nums; }
+.apt-dist-mixleg em { font-style: normal; font-weight: 700; color: var(--muted, #64748b); font-variant-numeric: tabular-nums; }
+/* 다크 — 어두운 시트(#101826) 위에서도 또렷하게 */
+html[data-theme="dark"] .apt-dist-hero { background: rgba(34, 197, 94, .12); border-color: rgba(74, 222, 128, .30); }
+html[data-theme="dark"] .apt-dist-hero.is-pick { background: rgba(10, 132, 255, .16); border-color: rgba(96, 165, 250, .40); }
+html[data-theme="dark"] .apt-dist-hero-n { color: #86efac; }
+html[data-theme="dark"] .apt-dist-hero.is-pick .apt-dist-hero-n { color: #7cc0ff; }
+html[data-theme="dark"] .apt-dist-bar { background: rgba(255,255,255,.16); }
+html[data-theme="dark"] .apt-dist-col.is-peak .apt-dist-bar { background: linear-gradient(180deg, #34d399, #16a34a); }
+html[data-theme="dark"] .apt-dist-col.is-pick:not(.is-peak) .apt-dist-bar { background: linear-gradient(180deg, #60a5fa, #0A84FF); }
+html[data-theme="dark"] .apt-dist-col.is-peak .apt-dist-cnt { color: #86efac; }
+html[data-theme="dark"] .apt-dist-col.is-pick:not(.is-peak) .apt-dist-cnt { color: #7cc0ff; }
+html[data-theme="dark"] .apt-dist-mixbar i.low, html[data-theme="dark"] .apt-dist-mixleg i.low { background: #60a5fa; }
+html[data-theme="dark"] .apt-dist-mixbar i.mid, html[data-theme="dark"] .apt-dist-mixleg i.mid { background: #34d399; }
+html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-dist-mixleg i.high { background: #fbbf24; }
 /* ── 원래 인라인 블록 #23 ── */
 .sg5-dir-zoom-pill {
     display: inline-flex; align-items: center; gap: 3px;
@@ -21248,9 +21336,10 @@ html:root[data-theme] .news-modal-backdrop.open #newsModalCard {
   background: linear-gradient(180deg, #fdfaf0 0%, #f7f0df 100%) !important;
   color: #0F172A !important;
 }
-html:root[data-theme="dark"] #newsModalCard .nm-flip-count { color: #8a8071 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-flip-count { color: #6E6452 !important; }
 html:root[data-theme="dark"] #newsModalCard .nm-flip-count b { color: #26221a !important; }
-html:root[data-theme="dark"] #newsModalCard .nm-flip-hint { color: #a39885 !important; }
+/* v500 — 종이 위 보조 글씨 4.5:1 (#a39885 → #6E6452) */
+html:root[data-theme="dark"] #newsModalCard .nm-flip-hint { color: #6E6452 !important; }
 html:root[data-theme="dark"] #newsModalCard .nm-mini-btn { color: #0B5CD6 !important; }
 html:root[data-theme="dark"] #newsModalCard .nm-mini-count { color: #5C7090 !important; }
 html:root[data-theme="dark"] #newsModalCard .nm-mini-toggle { color: #0B5CD6 !important; border-color: rgba(11, 92, 214, 0.28) !important; }
@@ -21385,7 +21474,7 @@ body.news-modal-open .rv-app {
   font-family: var(--sans);
   font-size: 0.72rem;
   font-weight: 700;
-  color: #8a8071;
+  color: #6E6452;   /* v500 — 4.5:1 (#8a8071 → #6E6452) */
   letter-spacing: 0.02em;
 }
 #newsModalCard .nm-flip-count b {
@@ -21393,15 +21482,35 @@ body.news-modal-open .rv-app {
   font-weight: 900;
   color: #26221a;
 }
-#newsModalCard .nm-flip-sep { margin: 0 3px; opacity: 0.6; }
+#newsModalCard .nm-flip-sep { margin: 0 3px; opacity: 1; color: #6E6452; }  /* v500 — 4.5:1 */
 #newsModalCard .nm-flip-hint {
   font-size: 0.63rem;
   font-weight: 600;
-  color: #a39885;
+  color: #6E6452;   /* v500 — 4.5:1 (#a39885 → #6E6452) */
   white-space: nowrap;
   transition: color 200ms ease;
 }
 #newsModalCard .nm-flip-hint.is-alert { color: #b4532a; font-weight: 800; }
+
+/* ── v500 — 오늘의 신문 기사 시트(#newsModalCard): 다크에서도 지면(종이) 톤 유지 ──
+   본문·메타·아이콘 모두 종이 배경(#fdfaf0~#f7f0df) 위 4.5:1 이상 대비. */
+html[data-theme="dark"] #newsModalCard { color: #0F172A; }
+html[data-theme="dark"] #newsModalCard .nm-title { color: #17150f !important; }
+/* 카테고리 배지 — 다크면의 파스텔이 아니라 종이용 진한 색 쌍으로 고정 */
+html:root[data-theme="dark"] #newsModalCard .nm-cat { background: rgba(0, 122, 255, 0.10) !important; color: #0063CC !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-realty { background: rgba(10,111,214,.10) !important; color: #0A5AB5 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-econ   { background: rgba(94,92,230,.10) !important; color: #4B49C8 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-ind    { background: rgba(14,124,140,.10) !important; color: #0B6472 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-pol    { background: rgba(180,83,9,.10) !important; color: #9A4708 !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-world  { background: rgba(145,70,201,.10) !important; color: #7A35AC !important; }
+html:root[data-theme="dark"] #newsModalCard .nm-cat.npc-it     { background: rgba(26,127,55,.10) !important; color: #14662C !important; }
+/* 종이 위 보조 글씨 — 라이트/다크 공통 4.5:1 이상 */
+#newsModalCard .nm-date,
+#newsModalCard .nm-source,
+#newsModalCard .nm-source .nm-src-date { color: #5B6B80; }
+#newsModalCard .nm-pbox-h { color: #016A9E; }
+#newsModalCard .nm-origin { color: #0066CC; }
+html:root[data-theme="dark"] #newsModalCard .nm-origin { color: #0066CC !important; }
 
 /* 넘기는 동안 글자 선택·이미지 드래그 막기 */
 body.nm-dragging, body.nm-dragging * { -webkit-user-select: none !important; user-select: none !important; }

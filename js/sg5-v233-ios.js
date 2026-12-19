@@ -292,12 +292,14 @@ html[data-theme="dark"] #infoGraphic .ig-wr.total { background: rgba(10,132,255,
   position: absolute; top: 0; transform: translate(-50%, -100%);
   padding: 5px 9px; border-radius: 10px; white-space: nowrap;
   font-size: .64rem; font-weight: 700; color: var(--ig-ink);
-  background: rgba(255,255,255,.68); border: 1px solid rgba(60,60,67,.14);
-  -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+  /* v500 — 반투명도 강화: 0.38 유리 + blur 4px 로 뒤 그래프 선·점선이 또렷이 비친다 */
+  background: rgba(255,255,255,.38); border: 1px solid rgba(60,60,67,.16);
+  -webkit-backdrop-filter: blur(4px) saturate(130%); backdrop-filter: blur(4px) saturate(130%);
   box-shadow: 0 6px 18px -10px rgba(15,42,74,.5);
+  text-shadow: 0 1px 1px rgba(255,255,255,.6);
   pointer-events: none; transition: left .12s linear;
 }
-html[data-theme="dark"] #infoGraphic .ig-curve-tip { background: rgba(15,23,42,.58); border-color: rgba(255,255,255,.20); }
+html[data-theme="dark"] #infoGraphic .ig-curve-tip { background: rgba(17,24,39,.46); border-color: rgba(255,255,255,.20); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 #infoGraphic .ig-curve-tip b { color: #ff9500; font-weight: 800; }
 #infoGraphic .ig-ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; }
 #infoGraphic .ig-tick { text-align: center; padding: 7px 4px 8px; border-radius: 12px; background: var(--ig-soft); }
@@ -509,13 +511,15 @@ html[data-bighand="1"] :root[data-theme] #progress .step-sub { font-size: .76rem
 .ig-trend .ig-tt {
   position: absolute; top: 2px; left: 0; transform: translateX(-50%);
   min-width: 116px; padding: 8px 11px 9px; border-radius: 14px;
-  background: rgba(255,255,255,.68); border: 1px solid rgba(60,60,67,.14);
-  -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+  /* v500 — 반투명도 강화: 0.38 유리 + blur 4px 로 뒤 그래프 선·점선이 또렷이 비친다 */
+  background: rgba(255,255,255,.38); border: 1px solid rgba(60,60,67,.16);
+  -webkit-backdrop-filter: blur(4px) saturate(130%); backdrop-filter: blur(4px) saturate(130%);
   box-shadow: 0 10px 26px -14px rgba(15,42,74,.6);
   font-size: .66rem; font-weight: 600; line-height: 1.5; color: var(--xios-ink);
+  text-shadow: 0 1px 1px rgba(255,255,255,.55);
   pointer-events: none; opacity: 0; transition: opacity .16s ease, left .1s linear; white-space: nowrap;
 }
-html[data-theme="dark"] .ig-trend .ig-tt { background: rgba(15,23,42,.58); border-color: rgba(255,255,255,.20); }
+html[data-theme="dark"] .ig-trend .ig-tt { background: rgba(17,24,39,.46); border-color: rgba(255,255,255,.20); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .ig-trend .ig-tt.on { opacity: 1; }
 .ig-trend .ig-tt b { display: block; font-size: .68rem; font-weight: 800; margin-bottom: 2px; letter-spacing: -.01em; }
 .ig-trend .ig-tt i { font-style: normal; font-weight: 800; }
@@ -544,13 +548,15 @@ html[data-theme="dark"] .ig-trend .ig-tt i.wolse { color: #fbbf24; }
 #walkCommute .ig-wk-tip {
   position: absolute; transform: translate(-50%, -100%);
   padding: 7px 10px 8px; border-radius: 13px; white-space: nowrap;
-  background: rgba(255,255,255,.68); border: 1px solid rgba(60,60,67,.14);
-  -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+  /* v500 — 반투명도 강화: 0.38 유리 + blur 4px 로 뒤 그래프 선·점선이 또렷이 비친다 */
+  background: rgba(255,255,255,.38); border: 1px solid rgba(60,60,67,.16);
+  -webkit-backdrop-filter: blur(4px) saturate(130%); backdrop-filter: blur(4px) saturate(130%);
   box-shadow: 0 10px 24px -14px rgba(15,42,74,.6);
   font-size: .64rem; font-weight: 700; color: var(--xios-ink); line-height: 1.45;
+  text-shadow: 0 1px 1px rgba(255,255,255,.55);
   pointer-events: none; opacity: 0; transition: opacity .16s ease, left .1s linear; z-index: 3;
 }
-html[data-theme="dark"] #walkCommute .ig-wk-tip { background: rgba(15,23,42,.58); border-color: rgba(255,255,255,.20); }
+html[data-theme="dark"] #walkCommute .ig-wk-tip { background: rgba(17,24,39,.46); border-color: rgba(255,255,255,.20); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 #walkCommute .ig-wk-tip.on { opacity: 1; }
 #walkCommute .ig-wk-tip.below { transform: translate(-50%, 0); }
 #walkCommute .ig-wk-tip b { display: block; font-size: .66rem; font-weight: 800; color: #0a84ff; }
