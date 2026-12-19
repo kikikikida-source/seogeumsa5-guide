@@ -464,7 +464,7 @@
   var ASM_TILES = [
     { t: '안건 해설', s: '찬성·반대 쟁점과 의결 정족수', ic: 'i-vote', go: 'pollRead' },
     { t: '서면결의서', s: '철회하고 직접 출석하는 순서', ic: 'i-doc', go: 'v4meeting' },
-    { t: '오시는 길', s: '총회장·조합사무실 약도 크게', ic: 'i-pin', act: 'officeMap' },
+    { t: '오시는 길', s: '사랑방·조합사무실 전화·지도', ic: 'i-pin', act: 'officeMap' },
     { t: '모의투표', s: '안건별로 미리 찬반 연습', ic: 'i-check', go: 'v4poll' },
     { t: '내 분담금', s: '', ic: 'i-calc', go: 'calc', wide: true }
   ];
@@ -550,9 +550,8 @@
   function asmGo(ty) {
     hideAsm();
     if (ty.act === 'officeMap') {
-      try {
-        if (typeof window.sg5OpenOfficeMap === 'function') { window.sg5OpenOfficeMap(); return; }
-      } catch (e) {}
+      /* v488 — 약도 팝업(sg5OpenOfficeMap) 삭제. 연락 카드의 전화·카카오맵·네이버지도 버튼으로 안내한다. */
+      try { if (window.sg5JumpTo) { window.sg5JumpTo('sg5ContactCard', { flash: true }); return; } } catch (e) {}
       try { if (window.sg5JumpTo) window.sg5JumpTo('loungeDirections', { flash: true }); } catch (e2) {}
       return;
     }

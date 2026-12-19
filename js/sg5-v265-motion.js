@@ -601,7 +601,7 @@ html body .v265-press, html body .v265-press-row{
   /* ══════════════════════════════════════════════════════════════════════════
      4. 누르는 손끝 — 카드·행·칩이 살짝 들어갔다가 이어진다
      ══════════════════════════════════════════════════════════════════════════ */
-  var PRESS = '.an-q, .an-row, .an-more, .an-stat, .v250-chip, .rv-subtab, .rv-my-go, .ct-mini,' +
+  var PRESS = '.an-q, .an-row, .an-more, .an-stat, .v250-chip, .rv-subtab, .rv-my-go, .ct-mini, .ct-act,' +
     ' .sg5-set-row, .v200-go, .ph-card, .qk-item, .mye-row, .apt-card, .nm-row, .v4-mode-tabs button,' +
     ' .faq-item > summary, details > summary, .sg5-rank-bar, .v220-tile, .v220-widget, .v220-row';
   function initPress() {

@@ -84,8 +84,6 @@
     /* 남은 18/20/22px 카드 모서리를 16px로 (JS가 인라인으로 잡고, 여기서는 기본값) */
     '#pane-home .section-desc,#pane-home .rg-src,#pane-home .v2-note,#pane-home .wk-note{font-size:12px;line-height:1.6;}',
     '#pane-home .section-kicker{font-size:11px;letter-spacing:-.01em;}',
-    '#pane-home .loc-row span{color:var(--sg5-gray-1);font-size:12px;}',
-    '#pane-home .loc-row b{font-size:13px;}',
     '.rv-pane .section-desc{color:var(--sg5-gray-1);}',
 
     /* ── ④ 터치 영역 44px · FAB ── */
@@ -97,10 +95,7 @@
     '.sg5cm-fab span{font-size:24px!important;margin:0!important;}',
     'body.sg5-fab-quiet .sg5cm-fab{opacity:0!important;transform:translateY(8px) scale(.94)!important;pointer-events:none!important;}',
     '#pane-lounge{padding-bottom:calc(var(--rv-tabbar-h,64px) + 84px);}',
-    /* 약도 버튼 줄 — v471: 카드 안쪽 아래 94px 빈 공간을 만들던 margin-bottom 제거(하단 여백은 .rv-app 패딩이 맡는다) */
-    '#location .loc-facts{padding-bottom:8px;}',
-    '#location .loc-btns{margin-bottom:0;}',
-    '#location .loc-btns .loc-btn[data-go="loungeDirections"]{scroll-margin-bottom:calc(var(--rv-tabbar-h,64px) + 24px);}',
+    /* v488 — #location 의 위치·입지 표(.loc-facts)와 하단 지도 버튼 줄(.loc-btns)은 삭제했다. */
 
     '@media (prefers-reduced-motion: reduce){.sg5-core-row .um-sw,.sg5-core-row .um-sw::after{transition:none;}}'
   ].join('\n');

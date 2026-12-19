@@ -7848,10 +7848,8 @@
       text-decoration: none; cursor: pointer;
     }
     .loc-btn.solid { background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #0A1F44; border-color: transparent; }
-    
-    @media (min-width: 620px) {
-      .loc-wrap { grid-template-columns: 1.15fr 1fr; align-items: start; }
-    }
+    /* v488 — `#location` 의 위치·입지 표(.loc-facts) 삭제로 .loc-wrap 은 한 줄(지도 진입 카드)만 남긴다. */
+    .loc-wrap { grid-template-columns: minmax(0, 1fr); }
     
     
     
@@ -19576,6 +19574,25 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 }
 .ct-call svg { width: 12px; height: 12px; }
 .ct-acts .ct-mini { font-size: 0.68rem; padding: 6px 9px; }
+/* ══════════ v488 · 한 번에 연락 카드 — 전화·카카오맵·네이버지도 3버튼 한 줄 ══════════ */
+.ct-acts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  padding: 2px 0 10px 44px;
+}
+.ct-acts .ct-act {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 0; min-height: 32px; padding: 6px 4px; box-sizing: border-box;
+  border-radius: 999px; border: 1px solid transparent;
+  font-family: inherit; font-size: 0.72rem; font-weight: 800; line-height: 1.15;
+  letter-spacing: -0.03em; white-space: nowrap; text-decoration: none; cursor: pointer;
+}
+.ct-acts .ct-act svg.ic { width: 14px; height: 14px; flex: 0 0 auto; margin: 0; }
+.ct-acts .ct-call { background: #0369A1; color: #FFFFFF; box-shadow: 0 6px 14px rgba(3, 105, 161, 0.22); }
+.ct-acts .ct-call svg.ic { color: #FFFFFF; }
+.ct-acts .ct-kakao { background: #FEE500; color: #191919; border-color: #F2D800; box-shadow: 0 2px 6px rgba(254, 229, 0, 0.28); }
+.ct-acts .ct-kakao svg.ic { color: #191919; fill: #191919; }
+.ct-acts .ct-naver { background: #03C75A; color: #FFFFFF; border-color: #02B350; box-shadow: 0 2px 6px rgba(3, 199, 90, 0.24); }
+.ct-acts .ct-naver svg.ic { color: #FFFFFF; fill: #FFFFFF; }
 /* 좁은 차트 라벨·KPI 캡션: 한 줄에 들어가게 글자를 살짝 줄이고 줄 길이를 고르게 */
 .bx-bar-row { grid-template-columns: 62px minmax(0, 1fr) 26px; }
 .bx-bar-l { font-size: 0.62rem; letter-spacing: -0.02em; }
@@ -23101,6 +23118,24 @@ html:root[data-theme="light"] a.ct-call {
   box-shadow: 0 6px 14px rgba(3, 105, 161, 0.24) !important;
 }
 html:root[data-theme] a.ct-call svg.ic { color: #FFFFFF !important; }
+html:root[data-theme] a.ct-kakao,
+html:root[data-theme="dark"] a.ct-kakao,
+html:root[data-theme="light"] a.ct-kakao {
+  background: #FEE500 !important;
+  color: #191919 !important;
+  border: 1px solid #F2D800 !important;
+}
+html:root[data-theme] a.ct-kakao:hover { background: #F5DC00 !important; }
+html:root[data-theme] a.ct-kakao svg.ic { color: #191919 !important; fill: #191919 !important; }
+html:root[data-theme] a.ct-naver,
+html:root[data-theme="dark"] a.ct-naver,
+html:root[data-theme="light"] a.ct-naver {
+  background: #03C75A !important;
+  color: #FFFFFF !important;
+  border: 1px solid #02B350 !important;
+}
+html:root[data-theme] a.ct-naver:hover { background: #02B852 !important; }
+html:root[data-theme] a.ct-naver svg.ic { color: #FFFFFF !important; fill: #FFFFFF !important; }
 
 /* ── ② 내 돈 계산 첫 화면 ─────────────────────────────────────────── */
 /* 고정 전 상단 배너 — 1줄(44px) */
