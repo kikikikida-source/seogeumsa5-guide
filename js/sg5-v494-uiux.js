@@ -121,6 +121,7 @@ html:root[data-theme] body #jbSheet .jb-rvt-cmp tbody th { font-size: 10.5px !im
 /* 인근 구역 비교 막대 — 인라인 .5rem/.48rem/.6rem 글자 */
 html:root[data-theme] body #jbSheet [style*="font-size:.5rem"] { font-size: 10.5px !important; }
 html:root[data-theme] body #jbSheet [style*="font-size:.48rem"] { font-size: 10px !important; }
+html:root[data-theme] body #jbSheet [style*="font-size:.56rem"] { font-size: 10.5px !important; }
 html:root[data-theme] body #jbSheet [style*="font-size:.6rem"] { font-size: 11.5px !important; }
 
 /* ══ ③ 44px 터치 — 지도 핀·묶음 핀 ═══════════════════════════════════════ */
