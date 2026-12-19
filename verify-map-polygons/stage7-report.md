@@ -1,4 +1,4 @@
-# 🗺️ 지도 경계 보강 7단계 — 가로주택·소규모 고시 지형도면(벡터 PDF) 4곳 (v501)
+# 🗺️ 지도 경계 보강 7단계 — 가로주택·소규모 고시 지형도면(벡터 PDF) 4곳 (v501.1)
 
 작업일 2026-12-20 · 저장소 `kikikikida-source/seogeumsa5-guide` (`main`) · 데이터 `js/sg5-bzones-data.js`
 
