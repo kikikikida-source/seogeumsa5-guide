@@ -305,7 +305,6 @@
     '.sg5-tip{position:absolute;z-index:6;transform:translate(-50%,-100%);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .2s cubic-bezier(.32,.72,0,1);background:rgba(17,24,39,.60);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:6px 9px;font-size:11.5px;font-weight:700;line-height:1.35;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.20);text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 8px rgba(0,0,0,.20);}',
     'html:root[data-theme="dark"] .sg5-tip{background:rgba(15,23,42,.58);border-color:rgba(255,255,255,.22);}',
     '.sg5-tip.on{opacity:1;}',
-    '.sg5-tip.on{opacity:1;}',
     '.sg5-tip b{font-weight:900;font-variant-numeric:tabular-nums;}',
     '.sg5-tip em{font-style:normal;font-weight:600;opacity:.86;margin-left:4px;}',
     'html:root body .sg5-dim .sg5-seg-dim{opacity:.25;transition:opacity .16s ease;}',
