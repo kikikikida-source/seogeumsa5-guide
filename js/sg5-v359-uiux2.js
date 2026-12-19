@@ -340,15 +340,9 @@
     if (head && head.nextSibling) body.insertBefore(row, head.nextSibling);
     else body.insertBefore(row, body.firstChild);
 
-    /* 하단에 떠 있던 유형 칩(전체 385 …)은 시트 안으로 — 지도 시야를 가리지 않게 */
-    var fsChips = D.getElementById('umFsChips');
-    if (fsChips && fsChips.parentElement !== body) {
-      var lab = D.createElement('div');
-      lab.className = 'sg5-subhead';
-      lab.innerHTML = '<b>정비구역 유형</b><span>눌러서 골라 보기</span>';
-      body.insertBefore(lab, row.nextSibling);
-      body.insertBefore(fsChips, lab.nextSibling);
-    }
+    /* v494 · 유형 칩(전체 385 …)은 시트 안 '핵심만 보기' 아래로 — 자리는 index.html placeFsChips 한 곳에서만 정한다
+       (여기서 먼저/늦게 옮기던 것이 buildFs 와 경합해 로드마다 위치가 바뀌었다) */
+    try { if (window.sg5FsPlaceChips) window.sg5FsPlaceChips(); } catch (e) {}
     try {
       if (localStorage.getItem('sg5_map_core_v1') === '1') row.click();
     } catch (e) {}

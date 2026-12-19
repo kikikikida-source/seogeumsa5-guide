@@ -249,11 +249,12 @@ html[data-bighand="1"] .v242-q-grid>div,.v242-out>div{padding:9px 6px}
 .v242-mlink .ic{flex:0 0 auto;width:14px;height:14px}
 .v242-mlink .v242-mlink-a{margin-left:auto;flex:0 0 auto;color:var(--sky-ink-3);font-weight:900}
 .v242-agelink{margin-left:0;border:0;background:transparent;padding:0 2px;color:var(--sky-cyan-deep);font-family:inherit;font-size:11px;font-weight:900;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
-.v242-hubchip{border-color:rgba(14,165,233,.42)!important}
+/* v494 — 첫 칩도 다른 상황 칩과 같은 탭(role=tab · aria-selected)으로. 상시 하늘색 테두리·청록 글씨는 걷어
+   다른 칩을 고르면 활성 표시가 그 칩 하나에만 나온다 */
+.v242-hubchip{min-width:0}
 /* 칩이 5개가 되었으니 3+2 로 — 4+1 은 마지막 한 칸이 비어 보인다 */
 #sg5QuickSituationHub .v226-chips{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html[data-bighand="1"] #sg5QuickSituationHub .v226-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.v242-hubchip b{color:var(--sky-cyan-ink)}
 .v242-quorum-link{display:inline-flex;align-items:center;gap:5px;margin:9px 0 0;padding:7px 11px;border:1px dashed var(--sky-line);border-radius:999px;background:var(--sky-card-2);color:var(--sky-cyan-ink);font-family:inherit;font-size:.6rem;font-weight:800;cursor:pointer}
 .v242-quorum-link .ic{width:13px;height:13px}
 
@@ -938,6 +939,9 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
     b.type = 'button';
     b.id = 'v242HubChip';
     b.className = 'v226-chip v242-hubchip';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', 'false');
+    b.setAttribute('tabindex', '-1');
     b.setAttribute('aria-label', '부산시 이주비 지원 열기');
     b.innerHTML = '<span class="v226-cic">' + ico('i-sparkle', 15) + '</span><b>이주비 지원</b>';
     b.addEventListener('click', function () { jump('sg5BusanSupport'); });

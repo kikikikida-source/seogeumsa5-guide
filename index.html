@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4920">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4940">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v493";
+      window.SG5_BUILD_VERSION = "v494";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -36777,6 +36777,7 @@ window.SG5_ZD_LOAD = function () {
       }).observe(card, { attributes: true, attributeFilter: ['class'] });
     }
     btn.hidden = false;
+    try { if (window.sg5FsPlaceChips) window.sg5FsPlaceChips(); } catch (e2) {}
   }
 
   /* ── 3. 섹션 설명 1줄 접기 ────────────────────────────────────────────── */
@@ -37260,7 +37261,30 @@ window.SG5_ZD_LOAD = function () {
       st.appendChild(ch);
     }
     renderFsChips();
+    try { placeFsChips(); } catch (e) {}
   }
+  /* v494 · 정비구역 유형 칩의 자리를 한 곳(레이어 시트 안 '핵심만 보기' 바로 아래)으로 고정.
+     예전에는 v359 addCoreRow 와 이 buildFs 가 서로 먼저 도는 쪽이 칩을 가져가
+     로드마다 지도 위 ↔ 시트 안을 오갔다. 이제 만드는 쪽·옮기는 쪽 모두 이 함수만 쓴다. */
+  function placeFsChips() {
+    var el = $('umFsChips'), body = $('umLayerBody');
+    if (!el || !body) return;
+    var core = body.querySelector('.sg5-core-row');
+    var lab = body.querySelector('.sg5-subhead[data-sg5fs]');
+    if (!lab) {
+      lab = document.createElement('div');
+      lab.className = 'sg5-subhead';
+      lab.setAttribute('data-sg5fs', '1');
+      lab.innerHTML = '<b>정비구역 유형</b><span>눌러서 골라 보기</span>';
+    }
+    if (core) {
+      if (core.nextSibling !== lab) body.insertBefore(lab, core.nextSibling);
+    } else if (body.firstChild !== lab) {
+      body.insertBefore(lab, body.firstChild);
+    }
+    if (lab.nextSibling !== el) body.insertBefore(el, lab.nextSibling);
+  }
+  window.sg5FsPlaceChips = placeFsChips;
   function renderFsChips() {
     var el = $('umFsChips');
     var a = api();
@@ -37288,7 +37312,7 @@ window.SG5_ZD_LOAD = function () {
     var c0 = cardEl();
     if (c0) {
       new MutationObserver(function () {
-        if (c0.classList.contains('is-fs')) { buildFs(); renderFsChips(); }
+        if (c0.classList.contains('is-fs')) { buildFs(); renderFsChips(); try { placeFsChips(); } catch (e) {} }
         var body = $('umLayerBody');
         if (body) body.classList.toggle('is-busan', c0.classList.contains('is-busan'));
         var el = $('umMini');
@@ -37824,7 +37848,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v186.js?v=4564" defer></script>
 <script src="js/sg5-v198.js?v=198" defer></script>
 <script src="js/sg5-v199.js?v=4840" defer></script>
-<script src="js/sg5-v200.js?v=4840" defer></script>
+<script src="js/sg5-v200.js?v=4940" defer></script>
 <script src="js/sg5-v203.js?v=205" defer></script>
 <script src="js/sg5-v204.js?v=205" defer></script>
 <script src="js/sg5-v212.js?v=4840" defer></script>
@@ -37836,7 +37860,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v223.js?v=4840" defer></script>
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=4840" defer></script>
-<script src="js/sg5-v231-applemaps.js?v=4850" defer></script>
+<script src="js/sg5-v231-applemaps.js?v=4940" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
 <script src="js/sg5-v233-ios.js?v=326" defer></script>
 <script src="js/sg5-v233-news.js?v=454" defer></script>
@@ -37848,7 +37872,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v240-ios3.js?v=4790" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=4840" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
-<script src="js/sg5-v242-r4a.js?v=242" defer></script>
+<script src="js/sg5-v242-r4a.js?v=4940" defer></script>
 <script src="js/sg5-v243-r4b.js?v=4920" defer></script>
 <script src="js/sg5-v245-apple120.js?v=3820" defer></script>
 <script src="js/sg5-v246-apple-motion.js?v=4710" defer></script>
@@ -37899,7 +37923,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>
 <!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
-<script src="js/sg5-v312-map.js?v=4800" defer></script>
+<script src="js/sg5-v312-map.js?v=4940" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
@@ -37923,15 +37947,15 @@ window.SG5_ZD_LOAD = function () {
 <!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
 <script src="js/sg5-v351-wxmap.js?v=4780" defer></script>
-<script src="js/sg5-v338-comic.js?v=4840" defer></script>
+<script src="js/sg5-v338-comic.js?v=4940" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
 <script src="js/sg5-v352-stable.js?v=352.3" defer></script>
 <script src="js/sg5-v358-home.js?v=4661" defer></script>
 <!-- v359 · UI/UX 2차 배치 — 자료·투표 서브탭 3개 · 지도 핵심 보기/가격 확대 · iOS 토큰 · 44px 터치 · FAB 여백 -->
-<script src="js/sg5-v359-uiux2.js?v=4880" defer></script>
-<script src="js/sg5-v360-uiux3.js?v=4920" defer></script>
+<script src="js/sg5-v359-uiux2.js?v=4940" defer></script>
+<script src="js/sg5-v360-uiux3.js?v=4940" defer></script>
 <!-- v374 · UI/UX 2차 배치(5~8번) — 계산기 4탭 한 장씩 · 출처 각주 접힘 · 가로 페이드·검색 딤·44px · 기사 지면은 보는 기사±2장만 -->
 <script src="js/sg5-v374-audit2.js?v=3741" defer></script>
 <!-- v377 · 분양권 및 신축 실거래가 매일 자동 갱신 모듈 -->
@@ -38009,7 +38033,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v422-uiux7-4.js?v=4230" defer></script>
 <!-- v420 · 통합 지도 전체화면 — 상단 알약 4개(통합 지도·서금사5구역·주변 정비구역·우리 구역)를 없애고
      구역 검색창(초성·부분 문자열, 2D/3D 모두 이동·강조) + 왼쪽 세로 도구 5종(나침반·현재 위치·＋/−·홈·더보기) -->
-<script src="js/sg5-v420-maptools.js?v=4920" defer></script>
+<script src="js/sg5-v420-maptools.js?v=4940" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4350" defer></script>
@@ -38035,6 +38059,9 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v481-layout.js?v=4810" defer></script>
 <!-- v487 · UI/UX 7대 고도화 — 다크 ＋ 비교 알약 · 설정 뒤로 여백 · 시트 닫기 규격 · 44px 터치 타깃 · 수요·입주 차트 눈금/기준선 -->
 <script src="js/sg5-v487-uiux.js?v=4871" defer></script>
+<!-- v494 · UI/UX 7대 고도화 — 지도 이름표 10.5px·구역 시트 라벨/값 위계 · 44px 터치(핀·시트·브리핑·만화·범례) ·
+     계산기 4탭 sticky 래퍼 · 유형 칩 자리 고정(시트) · 레일-카드 겹침 0 · 상황 바로가기 첫 칩 role=tab · 지도 범례 레일 아이콘 -->
+<script src="js/sg5-v494-uiux.js?v=4940" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

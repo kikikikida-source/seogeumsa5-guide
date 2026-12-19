@@ -209,6 +209,8 @@ html:root[data-theme="dark"] .v420-more-h { color: #93A6BC; }
 .v420-more-row:active { background: rgba(47, 123, 240, .12); }
 .v420-more-row[data-need3d] { display: none; }
 html.sg5-um3d .v420-more-row[data-need3d] { display: flex; }
+/* v494 — 2D 에서는 ⋮ 를 숨긴다(범례는 레일 아이콘으로 바로). 3D 에서만 기울기 초기화를 위해 ⋮ 노출 */
+html:root:not(.sg5-um3d) .v420-rail [data-act="more"] { display: none !important; }
 .v420-more-row i {
   flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
   background: rgba(47, 123, 240, .12); color: #2F7BF0; font-style: normal; font-size: 13px;
@@ -546,6 +548,8 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
   var IC_TARGET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.4"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12h3.2M19 12h3.2"/></svg>';
   var IC_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.4 12 4l8 6.4V20a1 1 0 0 1-1 1h-4.3v-6.1H9.3V21H5a1 1 0 0 1-1-1z"/></svg>';
   var IC_MORE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.2" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="12" cy="18.8" r="1.85"/></svg>';
+  /* v494 — 2D 에서는 ⋮ 한 항목짜리 팝업 대신 범례를 레일에서 바로 연다 */
+  var IC_LEGEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01" stroke-width="3.2"/><path d="M9 7h10M9 12h10M9 17h10"/></svg>';
   var IC_COMPASS = '<svg class="v420-cmp" viewBox="0 0 24 24" aria-hidden="true">'
     + '<circle cx="12" cy="12" r="9.6" fill="none" stroke="#A9B6C6" stroke-width="1.1" opacity=".75"/>'
     + '<g class="v420-needle">'
@@ -593,7 +597,8 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
       +   '<button type="button" data-act="zoom-out" aria-label="축소">−</button>'
       + '</div>'
       + '<button type="button" data-act="home" aria-label="서금사5구역으로 돌아가기" title="서금사5구역">' + IC_HOME + '</button>'
-      + '<button type="button" data-act="more" aria-label="더보기 — 범례·3D 기울기" aria-expanded="false" title="더보기">' + IC_MORE + '</button>';
+      + '<button type="button" data-act="legend" aria-label="범례 — 색 구분 보기" aria-expanded="false" title="범례">' + IC_LEGEND + '</button>'
+      + '<button type="button" data-act="more" class="v420-more-btn" aria-label="더보기 — 범례·3D 기울기" aria-expanded="false" title="더보기">' + IC_MORE + '</button>';
     st.appendChild(rail);
 
     /* 더보기 패널 */
@@ -1188,6 +1193,8 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
     if (UI.legend) UI.legend.classList.remove('is-open');
     var mb = UI.rail && UI.rail.querySelector('[data-act="more"]');
     if (mb) { mb.classList.remove('is-on'); mb.setAttribute('aria-expanded', 'false'); }
+    var lb = UI.rail && UI.rail.querySelector('[data-act="legend"]');
+    if (lb) { lb.classList.remove('is-on'); lb.setAttribute('aria-expanded', 'false'); }
   }
   function openMore() {
     if (!UI.more) return;
@@ -1209,12 +1216,12 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
     closePanels();
     legendOpen = true;
     UI.legend.classList.add('is-open');
-    var mb = UI.rail.querySelector('[data-act="more"]');
+    var mb = UI.rail.querySelector('[data-act="legend"]') || UI.rail.querySelector('[data-act="more"]');
     var mr = mb.getBoundingClientRect();
     var top = Math.max(8, Math.min(mr.top, W.innerHeight - 330));
     UI.legend.style.left = '64px';
     UI.legend.style.top = Math.round(top) + 'px';
-    if (mb) { mb.classList.remove('is-on'); mb.setAttribute('aria-expanded', 'false'); }
+    if (mb) { mb.classList.add('is-on'); mb.setAttribute('aria-expanded', 'true'); }
   }
 
   /* ── 8) 이벤트 ───────────────────────────────────────────────────────── */
@@ -1267,6 +1274,7 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
       else if (act === 'zoom-in') zoomIn();
       else if (act === 'zoom-out') zoomOut();
       else if (act === 'home') goHome();
+      else if (act === 'legend') { haptic(6); if (legendOpen) closePanels(); else openLegend(); }
       else if (act === 'more') openMore();
     });
 

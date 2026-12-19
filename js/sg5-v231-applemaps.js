@@ -341,6 +341,8 @@ html:root[data-theme] .um-lgd{ border-radius:12px !important; }
 
 /* ── 8. 우리 구역 메인 콜아웃 — Apple 랜드마크 카드 ──────────────────── */
 .rg-ico > .rg-holder{ transform:translateX(calc(-50% + var(--amdx,0px))) translateY(var(--off,0px)) !important; }
+/* v494 — 카드가 좌우로 밀린 만큼(--amdx) 꼬리는 지리적 기준점을 계속 가리킨다 */
+.rg-pin-site .rg-pin-t{ left: calc(50% - var(--amdx, 0px)) !important; }
 .rg-pin-site .rg-site{
   display:grid !important;
   grid-template-columns:24px auto !important;
@@ -657,7 +659,10 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     if (mapOffscreen()) return;
     var m = mapObj(), bar = document.querySelector('.um-bar');
     if (!m || !window.SG5_RG || !window.SG5_RG.siteMarker) return;
-    if (document.querySelector('.um-card.is-busan')) return;
+    /* v494 — v312 통합 지도는 항상 is-busan 이지만 전체화면에서도 우리 구역 콜아웃 카드가 보인다.
+       전체화면에서는 레일과 겹치지 않게 자리를 잡아야 하므로 mini 지도에서만 건너뛴다. */
+    var umFsCard = document.querySelector('.um-card.is-fs');
+    if (document.querySelector('.um-card.is-busan') && !umFsCard) return;
     var mk = window.SG5_RG.siteMarker;
     if (!m.hasLayer(mk)) return;
     var cont = m.getContainer();
@@ -680,10 +685,21 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     var w = card.offsetWidth;
     var left = pt.x - w / 2;
     var dx = 0;
-    if (left < 4) dx = 4 - left;
+    /* v494 — 전체화면 지도에서는 왼쪽 도구 레일(12 + 44 + 여백 8 = 64)이 차지하는 띠를 비킨다.
+       예전에는 카드 왼쪽이 레일의 '우리 구역 복귀' 버튼과 36×34px 겹쳐 카드 아이콘처럼 보였다. */
+    var minL = 4, maxDx = 56;
+    try {
+      var umCard = document.querySelector('.um-card.is-fs');
+      var railEl = umCard ? document.querySelector('.v420-rail') : null;
+      if (railEl && railEl.offsetWidth > 0) {
+        var rr = railEl.getBoundingClientRect();
+        if (rr.width > 0) { minL = Math.max(minL, Math.round(rr.right) + 8); maxDx = 104; }
+      }
+    } catch (e) {}
+    if (left < minL) dx = minL - left;
     else if (left + w > base.width - 4) dx = (base.width - 4) - (left + w);
-    /* 너무 많이 밀면 꼬리가 구역에서 떨어져 보이므로 56px까지만 */
-    if (dx > 56) dx = 56; else if (dx < -56) dx = -56;
+    /* 너무 많이 밀면 꼬리가 구역에서 떨어져 보이므로 한도까지만 (꼬리는 CSS 로 제자리를 지킨다) */
+    if (dx > maxDx) dx = maxDx; else if (dx < -maxDx) dx = -maxDx;
     holder.style.setProperty('--amdx', Math.round(dx) + 'px');
   }
   var liftCallout = fitCallout;
@@ -852,11 +868,33 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
     setTimeout(function () { try { fitCallout(); } catch (e) {} }, 220);
   }
 
+  /* v494 — 전체화면(지도 탭)에 들어가고 나올 때마다 콜아웃 자리를 다시 잡는다.
+     부팅 뒤 늦게 지도 탭을 누르면 patchAll 루프(10초)가 이미 끝나 있어 카드가 레일 위에 그대로 남던 것. */
+  var fsWatchOn = 0;
+  function bindFsWatch() {
+    if (fsWatchOn) return;
+    var card = document.querySelector('.um-card');
+    if (!card || !window.MutationObserver) return;
+    fsWatchOn = 1;
+    var lastFs = card.classList.contains('is-fs');
+    try {
+      new MutationObserver(function () {
+        var on = card.classList.contains('is-fs');
+        if (on === lastFs) return;
+        lastFs = on;
+        [60, 300, 800].forEach(function (ms) {
+          setTimeout(function () { try { fitCallout(); } catch (e) {} }, ms);
+        });
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+
   /* 지도·시트·세그먼트는 늦게 만들어지므로 몇 번 더 맞춘다 */
   var tries = 0;
   function boot() {
     /* v276 — 지도 표시/복귀에 맞춰 한 번씩만 다시 맞춘다 */
     try { bindMapVisible(); } catch (e) {}
+    try { bindFsWatch(); } catch (e) {}
     patchAll();
     if (!patchAll.__done) patchAll.__done = 1;
     if (tries++ < 40) setTimeout(boot, 250);

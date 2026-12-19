@@ -475,9 +475,14 @@
       });
       bar.appendChild(b);
     });
+    /* v494 — 계산기 4탭을 감싸는 sticky 래퍼. 상단 헤더 + 사업 서브탭(.v250-nav) 바로 아래에
+       고정되어 6,000px 아래에서도 다른 계산기로 한 번에 넘어간다. */
+    var wrap = D.createElement('div');
+    wrap.className = 'sg5calc-sticky';
+    wrap.appendChild(bar);
     var cond = $('sg5MyCond');
-    if (cond && cond.nextSibling) pane.insertBefore(bar, cond.nextSibling);
-    else pane.insertBefore(bar, pane.firstChild);
+    if (cond && cond.nextSibling) pane.insertBefore(wrap, cond.nextSibling);
+    else pane.insertBefore(wrap, pane.firstChild);
 
     /* 4개 패널 */
     GROUPS.forEach(function (g) {
