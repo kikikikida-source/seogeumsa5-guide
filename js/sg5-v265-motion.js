@@ -239,6 +239,7 @@ html body .v265-press, html body .v265-press-row{
 
   function strip(el, cls) {
     if (!el) return;
+    el.__v265keep = 0;
     el.classList.remove('v265-scrim-in', 'v265-scrim-out', 'v265-card-in', 'v265-card-in-t',
       'v265-card-out', 'v265-card-out-t', 'v265-page-in', 'v265-page-out', 'v265-fade-in', 'v265-fade-out');
   }
@@ -246,6 +247,11 @@ html body .v265-press, html body .v265-press-row{
   function openAnim(el) {
     el.__v265out = 0;
     clearTimeout(el.__v265T);
+    /* v487 — 이미 열림 모션이 붙어 있는 화면에 같은 모션을 다시 붙이지 않는다.
+       (class 를 걷었다 다시 붙이면 바탕 CSS 의 자체 등장 애니메이션까지 새로 시작해
+        1~4초 뒤 화면이 한 번 꺼졌다 켜지는 깜빡임이 생겼다) */
+    if (!el.__v265held && (el.classList.contains('v265-page-in') || el.classList.contains('v265-fade-in') ||
+        el.classList.contains('v265-card-in') || el.classList.contains('v265-card-in-t') || el.classList.contains('v265-scrim-in'))) return;
     var card = cardOf(el);
     var key = keyOf(el);
     var type = PAGE[key] ? 'page' : (FADE[key] ? 'fade' : 'sheet');
@@ -275,22 +281,24 @@ html body .v265-press, html body .v265-press-row{
 
     if (type === 'page') {
       el.classList.add('v265-page-in');
+      el.__v265keep = 1;
       return;
     }
     if (type === 'fade') {
       el.classList.add('v265-fade-in');
+      el.__v265keep = 1;
       return;
     }
     if (scrim) {
-      scrim.classList.add('v265-scrim-in');
-      if (card) card.classList.add('v265-card-in');
+      scrim.classList.add('v265-scrim-in'); scrim.__v265keep = 1;
+      if (card) { card.classList.add('v265-card-in'); card.__v265keep = 1; }
     } else if (card) {
       /* 배경이 곧 이 화면이면(배경이 반투명 유리) 화면째 서서히 나타나므로
          카드는 투명도 없이 '떠오르는' 움직임만 — 두 겹 페이드로 겹쳐 보이지 않게. */
-      el.classList.add('v265-scrim-in');
-      card.classList.add('v265-card-in-t');
+      el.classList.add('v265-scrim-in'); el.__v265keep = 1;
+      card.classList.add('v265-card-in-t'); card.__v265keep = 1;
     } else {
-      el.classList.add('v265-fade-in');
+      el.classList.add('v265-fade-in'); el.__v265keep = 1;
     }
     if (card) {
       clearTimeout(card.__v265w);
@@ -514,6 +522,10 @@ html body .v265-press, html body .v265-press-row{
         el.__v265clr = setTimeout(function () {
           el.__v265clr = 0;
           if (el.__v265out) return;
+          /* v487 — 열려 있는 화면(과 그 카드·스크림)의 열림 클래스는 걷지 않는다.
+             걷는 순간 바탕 CSS 의 apPageIn 같은 자체 애니메이션이 새로 시작돼
+             화면이 opacity 100→46→100 으로 한 번 깜빡였다. 닫힘(strip) 때 함께 걷힌다. */
+          if (el.__v265open || el.__v265keep) return;
           el.classList.remove('v265-scrim-in', 'v265-page-in', 'v265-fade-in', 'v265-card-in', 'v265-card-in-t');
         }, T_CARD + 260);
       }

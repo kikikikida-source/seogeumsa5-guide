@@ -579,7 +579,7 @@
         grid.classList.add('sg5-bd-grid');
         grid.innerHTML = '<i class="b100" style="bottom:' + (100 / BDMAX * 100) + '%"><b>100%</b></i>' +
           '<i style="bottom:' + (50 / BDMAX * 100) + '%"><b>50%</b></i>' +
-          '<i style="bottom:0"><b>0</b></i>';
+          '<i style="bottom:0"><b>0%</b></i>';
       }
       var bars = [];
       $$('.bd-col', cols).forEach(function (c, i) {

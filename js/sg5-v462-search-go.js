@@ -33,43 +33,136 @@
   /* ── 부산 부동산 데이터 분석(#sg5MarketDataAnalysis) 세부 직행 ──────────
      tab: 'region'(지역분석) | 'econ'(경제지표)
      id : 'mda-s1' | 'mda-s2' | 'mda-s3' | 'mda-s4' | 'mda-m2' | 'mda-gdp'
-          | 'mdaSearchWrap' | 'mdaModeBar' ...
-     period2: '1y' | '3y' | '5y' | 'all'  (실거래가 추이 기간 탭)            */
+          | 'mdaSearchWrap' | 'mdaModeBar' ...  (없으면 섹션 전체)
+     period2: '1y' | '3y' | '5y' | 'all'  (실거래가 추이 기간 탭)
+
+     v487 — '한 번에 정확히 도착':
+       예전에는 ① 섹션(#sg5MarketDataAnalysis, 중간 지점)으로 먼저 점프한 뒤
+       ② 기간 탭을 누르고 ③ 카드가 그려질 때까지 220ms 마다 다시 점프했고,
+       sg5SettleScroll 의 150ms 폴링이 겹쳐 목적지에서 ±60px 흔들렸다.
+       이제는 탭·서브탭을 '스크롤 없이' 열고 → 목적지 카드가 마운트되고
+       로딩 문구가 사라진 뒤 → rAF 두 프레임으로 자리를 굳힌 다음 → 한 번만 이동한다. */
+  var mdaTok = 0;
+  var jumpRestore = null;
+
+  function navOffset(el) {
+    var want = 0;
+    try { want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
+    try {
+      var hd = D.querySelector('.rv-header');
+      if (hd) {
+        var hcs = getComputedStyle(hd);
+        if (hcs.position === 'sticky' || hcs.position === 'fixed') want = Math.max(want, hd.offsetHeight + 12);
+      }
+      var nav = D.querySelector('.rv-pane.is-active .v250-nav');
+      if (nav) {
+        var ncs = getComputedStyle(nav);
+        if ((ncs.position === 'sticky' || ncs.position === 'fixed') && nav.getBoundingClientRect().height > 0) {
+          want = Math.max(want, nav.getBoundingClientRect().height + (want || 12));
+        }
+      }
+    } catch (e2) {}
+    return want;
+  }
+
+  function landOnce(targetId, tok) {
+    var el = D.getElementById(targetId);
+    if (!el || !el.isConnected || !el.getClientRects().length) return false;
+    var de = D.documentElement;
+    var startedAt = Date.now();
+    var wantPx = navOffset(el);
+    var prevAnchor = de.style.overflowAnchor;
+    if (jumpRestore) { try { jumpRestore(); } catch (eJ) {} jumpRestore = null; }
+    de.classList.add('sg5-jumping');
+    de.style.overflowAnchor = 'none';
+    function go() {
+      var off = el.getBoundingClientRect().top - wantPx;
+      if (Math.abs(off) > 2) {
+        var y = Math.max(0, Math.round((W.pageYOffset || 0) + off));
+        try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+        catch (e) { W.scrollTo(0, y); }
+      }
+    }
+    function end() {
+      if (jumpRestore === end) jumpRestore = null;
+      de.classList.remove('sg5-jumping');
+      de.style.overflowAnchor = prevAnchor || '';
+    }
+    jumpRestore = end;
+    /* ① 목적지 자리로 한 번에 이동 — 이후 프레임마다 다시 붙잡지 않는다 */
+    go();
+    /* ② 480ms 뒤 한 번만 확인 — 그 사이 위쪽 카드가 늦게 커졌으면 한 번 더 맞추고 끝낸다.
+       (예전처럼 매 프레임·150ms 마다 붙잡으면 그 보정이 ±60px 흔들림으로 보였다) */
+    setTimeout(function () {
+      if (tok !== mdaTok) { if (jumpRestore === end) end(); return; }
+      if (!el.isConnected) { end(); return; }
+      if (!(W.__sg5UserScrollAt && W.__sg5UserScrollAt > startedAt) && Math.abs(el.getBoundingClientRect().top - wantPx) > 10) go();
+      end();
+    }, 480);
+    try { history.replaceState(null, '', '#' + targetId); } catch (e3) {}
+    try { sessionStorage.setItem('sg5_rv_tab', (D.body.getAttribute('data-rv-tab') || 'market')); } catch (e4) {}
+    el.classList.add('ph-flash');
+    setTimeout(function () { el.classList.remove('ph-flash'); }, 1800);
+    return true;
+  }
+
   function mda(tab, id, period2) {
     var want = tab === 'econ' ? 'econ' : 'region';
-    var target = id || 'sg5MarketDataAnalysis';
+    var targetId = id || 'sg5MarketDataAnalysis';
+    var tok = ++mdaTok;
+    if (jumpRestore) { try { jumpRestore(); } catch (eJ0) {} jumpRestore = null; }
+    var t0 = Date.now();
+    var tabSet = false, clickedP2 = false;
+    var lastTop = null, stable = 0;
 
-    jump('sg5MarketDataAnalysis', true);
+    /* ① 화면부터 스크롤 없이 연다(중간 지점에서 멈추지 않는다) */
+    try { if (typeof W.rvShowTab === 'function') W.rvShowTab('market', { scroll: false }); } catch (e1) {}
+    try { if (typeof W.rvShowSub === 'function') W.rvShowSub('mkt-sale', { scroll: false, force: true }); } catch (e2) {}
 
-    function settle(flash) {
-      var load = D.getElementById('mdaP2Load');
-      if (!D.getElementById(target)) return false;
-      jump(target, flash);
-      return !!load;
+    function finish() {
+      if (tok !== mdaTok) return;
+      W.requestAnimationFrame(function () {
+        if (tok !== mdaTok) return;
+        W.requestAnimationFrame(function () {
+          if (tok !== mdaTok) return;
+          landOnce(targetId, tok);
+        });
+      });
     }
 
-    setTimeout(function () {
+    function step() {
+      if (tok !== mdaTok) return;
       var md = W.sg5MarketData;
-      if (md && typeof md.setTab === 'function') {
-        try { if (!md.state || md.state.tab !== want) md.setTab(want); } catch (e) {}
-      }
-      setTimeout(function () {
-        if (period2) {
+      if (md && md.state) {
+        if (!tabSet) {
+          tabSet = true;
+          try { if (md.state.tab !== want) md.setTab(want); } catch (e) {}
+        }
+        if (period2 && !clickedP2) {
           var b = D.querySelector('#sg5MarketDataAnalysis [data-mda-p2="' + period2 + '"]');
-          if (b && !b.classList.contains('on')) { try { b.click(); } catch (e) {} }
+          if (b) {
+            clickedP2 = true;
+            if (!b.classList.contains('on')) { try { b.click(); } catch (e2) {} }
+          }
         }
-        /* 기간 탭을 누르면 과거 실거래(21년치)를 받는 동안 로딩 문구가 잠깐 보인다.
-           자료가 도착해 카드가 다시 그려질 때까지 기다렸다가 그 자리로 맞춘다. */
-        var tries = 0;
-        function waitReady() {
-          tries++;
-          var loading = settle(tries === 1);
-          if (loading && tries < 14) { setTimeout(waitReady, 220); return; }
-          if (period2) setTimeout(function () { jump(target, false); }, 600);
-        }
-        setTimeout(waitReady, period2 ? 320 : 160);
-      }, 220);
-    }, 380);
+      }
+      var tgt = D.getElementById(targetId);
+      var load = D.getElementById('mdaP2Load');
+      var mounted = !!(tgt && tgt.isConnected && tgt.getClientRects().length);
+      var p2ok = !period2 || clickedP2;
+      var settled = (Date.now() - t0) >= 640;   /* 탭 전환 모션(≈340ms)·폰트 준비가 끝난 뒤 */
+      /* v487 — 목적지의 문서상 위치가 두 번 연속 그대로일 때만 착지한다.
+         (폰트·트리맵 폭 보정으로 위쪽 카드 높이가 한 번 바뀌며 100px 밀리던 것을 미리 흡수) */
+      if (mounted) {
+        var docTop = Math.round(tgt.getBoundingClientRect().top + (W.pageYOffset || 0));
+        if (docTop === lastTop) stable++; else { lastTop = docTop; stable = 0; }
+      }
+      var fontsOk = !D.fonts || D.fonts.status !== 'loading';
+      if (mounted && p2ok && !load && settled && stable >= 3 && fontsOk) { finish(); return; }
+      if (Date.now() - t0 > 6000) { if (mounted) finish(); return; }
+      setTimeout(step, 90);
+    }
+    setTimeout(step, 200);
     return false;
   }
 

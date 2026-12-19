@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v486";
+      window.SG5_BUILD_VERSION = "v487";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -28325,6 +28325,23 @@ window.SG5_ZD_LOAD = function () {
     if (!card) return;
     S.fsOn = false;
     card.classList.remove('is-fs');
+    /* v487 — 레이어 시트를 연 채 지도 전체화면이 닫히면(뒤로가기·ESC·✕)
+       시트가 홈 위에 고아로 남아 스크롤을 잠그던 것 — 함께 닫는다. */
+    try {
+      if (document.querySelector('#umLayerSheet.is-open')) {
+        if (typeof window.sg5MapLayerClose === 'function') window.sg5MapLayerClose();
+        else {
+          var lsh = document.getElementById('umLayerSheet');
+          if (lsh) { lsh.classList.remove('is-open'); setTimeout(function () { lsh.hidden = true; }, 440); }
+        }
+        document.body.classList.remove('sg5-um-layer-open');
+      }
+      setTimeout(function () {
+        if (!document.querySelector('#umLayerSheet.is-open') && !document.querySelector('.um-card.is-fs')) {
+          document.body.classList.remove('sg5-v250-overlay');
+        }
+      }, 60);
+    } catch (eL) {}
     if (S.fsMark && S.fsMark.parentNode) {
       S.fsMark.parentNode.insertBefore(card, S.fsMark);
       S.fsMark.parentNode.removeChild(S.fsMark);
@@ -34757,7 +34774,7 @@ window.SG5_ZD_LOAD = function () {
     '.rv-sheet', '#lightbox', '.cmt-photo-modal', '.arc-modal-backdrop', '.pwa-modal',
     '.sens-modal-bd', '.sg5-rank-modal', '.sg5-qe-modal', '.ai-chat-modal', '.sg5-auth-backdrop',
     '.mye-cap-modal', '.sg5is-modal', '.jb-sheet', '.sg5v-modal', '.sg5-zoom-modal',
-    '.um-card.is-fs', '#phSug'
+    '.um-card.is-fs', '#umLayerSheet.is-open', '#phSug'
   ].join(',');
 
   /* 모달 안에 겹쳐 열리는 패널 — 모달보다 위로 취급 */
@@ -34770,7 +34787,7 @@ window.SG5_ZD_LOAD = function () {
     + '[data-sg5v-close],[data-apt-close],[aria-label="닫기"],[aria-label="상세 닫기"],'
     + '.news-modal-close,.pdf-modal-close,.sens-modal-x,.sg5is-x,.jb-x,.sky-sheet-x,'
     + '.rv-sheet-x,.sg5-qe-close,.att-zoom-x,.cmt-photo-close,.arc-modal-x,.sg5-auth-x,'
-    + '.mye-cap-x,.sg5-vclose,.sg5-dz-btn.close,#jbFs,'
+    + '.mye-cap-x,.sg5-vclose,.sg5-dz-btn.close,#jbFs,[data-uml-close],'
     /* v454 — 기사 사진 확대(#nmImgZoom)는 ✕ 를 눌러 closeZoom() 이 상태(body.nmz-on·zOpen·변형)를
        함께 풀게 한다. 예전에는 닫기 버튼을 못 찾아 hideDirect 로 클래스만 떼어, 뒤로가기 뒤에
        body.nmz-on(스크롤 잠금)과 zOpen 이 남아 터치·스크롤이 먹통이 됐다. */
@@ -38271,6 +38288,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v478-uiux.js?v=4781" defer></script>
 <!-- v481 · 사이트 전반 좌우 여백 확대(.rv-app 16→10px) + 스티키 서브탭·목차 바 화면 끝까지 · 아래 모서리 22px 라운딩 · 목차 버튼 잘림 방지 -->
 <script src="js/sg5-v481-layout.js?v=4810" defer></script>
+<!-- v487 · UI/UX 7대 고도화 — 다크 ＋ 비교 알약 · 설정 뒤로 여백 · 시트 닫기 규격 · 44px 터치 타깃 · 수요·입주 차트 눈금/기준선 -->
+<script src="js/sg5-v487-uiux.js?v=4870" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

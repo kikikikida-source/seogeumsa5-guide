@@ -229,7 +229,10 @@
       if (el.classList.contains('is-on')) {
         clearImp(el, 'color'); clearImp(el, 'opacity');
       } else {
-        setImp(el, 'color', dk ? '#9CC8FF' : '#0A56B8');
+        /* v487 — 다크에서도 '선택된(파란) 평형 카드'의 흰 알약은 흰 바탕이므로 글자를 진한 파랑으로.
+           (연파랑 #9CC8FF 를 얹어 흰 바탕에 1.73:1 로 깨지던 것) */
+        var onCard = !!(el.closest && el.closest('.type-tab.active, .type-tab.is-on'));
+        setImp(el, 'color', onCard ? '#0A63C4' : (dk ? '#9CC8FF' : '#0A56B8'));
         setImp(el, 'opacity', '1');
       }
     });
