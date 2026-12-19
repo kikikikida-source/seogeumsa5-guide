@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WFS batch (dev)</title>
+<style>body{font-family:monospace;padding:16px} #d{display:inline-block;padding:16px 22px;background:#2563eb;color:#fff;border-radius:12px;text-decoration:none;font-size:18px;margin-top:12px}</style></head>
+<body><pre id="s">로딩…</pre><a id="d" download="wfs.json">다운로드 대기…</a>
+<script>
+const q=new URLSearchParams(location.search);
+const boxes=(q.get('b')||'').split(';').filter(Boolean);
+const name=q.get('fn')||'wfs.json', layer=q.get('t')||'LP_PA_CBND_BUBUN', size=Math.min(1000, parseInt(q.get('size')||'1000')), maxpages=parseInt(q.get('pages')||'8');
+const KEY='9CA5E8EA-6CC5-4E76-A926-EAD16E33C32D', DOMAIN='seogeumsa5-guide.vercel.app';
+const s=document.getElementById('s'), d=document.getElementById('d'); d.download=name;
+let out=[], bi=0, page=1, tag=0, t0=Date.now();
+function go(){
+  if(bi>=boxes.length){finish();return;}
+  const raw=boxes[bi]; const parts=raw.split('@'); const id=parts.length>1?parts[0]:('t'+bi); const bbox=parts.length>1?parts[1]:parts[0];
+  const cb='__vwcb'+(++tag);
+  window[cb]=function(res){
+    try{
+      const st=res.response.status;
+      if(st!=='OK'){out.push({id:id,bbox:bbox,status:st,total:0,features:[],err:JSON.stringify(res.response).slice(0,200)}); bi++; page=1; go(); return;}
+      const rec=out[out.length-1]&&out[out.length-1].id===id?out[out.length-1]:null;
+      const cur=rec||{id:id,bbox:bbox,status:'OK',total:0,features:[]};
+      if(!rec) out.push(cur);
+      cur.total=parseInt(res.response.record.total||'0');
+      const fc=res.response.result.featureCollection;
+      cur.features=cur.features.concat(fc.features||[]);
+      s.textContent='tile '+(bi+1)+'/'+boxes.length+' '+id+' page '+page+' '+cur.features.length+'/'+cur.total;
+      if(cur.features.length<cur.total && page<maxpages){page++; go(); return;}
+      bi++; page=1; go();
+    }catch(e){s.textContent='ERR '+e;}
+  };
+  const u='https://api.vworld.kr/req/data?service=data&request=GetFeature&version=2.0&data='+layer+'&key='+KEY+'&domain='+DOMAIN+'&geomFilter=BOX('+bbox+')&crs=EPSG:4326&format=json&size='+size+'&page='+page+'&callback='+cb;
+  const sc=document.createElement('script'); sc.src=u; sc.onerror=function(){s.textContent='SCRIPT_ERR tile '+(bi+1)+' page '+page;}; document.body.appendChild(sc);
+}
+function finish(){
+  let nf=0; out.forEach(function(t){nf+=t.features.length;});
+  const txt=JSON.stringify({tiles:out});
+  s.textContent='DONE tiles='+out.length+' features='+nf+' bytes='+txt.length+' ms='+(Date.now()-t0)+' '+name;
+  const b=new Blob([txt],{type:'application/json'}); d.href=URL.createObjectURL(b); d.textContent='다운로드 '+name;
+  setTimeout(function(){d.click();},150);
+}
+go();
+</script></body></html>
