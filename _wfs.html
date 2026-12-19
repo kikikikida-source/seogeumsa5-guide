@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WFS fetch (dev)</title>
+<style>body{font-family:monospace;padding:16px} #d{display:inline-block;padding:16px 22px;background:#2563eb;color:#fff;border-radius:12px;text-decoration:none;font-size:18px;margin-top:12px}</style></head>
+<body><pre id="s">로딩…</pre><a id="d" download="wfs.json">다운로드 대기…</a>
+<script>
+const q=new URLSearchParams(location.search);
+const bbox=q.get('bbox')||'', name=q.get('fn')||'wfs.json', layer=q.get('t')||'lp_pa_cbnd_bubun', max=q.get('max')||'1000', start=q.get('start')||'0';
+const url='https://api.vworld.kr/req/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=1.1.0&TYPENAME='+layer+'&OUTPUT=application/json&SRSNAME=CRS:84&BBOX='+bbox+',CRS:84&MAXFEATURES='+max+'&STARTINDEX='+start+'&KEY=9CA5E8EA-6CC5-4E76-A926-EAD16E33C32D&DOMAIN=seogeumsa5-guide.vercel.app';
+const s=document.getElementById('s'), d=document.getElementById('d'); d.download=name;
+fetch(url).then(r=>r.text()).then(t=>{
+  let n=0, m='';
+  try{const j=JSON.parse(t); n=j.features?j.features.length:0; m=j.numberMatched; s.textContent='OK features='+n+' matched='+m+' bytes='+t.length+' '+name; window.__fc=t;}
+  catch(e){s.textContent='PARSE_ERR '+e+' '+t.slice(0,300); window.__fc=t;}
+  const b=new Blob([window.__fc],{type:'application/json'}); d.href=URL.createObjectURL(b); d.textContent='다운로드 '+name;
+  d.click();
+}).catch(e=>{s.textContent='FETCH_FAIL '+e;});
+</script></body></html>
