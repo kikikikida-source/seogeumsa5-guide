@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5000">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5010">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v500";
+      window.SG5_BUILD_VERSION = "v501";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1253,7 +1253,7 @@ window.SG5Share = (function () {
             <button class="um-fly-i is-on" type="button" data-um-layer="aca" aria-pressed="true" style="--c:#EA580C"><i></i><span>학원가</span><em>4</em></button>
           </div>
           <div class="um-panel" id="umPanel" hidden>
-            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 235</span></div>
+            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 239</span></div>
             <div class="um-lgd" role="group" aria-label="유형별 지도 기호">
               <span><i class="um-lg"></i>재개발·재건축</span>
               <span><i class="um-lg um-lg-ga"></i>가로주택</span>
@@ -1270,7 +1270,7 @@ window.SG5Share = (function () {
               <button type="button" class="um-pbtn" id="umAll">전체 보기</button>
               <button type="button" class="um-pbtn" id="umPts" aria-pressed="true">점 표시</button>
             </div>
-            <p class="um-src">경계 출처 · 브이월드 정비구역 경계(2026.12·2026.11 SHP) + 연속지적도 필지 합집합(2026.11) + 부산시 고시 지형도면(2024~2026)</p>
+            <p class="um-src">경계 출처 · 브이월드 정비구역 경계(2026.12·2026.11 SHP) + 연속지적도 필지 합집합(2026.11) + 부산시·구청 고시 지형도면(2024~2026)</p>
           </div>
         </div>
         <div class="um-edu-badge" id="umEduSummaryBadge" hidden role="region" aria-label="서금사5 학군·상권 요약">
@@ -4526,7 +4526,7 @@ window.SG5Share = (function () {
         </div>
 
         <div class="bx-kpis">
-          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 235 · 점 150</small></div>
+          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 239 · 점 146</small></div>
           <div class="bx-kpi"><span>정비사업 3종</span><b>167<em>구역</em></b><small>재개발 109 · 재건축 49 · 촉진 9</small></div>
           <div class="bx-kpi"><span>가로주택정비</span><b>61<em>구역</em></b><small>심의 25 · 사업시행 12 · 착공 5</small></div>
           <div class="bx-kpi"><span>소규모정비</span><b>59<em>구역</em></b><small>재건축 53 · 재개발 6</small></div>
@@ -4541,11 +4541,11 @@ window.SG5Share = (function () {
             <div class="bx-tbl-r" role="row"><span role="cell">재개발</span><span role="cell">109</span><span role="cell">107</span><span role="cell">2</span><span role="cell">135,426</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">재건축</span><span role="cell">49</span><span role="cell">45</span><span role="cell">4</span><span role="cell">30,295</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">재정비촉진</span><span role="cell">9</span><span role="cell">9</span><span role="cell">0</span><span role="cell">21,258</span></div>
-            <div class="bx-tbl-r" role="row"><span role="cell">가로주택</span><span role="cell">61</span><span role="cell">27</span><span role="cell">34</span><span role="cell">15,584</span></div>
-            <div class="bx-tbl-r" role="row"><span role="cell">소규모정비</span><span role="cell">59</span><span role="cell">38</span><span role="cell">21</span><span role="cell">9,702</span></div>
+            <div class="bx-tbl-r" role="row"><span role="cell">가로주택</span><span role="cell">61</span><span role="cell">30</span><span role="cell">31</span><span role="cell">15,584</span></div>
+            <div class="bx-tbl-r" role="row"><span role="cell">소규모정비</span><span role="cell">59</span><span role="cell">39</span><span role="cell">20</span><span role="cell">9,702</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">지역주택조합</span><span role="cell">97</span><span role="cell">9</span><span role="cell">88</span><span role="cell">49,641</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">관리지역</span><span role="cell">1</span><span role="cell">0</span><span role="cell">1</span><span role="cell">—</span></div>
-            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">235</span><span role="cell">150</span><span role="cell">261,906</span></div>
+            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">239</span><span role="cell">146</span><span role="cell">261,906</span></div>
           </div>
         </div>
 
@@ -23301,7 +23301,7 @@ var MYE_LUNAR_BITS = [
 
 <script src="assets/leaflet.js"></script>
 <!-- v381 · 부산 정비구역 378곳 경계 자료(216KB)를 index.html 에서 분리 -->
-<script src="js/sg5-bzones-data.js?v=4950"></script>
+<script src="js/sg5-bzones-data.js?v=5010"></script>
 <script>
 /* v387 · '유형별 · 경계 확보 현황' 표와 KPI 카드를 SG5_BUSAN_ZONES 실제 값에서 다시 계산한다.
    v379 에서 경계를 17곳 더한 뒤에도 표가 '경계 102곳'으로 굳어 있던 문제(정적 숫자)를 없앤다.
@@ -37981,7 +37981,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>
 <!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
-<script src="js/sg5-v312-map.js?v=4950" defer></script>
+<script src="js/sg5-v312-map.js?v=5010" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
