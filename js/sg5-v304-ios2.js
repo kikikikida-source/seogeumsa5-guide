@@ -53,7 +53,10 @@
     'html:root[data-theme="dark"] body #bxChipsK.sg5-bxseg .bx-chip{color:#D1D1D6 !important;}',
     'html:root body #bxChipsK.sg5-bxseg .bx-chip.is-on{background:#fff !important;color:#000 !important;font-weight:800 !important;box-shadow:0 1px 3px rgba(0,0,0,.16);}',
     'html:root[data-theme="dark"] body #bxChipsK.sg5-bxseg .bx-chip.is-on{background:#636366 !important;color:#fff !important;}',
-    'html:root body #bxChipsK.sg5-bxseg .bx-chip small{font-size:10.5px;font-weight:700;opacity:.62;font-variant-numeric:tabular-nums;}',
+    /* v492 — 지역 칩 개수 숫자: opacity .62 로는 3.45~3.65:1 이었다 → 보조 색(라이트 #444B57 · 다크 #C4CEDB), 다크 활성은 흰색 100% */
+    'html:root body #bxChipsK.sg5-bxseg .bx-chip small{font-size:10.5px;font-weight:700;opacity:1;color:#444B57 !important;font-variant-numeric:tabular-nums;}',
+    'html:root[data-theme="dark"] body #bxChipsK.sg5-bxseg .bx-chip small{color:#C4CEDB !important;}',
+    'html:root[data-theme="dark"] body #bxChipsK.sg5-bxseg .bx-chip.is-on small{color:#fff !important;}',
     'html:root body #busanRdev .bx-chips{flex-wrap:nowrap !important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}',
     'html:root body #busanRdev .bx-chips::-webkit-scrollbar{display:none;}',
     'html:root body #busanRdev .bx-kpis{display:none !important;}',

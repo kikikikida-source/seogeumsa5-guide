@@ -11925,16 +11925,25 @@ html.apt-sheet-open .um-card.is-fs { z-index: 2100 !important; }
 .zc-note a { color: #1D6CE0; }
 .zc-acts { display: flex; gap: 7px; margin-top: 12px; align-items: stretch; }
 .zc-acts .kk-btn {
-  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 42px; padding: 10px 8px; border: 0; border-radius: 12px;
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 42px; padding: 10px 6px; border: 0; border-radius: 12px;
   background: #FEE500; color: #3C1E1E; font: inherit; font-size: 0.78rem; font-weight: 900;
-  cursor: pointer; box-shadow: 0 4px 12px rgba(254, 229, 0, 0.35);
+  white-space: nowrap; cursor: pointer; box-shadow: 0 4px 12px rgba(254, 229, 0, 0.35);
 }
-.zc-acts .kk-btn .kk-ic { width: 16px; height: 16px; }
+.zc-acts .kk-btn .kk-ic { width: 16px; height: 16px; flex: 0 0 auto; }
 .zc-acts .zc-go {
-  flex: 1 1 0; min-width: 0; padding: 10px 8px; border-radius: 12px;
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 5px; border-radius: 12px;
   border: 1px solid var(--sky-line, var(--border)); background: transparent;
-  color: var(--sky-ink, var(--text)); font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+  color: var(--sky-ink, var(--text)); font: inherit; font-size: 0.76rem; font-weight: 800;
+  white-space: nowrap; cursor: pointer;
+}
+/* v492 — 360px 처럼 좁은 화면에서도 3버튼이 모두 한 줄에 들어가게 */
+@media (max-width: 380px) {
+  .zc-acts { gap: 6px; }
+  .zc-acts .kk-btn { font-size: 0.73rem; gap: 4px; padding: 10px 4px; }
+  .zc-acts .kk-btn .kk-ic { width: 14px; height: 14px; }
+  .zc-acts .zc-go { font-size: 0.72rem; padding: 10px 3px; }
 }
 .zc-msg { margin-top: 8px; font-size: 0.7rem; font-weight: 800; color: #1D6CE0; min-height: 1px; word-break: keep-all; }
 

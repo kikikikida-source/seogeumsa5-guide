@@ -8,7 +8,8 @@
         · 2D(Leaflet)와 3D(브이월드 iframe) 모두에서 같은 검색이 동작한다.
      ② 왼쪽에 세로 도구 5종(iOS 유리 질감 · 라이트/다크) —
         나침반(정북 맞추기) · 현재 위치 · `+`/`-` 줌 · 홈(서금사5 복귀) · 더보기(⋮).
-        · 더보기 안에 기존 `필터`(사업유형·추진단계, v390)와 `범례`, `3D 기울기 초기화` 를 둔다.
+        · 더보기 안에 기존 `범례`, `3D 기울기 초기화` 를 둔다.
+          (v492 — 전용 `필터` 버튼이 레일 위에 이미 있어 더보기의 중복 `필터` 행은 걷었다.)
    ─ 지우는 것은 알약 4개뿐이고, 필터·레이어·학군·거리재기·요약 카드 등 기존 기능은
      그대로 살린다. 오른쪽 `+`/`-`(v409 44px)는 왼쪽 레일과 겹쳐 보이지 않게 전체화면에서만
      감춘다(같은 기능이 레일에 있다).
@@ -592,18 +593,17 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
       +   '<button type="button" data-act="zoom-out" aria-label="축소">−</button>'
       + '</div>'
       + '<button type="button" data-act="home" aria-label="서금사5구역으로 돌아가기" title="서금사5구역">' + IC_HOME + '</button>'
-      + '<button type="button" data-act="more" aria-label="더보기 — 필터·범례·3D 기울기" aria-expanded="false" title="더보기">' + IC_MORE + '</button>';
+      + '<button type="button" data-act="more" aria-label="더보기 — 범례·3D 기울기" aria-expanded="false" title="더보기">' + IC_MORE + '</button>';
     st.appendChild(rail);
 
     /* 더보기 패널 */
     var more = D.createElement('div');
     more.className = 'v420-more';
     more.setAttribute('role', 'menu');
-    more.setAttribute('aria-label', '지도 더보기');
+    more.setAttribute('aria-label', '지도 더보기 — 범례·3D 기울기');
+    /* v492 — 레일 맨 위의 전용 `필터` 버튼과 겹치던 필터 행을 걷었다. */
     more.innerHTML =
         '<div class="v420-more-h">지도 더보기</div>'
-      + '<button type="button" class="v420-more-row" data-mact="filter" role="menuitem">'
-      +   '<i aria-hidden="true">⛃</i><span><b>필터</b><em>사업유형 · 구·군 · 추진단계</em></span></button>'
       + '<button type="button" class="v420-more-row" data-mact="legend" role="menuitem">'
       +   '<i aria-hidden="true">◼</i><span><b>범례</b><em>서금사5 · 주변 정비구역 색 구분</em></span></button>'
       + '<button type="button" class="v420-more-row" data-mact="tilt" data-need3d role="menuitem">'
@@ -1275,12 +1275,7 @@ html:root[data-theme="dark"] .v426-perm-btn.ghost { background: rgba(255, 255, 2
       var b = e.target.closest ? e.target.closest('[data-mact]') : null;
       if (!b) return;
       var act = b.getAttribute('data-mact');
-      if (act === 'filter') {
-        closePanels();
-        var fb = D.querySelector('.um-card .um-fsf-btn') || $('umFsFilterBtn');
-        if (fb) { try { fb.click(); } catch (err) {} }
-        else toast('필터를 여는 중 문제가 생겼어요. 지도 레이어에서 다시 시도해 주세요.', 3000);
-      } else if (act === 'legend') {
+      if (act === 'legend') {
         openLegend();
       } else if (act === 'tilt') {
         closePanels();

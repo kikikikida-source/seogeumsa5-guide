@@ -1182,7 +1182,7 @@ html:root body .v260-tel{ font-variant-numeric: tabular-nums; letter-spacing: .0
     /* #action 하단 "문제가 생겼을 때" */
     var act = $('action');
     if (act && !act.querySelector('.v260-help-link')) {
-      var b = mk('button', 'v260-link v260-help-link');
+      var b = mk('button', 'v260-link v260-help-link sg5-h44');
       b.type = 'button';
       b.innerHTML = ico('i-phone', 12) + '문제가 생겼을 때 — 창구 4단계';
       b.addEventListener('click', function () { haptic(); jump('sg5HelpPath'); });

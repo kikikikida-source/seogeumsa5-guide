@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4911">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4920">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v491.1";
+      window.SG5_BUILD_VERSION = "v492";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -4609,8 +4609,8 @@ window.SG5Share = (function () {
           <a href="https://jaegebal.com/develops/4680" target="_blank" rel="noopener noreferrer">서금사5 원문 ↗</a>
         </p>
         <div class="zc-acts">
-          <button type="button" class="kk-btn" id="zcShare"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
-          <button type="button" class="zc-go" onclick="sg5JumpTo('busanRdev')">385곳 목록 보기</button>
+          <button type="button" class="kk-btn" id="zcShare" aria-label="카톡으로 공유"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡 공유</button>
+          <button type="button" class="zc-go" onclick="sg5JumpTo('busanRdev')" aria-label="부산 정비사업 385곳 목록 보기">385곳 목록</button>
         </div>
         <p class="zc-msg" id="zcMsg" role="status" aria-live="polite"></p>
       </section>
@@ -19285,14 +19285,69 @@ var MYE_LUNAR_BITS = [
         }
       }
 
-      /* v153 · 탭별 스크롤 위치 기억 (명시적 앵커 이동은 건드리지 않음) */
+      /* ── v492 · 탭·서브탭별 스크롤 위치 기억 (iOS 트렌드) ──────────────────
+         - 키: 탭 + '|' + 그 화면에서 마지막으로 보던 서브탭 id (예: market|mkt-sale)
+         - 탭·서브탭을 바꾸면 떠나기 직전 위치를 그 키에 저장하고, 돌아오면
+           rAF 2회 뒤 'instant' 로 복원한다(높이가 부족하면 최대 스크롤로 클램프).
+         - 이미 활성인 탭·서브탭을 다시 누를 때만 맨 위로.
+         - 검색 직행(sg5JumpTo · v462 search-go · 딥링크)은 scroll:false 로 들어와
+           복원을 먼저 취소하고 목적지 착지(sg5SettleScroll/landOnce)에만 맡긴다. */
       var SG5_SCROLL = (function () {
-        try { return JSON.parse(sessionStorage.getItem('sg5_scroll_v1') || '{}') || {}; } catch (e) { return {}; }
+        try { return JSON.parse(sessionStorage.getItem('sg5_scroll_v2') || '{}') || {}; } catch (e) { return {}; }
       })();
-      function sg5SaveScroll(tab, y) {
-        if (!tab) return;
-        SG5_SCROLL[tab] = Math.max(0, Math.round(y || 0));
-        try { sessionStorage.setItem('sg5_scroll_v1', JSON.stringify(SG5_SCROLL)); } catch (e) {}
+      var SG5_RESTORE_TOK = 0, SG5_RESTORE_TIMER = 0, SG5_TAB_AT = 0;
+      function sg5SubKey(tab) {
+        var pane = document.getElementById('pane-' + tab);
+        if (!pane) return tab;
+        var b = pane.querySelector('.rv-subtab.is-active');
+        var sub = b ? (b.getAttribute('data-subtab') || '') : '';
+        return sub ? (tab + '|' + sub) : tab;
+      }
+      function sg5SaveScroll(key, y) {
+        if (!key) return;
+        SG5_SCROLL[key] = Math.max(0, Math.round(y || 0));
+        try { sessionStorage.setItem('sg5_scroll_v2', JSON.stringify(SG5_SCROLL)); } catch (e) {}
+      }
+      function sg5SaveCurrentScroll(y) {
+        sg5SaveScroll(sg5SubKey(document.body.getAttribute('data-rv-tab') || 'home'), y);
+      }
+      window.sg5SaveCurrentScroll = sg5SaveCurrentScroll;
+      function sg5CancelScrollRestore() {
+        SG5_RESTORE_TOK++;
+        if (SG5_RESTORE_TIMER) { clearTimeout(SG5_RESTORE_TIMER); SG5_RESTORE_TIMER = 0; }
+      }
+      function sg5ClampY(y) {
+        var de = document.documentElement, bd = document.body;
+        var docH = Math.max(de.scrollHeight || 0, bd ? bd.scrollHeight || 0 : 0);
+        var max = Math.max(0, docH - (window.innerHeight || de.clientHeight || 0));
+        return Math.max(0, Math.min(Math.round(Number(y) || 0), max));
+      }
+      function sg5RestoreScroll(y) {
+        sg5CancelScrollRestore();
+        var tok = SG5_RESTORE_TOK;
+        y = Math.max(0, Math.round(Number(y) || 0));
+        if (y <= 0) { sg5ScrollInstant(0); return; }
+        var startedAt = Date.now();
+        function put() {
+          if (tok !== SG5_RESTORE_TOK) return false;
+          if (window.__sg5UserScrollAt && window.__sg5UserScrollAt > startedAt) return false;
+          sg5ScrollInstant(sg5ClampY(y));
+          return true;
+        }
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            if (tok !== SG5_RESTORE_TOK) return;
+            if (!put()) return;
+            /* 높이가 조금 늦게 자리 잡으면 한 번만 더 맞춘다(사용자가 손대지 않았을 때만) */
+            SG5_RESTORE_TIMER = setTimeout(function () {
+              SG5_RESTORE_TIMER = 0;
+              if (tok !== SG5_RESTORE_TOK) return;
+              if (window.__sg5UserScrollAt && window.__sg5UserScrollAt > startedAt) return;
+              var want = sg5ClampY(y);
+              if (Math.abs((window.pageYOffset || 0) - want) > 2) sg5ScrollInstant(want);
+            }, 240);
+          });
+        });
       }
 
       /* v240 · 탭 전환은 '즉시' 이동합니다.
@@ -19339,6 +19394,7 @@ var MYE_LUNAR_BITS = [
       function sg5JumpNow(el, opts) {
         if (!el) return;
         opts = opts || {};
+        sg5CancelScrollRestore();
         var de = document.documentElement;
         /* 같은 순간에 두 번 불려도 하나만 살아 있게 (이전 시도는 조용히 취소) */
         var S = window.__sg5JumpRun || (window.__sg5JumpRun = { tok: 0, timers: [], anchor: null, depth: 0 });
@@ -19416,7 +19472,10 @@ var MYE_LUNAR_BITS = [
         opts = opts || {};
         if (!document.getElementById('pane-' + tab)) tab = 'home';
         var prevTab = document.body.getAttribute('data-rv-tab');
-        if (prevTab && prevTab !== tab) sg5SaveScroll(prevTab, window.pageYOffset || window.scrollY || 0);
+        if (prevTab && prevTab !== tab) {
+          sg5SaveScroll(sg5SubKey(prevTab), window.pageYOffset || window.scrollY || 0);
+          SG5_TAB_AT = Date.now();
+        }
         var panes = document.querySelectorAll('.rv-pane');
         for (var i = 0; i < panes.length; i++) panes[i].classList.toggle('is-active', panes[i].id === 'pane-' + tab);
         var tabs = document.querySelectorAll('.rv-tab');
@@ -19432,18 +19491,21 @@ var MYE_LUNAR_BITS = [
         /* 숨겨져 있던 화면의 섹션이 등장 모션 때문에 남아 있지 않도록 */
         var secs = document.getElementById('pane-' + tab).querySelectorAll('.section');
         for (var k = 0; k < secs.length; k++) secs[k].classList.add('in');
+        sg5CancelScrollRestore();
         if (opts.scroll !== false) {
-          /* v373 · 탭을 **바꿀 때**는 그 화면 맨 위에서 연다.
-             (예전에는 탭마다 마지막 위치를 기억해 되돌아갔는데, 지도 탭을 다녀오면
-              홈이 2,047px 중간에서 열리는 등 '엉뚱한 데서 시작' 제보가 있었다.)
-             같은 탭을 다시 여는 호출(목차·세그먼트 복원 등)은 화면을 욺기지 않는다 —
-             안에서 모달·시트를 닫았을 때 보던 자리에 그대로 있어야 한다. */
           var sameTabApply = !!(prevTab && prevTab === tab);
-          if (!sameTabApply || opts.scroll === true) {
+          if (opts.scroll === true) {
+            /* 명시적 '맨 위로' 호출(헤더 홈 버튼·검색 버튼·당겨넘기기)은 맨 위로 */
             sg5ScrollInstant(0);
-            sg5SaveScroll(tab, 0);
+            sg5SaveScroll(sg5SubKey(tab), 0);
+          } else if (!sameTabApply) {
+            /* v492 · 다른 탭에서 돌아오면 그 탭에서 보던 위치로 복원 (높이 부족하면 클램프) */
+            sg5RestoreScroll(SG5_SCROLL[sg5SubKey(tab)] || 0);
           }
+          /* 같은 탭의 일반 호출(목차·세그먼트 복원 등)은 화면을 욺기지 않는다 */
         }
+        /* opts.scroll === false — 검색 직행·딥링크·타일 점프는 위치를 건드리지 않고
+           목적지 착지(sg5SettleScroll·sg5JumpNow·v462 landOnce)에 맡긴다 */
         if (opts.keepHash !== true) clearHashForTab(tab);
         try { sessionStorage.setItem('sg5_rv_tab', tab); } catch (e) {}
         markSeen(tab);
@@ -19473,6 +19535,18 @@ var MYE_LUNAR_BITS = [
           var opened = pane.querySelector('.rv-subpane#' + id);
           if (opened && opened.classList.contains('is-active')) return;
         }
+        /* v492 — 서브탭도 저마다 마지막 스크롤 위치를 기억한다 (키: 탭|서브탭) */
+        var prevSubId = curBtn ? (curBtn.getAttribute('data-subtab') || '') : '';
+        var sameSub = !!curBtn && prevSubId === id;
+        var paneTab = (pane.id || '').replace('pane-', '');
+        var justTabbed = (Date.now() - SG5_TAB_AT) < 320 && (document.body.getAttribute('data-rv-tab') || '') === paneTab;
+        var prevKey = paneTab + (prevSubId ? '|' + prevSubId : '');
+        var nextKey = paneTab + '|' + id;
+        sg5CancelScrollRestore();
+        /* 방금 탭이 바뀐 직후의 서브탭 전환(소통 6칩 등)은 앞 탭의 위치를 이 서브탭의 기억으로 덮지 않는다 */
+        if (!justTabbed && prevSubId && !sameSub) {
+          sg5SaveScroll(prevKey, window.pageYOffset || window.scrollY || 0);
+        }
         var showAll = btn.hasAttribute('data-all');
         var btns = pane.querySelectorAll('.rv-subtab');
         for (var i = 0; i < btns.length; i++) {
@@ -19490,7 +19564,17 @@ var MYE_LUNAR_BITS = [
             : (showAll || panels[j].id === id);
           panels[j].classList.toggle('is-active', on2);
         }
-        if (opts.scroll !== false) sg5ScrollInstant(0);
+        if (opts.scroll !== false) {
+          if (sameSub && !justTabbed) {
+            /* 이미 활성인 서브탭을 다시 누를 때만 맨 위로 */
+            sg5ScrollInstant(0);
+            sg5SaveScroll(nextKey, 0);
+          } else {
+            /* 서브탭을 바꾸면 그 서브탭에서 보던 위치로 복원 (처음이면 맨 위) */
+            sg5RestoreScroll(SG5_SCROLL[nextKey] || 0);
+          }
+        }
+        /* opts.scroll === false — 검색 직행·딥링크·섹션 점프: 복원을 끼워 넣지 않는다 */
         /* 손으로 서브탭을 고르면, 주소에 남아 있던 옛 해시(#delay·#calc …)가
            화면을 원래 서브탭으로 되돌리지 않도록 해시를 지운다. */
         if (opts.fromUser) {
@@ -19548,6 +19632,7 @@ var MYE_LUNAR_BITS = [
 
       function sg5SettleScroll(el) {
         if (!el) return;
+        sg5CancelScrollRestore();
         if (SG5_JUMP_TIMER) { clearTimeout(SG5_JUMP_TIMER); SG5_JUMP_TIMER = 0; }
         var startedAt = Date.now();
         var margin = 0;
@@ -19607,6 +19692,8 @@ var MYE_LUNAR_BITS = [
         opts = opts || {};
         var el = document.getElementById(id);
         if (!el) return false;
+        /* v492 — 검색 직행·딥링크·섹션 점프가 탭 스크롤 복원보다 우선한다 */
+        sg5CancelScrollRestore();
         if (opts.exitSearch) sg5ExitSearchUI();
         sg5ExpandAncestors(el);
         if (opts.href !== false) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
@@ -19689,7 +19776,7 @@ var MYE_LUNAR_BITS = [
           var wasTab = document.body.getAttribute('data-rv-tab');
           showTab(tabName);
           /* 이미 그 탭에 있을 때 하단 탭을 한 번 더 누르면 맨 위로 (아이폰과 같은 동작) */
-          if (tabBtn.closest('.rv-tabbar') && wasTab === tabName) sg5ScrollInstant(0);
+          if (tabBtn.closest('.rv-tabbar') && wasTab === tabName) { sg5CancelScrollRestore(); sg5ScrollInstant(0); sg5SaveCurrentScroll(0); }
           return;
         }
         var go = e.target.closest('[data-go]');
@@ -37962,8 +38049,8 @@ window.SG5_ZD_LOAD = function () {
 
 
 
-<script src="js/sg5-v184.js?v=4564" defer></script>
-<script src="js/sg5-v185.js?v=356.2" defer></script>
+<script src="js/sg5-v184.js?v=4920" defer></script>
+<script src="js/sg5-v185.js?v=4920" defer></script>
 <script src="js/sg5-v186.js?v=4564" defer></script>
 <script src="js/sg5-v198.js?v=198" defer></script>
 <script src="js/sg5-v199.js?v=4840" defer></script>
@@ -37971,7 +38058,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v203.js?v=205" defer></script>
 <script src="js/sg5-v204.js?v=205" defer></script>
 <script src="js/sg5-v212.js?v=4840" defer></script>
-<script src="js/sg5-v213.js?v=4880" defer></script>
+<script src="js/sg5-v213.js?v=4920" defer></script>
 <script src="js/sg5-v215.js?v=216" defer></script>
 <script src="js/sg5-v219-ios.js?v=218" defer></script>
 <script src="js/sg5-v220.js?v=220" defer></script>
@@ -37992,7 +38079,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v296-taxcalc.js?v=4840" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=242" defer></script>
-<script src="js/sg5-v243-r4b.js?v=243" defer></script>
+<script src="js/sg5-v243-r4b.js?v=4920" defer></script>
 <script src="js/sg5-v245-apple120.js?v=3820" defer></script>
 <script src="js/sg5-v246-apple-motion.js?v=4710" defer></script>
 <script src="js/sg5-v247-searchdock.js?v=4710" defer></script>
@@ -38004,8 +38091,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v356-lite.js?v=356.2" defer></script>
 <script src="js/sg5-v320-sun3d-mount.js?v=4840" defer></script>
 <script src="js/sg5-v302-ios.js?v=4710" defer></script>
-<script src="js/sg5-v304-ios2.js?v=4710" defer></script>
-<script src="js/sg5-v324-ios3.js?v=327" defer></script>
+<script src="js/sg5-v304-ios2.js?v=4920" defer></script>
+<script src="js/sg5-v324-ios3.js?v=4920" defer></script>
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v361-calapp.js?v=4840" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
@@ -38022,7 +38109,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v256-nav.js?v=3991" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
 <script src="js/sg5-v256-info.js?v=3990" defer></script>
-<script src="js/sg5-v260-r6b.js?v=260" defer></script>
+<script src="js/sg5-v260-r6b.js?v=4920" defer></script>
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script src="js/sg5-v265-motion.js?v=4880" defer></script>
@@ -38074,7 +38161,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v358-home.js?v=4661" defer></script>
 <!-- v359 · UI/UX 2차 배치 — 자료·투표 서브탭 3개 · 지도 핵심 보기/가격 확대 · iOS 토큰 · 44px 터치 · FAB 여백 -->
 <script src="js/sg5-v359-uiux2.js?v=4880" defer></script>
-<script src="js/sg5-v360-uiux3.js?v=360" defer></script>
+<script src="js/sg5-v360-uiux3.js?v=4920" defer></script>
 <!-- v374 · UI/UX 2차 배치(5~8번) — 계산기 4탭 한 장씩 · 출처 각주 접힘 · 가로 페이드·검색 딤·44px · 기사 지면은 보는 기사±2장만 -->
 <script src="js/sg5-v374-audit2.js?v=3741" defer></script>
 <!-- v377 · 분양권 및 신축 실거래가 매일 자동 갱신 모듈 -->
@@ -38082,7 +38169,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v378 · UI/UX 7대 고도화 1차 — 지도 제목 알약·안내 라벨 접기·저작권 문구 위치·지도 열린 동안 뒤 패널 정리 · 홈 44px 터치 · (속보 신선도 게이트는 위 ticker 코드) -->
 <script src="js/sg5-v378-uiux4.js?v=3780" defer></script>
 <!-- v379 · UI/UX 7대 고도화 2차 — 실거래 월간 요약 카드·표 · Apple 표기 한국어 · 시세 서브탭 잘림 · 스타일 토큰(글자 5·회색 2·모서리 16) · 큰 제목 슬림 · 카톡 공유 겹침 · 소통 탭 서브탭 1겹 -->
-<script src="js/sg5-v379-uiux5.js?v=4610" defer></script>
+<script src="js/sg5-v379-uiux5.js?v=4920" defer></script>
 <!-- v381 · UI/UX·경량화 3차 — 사업 현황 슬림화(펼쳐보기) · 전 탭(사업·시세·소통) 44px 터치 · 소통 칩 360 맞춤 -->
 <script src="js/sg5-v381-bizfold.js?v=3810" defer></script>
 <script src="js/sg5-v381-touch.js?v=3810" defer></script>
@@ -38136,7 +38223,7 @@ window.SG5_ZD_LOAD = function () {
      · ② 아파트 상세 시트(#mdaAptSheet) [+ 다른 단지와 비교] → A단지 자동 선택 → B단지만 고르면 즉시 비교
      초성·부분일치 단지 선택기 · 매매|전세 × 84㎡|59㎡|전체 · Catmull-Rom 두 겹 곡선 + 터치 스크러빙(월별 갭)
      v460 — 핵심 지표를 최근 거래가(선택 평형의 최신 계약) 기준으로, 6개월 평당가는 공급면적 환산 기준(전용률 73%)·평형별 계산 · 1080px PNG 카톡 공유 카드 -->
-<script src="js/sg5-v459-compare.js?v=4840" defer></script>
+<script src="js/sg5-v459-compare.js?v=4920" defer></script>
 <!-- v410 · 부산 신규 분양 아파트 분석 — 시세 › 분양·빅데이터, 분양 캘린더 바로 아래.
      2026-12-11·12-18 입주자모집공고 4곳 · 청약 일정·자금 납부·타입별 분양가·옆 단지 실거래 4종 인포그래픽 · 1080px 카톡 카드 -->
 <!-- v414 · UI/UX 7대 고도화 2차 배치 — 분양·빅데이터 한 패널의 4주제(9,635px)를 주제별 `펼쳐보기` 접기로
@@ -38152,7 +38239,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v422-uiux7-4.js?v=4230" defer></script>
 <!-- v420 · 통합 지도 전체화면 — 상단 알약 4개(통합 지도·서금사5구역·주변 정비구역·우리 구역)를 없애고
      구역 검색창(초성·부분 문자열, 2D/3D 모두 이동·강조) + 왼쪽 세로 도구 5종(나침반·현재 위치·＋/−·홈·더보기) -->
-<script src="js/sg5-v420-maptools.js?v=4261" defer></script>
+<script src="js/sg5-v420-maptools.js?v=4920" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4350" defer></script>

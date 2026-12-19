@@ -582,7 +582,9 @@
     var b = D.createElement('button');
     b.type = 'button';
     b.className = 'sg5calc-link';
-    b.innerHTML = '<span>사업 지연 비용 계산<i>사업시행인가 뒤 하루 지연 = 조합원 1인당 얼마인지</i></span><i aria-hidden="true">›</i>';
+    /* v492 — 부제는 CSS 의 `.sg5calc-link s{display:block;…}` 규칙과 짝이 맞는 <s> 로 넣는다.
+       (<i> 로 넣던 동안에는 display:inline 이라 제목과 한 문장으로 붙어 보였다) */
+    b.innerHTML = '<span>사업 지연 비용 계산<s>사업시행인가 뒤 하루 지연 = 조합원 1인당 얼마인지</s></span><i aria-hidden="true">›</i>';
     b.addEventListener('click', function (e) {
       e.preventDefault();
       if (typeof W.sg5JumpTo === 'function') W.sg5JumpTo('delay');

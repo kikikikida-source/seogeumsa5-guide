@@ -383,7 +383,7 @@
       rows += '<tr><td>' + esc(r.n) + '</td><td>'
         + '<div class="v185-dt-t">' + esc(r.t) + '</div>'
         + '<div class="v185-dt-a"><span class="v185-chip ' + (r.s === 'open' ? 'ok' : r.s === 'need' ? 'need' : r.s === 'none' ? 'none' : 'mute') + '">' + DISC_LABEL[r.s] + '</span>'
-        + (r.act ? '<button type="button" class="v185-lnk" onclick="' + r.act.fn + '">' + esc(r.act.label) + ' ›</button>' : '')
+        + (r.act ? '<button type="button" class="v185-lnk sg5-h44" onclick="' + r.act.fn + '">' + esc(r.act.label) + ' ›</button>' : '')
         + '</div>'
         + '<div class="v185-dt-n">' + esc(r.note) + '</div>'
         + '</td></tr>';

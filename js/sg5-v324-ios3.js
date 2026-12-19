@@ -108,6 +108,8 @@
     'html:root[data-theme="dark"] body #vault .v215-vempty b{color:#F2F2F7;}',
     'html:root body #vault .v215-vempty span{display:block;font-size:11.5px;line-height:1.5;color:var(--v324-gray);max-width:260px;margin:0 auto;}',
     'html:root body #vault .v215-vempty .sg5-empty-go{margin:10px auto 0;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--ap-fill,#0A6CD6);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}',
+    /* v492 · 다크 모드 '사진 추가' CTA — #0A84FF 위 흰 글씨는 3.65:1 이라 #0A63C4 로 낮춰 5.8:1 */
+    'html:root[data-theme="dark"] body #vault .v215-vempty .sg5-empty-go{background:#0A63C4;}',
     'html:root body #vault .v215-vempty .sg5-empty-go svg{width:12px;height:12px;opacity:.9;margin:0;}',
 
     /* ══ #33 공유 시트 — QR 160px·크게 보기, 카톡 단일 주동작 ═════════ */

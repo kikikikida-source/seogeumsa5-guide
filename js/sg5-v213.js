@@ -784,7 +784,8 @@
     open.type = 'button';
     open.className = 'zc-go';
     open.setAttribute('data-sg5-cmp-open', '1');
-    open.textContent = '비교함 열기';
+    open.textContent = '비교함';
+    open.setAttribute('aria-label', '비교함 열기');
     open.addEventListener('click', function () { openCmp(); });
     box.appendChild(open);
   }

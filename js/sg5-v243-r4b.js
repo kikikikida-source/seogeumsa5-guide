@@ -144,6 +144,9 @@
 .v243-btn.is-main{background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 100%);border-color:transparent;color:#FFFFFF}
 html[data-theme="dark"] .v243-btn.is-main{color:#05121F}
 .v243-btn.is-sm{min-height:34px;padding:0 10px;font-size:.63rem}
+/* v492 — 작은 버튼도 44px 터치 영역 (보이는 높이는 그대로, 투명 ::after 로만 넓힘) */
+.v243-btn.is-sm{position:relative}
+.v243-btn.is-sm::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,44px);height:max(100%,44px);border-radius:inherit}
 .v243-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .v243-row>.v243-btn{flex:1 1 auto;min-width:0}
 .v243-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:9990;

@@ -1497,9 +1497,9 @@
       + '<h2 id="v184RightsT">등기 → 신고 → 분양신청, 한 줄로 이어 보기</h2>'
       + '<p class="section-desc">권리가 바뀌었을 때, 세입자에게 알릴 때, 총회 서류를 쓸 때 바로 쓰는 도우미입니다. <b>참고용</b>이며 조합 공고·정관이 우선입니다.</p>'
       + '<div class="v184-tabs" role="tablist" aria-label="권리 도우미 종류">'
-      + '<button type="button" class="v184-tab is-on" data-rtab="0" aria-pressed="true">권리 변동</button>'
-      + '<button type="button" class="v184-tab" data-rtab="1" aria-pressed="false">세입자 안내</button>'
-      + '<button type="button" class="v184-tab" data-rtab="2" aria-pressed="false">총회 서류</button></div>'
+      + '<button type="button" class="v184-tab sg5-h44 is-on" data-rtab="0" aria-pressed="true">권리 변동</button>'
+      + '<button type="button" class="v184-tab sg5-h44" data-rtab="1" aria-pressed="false">세입자 안내</button>'
+      + '<button type="button" class="v184-tab sg5-h44" data-rtab="2" aria-pressed="false">총회 서류</button></div>'
       + '<div class="v184-card" id="v184RightsBody"></div>';
     host.appendChild(sec);
     renderRightsTab(0);

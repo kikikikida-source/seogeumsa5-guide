@@ -254,10 +254,13 @@
       a: ra != null ? f1(ra) + '%' : null, aSub: '', b: rb != null ? f1(rb) + '%' : null, bSub: '',
       diff: cmpDiff(ra, rb, '%p', 1, true) });
     rows.push({ l: '세대수', sub: 'K-apt 공개 단지정보',
-      a: ha ? nfmt(ha) + '세대' : null, aSub: '', b: hb ? nfmt(hb) + '세대' : null, bSub: '',
+      a: ha ? nfmt(ha) + '세대' : null, aSub: '', b: hb ? nfmt(hb) + '세대' : null, bSub: '', na: '미공개',
       diff: cmpDiff(ha, hb, '세대', 0) });
-    rows.push({ l: '준공', sub: 'K-apt 사용승인일 · 없으면 건축년도',
-      a: ua, aSub: (a.k && a.k.ud) ? '사용승인' : (ua ? '건축년도' : ''), b: ub, bSub: (b.k && b.k.ud) ? '사용승인' : (ub ? '건축년도' : ''),
+    /* v492 — 두 열의 기준을 그대로 적는다: 사용승인일을 공개한 단지는 '사용승인일',
+       없으면 건축년도로 대신 채운 값임을 캡션에 밝힌다 */
+    rows.push({ l: '준공', sub: 'K-apt 사용승인일 · 미공개 시 건축년도',
+      a: ua, aSub: (a.k && a.k.ud) ? '사용승인일' : (ua ? '건축년도(사용승인일 미공개)' : ''),
+      b: ub, bSub: (b.k && b.k.ud) ? '사용승인일' : (ub ? '건축년도(사용승인일 미공개)' : ''), na: '미공개',
       diff: null });
     rows.push({ l: '최근 1년 거래 건수', sub: '매매+전월세 · 국토부 실거래',
       a: ia.k != null ? nfmt(ia.k) + '건' : null, aSub: '', b: ib.k != null ? nfmt(ib.k) + '건' : null, bSub: '',
@@ -397,7 +400,9 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
 #sg5CmpSheet .cmp-tbl{margin-top:11px;border-top:1px solid var(--cmp-line);}
 #sg5CmpSheet .cmp-trow{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:5px 6px;padding:9px 0 8px;border-bottom:1px solid var(--cmp-line);align-items:start;}
 #sg5CmpSheet .cmp-trow:last-child{border-bottom:0;padding-bottom:2px;}
-#sg5CmpSheet .cmp-thead{padding:8px 0 6px;}
+/* v492 — 표를 내려 읽는 동안에도 A/B 단지 머리글을 붙잡아 둔다 (시트 머리글 바로 아래) */
+#sg5CmpSheet .cmp-thead{position:sticky;top:var(--cmp-headh,56px);z-index:7;padding:8px 0 6px;background:var(--cmp-card);box-shadow:0 6px 8px -6px rgba(0,0,0,.14);}
+:root[data-theme="dark"] #sg5CmpSheet .cmp-thead{box-shadow:0 6px 8px -6px rgba(0,0,0,.5);}
 #sg5CmpSheet .cmp-tl{font-size:11.5px;font-weight:800;color:var(--cmp-ink);letter-spacing:-.02em;line-height:1.3;word-break:keep-all;}
 #sg5CmpSheet .cmp-tl small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--cmp-ink3);letter-spacing:-.01em;line-height:1.3;}
 #sg5CmpSheet .cmp-tv{min-width:0;text-align:right;font-variant-numeric:tabular-nums;}
@@ -918,15 +923,26 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     M.rows.forEach(function (r) {
       html += '<div class="cmp-trow" role="row">'
         + '<div class="cmp-tl" role="rowheader">' + esc(r.l) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div>'
-        + '<div class="cmp-tv a" role="cell"><b' + (r.a == null ? ' class="na"' : '') + '>' + esc(r.a == null ? '—' : r.a) + '</b>' + (r.aSub ? '<small>' + esc(r.aSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
-        + '<div class="cmp-tv b" role="cell"><b' + (r.b == null ? ' class="na"' : '') + '>' + esc(r.b == null ? '—' : r.b) + '</b>' + (r.bSub ? '<small>' + esc(r.bSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
+        + '<div class="cmp-tv a" role="cell"><b' + (r.a == null ? ' class="na"' : '') + '>' + esc(r.a == null ? (r.na || '—') : r.a) + '</b>' + (r.aSub ? '<small>' + esc(r.aSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
+        + '<div class="cmp-tv b" role="cell"><b' + (r.b == null ? ' class="na"' : '') + '>' + esc(r.b == null ? (r.na || '—') : r.b) + '</b>' + (r.bSub ? '<small>' + esc(r.bSub).replace(/\n/g, '<br>') + '</small>' : '') + '</div>'
         + (r.diff ? '<div class="cmp-tdiff">' + esc(r.diff.txtPlain) + '</div>' : '')
         + '</div>';
     });
     html += '</div>';
     html += '<p class="cmp-note">최근 거래가는 선택한 평형의 가장 최근 계약 1건입니다. 평당가는 공급면적 환산 기준(전용률 73% 적용)입니다.</p>';
     box.innerHTML = html;
+    syncCmpHead();
   }
+  /* v492 — 표 머리글(.cmp-thead)을 sticky 로 붙일 때 시트 상단 머리글(.cmp-head)에 가리지
+     않도록 그 실제 높이를 --cmp-headh 로 넘긴다. */
+  function syncCmpHead() {
+    var sc = $('cmpScroll'); if (!sc) return;
+    var hd = sc.querySelector('.cmp-head'), tbl = sc.querySelector('.cmp-tbl');
+    if (!hd || !tbl) return;
+    var h = Math.max(0, Math.round(hd.getBoundingClientRect().height));
+    if (h > 0) tbl.style.setProperty('--cmp-headh', h + 'px');
+  }
+  window.addEventListener('resize', function () { try { syncCmpHead(); } catch (e) {} });
 
   /* ── 단지 선택 시트 ──────────────────────────────────────────────────── */
   function ensurePicker() {

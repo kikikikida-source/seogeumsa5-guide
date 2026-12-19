@@ -391,7 +391,9 @@
     try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
     var cur = D.body.getAttribute('data-rv-tab') || '';
     var needTab = cur !== u.tab;
-    if (needTab && W.rvShowTab) W.rvShowTab(u.tab, {});
+    /* v492 — 탭 스크롤 복원은 바로 뒤(60ms) rvShowSub 가 대상 서브탭의 기억으로 한 번에 처리한다.
+       여기서는 위치를 건드리지 않고 화면만 바꿔, 두 번 점프하는 일을 막는다. */
+    if (needTab && W.rvShowTab) W.rvShowTab(u.tab, { scroll: false });
     var fire = function () {
       try { if (W.rvShowSub) W.rvShowSub(u.sub, { fromUser: true }); } catch (e) {}
       setTimeout(syncUni, 30);
