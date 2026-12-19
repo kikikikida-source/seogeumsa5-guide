@@ -19481,7 +19481,7 @@ html.sg5-december-xmas #rvHeader {
 .asl-src b { color: var(--text); font-weight: 800; }
 /* ══════════ v157 · 원터치 연락처 카드 (#sg5ContactCard) ══════════ */
 .ct-card { background: var(--card-solid); border: 1px solid var(--border-soft); border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); }
-.ct-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; }
+.ct-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: center; padding: 11px 0; }
 .ct-row + .ct-row { border-top: 1px solid var(--border-soft); }
 .ct-ic {
   display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
@@ -19494,7 +19494,7 @@ html.sg5-december-xmas #rvHeader {
 .ct-b .ct-sub { font-size: 0.68rem; font-weight: 600; color: var(--muted); }
 .ct-btn.call { background: #0EA5E9; color: #fff; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25); }
 .ct-btn.ghost { background: var(--card-tint); border-color: var(--border-soft); color: var(--muted); font-weight: 800; }
-.ct-acts { display: flex; gap: 6px; padding: 0 0 10px 44px; }
+.ct-acts { display: flex; flex-wrap: nowrap; gap: 1px; padding: 0; align-self: center; }
 .ct-mini {
   border: 1px solid var(--border-soft); background: var(--card-tint); color: var(--text);
   font-family: inherit; font-size: 0.72rem; font-weight: 800; padding: 7px 11px;
@@ -19566,35 +19566,31 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 /* 대표 문장이 한 줄에 못 들어가 두 줄이 될 때, 둘째 줄이 단어 하나로 떨어지지 않게 */
 .section-desc, .arc-card .arc-desc, .v4-poll-sub, .an-nbody { text-wrap: pretty; }
 
-/* ---------- 한 번에 연락 카드: 제목이 ‘전화’ 버튼에 눌리지 않게 ---------- */
-.ct-row { grid-template-columns: 34px minmax(0, 1fr); }
-.ct-acts { flex-wrap: wrap; padding: 2px 0 10px 44px; }
-.ct-call {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: #0EA5E9; color: #fff; border: 1px solid transparent;
-  font-size: 0.7rem; font-weight: 900; padding: 6px 11px; border-radius: 999px;
-  text-decoration: none; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.22);
-}
-.ct-call svg { width: 12px; height: 12px; }
-.ct-acts .ct-mini { font-size: 0.68rem; padding: 6px 9px; }
-/* ══════════ v488 · 한 번에 연락 카드 — 전화·카카오맵·네이버지도 3버튼 한 줄 ══════════ */
-.ct-acts {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-  padding: 2px 0 10px 44px;
-}
+/* ══════════ v491 · 한 번에 연락 카드 — 왼쪽 정보 · 오른쪽 전화·지도 미니 타일 3개 ══════════ */
+.ct-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: center; padding: 11px 0; }
+.ct-b .ct-ic { display: inline-flex; vertical-align: -6px; width: 22px; height: 22px; border-radius: 8px; margin: 0 5px 0 0; }
+.ct-b .ct-ic svg.ic { width: 13px; height: 13px; }
+.ct-b .ct-nb { display: inline; margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; white-space: nowrap; }
+.ct-acts { display: flex; flex-wrap: nowrap; gap: 1px; padding: 0; align-self: center; }
 .ct-acts .ct-act {
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-width: 0; min-height: 32px; padding: 6px 4px; box-sizing: border-box;
-  border-radius: 999px; border: 1px solid transparent;
-  font-family: inherit; font-size: 0.72rem; font-weight: 800; line-height: 1.15;
-  letter-spacing: -0.03em; white-space: nowrap; text-decoration: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 31px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none;
+  font-family: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.ct-acts .ct-act svg.ic { width: 14px; height: 14px; flex: 0 0 auto; margin: 0; }
-.ct-acts .ct-call { background: #0369A1; color: #FFFFFF; box-shadow: 0 6px 14px rgba(3, 105, 161, 0.22); }
+.ct-acts .ct-act-t {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 10px; box-sizing: border-box; border: 1px solid transparent;
+}
+.ct-acts .ct-act-t svg.ic { width: 15px; height: 15px; flex: 0 0 auto; margin: 0; }
+.ct-acts .ct-act-l {
+  display: block; font-size: 10px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em;
+  color: var(--muted); white-space: nowrap;
+}
+.ct-acts .ct-call .ct-act-t { background: #0369A1; box-shadow: 0 5px 12px rgba(3, 105, 161, 0.22); }
 .ct-acts .ct-call svg.ic { color: #FFFFFF; }
-.ct-acts .ct-kakao { background: #FEE500; color: #191919; border-color: #F2D800; box-shadow: 0 2px 6px rgba(254, 229, 0, 0.28); }
+.ct-acts .ct-kakao .ct-act-t { background: #FEE500; border-color: #F2D800; box-shadow: 0 2px 6px rgba(254, 229, 0, 0.28); }
 .ct-acts .ct-kakao svg.ic { color: #191919; fill: #191919; }
-.ct-acts .ct-naver { background: #03C75A; color: #FFFFFF; border-color: #02B350; box-shadow: 0 2px 6px rgba(3, 199, 90, 0.24); }
+.ct-acts .ct-naver .ct-act-t { background: #03C75A; border-color: #02B350; box-shadow: 0 2px 6px rgba(3, 199, 90, 0.24); }
 .ct-acts .ct-naver svg.ic { color: #FFFFFF; fill: #FFFFFF; }
 /* 좁은 차트 라벨·KPI 캡션: 한 줄에 들어가게 글자를 살짝 줄이고 줄 길이를 고르게 */
 .bx-bar-row { grid-template-columns: 62px minmax(0, 1fr) 26px; }
@@ -23112,33 +23108,29 @@ html:root[data-theme="light"] a.loc-btn.naver {
 html:root[data-theme] a.loc-btn.naver:hover { background: #027A3A !important; }
 html:root[data-theme] .loc-btns .loc-btn.kakao svg.ic { color: #191919 !important; fill: #191919 !important; }
 html:root[data-theme] .loc-btns .loc-btn.naver svg.ic { color: #FFFFFF !important; fill: #FFFFFF !important; }
+/* v491 — 연락 카드 버튼이 알약에서 '아이콘 타일 + 라벨'로 바뀌어, 브랜드 색은 링크가 아니라 안쪽 타일(.ct-act-t)에 칠한다 */
 html:root[data-theme] a.ct-call,
 html:root[data-theme="dark"] a.ct-call,
-html:root[data-theme="light"] a.ct-call {
-  background: #0369A1 !important;
-  color: #FFFFFF !important;
-  border: 1px solid transparent !important;
-  box-shadow: 0 6px 14px rgba(3, 105, 161, 0.24) !important;
-}
-html:root[data-theme] a.ct-call svg.ic { color: #FFFFFF !important; }
+html:root[data-theme="light"] a.ct-call,
 html:root[data-theme] a.ct-kakao,
 html:root[data-theme="dark"] a.ct-kakao,
-html:root[data-theme="light"] a.ct-kakao {
-  background: #FEE500 !important;
-  color: #191919 !important;
-  border: 1px solid #F2D800 !important;
-}
-html:root[data-theme] a.ct-kakao:hover { background: #F5DC00 !important; }
-html:root[data-theme] a.ct-kakao svg.ic { color: #191919 !important; fill: #191919 !important; }
+html:root[data-theme="light"] a.ct-kakao,
 html:root[data-theme] a.ct-naver,
 html:root[data-theme="dark"] a.ct-naver,
 html:root[data-theme="light"] a.ct-naver {
-  background: #03C75A !important;
-  color: #FFFFFF !important;
-  border: 1px solid #02B350 !important;
+  background: transparent !important;
+  color: inherit !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
-html:root[data-theme] a.ct-naver:hover { background: #02B852 !important; }
-html:root[data-theme] a.ct-naver svg.ic { color: #FFFFFF !important; fill: #FFFFFF !important; }
+html:root[data-theme] a.ct-call .ct-act-t { background: #0369A1 !important; box-shadow: 0 5px 12px rgba(3, 105, 161, 0.22) !important; }
+html:root[data-theme] a.ct-call .ct-act-t svg.ic { color: #FFFFFF !important; }
+html:root[data-theme] a.ct-kakao .ct-act-t { background: #FEE500 !important; border: 1px solid #F2D800 !important; box-shadow: 0 2px 6px rgba(254, 229, 0, 0.28) !important; }
+html:root[data-theme] a.ct-kakao:hover .ct-act-t { background: #F5DC00 !important; }
+html:root[data-theme] a.ct-kakao .ct-act-t svg.ic { color: #191919 !important; fill: #191919 !important; }
+html:root[data-theme] a.ct-naver .ct-act-t { background: #03C75A !important; border: 1px solid #02B350 !important; box-shadow: 0 2px 6px rgba(3, 199, 90, 0.24) !important; }
+html:root[data-theme] a.ct-naver:hover .ct-act-t { background: #02B852 !important; }
+html:root[data-theme] a.ct-naver .ct-act-t svg.ic { color: #FFFFFF !important; fill: #FFFFFF !important; }
 
 /* ── ② 내 돈 계산 첫 화면 ─────────────────────────────────────────── */
 /* 고정 전 상단 배너 — 1줄(44px) */

@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4900">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4910">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v490";
+      window.SG5_BUILD_VERSION = "v491";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1180,30 +1180,28 @@ window.SG5Share = (function () {
   <h2 id="ctTitle">궁금할 땐 바로 전화·지도로</h2>
   <div class="ct-card">
     <div class="ct-row">
-      <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coffee"></use></svg></span>
       <div class="ct-b">
-        <b>서금사5 ‘오~동행’ 사랑방</b>
-        <span>부산 금정구 서동 302-1832 · 1층</span>
+        <b><span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-coffee"></use></svg></span>서금사5 <span class="ct-nb">‘오~동행’</span> 사랑방</b>
+        <span>부산 금정구 서동 <span class="ct-nb">302-1832</span> · 1층</span>
         <span class="ct-sub">김정옥(서동마님) · 카톡 오픈채팅 함께 운영 · 서동역에서 도보 약 13분(900m)</span>
       </div>
-    </div>
-    <div class="ct-acts">
-      <a class="ct-act ct-call" href="tel:01025780067" aria-label="동행 사랑방 김정옥 님께 전화"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화</a>
-      <a class="ct-act ct-kakao" href="https://map.kakao.com/link/map/%EC%84%9C%EA%B8%88%EC%82%AC5%20%EB%8F%99%ED%96%89%EC%82%AC%EB%9E%91%EB%B0%A9,35.2138698968525,129.10129402854" target="_blank" rel="noopener noreferrer" aria-label="동행 사랑방 카카오맵에서 보기 (새 창)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카카오맵</a>
-      <a class="ct-act ct-naver" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20302-1832" target="_blank" rel="noopener noreferrer" aria-label="동행 사랑방 네이버지도에서 보기 (새 창)"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M15.36 12.6L8.4 3H4v18h4.64v-9.6L15.6 21H20V3h-4.64v9.6z"/></svg>네이버지도</a>
-    </div>
-    <div class="ct-row">
-      <span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg></span>
-      <div class="ct-b">
-        <b>조합사무실<em class="ct-tag">방문</em></b>
-        <span>부산 금정구 서명로 15-1 (서동, 굿닥터의원 3층)</span>
-        <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소</span>
+      <div class="ct-acts" role="group" aria-label="동행 사랑방 전화·지도 바로가기">
+        <a class="ct-act ct-call" href="tel:01025780067" aria-label="동행 사랑방 김정옥 님께 전화"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg></span><span class="ct-act-l">전화</span></a>
+        <a class="ct-act ct-kakao" href="https://map.kakao.com/link/map/%EC%84%9C%EA%B8%88%EC%82%AC5%20%EB%8F%99%ED%96%89%EC%82%AC%EB%9E%91%EB%B0%A9,35.2138698968525,129.10129402854" target="_blank" rel="noopener noreferrer" aria-label="동행 사랑방 카카오맵에서 보기 (새 창)"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg></span><span class="ct-act-l">카카오</span></a>
+        <a class="ct-act ct-naver" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20302-1832" target="_blank" rel="noopener noreferrer" aria-label="동행 사랑방 네이버지도에서 보기 (새 창)"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M15.36 12.6L8.4 3H4v18h4.64v-9.6L15.6 21H20V3h-4.64v9.6z"/></svg></span><span class="ct-act-l">네이버</span></a>
       </div>
     </div>
-    <div class="ct-acts">
-      <a class="ct-act ct-call" href="tel:0519110351" aria-label="조합사무실로 전화"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화</a>
-      <a class="ct-act ct-kakao" href="https://map.kakao.com/link/map/%EC%A1%B0%ED%95%A9%EC%82%AC%EB%AC%B4%EC%8B%A4%20%EC%84%9C%EB%AA%85%EB%A1%9C%2015-1,35.213732949322,129.101567535096" target="_blank" rel="noopener noreferrer" aria-label="조합사무실 카카오맵에서 보기 (새 창)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카카오맵</a>
-      <a class="ct-act ct-naver" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20300-31" target="_blank" rel="noopener noreferrer" aria-label="조합사무실(서동 300-31 · 서명로 15-1) 네이버지도에서 보기 (새 창)"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M15.36 12.6L8.4 3H4v18h4.64v-9.6L15.6 21H20V3h-4.64v9.6z"/></svg>네이버지도</a>
+    <div class="ct-row">
+      <div class="ct-b">
+        <b><span class="ct-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-buildings"></use></svg></span>조합사무실<em class="ct-tag">방문</em></b>
+        <span>부산 금정구 서명로 <span class="ct-nb">15-1</span> (서동, 굿닥터의원 3층)</span>
+        <span class="ct-sub">감정평가 열람·이의신청 등 공고에 안내된 장소</span>
+      </div>
+      <div class="ct-acts" role="group" aria-label="조합사무실 전화·지도 바로가기">
+        <a class="ct-act ct-call" href="tel:0519110351" aria-label="조합사무실로 전화"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg></span><span class="ct-act-l">전화</span></a>
+        <a class="ct-act ct-kakao" href="https://map.kakao.com/link/map/%EC%A1%B0%ED%95%A9%EC%82%AC%EB%AC%B4%EC%8B%A4%20%EC%84%9C%EB%AA%85%EB%A1%9C%2015-1,35.213732949322,129.101567535096" target="_blank" rel="noopener noreferrer" aria-label="조합사무실 카카오맵에서 보기 (새 창)"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg></span><span class="ct-act-l">카카오</span></a>
+        <a class="ct-act ct-naver" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20300-31" target="_blank" rel="noopener noreferrer" aria-label="조합사무실(서동 300-31 · 서명로 15-1) 네이버지도에서 보기 (새 창)"><span class="ct-act-t"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M15.36 12.6L8.4 3H4v18h4.64v-9.6L15.6 21H20V3h-4.64v9.6z"/></svg></span><span class="ct-act-l">네이버</span></a>
+      </div>
     </div>
   </div>
 </section>
