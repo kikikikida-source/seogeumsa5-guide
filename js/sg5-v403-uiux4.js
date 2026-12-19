@@ -231,6 +231,8 @@ html:root[data-theme] body #a248Fq { display: none !important; }
     /* 상단: 통합 지도 바(제목·닫기) + 필터·지도 레이어·확대/축소 버튼 */
     addEl(card.querySelector('.um-bar'), 0);
     addEl(card.querySelector('.um-fsf-btn'), 3);
+    addEl(D.getElementById('umFsActive'), 3);   /* v501 — 적용 중인 필터 조건 칩 */
+    addEl(card.querySelector('.v420-rail'), 3);  /* v501 — 좌측 지도 도구 레일 */
     addEl(D.getElementById('umLayerBtn'), 3);
     addEl(card.querySelector('.um-fs-x'), 3);
     addEl(card.querySelector('.um-fs-zoom'), 3);
