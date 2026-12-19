@@ -72,17 +72,13 @@
     '}',
     /* 시세·소통의 v260-act (이의신청 양식·보낼 문구 복사 등 36px) */
     'html:root body .v260-act { min-height: 44px !important; box-sizing: border-box !important; }',
-    /* 본문 용어 칩 — 인라인 패딩으로 44px 히트(줄 간격은 그대로), 밑줄은 글자에 붙여 text-decoration 으로 */
+    /* 본문 용어 칩 — 인라인 패딩으로 44px 히트(줄 간격은 그대로).
+       바탕색(v324 연파랑 칩)은 content-box 로 잘라 글자 뒤에만 보이게 — 패딩까지 칠해지지 않는다. */
     'html:root body .v185-term {',
     '  padding: 16px 3px !important; margin: -16px -3px !important;',
     '  border-bottom: 0 !important;',
+    '  -webkit-background-clip: content-box !important; background-clip: content-box !important;',
     '  -webkit-box-decoration-break: clone; box-decoration-break: clone;',
-    '}',
-    'html:root[data-theme="light"] body .v185-term {',
-    '  text-decoration: underline dashed rgba(22,136,240,.65) !important; text-underline-offset: 2px !important; text-decoration-thickness: 1px !important;',
-    '}',
-    'html:root[data-theme="dark"] body .v185-term {',
-    '  text-decoration: underline dashed rgba(95,176,255,.7) !important; text-underline-offset: 2px !important; text-decoration-thickness: 1px !important;',
     '}',
     /* 수요·입주 2분할 탭 (부산 전체 / 부산 금정구) — 36px → 44px */
     'html:root body #bigdata .bd-tab {',
