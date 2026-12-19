@@ -22,7 +22,8 @@
   if (window.__sg5v200) return;
   window.__sg5v200 = 1;
   var V = 'v200';
-  var PAGE = 'https://seogeumsa5-guide.vercel.app/';
+  /* v484 — 공유 주소는 지금 접속한 살아 있는 주소(GitHub Pages 하위 경로·Vercel 루트 모두) */
+  var PAGE = (typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/';
 
   /* ── 기본 도구 ─────────────────────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }

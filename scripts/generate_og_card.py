@@ -528,7 +528,8 @@ def render(html_body, out_path):
 def update_html(index_path, stamp):
     """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 와 카드 크기(1200×630)를 맞춘다."""
     html = index_path.read_text(encoding='utf-8')
-    pat = re.compile(r'(https://seogeumsa5-guide\.vercel\.app' + re.escape(OG_URL_PATH) + r')\?v=[0-9A-Za-z]+')
+    # v484 — 호스트(vercel.app / github.io 하위 경로)는 그대로 두고 ?v= 값만 바꾼다
+    pat = re.compile(r'(https://[^"\s]+?/assets/og-card-v3\.png)\?v=[0-9A-Za-z]+')
     new = pat.sub(lambda m: m.group(1) + '?v=' + stamp, html)
     n = len(pat.findall(html))
     if n == 0:

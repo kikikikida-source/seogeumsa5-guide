@@ -16,4 +16,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://seogeumsa5-guide.vercel.app/sitemap.xml
+Sitemap: https://kikikikida-source.github.io/seogeumsa5-guide/sitemap.xml

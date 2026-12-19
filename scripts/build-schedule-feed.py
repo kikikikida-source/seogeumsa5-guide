@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, 'index.html')
 OUT = os.path.join(ROOT, 'feeds', 'sg5-schedule.ics')
 STATE = os.path.join(ROOT, 'feeds', 'sg5-schedule.state.json')
-PAGE = 'https://seogeumsa5-guide.vercel.app/#scheduleCal'
+PAGE = 'https://kikikikida-source.github.io/seogeumsa5-guide/#scheduleCal'
 KST = timezone(timedelta(hours=9))
 
 

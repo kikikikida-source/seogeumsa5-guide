@@ -1137,7 +1137,7 @@
     g.strokeStyle = '#DDE6F2'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(PX, fy - 26); g.lineTo(W - PX, fy - 26); g.stroke();
     f(28, 800); g.fillStyle = '#0B6BE0';
-    g.fillText('seogeumsa5-guide.vercel.app', PX, fy + 18);
+    g.fillText((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide', PX, fy + 18);
     f(21, 600); g.fillStyle = '#8494A8';
     g.fillText('출처 · 국토교통부 실거래가 · 금정구 고시 · 조합 공개자료', PX, fy + 58);
     g.fillText(d.fullDate + ' 기준 · 추정치는 확정치가 아닙니다', PX, fy + 90);

@@ -885,7 +885,7 @@
           : '출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025.12.18~2026.12.17, 계약해제 제외) · 청약홈·한국부동산원 · 통계누리 · 한국주택금융공사.';
         x.fillText(src, 56, total - 92, CW - 112);
         x.fillStyle = '#8E8E93'; font(20, 600);
-        x.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · seogeumsa5-guide.vercel.app', 56, total - 52);
+        x.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · ' + ((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide'), 56, total - 52);
       }
       /* 높이 계산 */
       var H = isE ? (270 + 178 + 2 * (44 + 360 + 22) + 120) : (270 + 178 + (44 + 400 + 26) + (44 + 330 + 22) + (44 + 330 + 26) + 120);

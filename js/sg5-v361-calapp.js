@@ -113,7 +113,10 @@
   }
 
   function pageUrl() {
-    try { return location.origin + '/#scheduleCal'; } catch (e) { return 'https://seogeumsa5-guide.vercel.app/#scheduleCal'; }
+    try {
+      if (typeof window.sg5LiveBase === 'function') return window.sg5LiveBase() + '#scheduleCal';
+      return location.origin + '/#scheduleCal';
+    } catch (e) { return 'https://kikikikida-source.github.io/seogeumsa5-guide/#scheduleCal'; }
   }
 
   /* ── 문구 복사 ─────────────────────────────────────────────── */

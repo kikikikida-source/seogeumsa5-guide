@@ -20,7 +20,8 @@
 
   var KEY = 'sg5.schedule.mine.v1';
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-  var PAGE = 'https://seogeumsa5-guide.app/#scheduleCal';
+  /* v484 — 공유 주소는 지금 접속한 살아 있는 주소 */
+  var PAGE = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#scheduleCal';
   var CAT = {
     notice: { name: '인가·공고', color: '#0A84FF' },
     meeting: { name: '총회·간담회', color: '#FF9500' },

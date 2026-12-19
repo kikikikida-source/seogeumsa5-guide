@@ -591,7 +591,7 @@ html[data-theme="dark"] .a248r-card { background: #1c1c1e; border-color: rgba(25
     /* 꼬리 */
     x.fillStyle = '#0A84FF';
     x.font = '900 26px ' + FONT;
-    x.fillText('seogeumsa5-guide.vercel.app', 104, 1316);
+    x.fillText((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide', 104, 1316);
     x.fillStyle = '#9AA7B8';
     x.font = '700 22px ' + FONT;
     x.textAlign = 'right';

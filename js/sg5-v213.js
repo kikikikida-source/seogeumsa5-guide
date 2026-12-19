@@ -1041,7 +1041,7 @@
     c.fillText('확인 안 됨 = 공개 자료에 값이 없는 항목 · 권리가액·추가분담금은 내 입력값 기준', PAD, H - 46);
     c.fillStyle = '#8FC6FF';
     c.font = f(19, 800);
-    c.fillText('seogeumsa5-guide.vercel.app', PAD, H - 18);
+    c.fillText((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide', PAD, H - 18);
     return cv;
   }
 
@@ -1336,7 +1336,8 @@
     return '서금사5구역 ' + (kind === 'news' ? '뉴스' : (kind === 'notice' ? '공지' : '자료')) + ' — ' + title;
   }
   function doShare(meta) {
-    var url = location.origin + '/' + (meta.go ? '#' + meta.go : '');
+    var liveBase = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/');
+    var url = liveBase + (meta.go ? '#' + meta.go : '');
     var text = shareText(meta.kind, meta.title);
     if (typeof window.sg5ShareLinkVia === 'function') {
       window.sg5ShareLinkVia(url, text, '서금사5구역 · ' + meta.title).then(function (r) {

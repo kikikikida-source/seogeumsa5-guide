@@ -901,7 +901,7 @@
       + '</div>'
 
       + '<div class="a4-qrrow">'
-      + '<div class="txt"><b>seogeumsa5-guide.vercel.app</b>'
+      + '<div class="txt"><b>' + ((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide') + '</b>'
       + '휴대폰 카메라로 QR을 비추면 조합원 안내 페이지가 열립니다. 이 종이 한 장에 사업 단계·내 분담금·자금 흐름·월별 기록이 모두 있습니다.'
       + '<em>배포 전 인쇄 미리보기에서 한 장에 들어오는지 확인해 주세요.</em></div>'
       + '<div class="a4-qr">' + qrSvg() + '</div>'
@@ -1142,7 +1142,7 @@
       var path = svg.querySelector('path');
       var d = path ? path.getAttribute('d') : '';
       var re = /M([\d.]+),([\d.]+)H([\d.]+)V([\d.]+)H([\d.]+)z/g, m;
-      var cell = 33;
+      var cell = 37;
       x.fillStyle = '#0A1F44';
       while ((m = re.exec(d))) {
         var px = Number(m[1]), py = Number(m[2]), pw2 = Number(m[3]) - px, ph2 = Number(m[4]) - py;
@@ -1150,7 +1150,7 @@
       }
     }
     x.fillStyle = '#101820'; x.font = f(32, 900);
-    x.fillText('seogeumsa5-guide.vercel.app', M, y + 44);
+    x.fillText((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide', M, y + 44);
     x.fillStyle = '#3C4858'; x.font = f(21, 700);
     wrapText(x, '휴대폰 카메라로 QR을 비추면 조합원 안내 페이지가 열립니다. 이 종이 한 장에 사업 단계·내 분담금·자금 흐름·월별 기록이 모두 있습니다.', M, y + 86, qx - M - 40, 32);
     y += qrPx + 40;

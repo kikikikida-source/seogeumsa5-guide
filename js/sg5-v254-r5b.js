@@ -17,9 +17,11 @@
 
   var V = 'v254';
   var D = document;
-  var FEED_URL = 'https://seogeumsa5-guide.vercel.app/feeds/sg5-schedule.ics';
-  var FEED_WEB = 'webcal://seogeumsa5-guide.vercel.app/feeds/sg5-schedule.ics';
-  var PAGE = 'https://seogeumsa5-guide.vercel.app/';
+  /* v484 — 일정 구독 주소도 지금 접속한 살아 있는 주소를 따른다(GitHub Pages 하위 경로·Vercel 루트 모두) */
+  var LIVE_BASE = (typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/';
+  var FEED_URL = LIVE_BASE + 'feeds/sg5-schedule.ics';
+  var FEED_WEB = FEED_URL.replace(/^https?:\/\//, 'webcal://');
+  var PAGE = LIVE_BASE;
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   /* ── 도구 ─────────────────────────────────────────────────────────────── */

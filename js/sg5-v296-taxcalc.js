@@ -16,7 +16,8 @@
 
   var D = document;
   var KEY = 'sg5_taxcalc_v1';
-  var PAGE = 'https://seogeumsa5-guide.vercel.app';
+  /* v484 — 공유 주소는 지금 접속한 살아 있는 주소(끝 / 없이) */
+  var PAGE = ((typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/').replace(/\/$/, '');
 
   function $(id) { return D.getElementById(id); }
   function qsa(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }

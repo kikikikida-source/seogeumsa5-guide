@@ -954,7 +954,7 @@
     var shareBtn = $('nvShareBtn');
     if (shareBtn) shareBtn.addEventListener('click', function () {
       var res = nvCheck(nvFromDom());
-      var txt = '서금사5구역 통지서 검산 — ' + res.done + '건 중 ' + res.ok + '건 일치' + (res.done < 3 ? ' (' + (3 - res.done) + '건 입력 대기)' : '') + '\n금액은 넣지 않았습니다.\nhttps://seogeumsa5-guide.vercel.app/#calc';
+      var txt = '서금사5구역 통지서 검산 — ' + res.done + '건 중 ' + res.ok + '건 일치' + (res.done < 3 ? ' (' + (3 - res.done) + '건 입력 대기)' : '') + '\n금액은 넣지 않았습니다.\n' + ((typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#calc';
       if (navigator.share) {
         navigator.share({ title: '서금사5구역 통지서 검산', text: txt }).then(function () {
           var m = $('nvMsg'); if (m) { m.className = 'v234-msg'; m.textContent = '공유 창을 열었습니다. 금액은 담기지 않았습니다.'; }

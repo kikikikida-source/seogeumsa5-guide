@@ -56,7 +56,8 @@
   try { if (/[?&]nov338=1/.test(location.search)) { window.__sg5v338off = 1; return; } } catch (e) {}
 
   var W = window, D = document;
-  var LINK = 'https://seogeumsa5-guide.vercel.app/?view=comic';
+  /* v484 — 공유 링크는 지금 접속한 살아 있는 주소를 따른다 */
+  var LINK = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '?view=comic';
   var S = {
     items: null, idx: 0, open: false, openedAt: 0, closing: false,
     wx: '', wxTs: 0, wxFetching: false, imgTried: {}

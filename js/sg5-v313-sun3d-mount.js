@@ -245,7 +245,7 @@
     s3cToast._t = setTimeout(function () { t.classList.remove('is-on'); }, 1700);
   }
   function shareSun3d() {
-    var url = location.origin + '/#sun3d';
+    var url = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#sun3d';
     var text = '서금사5구역 3D 일조량 체감 — 우리 동·층에 겨울 햇빛이 몇 시간 들어올까';
     var done = function (r) {
       if (r === 'shared') s3cToast('카카오톡으로 보냈어요');

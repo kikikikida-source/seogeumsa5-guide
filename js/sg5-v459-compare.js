@@ -1184,7 +1184,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
       font(21, 600); ctx.fillStyle = '#6E6E73'; ctx.textAlign = 'left';
       footLines.forEach(function (ln, li) { ctx.fillText(ln, 56, FOOT_Y + 28 + li * 32); });
       font(20, 600); ctx.fillStyle = '#8E8E93';
-      ctx.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · seogeumsa5-guide.vercel.app · 서금사5구역 안내', 56, FOOT_Y + 28 + footLines.length * 32);
+      ctx.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · ' + ((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide') + ' · 서금사5구역 안내', 56, FOOT_Y + 28 + footLines.length * 32);
       return cv.toDataURL('image/png');
     } catch (e) {
       try { console.warn('[v459] card', e && e.message); } catch (e2) {}
@@ -1304,7 +1304,7 @@ html.cmp-sheet-open,html.cmp-sheet-open body{overflow:hidden;}
     out += '· 평당가 등락률(6개월): A ' + (r3.a || '—') + ' · B ' + (r3.b || '—') + '\n';
     out += '· 전세가율(84㎡): A ' + (r4.a || '—') + ' · B ' + (r4.b || '—') + '\n';
     out += '출처: 국토교통부 실거래가 공개시스템(계약해제 제외) · K-apt\n';
-    out += 'https://seogeumsa5-guide.vercel.app/#sg5MarketDataAnalysis';
+    out += ((typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#sg5MarketDataAnalysis';
     return out;
   }
   function cmpToast(msg) {

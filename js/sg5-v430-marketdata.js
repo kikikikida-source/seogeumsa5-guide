@@ -1927,7 +1927,7 @@
           : '출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(계약일 2025.12.18~2026.12.17, 계약해제 제외) · 청약홈·한국부동산원 · 통계누리 · 한국주택금융공사. 평당가는 공급면적 환산 기준(전용률 73% 적용).';
         x.fillText(src, 56, total - 96, CWD - 112);
         x.fillStyle = '#8E8E93'; font(20, 600);
-        x.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · seogeumsa5-guide.vercel.app', 56, total - 54);
+        x.fillText('세금·투자 판단의 근거가 아닌 참고용 자료입니다. · ' + ((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide'), 56, total - 54);
       }
       /* 패널 그리기 도우미 */
       function curvePanel(ctx, vals, lbs, X, Y, Wd, Ht, color, _, cap, opt) {

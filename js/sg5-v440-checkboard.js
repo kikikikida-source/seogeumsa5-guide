@@ -876,7 +876,7 @@
 
     /* 푸터 */
     x.fillStyle = '#007AFF'; x.fillRect(0, H - 60, Wd, 60);
-    tx(dateText() + ' 기준 · 조합 정관·공고 우선 · seogeumsa5-guide.vercel.app', 56, H - 22, 22, 700, 'rgba(255,255,255,.95)');
+    tx(dateText() + ' 기준 · 조합 정관·공고 우선 · ' + ((typeof window.sg5LiveHostLabel === 'function') ? window.sg5LiveHostLabel() : 'kikikikida-source.github.io/seogeumsa5-guide'), 56, H - 22, 22, 700, 'rgba(255,255,255,.95)');
 
     try { return cv.toDataURL('image/png'); } catch (e) { return null; }
   }
@@ -889,8 +889,7 @@
 
   function shareText() {
     var c = counts();
-    var origin = 'https://seogeumsa5-guide.vercel.app';
-    try { origin = location.origin || origin; } catch (e) {}
+    var origin = ((typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/').replace(/\/$/, '');
     return '[서금사5구역 · 조합원 법정 정보공개 체크보드]\n'
       + '· 법정 공개 서류 ' + c.rows + '종: 원문 확인 ' + c.ok + ' · 일부 확인 ' + c.part + ' · 제보 필요 ' + c.need + ' · 작성 전 ' + c.wait + '\n'
       + '· 4분기 공개목록 서면통지 2027. 1. 15.까지 (' + ddayText() + ')\n'

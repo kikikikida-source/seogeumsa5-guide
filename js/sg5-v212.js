@@ -356,7 +356,7 @@
     var btn = $('[data-sg5-mw-share]');
     if (btn) {
       btn.addEventListener('click', function () {
-        var url = location.origin + '/#mgmtWhen';
+        var url = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#mgmtWhen';
         var N2 = mwNumbers();
         var lo = addMonths(N2.now, N2.remain[0]);
         var hi = addMonths(N2.now, N2.remain[N2.remain.length - 1]);
