@@ -16635,6 +16635,11 @@ html:root[data-theme] .an-quick-all-btn::after {
     #walkCommute .wk-src {
       margin: 10px 0 0; font-size: 0.6rem; line-height: 1.55; color: var(--sky-ink-3); word-break: keep-all;
     }
+    /* v496 — 역·경사 '자세히 보기' 한 박스로 합친 뒤 각주 아래 출처 기준줄은 얇은 구분선으로 분리 */
+    #walkCommute .sg5src-b > .wk-note + .wk-src {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--sky-line, #E6EAF0);
+    }
     @media (max-width: 360px) {
       #walkCommute .wk-tile b { font-size: 1.04rem; }
       #walkCommute .wk-nm { font-size: 0.8rem; }
