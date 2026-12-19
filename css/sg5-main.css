@@ -14724,6 +14724,9 @@ html:root[data-theme] .an-quick-all-btn::after {
       width: 44px; height: 44px; border-radius: 14px;
       display: grid; place-items: center; flex: none;
     }
+    /* v490 — 자주 쓰는 메뉴·전체 메뉴 아이콘 정중앙 정렬: 전역 svg.ic 의 margin-right(.34em)가
+       grid 중앙 배치에서 왼쪽으로 ~2.8px 밀어내던 것을 상쇄(모든 .an-q-ic 하위 아이콘 공통) */
+    :root[data-theme] .an-q-ic > svg.ic { margin: 0; vertical-align: 0; }
     :root[data-theme] .an-q svg.ic { width: 23px; height: 23px; }
     :root[data-theme] .an-q b {
       display: block; max-width: 100%;
