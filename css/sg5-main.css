@@ -16632,11 +16632,6 @@ html:root[data-theme] .an-quick-all-btn::after {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    #walkCommute .wk-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-    #walkCommute .wk-act .copy-btn { font-size: 0.72rem; padding: 9px 12px; }
-    #walkCommute .wk-msg {
-      flex: 1 1 100%; min-height: .1em; font-size: 0.64rem; font-weight: 700; color: var(--sky-cyan-ink);
-    }
     #walkCommute .wk-src {
       margin: 10px 0 0; font-size: 0.6rem; line-height: 1.55; color: var(--sky-ink-3); word-break: keep-all;
     }

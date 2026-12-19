@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v494.1";
+      window.SG5_BUILD_VERSION = "v495";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1519,12 +1519,6 @@ window.SG5Share = (function () {
       </div>
     <p class="wk-note">평일 오전 <b>8:30</b> 이후 출발 기준(구글 지도 경로)이고, 출발점은 구역 안 <b>서1동 새마을금고</b> 정류장입니다. 버스 요금은 <b>1,550원</b>이며 환승은 부산시 규정을 따릅니다. 배차·정체에 따라 달라집니다.</p>
     <p class="wk-note">정류장은 구역 북쪽에 있어 가까운 블록은 도보 1분이고, 동쪽 끝 블록은 반송로 정류장을 씁니다. 29·148·155·179·189번이 섭니다.</p>
-  </div>
-
-  <div class="wk-act">
-    <button class="copy-btn btn-kakao kk-btn" type="button" onclick="wkShare(this)"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
-    <button class="copy-btn ghost" type="button" onclick="wkCopy(this)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>요약 복사</button>
-    <span class="wk-msg" id="wkMsg" role="status" aria-live="polite"></span>
   </div>
 
   <p class="wk-src">기준: 목적지와 가장 가까운 구역 경계 출발(브이월드 정비구역 경계 도형) · 카카오맵 도보 경로(2026. 12. 6.) · 구글 지도 대중교통(평일 08:30, 서1동 새마을금고) · 표고 OpenTopoData SRTM 30m · 서동로 제원 부산역사문화대전 · 생활편의(약국·마트·병원) 카카오맵 도보 경로(2026. 12. 9., 서동 557-16 출발).</p>
