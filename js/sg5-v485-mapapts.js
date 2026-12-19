@@ -73,6 +73,8 @@
     '#rgMap .rg-bus-clu span{display:block;font-size:8.5px;font-weight:800;color:#CFE0FF;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;}',
     '#rgMap .rg-bus-clu::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);border-radius:1.5px;background:rgba(15,41,92,.92);}',
     ':root[data-theme="dark"] #rgMap .rg-bus-clu,:root[data-theme="dark"] #rgMap .rg-bus-clu::after{background:rgba(30,58,112,.95);}',
+    /* 리치고형 단지 상세 시트(#mdaAptSheet, z 2200)가 전체화면 지도(z 3500) 위에 오도록 */
+    'html.apt-sheet-open .um-card.is-fs{z-index:2100!important;}',
     '@keyframes rgBusCluIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}',
     '@media (prefers-reduced-motion: reduce){#rgMap .rg-bus-clu{animation:none}}'
   ].join('\n');
