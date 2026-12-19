@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v484";
+      window.SG5_BUILD_VERSION = "v485";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1236,13 +1236,13 @@ window.SG5Share = (function () {
             <div class="rg-map-fail" style="padding:18px;font-size:.7rem;font-weight:700;color:#41546e">지도를 불러오는 중입니다…</div>
           </div>
           <div class="rg-map-hint">
-            <span class="rg-chip" id="rgZoomChip">실거래 2026.12 · 15곳</span>
+            <span class="rg-chip" id="rgZoomChip">부산 아파트 시세</span>
             <span class="rg-chip is-live" id="umCountChip" hidden>385곳</span>
           </div>
           <div class="um-rail" role="group" aria-label="지도에 표시할 항목">
             <button class="um-hk" type="button" id="umHakgunBtn" aria-expanded="false" aria-controls="umHakgun" title="학군 항목 접기·펼치기"><span>학군</span><i aria-hidden="true">▾</i></button>
             <button class="um-tg is-on" type="button" data-um-layer="station" aria-pressed="true" style="--c:#F97316" title="지하철역">역</button>
-            <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="주변 아파트 실거래">시세</button>
+            <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="부산 아파트 실거래 시세">시세</button>
             <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 400m·800m·1.2km 반경">도보권</button>
             <button class="um-tg" type="button" id="umMeasBtn" aria-pressed="false" style="--c:#EF4444" title="지도에서 두 지점 이상 눌러 거리 재기">재기</button>
           </div>
@@ -1323,7 +1323,7 @@ window.SG5Share = (function () {
         <tr><td colspan="4" class="rg-apt-empty">목록을 불러오는 중입니다…</td></tr>
       </tbody>
     </table>
-    <p class="rg-apt-f">금액은 국토교통부 실거래 신고 기준(전용면적)이며 같은 단지라도 면적·층에 따라 다릅니다. 연식은 2026년 기준 준공 연차입니다. 오른쪽 그래프는 최근 1년(2025.12~2026.12) 국토부 신고 자료에서 같은 면적 거래의 월별 평균가를 최대 6개월치로 이어 그린 것이고, 월별 거래가 2개월 미만이면 <b>–</b>로 표시합니다. 표 머리글을 누르면 정렬이 바뀌고, 행을 누르면 위 지도에서 그 단지가 강조됩니다.</p>
+    <p class="rg-apt-f">금액은 국토교통부 실거래 신고 기준(전용면적)이며 같은 단지라도 면적·층에 따라 다릅니다. 연식은 2026년 기준 준공 연차입니다. 오른쪽 그래프는 최근 1년(2025.12~2026.12) 국토부 신고 자료에서 같은 면적 거래의 월별 평균가를 최대 6개월치로 이어 그린 것이고, 월별 거래가 2개월 미만이면 <b>–</b>로 표시합니다. 표 머리글을 누르면 정렬이 바뀌고, 행을 누르면 위 지도에서 그 단지가 강조됩니다. 위 지도를 확대·이동하면 부산 전역 954개 단지의 시세 핀(묶음 핀은 눌러서 확대)을 볼 수 있습니다.</p>
   </div>
 
 </section>
@@ -36899,7 +36899,7 @@ window.SG5_ZD_LOAD = function () {
   var TG_META = {
     'station': { t: '지하철역', s: '주변 역 마커 표시' },
     'subway': { t: '지하철 노선', s: '1~4호선·동해선·김해경전철 실선' },
-    'apt': { t: '주변 시세', s: '아파트 실거래 가격 말풍선' },
+    'apt': { t: '부산 아파트 시세', s: '부산 954개 단지 실거래 가격 핀' },
     'walk': { t: '도보권', s: '400m · 800m · 1.2km 반경' },
     'meas': { t: '거리 재기', s: '지도에서 두 지점 선택' }
   };
@@ -37285,7 +37285,7 @@ window.SG5_ZD_LOAD = function () {
   }
 
   /* ── 3. Apple Maps 하단 요약 카드 ────────────────────────────────────── */
-  var MINI = { z: null, ll: null, apt: null };
+  var MINI = { z: null, ll: null, apt: null, src: null };
   function fmtMan(m) {
     m = Number(m) || 0;
     if (m >= 10000) {
@@ -37315,9 +37315,15 @@ window.SG5_ZD_LOAD = function () {
     });
     $('umMiniGo').addEventListener('click', function (e) {
       e.stopPropagation();
-      var z = MINI.z, ll = MINI.ll, apt = MINI.apt;
+      var z = MINI.z, ll = MINI.ll, apt = MINI.apt, src = MINI.src;
       closeMini();
-      if (apt != null) { if (window.rgSelect) window.rgSelect(apt); return; }
+      if (apt != null) {
+        /* v480 — 부산 전체 아파트 시세 핀은 리치고형 단지 상세 시트(#mdaAptSheet)로,
+           상세 자료가 없는 주변 로컬 단지만 기존 팝업(rgSelect)으로. */
+        if (src === 'bus' && window.SG5_BUSAPT && window.SG5_BUSAPT.openDetail && window.SG5_BUSAPT.openDetail(apt)) return;
+        if (window.rgSelect) window.rgSelect(apt);
+        return;
+      }
       if (z && window.SG5_OPEN_ZONE) window.SG5_OPEN_ZONE(z, ll);
     });
     el.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -37352,7 +37358,7 @@ window.SG5_ZD_LOAD = function () {
     if (!el || el.hidden) return;
     el.classList.remove('is-open');
     setTimeout(function () {
-      if (!el.classList.contains('is-open')) { el.hidden = true; MINI.z = null; MINI.apt = null; MINI.ll = null; }
+      if (!el.classList.contains('is-open')) { el.hidden = true; MINI.z = null; MINI.apt = null; MINI.ll = null; MINI.src = null; }
     }, 440);
   }
   function nudgeMap(ll) {
@@ -37374,7 +37380,7 @@ window.SG5_ZD_LOAD = function () {
       if (!z) return;
       buildMini();
       if (!$('umMini')) return;
-      MINI.z = z; MINI.ll = ll || (z.la != null ? [z.la, z.ln] : null); MINI.apt = null;
+      MINI.z = z; MINI.ll = ll || (z.la != null ? [z.la, z.ln] : null); MINI.apt = null; MINI.src = null;
       var m0 = mapObj();
       if (m0 && MINI.ll) {
         try {
@@ -37397,24 +37403,35 @@ window.SG5_ZD_LOAD = function () {
       nudgeMap(MINI.ll);
     },
     openApt: function (id) {
-      var list = window.SG5_APTS || [], a = null;
+      var list = window.SG5_APTS || [], a = null, src = 'local';
       for (var i = 0; i < list.length; i++) if (list[i].id === id) { a = list[i]; break; }
+      if (!a) {
+        /* v480 — 부산 전체 아파트 시세 핀(data/apts/pins.json) */
+        var b = (window.SG5_BUSAPT && window.SG5_BUSAPT.get) ? window.SG5_BUSAPT.get(id) : null;
+        if (b) { a = b; src = 'bus'; }
+      } else if (window.SG5_BUSAPT && window.SG5_BUSAPT.localRich) {
+        /* 주변 로컬 15곳 중 data/apts 와 겹치는 단지는 최신 실거래 값·상세 시트를 맞춘다 */
+        var r = window.SG5_BUSAPT.localRich(id);
+        if (r) { a = { n: a.n, dong: a.dong, area: a.area, man: r.m, mon: r.mt, y: a.y, ll: a.ll, kind: r.k }; src = 'bus'; }
+      }
       if (!a) return;
       buildMini();
       if (!$('umMini')) return;
-      MINI.z = null; MINI.ll = a.ll; MINI.apt = id;
+      MINI.z = null; MINI.ll = a.ll; MINI.apt = id; MINI.src = src;
       var m1 = mapObj();
       if (m1) {
         try {
           if (!m1.getBounds().pad(-0.08).contains(a.ll)) m1.flyTo(a.ll, Math.max(15, m1.getZoom()), { duration: .5 });
         } catch (e) {}
       }
-      setBadge('주변 시세 · 아파트 실거래', '#2563EB');
+      setBadge(a.kind === 'jeonse' ? '주변 시세 · 아파트 전세' : '주변 시세 · 아파트 실거래', '#2563EB');
       $('umMiniName').textContent = a.n;
       var yr = new Date().getFullYear();
       var py = (Math.round(a.area / 3.3058 * 10) / 10).toFixed(1).replace(/\.0$/, '');
-      $('umMiniMeta').textContent = a.dong + ' · ' + a.area + '㎡(' + py + '평) · ' + (yr - a.y) + '년';
-      $('umMiniExtra').textContent = fmtMan(a.man) + ' · ' + a.mon + ' 신고';
+      var meta = [a.dong, a.area + '㎡(' + py + '평)'];
+      if (a.y) meta.push((yr - a.y) + '년');
+      $('umMiniMeta').textContent = meta.join(' · ');
+      $('umMiniExtra').textContent = (a.kind === 'jeonse' ? '전세 ' : '') + fmtMan(a.man) + ' · ' + a.mon + ' 신고';
       showMini();
       nudgeMap(a.ll);
     },
@@ -38128,7 +38145,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v223.js?v=4840" defer></script>
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=4840" defer></script>
-<script src="js/sg5-v231-applemaps.js?v=3820" defer></script>
+<script src="js/sg5-v231-applemaps.js?v=4850" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
 <script src="js/sg5-v233-ios.js?v=326" defer></script>
 <script src="js/sg5-v233-news.js?v=454" defer></script>
@@ -38191,7 +38208,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>
 <!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
-<script src="js/sg5-v312-map.js?v=4570" defer></script>
+<script src="js/sg5-v312-map.js?v=4800" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
@@ -38278,6 +38295,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v431-uiux8.js?v=4310" defer></script>
 <!-- v432 · 구역·동·단지별 조회 + 리치고형 아파트 상세 시트 — 단지 검색(초성)·법정동 칩·히트맵/검색/표 클릭 상세 시트(매매·전세·월세·전세가율, 산점도·추세선·거래량, 기본정보·동내 비교·실거래 표) -->
 <script src="js/sg5-v432-apts.js?v=4840" defer></script>
+<script src="js/sg5-v485-mapapts.js?v=4850" defer></script>
 <!-- v433 · 시도별 · 시군구별 · 읍면동 3단계 지역 조회 — `지역분석` 바로 아래 2단 전환 바(시도별/시군구별),
      3단계 브레드크럼 지역 선택 시트(부산 › 구·군 › 읍/면/동 + 지역 조회 CTA), 개별 동 실거래 요약·추이 카드 -->
 <script src="js/sg5-v433-regions.js?v=4550" defer></script>

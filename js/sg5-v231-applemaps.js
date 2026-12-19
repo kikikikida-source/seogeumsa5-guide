@@ -720,6 +720,8 @@ html:root[data-theme] .um-layer-body .um-tg.is-on{
   var dcT = 0;
   function pinPri(el) {
     if (el.classList.contains('rg-pin-site')) return 0;
+    /* v480 — 부산 전역 아파트 시세 핀(rg-pin-bus)은 역·학원 배지보다 먼저 자리를 잡는다 */
+    if (el.classList.contains('rg-pin-bus')) return 0.5;
     if (el.classList.contains('rg-pin-st')) return 1;
     if (el.classList.contains('rg-pin-clu')) return 2;
     if (el.classList.contains('rg-pin-apt')) return 3;

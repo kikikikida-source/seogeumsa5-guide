@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v484';
+const VERSION = 'v485';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = 'index.html';
 const PRECACHE = [
@@ -33,6 +33,8 @@ const PRECACHE = [
   'js/sg5-v432-apts.js',
   'js/sg5-v433-regions.js',
   'data/apts/index.json',
+  'data/apts/pins.json',
+  'js/sg5-v485-mapapts.js',
   'data/busan-marketdata.json',
   'js/sg5-v314-community.js',
   'js/sg5-v338-comic.js',
