@@ -119,12 +119,12 @@
     var box = D.createElement('div');
     box.id = 'sg5MapEntry';
     box.innerHTML =
-      '<button type="button" id="sg5MapEntryCard" aria-label="통합 지도 전체화면으로 열기 — 부산 정비구역 385곳과 부산 전역 아파트 실거래 시세·학군·역을 한 지도에서 봅니다">'
+      '<button type="button" id="sg5MapEntryCard" aria-label="통합 지도 전체화면으로 열기 — 부산 정비구역 385곳의 경계·단계와 학군·역을 한 지도에서 봅니다">'
       + '<span class="mec-art">' + ART + '<span class="mec-tag">통합 지도</span></span>'
       + '<span class="mec-body">'
       +   '<span class="mec-stats">'
       +     '<span><b>385곳</b><em>부산 정비구역</em></span>'
-      +     '<span><b>전역 시세</b><em>부산 아파트 실거래</em></span>'
+      +     '<span><b>경계 227</b><em>정비구역 경계</em></span>'
       +     '<span><b>학군·역</b><em>초·중·고 · 지하철</em></span>'
       +   '</span>'
       +   '<span class="mec-cta">전체화면 지도 열기<i aria-hidden="true">›</i></span>'

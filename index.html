@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v485.1";
+      window.SG5_BUILD_VERSION = "v486";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1228,21 +1228,20 @@ window.SG5Share = (function () {
           <!-- v312 · 사용자 요청(#15894) — `서금사5 입지`와 `부산정비사업현황` 두 탭을 없애고
                한 지도로 합쳤습니다. 구역 경계·단계와 실거래·학군·역을 늘 함께 그립니다. -->
           <span class="um-bar-t">통합 지도</span>
-          <span class="um-bar-note" id="umBarNote">정비구역 · 실거래 · 학군 · 역</span>
+          <span class="um-bar-note" id="umBarNote">정비구역 · 학군 · 역</span>
         </div>
         <div class="um-stage">
           <div id="rgMap" class="rg-map um-map" role="application"
-               aria-label="서금사5구역 주변 시세·학군·역과 부산정비사업현황을 한 지도에서 보는 통합 지도. 오른쪽 학군 버튼으로 항목을 켜고 끕니다.">
+               aria-label="서금사5구역 정비구역 경계·학군·역과 부산정비사업현황을 한 지도에서 보는 통합 지도. 오른쪽 학군 버튼으로 항목을 켜고 끕니다.">
             <div class="rg-map-fail" style="padding:18px;font-size:.7rem;font-weight:700;color:#41546e">지도를 불러오는 중입니다…</div>
           </div>
           <div class="rg-map-hint">
-            <span class="rg-chip" id="rgZoomChip">부산 아파트 시세</span>
+            <span class="rg-chip" id="rgZoomChip">주변 단지 실거래 15곳 · 2026.12</span>
             <span class="rg-chip is-live" id="umCountChip" hidden>385곳</span>
           </div>
           <div class="um-rail" role="group" aria-label="지도에 표시할 항목">
             <button class="um-hk" type="button" id="umHakgunBtn" aria-expanded="false" aria-controls="umHakgun" title="학군 항목 접기·펼치기"><span>학군</span><i aria-hidden="true">▾</i></button>
             <button class="um-tg is-on" type="button" data-um-layer="station" aria-pressed="true" style="--c:#F97316" title="지하철역">역</button>
-            <button class="um-tg is-on" type="button" data-um-layer="apt" aria-pressed="true" style="--c:#2563EB" title="부산 아파트 실거래 시세">시세</button>
             <button class="um-tg" type="button" id="umWalkBtn" aria-pressed="false" style="--c:#10B981" title="서동역·서금사5구역 기준 400m·800m·1.2km 반경">도보권</button>
             <button class="um-tg" type="button" id="umMeasBtn" aria-pressed="false" style="--c:#EF4444" title="지도에서 두 지점 이상 눌러 거리 재기">재기</button>
           </div>
@@ -1323,7 +1322,7 @@ window.SG5Share = (function () {
         <tr><td colspan="4" class="rg-apt-empty">목록을 불러오는 중입니다…</td></tr>
       </tbody>
     </table>
-    <p class="rg-apt-f">금액은 국토교통부 실거래 신고 기준(전용면적)이며 같은 단지라도 면적·층에 따라 다릅니다. 연식은 2026년 기준 준공 연차입니다. 오른쪽 그래프는 최근 1년(2025.12~2026.12) 국토부 신고 자료에서 같은 면적 거래의 월별 평균가를 최대 6개월치로 이어 그린 것이고, 월별 거래가 2개월 미만이면 <b>–</b>로 표시합니다. 표 머리글을 누르면 정렬이 바뀌고, 행을 누르면 위 지도에서 그 단지가 강조됩니다. 위 지도를 확대·이동하면 부산 전역 954개 단지의 시세 핀(묶음 핀은 눌러서 확대)을 볼 수 있습니다.</p>
+    <p class="rg-apt-f">금액은 국토교통부 실거래 신고 기준(전용면적)이며 같은 단지라도 면적·층에 따라 다릅니다. 연식은 2026년 기준 준공 연차입니다. 오른쪽 그래프는 최근 1년(2025.12~2026.12) 국토부 신고 자료에서 같은 면적 거래의 월별 평균가를 최대 6개월치로 이어 그린 것이고, 월별 거래가 2개월 미만이면 <b>–</b>로 표시합니다. 표 머리글을 누르면 정렬이 바뀌고, 행을 누르면 그 단지가 강조됩니다. 위 지도에는 정비구역 경계·이름표와 역·학교·주변 시설만 표시합니다.</p>
   </div>
 
 </section>
@@ -25726,7 +25725,7 @@ var MYE_LUNAR_BITS = [
   /* 학원가 — 카카오맵 등록 학원 4곳을 한 배지로 모읍니다 */
   var RG_ACA_LL = RG_ACA.reduce(function (s, a) { return [s[0] + a.ll[0] / RG_ACA.length, s[1] + a.ll[1] / RG_ACA.length]; }, [0, 0]);
 
-  var rgMap = null, rgSiteMk = null, rgLayers = {}, rgMarkers = {}, rgSorted = { key: 'price', dir: -1 }, rgSel = null, rgNarrowOnce = false;
+  var rgMap = null, rgSiteMk = null, rgLayers = {}, rgSorted = { key: 'price', dir: -1 }, rgSel = null, rgNarrowOnce = false;
 
   function rgNum(v) { return Number(v).toLocaleString('ko-KR'); }
   function rgPrice(m) {
@@ -25759,12 +25758,6 @@ var MYE_LUNAR_BITS = [
   }
 
   /* ── 지도 핀 ── */
-  function rgAptPin(a) {
-    return '<div class="rg-holder"><div class="rg-pin rg-pin-apt" data-apt="' + a.id + '">' +
-      '<div class="rg-pin-p">' + rgPy(a.area) + '평</div>' +
-      '<div class="rg-pin-q">' + rgShort(a.man) + '</div>' +
-      '<i class="rg-pin-t"></i></div></div>';
-  }
   function rgCirclePin(cls, badge, name) {
     return '<div class="rg-holder"><div class="rg-pin ' + cls + '"><b>' + badge + '</b><span>' + rgEsc(name) + '</span></div></div>';
   }
@@ -25795,16 +25788,6 @@ var MYE_LUNAR_BITS = [
   function rgIcon(html) {
     return L.divIcon({ className: 'rg-ico', html: html, iconSize: [0, 0], iconAnchor: [0, 0] });
   }
-  function rgAptPop(a) {
-    return '<div class="rg-pop"><b>' + rgEsc(a.n) + '</b>' +
-      '<dl>' +
-      '<dt>위치</dt><dd>' + a.dong + ' · 구역에서 약 ' + rgNum(rgDist(a.ll)) + 'm</dd>' +
-      '<dt>준공</dt><dd>' + a.y + '년 (' + rgAge(a.y) + '년차)</dd>' +
-      '<dt>면적</dt><dd>전용 ' + a.area + '㎡ · ' + rgPy(a.area) + '평</dd>' +
-      '<dt>실거래</dt><dd>' + rgPrice(a.man) + ' <span style="font-weight:700;color:#5C6B80">(' + a.mon + ')</span></dd>' +
-      '</dl>' +
-      '<p class="rg-pop-n">국토교통부 실거래 신고 기준 · 같은 단지도 면적·층에 따라 다릅니다.</p></div>';
-  }
 
   function rgRePop() {
     var pins = document.querySelectorAll('#rgMap .rg-pin');
@@ -25815,38 +25798,6 @@ var MYE_LUNAR_BITS = [
       el.style.animation = '';
       el.style.animationDelay = (Math.min(i, 16) * 34) + 'ms';
     }
-  }
-
-  /* 겹치는 말풍선을 위로 살짝 밀어 읽히게 합니다 */
-  function rgDeclutter() {
-    if (!rgMap) return;
-    var holders = [];
-    RG_APTS.forEach(function (a) {
-      var mk = rgMarkers[a.id];
-      if (!mk) return;
-      var el = mk.getElement();
-      if (!el) return;
-      var h = el.querySelector('.rg-holder');
-      if (!h) return;
-      h.style.setProperty('--off', '0px');
-      var p = rgMap.latLngToContainerPoint(mk.getLatLng());
-      holders.push({ x: p.x, y: p.y, h: h });
-    });
-    holders.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
-    var placed = [];
-    holders.forEach(function (o) {
-      var off = 0, steps = 0;
-      function hit() {
-        for (var i = 0; i < placed.length; i++) {
-          var q = placed[i];
-          if (Math.abs(q.x - o.x) < 40 && Math.abs((o.y + off) - (q.y + q.off)) < 19) return true;
-        }
-        return false;
-      }
-      while (hit() && steps < 3) { off -= 21; steps++; }
-      if (off) o.h.style.setProperty('--off', off + 'px');
-      placed.push({ x: o.x, y: o.y, off: off });
-    });
   }
 
   function rgZoomState() {
@@ -25860,8 +25811,6 @@ var MYE_LUNAR_BITS = [
       if (nar && !rgNarrowOnce && z > 14) { rgNarrowOnce = true; rgMap.setZoom(14); }
       if (!nar) rgNarrowOnce = false;
     }
-    var chip = document.getElementById('rgZoomChip');
-    if (chip) chip.textContent = z >= 16 ? '확대 · 전용 평수 표시' : '실거래 15곳 · 2026.12';
   }
 
   function rgBuildLayers() {
@@ -25902,16 +25851,6 @@ var MYE_LUNAR_BITS = [
       .bindPopup(rgAcaPop(), { maxWidth: 220, className: 'rg-popup' })
       .addTo(cg);
     rgLayers.aca = cg;
-    /* 주변 아파트 */
-    var ag = L.layerGroup();
-    RG_APTS.forEach(function (a) {
-      var mk = L.marker(a.ll, { icon: rgIcon(rgAptPin(a)), keyboard: false, title: a.n })
-        .bindPopup(rgAptPop(a), { maxWidth: 210, className: 'rg-popup', closeButton: true });
-      mk.on('click', function () { rgSelect(a.id); });
-      rgMarkers[a.id] = mk;
-      mk.addTo(ag);
-    });
-    rgLayers.apt = ag;
   }
 
   function rgSetLayer(key, on) {
@@ -25927,7 +25866,7 @@ var MYE_LUNAR_BITS = [
     if (!rgMap) return;
     Object.keys(rgLayers).forEach(function (k) {
       var btn = document.querySelector('[data-rg-layer="' + k + '"], [data-um-layer="' + k + '"]');
-      var on = btn ? btn.getAttribute('aria-pressed') === 'true' : (k === 'apt' || k === 'station');
+      var on = btn ? btn.getAttribute('aria-pressed') === 'true' : (k === 'station');
       if (on) { if (!rgMap.hasLayer(rgLayers[k])) rgLayers[k].addTo(rgMap); }
       else if (rgMap.hasLayer(rgLayers[k])) { rgMap.removeLayer(rgLayers[k]); }
     });
@@ -25979,19 +25918,13 @@ var MYE_LUNAR_BITS = [
     }
   }
 
+  /* v486 — 지도에서 아파트 거래가 핀을 없앴으므로 표 행을 눌러도 행 강조만 한다 */
   function rgSelect(id) {
     rgSel = id;
     var rows = document.querySelectorAll('#rgAptRows tr[data-apt]');
     for (var i = 0; i < rows.length; i++) {
       rows[i].classList.toggle('is-sel', rows[i].getAttribute('data-apt') === id);
     }
-    if (!rgMap) return;
-    var btn = document.querySelector('[data-rg-layer="apt"], [data-um-layer="apt"]');
-    if (btn && btn.getAttribute('aria-pressed') !== 'true') rgSetLayer('apt', true);
-    var mk = rgMarkers[id];
-    if (!mk) return;
-    rgMap.flyTo(mk.getLatLng(), Math.max(rgMap.getZoom(), 16), { duration: .55 });
-    setTimeout(function () { mk.openPopup(); rgRePop(); }, 620);
   }
 
   function rgFocusMap() {
@@ -26007,7 +25940,6 @@ var MYE_LUNAR_BITS = [
         if (!key) return;
         rgSetLayer(key, tg.getAttribute('aria-pressed') !== 'true');
         rgRePop();
-        rgDeclutter();
         return;
       }
       var sortBtn = e.target.closest ? e.target.closest('.rg-sort') : null;
@@ -26024,9 +25956,7 @@ var MYE_LUNAR_BITS = [
         return;
       }
       var row = e.target.closest ? e.target.closest('#rgAptRows tr[data-apt]') : null;
-      if (row) { rgSelect(row.getAttribute('data-apt')); return; }
-      var pin = e.target.closest ? e.target.closest('#rgMap .rg-pin-apt') : null;
-      if (pin) { rgSelect(pin.getAttribute('data-apt')); }
+      if (row) { rgSelect(row.getAttribute('data-apt')); }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -26253,13 +26183,13 @@ var MYE_LUNAR_BITS = [
         try { document.dispatchEvent(new CustomEvent('sg5:rg-ready')); } catch (e) {}
       }, 0);
 
-      rgMap.on('zoomend', function () { rgZoomState(); rgDeclutter(); rgRePop(); });
-      rgMap.whenReady(function () { setTimeout(function () { rgMap.invalidateSize(); rgDeclutter(); rgRePop(); }, 90); });
+      rgMap.on('zoomend', function () { rgZoomState(); rgRePop(); });
+      rgMap.whenReady(function () { setTimeout(function () { rgMap.invalidateSize(); rgRePop(); }, 90); });
       if (window.ResizeObserver) {
-        var ro = new ResizeObserver(function () { if (rgMap && el.offsetParent) { rgMap.invalidateSize(); rgZoomState(); rgDeclutter(); } });
+        var ro = new ResizeObserver(function () { if (rgMap && el.offsetParent) { rgMap.invalidateSize(); rgZoomState(); } });
         ro.observe(el);
       }
-      setTimeout(function () { rgDeclutter(); rgRePop(); }, 240);
+      setTimeout(function () { rgRePop(); }, 240);
     } catch (err) {
       el.innerHTML = '<div style="padding:16px;font-size:.7rem;font-weight:700;color:#41546e">지도를 표시하지 못했습니다. 아래 표를 이용해 주세요.</div>';
     }
@@ -36899,7 +36829,6 @@ window.SG5_ZD_LOAD = function () {
   var TG_META = {
     'station': { t: '지하철역', s: '주변 역 마커 표시' },
     'subway': { t: '지하철 노선', s: '1~4호선·동해선·김해경전철 실선' },
-    'apt': { t: '부산 아파트 시세', s: '부산 954개 단지 실거래 가격 핀' },
     'walk': { t: '도보권', s: '400m · 800m · 1.2km 반경' },
     'meas': { t: '거리 재기', s: '지도에서 두 지점 선택' }
   };
@@ -38295,7 +38224,6 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v431-uiux8.js?v=4310" defer></script>
 <!-- v432 · 구역·동·단지별 조회 + 리치고형 아파트 상세 시트 — 단지 검색(초성)·법정동 칩·히트맵/검색/표 클릭 상세 시트(매매·전세·월세·전세가율, 산점도·추세선·거래량, 기본정보·동내 비교·실거래 표) -->
 <script src="js/sg5-v432-apts.js?v=4840" defer></script>
-<script src="js/sg5-v485-mapapts.js?v=4851" defer></script>
 <!-- v433 · 시도별 · 시군구별 · 읍면동 3단계 지역 조회 — `지역분석` 바로 아래 2단 전환 바(시도별/시군구별),
      3단계 브레드크럼 지역 선택 시트(부산 › 구·군 › 읍/면/동 + 지역 조회 CTA), 개별 동 실거래 요약·추이 카드 -->
 <script src="js/sg5-v433-regions.js?v=4550" defer></script>

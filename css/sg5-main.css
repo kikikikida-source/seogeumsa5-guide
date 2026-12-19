@@ -11373,6 +11373,8 @@ html.fs-large .jb-kpi b, html.fs-xlarge .jb-kpi b { font-size: .94rem; }
 .um-bar-note { flex: 1 1 auto; }
 
 /* 전체화면 카드 — 뷰포트 고정 오버레이 */
+/* 단지 상세 시트(#mdaAptSheet)는 전체화면 지도 위에 열려야 한다 (v485.1 → v486 이관) */
+html.apt-sheet-open .um-card.is-fs { z-index: 2100 !important; }
 .um-card.is-fs {
   position: fixed; inset: 0; z-index: 3500;
   display: flex; flex-direction: column;
