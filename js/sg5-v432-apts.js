@@ -198,10 +198,10 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
 #mdaAptSheet .apt-chart svg{display:block;width:100%;height:auto;overflow:visible;}
 #mdaAptSheet .apt-rule{position:absolute;top:0;width:1px;background:rgba(60,60,67,.45);opacity:0;pointer-events:none;}
 :root[data-theme="dark"] #mdaAptSheet .apt-rule{background:rgba(255,255,255,.4);}
-#mdaAptSheet .apt-tip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:rgba(28,28,30,.95);color:#fff;border-radius:11px;padding:6px 10px 7px;font-size:11px;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.25);}
-:root[data-theme="dark"] #mdaAptSheet .apt-tip{background:rgba(58,58,60,.98);}
+#mdaAptSheet .apt-tip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:rgba(17,24,39,.60);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:11px;padding:6px 10px 7px;font-size:11px;font-weight:700;line-height:1.35;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.20);text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 8px rgba(0,0,0,.20);}
+:root[data-theme="dark"] #mdaAptSheet .apt-tip{background:rgba(15,23,42,.58);border-color:rgba(255,255,255,.22);}
 #mdaAptSheet .apt-tip b{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;}
-#mdaAptSheet .apt-tip i{display:block;font-style:normal;font-size:10.5px;opacity:.82;}
+#mdaAptSheet .apt-tip i{display:block;font-style:normal;font-size:10.5px;opacity:.90;}
 #mdaAptSheet .apt-legend{display:flex;flex-wrap:wrap;gap:6px 11px;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--as-ink2);}
 #mdaAptSheet .apt-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0;}
 #mdaAptSheet .apt-legend i.hi{background:var(--as-red);}
