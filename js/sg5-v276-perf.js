@@ -71,8 +71,11 @@
   /* ── 1) 스타일 — 유리 3곳만 남긴다 · 터치 · 눌림 ───────────────────────── */  /* v281(2026-12-10 사용자: "기존 유리질감이 좋은데") — 상단바 #rvHeader 도 유지 목록에
      되돌린다. v278 이 인라인으로 유리를 끄고 v279 가 이 목록에서 빼 두었던 것을 복원하고,
      헤더는 js/sg5-v281-header.js 가 스크롤 전/후 같은 유리판으로 고정한다. */
+  /* v492 — 부산 데이터 분석 그래프 툴팁(.mda-tip)은 반투명 유리(blur 10 · saturate 160%)를 쓴다.
+     값이 있는 동안에만 잠깐 떠 있는 작은 조각이라 GPU 레이어를 늘리지 않는다. */
   var KEEP = '#rvHeader,.rv-tabbar,.rv-tabbar-in,.rv-sheet-bg,.news-modal-backdrop,.att-mbg,' +
-             '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop,.sg5am-search';
+             '.cmt-photo-modal,.sky-sheet-bg,.um-layer-scrim,#nmImgZoom,.jb-sheet-bg,.sg5v-backdrop,.sg5am-search,' +
+             '.mda-tip';
   var CSS = [
     /* 1-a. 전부 끄고, 유리 3곳만 되살린다(백드롭 필터는 GPU 합성 레이어를 하나씩 만든다) */
     'html body *:not(' + KEEP.split(',').join('):not(') + '){' +

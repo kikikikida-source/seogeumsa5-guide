@@ -135,6 +135,7 @@
       '--mda-grid:rgba(60,60,67,.12);--mda-axis:#6E6E73;--mda-mean:#48484A;',
       '--mda-bandok:rgba(0,199,190,.14);--mda-bandwarn:rgba(255,59,48,.10);',
       '--mda-tipbg:rgba(28,28,30,.94);--mda-tipfg:#FFFFFF;--mda-rule:rgba(60,60,67,.42);',
+      '--mda-tipglass:rgba(28,28,30,.74);--mda-tipbd:rgba(255,255,255,.26);--mda-tipsh:0 10px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.20);',
       '--mda-frame:#1C1C1E;--mda-cellink:#FFFFFF;--mda-warmink:#000000;',
       '--mda-glass1:rgba(255,255,255,.86);--mda-glass2:rgba(255,255,255,.52);--mda-glassbd:rgba(255,255,255,.9);',
       '--mda-shadow:0 2px 10px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.045);',
@@ -148,6 +149,7 @@
       '--mda-grid:rgba(255,255,255,.09);--mda-axis:#A1A1A6;--mda-mean:#C7C7CC;',
       '--mda-bandok:rgba(99,230,218,.12);--mda-bandwarn:rgba(255,69,58,.13);',
       '--mda-tipbg:rgba(58,58,60,.96);--mda-tipfg:#FFFFFF;--mda-rule:rgba(255,255,255,.38);',
+      '--mda-tipglass:rgba(58,58,60,.72);--mda-tipbd:rgba(255,255,255,.22);--mda-tipsh:0 12px 30px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.16);',
       '--mda-frame:#000;--mda-cellink:#FFFFFF;--mda-warmink:#000000;',
       '--mda-glass1:rgba(255,255,255,.10);--mda-glass2:rgba(255,255,255,.04);--mda-glassbd:rgba(255,255,255,.14);',
       '--mda-shadow:0 2px 10px rgba(0,0,0,.5);',
@@ -226,10 +228,11 @@
       '#sg5MarketDataAnalysis .mda-chart:focus-visible{outline:2px solid var(--mda-blue);outline-offset:3px;border-radius:8px;}',
       '#sg5MarketDataAnalysis .mda-rule{position:absolute;top:0;bottom:0;width:1px;background:var(--mda-rule);opacity:0;transition:opacity .12s;pointer-events:none;}',
       '#sg5MarketDataAnalysis .mda-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--mda-card);border:2.5px solid var(--mda-accent,var(--mda-blue));box-shadow:0 0 0 4px color-mix(in srgb,var(--mda-accent,var(--mda-blue)) 18%,transparent);transform:translate(-50%,-50%);opacity:0;transition:opacity .12s;pointer-events:none;}',
-      '#sg5MarketDataAnalysis .mda-tip{position:absolute;transform:translate(-50%,-100%);background:var(--mda-tipbg);color:var(--mda-tipfg);border-radius:12px;padding:6px 10px 7px;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .12s,left .05s linear,top .05s linear;pointer-events:none;white-space:nowrap;z-index:3;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}',
+      '#sg5MarketDataAnalysis .mda-tip{position:absolute;transform:translate(-50%,-100%);background:var(--mda-tipglass);color:var(--mda-tipfg);border:1px solid var(--mda-tipbd);border-radius:12px;padding:6px 10px 7px;box-shadow:var(--mda-tipsh);text-shadow:0 1px 1px rgba(0,0,0,.22);opacity:0;transition:opacity .12s,left .05s linear,top .05s linear;pointer-events:none;white-space:nowrap;z-index:3;-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);}',
+      '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#sg5MarketDataAnalysis .mda-tip{background:var(--mda-tipbg);}}',
       '#sg5MarketDataAnalysis .mda-tip.below{transform:translate(-50%,0);}',
       '#sg5MarketDataAnalysis .mda-tip b{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}',
-      '#sg5MarketDataAnalysis .mda-tip i{display:block;margin-top:1px;font-style:normal;font-size:10.5px;opacity:.78;letter-spacing:-.01em;}',
+      '#sg5MarketDataAnalysis .mda-tip i{display:block;margin-top:1px;font-style:normal;font-size:10.5px;opacity:.88;letter-spacing:-.01em;}',
       /* Apple Health식 K-HAI 비교 바 */
       '#sg5MarketDataAnalysis .mda-hh{margin-top:11px;background:var(--mda-soft);border:1px solid var(--mda-line);border-radius:18px;padding:12px 13px 11px;}',
       '#sg5MarketDataAnalysis .mda-hh-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;}',
@@ -1250,7 +1253,7 @@
     return html + '</section>';
   }
 
-  /* ── ④ 입주물량 & 미분양 ───────────────────────────────────────────── */
+  /* ── ④ 수요·입주물량 & 미분양 (v492 — v491.1 구역 「수요 · 입주 물량」 섹션을 이 카드로 통합) ── */
   /* v476 — 사용자가 고른 B안(iOS 틸 민트 & 웜 앰버 + 1안 라이트 카드 + 3안 가로 비율 막대).
      · 입주량: 5개년 평균 이상 소프트 앰버(#FFD08C→#FFB84D), 미만 블루 그레이(#E7ECF3→#D9E0EB)
      · 미분양: 준공 전(아래) 틸 민트 #32ADE6→#00C7BE · 준공 후(위) 웜 앰버 #FFB340→#FF9500 스택 막대
@@ -1370,8 +1373,8 @@
     var mvMean = mean(mv), un = SUPPLY.unsold.map(function (d) { return d.v; }), unMean = mean(un);
     var last = SUPPLY.unsold[SUPPLY.unsold.length - 1];
     var asOf = last.m.replace('-', '.');
-    var html = '<section class="mda-card mda-u4" id="mda-s4" aria-label="입주물량과 미분양">';
-    html += '<div class="mda-h"><span class="mda-num u4b">4</span><div class="mda-h-t"><h3>입주물량 &amp; 미분양 추이</h3><p>' + (isGJ ? '금정구 입주량 · 부산 미분양' : '부산 전체 입주예정물량 · 미분양') + '</p></div><span class="mda-pill u4b">' + asOf + '</span></div>';
+    var html = '<section class="mda-card mda-u4" id="mda-s4" aria-label="수요·입주물량과 미분양">';
+    html += '<div class="mda-h"><span class="mda-num u4b">4</span><div class="mda-h-t"><h3>수요·입주물량 &amp; 미분양 추이</h3><p>' + (isGJ ? '금정구 입주량 · 부산 미분양' : '부산 전체 입주예정물량 · 미분양') + '</p></div><span class="mda-pill u4b">' + asOf + '</span></div>';
     /* ① 연간 입주량 — 소프트 앰버(평균 이상) / 블루 그레이(미만) */
     html += '<div class="mda-u4row"><div class="mda-u4lab"><i class="mda-u4dot"></i>' + (isGJ ? '금정구' : '부산') + ' 연간 입주량 <span class="unit">(세대)</span></div><span class="mda-u4right">' + SUPPLY.moveYears[0] + '–' + SUPPLY.moveYears[SUPPLY.moveYears.length - 1] + '</span></div>';
     html += u4MoveChart(mv, SUPPLY.moveYears.map(String), mvMean, isGJ);
@@ -1469,7 +1472,7 @@
       + '<button type="button" data-mda-anchor="mda-s1">부산 부동산 히트맵</button>'
       + '<button type="button" data-mda-anchor="mda-s2">실거래/가격</button>'
       + '<button type="button" data-mda-anchor="mda-s3">전세가율</button>'
-      + '<button type="button" data-mda-anchor="mda-s4">입주/미분양</button></div>'
+      + '<button type="button" data-mda-anchor="mda-s4">수요·입주물량</button></div>'
       + '<div class="mda-anchors" id="mdaAnchors2" role="group" aria-label="빠른 이동" hidden>'
       + '<button type="button" data-mda-anchor="mda-m2">통화량 대비</button>'
       + '<button type="button" data-mda-anchor="mda-gdp">GDP 대비</button></div>'

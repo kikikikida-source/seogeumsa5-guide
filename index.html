@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v492";
+      window.SG5_BUILD_VERSION = "v493";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -5323,235 +5323,6 @@ window.SG5Share = (function () {
 
 
 
-    <section class="section" id="bigdata" data-group="info">
-<span class="section-kicker">수요 · 입주 물량</span>
-<h2>부산·금정구 수요와 입주 물량, 숫자로 보는 서금사5의 자리</h2>
-<p class="section-desc">
-  국토교통부 실거래·통계누리·행정안전부 공개 자료를 바탕으로, 부산 전체와 우리 구역이 속한 금정구의 수요·입주 흐름을 정리했습니다.
-</p>
-
-<div class="bd-tabs">
-  <input class="bd-radio" type="radio" name="bd_region" id="bd-tab-busan" checked />
-  <input class="bd-radio" type="radio" name="bd_region" id="bd-tab-geumjeong" />
-  <div class="bd-tab-row">
-    <span class="bd-tab-pill" aria-hidden="true"></span>
-    <label class="bd-tab" for="bd-tab-busan">부산 전체</label>
-    <label class="bd-tab" for="bd-tab-geumjeong">부산 금정구</label>
-  </div>
-
-  <!-- 부산 전체 -->
-  <div class="bd-panel bd-panel-busan">
-    <div class="bd-chart-wrap">
-      <div class="bd-tip" aria-hidden="true">
-        <em class="bd-tip-yr">2025</em>
-        <span class="bd-tip-row"><i class="demand"></i><em class="lb">수요</em> <b>0</b></span>
-        <span class="bd-tip-row"><i class="supply"></i><em class="lb">입주</em> <b>0</b></span>
-        <span class="bd-tip-row"><em class="lb">공급률</em> <b>0%</b></span>
-        <span class="bd-tip-badge ok">적정</span>
-      </div>
-      <div class="bd-chart" role="img" aria-label="부산 아파트 연도별 수요량·입주량 막대 그래프">
-        <div class="bd-grid" aria-hidden="true">
-          <i style="bottom: 100%"><b>17,835</b></i>
-          <i style="bottom: 50%"><b>8,918</b></i>
-          <i style="bottom: 0"><b>0</b></i>
-        </div>
-        <div class="bd-cols">
-          <button class="bd-col" type="button" data-yr="2025" data-demand="16924" data-supply="17827" data-rate="105" data-judge="적정" aria-label="2025년 수요 16,924세대, 입주 17,827세대, 공급률 105퍼센트 적정">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 94.9%"></i>
-              <i class="bd-bar supply" style="--h: 100%"></i>
-            </span>
-            <span class="bd-yr">2025</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2026" data-demand="16911" data-supply="15134" data-rate="89" data-judge="적정" aria-label="2026년 수요 16,911세대, 입주 15,134세대, 공급률 89퍼센트 적정">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 94.8%"></i>
-              <i class="bd-bar supply" style="--h: 84.9%"></i>
-            </span>
-            <span class="bd-yr">2026</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2027" data-demand="16914" data-supply="17835" data-rate="105" data-judge="적정" aria-label="2027년 수요 16,914세대, 입주 17,835세대, 공급률 105퍼센트 적정">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 94.8%"></i>
-              <i class="bd-bar supply" style="--h: 100%"></i>
-            </span>
-            <span class="bd-yr">2027</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2028" data-demand="16920" data-supply="6781" data-rate="40" data-judge="부족" aria-label="2028년 수요 16,920세대, 입주 6,781세대, 공급률 40퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 94.9%"></i>
-              <i class="bd-bar supply" style="--h: 38%"></i>
-            </span>
-            <span class="bd-yr">2028</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2029" data-demand="16913" data-supply="11752" data-rate="69" data-judge="부족" aria-label="2029년 수요 16,913세대, 입주 11,752세대, 공급률 69퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 94.8%"></i>
-              <i class="bd-bar supply" style="--h: 65.9%"></i>
-            </span>
-            <span class="bd-yr">2029</span>
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="bd-legend">
-      <span><i class="demand"></i>수요량</span>
-      <span><i class="supply"></i>입주량</span>
-      <span class="rate">단위: 세대 · 2025 → 2029</span>
-    </div>
-
-    <table class="bd-table">
-      <thead>
-        <tr>
-          <th>연도</th>
-          <th>수요량</th>
-          <th>입주량</th>
-          <th>공급률</th>
-          <th>판정</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr data-yr="2025"><td>2025</td><td>16,924</td><td>17,827</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr data-yr="2026"><td>2026</td><td>16,911</td><td>15,134</td><td class="rate">89%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr data-yr="2027"><td>2027</td><td>16,914</td><td>17,835</td><td class="rate">105%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr data-yr="2028"><td>2028</td><td>16,920</td><td>6,781</td><td class="rate">40%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr data-yr="2029"><td>2029</td><td>16,913</td><td>11,752</td><td class="rate">69%</td><td><span class="bd-badge short">부족</span></td></tr>
-      </tbody>
-    </table>
-
-    <div class="bd-insight">
-      <strong>2028년이 변곡점입니다.</strong> 2025~2027년 부산 입주량은 수요량의 89~105%로 ‘적정’ 구간을 지키지만,
-      2028년 입주량이 <strong>6,781세대(공급률 40%)</strong>로 급감하고 2029년 11,752세대(69%)까지 부족이 이어집니다.
-      지금 분양 시장의 가격을 떠받치는 요인이 ‘앞으로 나올 물량’이라면, 2028년 이후 부산 신축은 희소해지는 구간에 들어섭니다.
-    </div>
-  </div>
-
-  <!-- 부산 금정구 -->
-  <div class="bd-panel bd-panel-geumjeong">
-    <div class="bd-chart-wrap">
-      <div class="bd-tip" aria-hidden="true">
-        <em class="bd-tip-yr">2025</em>
-        <span class="bd-tip-row"><i class="demand"></i><em class="lb">수요</em> <b>0</b></span>
-        <span class="bd-tip-row"><i class="supply"></i><em class="lb">입주</em> <b>0</b></span>
-        <span class="bd-tip-row"><em class="lb">공급률</em> <b>0%</b></span>
-        <span class="bd-tip-badge short">부족</span>
-      </div>
-      <div class="bd-chart" role="img" aria-label="부산 금정구 연도별 수요량·입주량 막대 그래프">
-        <div class="bd-grid" aria-hidden="true">
-          <i style="bottom: 100%"><b>1,142</b></i>
-          <i style="bottom: 50%"><b>571</b></i>
-          <i style="bottom: 0"><b>0</b></i>
-        </div>
-        <div class="bd-cols">
-          <button class="bd-col" type="button" data-yr="2025" data-demand="1142" data-supply="0" data-rate="0" data-judge="부족" aria-label="2025년 수요 1,142세대, 입주 0세대, 공급률 0퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 99.9%"></i>
-              <i class="bd-bar supply is-zero" style="--h: 0%"></i>
-            </span>
-            <span class="bd-yr">2025</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2026" data-demand="1142" data-supply="510" data-rate="45" data-judge="부족" aria-label="2026년 수요 1,142세대, 입주 510세대, 공급률 45퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 99.9%"></i>
-              <i class="bd-bar supply" style="--h: 44.6%"></i>
-            </span>
-            <span class="bd-yr">2026</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2027" data-demand="1142" data-supply="994" data-rate="87" data-judge="적정" aria-label="2027년 수요 1,142세대, 입주 994세대, 공급률 87퍼센트 적정">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 99.9%"></i>
-              <i class="bd-bar supply" style="--h: 87%"></i>
-            </span>
-            <span class="bd-yr">2027</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2028" data-demand="1141" data-supply="0" data-rate="0" data-judge="부족" aria-label="2028년 수요 1,141세대, 입주 0세대, 공급률 0퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 99.8%"></i>
-              <i class="bd-bar supply is-zero" style="--h: 0%"></i>
-            </span>
-            <span class="bd-yr">2028</span>
-          </button>
-          <button class="bd-col" type="button" data-yr="2029" data-demand="1143" data-supply="743" data-rate="65" data-judge="부족" aria-label="2029년 수요 1,143세대, 입주 743세대, 공급률 65퍼센트 부족">
-            <span class="bd-bars">
-              <i class="bd-bar demand" style="--h: 100%"></i>
-              <i class="bd-bar supply" style="--h: 65%"></i>
-            </span>
-            <span class="bd-yr">2029</span>
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="bd-legend">
-      <span><i class="demand"></i>수요량</span>
-      <span><i class="supply"></i>입주량</span>
-      <span class="rate">단위: 세대 · 2025 → 2029</span>
-    </div>
-
-    <table class="bd-table">
-      <thead>
-        <tr>
-          <th>연도</th>
-          <th>수요량</th>
-          <th>입주량</th>
-          <th>공급률</th>
-          <th>판정</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr data-yr="2025"><td>2025</td><td>1,142</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr data-yr="2026"><td>2026</td><td>1,142</td><td>510</td><td class="rate">45%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr data-yr="2027"><td>2027</td><td>1,142</td><td>994</td><td class="rate">87%</td><td><span class="bd-badge ok">적정</span></td></tr>
-        <tr data-yr="2028"><td>2028</td><td>1,141</td><td>0</td><td class="rate">0%</td><td><span class="bd-badge short">부족</span></td></tr>
-        <tr data-yr="2029"><td>2029</td><td>1,143</td><td>743</td><td class="rate">65%</td><td><span class="bd-badge short">부족</span></td></tr>
-      </tbody>
-    </table>
-
-    <div class="bd-plan">
-      <b>금정구 입주 예정 단지</b>
-      <strong>더샵 금정위버시티 1단지</strong> · 994세대 · 부산 금정구 부곡동 200-1 · 2027년 2월 입주 예정 · 시공 ㈜포스코이앤씨<br />
-      금정구 2027년 입주량 994세대의 전부가 이 단지입니다. 2025·2028년은 입주 예정 단지가 확인되지 않았습니다.
-    </div>
-
-    <div class="bd-insight">
-      <strong>금정구는 5년 중 4년이 ‘부족’입니다.</strong> 2026년 입주량은 수요의 45%, 2025·2028년은 입주 0세대입니다.
-      2027년 더샵 금정위버시티 994세대가 들어와 한 해만 ‘적정’이 된 뒤, 2029년 다시 743세대(공급률 65%)로 부족해집니다.
-      서금사5구역 3,802세대가 공급을 회복하는 시점의 희소성이 곧 조합원 분양가의 방어선이 됩니다.
-    </div>
-  </div>
-</div>
-
-<h3 class="bd-sub-h"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trend"></use></svg>주요 부동산 핵심 지표</h3>
-<p class="section-desc" style="margin-bottom: 12px;">
-  거래·미분양·인구·전출입을 부산과 금정구로 나눠 봤습니다. 기준일은 항목별로 표기했습니다.
-</p>
-
-<div class="bd-kpis">
-  <div class="bd-kpi">
-    <div class="bd-kpi-label">아파트 매매 거래량 · 2026.10</div>
-    <div class="bd-kpi-value">부산 <em>2,677건</em> · 금정구 <em>171건</em></div>
-    <div class="bd-kpi-sub">2026년 1~10월 누계 부산 26,810건 · 금정구 1,268건<br />(국토교통부 실거래, 2026-11-23 수집)</div>
-  </div>
-  <div class="bd-kpi">
-    <div class="bd-kpi-label">미분양 · 2026.09</div>
-    <div class="bd-kpi-value">부산 <em>6,928세대</em> · 금정구 <em>376세대</em></div>
-    <div class="bd-kpi-sub">금정구는 준공후 미분양이 310세대(82%). 2026.04 518세대 → 09 376세대로 감소 중 (통계누리)</div>
-  </div>
-  <div class="bd-kpi">
-    <div class="bd-kpi-label">인구 · 2026.10</div>
-    <div class="bd-kpi-value">부산 <em>322만 6,446명</em> · 금정구 <em>20만 5,017명</em></div>
-    <div class="bd-kpi-sub">금정구 세대수 약 10.5만 세대 · 인구는 2008년 25.6만 → 2026년 20.5만으로 감소 (행정안전부)</div>
-  </div>
-  <div class="bd-kpi">
-    <div class="bd-kpi-label">전출입 순이동 · 2026.09</div>
-    <div class="bd-kpi-value">부산→서울 <em>-1,311</em> · 경기 <em>-1,135</em></div>
-    <div class="bd-kpi-sub">금정구는 양산 +67, 사하 +38, 기장 +37, 해운대 +28로 인근 지역에서 순유입 (통계청)</div>
-  </div>
-</div>
-
-<div class="note" style="margin-top: 14px;">
-  ※ 국토교통부 실거래·통계누리·행정안전부 공개 자료를 바탕으로 정리한 참고 수치입니다. 판정은 공급률(입주량÷수요량) 80% 이하 부족 · 80~120% 적정 · 120~140% 초과 · 140% 초과 과잉 기준입니다. 수요량은 인구·세대 구조로 산출한 추정치이며 실제 입주 시점은 사업 일정에 따라 달라질 수 있습니다. 서금사5구역의 분양가·분담금은 관리처분계획(안)과 개인별 통지서로 확정되며, 이 페이지의 어떤 수치도 분양 성과를 보장하지 않습니다.
-</div>
-    </section>
     </section>
         </div>
       </section>
@@ -18129,7 +17900,6 @@ var MYE_LUNAR_BITS = [
         /* v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 (자료실 최상단) */
         { id: 'sg5LegalCheckboard', t: '법정 정보공개 · 총회 의결 체크보드', k: '법정 정보공개 정보공개 총회 의결 의결정족수 정족수 도시정비법 124조 제124조 시행령 94조 열람 복사 요청 청구 정관 결산보고서 회계감사보고서 월별 자금내역 관리처분계획서 사업시행계획서 의사록 15일 인터넷 공개 서면통지 분기 통지 2027 1 15 3분의2 과반 직접출석 10% 20% 서면결의 대리행사 전자의결 온라인총회 시공자선정 231 461 1151 1534', sub: '자료실 · 법정 공개' },
         { id: 'market',    t: '주변 시세',         k: '시세 실거래가 평당가 단지 시세 표 아파트', sub: '시세·뉴스' },
-        { id: 'bigdata',   t: '수요·입주 물량',   k: '수요 입주 물량 공급률 부족 적정', sub: '시세·뉴스' },
         { id: 'comments',  t: '서금사5구역 커뮤니티', k: '커뮤니티 의견 댓글 소통 게시판 글쓰기 익명 닉네임 질문 자유', sub: '소통 · 사랑방' },
         { id: 'lounge',    t: '동행 사랑방',       k: '사랑방 오프라인 약도 전화 모임', sub: '소통' },
         { id: 'attendance', t: '출석체크표',       k: '출석 체크표 동행방 서동마님 도장 달력', sub: '소통' },
@@ -18206,7 +17976,7 @@ var MYE_LUNAR_BITS = [
         { id: 'mdaPrice21', t: '실거래가 추이 · 21년치 (1년·3년·5년·전체)', k: '분양 빅데이터 실거래 실거래가 추이 21년치 21년 1년 3년 5년 전체 2006 84㎡ 중위가 가격 추이 거래', sub: '분양·빅데이터 · 실거래 추이', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2', 'all'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaVolume', t: '부산 매물·거래량', k: '분양 빅데이터 부산 매물 거래량 매매 거래 건수 아실 아파트 거래량 추이', sub: '분양·빅데이터 · 거래량', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s2'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaJeonse', t: '전세가율·구매력지수(K-HAI)', k: '분양 빅데이터 전세가율 입주 공급률 주택구매력지수 K-HAI 케이하이 한국주택금융공사 전세 보증금 비율 전세가율 추이', sub: '분양·빅데이터 · 전세가율', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s3'); else phGo('sg5MarketDataAnalysis'); } },
-        { id: 'mdaSupply', t: '입주·공급률·미분양', k: '분양 빅데이터 입주 입주물량 입주예정물량 공급률 미분양 호 세대 부산 전체 금정구 2029', sub: '분양·빅데이터 · 입주·미분양', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s4'); else phGo('sg5MarketDataAnalysis'); } },
+        { id: 'mdaSupply', t: '수요·입주물량 & 미분양 추이', k: '분양 빅데이터 수요 수요입주 수요·입주물량 입주 입주물량 입주예정물량 공급률 미분양 호 세대 부산 전체 금정구 2029', sub: '분양·빅데이터 · 수요·입주물량', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s4'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaCompare', t: '두 단지 시세 겹쳐보기', k: '분양 빅데이터 두 단지 시세 겹쳐보기 두단지겹쳐보기 동시 비교 차트 아실 단지 비교 매매 전세 84 59 전체 프리셋', sub: '분양·빅데이터 · 두 단지 비교', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.compare(); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaEcon', t: '부동산 경제지표 (M2·GDP·시가총액)', k: '분양 빅데이터 부동산 경제지표 통화량 M2 명목 GDP 아파트 시가총액 한국은행 ECOS 비율', sub: '분양·빅데이터 · 경제지표', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('econ', 'mda-m2'); else phGo('sg5MarketDataAnalysis'); } },
         { id: 'mdaM2', t: '통화량(M2) 대비 아파트 시가총액', k: '분양 빅데이터 통화량 M2 대비 아파트 시가총액 비율 유의 좋음 구간', sub: '분양·빅데이터 · 경제지표', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('econ', 'mda-m2'); else phGo('sg5MarketDataAnalysis'); } },
@@ -19221,7 +18991,7 @@ var MYE_LUNAR_BITS = [
 
       var SECTION_TAB = {
         location: 'home',
-        news: 'market', neighbor: 'market', daily: 'market', market: 'market', bigdata: 'market', busanRdev: 'market',
+        news: 'market', neighbor: 'market', daily: 'market', market: 'market', busanRdev: 'market',
         asilNationalBox: 'market', busanPreSaleCal: 'market', sg5PresaleAnalysis: 'market', sg5MarketDataAnalysis: 'market',
         rightValueCalc: 'biz', taxDiagnosis: 'biz', moveLoanCalc: 'biz', loanDsrCalc: 'biz',
         taxCalc: 'biz',
@@ -19247,7 +19017,7 @@ var MYE_LUNAR_BITS = [
            `분양·빅데이터` 로 옮겼다(뉴스 탭 3,460px=33% 정리). 목차·검색·딥링크도 이 표를 탄다. */
         news: 'mkt-news', neighbor: 'mkt-news', busanRdev: 'mkt-sale', zoneCompare: 'mkt-sale',
         daily: 'mkt-deal', market: 'mkt-deal', asilNationalBox: 'mkt-deal',
-        bigdata: 'mkt-sale', busanPreSaleCal: 'mkt-sale', sg5PresaleAnalysis: 'mkt-sale', sg5MarketDataAnalysis: 'mkt-sale',
+        busanPreSaleCal: 'mkt-sale', sg5PresaleAnalysis: 'mkt-sale', sg5MarketDataAnalysis: 'mkt-sale',
         delay: 'biz-status', progress: 'biz-status', design: 'biz-status', sun3d: 'biz-status', timeline: 'biz-status', scheduleCal: 'biz-status',
         remainFlow: 'biz-status',
         calc: 'biz-calc', safetyMargin: 'biz-calc', fundPlan: 'biz-calc',
@@ -24181,7 +23951,7 @@ var MYE_LUNAR_BITS = [
       { id: 'zoneCompare', label: '구역 1:1 비교', color: 'q-b', icon: 'i-v488-zonecompare', go: 'zoneCompare' },
       { id: 'docTimeline', label: '공문 수치 타임라인', color: 'q-o', icon: 'i-v488-doctimeline', go: 'docTimeline' },
       { id: 'daily', label: '실거래 시세', color: 'q-p', icon: 'i-v488-daily', go: 'daily' },
-      { id: 'bigdata', label: '수요·입주', color: 'q-b', icon: 'i-v488-bigdata', go: 'bigdata' },
+      { id: 'bigdata', label: '수요·입주', keys: '수요 입주 입주물량 입주예정물량 미분양 공급률 공급 부족 적정 추이 빅데이터', color: 'q-b', icon: 'i-v488-bigdata', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.mda('region', 'mda-s4'); else phGo('sg5MarketDataAnalysis'); } },
       { id: 'news', label: '오늘의 신문', color: 'q-b', icon: 'i-news', go: 'news' },
       { id: 'neighbor', label: '옆 동네 속보', color: 'q-p', icon: 'i-megaphone', go: 'neighbor' },
       { id: 'busanEdu', label: '부산 강의', color: 'q-s', icon: 'i-v488-lecture', go: 'busanEdu' },
@@ -24777,7 +24547,7 @@ var MYE_LUNAR_BITS = [
               return '<div class="sg5am-g"><h3>' + g.k + '</h3><div class="sg5am-grid">' +
                 g.ids.map(function (id) {
                   var it = MAP[id];
-                  return '<a class="sg5am-it" data-id="' + id + '" ' + sheetHref(it) + '>' +
+                  return '<a class="sg5am-it" data-id="' + id + '" data-k="' + String(it.keys || '').replace(/"/g, '') + '" ' + sheetHref(it) + '>' +
                     '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>' +
                     '<b' + (it.longCls ? ' class="an-q-l"' : '') + '>' + it.label + '</b></a>';
                 }).join('') +
@@ -24803,7 +24573,8 @@ var MYE_LUNAR_BITS = [
           Array.prototype.forEach.call(g.querySelectorAll('.sg5am-it'), function (a) {
             var label = String(a.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').toLowerCase();
             var id = String(a.getAttribute('data-id') || '').toLowerCase();
-            var hit = !q || label.indexOf(q) !== -1 || id.indexOf(q) !== -1;
+            var kw = String(a.getAttribute('data-k') || '').toLowerCase();
+            var hit = !q || label.indexOf(q) !== -1 || id.indexOf(q) !== -1 || (kw && kw.indexOf(q) !== -1);
             if (hit) { a.removeAttribute('hidden'); any++; } else { a.setAttribute('hidden', ''); }
           });
           if (any) g.removeAttribute('hidden'); else g.setAttribute('hidden', '');
@@ -35945,7 +35716,6 @@ window.SG5_ZD_LOAD = function () {
     ['busanPreSaleCal', '부산 전체 분양 캘린더', '다음엔 어디가 분양하나요'],
     ['sg5PresaleAnalysis', '부산 신규 분양 분석', '청약 일정·자금·분양가·실거래 4장'],
     ['sg5MarketDataAnalysis', '부산 데이터 분석', '16개 구·군 실거래 시황·전세가율·입주물량과 M2·GDP 대비 시가총액'],
-    ['bigdata', '수요·입주 물량', '숫자로 보는 서금사5의 자리'],
 
     /* 자료·교육 */
     ['busanEdu', '부동산 강의', '지금 신청할 수 있는 강의'],
@@ -38087,7 +37857,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v248-infographic.js?v=248.2" defer></script>
 <script src="js/sg5-v248-util.js?v=4840" defer></script>
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
-<script src="js/sg5-v250-polish.js?v=250" defer></script>
+<script src="js/sg5-v250-polish.js?v=4930" defer></script>
 <script src="js/sg5-v356-lite.js?v=356.2" defer></script>
 <script src="js/sg5-v320-sun3d-mount.js?v=4840" defer></script>
 <script src="js/sg5-v302-ios.js?v=4710" defer></script>
@@ -38116,7 +37886,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v270-transition.js?v=270.1" defer></script>
 <script src="js/sg5-v274-smooth.js?v=274" defer></script>
 <!-- v276 · 경량화 · 쫀쫀한 터치 · 뉴스 초경량 격리 (가장 마지막에 얹는다) -->
-<script src="js/sg5-v276-perf.js?v=4710" defer></script>
+<script src="js/sg5-v276-perf.js?v=4930" defer></script>
 <script src="js/sg5-v281-header.js?v=281" defer></script>
 <script src="js/sg5-v289-lazy.js?v=290" defer></script>
 <!-- v292 · 네이버 카페 앱 수준 무중단 화면 전환 (가장 바깥에서 전환을 지휘한다) -->
@@ -38209,7 +37979,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v410-presale.js?v=4830" defer></script>
 <!-- v430 · 부산 부동산 히트맵 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
      부산 전체 28단지 3권역 / 구·군 18단지 법정동 그룹 · 탭 상세 카드 · 1080px 공유 카드 동일 디자인 -->
-<script src="js/sg5-v430-marketdata.js?v=4840" defer></script>
+<script src="js/sg5-v430-marketdata.js?v=4930" defer></script>
 <!-- v431 · UI/UX 5대 고도화 — 앵커 칩 카드 제목 가림 해소(scroll-margin 132px) · 히트맵 전체 표 모바일 폭 맞춤(+만원 단위)
      · 분양·빅데이터 맨 위 시세 요약 4칸(눌러서 카드로 이동) · 기간 탭 44px · 히트맵 최소 블록 글자 맞춤
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->
