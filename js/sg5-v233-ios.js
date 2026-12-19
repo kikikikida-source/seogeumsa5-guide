@@ -488,7 +488,7 @@ html[data-bighand="1"] :root[data-theme] #progress .step-sub { font-size: .76rem
 .ig-trend svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .ig-trend .ig-grid { stroke: var(--xios-line); stroke-width: 1; stroke-dasharray: 2 4; }
 .ig-trend .ig-gv { font-size: 9.5px; font-weight: 600; fill: var(--xios-sub); font-family: inherit; }
-.ig-trend .ig-xlb { font-size: 9.5px; font-weight: 600; fill: var(--xios-sub); font-family: inherit; }
+.ig-trend .ig-xlb { font-size: 10px; font-weight: 700; fill: var(--xios-ink); opacity: .68; font-family: inherit; letter-spacing: -.01em; }
 .ig-trend .ig-line { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ig-trend .ig-line.sale { stroke: #34c759; }
 .ig-trend .ig-line.jeonse { stroke: #0a84ff; }
@@ -1504,7 +1504,7 @@ html[data-theme="dark"] #v4poll .v4-poll-opt.is-lead { border-color: rgba(10,132
           ? '<span><i class="dl-dot" style="background:#f59e0b"></i>월세 (만원)</span><span><i class="dl-dot" style="background:#64748b"></i>보증금</span>'
           : '<span><i class="dl-dot" style="background:#16a34a"></i>매매</span><span><i class="dl-dot" style="background:#0ea5e9"></i>전세</span>';
       }
-      var W = 340, H = 200, padL = 50, padR = 12, padT = 50, padB = 26;
+      var W = 340, H = 200, padL = 50, padR = 18, padT = 50, padB = 28;
       var vals = [];
       pts.forEach(function (p) {
         if (isWolse) vals.push(p.wolse);
@@ -1545,11 +1545,19 @@ html[data-theme="dark"] #v4poll .v4-poll-opt.is-lead { border-color: rgba(10,132
         svg += series('sale', 'sale', 'S');
         svg += series('jeonse', 'jeonse', 'J');
       }
-      /* x축 라벨 */
-      pts.forEach(function (p, i) {
-        if (i === 0 || i === pts.length - 1 || i === Math.floor(pts.length / 2)) {
-          svg += '<text class="ig-xlb" x="' + xOf(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + esc(p.ym) + '</text>';
-        }
+      /* x축 라벨 — v497: 겹치지 않는 간격이면 모든 시점의 월을, 좁으면 처음·끝을 포함해 솎아서 표시 */
+      var plotW = W - padL - padR;
+      var maxLb = Math.max(2, Math.floor(plotW / 48) + 1);
+      var lbStep = Math.max(1, Math.ceil((pts.length - 1) / (maxLb - 1)));
+      var lbIdx = [];
+      for (var li = 0; li < pts.length; li += lbStep) lbIdx.push(li);
+      if (lbIdx[lbIdx.length - 1] !== pts.length - 1) {
+        if (pts.length - 1 - lbIdx[lbIdx.length - 1] < lbStep) lbIdx[lbIdx.length - 1] = pts.length - 1;
+        else lbIdx.push(pts.length - 1);
+      }
+      lbIdx.forEach(function (i) {
+        var lx = Math.min(Math.max(xOf(i), 16), W - 16);
+        svg += '<text class="ig-xlb" x="' + lx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(pts[i].ym) + '</text>';
       });
       /* 점 — 평소엔 흐리게, 크로스헤어가 오면 강조 */
       pts.forEach(function (p, i) {

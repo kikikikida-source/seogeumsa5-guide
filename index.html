@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=4960">
+  <link rel="stylesheet" href="css/sg5-main.css?v=4970">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v496";
+      window.SG5_BUILD_VERSION = "v497";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -15288,6 +15288,9 @@ window.SG5Share = (function () {
         var modal = $('sg5AptModal');
         if (!it || !modal) return;
         var prof = getAptProfile(it.name || '', it);
+        /* v497 — 매물 분포 기준 시점: 오늘 실거래 자료의 실제 확인일(checkedAt)에서 연.월만 표시 */
+        var asOfM = String(window.__sg5DailyCheckedAt || '').match(/(\d{4})[-.](\d{2})/);
+        var asOfYm = asOfM ? asOfM[1] + '.' + asOfM[2] : '';
         setText('aptModalDong', it.dong || prof.dong);
         setText('aptModalArea', it.area || prof.area);
         setText('aptModalTitle', it.name || '단지 상세');
@@ -15304,7 +15307,7 @@ window.SG5Share = (function () {
         var body = $('aptModalBody');
         body.innerHTML = ''
           + '<div class="apt-sec">'
-          + '  <div class="apt-sec-head"><h4>매물 분포</h4><span>' + esc(it.area || prof.area) + '</span></div>'
+          + '  <div class="apt-sec-head"><h4>매물 분포' + (asOfYm ? ' <em class="apt-asof">' + asOfYm + ' 기준</em>' : '') + '</h4><span>' + esc(it.area || prof.area) + '</span></div>'
           + '  <div class="apt-dist-bars" id="aptDistBars">' + distHtml + '</div>'
           + '  <div class="apt-dist-range"><span>' + esc(prof.range.split('~')[0].trim()) + '</span><span>' + esc((prof.range.split('~')[1] || '').trim()) + '</span></div>'
           + '  <dl class="apt-kv"><dt>가격분포</dt><dd>' + esc(prof.range) + '</dd><dt>매물수</dt><dd>' + prof.listings + '개</dd></dl>'
@@ -15435,6 +15438,7 @@ window.SG5Share = (function () {
           if (topWon > 0) setText('dlMonthMax', sg5ManwonLabel(topWon) + (topDong ? ' (' + topDong + ')' : ''));
         } catch (e) {}
         window.__sg5DailyItems = data.items;
+        window.__sg5DailyCheckedAt = data.checkedAt || data.date || '';
         refreshMainDailyChart();
         /* v369 — 바로 아래 'Apple Stocks · 오늘의 시황 미니 차트' 설명줄도 같은 실제 수치로 즉시 갱신
            (그래프 경로가 그대로면 미니 차트가 조기 반환해 칩만 새 값이 되던 문제) */
@@ -15445,6 +15449,7 @@ window.SG5Share = (function () {
 
         var html = '';
         window.__sg5DailyItems = data.items;
+        window.__sg5DailyCheckedAt = data.checkedAt || data.date || '';
         refreshMainDailyChart();
 
         /* v296 — 저장된 12월 요약 문장(daily.ref)을 화면에 낸다 */
@@ -37857,7 +37862,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v230-infographic.js?v=4840" defer></script>
 <script src="js/sg5-v231-applemaps.js?v=4940" defer></script>
 <script src="js/sg5-v231-features.js?v=233" defer></script>
-<script src="js/sg5-v233-ios.js?v=326" defer></script>
+<script src="js/sg5-v233-ios.js?v=497" defer></script>
 <script src="js/sg5-v233-news.js?v=454" defer></script>
 <script src="js/sg5-v235-r3a.js?v=4840" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=290" defer></script>
