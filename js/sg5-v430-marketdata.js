@@ -552,22 +552,38 @@
       s += '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="9.5" fill="' + col + '" opacity=".18"/>';
       s += '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="4.6" fill="' + col + '" stroke="var(--mda-card)" stroke-width="2"/>';
     }
-    /* 현재값 플로팅 캡슐 */
+    /* 현재값 플로팅 캡슐 — v499 · 마지막 점 할로(r 9.5)에서 왼쪽·위로 띄우고 선·마커 위에 그린다 */
     if (o.capsule) {
       var txt = o.capsule, cw2 = txt.length * 7.4 + 18, lp2 = pts[n - 1];
-      var cx2 = lp2[0] - cw2 - 10, cy2 = lp2[1] - 11;
-      if (cx2 < L) cx2 = L + 2;
-      if (cy2 < 2) cy2 = lp2[1] + 12;
+      var haloR = 9.5, capGap = 5;
+      /* 오른쪽 끝 = 점 중심 − 할로 반지름 − 간격 → 할로와 겹치지 않는다 */
+      var cx2 = lp2[0] - cw2 - haloR - capGap;
+      /* 위쪽으로 한 줄 올려 할로·추세선과 분리. 위가 모자라면 화면 위 끝에 붙인다(가로 간격은 유지) */
+      var cy2 = lp2[1] - haloR - capGap - 22;
+      if (cy2 < 2) cy2 = 2;
+      if (cx2 < L + 2) cx2 = L + 2;
       if (cx2 + cw2 > Wd - 2) cx2 = Wd - 2 - cw2;
       s += '<rect x="' + cx2.toFixed(1) + '" y="' + cy2.toFixed(1) + '" rx="11" ry="11" width="' + cw2.toFixed(1) + '" height="22" fill="' + col + '"/>';
       s += '<text x="' + (cx2 + cw2 / 2).toFixed(1) + '" y="' + (cy2 + 15).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" style="font-variant-numeric:tabular-nums">' + esc(txt) + '</text>';
     }
-    /* x축 라벨 (24px 안쪽으로 붙는 라벨은 건너뛴다) */
-    var xe = o.xevery || 1, keep = [], lastX = 1e9, k;
+    /* x축 라벨 — v499 · 두 라벨의 실제 폭 + 6px 이상 떨어질 때만 그린다(1년 끝 10월·11월 6px 붙음 해소) */
+    function lblHalfW(t) {
+      var q = String(t == null ? '' : t), w = 0;
+      for (var ci = 0; ci < q.length; ci++) w += /[가-힣]/.test(q.charAt(ci)) ? 10 : 5.8;
+      return w / 2;
+    }
+    var xe = o.xevery || 1, keep = [], lastX = 1e9, lastTxt = null, k;
     for (i = 0; i < n; i++) if (i % xe === 0 || i === n - 1) keep.push(i);
     for (k = keep.length - 1; k >= 0; k--) {
-      var lx = X(keep[k]);
-      if (k === keep.length - 1 || lastX - lx >= 24) { s += '<text x="' + lx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mda-axis)">' + esc(labels[keep[k]]) + '</text>'; lastX = lx; }
+      var lx = X(keep[k]), lt = String(labels[keep[k]] == null ? '' : labels[keep[k]]);
+      var lhalf = lblHalfW(lt);
+      var need = lastTxt == null ? 0 : (lhalf + lblHalfW(lastTxt) + 6);
+      if (lastTxt != null && lastX - lx < need) continue;
+      var tx = lx;
+      if (tx + lhalf > Wd - 2) tx = Math.max(L + lhalf, Wd - 2 - lhalf);
+      if (tx - lhalf < 1) tx = 1 + lhalf;
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mda-axis)">' + esc(lt) + '</text>';
+      lastX = tx; lastTxt = lt;
     }
     /* 스크러빙 레지스트리 */
     var items = [];

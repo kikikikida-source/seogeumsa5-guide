@@ -172,6 +172,12 @@
     '.v223-lbl{display:flex;align-items:baseline;gap:5px;margin:0 0 6px;font-size:.68rem;font-weight:800;color:var(--v5-sub);letter-spacing:-.02em}',
     '.v223-lbl em{font-style:normal;font-weight:700;font-size:.62rem;opacity:.85}',
     '.v223-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}',
+    /* v499 · 공동명의 설계표 — 내 권리가액 라벨 줄 + MY BOX 불러오기 + 기준 안내 */
+    '.v223-jn-lb{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}',
+    '.v223-jn-lb label{white-space:nowrap}',
+    '.v223-jn-lb .v185-btn{min-height:24px;height:24px;padding:0 7px;border-radius:7px;font-size:.6rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}',
+    '.v223-jn-hint{margin:6px 0 0;font-size:.64rem;line-height:1.5;color:var(--v5-sub);word-break:keep-all}',
+    '.v223-jn-hint b{color:var(--v5-ink);font-weight:800}',
     '.v223-field{display:flex;flex-direction:column;gap:4px;min-width:0}',
     '.v223-field label{font-size:.66rem;font-weight:800;color:var(--v5-sub);letter-spacing:-.02em}',
     '.v223-field input{width:100%;box-sizing:border-box;padding:10px 10px;border-radius:11px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-ink);font-family:inherit;font-size:.82rem;line-height:1.4;min-height:42px}',
@@ -588,7 +594,7 @@
     var box = myBox();
     var type = d.type && jtOf(d.type).k === d.type ? d.type : '84';
     var price = Number(d.price) || jtOf(type).price;
-    var right = Number(d.right) > 0 ? Number(d.right) : (box ? Number(box.right) : 0);
+    var right = Number(d.right) > 0 ? Number(d.right) : (box ? Number(box.right) : 200000000);  /* v499 — 다른 계산기와 같은 기본값 */
     var form = ['solo', 'couple', 'family'].indexOf(d.form) >= 0 ? d.form : 'couple';
     var years = ['lt2', '2to5', 'gte5'].indexOf(d.years) >= 0 ? d.years : '2to5';
     var gain = Number(d.gain) >= 0 ? Number(d.gain) : 300000000;
@@ -675,8 +681,9 @@
       + '  <div class="v223-seg v223-types" id="v223JnTypes" role="group" aria-label="희망 평형">' + typeChips + '</div>'
       + '  <div class="v223-grid2" style="margin-top:10px">'
       + '    <div class="v223-field"><label for="v223JnPrice">예상 분양가</label><input id="v223JnPrice" type="text" inputmode="numeric" autocomplete="off" value="' + num(st.price) + '"></div>'
-      + '    <div class="v223-field"><label for="v223JnRight">내 권리가액</label><input id="v223JnRight" type="text" inputmode="numeric" autocomplete="off" value="' + (st.right ? num(st.right) : '') + '" placeholder="MY BOX 값"></div>'
+      + '    <div class="v223-field"><div class="v223-jn-lb"><label for="v223JnRight">내 권리가액</label><button type="button" class="v185-btn sm ghost" id="v223JnMyBox">MY BOX</button></div><input id="v223JnRight" type="text" inputmode="numeric" autocomplete="off" value="' + (st.right ? num(st.right) : '') + '" placeholder="예: 200,000,000"></div>'
       + '  </div>'
+      + '  <p class="v223-jn-hint" id="v223JnHint">이 권리가액은 표의 <b>내 예상 분담금(분양가 − 권리가액)</b>에 반영됩니다.</p>'
       + '  <p class="v223-lbl" style="margin-top:10px">명의 형태</p>'
       + '  <div class="v223-seg" id="v223JnForm" role="group" aria-label="명의 형태">'
       + '    <button type="button" data-jf="solo"' + (st.form === 'solo' ? ' class="on"' : '') + '>단독명의</button>'
@@ -733,6 +740,10 @@
       rows.push('<div class="v223-tr"><div class="v223-td k">취득세<small>세대 기준 · 지분 무관</small></div>'
         + '<div class="v223-td v">' + won(r.acq) + '<em>동일</em></div>'
         + '<div class="v223-td v">' + won(r.acq) + '<em>지분별 납부</em></div></div>');
+      /* 내 예상 분담금 — v499 · 내 권리가액 입력이 표에 반영되는 자리 */
+      rows.push('<div class="v223-tr"><div class="v223-td k">내 예상 분담금<small>분양가 − 권리가액</small></div>'
+        + '<div class="v223-td v">' + won(r.burden) + '<em>공통</em></div>'
+        + '<div class="v223-td v">' + won(r.burden) + '<em>공통</em></div></div>');
       /* 보유기간 */
       rows.push('<div class="v223-tr"><div class="v223-td k">1주택 비과세<small>' + y.label + '</small></div>'
         + '<div class="v223-td v">' + y.exempt + '</div>'
@@ -773,6 +784,22 @@
           st.right = parseInt(digits(right.value), 10) || 0; jointSave(); paint();
         });
         right.addEventListener('blur', function () { if (st.right) right.value = num(st.right); });
+      }
+      var myBtn = $('v223JnMyBox');
+      if (myBtn) {
+        myBtn.addEventListener('click', function () {
+          var b = myBox();
+          var hint = $('v223JnHint');
+          if (b && Number(b.right) > 0) {
+            st.right = Number(b.right);
+            if (right) right.value = num(st.right);
+            jointSave(); paint();
+            if (hint) hint.innerHTML = 'MY BOX의 권리가액 <b>' + eok(st.right) + '원</b>을 불러와 표의 <b>내 예상 분담금</b>에 반영했습니다.';
+          } else if (hint) {
+            hint.innerHTML = '<b>MY BOX에 저장된 권리가액이 없어요.</b> 홈의 <b>평형·권리가액 30초 설정</b>을 먼저 해 주세요.';
+          }
+          try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+        });
       }
       if (gain) {
         gain.addEventListener('input', function () {

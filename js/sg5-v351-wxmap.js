@@ -451,7 +451,7 @@
         + iconSVG(v && v.c, ICON, c.id) + '</g>');
       out.push('<text class="wxm-lab" x="' + (g.x + lay.lx) + '" y="' + (g.y + lay.ly) + '" text-anchor="' + lay.a + '">'
         + '<tspan class="nm">' + esc(c.n) + '</tspan>'
-        + tempTspan(v) + '</text>');
+        + tempTspan(v, S.day === 0 && S.period === 'cur') + '</text>');
       out.push('</g>');
     });
     out.push('</g>');
@@ -463,7 +463,7 @@
     out.push('</svg>');
     return out.join('');
   }
-  function tempTspan(v) {
+  function tempTspan(v, isNow) {
     if (!v) return '';
     if (v.kind === 'day') {
       if (v.tmax == null && v.tmin == null) return '';
@@ -472,6 +472,8 @@
       return '<tspan class="tp day" dx="7">' + esc(lo + '/' + hi) + '</tspan>';
     }
     if (v.t == null) return '';
+    /* v499 — 현재 기온은 오늘 범위(최저/최고)와 다른 값이라 '지금'을 붙여 구분 */
+    if (isNow) return '<tspan class="tp now" dx="6">지금 ' + v.t + '°</tspan>';
     return '<tspan class="tp" dx="6">' + v.t + '°</tspan>';
   }
   function geoCity(id) {
@@ -555,6 +557,7 @@
     + '.wxm-lab .nm{font-size:37px;font-weight:700;letter-spacing:-.9px}'
     + '.wxm-lab .tp{font-size:40px;font-weight:800;letter-spacing:-1.1px}'
     + '.wxm-lab .tp.day{font-size:30px;font-weight:800}'
+    + '.wxm-lab .tp.now{font-size:28px;font-weight:800;letter-spacing:-.8px}'
     + '.wxm-note{padding:16px 14px 18px;font-size:11.5px;line-height:1.55;color:var(--wxm-ink2);font-weight:600}'
     + '.wxm-note b{font-weight:800}'
     + '.wxm-retry{margin-top:9px;border:0;background:var(--wxm-blue);color:#fff;font:inherit;font-size:12px;'
@@ -1167,6 +1170,13 @@
     shareSet: shareSet,
     shareCurrent: shareCurrent,
     state: function () { return { day: S.day, period: S.period, has: !!S.data, ts: S.ts }; },
+    /* v499 — 오늘의 신문 머리 기온이 전국날씨 스트립과 같은 값을 쓰도록 부산 오늘 최저/최고 제공 */
+    busanToday: function () {
+      var b = S.data && S.data.busan;
+      var d = b && b.days && b.days[0];
+      if (!d) return null;
+      return { tmin: d.tmin, tmax: d.tmax, cur: b.cur ? b.cur.t : null };
+    },
     refresh: function () { return fetchAll(); },
     ready: function () { return !!GEO; }
   };

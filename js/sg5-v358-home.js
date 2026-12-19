@@ -477,7 +477,7 @@
         '<div class="rv-sheet-grab" aria-hidden="true"></div>' +
         '<button class="rv-sheet-x" type="button" data-mysheet-close aria-label="닫기">✕</button>' +
         '<h2 class="sg5ms-t" id="sg5MySheetT">내 조건 설정</h2>' +
-        '<p class="sg5ms-s">평형과 권리가액만 넣으면 홈 카드·계산기·안전마진이 같은 값으로 맞춰집니다. 저장은 이 기기에만 됩니다.</p>' +
+        '<p class="sg5ms-s">평형·권리가액만 넣으면 홈·계산기·안전마진이 맞춰집니다</p>' +
         '<div id="sg5MySheetBody"></div>' +
         '<button type="button" class="sg5ms-more" data-mysheet-onb>처음이신가요? 30초 안내로 내 카드 3개 만들기 ›</button>' +
       '</div>';
