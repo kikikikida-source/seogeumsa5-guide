@@ -184,9 +184,11 @@ html:root body .sim-range { height: 44px; padding: 6px 0; box-sizing: border-box
     var nodes = sliceChildren(sec, from, null);
     if (!nodes.length) return;
     var rows = sec.querySelectorAll('#bxRows li').length;
+    var ZB = window.SG5_BUSAN_ZONES || [];
+    var polyN = ZB.filter(function (q) { return q.poly; }).length;
     mkFold('sg5BxFold',
       '단계·유형·구역 목록',
-      (rows || 385) + '곳 · 경계 227', sec, nodes, null);
+      (rows || ZB.length || 385) + '곳 · 경계 ' + polyN, sec, nodes, null);
   }
 
   /* ══ ④ 옆 구역 1:1 — 제목·설명은 그대로, 칩·비교표는 접기 ════════════ */
