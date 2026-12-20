@@ -23368,3 +23368,38 @@ html:root[data-theme="light"] body .dtl-badge.b-plan { color: #92400E !important
 /* 날씨 요약 '펼치기' 라벨 */
 html:root[data-theme="light"] body .wxm-cta { color: #0066CC !important; }
 html:root[data-theme="dark"] body .wxm-cta { color: #4DA3FF !important; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v503 · 아이콘 확대 — 자주 쓰는 메뉴 1.5배 · 그 밖의 모든 아이콘 1.2배
+   사용자 요청(2026-12-20): "자주쓰는메뉴 아이콘을 1.5배 더 키워도 되지 않을까?
+   그 밖의 모든 아이콘은 1.2배 키우고"
+   · 사이트 아이콘은 svg.ic 하나로 통일돼 있어 width/height 를 직접 고치는 대신
+     zoom 으로 한 겹 키운다. px·em·미디어쿼리·JS 주입 스타일(200곳 넘음)을
+     일일이 쫓지 않아도 되고, 글자 크기 설정(보통/크게/아주 크게)에도 함께 커진다.
+   · zoom 은 레이아웃 상자를 같이 키우므로 겹침·잘림 없이 제자리를 잡는다.
+   ══════════════════════════════════════════════════════════════════════ */
+svg.ic { zoom: 1.2; }
+/* 하단 탭바 — 아이콘이 21→25.2(zoom 28px)로 커진 만큼 위아래 패딩을 4px 줄여
+   유리 알약(내부 높이 44px) 안에 라벨까지 잘리지 않고 앉힌다 */
+:root[data-theme] .rv-tabbar .rv-tab { padding-top: 5px; padding-bottom: 3px; }
+
+/* ① 홈 `자주 쓰는 메뉴` — 박스 44→66 · 아이콘 23→34.5 (1.5배). 4열 유지 */
+:root[data-theme] .an-quick .an-q .an-q-ic { width: 66px; height: 66px; border-radius: 22px; }
+:root[data-theme] .an-quick .an-q .an-q-ic > svg.ic { zoom: 1.5; }
+@media (max-width: 380px) {
+  :root[data-theme] .an-quick .an-q .an-q-ic { width: 63px; height: 63px; border-radius: 21px; }
+}
+@media (min-width: 760px) {
+  :root[data-theme] .an-quick .an-q .an-q-ic { width: 75px; height: 75px; border-radius: 25px; }
+}
+
+/* ② svg.ic 가 아닌 맨몸 <svg> 아이콘들도 같은 1.2배 */
+.v256-toc svg { zoom: 1.2; }
+.sg5am-sic { zoom: 1.2; }
+.sg5am-sclr svg { zoom: 1.2; }
+.sg5-asm-entry svg { zoom: 1.2; }
+.sg5-rank-ico { width: 30px; height: 35px; }
+.sg5-rank-ico svg { zoom: 1.2; }
+#sg5Ptr svg { zoom: 1.2; }
+#jbFs svg { zoom: 1.2; }
+html:root body .um-card .um-bar #um3dBtn svg { zoom: 1.2; }
