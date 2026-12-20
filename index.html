@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5120">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5130">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v512";
+      window.SG5_BUILD_VERSION = "v513";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -24078,7 +24078,7 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5TenantComp', label: '세입자 몫', color: 'q-o', icon: 'i-v488-tenant', go: 'sg5TenantComp' },
       { id: 'sg5TempHome', label: '이주 4년 살 곳 비교', color: 'q-g', icon: 'i-v488-temphome', go: 'sg5TempHome' },
       { id: 'sg5HelpPath', label: '막혔을 때 창구 4단계', color: 'q-v', icon: 'i-v488-helppath', go: 'sg5HelpPath' },
-      /* v506 · 정관·도정법 검색 — 조합정관 71조 전문 + 도시정비법 33조 대조·적법 체크 */
+      /* v506 · 정관·도정법 검색 — 조합정관 71조 전문 + 도시정비법 167조·시행령 122조 대조·적법 체크 */
       { id: 'sg5CharterLaw', label: '정관·도정법 검색', color: 'q-b', icon: 'i-book-open', keys: '정관 도정법 도시정비법 도시 및 주거환경정비법 조합정관 법령 검색 적법 위배 총회 임원 대의원 시공사 분양 청산 정보공개 재무 ai 상담 ai상담', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw(); } }
     ];
     /* v358 · 자주 쓰는 메뉴 — 33개 5페이지 → 핵심 12개 1페이지(4×3)
@@ -38173,8 +38173,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v504-report.js?v=5040" defer></script>
 <!-- v505 · UI/UX 7대 고도화(구역 시트 다크 카드·대비·비교표·타임라인·홈 중복 정리·44px 요약·아이콘 얇게/정중앙) -->
 <script src="js/sg5-v505-uiux.js?v=5050" defer></script>
-<!-- v511 · 정관·도정법 AI 상담 — 실시간 Gemini 4단 법리 검토 + 공문·안내문·캡처 이미지 판독 + 4단 소제목 파싱 정밀화(본문 문장을 소제목으로 오인하지 않게) + 실패 시 로컬 폴백 · AI 사랑방 /api/chat 폴백 -->
-<script src="js/sg5-v511-charterlaw.js?v=5110" defer></script>
+<!-- v513 · 정관·도정법 AI 상담 — 정관 71조 전문 + 도정법 167조·시행령 122조 전체 맥락을 실시간 Gemini에 전달(멀티턴 대화·BUSY 재시도·로컬 폴백) · AI 사랑방형 채팅 화면(추천 질문 칩·말풍선·하단 고정 입력바) -->
+<script src="js/sg5-v513-charterlaw.js?v=5130" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
