@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v509 · 정관·도정법 검색 + AI 상담 — 실시간 Gemini 연동 + 이미지 판독 (2026-12-21)
+   v510 · 정관·도정법 검색 + AI 상담 — 실시간 Gemini 연동(v2 중계기 URL 교체) + 이미지 판독 (2026-12-21)
 
    ─ v509 추가 (검색 + LLM 하이브리드 RAG)
        · 입력된 사안(또는 첨부 이미지)에서 로컬 data/charter-law.json 의
@@ -36,11 +36,11 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v509cl) return;
-  window.__sg5v509cl = 1;
+  if (window.__sg5v510cl) return;
+  window.__sg5v510cl = 1;
 
-  /* 무료 Google Apps Script Gemini 중계기 (사용자 배포) */
-  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzYdFjrZ5sR0R0GxoLKx8ueEvp7J3BR9PpmV-J2GbdtPfMOTi3jKkogSnv_1_P9eIWCQA/exec';
+  /* 무료 Google Apps Script Gemini 중계기 (사용자 배포 · 버전 2 새 웹 앱 URL, v510에서 교체) */
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbyjYyrp_kLsLLlS9h8WTxMBH3R1gAe0XSOZg0vdgcMvBgF7DDMaaEc5BQzfORHf1Lq4_A/exec';
 
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
