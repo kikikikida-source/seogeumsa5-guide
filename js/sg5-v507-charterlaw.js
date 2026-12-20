@@ -1,21 +1,23 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v506 · 정관·도정법 검색 (2026-12-20)
+   v507 · 정관·도정법 검색 — 쟁점·문제점·대응 방향 중심 개편 (2026-12-20)
 
    ─ 데이터: data/charter-law.json
        · 서·금사 재정비촉진5구역 주택재개발 정비사업 조합 정관 71조 전문
          ((251207) 조합정관 · 26년도 정기총회 의결 · PDF 24쪽)
        · 도시 및 주거환경정비법(2026. 7. 1. 시행 · 법률 제21447호) 핵심 33조
          + 시행령 핵심 3조(제39조·제43조·제88조)
-       · 핵심 위배/적법 체크 21항목
+       · 실무 핵심 쟁점 시나리오 38항목 — 각 항목에 결론 배지(verdict) · 핵심 쟁점(issues) ·
+         예상 문제점·리스크(problems) · 대응 방향(action) 구조화
    ─ 여는 곳: 전체 메뉴(`정관·도정법 검색`) · 통합 검색 · `window.sg5OpenCharterLaw()`
    ─ 화면: 바텀시트(최대 720px) — 탭 [조합 정관] [도정법] [정관↔도정법 대조] [적법 체크]
            + 검색어 + 주제 칩 + 조문 전문(연결 조문으로 이동)
+           + 적법 체크 탭과 검색 결과 상단에 핵심 쟁점·예상 문제점·대응 방향 카드 표시
    ─ 기존 기능·레이아웃은 건드리지 않는다. 이 파일은 자체 시트만 만든다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v506cl) return;
-  window.__sg5v506cl = 1;
+  if (window.__sg5v507cl) return;
+  window.__sg5v507cl = 1;
 
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
@@ -32,9 +34,9 @@
 
   var CSS = `
 #sg5ClSheet{--cl-card:var(--sky-card,#FFFFFF);--cl-soft:var(--sky-card-3,#EFF7FC);--cl-mid:var(--sky-card-2,#F7FBFE);--cl-ink:var(--sky-ink,#0F172A);--cl-ink2:var(--sky-ink-2,#475569);--cl-pill:var(--sky-pill-bg,#0A1F44);--cl-pillfg:var(--sky-pill-fg,#FFFFFF);--cl-blue:var(--sky-cyan,#0EA5E9);
-  --cl-ok-bg:#E3F3E8;--cl-ok-fg:#11602C;--cl-warn-bg:#FFF1D2;--cl-warn-fg:#754700;--cl-gap-bg:#FCE6E6;--cl-gap-fg:#9C1C1C;
+  --cl-ok-bg:#E3F3E8;--cl-ok-fg:#11602C;--cl-warn-bg:#FFF1D2;--cl-warn-fg:#754700;--cl-gap-bg:#FCE6E6;--cl-gap-fg:#9C1C1C;--cl-law-bg:#E3F0FB;--cl-law-fg:#15507A;
   position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-end;justify-content:center;}
-html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7CE49A;--cl-warn-bg:rgba(255,204,0,.17);--cl-warn-fg:#FFD672;--cl-gap-bg:rgba(255,69,58,.2);--cl-gap-fg:#FFA39D;}
+html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7CE49A;--cl-warn-bg:rgba(255,204,0,.17);--cl-warn-fg:#FFD672;--cl-gap-bg:rgba(255,69,58,.2);--cl-gap-fg:#FFA39D;--cl-law-bg:rgba(10,132,255,.2);--cl-law-fg:#8CC8FF;}
 #sg5ClSheet[hidden]{display:none}
 #sg5ClSheet .cl-bg{position:absolute;inset:0;background:rgba(3,7,15,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
 #sg5ClSheet .cl-card{position:relative;width:100%;max-width:720px;height:92vh;max-height:92vh;display:flex;flex-direction:column;min-width:0;
@@ -87,8 +89,20 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
 #sg5ClSheet .cl-state.ok{background:var(--cl-ok-bg);color:var(--cl-ok-fg);}
 #sg5ClSheet .cl-state.warn{background:var(--cl-warn-bg);color:var(--cl-warn-fg);}
 #sg5ClSheet .cl-state.gap{background:var(--cl-gap-bg);color:var(--cl-gap-fg);}
+#sg5ClSheet .cl-state.law{background:var(--cl-law-bg);color:var(--cl-law-fg);}
 #sg5ClSheet .cl-chk .q{margin:4px 0 0;font-size:.78rem;font-weight:600;color:var(--cl-ink2);line-height:1.5;}
 #sg5ClSheet .cl-chk .sum{margin:9px 0 0;font-size:.85rem;font-weight:500;line-height:1.62;color:var(--cl-ink);}
+#sg5ClSheet .cl-blk{margin-top:10px;border-radius:12px;padding:10px 12px;min-width:0;}
+#sg5ClSheet .cl-blk h4{margin:0 0 5px;font-size:.77rem;font-weight:800;letter-spacing:-.01em;line-height:1.4;}
+#sg5ClSheet .cl-blk ul{margin:0;padding:0 0 0 15px;}
+#sg5ClSheet .cl-blk li{font-size:.79rem;font-weight:500;line-height:1.6;color:var(--cl-ink);margin:2px 0;}
+#sg5ClSheet .cl-blk.issues{background:var(--cl-soft);}
+#sg5ClSheet .cl-blk.issues h4{color:var(--cl-ink);}
+#sg5ClSheet .cl-blk.probs{background:var(--cl-gap-bg);}
+#sg5ClSheet .cl-blk.probs h4{color:var(--cl-gap-fg);}
+#sg5ClSheet .cl-blk.acts{background:var(--cl-ok-bg);}
+#sg5ClSheet .cl-blk.acts h4{color:var(--cl-ok-fg);}
+#sg5ClSheet .cl-sec-h{margin:4px 4px -2px;font-size:.78rem;font-weight:800;color:var(--cl-ink2);letter-spacing:-.01em;}
 #sg5ClSheet .cl-toggle{margin-top:10px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--cl-soft);color:var(--cl-ink);font-family:var(--sans,sans-serif);font-size:.78rem;font-weight:800;cursor:pointer;}
 #sg5ClSheet .cl-toggle:active{transform:scale(.97)}
 #sg5ClSheet .cl-chk .body{margin-top:9px;border-radius:12px;background:var(--cl-soft);padding:11px 13px;}
@@ -179,11 +193,11 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       var t = e.target;
       if (t.closest('[data-cl-close]')) { close(); return; }
       var sb = t.closest('[data-cl-scope]');
-      if (sb) { state.scope = sb.getAttribute('data-cl-scope'); state.detail = null; render(); return; }
+      if (sb) { state.scope = sb.getAttribute('data-cl-scope'); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var tg = t.closest('[data-cl-tag]');
-      if (tg) { state.tag = tg.getAttribute('data-cl-tag'); render(); return; }
+      if (tg) { state.tag = tg.getAttribute('data-cl-tag'); render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var ct = t.closest('[data-cl-cat]');
-      if (ct) { state.cat = ct.getAttribute('data-cl-cat'); render(); return; }
+      if (ct) { state.cat = ct.getAttribute('data-cl-cat'); render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var op = t.closest('[data-cl-open]');
       if (op) { state.detail = op.getAttribute('data-cl-open'); render(); try { bodyEl.scrollTop = 0; } catch (e1) {} return; }
       if (t.closest('.cl-back')) { state.detail = null; render(); return; }
@@ -193,10 +207,10 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
         var open = tl.getAttribute('aria-expanded') === 'true';
         tl.setAttribute('aria-expanded', open ? 'false' : 'true');
         b.hidden = open;
-        tl.textContent = open ? '기준 자세히 보기' : '기준 접기';
+        tl.textContent = open ? '근거 조문·세부 기준 보기' : '근거 조문·세부 기준 접기';
       }
     });
-    qEl.addEventListener('input', function () { state.q = qEl.value.trim(); state.detail = null; render(); });
+    qEl.addEventListener('input', function () { state.q = qEl.value.trim(); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} });
     D.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && sheet && !sheet.hidden) { if (state.detail) { state.detail = null; render(); } else close(); }
     });
@@ -259,19 +273,20 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     if (state.detail) { renderDetail(state.detail); return; }
     if (isCheck) { renderChecks(); return; }
     renderTags();
+    var relH = relatedChecksHtml();
     if (state.scope === 'charter') {
       var arr = DATA.charter.filter(function (a) { return matchTag(a) && matchQ(hayCharter(a), state.q); });
       if (state.q) arr = arr.slice().sort(function (x, y) { return sScore(y, state.q) - sScore(x, state.q) || x.no - y.no; });
-      cntEl.textContent = '조합 정관 ' + arr.length + '조 / 전체 ' + DATA.charter.length + '조';
-      bodyEl.innerHTML = (arr.length ? arr.map(charterItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>') +
+      cntEl.textContent = '조합 정관 ' + arr.length + '조 / 전체 ' + DATA.charter.length + '조' + (relatedCheckCount ? ' · 관련 쟁점 ' + relatedCheckCount + '건' : '');
+      bodyEl.innerHTML = relH + (arr.length ? arr.map(charterItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>') +
         (!state.q ? '<div class="cl-note">부칙: ' + esc(DATA.meta.bu) + '</div>' : '');
     } else if (state.scope === 'law') {
       var all = DATA.law.concat(DATA.decrees || []);
       var arr2 = all.filter(function (a) { return matchTag(a) && matchQ(a.no + ' ' + a.title + ' ' + a.kw + ' ' + a.summary + ' ' + a.text, state.q); });
       if (state.q) arr2 = arr2.slice().sort(function (x, y) { return sScore(y, state.q) - sScore(x, state.q) || x.no.localeCompare(y.no, 'ko', { numeric: true }); });
       var nLaw = arr2.filter(function (a) { return a.kind !== '시행령'; }).length, nDec = arr2.filter(function (a) { return a.kind === '시행령'; }).length;
-      cntEl.textContent = '도정법 ' + nLaw + '조 · 시행령 ' + nDec + '조';
-      bodyEl.innerHTML = arr2.length ? arr2.map(lawItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>';
+      cntEl.textContent = '도정법 ' + nLaw + '조 · 시행령 ' + nDec + '조' + (relatedCheckCount ? ' · 관련 쟁점 ' + relatedCheckCount + '건' : '');
+      bodyEl.innerHTML = relH + (arr2.length ? arr2.map(lawItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>');
     } else {
       var rows = [];
       DATA.charter.forEach(function (c) {
@@ -283,7 +298,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
         rows.push({ c: c, rels: rels });
       });
       cntEl.textContent = '정관↔도정법 대조 ' + rows.length + '쌍';
-      bodyEl.innerHTML = rows.length ? rows.map(function (r) {
+      bodyEl.innerHTML = relH + (rows.length ? rows.map(function (r) {
         var sides = r.rels.map(function (l) {
           var key = (l.kind === '시행령' ? 'd' : 'l') + l.no;
           return '<div class="cl-side"><b>' + (l.kind === '시행령' ? '시행령 ' : '도정법 ') + esc(l.no) + ' ' + esc(l.title) + '</b>' +
@@ -292,7 +307,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
         return '<div class="cl-cmp"><h3>정관 제' + r.c.no + '조 ' + esc(r.c.title) + '</h3><div class="cl-pair">' +
           '<div class="cl-side"><b>조합 정관 제' + r.c.no + '조</b><p>' + esc((r.c.text || '').replace(/\n/g, ' ')) + '</p>' +
           '<button type="button" class="cl-open" data-cl-open="c' + r.c.no + '">정관 전문 보기</button></div>' + sides + '</div></div>';
-      }).join('') : '<div class="cl-empty">연결된 대조 조문이 없어요. 검색어를 바꿔 보세요.</div>';
+      }).join('') : '<div class="cl-empty">연결된 대조 조문이 없어요. 검색어를 바꿔 보세요.</div>');
     }
   }
   function matchTag(a) { return state.tag === '전체' || (a.tags && a.tags.indexOf(state.tag) !== -1); }
@@ -357,7 +372,40 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     cntEl.textContent = isC ? '조합 정관 제' + a.no + '조' : (isD ? '시행령 ' : '도정법 ') + a.noLabel;
     bodyEl.innerHTML = html;
   }
+  var VERDICT_CLASS = { '위배 위험': 'gap', '절차·보완 필요': 'warn', '법 우선 적용': 'law', '조건부 적법': 'ok' };
   var STATE_LABEL = { ok: '정관·법 일치', warn: '보완·주의', gap: '법 우선' };
+  function vcls(c) { return VERDICT_CLASS[c.verdict] || c.state || 'warn'; }
+  function chkBlk(cls, label, items) {
+    var arr = Array.isArray(items) ? items : (items ? [items] : []);
+    if (!arr.length) return '';
+    return '<div class="cl-blk ' + cls + '"><h4>' + label + '</h4><ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+  }
+  function chkCard(c) {
+    return '<div class="cl-chk" data-chk="' + esc(c.id) + '">' +
+      '<div class="row1"><h3>' + esc(c.title) + '</h3><span class="cl-state ' + esc(vcls(c)) + '">' + esc(c.verdict || STATE_LABEL[c.state] || c.state) + '</span></div>' +
+      '<p class="q">' + esc(c.q) + '</p><p class="sum">' + esc(c.summary) + '</p>' +
+      chkBlk('issues', '🔍 핵심 쟁점', c.issues) +
+      chkBlk('probs', '⚠️ 예상 문제점·리스크', c.problems) +
+      chkBlk('acts', '✅ 대응 방향', c.action) +
+      '<button type="button" class="cl-toggle" aria-expanded="false">근거 조문·세부 기준 보기</button>' +
+      '<div class="body" hidden><ul>' + (c.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+      '<div class="cl-refs">' + refBtns(c) + '</div></div></div>';
+  }
+  var relatedCheckCount = 0;
+  function relatedChecksHtml() {
+    relatedCheckCount = 0;
+    if (!state.q || !DATA.checks) return '';
+    var parts = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '';
+    var hits = DATA.checks.filter(function (c) {
+      var hay = (c.title + ' ' + c.q + ' ' + c.summary + ' ' + c.cat + ' ' + c.verdict + ' ' + (c.issues || []).join(' ') + ' ' + (c.problems || []).join(' ') + ' ' + (c.action || []).join(' ')).toLowerCase();
+      for (var i = 0; i < parts.length; i++) if (hay.indexOf(parts[i]) === -1) return false;
+      return true;
+    }).slice(0, 3);
+    relatedCheckCount = hits.length;
+    if (!hits.length) return '';
+    return '<div class="cl-sec-h">관련 핵심 쟁점 ' + hits.length + '건</div>' + hits.map(chkCard).join('');
+  }
   function renderChecks() {
     if (!catEl.__built) {
       catEl.__built = 1;
@@ -371,15 +419,8 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       b.setAttribute('aria-pressed', b.getAttribute('data-cl-cat') === state.cat ? 'true' : 'false');
     });
     var arr = DATA.checks.filter(function (c) { return state.cat === '전체' || c.cat === state.cat; });
-    cntEl.textContent = '핵심 적법 체크 ' + arr.length + '항목';
-    bodyEl.innerHTML = arr.map(function (c) {
-      return '<div class="cl-chk" data-chk="' + esc(c.id) + '">' +
-        '<div class="row1"><h3>' + esc(c.title) + '</h3><span class="cl-state ' + esc(c.state) + '">' + (STATE_LABEL[c.state] || esc(c.state)) + '</span></div>' +
-        '<p class="q">' + esc(c.q) + '</p><p class="sum">' + esc(c.summary) + '</p>' +
-        '<button type="button" class="cl-toggle" aria-expanded="false">기준 자세히 보기</button>' +
-        '<div class="body" hidden><ul>' + c.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
-        '<div class="cl-refs">' + refBtns(c) + '</div></div></div>';
-    }).join('');
+    cntEl.textContent = '실무 핵심 쟁점 ' + arr.length + '항목';
+    bodyEl.innerHTML = arr.map(chkCard).join('');
   }
   function refBtns(c) {
     var h = '';
