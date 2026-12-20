@@ -162,9 +162,14 @@ html.sg5-v501-scroll-lock, html.sg5-v501-scroll-lock body {
 .arc-modal-bd, .arc-modal-backdrop .arc-bd {
   touch-action: none; overscroll-behavior: contain;
 }
-.rv-sheet-card, .a246-sheet-card, .news-modal, .sg5cm-panel, .att-modal, .sky-sheet-card {
+.rv-sheet-card, .a246-sheet-card, .news-modal, .sg5cm-panel, .att-modal, .sky-sheet-card,
+.jb-body, .jb-panel {
   overscroll-behavior: contain;
 }
+/* v505 — 구역 상세 시트(#jbSheet) 내부 스크롤 허용: v501 허용 목록에 .jb-body 가 빠져
+   터치 스와이프·휠이 전부 막히던 회귀 수정. 배경 잠금은 .jb-sheet 가 계속 담당한다. */
+.jb-body { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.jb-tblwrap { touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
 `;
 
   function injectCss() {
@@ -512,7 +517,7 @@ html.sg5-v501-scroll-lock, html.sg5-v501-scroll-lock body {
     }
     return null;
   }
-  var SCROLL_INNER = '.rv-sheet-card, .a246-sheet-card, .news-modal, .sg5cm-panel, .att-modal, .sky-sheet-card, .arc-modal, .sg5v-modal-box';
+  var SCROLL_INNER = '.rv-sheet-card, .a246-sheet-card, .news-modal, .sg5cm-panel, .att-modal, .sky-sheet-card, .arc-modal, .sg5v-modal-box, .jb-body, .jb-panel';
   function blockBg(e) {
     if (!lockState.on) return;
     var t = e.target;

@@ -106,6 +106,22 @@
     return norm(t || textOf(h));
   }
 
+  /* v505 — 제목 첫 문장이 분류 라벨(kicker)과 겹치면 되풀이를 뺀다.
+     예: 라벨 `주요 일정` + 제목 `주요 일정. 주변 입주 물량까지 한눈에.` → `주변 입주 물량까지 한눈에.`
+     라벨 `사업 지연 경과 (자동 계산)` + 제목 `지연 경과. 사업시행인가 이후 …` → `사업시행인가 이후 …` */
+  function dedupeTitle(k, t) {
+    if (!k || !t) return t;
+    var kk = k.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    var m = /^([^.·:—–]{2,22})\s*[.·:—–]\s*(.+)$/.exec(t);
+    if (!m) return t;
+    var lead = m[1].trim();
+    if (kk.indexOf(lead) >= 0) return m[2].trim();
+    /* 띄어쓰기 조각이 모두 라벨 안에 있으면 같은 말로 본다(예: `8단계 현황` ↔ `재개발 8단계 진행 현황`) */
+    var toks = lead.split(/\s+/).filter(function (x) { return x.length >= 2; });
+    if (toks.length && toks.every(function (x) { return kk.indexOf(x) >= 0; })) return m[2].trim();
+    return t;
+  }
+
   function sync(sec) {
     var row = sec.querySelector(':scope > .sg5row');
     if (!row) return;
@@ -113,7 +129,7 @@
     row.setAttribute('aria-expanded', open ? 'true' : 'false');
     var kEl = row.querySelector('.sg5row-k');
     var hEl = row.querySelector('.sg5row-h');
-    var k = secKick(sec), t = secTitle(sec);
+    var k = secKick(sec), t = dedupeTitle(k, secTitle(sec));
     if (kEl) {
       if (kEl.textContent !== k) kEl.textContent = k;
       kEl.style.display = k ? '' : 'none';
