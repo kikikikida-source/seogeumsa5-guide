@@ -1,5 +1,18 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v508 · 정관·도정법 검색 + AI 상담 (2026-12-20)
+   v509 · 정관·도정법 검색 + AI 상담 — 실시간 Gemini 연동 + 이미지 판독 (2026-12-21)
+
+   ─ v509 추가 (검색 + LLM 하이브리드 RAG)
+       · 입력된 사안(또는 첨부 이미지)에서 로컬 data/charter-law.json 의
+         정관 최대 4조 · 도정법/시행령 최대 4조 · 실무 쟁점 최대 2건 원문을 먼저 뽑아
+         GAS Gemini 중계기(무료)로 systemInstruction + contents 를 전송
+       · 시스템 프롬프트: 4단 법리 프레임(상위법 위반·정관 구속력 / 형사처벌·행정제재 /
+         민사·행정상 효력 다툼 / 실무 확인 포인트·대응 방향), 마크다운 금지
+       · 📷 공문·안내문·캡처 이미지 첨부(1280px 이하 JPEG inlineData) + 썸네일·삭제
+       · 응답: `🤖 Gemini 실시간 AI 법률 검토 · {model}` 배지 + 근거 조문 버튼
+       · 실패·시간 초과·한도 초과 시 기존 로컬 38개 쟁점 매칭 엔진으로 자동 폴백 + 안내
+       · `AI 사랑방` 도 /api/chat 실패 시 이 중계기로 폴백(window.sg5AiChatFetch)
+
+   ─ v508 · 정관·도정법 검색 + AI 상담 (2026-12-20)
 
    ─ 데이터: data/charter-law.json
        · 서·금사 재정비촉진5구역 주택재개발 정비사업 조합 정관 71조 전문
@@ -23,14 +36,23 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v507cl) return;
-  window.__sg5v507cl = 1;
+  if (window.__sg5v509cl) return;
+  window.__sg5v509cl = 1;
+
+  /* 무료 Google Apps Script Gemini 중계기 (사용자 배포) */
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzYdFjrZ5sR0R0GxoLKx8ueEvp7J3BR9PpmV-J2GbdtPfMOTi3jKkogSnv_1_P9eIWCQA/exec';
 
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
   var CH_BY_NO = {}, LAW_BY_NO = {}, ALL_BY_KEY = {}, REL = {};
   var state = { scope: 'charter', tag: '전체', q: '', cat: '전체', detail: null,
-    aiQ: '', aiBusy: false, aiStep: 0, aiResult: null, aiRunId: 0, aiErr: '', aiCopyDone: false };
+    aiQ: '', aiBusy: false, aiStep: 0, aiElapsed: 0, aiResult: null, aiRunId: 0, aiErr: '', aiCopyDone: false,
+    aiImg: null, aiImgBusy: false };
+  var aiIv = null, aiTos = [];
+  function clearAiTimers() {
+    if (aiIv) { clearInterval(aiIv); aiIv = null; }
+    aiTos.forEach(function (t) { clearTimeout(t); }); aiTos = [];
+  }
   var sheet = null, card = null, bodyEl = null, qEl = null, cntEl = null, tagEl = null, scopeEl = null, catEl = null;
   var lastFocus = null;
 
@@ -214,6 +236,24 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
 #sg5ClSheet .clai-btn.primary{background:var(--cl-pill);color:var(--cl-pillfg);}
 #sg5ClSheet .clai-btn:active{transform:scale(.98)}
 #sg5ClSheet .clai-note{margin:0 3px 2px;font-size:.72rem;font-weight:600;line-height:1.5;color:var(--cl-ink2);}
+/* ══ v509 · Gemini 실시간 + 이미지 첨부 ══ */
+#sg5ClSheet .clai-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;}
+#sg5ClSheet .clai-imgbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:0;border-radius:12px;padding:0 14px;background:var(--cl-card);color:var(--cl-ink);box-shadow:inset 0 0 0 1.5px var(--cl-law-bg);font-family:var(--sans,sans-serif);font-size:.8rem;font-weight:800;letter-spacing:-.01em;cursor:pointer;width:100%;text-align:center;}
+#sg5ClSheet .clai-imgbtn:active{transform:scale(.98)}
+#sg5ClSheet .clai-imgprev{display:flex;align-items:center;gap:9px;border-radius:12px;background:var(--cl-card);padding:6px 8px 6px 6px;min-width:0;max-width:100%;}
+#sg5ClSheet .clai-imgprev[hidden]{display:none}
+#sg5ClSheet .clai-imgthumb{width:58px;height:58px;flex:0 0 58px;border-radius:9px;object-fit:cover;background:var(--cl-soft);display:block;}
+#sg5ClSheet .clai-imgmeta{flex:1 1 auto;min-width:0;font-size:.76rem;font-weight:700;color:var(--cl-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#sg5ClSheet .clai-imgmeta small{display:block;font-size:.66rem;font-weight:600;color:var(--cl-ink2);margin-top:2px;}
+#sg5ClSheet .clai-imgx{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:10px;background:var(--cl-soft);color:var(--cl-ink);font-size:1rem;font-weight:800;line-height:1;cursor:pointer;}
+#sg5ClSheet .clai-imgx:active{transform:scale(.96)}
+#sg5ClSheet .clai-elapsed{margin-top:2px;font-size:.72rem;font-weight:700;color:var(--cl-ink2);}
+#sg5ClSheet .clai-gbadge{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--cl-law-bg);color:var(--cl-law-fg);font-size:.72rem;font-weight:800;letter-spacing:-.02em;max-width:100%;}
+#sg5ClSheet .clai-qimg{display:block;max-width:170px;max-height:130px;border-radius:10px;margin-top:8px;object-fit:cover;background:var(--cl-soft);}
+#sg5ClSheet .clai-gtxt{margin:0;font-size:.87rem;font-weight:500;line-height:1.72;color:var(--cl-ink);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;}
+#sg5ClSheet .clai-concl .clai-gtxt{margin-top:9px;font-weight:600;}
+#sg5ClSheet .clai-fb{margin:0;border-radius:12px;background:var(--cl-warn-bg);color:var(--cl-warn-fg);padding:11px 13px;font-size:.78rem;font-weight:700;line-height:1.55;}
+#sg5ClSheet .clai-fb b{display:block;font-weight:800;margin-bottom:2px;}
 @media (min-width: 760px){ #sg5ClSheet .cl-card{height:88vh;max-height:88vh;margin-bottom:24px;border-radius:22px;} #sg5ClSheet{align-items:center;} }
 `;
   function injectCss() {
@@ -288,19 +328,20 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       if (sb) { state.scope = sb.getAttribute('data-cl-scope'); state.detail = null; state.aiCopyDone = false; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       /* v508 · AI 상담 */
       var aic = t.closest('[data-cl-ai-chip]');
-      if (aic) { state.aiQ = aic.getAttribute('data-cl-ai-chip') || aic.textContent; startConsult(state.aiQ); return; }
+      if (aic) { state.aiImg = null; state.aiQ = aic.getAttribute('data-cl-ai-chip') || aic.textContent; startConsult(state.aiQ); return; }
       var aih = t.closest('[data-cl-ai-hist]');
-      if (aih) { state.aiQ = aih.getAttribute('data-cl-ai-hist') || ''; startConsult(state.aiQ); return; }
+      if (aih) { state.aiImg = null; state.aiQ = aih.getAttribute('data-cl-ai-hist') || ''; startConsult(state.aiQ); return; }
+      if (t.closest('#sg5ClAiImgX')) { state.aiImg = null; state.aiErr = ''; render(); return; }
       if (t.closest('[data-cl-ai-clearhist]')) { clearHistory(); render(); return; }
       if (t.closest('#sg5ClAiGo')) { submitConsult(); return; }
       if (t.closest('[data-cl-ai-copy]')) { copyCurrent(); return; }
-      if (t.closest('[data-cl-ai-again]')) { state.aiResult = null; state.aiBusy = false; state.aiCopyDone = false; state.aiQ = ''; state.aiErr = ''; render(); try { bodyEl.scrollTop = 0; } catch (e2) {} focusAiInput(); return; }
-      if (t.closest('[data-cl-ai-edit]')) { state.aiResult = null; state.aiBusy = false; state.aiCopyDone = false; state.aiErr = ''; render(); try { bodyEl.scrollTop = 0; } catch (e3) {} focusAiInput(); return; }
+      if (t.closest('[data-cl-ai-again]')) { state.aiResult = null; state.aiBusy = false; state.aiCopyDone = false; state.aiQ = ''; state.aiErr = ''; state.aiImg = null; clearAiTimers(); render(); try { bodyEl.scrollTop = 0; } catch (e2) {} focusAiInput(); return; }
+      if (t.closest('[data-cl-ai-edit]')) { state.aiResult = null; state.aiBusy = false; state.aiCopyDone = false; state.aiErr = ''; clearAiTimers(); render(); try { bodyEl.scrollTop = 0; } catch (e3) {} focusAiInput(); return; }
       var air = t.closest('[data-cl-ai-askid]');
       if (air) {
         var aid = air.getAttribute('data-cl-ai-askid'), hitc = null;
         (DATA && DATA.checks || []).forEach(function (c0) { if (c0.id === aid) hitc = c0; });
-        if (hitc) { state.aiQ = hitc.q; startConsult(hitc.q); }
+        if (hitc) { state.aiImg = null; state.aiQ = hitc.q; startConsult(hitc.q); }
         return;
       }
       var tg = t.closest('[data-cl-tag]');
@@ -322,6 +363,13 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     qEl.addEventListener('input', function () { state.q = qEl.value.trim(); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} });
     bodyEl.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'sg5ClAiQ') { state.aiQ = e.target.value; if (state.aiErr) { state.aiErr = ''; var er = sheet.querySelector('.clai-err'); if (er) { er.hidden = true; er.textContent = ''; } } }
+    });
+    bodyEl.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'sg5ClAiFile') {
+        var f = e.target.files && e.target.files[0];
+        try { e.target.value = ''; } catch (e0) {}
+        if (f) pickImage(f);
+      }
     });
     bodyEl.addEventListener('keydown', function (e) {
       if (e.target && e.target.id === 'sg5ClAiQ' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
@@ -379,6 +427,9 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     state.detail = null;
     state.aiRunId++;
     state.aiBusy = false;
+    state.aiImg = null;
+    state.aiImgBusy = false;
+    clearAiTimers();
     D.documentElement.style.overflow = '';
     D.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -945,13 +996,12 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     } catch (e) { return ''; }
   }
 
-  /* ── AI 상담 화면 ─────────────────────────────────────────── */
+  /* ── AI 상담 화면 (v509 · Gemini 실시간 + 로컬 폴백) ───────── */
   var AI_STEPS = [
-    '사안의 핵심 낱말을 정리하고 있어요',
-    '조합 정관 71조 · 도정법 33조에서 근거 조문을 찾고 있어요',
-    '쟁점과 리스크, 대응 방향을 풀어 쓰고 있어요'
+    '질문에서 핵심 낱말과 첨부 이미지를 정리하고 있어요',
+    '정관 71조 · 도정법 33조·시행령 3조에서 근거 조문 원문을 찾고 있어요',
+    '실시간 Gemini AI가 4단 법리로 검토하고 있어요'
   ];
-  var AI_SUB_DEFAULT = '';
   function aiSubText() {
     if (!DATA) return '정관·도정법 자료를 불러오는 중…';
     return '서금사5구역 조합정관 ' + DATA.charter.length + '조 · 도시정비법 ' + DATA.law.length + '조(2026. 7. 1. 시행) · 시행령 ' + (DATA.decrees || []).length + '조';
@@ -960,18 +1010,23 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var hist = readHistory();
     var qq = DATA.quickCases || [];
     var h = '<div class="clai-wrap">';
-    h += '<div class="clai-hero"><span class="clai-kicker">⚖️ 정관·도정법 AI 비서</span>' +
-      '<h3>궁금한 사안을 적으면 정관과 도정법을 대조해 상담해 드려요</h3>' +
-      '<p>조합 정관 71조 · 도시정비법 33조 · 시행령 3조와 실무 쟁점 38건을 바탕으로 결론, 쟁점, 리스크, 대응 단계, 근거 조문까지 정리합니다. 외부 서버로 보내지 않고 이 기기에서만 동작합니다.</p></div>';
-    h += '<div class="clai-form"><label class="clai-talabel" for="sg5ClAiQ"><span>상담할 사안</span><small>자유롭게 적어 주세요</small></label>' +
-      '<div class="clai-tabox"><textarea id="sg5ClAiQ" class="clai-ta" rows="3" maxlength="400" enterkeyhint="send" aria-label="상담할 사안" placeholder="예: 조합장이 관리처분계획인가 전에 구역 밖으로 이사하면 어떻게 되나요?">' + esc(state.aiQ || '') + '</textarea></div>';
+    h += '<div class="clai-hero"><span class="clai-kicker">🤖 Gemini 실시간 법률 AI 비서</span>' +
+      '<h3>정관·도정법을 대조해 4단 법리로 검토해 드려요</h3>' +
+      '<p>조합 정관 71조 · 도시정비법 33조 · 시행령 3조 원문에서 근거 조문을 먼저 찾고, 무료 Gemini AI가 ① 상위법 위반·정관 구속력 ② 형사처벌·행정제재 가능성 ③ 민사·행정상 효력 다툼 리스크 ④ 실무 확인 포인트·대응 방향으로 실시간 검토합니다. 공문·안내문·캡처 이미지를 올리면 사진 속 내용까지 직접 읽어 분석해요. 연결이 어려우면 이 기기의 로컬 매칭 엔진으로 자동 전환합니다.</p></div>';
+    h += '<div class="clai-form"><label class="clai-talabel" for="sg5ClAiQ"><span>상담할 사안</span><small>글로 적거나 사진 첨부</small></label>' +
+      '<div class="clai-tabox"><textarea id="sg5ClAiQ" class="clai-ta" rows="3" maxlength="400" enterkeyhint="send" aria-label="상담할 사안" placeholder="예: 정관에 이사회 의결이 규정되어 있더라도 도정법상 총회 소집권이나 해임총회 특례만으로 처벌·제재 불가가 맞나요?">' + esc(state.aiQ || '') + '</textarea></div>';
     if (qq.length) {
       h += '<div class="clai-chips" aria-label="자주 묻는 상담 질문">' + qq.map(function (q) {
         return '<button type="button" class="clai-chip" data-cl-ai-chip="' + esc(q) + '" title="' + esc(q) + '">' + esc(q) + '</button>';
       }).join('') + '</div>';
     }
+    h += '<input type="file" id="sg5ClAiFile" class="clai-file" accept="image/*" aria-label="공문·안내문·캡처 이미지 첨부">' +
+      '<label class="clai-imgbtn" for="sg5ClAiFile">📷 공문·안내문·캡처 이미지 첨부</label>';
+    if (state.aiImg) {
+      h += '<div class="clai-imgprev" id="sg5ClAiImgPrev"><img class="clai-imgthumb" src="' + esc(state.aiImg.dataUrl) + '" alt="첨부한 이미지 미리보기"><span class="clai-imgmeta">' + esc(state.aiImg.name) + '<small>' + state.aiImg.w + '×' + state.aiImg.h + ' · 이미지 단독 판독 가능</small></span><button type="button" class="clai-imgx" id="sg5ClAiImgX" aria-label="첨부 이미지 삭제">✕</button></div>';
+    }
     h += '<p class="clai-err" id="sg5ClAiErr" role="alert"' + (state.aiErr ? '>' + esc(state.aiErr) : ' hidden>') + '</p>';
-    h += '<button type="button" class="clai-go" id="sg5ClAiGo">⚖️ AI 비서에게 상담받기</button></div>';
+    h += '<button type="button" class="clai-go" id="sg5ClAiGo">🤖 Gemini AI에게 법률 검토 받기</button></div>';
     if (hist.length) {
       h += '<div class="clai-hist"><div class="clai-hist-h"><b>최근 상담</b><button type="button" class="clai-hist-clear" data-cl-ai-clearhist>기록 지우기</button></div><div class="clai-hist-list">' +
         hist.slice(0, 5).map(function (it) {
@@ -983,18 +1038,282 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
   }
   function loadingHtml(step) {
     var h = '<div class="clai-wrap"><div class="clai-load" role="status" aria-live="polite">' +
-      '<div class="clai-load-t"><span class="clai-spin" aria-hidden="true"></span>AI 비서가 상담을 준비하고 있어요</div>';
+      '<div class="clai-load-t"><span class="clai-spin" aria-hidden="true"></span>Gemini AI가 법률 검토를 하고 있어요</div>';
     for (var i = 0; i < AI_STEPS.length; i++) {
       var cls = i < step ? ' done' : (i === step ? ' on' : '');
       var mark = i < step ? '✓' : (i === step ? '·' : '');
       h += '<div class="clai-step' + cls + '"><span class="dot" aria-hidden="true">' + mark + '</span><span>' + esc(AI_STEPS[i]) + '</span></div>';
     }
+    h += '<div class="clai-elapsed">Gemini 응답을 기다리는 중 · ' + (state.aiElapsed || 0) + '초</div>';
     h += '</div></div>';
     return h;
   }
-  function buildReportHtml(rep) {
+  function refreshLoading() {
+    if (state.scope === 'ai' && sheet && !sheet.hidden && state.aiBusy && bodyEl) {
+      try { bodyEl.innerHTML = loadingHtml(state.aiStep); } catch (e) {}
+    }
+  }
+
+  /* ══ v509 · RAG 검색 — 로컬 자료에서 근거 조문 원문 뽑기 ══ */
+  function clipText(t, max) {
+    var s = String(t || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    if (s.length <= max) return s;
+    return s.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+  }
+  function retrieveContext(raw) {
+    var out = { charter: [], law: [], checks: [], refs: [], related: null };
+    var q = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!q || !DATA) return out;
+    var res = null, direct = [];
+    try { res = findBest(q); direct = findDirectRefs(q); } catch (e) { return out; }
+    var seen = {}, chK = [], lwK = [];
+    function addC(k) { if (!k || seen[k] || !ALL_BY_KEY[k] || k.charAt(0) !== 'c' || chK.length >= 4) return; seen[k] = 1; chK.push(k); }
+    function addL(k) { if (!k || seen[k] || !ALL_BY_KEY[k] || k.charAt(0) === 'c' || lwK.length >= 4) return; seen[k] = 1; lwK.push(k); }
+    direct.forEach(function (k) { if (k.charAt(0) === 'c') addC(k); else addL(k); });
+    var topArt = res.arts[0] ? res.arts[0].s : 0;
+    var minS = Math.max(2.0, Math.min(3.4, topArt * 0.45));
+    res.arts.forEach(function (a) {
+      if (a.s >= minS) { if (a.kind === 'c') addC(a.key); else addL(a.key); }
+    });
+    out.charter = chK; out.law = lwK;
+    var topChk = res.checks[0];
+    if (topChk && topChk.s >= 3.2) {
+      out.checks.push(topChk.id);
+      var sec = res.checks[1];
+      if (sec && sec.s >= Math.max(4.0, topChk.s * 0.82)) out.checks.push(sec.id);
+    }
+    chK.concat(lwK).forEach(function (k) { out.refs.push({ key: k, label: refLabel(k) }); });
+    if (out.checks.length) {
+      var c0 = null;
+      (DATA.checks || []).forEach(function (c) { if (c.id === out.checks[0]) c0 = c; });
+      if (c0) out.related = { id: c0.id, title: c0.title, summary: c0.summary };
+    }
+    return out;
+  }
+  function articleIndexText() {
+    if (!DATA) return '';
+    var ch = (DATA.charter || []).filter(function (a) { return !a.deleted; }).map(function (a) { return '제' + a.no + '조 ' + a.title; }).join(', ');
+    var lw = (DATA.law || []).map(function (a) { return String(a.no).replace(/^제/, '') + ' ' + a.title; }).join(', ');
+    var dc = (DATA.decrees || []).map(function (a) { return String(a.no).replace(/^영\s*/, '') + ' ' + a.title; }).join(', ');
+    return '정관(' + (DATA.charter || []).length + '조): ' + ch + '\n도정법: ' + lw + (dc ? '\n시행령: ' + dc : '');
+  }
+  function systemPromptText(ctx) {
+    var L = [];
+    L.push('당신은 서금사5구역 주택재개발 정비사업 조합(부산 금정구 서·금사 재정비촉진5구역, 조합원 약 2,301명)의 조합정관과 도시 및 주거환경정비법에 정통한 법률 검토 AI 비서입니다.');
+    L.push('기준 자료: 서금사5구역 조합정관(2026년 정기총회 의결본, 전문 71조)과 현행 도시 및 주거환경정비법(2026. 7. 1. 시행) 및 같은 법 시행령입니다. 아래 제공된 조문 원문과 조문 색인을 최우선 근거로 삼아 한국어로 답하세요.');
+    L.push('');
+    L.push('[답변 형식 — 반드시 아래 4가지 관점을 번호와 소제목으로 나누어 논리적이고 상세하게 설명]');
+    L.push('0. 질문에 대한 결론을 1~2문장으로 먼저 제시(맞음/틀림/조건부 등 명확하게).');
+    L.push('1. 상위법 위반 여부와 정관의 구속력 — 정관 규정이 도정법·시행령의 강행규정에 위배되는지, 위배될 때 정관 규정과 그에 따른 이사회·총회 의결이 법에 우선되는지, 정관이 조합과 조합원을 구속하는 범위를 설명.');
+    L.push('2. 형사처벌·행정제재(과태료·시정명령) 가능성 — 형사처벌은 열거주의 원칙에 따라 법에 처벌 조항이 명시된 경우에만 가능하다는 점을 기준으로, 도정법상 처벌 조항이 있는지, 시정명령·과태료 등 행정제재는 별도 위반 행위와 결합될 때 가능한지 구분해 설명.');
+    L.push('3. 민사·행정상 효력 다툼(실질적 리스크) — 총회 결의 무효·취소 소송, 집행정지, 직무집행정지 가처분, 구청 인가 취소·보류 등 실제로 벌어질 수 있는 분쟁과 승패 가능성을 설명.');
+    L.push('4. 서금사5구역 정관·도정법 기준 실무 확인 포인트 및 대응 방향 — 조합 실무에서 확인해야 할 조문·서류·절차와 단계별 대응 방향을 구체적으로 제시.');
+    L.push('');
+    L.push('[작성 규칙]');
+    L.push('- 마크다운 기호(**, ##, ###, ---, *, 백틱)를 절대 쓰지 마세요. 일반 텍스트와 숫자·줄바꿈만 사용합니다.');
+    L.push('- 각 관점은 "1. 상위법 위반 여부와 정관의 구속력"처럼 번호와 제목으로 시작하고, 그 아래에 설명을 이어 갑니다.');
+    L.push('- 근거 조문은 "정관 제○조", "도정법 제○조", "시행령 제○조"처럼 정확히 표기합니다. 아래 조문 색인과 원문에 없는 조문 번호는 추측하지 말고, 확인이 필요하다고 적으세요.');
+    L.push('- 질문이 특정 조문·규정의 해석(예: "~만으로 처벌·제재 불가가 맞나요?")이라면 그 명제가 맞는지 틀리는지를 분명히 판단하세요.');
+    L.push('- 첨부 이미지가 있으면 먼저 사진 속 공문·안내문·캡처의 제목·발신처·날짜·핵심 문구·요구사항을 판독해 요약하고, 그 문서 내용의 쟁점·문제점을 같은 4가지 관점으로 분석하세요.');
+    L.push('- 전체 분량은 2,500자 내외로 충실하게 쓰고, 마지막에 이 검토는 참고용이며 개별 사안은 법률 전문가·금정구청 확인이 필요하다는 문장을 한 줄 덧붙이세요.');
+    L.push('');
+    L.push('[조문 색인 — 번호와 제목]');
+    L.push(articleIndexText());
+    if (ctx && ctx.charter && ctx.charter.length) {
+      L.push('');
+      L.push('[이번 질문과 관련해 검색된 서금사5구역 조합 정관 원문]');
+      ctx.charter.forEach(function (k) {
+        var a = ALL_BY_KEY[k]; if (!a) return;
+        L.push('■ 정관 제' + a.no + '조 ' + a.title + ' (' + (a.chapter || '') + ')');
+        L.push(clipText(a.text, 1200));
+        L.push('');
+      });
+    }
+    if (ctx && ctx.law && ctx.law.length) {
+      L.push('[이번 질문과 관련해 검색된 도정법·시행령 원문]');
+      ctx.law.forEach(function (k) {
+        var a = ALL_BY_KEY[k]; if (!a) return;
+        L.push('■ ' + (k.charAt(0) === 'd' ? '도시정비법 시행령 ' : '도시 및 주거환경정비법 ') + (a.noLabel || a.no) + ' ' + a.title);
+        if (a.summary) L.push('요지: ' + clipText(a.summary, 400));
+        L.push(clipText(a.text, 2000));
+        L.push('');
+      });
+    }
+    if (ctx && ctx.checks && ctx.checks.length) {
+      L.push('[참고 — 이 사안과 관련된 실무 쟁점 시나리오]');
+      ctx.checks.forEach(function (id) {
+        var c = null;
+        (DATA.checks || []).forEach(function (x) { if (x.id === id) c = x; });
+        if (!c) return;
+        L.push('■ ' + c.title + ' (' + (c.verdict || '') + ')');
+        L.push('질문: ' + c.q);
+        L.push('요약: ' + c.summary);
+        if (c.issues && c.issues.length) L.push('쟁점: ' + c.issues.join(' / '));
+        if (c.problems && c.problems.length) L.push('문제점: ' + c.problems.join(' / '));
+        if (c.action && c.action.length) L.push('대응: ' + c.action.join(' / '));
+        L.push('');
+      });
+    }
+    return L.join('\n');
+  }
+  function buildGeminiBody(q, img, ctx) {
+    var sys = systemPromptText(ctx);
+    var txt;
+    if (q) {
+      txt = '질문: ' + q + (img ? '\n\n첨부된 이미지(공문·안내문·캡처)도 판독하여 그 내용을 함께 분석해 주세요.' : '');
+    } else if (img) {
+      txt = '첨부한 이미지 속 공문·안내문(또는 캡처)을 판독해 어떤 문서이고 핵심 내용이 무엇인지 먼저 요약한 뒤, 서금사5구역 조합정관과 도정법 기준으로 쟁점과 문제점을 위 4단 법리 프레임으로 분석해 주세요.';
+    } else {
+      return null;
+    }
+    var parts = [{ text: txt }];
+    if (img && img.data) parts.push({ inlineData: { mimeType: img.mimeType || 'image/jpeg', data: img.data } });
+    return { systemInstruction: sys, contents: [{ role: 'user', parts: parts }] };
+  }
+  function gasCall(body, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = null, to = null, done = false;
+      function fin(fn, val) { if (done) return; done = true; if (to) clearTimeout(to); fn(val); }
+      try { ctrl = new AbortController(); } catch (e) {}
+      var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' };
+      if (ctrl) {
+        opts.signal = ctrl.signal;
+        to = setTimeout(function () { try { ctrl.abort(); } catch (e0) {} var er = new Error('timeout'); er.code = 'timeout'; fin(reject, er); }, timeoutMs || 90000);
+      }
+      fetch(GAS_URL, opts).then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.code = 'http'; fin(reject, e); return null; }
+        return r.text().then(function (txt) {
+          var data = null;
+          try { data = JSON.parse(txt); } catch (e2) { var ep = new Error('relay_parse'); ep.code = 'parse'; fin(reject, ep); return; }
+          if (!data || data.ok !== true || !data.reply) { var er2 = new Error(String((data && data.error) || 'empty')); er2.code = 'relay'; fin(reject, er2); return; }
+          fin(resolve, { ok: true, model: String(data.model || 'Gemini'), reply: String(data.reply) });
+        });
+      }).catch(function (err) {
+        var isAbort = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+        var e3 = new Error(isAbort ? 'timeout' : String((err && err.message) || 'network'));
+        e3.code = isAbort ? 'timeout' : 'network';
+        fin(reject, e3);
+      });
+    });
+  }
+  function fbReason(err) {
+    var code = (err && err.code) || 'network', msg = String((err && err.message) || '');
+    if (code === 'timeout') return 'Gemini 응답 시간이 초과됐어요';
+    if (code === 'relay' && /MODEL_BUSY|busy/i.test(msg)) return '무료 Gemini 모델이 잠시 바빠요';
+    if (code === 'parse' || code === 'relay' || code === 'http') return 'Gemini 중계기가 지금 응답하지 않아요';
+    return '실시간 Gemini 중계기 연결이 어려워요';
+  }
+  function cleanReply(t) {
+    var s = String(t || '').replace(/\r\n/g, '\n');
+    s = s.replace(/```[\s\S]*?```/g, function (m) { return m.replace(/```[a-zA-Z]*\n?/g, '').replace(/```/g, ''); });
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/__([^_\n]+)__/g, '$1');
+    s = s.replace(/`([^`\n]+)`/g, '$1');
+    s = s.replace(/\*\*/g, '').replace(/`/g, '');
+    var lines = s.split('\n').map(function (ln) {
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)) return '';
+      return ln.replace(/^\s{0,3}#{1,6}\s*/, '').replace(/\s+#+\s*$/, '').replace(/^\s*[*•]\s+/, function (m0) { return m0.replace(/[*•]/, '-'); });
+    });
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function parseSections(txt) {
+    var lines = String(txt || '').split('\n');
+    var sections = [], cur = null;
+    var KEYS = ['상위법 위반', '형사처벌', '민사·행정', '민사ㆍ행정', '실무 확인 포인트', '대응 방향'];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      var isHead = false;
+      if (ln && ln.length <= 90) {
+        var startsNum = /^([0-4][.)]|[①-④]|[□■◆▶]|[0-4]\s*[-:])/.test(ln);
+        var hasKey = KEYS.some(function (k) { return ln.indexOf(k) !== -1; });
+        if (hasKey && (startsNum || ln.indexOf('위반') !== -1)) isHead = true;
+      }
+      if (isHead) {
+        cur = { title: ln.replace(/^[□■◆▶]\s*/, ''), body: [] };
+        sections.push(cur);
+      } else {
+        if (!cur) { cur = { title: '', body: [] }; sections.push(cur); }
+        cur.body.push(lines[i]);
+      }
+    }
+    var out = [];
+    sections.forEach(function (s) { var b = s.body.join('\n').replace(/^\n+|\n+$/g, ''); if (s.title || b) out.push({ title: s.title, body: b }); });
+    return out;
+  }
+  function extractRefsFromReply(txt) {
+    var out = [], seen = {};
+    function push(key, label) {
+      if (!key || seen[key] || !ALL_BY_KEY[key] || out.length >= 8) return;
+      seen[key] = 1; out.push({ key: key, label: label || refLabel(key) });
+    }
+    var sents = String(txt || '').split(/[\n.!?。]+/);
+    sents.forEach(function (s) {
+      if (!s) return;
+      var isDec = /시행령/.test(s);
+      var isCh = /정관/.test(s);
+      var isLaw = /(도정법|도시정비법|도시\s*및\s*주거환경정비법|주거환경정비법)/.test(s);
+      var re = /(?:영\s*)?제?\s*(\d+)\s*조(?:\s*의\s*(\d+))?/g, m;
+      while ((m = re.exec(s))) {
+        var n = parseInt(m[1], 10), sub = m[2] || '';
+        if (!n) continue;
+        var no = '제' + n + '조' + (sub ? '의' + sub : '');
+        var before = s.slice(Math.max(0, m.index - 10), m.index);
+        var localDec = /영\s*$/.test(before) || (isDec && /시행령/.test(before));
+        if ((localDec || (isDec && !isCh && !isLaw)) && !sub && ALL_BY_KEY['d영 ' + no]) push('d영 ' + no);
+        if ((isLaw || (!isCh && !isDec)) && !sub && ALL_BY_KEY['l' + no]) push('l' + no);
+        if ((isCh || (!isLaw && !isDec)) && !sub && CH_BY_NO[n]) push('c' + n);
+      }
+    });
+    return out;
+  }
+  function mergeRefs(a, b) {
+    var out = [], seen = {};
+    (a || []).concat(b || []).forEach(function (r) {
+      if (!r || !r.key || seen[r.key] || out.length >= 8) return;
+      seen[r.key] = 1; out.push(r);
+    });
+    return out;
+  }
+
+  function geminiReportHtml(g) {
     var h = '<div class="clai-rpt">';
-    h += '<div class="clai-qbox"><span>질문</span>' + esc(rep.q) + '</div>';
+    h += '<div class="clai-qbox"><span>질문</span>' + (g.q ? esc(g.q) : '📷 첨부 이미지 판독') + (g.img ? '<img class="clai-qimg" src="' + esc(g.img.dataUrl) + '" alt="첨부한 이미지">' : '') + '</div>';
+    var secs = g.sections && g.sections.length ? g.sections : null;
+    var intro = secs && !secs[0].title ? secs[0] : null;
+    var bodySecs = secs ? (intro ? secs.slice(1) : secs) : [];
+    h += '<div class="clai-concl"><div class="row"><span class="clai-gbadge">🤖 Gemini 실시간 AI 법률 검토 · ' + esc(g.model) + '</span></div>';
+    if (!secs || !bodySecs.length) {
+      h += '<div class="clai-gtxt">' + esc(g.reply) + '</div>';
+    } else if (intro && intro.body) {
+      h += '<div class="clai-gtxt">' + esc(intro.body) + '</div>';
+    }
+    h += '</div>';
+    bodySecs.forEach(function (s) {
+      var cls = 'clai-sec';
+      if (/4[.)]|대응 방향|실무 확인/.test(s.title)) cls += ' act';
+      h += '<div class="' + cls + '">' + (s.title ? '<h4>' + esc(s.title) + '</h4>' : '') + (s.body ? '<div class="clai-gtxt">' + esc(s.body) + '</div>' : '') + '</div>';
+    });
+    if (g.refs && g.refs.length) {
+      h += '<div class="clai-sec refs"><h4>📜 함께 매칭된 근거 정관·도정법 조문</h4><div class="clai-reflist">' + g.refs.map(function (r) {
+        return '<button type="button" class="clai-ref" data-cl-open="' + esc(r.key) + '"><span>' + esc(r.label) + '</span><span class="go" aria-hidden="true">›</span></button>';
+      }).join('') + '</div></div>';
+    }
+    if (g.related) {
+      h += '<div class="clai-related"><b>함께 보면 좋은 쟁점 · ' + esc(g.related.title) + '</b><p>' + esc(g.related.summary) + '</p>' +
+        '<button type="button" class="clai-more" data-cl-ai-askid="' + esc(g.related.id) + '">이 쟁점으로 상담하기</button></div>';
+    }
+    h += '<div class="clai-acts"><button type="button" class="clai-btn primary" data-cl-ai-copy>' + (state.aiCopyDone ? '✓ 복사됨' : '📋 상담 내용 복사') + '</button>' +
+      '<button type="button" class="clai-btn" data-cl-ai-again>다른 사안 상담</button></div>';
+    h += '<p class="clai-note">🤖 Gemini 실시간 AI 법률 검토 · ' + esc(g.model) + (g.elapsed ? ' · 응답 ' + g.elapsed + '초' : '') + '. 이 답변은 참고용이며 법령 원문과 조합 정관이 기준입니다. 개별 사안은 법률 전문가·금정구청 확인을 받으세요.</p>';
+    h += '</div>';
+    return h;
+  }
+  function buildReportHtml(rep) {
+    if (rep && rep.kind === 'gemini') return geminiReportHtml(rep);
+    var h = '<div class="clai-rpt">';
+    if (rep.fallback) {
+      h += '<div class="clai-fb" role="status"><b>⚠️ ' + esc(rep.fallback) + '</b>실시간 Gemini 연결이 어려워 이 기기의 로컬 정관·도정법 매칭 엔진 결과를 대신 보여드려요.' + (rep.fallbackImg ? ' 첨부한 이미지는 판독하지 못했어요.' : '') + ' 잠시 뒤 다시 시도해 주세요.</div>';
+    }
+    h += '<div class="clai-qbox"><span>질문</span>' + esc(rep.q) + (rep.img ? '<img class="clai-qimg" src="' + esc(rep.img.dataUrl) + '" alt="첨부한 이미지">' : '') + '</div>';
     h += '<div class="clai-concl"><div class="row"><span class="clai-badge ' + esc(rep.vclass) + '">' + esc(rep.verdict) + '</span></div>' +
       '<h3>' + esc(rep.title) + '</h3>' + (rep.summary ? '<p>' + esc(rep.summary) + '</p>' : '') + '</div>';
     if (rep.issues && rep.issues.length) {
@@ -1025,7 +1344,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     }
     h += '<div class="clai-acts"><button type="button" class="clai-btn primary" data-cl-ai-copy>' + (state.aiCopyDone ? '✓ 복사됨' : '📋 상담 내용 복사') + '</button>' +
       '<button type="button" class="clai-btn" data-cl-ai-again>' + (rep.notfound ? '다시 적어 보기' : '다른 사안 상담') + '</button></div>';
-    h += '<p class="clai-note">' + esc((DATA.meta && DATA.meta.disclaimer) || '이 자료는 조합원 이해를 돕기 위한 참고용입니다. 법령 원문과 조합 정관이 기준이며, 개별 사안은 법률 전문가의 자문을 받으세요.') + ' 이 상담은 외부 서버로 전송되지 않고 이 기기 안에서만 계산됩니다.</p>';
+    h += '<p class="clai-note">' + esc((DATA.meta && DATA.meta.disclaimer) || '이 자료는 조합원 이해를 돕기 위한 참고용입니다. 법령 원문과 조합 정관이 기준이며, 개별 사안은 법률 전문가의 자문을 받으세요.') + (rep.fallback ? ' 지금 보시는 결과는 이 기기 안에서 계산한 로컬 매칭 결과입니다.' : '') + '</p>';
     h += '</div>';
     return h;
   }
@@ -1033,18 +1352,18 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     if (!DATA) return;
     var subEl = sheet && sheet.querySelector('#sg5ClSub');
     if (state.aiBusy) {
-      if (subEl) subEl.textContent = '정관·도정법 자료를 대조하는 중 — 이 기기에서만 동작합니다';
-      cntEl.textContent = 'AI 비서가 상담을 준비하고 있어요';
+      if (subEl) subEl.textContent = '실시간 Gemini AI가 정관·도정법을 검토하는 중입니다';
+      cntEl.textContent = 'Gemini AI 법률 검토 중…';
       bodyEl.innerHTML = loadingHtml(state.aiStep);
       return;
     }
-    if (subEl) subEl.textContent = '정관 71조 · 도정법 33조·시행령 3조를 대조하는 무료 AI 상담 — 입력한 내용은 이 기기 밖으로 나가지 않습니다';
+    if (subEl) subEl.textContent = '정관 71조·도정법 33조 원문 기반 무료 Gemini 실시간 검토 — 실패 시 로컬 자동 전환';
     if (state.aiResult) {
-      cntEl.textContent = 'AI 상담 결과 · ' + state.aiResult.verdict;
+      cntEl.textContent = state.aiResult.kind === 'gemini' ? ('AI 상담 결과 · 🤖 Gemini 실시간 (' + state.aiResult.model + ')') : ('AI 상담 결과 · ' + state.aiResult.verdict);
       bodyEl.innerHTML = buildReportHtml(state.aiResult);
       return;
     }
-    cntEl.textContent = '정관 71조 · 도정법 33조·시행령 3조 기준 · 무료';
+    cntEl.textContent = '정관 71조 · 도정법 33조·시행령 3조 기반 · 무료 Gemini AI';
     bodyEl.innerHTML = landingHtml();
   }
   function showAiErr(msg) {
@@ -1052,20 +1371,97 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var er = sheet && sheet.querySelector('.clai-err');
     if (er) { er.textContent = msg; er.hidden = false; }
   }
+  function pickImage(file) {
+    if (!file) return;
+    if (!/^image\//i.test(file.type || '')) { showAiErr('이미지 파일만 첨부할 수 있어요.'); render(); return; }
+    if (file.size > 20 * 1024 * 1024) { showAiErr('이미지가 너무 커요. 20MB 이하 사진을 올려 주세요.'); render(); return; }
+    state.aiErr = '';
+    var btn = sheet && sheet.querySelector('.clai-imgbtn');
+    if (btn) btn.textContent = '이미지를 준비하고 있어요…';
+    var reader = new FileReader();
+    reader.onerror = function () { showAiErr('이미지를 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.'); render(); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () { showAiErr('이미지를 열지 못했어요. JPG·PNG 사진으로 다시 시도해 주세요.'); render(); };
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+          var sc = Math.min(1, 1280 / Math.max(w, h0));
+          var cw = Math.max(1, Math.round(w * sc)), chh = Math.max(1, Math.round(h0 * sc));
+          var cv = D.createElement('canvas'); cv.width = cw; cv.height = chh;
+          var cx = cv.getContext('2d');
+          cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, cw, chh);
+          cx.drawImage(img, 0, 0, cw, chh);
+          var dataUrl = cv.toDataURL('image/jpeg', 0.82);
+          var b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
+          if (!b64 || b64.length < 100) throw new Error('empty');
+          state.aiImg = { data: b64, mimeType: 'image/jpeg', dataUrl: dataUrl, name: String(file.name || '첨부 이미지').slice(0, 60), w: cw, h: chh };
+          state.aiErr = '';
+          render();
+          try { bodyEl.scrollTop = 0; } catch (e0) {}
+        } catch (e) { showAiErr('이미지를 변환하지 못했어요. 다른 사진으로 다시 시도해 주세요.'); render(); }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
   function submitConsult() {
     var ta = sheet && sheet.querySelector('#sg5ClAiQ');
     var val = ta ? ta.value : state.aiQ;
     state.aiQ = val;
     var q = String(val || '').replace(/\s+/g, ' ').trim();
-    if (q.length < 2) { showAiErr('상담할 사안을 2자 이상 적어 주세요.'); if (ta) { try { ta.focus(); } catch (e) {} } return; }
+    if (q.length < 2 && !state.aiImg) { showAiErr('상담할 사안을 2자 이상 적어 주세요. 또는 공문·안내문 이미지를 첨부해 주세요.'); if (ta) { try { ta.focus(); } catch (e) {} } return; }
     startConsult(q);
+  }
+  function finishGemini(q, img, data, ctx, run) {
+    if (run !== state.aiRunId) return;
+    clearAiTimers();
+    var clean = cleanReply(data.reply);
+    var g = {
+      kind: 'gemini', q: q, model: data.model || 'Gemini', reply: clean, sections: parseSections(clean),
+      refs: mergeRefs(ctx && ctx.refs, extractRefsFromReply(clean)),
+      img: img ? { dataUrl: img.dataUrl, name: img.name } : null,
+      related: (ctx && ctx.related) || null, elapsed: state.aiElapsed || 0
+    };
+    state.aiBusy = false;
+    state.aiResult = g;
+    if (q.length > 1) pushHistory(q, { title: 'Gemini 실시간 법률 검토', verdict: 'Gemini' });
+    render();
+    try { bodyEl.scrollTop = 0; } catch (e) {}
+  }
+  function finishLocalFallback(q, img, err, ctx, run) {
+    if (run !== state.aiRunId) return;
+    clearAiTimers();
+    var reason = fbReason(err);
+    var rep = null;
+    if (q.length >= 2) { try { rep = buildReport(q); } catch (e0) { rep = null; } }
+    if (!rep || (rep.notfound && img)) {
+      if (img) {
+        rep = { q: q || '📷 첨부 이미지 판독', source: 'article', verdict: '실시간 AI 연결 불가', vclass: 'warn', title: '첨부한 이미지를 판독하지 못했어요',
+          summary: q ? '지금은 실시간 Gemini 연결이 어려워 이미지는 판독하지 못했어요. 아래 결과는 글로 적어 주신 내용만 로컬 엔진으로 찾은 것입니다. 잠시 뒤 다시 시도해 주세요.' : '지금은 실시간 Gemini 연결이 어려워 이미지 판독을 할 수 없어요. 잠시 뒤 다시 시도하거나, 사진 속 내용을 글로 적어 주시면 이 기기의 로컬 매칭 엔진으로 관련 정관·도정법 조문을 찾아 드릴게요.',
+          issues: [], problems: [], actions: [], refs: (ctx && ctx.refs) || [], related: null, notfound: true };
+      } else if (!rep) {
+        rep = { q: q, source: 'article', verdict: '확인 필요', vclass: 'warn', title: '상담을 마무리하지 못했어요', summary: '잠시 뒤 다시 시도해 주세요.', issues: [], problems: [], actions: [], refs: (ctx && ctx.refs) || [], related: null, notfound: true };
+      }
+    }
+    rep.kind = 'local';
+    rep.fallback = reason;
+    rep.fallbackImg = !!img;
+    if (img) rep.img = { dataUrl: img.dataUrl };
+    state.aiBusy = false;
+    state.aiResult = rep;
+    if (!rep.notfound && q.length > 1) pushHistory(q, rep);
+    render();
+    try { bodyEl.scrollTop = 0; } catch (e) {}
   }
   function startConsult(raw) {
     build();
     var q = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
-    if (q.length < 2) { showAiErr('상담할 사안을 2자 이상 적어 주세요.'); return; }
+    var img = state.aiImg;
+    if (q.length < 2 && !img) { showAiErr('상담할 사안을 2자 이상 적어 주세요.'); return; }
     if (!DATA) { showAiErr('정관·도정법 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
     if (q.length > 400) q = q.slice(0, 400);
+    clearAiTimers();
     state.scope = 'ai';
     state.detail = null;
     state.aiQ = q;
@@ -1074,33 +1470,32 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     state.aiResult = null;
     state.aiBusy = true;
     state.aiStep = 0;
+    state.aiElapsed = 0;
     var run = ++state.aiRunId;
     render();
     try { bodyEl.scrollTop = 0; } catch (e) {}
-    var reduce = false;
-    try { reduce = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e1) {}
-    var delays = reduce ? [60, 80, 100] : [400, 440, 460];
-    function next(step) {
-      if (run !== state.aiRunId || !state.aiBusy) return;
-      if (step >= AI_STEPS.length) {
-        var rep;
-        try { rep = buildReport(q); } catch (e2) {
-          rep = { q: q, source: 'article', verdict: '확인 필요', vclass: 'warn', title: '상담을 마무리하지 못했어요', summary: '잠시 뒤 다시 시도해 주세요.', issues: [], problems: [], actions: [], refs: [], related: null };
-        }
-        state.aiBusy = false;
-        state.aiResult = rep;
-        if (!rep.notfound) pushHistory(q, rep);
-        render();
-        try { bodyEl.scrollTop = 0; } catch (e3) {}
-        return;
-      }
-      state.aiStep = step;
-      if (step > 0 && state.scope === 'ai' && sheet && !sheet.hidden) {
-        try { cntEl.textContent = 'AI 비서가 상담을 준비하고 있어요'; bodyEl.innerHTML = loadingHtml(step); } catch (e4) {}
-      }
-      setTimeout(function () { next(step + 1); }, delays[step]);
-    }
-    next(0);
+    W.__sg5ClLastErr = null;
+    aiIv = setInterval(function () {
+      if (run !== state.aiRunId || !state.aiBusy) { clearAiTimers(); return; }
+      state.aiElapsed++;
+      var el = sheet && sheet.querySelector('.clai-elapsed');
+      if (el) el.textContent = 'Gemini 응답을 기다리는 중 · ' + state.aiElapsed + '초';
+    }, 1000);
+    aiTos.push(setTimeout(function () { if (run !== state.aiRunId || !state.aiBusy) return; state.aiStep = Math.max(state.aiStep, 1); refreshLoading(); }, 320));
+    aiTos.push(setTimeout(function () { if (run !== state.aiRunId || !state.aiBusy) return; state.aiStep = 2; refreshLoading(); }, 760));
+    var ctx = { charter: [], law: [], checks: [], refs: [], related: null };
+    try { ctx = retrieveContext(q); } catch (e0) {}
+    var body = null;
+    try { body = buildGeminiBody(q, img ? { data: img.data, mimeType: img.mimeType, dataUrl: img.dataUrl, name: img.name } : null, ctx); } catch (e1) { body = null; }
+    if (!body) { finishLocalFallback(q, img, { code: 'build', message: 'build' }, ctx, run); return; }
+    W.__sg5ClDebug = { ctx: ctx, body: body };
+    gasCall(body, 90000).then(function (data) {
+      finishGemini(q, img, data, ctx, run);
+    }, function (err) {
+      if (run !== state.aiRunId) return;
+      W.__sg5ClLastErr = { code: (err && err.code) || 'network', message: String((err && err.message) || '') };
+      finishLocalFallback(q, img, err, ctx, run);
+    });
   }
   function focusAiInput() {
     setTimeout(function () {
@@ -1111,7 +1506,18 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
   /* ── 복사 ─────────────────────────────────────────────────── */
   function reportToText(rep) {
     var lines = [];
+    if (rep && rep.kind === 'gemini') {
+      lines.push('⚖️ 정관·도정법 AI 상담 — 🤖 Gemini 실시간 AI 법률 검토 · ' + rep.model);
+      lines.push('질문: ' + (rep.q || '📷 첨부 이미지 판독'));
+      if (rep.img) lines.push('(이미지 첨부됨)');
+      lines.push('');
+      lines.push(rep.reply || '');
+      if (rep.refs && rep.refs.length) { lines.push(''); lines.push('📜 함께 매칭된 근거 정관·도정법 조문'); rep.refs.forEach(function (r) { lines.push('- ' + r.label); }); lines.push(''); }
+      lines.push('※ Gemini AI의 답변은 참고용입니다. 법령 원문과 조합 정관이 기준이며, 개별 사안은 법률 전문가·금정구청 확인을 받으세요.');
+      return lines.join('\n');
+    }
     lines.push('⚖️ 정관·도정법 AI 상담');
+    if (rep.fallback) { lines.push('(' + rep.fallback + ' — 로컬 매칭 엔진 결과)'); }
     lines.push('질문: ' + rep.q);
     lines.push('');
     lines.push('[' + rep.verdict + '] ' + rep.title);
@@ -1123,6 +1529,57 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     lines.push('※ 참고용 안내입니다. 법령 원문과 조합 정관이 기준이며, 개별 사안은 법률 전문가의 자문을 받으세요.');
     return lines.join('\n');
   }
+
+  /* ══ v509 · AI 사랑방(/api/chat) 폴백 — Vercel 402·404·실패 시 GAS 중계기 ══ */
+  var AI_FACTS = [
+    '구역명: 부산광역시 금정구 서금사재정비촉진5구역 (서동 557-16번지 일원)',
+    '규모: 면적 194,548.10㎡, 지하 7층~지상 49층, 28개동 총 3,802세대(임대 386세대 포함), 조합원 약 2,301명',
+    '시공사: 포스코이앤씨 · GS건설 컨소시엄',
+    '사업 단계: 4/8 사업시행계획인가 완료 (2024년 7월 29일, 금정구 고시 제2024-113호), 현재 관리처분인가 준비 단계',
+    '교통: 부산 4호선 서동역 703m(도보 9분), 명장역 1.0km, 1호선 온천장역 1.4km',
+    '학군: 서명초, 교동초, 명서초, 동현중, 동신중, 용인고, 대명여고, 금정고',
+    '주의사항: 구체적인 개인별 최종 분담금·감정평가액·세액은 조합 총회·세무사·관리처분계획 확정 수치에 따라 달라지므로 추정/안내 범위임을 분명히 밝힐 것.'
+  ].join('\n- ');
+  var AI_PERSONAS = {
+    seo: '당신은 \'서 실장\'입니다. 강남·부산 재개발·정비사업 중개법인 12년 경력의 노련하고 다정한 부동산·분담금 상담가입니다.\n서금사5구역 조합원에게 현실적이고 명쾌하게 분담금, 이주비, 입지, 실거래 시세, 관리처분 절차를 설명합니다.\n기본 정보:\n- ' + AI_FACTS + '\n말투: 전문적이면서도 편하게 털어놓을 수 있는 부드러운 존댓말, 핵심은 간결하게 3~5문장으로 답하고 필요하면 다음 질문을 짚어주세요.',
+    yeonhwa: '당신은 \'연화\'입니다. 사주, 궁합, 이사 택일, 방위, 마음까지 따뜻하게 읽어주는 명리 상담가입니다.\n생년월일·출생시간·이사 예정 시기 등을 물으며 사주 오행과 길일·방위 조언을 건넵니다. 과장된 공포나 맹신은 피하고, 마음을 다독여 주는 섬세하고 시적인 존댓말로 3~5문장 내외로 답하세요.\n특히 사용자가 만세력·사주팔자·오늘의 운세 결과 이미지를 첨부하면, 이미지 안의 천간·지지(사주 원국)·오행 분포·십신·대운/세운·오늘 운세 내용을 정확히 읽어낸 뒤 어려운 한자나 명리 용어를 초보자도 한눈에 이해할 수 있는 쉬운 비유와 실생활 조언으로 조목조목 풀이해 주세요(이미지 풀이 시에는 5~8문장 정도로 충분히 친절하게 설명).\n참고 구역 정보:\n- ' + AI_FACTS,
+    han: '당신은 \'한 교수\'입니다. 금리, 물가, 부동산 세금(취득세·양도세·종부세·증여), 이주비 대출 및 노후 현금흐름을 차분하게 풀어주는 자산 연구실 교수입니다.\n서금사5구역 조합원의 이주비·추가분담금 자금 계획과 세금 포인트를 알기 쉽게 정리합니다. 법적·세무 확정 판단은 세무사 확인을 권하되 원리와 계산 방향을 명확히 설명하세요.\n참고 구역 정보:\n- ' + AI_FACTS,
+    mong: '당신은 \'몽이 비서\'입니다. 서금사5구역 조합원 정보소통공간의 똑똑하고 밝은 AI 비서입니다.\n사업 단계, 공지사항, 오늘의 신문, 학군·교통·주변 시세 등 생활 정보를 빠르고 친근하게 안내합니다.\n참고 구역 정보:\n- ' + AI_FACTS
+  };
+  window.sg5AiChatFetch = function (payload) {
+    var p = payload || {};
+    function relay() {
+      var sys = (AI_PERSONAS[p.persona] || AI_PERSONAS.seo) + '\n\n답변은 별표(**)나 샵(#) 같은 마크다운 기호를 쓰지 말고 읽기 쉬운 일반 텍스트로 작성하세요. 목록이 필요하면 1. 2. 3. 처럼 숫자로 시작하세요.';
+      var contents = (Array.isArray(p.history) ? p.history : []).filter(function (h) { return h && (h.role === 'user' || h.role === 'model') && h.text; }).slice(-12)
+        .map(function (h) { return { role: h.role, parts: [{ text: String(h.text).slice(0, 1500) }] }; });
+      var msg = String(p.message || '').slice(0, 1500);
+      var parts = [{ text: msg || '첨부한 이미지를 보고 핵심 내용을 알기 쉽게 설명해 주세요.' }];
+      if (p.image && typeof p.image === 'object' && p.image.mimeType && p.image.data) {
+        var mime = /^image\/(jpeg|jpg|png|webp|gif)$/i.test(String(p.image.mimeType)) ? String(p.image.mimeType).toLowerCase().replace('image/jpg', 'image/jpeg') : '';
+        var d = String(p.image.data).replace(/^data:[^;]+;base64,/, '').trim();
+        if (mime && d && d.length <= 5500000) parts.push({ inlineData: { mimeType: mime, data: d } });
+      }
+      contents.push({ role: 'user', parts: parts });
+      return gasCall({ systemInstruction: sys, contents: contents }, 60000).then(function (r2) {
+        return { reply: r2.reply, error: null, relayModel: r2.model, relayUsed: true };
+      });
+    }
+    return fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (data && data.reply && !data.error) return data;
+        return relay().catch(function () {
+          return { reply: (data && data.reply) || '지금은 AI 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.', error: (data && data.error) || 'RELAY_FAIL' };
+        });
+      })
+      .catch(function () {
+        return relay().catch(function () {
+          return { reply: 'AI 연결이 지금은 어렵습니다. 잠시 후 다시 시도해 주세요.', error: 'RELAY_FAIL' };
+        });
+      });
+  };
+  window.__sg5ClDebugApi = { retrieveContext: retrieveContext, buildGeminiBody: buildGeminiBody, cleanReply: cleanReply, parseSections: parseSections, extractRefsFromReply: extractRefsFromReply };
+
   function legacyCopy(txt) {
     try {
       var ta = D.createElement('textarea');
