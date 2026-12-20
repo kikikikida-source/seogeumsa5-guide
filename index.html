@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v507";
+      window.SG5_BUILD_VERSION = "v508";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -17954,8 +17954,10 @@ var MYE_LUNAR_BITS = [
         { id: 'docTimeline', t: '고시·공문 수치 타임라인', k: '고시 공문 타임라인 변경 전 후 수치 설계변경 28쪽 공사비 회신 2026 12 31 세대수 주차 층고 상가', sub: '소통 · 자료실' },
         /* v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 (자료실 최상단) */
         { id: 'sg5LegalCheckboard', t: '법정 정보공개 · 총회 의결 체크보드', k: '법정 정보공개 정보공개 총회 의결 의결정족수 정족수 도시정비법 124조 제124조 시행령 94조 열람 복사 요청 청구 정관 결산보고서 회계감사보고서 월별 자금내역 관리처분계획서 사업시행계획서 의사록 15일 인터넷 공개 서면통지 분기 통지 2027 1 15 3분의2 과반 직접출석 10% 20% 서면결의 대리행사 전자의결 온라인총회 시공자선정 231 461 1151 1534', sub: '자료실 · 법정 공개' },
-        /* v506 · 정관·도정법 검색 (조합정관 71조 · 도시정비법 33조 · 대조 · 적법 체크) */
-        { id: 'sg5CharterLaw', t: '정관·도정법 검색', k: '정관 도정법 도시정비법 도시 및 주거환경정비법 조합정관 법령 법조문 검색 적법 위법 위배 질의 조문 대조 시공자 임원 총회 대의원 분양 청산 정보공개 회계감사 회계 정관 변경 해임 정족수 서면결의 온라인총회 관리처분 사업시행', sub: '자료실 · 정관·도정법', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw(); } },
+        /* v508 · 정관·도정법 검색 + AI 상담 (조합정관 71조 · 도시정비법 33조 · 대조 · 적법 체크 · AI 상담) */
+        { id: 'sg5CharterLaw', t: '정관·도정법 검색', k: '정관 도정법 도시정비법 도시 및 주거환경정비법 조합정관 법령 법조문 검색 적법 위법 위배 질의 조문 대조 시공자 임원 총회 대의원 분양 청산 정보공개 회계감사 회계 정관 변경 해임 정족수 서면결의 온라인총회 관리처분 사업시행 ai 상담 ai상담 상담하기 비서', sub: '자료실 · 정관·도정법', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw(); } },
+        /* v508 · 정관·도정법 AI 상담 바로 열기 */
+        { id: 'sg5CharterLawAI', t: '정관·도정법 AI 상담', k: 'ai 상담 ai상담 정관 도정법 상담하기 질문 법률 비서 조합정관 위법 위배 적법 궁금', sub: '자료실 · 정관·도정법 · AI 상담', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw({ scope: 'ai' }); } },
         { id: 'market',    t: '주변 시세',         k: '시세 실거래가 평당가 단지 시세 표 아파트', sub: '시세·뉴스' },
         { id: 'comments',  t: '서금사5구역 커뮤니티', k: '커뮤니티 의견 댓글 소통 게시판 글쓰기 익명 닉네임 질문 자유', sub: '소통 · 사랑방' },
         { id: 'lounge',    t: '동행 사랑방',       k: '사랑방 오프라인 약도 전화 모임', sub: '소통' },
@@ -24077,7 +24079,7 @@ var MYE_LUNAR_BITS = [
       { id: 'sg5TempHome', label: '이주 4년 살 곳 비교', color: 'q-g', icon: 'i-v488-temphome', go: 'sg5TempHome' },
       { id: 'sg5HelpPath', label: '막혔을 때 창구 4단계', color: 'q-v', icon: 'i-v488-helppath', go: 'sg5HelpPath' },
       /* v506 · 정관·도정법 검색 — 조합정관 71조 전문 + 도시정비법 33조 대조·적법 체크 */
-      { id: 'sg5CharterLaw', label: '정관·도정법 검색', color: 'q-b', icon: 'i-book-open', keys: '정관 도정법 도시정비법 도시 및 주거환경정비법 조합정관 법령 검색 적법 위배 총회 임원 대의원 시공사 분양 청산 정보공개 재무', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw(); } }
+      { id: 'sg5CharterLaw', label: '정관·도정법 검색', color: 'q-b', icon: 'i-book-open', keys: '정관 도정법 도시정비법 도시 및 주거환경정비법 조합정관 법령 검색 적법 위배 총회 임원 대의원 시공사 분양 청산 정보공개 재무 ai 상담 ai상담', act: function () { if (window.sg5OpenCharterLaw) window.sg5OpenCharterLaw(); } }
     ];
     /* v358 · 자주 쓰는 메뉴 — 33개 5페이지 → 핵심 12개 1페이지(4×3)
        v504 · 16개 1페이지(4×4) — 맨 앞 `내 집 리포트`(통합 재무 리포트) + v503 아이콘 확대(zoom 1.5) 규격 유지.
@@ -38170,8 +38172,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v504-report.js?v=5040" defer></script>
 <!-- v505 · UI/UX 7대 고도화(구역 시트 다크 카드·대비·비교표·타임라인·홈 중복 정리·44px 요약·아이콘 얇게/정중앙) -->
 <script src="js/sg5-v505-uiux.js?v=5050" defer></script>
-<!-- v507 · 정관·도정법 검색 — 조합정관 71조 전문 + 도시정비법 33조(2026. 7. 1. 시행) + 실무 핵심 쟁점 시나리오 38항목(쟁점·문제점·대응 방향) -->
-<script src="js/sg5-v507-charterlaw.js?v=5070" defer></script>
+<!-- v508 · 정관·도정법 검색 + AI 상담 — 검색창 포커스 이중 테두리 수정 · 정관 71조·도정법 33조·시행령 3조·실무 쟁점 38건을 대조하는 브라우저 내 AI 상담 탭 -->
+<script src="js/sg5-v508-charterlaw.js?v=5080" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
