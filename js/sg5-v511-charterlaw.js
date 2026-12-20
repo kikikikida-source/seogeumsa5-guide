@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v510 · 정관·도정법 검색 + AI 상담 — 실시간 Gemini 연동(v2 중계기 URL 교체) + 이미지 판독 (2026-12-21)
+   v511 · 정관·도정법 검색 + AI 상담 — 실시간 Gemini 연동 + 이미지 판독 · 4단 소제목 파싱 정밀화 (2026-12-21)
 
    ─ v509 추가 (검색 + LLM 하이브리드 RAG)
        · 입력된 사안(또는 첨부 이미지)에서 로컬 data/charter-law.json 의
@@ -36,8 +36,8 @@
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (window.__sg5v510cl) return;
-  window.__sg5v510cl = 1;
+  if (window.__sg5v511cl) return;
+  window.__sg5v511cl = 1;
 
   /* 무료 Google Apps Script Gemini 중계기 (사용자 배포 · 버전 2 새 웹 앱 URL, v510에서 교체) */
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbyjYyrp_kLsLLlS9h8WTxMBH3R1gAe0XSOZg0vdgcMvBgF7DDMaaEc5BQzfORHf1Lq4_A/exec';
@@ -1222,10 +1222,10 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i].trim();
       var isHead = false;
-      if (ln && ln.length <= 90) {
+      if (ln && ln.length <= 70) {
         var startsNum = /^([0-4][.)]|[①-④]|[□■◆▶]|[0-4]\s*[-:])/.test(ln);
         var hasKey = KEYS.some(function (k) { return ln.indexOf(k) !== -1; });
-        if (hasKey && (startsNum || ln.indexOf('위반') !== -1)) isHead = true;
+        if (hasKey && startsNum) isHead = true;
       }
       if (isHead) {
         cur = { title: ln.replace(/^[□■◆▶]\s*/, ''), body: [] };

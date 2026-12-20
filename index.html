@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v510";
+      window.SG5_BUILD_VERSION = "v511";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38173,8 +38173,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v504-report.js?v=5040" defer></script>
 <!-- v505 · UI/UX 7대 고도화(구역 시트 다크 카드·대비·비교표·타임라인·홈 중복 정리·44px 요약·아이콘 얇게/정중앙) -->
 <script src="js/sg5-v505-uiux.js?v=5050" defer></script>
-<!-- v510 · 정관·도정법 AI 상담 — 실시간 Gemini(v2 중계기 URL 교체) 4단 법리 검토 + 공문·안내문·캡처 이미지 판독 + 실패 시 로컬 38개 쟁점 매칭 폴백 · AI 사랑방 /api/chat 폴백 -->
-<script src="js/sg5-v510-charterlaw.js?v=5100" defer></script>
+<!-- v511 · 정관·도정법 AI 상담 — 실시간 Gemini 4단 법리 검토 + 공문·안내문·캡처 이미지 판독 + 4단 소제목 파싱 정밀화(본문 문장을 소제목으로 오인하지 않게) + 실패 시 로컬 폴백 · AI 사랑방 /api/chat 폴백 -->
+<script src="js/sg5-v511-charterlaw.js?v=5110" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
