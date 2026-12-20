@@ -9834,6 +9834,8 @@
       /* 달력 글자 크기 — 출석한 날·미출석 날 숫자와 요일 머리글을 한 값으로 묶는다 */
       --att-dn-size: clamp(0.74rem, 3.4vw, 0.9rem);
       --att-dn-weight: 900;
+      /* 출석 체크 배지 — 분홍 원 + 체크 (라이트/다크 각각 대비 확보) */
+      --att-badge: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23E0346A'/%3E%3Cpath d='M6.6 12.5l3.5 3.5 7.3-7.7' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       border-radius: 26px;
       background:
         radial-gradient(120% 62% at 10% -4%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 62%),
@@ -9906,10 +9908,10 @@
     :root[data-theme] .sky-att .att-grid > .att-day:nth-child(7n + 1):not(.has) .att-dn { color: #F8577F; }
     :root[data-theme] .sky-att .att-grid > .att-day:nth-child(7n):not(.has) .att-dn { color: #3D9BE9; }
     :root[data-theme] .sky-att .att-day.is-holiday:not(.has) .att-dn { color: #F8577F; }
+    /* 라이트 모드 토요일 파랑 — 흰 바탕 AA 4.5:1 (#3D9BE9 는 3.0:1) */
+    :root[data-theme="light"] .sky-att .att-week .is-sat,
+    :root[data-theme="light"] .sky-att .att-grid > .att-day:nth-child(7n):not(.has) .att-dn { color: #1565C0; }
     :root[data-theme] .sky-att .att-day .att-hol { position: absolute; left: 2px; right: 2px; bottom: 3px; text-align: center; font-size: 9.5px; font-weight: 800; color: #F8577F; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; letter-spacing: -0.03em; }
-    :root[data-theme] .sky-att .att-day.is-holiday.has .att-dn { transform: translateY(calc(-50% - 8px)); }
-    :root[data-theme] .sky-att .att-day.is-holiday.has::after { transform: translate(-50%, calc(-50% + 4px)); }
-    :root[data-theme] .sky-att .att-day.is-holiday.has::before { transform: translate(-50%, calc(-50% + 4px)); }
     :root[data-theme] .sky-att-rule { margin: 0 14px 8px; border-top: 1.5px dashed #DCE7F2; }
 
     :root[data-theme] .sky-att .att-grid {
@@ -9929,37 +9931,31 @@
       color: #475569; line-height: 1; letter-spacing: 0;
     }
     :root[data-theme] .sky-att .att-day.has {
-      background: #FFF5F9; box-shadow: inset 0 0 0 1px #FFDCE7; cursor: pointer;
+      background: #FFF1F6; box-shadow: inset 0 0 0 1px #FFD9E6; cursor: pointer;
+      flex-direction: column; gap: 3px; padding-bottom: 0;
     }
-    :root[data-theme] .sky-att .att-day.has:hover { background: #FFEDF4; }
-    :root[data-theme="dark"] .sky-att .att-day.has:hover { background: rgba(255, 92, 138, 0.2); }
-    /* 출석한 날: 날짜 숫자를 뒤에 은은하게 깔고, 그 위에 핑크 체크 도장을 겹쳐 찍는다 */
+    :root[data-theme] .sky-att .att-day.has:hover { background: #FFE7F0; }
+    :root[data-theme="dark"] .sky-att .att-day.has:hover { background: rgba(255, 92, 138, 0.22); }
+    /* 출석한 날: 숫자는 칸 정중앙, 체크 배지는 그 아래 — 서로 겹치지 않는다.
+       (::after 는 v419 44px 터치 영역이 쓰므로 건드리지 않는다) */
     :root[data-theme] .sky-att .att-day.has .att-dc { display: none; }
     :root[data-theme] .sky-att .att-day.has .att-dn {
-      position: absolute; left: 0; right: 0; top: 50%;
-      transform: translateY(calc(-50% - 5px));
+      position: static; transform: none;
       display: block; width: auto; padding: 0; margin: 0;
       font-size: var(--att-dn-size); font-weight: var(--att-dn-weight);
       line-height: 1; letter-spacing: -0.01em; text-align: center;
-      color: rgba(100, 116, 139, 0.62);
+      color: #1E293B;
       z-index: 0; pointer-events: none;
-    }
-    /* 체크 도장 = 테두리 원(::after) + 체크 획(::before, SVG 마스크)을 날짜 숫자에 겹쳐 찍는다 */
-    :root[data-theme] .sky-att .att-day.has::after {
-      content: ""; position: absolute; left: 50%; top: 50%;
-      transform: translate(-50%, -50%) rotate(-6deg);
-      width: min(35px, 80%); aspect-ratio: 1 / 1;
-      border-radius: 50%; border: 2px solid rgba(255, 92, 138, 0.44);
-      box-sizing: border-box; z-index: 1; pointer-events: none;
+      order: 1;
     }
     :root[data-theme] .sky-att .att-day.has::before {
-      content: ""; position: absolute; left: 50%; top: 50%;
-      width: clamp(11px, 3.6vw, 16px); height: clamp(11px, 3.6vw, 16px);
-      transform: translate(-50%, calc(-50% + 4px)) rotate(-6deg);
-      background-color: rgba(255, 92, 138, 0.9);
-      -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 12.6l4.6 4.6L19.6 6.4' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-      mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 12.6l4.6 4.6L19.6 6.4' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-      z-index: 2; pointer-events: none;
+      content: ""; position: static; left: auto; top: auto;
+      width: clamp(13px, 3.6vw, 15px); height: clamp(13px, 3.6vw, 15px);
+      transform: none;
+      background: var(--att-badge) center / contain no-repeat;
+      -webkit-mask: none; mask: none;
+      z-index: 1; pointer-events: none;
+      flex: 0 0 auto; order: 2;
     }
     :root[data-theme] .sky-att .att-day.has .att-dc svg { display: none; }
     :root[data-theme] .sky-att .att-day.is-today:not(.has) {
@@ -9978,45 +9974,13 @@
       line-height: 1.25; letter-spacing: -0.04em; white-space: nowrap;
       pointer-events: none;
     }
-    :root[data-theme] .sky-att .att-day.is-start.has .att-dn { transform: translateY(calc(-50% - 7px)); }
-    :root[data-theme] .sky-att .att-day.is-start.has::after {
-      width: min(33px, 76%);
-      transform: translate(-50%, calc(-50% - 5px)) rotate(-6deg);
-    }
-    :root[data-theme] .sky-att .att-day.is-start.has::before {
-      width: clamp(10px, 3.3vw, 15px); height: clamp(10px, 3.3vw, 15px);
-      transform: translate(-50%, calc(-50% + 2px)) rotate(-6deg);
-    }
-    /* 글자 크기 '크게/아주 크게'로 칸이 좁아지면 세로로 나눠 — 숫자는 위, 도장은 아래
-       (요일 머리글·미출석 날짜도 같은 값으로 함께 줄어든다) */
+    /* 시작일·공휴일 라벨이 있는 출석 칸은 아래 라벨 자리를 비워 숫자·배지를 위로 올린다 */
+    :root[data-theme] .sky-att .att-day.has.is-start,
+    :root[data-theme] .sky-att .att-day.has.is-holiday { padding-bottom: 19px; }
+    /* 글자 크기 '크게/아주 크게' — 날짜 숫자만 한 단계 작게 (요일 머리글·미출석 날짜도 함께) */
     :root[data-theme].fs-large .sky-att,
     :root[data-theme].fs-xlarge .sky-att {
       --att-dn-size: clamp(0.6rem, 2.9vw, 0.82rem);
-    }
-    :root[data-theme].fs-large .sky-att .att-day.has .att-dn,
-    :root[data-theme].fs-xlarge .sky-att .att-day.has .att-dn {
-      transform: translateY(calc(-50% - 13px));
-    }
-    :root[data-theme].fs-large .sky-att .att-day.has::after,
-    :root[data-theme].fs-xlarge .sky-att .att-day.has::after {
-      width: min(32px, 78%);
-      transform: translate(-50%, calc(-50% + 8px)) rotate(-6deg);
-    }
-    :root[data-theme].fs-large .sky-att .att-day.has::before,
-    :root[data-theme].fs-xlarge .sky-att .att-day.has::before {
-      width: clamp(9px, 3vw, 14px); height: clamp(9px, 3vw, 14px);
-      transform: translate(-50%, calc(-50% + 9px)) rotate(-6deg);
-    }
-    :root[data-theme].fs-large .sky-att .att-day.is-start.has .att-dn,
-    :root[data-theme].fs-xlarge .sky-att .att-day.is-start.has .att-dn { transform: translateY(calc(-50% - 16px)); }
-    :root[data-theme].fs-large .sky-att .att-day.is-start.has::after,
-    :root[data-theme].fs-xlarge .sky-att .att-day.is-start.has::after {
-      width: min(30px, 74%);
-      transform: translate(-50%, calc(-50% + 4px)) rotate(-6deg);
-    }
-    :root[data-theme].fs-large .sky-att .att-day.is-start.has::before,
-    :root[data-theme].fs-xlarge .sky-att .att-day.is-start.has::before {
-      transform: translate(-50%, calc(-50% + 5px)) rotate(-6deg);
     }
     :root[data-theme].fs-large .sky-att .att-day .att-start,
     :root[data-theme].fs-xlarge .sky-att .att-day .att-start { padding: 1px 2px; font-size: clamp(0.38rem, 1.6vw, 0.5rem); }
@@ -10087,6 +10051,7 @@
 
     /* 다크 모드 */
     :root[data-theme="dark"] .sky-att {
+      --att-badge: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23FF8FB5'/%3E%3Cpath d='M6.6 12.5l3.5 3.5 7.3-7.7' fill='none' stroke='%233A0D20' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background:
         radial-gradient(110% 60% at 12% -4%, rgba(255, 92, 138, 0.22), transparent 62%),
         radial-gradient(90% 46% at 92% 4%, rgba(56, 189, 248, 0.16), transparent 62%),
@@ -10100,11 +10065,9 @@
     :root[data-theme="dark"] .sky-att-rule { border-color: rgba(255, 255, 255, 0.12); }
     :root[data-theme="dark"] .sky-att .att-day .att-dn { color: #C7D8EA; }
     :root[data-theme="dark"] .sky-att .att-day.has {
-      background: rgba(255, 92, 138, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 124, 168, 0.4);
+      background: rgba(255, 92, 138, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 124, 168, 0.42);
     }
-    :root[data-theme="dark"] .sky-att .att-day.has::after { border-color: rgba(255, 143, 178, 0.48); }
-    :root[data-theme="dark"] .sky-att .att-day.has::before { background-color: rgba(255, 148, 183, 0.9); }
-    :root[data-theme="dark"] .sky-att .att-day.has .att-dn { color: rgba(203, 219, 236, 0.6); }
+    :root[data-theme="dark"] .sky-att .att-day.has .att-dn { color: #F1F6FF; }
     :root[data-theme="dark"] .sky-att .att-day .att-start {
       background: rgba(255, 92, 138, 0.22); color: #FFC2D6;
     }

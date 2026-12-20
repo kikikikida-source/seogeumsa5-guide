@@ -164,7 +164,8 @@ html:root body .att-grid .att-day.has::after {
   left: 50% !important; top: 50% !important;
   width: 44px !important; height: max(100%, 44px) !important;
   transform: translate(-50%, -50%) !important;
-  border-radius: 10px; background: transparent !important;
+  border: 0 !important; box-shadow: none !important;
+  border-radius: 12px !important; background: transparent !important;
   pointer-events: auto;
 }
 /* 이주비 시뮬레이터 — 계산기 값으로 되돌리기(31) · 직접 입력하기(35) */
