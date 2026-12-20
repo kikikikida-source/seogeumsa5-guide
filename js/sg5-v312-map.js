@@ -124,7 +124,7 @@
       + '<span class="mec-body">'
       +   '<span class="mec-stats">'
       +     '<span><b>385곳</b><em>부산 정비구역</em></span>'
-      +     '<span><b>경계 239</b><em>정비구역 경계</em></span>'
+      +     '<span><b>경계 240</b><em>정비구역 경계</em></span>'
       +     '<span><b>학군·역</b><em>초·중·고 · 지하철</em></span>'
       +   '</span>'
       +   '<span class="mec-cta">전체화면 지도 열기<i aria-hidden="true">›</i></span>'

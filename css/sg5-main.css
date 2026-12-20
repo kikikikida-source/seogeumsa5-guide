@@ -11173,6 +11173,7 @@ button.bx-row-a {
 .jb-bd-t { background: rgba(31, 111, 229, .1); color: #1D6CE0; }
 .jb-bd-t.is-mine { background: #0F295C; color: #fff; }
 .jb-bd-s { background: #1F6FE5; color: #fff; }
+.jb-bd-s.s-jun { background: #A16207; }
 .jb-bd-s.s-chak { background: #0D9488; }
 .jb-bd-s.s-gwan { background: #7C3AED; }
 .jb-bd-s.s-haeng { background: #1F6FE5; }
@@ -15526,12 +15527,14 @@ html:root[data-theme] .an-quick-all-btn::after {
 .bx-badge.st-jo   { background: rgba(90, 70, 200, 0.13); color: #5A46C8; }
 .bx-badge.st-chu  { background: rgba(100, 116, 139, 0.15); color: #4E5968; }
 .bx-badge.st-ji   { background: rgba(14, 116, 144, 0.13); color: #0E7490; }
+.bx-badge.st-jun  { background: rgba(202, 138, 4, 0.16); color: #854D0E; }
 :root[data-theme="dark"] .bx-badge.st-chak { background: rgba(16, 185, 129, 0.18); color: #6EE7A8; }
 :root[data-theme="dark"] .bx-badge.st-gwan { background: rgba(249, 145, 65, 0.18); color: #FBB27A; }
 :root[data-theme="dark"] .bx-badge.st-si   { background: rgba(76, 155, 255, 0.2); color: #9CC8FF; }
 :root[data-theme="dark"] .bx-badge.st-jo   { background: rgba(139, 124, 246, 0.2); color: #BFB4FF; }
 :root[data-theme="dark"] .bx-badge.st-chu  { background: rgba(148, 163, 184, 0.18); color: #C3CDD8; }
 :root[data-theme="dark"] .bx-badge.st-ji   { background: rgba(34, 211, 238, 0.18); color: #7DE3F4; }
+:root[data-theme="dark"] .bx-badge.st-jun  { background: rgba(250, 204, 21, 0.2); color: #FDE68A; }
 .bx-row-bot { display: flex; flex-wrap: wrap; gap: 1px 8px; margin-top: 3px; font-size: 0.63rem; color: var(--muted); }
 .bx-row-bot span { white-space: nowrap; }
 .bx-row-bot .bx-hh { font-weight: 800; color: var(--text); }

@@ -255,7 +255,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5030">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5031">
   <script>
     (function () {
       try {
@@ -263,7 +263,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v503";
+      window.SG5_BUILD_VERSION = "v503.1";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1253,7 +1253,7 @@ window.SG5Share = (function () {
             <button class="um-fly-i is-on" type="button" data-um-layer="aca" aria-pressed="true" style="--c:#EA580C"><i></i><span>학원가</span><em>4</em></button>
           </div>
           <div class="um-panel" id="umPanel" hidden>
-            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 239</span></div>
+            <div class="um-panel-h"><b>부산정비사업현황</b><span id="umCount">385곳 · 경계 240</span></div>
             <div class="um-lgd" role="group" aria-label="유형별 지도 기호">
               <span><i class="um-lg"></i>재개발·재건축</span>
               <span><i class="um-lg um-lg-ga"></i>가로주택</span>
@@ -4526,7 +4526,7 @@ window.SG5Share = (function () {
         </div>
 
         <div class="bx-kpis">
-          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 239 · 점 146</small></div>
+          <div class="bx-kpi"><span>전체 추진 구역</span><b>385<em>구역</em></b><small>경계 240 · 점 145</small></div>
           <div class="bx-kpi"><span>정비사업 3종</span><b>167<em>구역</em></b><small>재개발 109 · 재건축 49 · 촉진 9</small></div>
           <div class="bx-kpi"><span>가로주택정비</span><b>61<em>구역</em></b><small>심의 25 · 사업시행 12 · 착공 5</small></div>
           <div class="bx-kpi"><span>소규모정비</span><b>59<em>구역</em></b><small>재건축 53 · 재개발 6</small></div>
@@ -4538,21 +4538,22 @@ window.SG5Share = (function () {
           <div class="bx-chart-h"><b>유형별 · 경계 확보 현황</b><span>합계 385곳</span></div>
           <div class="bx-tbl" role="table" aria-label="유형별 구역 수와 경계 확보 현황">
             <div class="bx-tbl-h" role="row"><span role="columnheader">유형</span><span role="columnheader">구역</span><span role="columnheader">경계</span><span role="columnheader">점</span><span role="columnheader">계획세대</span></div>
-            <div class="bx-tbl-r" role="row"><span role="cell">재개발</span><span role="cell">109</span><span role="cell">107</span><span role="cell">2</span><span role="cell">135,426</span></div>
+            <div class="bx-tbl-r" role="row"><span role="cell">재개발</span><span role="cell">109</span><span role="cell">108</span><span role="cell">1</span><span role="cell">135,426</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">재건축</span><span role="cell">49</span><span role="cell">45</span><span role="cell">4</span><span role="cell">30,295</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">재정비촉진</span><span role="cell">9</span><span role="cell">9</span><span role="cell">0</span><span role="cell">21,258</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">가로주택</span><span role="cell">61</span><span role="cell">30</span><span role="cell">31</span><span role="cell">15,584</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">소규모정비</span><span role="cell">59</span><span role="cell">39</span><span role="cell">20</span><span role="cell">9,702</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">지역주택조합</span><span role="cell">97</span><span role="cell">9</span><span role="cell">88</span><span role="cell">49,641</span></div>
             <div class="bx-tbl-r" role="row"><span role="cell">관리지역</span><span role="cell">1</span><span role="cell">0</span><span role="cell">1</span><span role="cell">—</span></div>
-            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">239</span><span role="cell">146</span><span role="cell">261,906</span></div>
+            <div class="bx-tbl-r is-sum" role="row"><span role="cell">합계</span><span role="cell">385</span><span role="cell">240</span><span role="cell">145</span><span role="cell">264,954</span></div>
           </div>
         </div>
 
         <div class="bx-chart">
           <div class="bx-chart-h"><b>단계별 추진 구역</b><span>합계 385곳</span></div>
           <ul class="bx-bars">
-            <li class="bx-bar-row"><span class="bx-bar-l">착공</span><span class="bx-bar-track"><i class="lg1" style="width:31.0%"></i></span><span class="bx-bar-v">39</span></li>
+            <li class="bx-bar-row"><span class="bx-bar-l">준공</span><span class="bx-bar-track"><i class="lg1" style="width:0.8%"></i></span><span class="bx-bar-v">1</span></li>
+            <li class="bx-bar-row"><span class="bx-bar-l">착공</span><span class="bx-bar-track"><i class="lg1" style="width:30.2%"></i></span><span class="bx-bar-v">38</span></li>
             <li class="bx-bar-row"><span class="bx-bar-l">관리처분</span><span class="bx-bar-track"><i class="lg1" style="width:17.5%"></i></span><span class="bx-bar-v">22</span></li>
             <li class="bx-bar-row"><span class="bx-bar-l">사업시행·승인</span><span class="bx-bar-track"><i class="lg1" style="width:40.5%"></i></span><span class="bx-bar-v">51</span></li>
             <li class="bx-bar-row"><span class="bx-bar-l">건축·통합심의</span><span class="bx-bar-track"><i class="lg1" style="width:34.1%"></i></span><span class="bx-bar-v">43</span></li>
@@ -4577,6 +4578,7 @@ window.SG5Share = (function () {
           계획세대는 구역별로 공개된 값의 합입니다.
           소규모주택정비 <b>관리지역은 2026년 11월 현재 부산시 지정 고시가 없어</b> 지도에는 지정을 추진 중인 중구 영주동 72-4 일원 1곳만 넣었습니다.
           지역주택조합 2곳(유시스)은 지번이 공개되지 않아 목록에만 있고 지도에는 없습니다.
+          우암2(두산위브더제니스 오션시티)는 부분 준공인가(2025. 12. 29.)와 입주 시작(2026. 1.)을 반영해 <b>준공</b> 단계로 표기합니다(부산광역시 남구 고시 제2026-3호).
           단계는 인가·고시 기준이며, 계약이나 매수 전에는 구청과 조합에서 다시 확인하세요.
         </p>
       </section>
@@ -23301,7 +23303,7 @@ var MYE_LUNAR_BITS = [
 
 <script src="assets/leaflet.js"></script>
 <!-- v381 · 부산 정비구역 378곳 경계 자료(216KB)를 index.html 에서 분리 -->
-<script src="js/sg5-bzones-data.js?v=5010"></script>
+<script src="js/sg5-bzones-data.js?v=5031"></script>
 <script>
 /* v387 · '유형별 · 경계 확보 현황' 표와 KPI 카드를 SG5_BUSAN_ZONES 실제 값에서 다시 계산한다.
    v379 에서 경계를 17곳 더한 뒤에도 표가 '경계 102곳'으로 굳어 있던 문제(정적 숫자)를 없앤다.
@@ -23355,9 +23357,9 @@ var MYE_LUNAR_BITS = [
   window.SG5_BUSAN_ZONES = BXZONES;
   var BE = [{"cat":"gov","d1":"12/1","d2":"화","t":"2026 동래구 정비사업 아카데미","org":"동래구청 건축과","fee":"무료","st":"open","stl":"신청 불필요","key":"2026-12-01","place":"동래구청 2층 동래홀 (부산 동래구)","target":"정비사업에 관심 있는 주민·토지등소유자·추진위원회·조합 임원","desc":"조합원 분담금 산정 원리, 조합의 적법한 운영 방법, 정비사업 감정평가 이해를 중심으로 한 2시간 특강.","how":"사전 신청 없이 당일 현장 참석 · 문의 051-550-4605","link":"https://www.bplusnews.com/news/articleView.html?idxno=13851","lnk":"보도된 안내 보기"},{"cat":"pri","d1":"12/1","d2":"화","t":"[공인중개사] 시크릿 합격전략 설명회 — 부산 서면","org":"에듀윌 부동산아카데미","fee":"무료","st":"open","stl":"접수중","key":"2026-12-01","place":"부산진구 전포대로 199번길 19 예원빌딩 3층 (서면)","target":"공인중개사 시험 준비생","desc":"공인중개사 시험 대비 학습전략 설명회입니다. 같은 날 15시에는 주택관리사 설명회도 엽니다.","how":"에듀윌 홈페이지에서 사전 신청","link":"https://brand.eduwill.net/open/briefingGateNew.will","lnk":"설명회 일정 보기"},{"cat":"life","d1":"~12/2","d2":"수","t":"금정구 주거경제 배움터 (하반기)","org":"금정구청 경제산업과","fee":"무료","st":"closed","stl":"마감 · 12/2 종강","key":"2026-12-02","place":"회동동 복합커뮤니티 문화센터 (회천로5번길 4)","target":"금정구민 25명 (선착순)","desc":"① 법원 경매 한 번에 이해하기 13:30~15:30 ② 쉽게 배우는 자산 수업 16:00~18:00, 매주 수요일. 12월 2일이 마지막 회차입니다.","how":"QR·전화 접수 (9. 16.~9. 30. 마감) · 문의 051-519-5171","link":"https://www.welfarehello.com/community/hometownNews/%EA%B8%88%EC%84%B8-%EC%A0%95%EB%A6%AC%EB%90%98%EB%8A%94-%EC%A3%BC%EA%B1%B0%EA%B2%BD%EC%A0%9C-%EB%B0%B0%EC%9B%80%ED%84%B0-%ED%95%98%EB%B0%98%EA%B8%B0-%EC%88%98%EA%B0%95%EC%83%9D-%EB%AA%A8%EC%A7%91--da1ba602-79f0-4a25-82c1-4d2db7724945","lnk":"공고 내용 보기"},{"cat":"pri","d1":"12/3","d2":"목·토","t":"부산부동산경매학원 12월 기초반","org":"부산부동산경매학원","fee":"10만원","st":"open","stl":"접수중","key":"2026-12-03","place":"부산진구 중앙대로 913 3층 (양정동)","target":"경매를 처음 시작하는 일반인","desc":"경매 기초이론에서 법원 입찰 실습까지. 평일반 12월 3일, 주말반 12월 5일 개강.","how":"전화·방문 상담 후 등록 051-852-5700 (학원 확인 필요)","link":"https://bbka.co.kr/index.php","lnk":"학원 공지 보기"},{"cat":"pri","d1":"12/4","d2":"금·토","t":"부산부동산경매학원 12월 실전반","org":"부산부동산경매학원","fee":"34만~100만원","st":"open","stl":"접수중","key":"2026-12-04","place":"부산진구 중앙대로 913 3층 (양정동)","target":"경매·투자 경험이 있는 수강생","desc":"권리분석, 토지투자, 재개발·재건축, 분양권, 상가투자 등을 다룹니다. 평일반 12월 4일, 주말반 12월 5일 개강.","how":"전화·방문 상담 후 등록 051-852-5700 (교습비는 교육청 공개자료 기준)","link":"https://bbka.co.kr/index.php","lnk":"학원 공지 보기"},{"cat":"life","d1":"~12/7","d2":"월","t":"[2026 일반강좌] 재미있게 배우는 부동산 경공매 권리분석","org":"수영구청","fee":"무료","st":"closed","stl":"마감","key":"2026-12-07","place":"수영구 (수영구 평생학습 강좌)","target":"수영구 주민 25명","desc":"경매·공매 물건의 권리분석을 매주 월요일 10:00~12:00에 실습 중심으로 다룹니다.","how":"부산평생학습플랫폼 온라인 접수 (8. 28.~9. 3. 마감)","link":"https://lll.busan.go.kr/yeyak/ilms/learning/learningDetail.do?lng_id=LEARNING_00088213","lnk":"강좌 정보"},{"cat":"pri","d1":"12/7","d2":"월","t":"부산경매전문학원 경매 기초반","org":"부산경매전문학원","fee":"6만원","st":"open","stl":"접수중","key":"2026-12-07","place":"연제구 거제동 (부산경매전문학원)","target":"경매 입문자","desc":"오전반·저녁반을 열고 서로 교차 수강할 수 있습니다. 2인 이상 함께 등록하면 1인 5만원.","how":"학원 홈페이지에서 수강 신청","link":"https://apply.bsra.co.kr/","lnk":"수강 신청 페이지"},{"cat":"life","d1":"12/8","d2":"화~수","t":"초보임대인을 위한 부동산 매입 전/후 실무가이드","org":"수영구청","fee":"무료","st":"soon","stl":"접수 예정","key":"2026-12-08","place":"수영구평생학습관","target":"성인 (청년·직장인·어르신·장애인)","desc":"매입 전에 확인할 권리관계와 세금, 매입 후 임대 운영 실무를 이틀 4시간으로 다룹니다. 강사 강영진.","how":"부산평생학습플랫폼 온라인 선착순 30명 · 접수 11. 30. 10:00~12. 4. 23:59 · 문의 051-610-4873","link":"https://lll.busan.go.kr/yeyak/ilms/learning/learningDetail.do?lng_id=LEARNING_00088810","lnk":"수강 신청 페이지"},{"cat":"life","d1":"~12/9","d2":"수","t":"[44기 기장군민대학-일광] 누구나 돈 버는 부동산 재테크와 세금 절약법","org":"기장군청","fee":"무료","st":"closed","stl":"마감","key":"2026-12-09","place":"일광평생학습관 (기장군 일광읍)","target":"기장군민 또는 기장군 소재 직장인 20명","desc":"부동산 재테크와 세금 절약법을 매주 수요일 10:00~12:00에 다룹니다.","how":"부산평생학습플랫폼 온라인 추첨 (9. 14.~9. 16. 마감) · 문의 051-709-5067","link":"https://lll.busan.go.kr/yeyak/ilms/learning/learningDetail.do?lng_id=LEARNING_00088360","lnk":"강좌 정보"},{"cat":"gov","d1":"12월 중","d2":"","t":"2026년 제4분기 정비사업 조합임원등 자체교육","org":"부산시 · 한국부동산원","fee":"","st":"closed","stl":"수요조사 마감","key":"2026-12-14","place":"부산시 지정 교육장 (국토부 대구 회차를 실시간 송출)","target":"추진위원장·감사·조합임원·전문조합관리인 (도시정비법 제115조② 의무교육)","desc":"정비사업 제도, 회계·세무, 직무 소양·윤리 15시간. 국토부 4분기 교육은 12.14~16 대구 회차로 공고돼 있습니다.","how":"관할 구청 정비사업 담당부서를 통해 신청 (부산시 수요조사 2026. 11. 12. 알림) · 문의 053-663-8320","link":"https://dynamice.busan.go.kr/view.do?no=322","lnk":"부산시 공개자료 보기"},{"cat":"life","d1":"~12/14","d2":"월","t":"(연산2동 배움터) 금융과 부동산의 기초 & AI를 활용한 노후 설계","org":"연제구청","fee":"무료","st":"closed","stl":"마감","key":"2026-12-14","place":"연산2동 배움터 (연제구)","target":"연제구 주민 20명","desc":"금융·부동산 기초와 AI를 활용한 노후 설계를 매주 월요일 2시간씩 7주 과정으로 진행 중입니다.","how":"부산평생학습플랫폼 온라인 접수 (9. 30.~10. 11. 마감, 대기 9명)","link":"https://lll.busan.go.kr/yeyak/ilms/learning/learningDetail.do?lng_id=LEARNING_00088624","lnk":"강좌 정보"},{"cat":"gov","d1":"매월","d2":"","t":"부산시 정비사업 실무교육","org":"부산주택정비사업조합협회 · 한국주택정비사업조합협회","fee":"","st":"soon","stl":"다음 회차 대기","key":"2026-12-20","place":"부산 (회차별 별도 안내)","target":"조합·추진위 임직원, 정비사업 실무자","desc":"1월부터 매달 1회. 최근 주제는 공사비 협상과 도급계약(6차), 조합원 자격·분양대상자 판례(3차), 정비기반시설 무상귀속(9차) 등입니다. 제10차 안내가 2026. 11. 16. 나왔습니다.","how":"한주협 공문으로 각 구역에 안내 · 문의 02-511-6360","link":"https://www.aru.or.kr/event","lnk":"한주협 교육·행사 보기"},{"cat":"life","d1":"~12/23","d2":"수","t":"[모라] 부린이를 위한 부동산 기초 다지기","org":"사상구청","fee":"2만원","st":"closed","stl":"마감","key":"2026-12-23","place":"사상구 모라권 (사상구청 평생학습)","target":"사상구 주민 25명","desc":"부동산 기초 개념부터 매매·전세 실무까지, 매주 수요일 14:00~16:00 12주 과정입니다.","how":"부산평생학습플랫폼 온라인 접수 (9. 16.~9. 30. 마감, 대기 2명)","link":"https://lll.busan.go.kr/yeyak/ilms/learning/learningDetail.do?lng_id=LEARNING_00088453","lnk":"강좌 정보"},{"cat":"gov","d1":"상시","d2":"","t":"부산진구 정비사업 주민설명회","org":"부산진구청 건축과","fee":"무료","st":"open","stl":"상시 신청","key":"2026-12-25","place":"부산진구청 소강당 또는 신청인이 요청한 장소","target":"관내 정비사업·소규모주택정비사업 시행자와 토지등소유자","desc":"신청서를 내면 구청이 전문강사를 위촉해 설명회를 열어 줍니다. 조합설립·추진위 구성 전에도 신청할 수 있습니다.","how":"신청서 제출(방문·우편·전자우편 narae0224@korea.kr) · 문의 051-605-8582","link":"https://www.busanjin.go.kr/gaegeum3/board/view.busanjin?boardId=DONGNOTICE&categoryCode1=gaegeum3&dataSid=3949019&menuCd=DOM_000006004001000000&orderBy=REGISTER_DATE+DESC&paging=ok&startPage=1","lnk":"부산진구 공지 보기"},{"cat":"you","yt":1,"d1":"1/23","d2":"토","t":"빠숑이 들려주는 2027년, 이제 부산 투자의 시대","org":"롯데백화점 부산본점 문화센터","fee":"3만원","st":"open","stl":"접수중","key":"2027-01-23","place":"부산 부산진구 가야대로 772 (부전동) 롯데백화점 부산본점","target":"부산·울산·경남 아파트 투자에 관심 있는 성인 (정원 100명)","desc":"유튜브 ‘스튜TV’ 24만 구독자, 부동산 입지 전문가 김학렬(빠숑)의 원데이 특강(16:30~18:00). 2027년 상반기 시장을 짚고 ‘지금 사야 할 아파트’와 향후 전망을 다룹니다.","how":"롯데백화점 문화센터 홈페이지 접수 (2026. 10. 22.~2027. 1. 22.) · 문의 051-810-2351","link":"https://chazio.co.kr/programs/1361101","lnk":"강좌 정보 보기"},{"cat":"you","yt":1,"d1":"11/29","d2":"일","t":"고대장 × 강장군 — 내집마련부터 꼬마빌딩까지","org":"롯데백화점 광복점 문화센터","fee":"2만원","st":"closed","stl":"오늘 개최 · 접수 마감","key":"2026-11-29","place":"부산 중구 중앙대로 2 (중앙동7가) 롯데백화점 광복점","target":"성인 300명","desc":"2026 부산 아파트 시장 전망과 내집마련·투자 전략, 상가·토지 실전 투자 전략을 14:00~17:00에 다룹니다. 온라인 접수는 11. 28. 마감됐고 지점 문의로 안내합니다.","how":"접수 마감(11. 28.) · 지점 문의 051-678-2351","link":"https://chazio.co.kr/programs/190141","lnk":"강좌 정보 보기"},{"cat":"you","d1":"12/3","d2":"목","t":"부동산 투자 판단력 향상을 위한 수익성 분석","org":"신세계 아카데미 센텀시티","fee":"1만 5천원","st":"soon","stl":"접수 확인 필요","key":"2026-12-03","place":"부산 해운대구 센텀남대로 35 (우동) 신세계백화점 센텀시티점","target":"부동산 투자에 관심 있는 성인","desc":"부동산 수익성 판단의 본질 개념을 정리하는 원데이 특강(11:00~12:20, 강사 이민철). 개인 투자 상담은 하지 않습니다.","how":"신세계 아카데미 홈페이지 접수 (2026. 10. 21.~12. 2.) · 모집 상태 확인 필요","link":"https://chazio.co.kr/programs/185060","lnk":"강좌 정보 보기"},{"cat":"you","d1":"12/9","d2":"수","t":"상가투자, 이렇게 시작합니다 — 경매·NPL 8주","org":"롯데백화점 부산본점 문화센터","fee":"8만원","st":"open","stl":"접수중","key":"2026-12-09","place":"부산 부산진구 가야대로 772 (부전동) 롯데백화점 부산본점","target":"상가·경매 투자를 시작하려는 성인 30명","desc":"경매 구조와 권리분석, 명도 전략, 수익률 계산, 경매로 재개발 물건 보는 법까지 8주(12. 9.~2027. 1. 27.). 15:00~16:30반과 19:00~20:30반, 회당 1만 원. 강사 박상호(KS경매연구소 대표).","how":"롯데백화점 문화센터 홈페이지 접수 (12. 8. 마감) · 문의 051-810-2351","link":"https://chazio.co.kr/programs/1361009","lnk":"강좌 정보 보기"},{"cat":"you","d1":"12/30","d2":"수","t":"집값을 움직이는 5가지 신호와 내 집 마련·투자 판단법","org":"스타필드시티 명지 컬처클럽","fee":"5천원","st":"soon","stl":"접수 확인 필요","key":"2026-12-30","place":"부산 강서구 명지국제6로 168 스타필드시티 명지","target":"성인 12명","desc":"금리·공급·인구·거래량·전세가격을 축으로 좋은 지역·가격·물건을 가르는 판단 틀을 다루는 원데이 특강(12:10~13:10). 강사 이동훈(모모재무설계 대표, 국제공인재무설계사). 특정 단지 매수를 권하지 않습니다.","how":"스타필드 컬처클럽 홈페이지 접수 (12. 27. 마감)","link":"https://chazio.co.kr/programs/1329157","lnk":"강좌 정보 보기"},{"cat":"you","d1":"1/29","d2":"금","t":"시장 경제 원리로 바라본 2027년과 부동산 시장 전망","org":"신세계 아카데미 센텀시티","fee":"3만 5천원","st":"soon","stl":"접수 확인 필요","key":"2027-01-29","place":"부산 해운대구 센텀남대로 35 (우동) 신세계백화점 센텀시티점","target":"내 집 마련·갈아타기를 준비하는 성인","desc":"고준석 교수(연세대 상남경영원, 전 신한은행 부동산투자자문센터장)가 2027년 시장을 가르는 3가지 변수와 내 집 마련 전략을 다룹니다(11:00~12:00).","how":"신세계 아카데미 홈페이지 접수 (2027. 1. 28. 마감)","link":"https://chazio.co.kr/programs/184973","lnk":"강좌 정보 보기"},{"cat":"pri","d1":"12/8","d2":"화","t":"기초부터 실전까지 부동산 경매 입문 (3회)","org":"이마트 컬처클럽 트레이더스 연산","fee":"3만 6천원","st":"soon","stl":"접수 확인 필요","key":"2026-12-08","place":"부산 연제구 좌수영로 241 이마트 트레이더스 연산","target":"성인 15명","desc":"12. 8.~12. 22. 매주 화요일 10:30~12:00, 3회. 경매 절차와 권리분석을 처음부터 다루며 회당 1만 2천 원입니다.","how":"이마트 컬처클럽 접수 (12. 5. 마감) · 문의 051-968-5660","link":"https://chazio.co.kr/programs/1375880","lnk":"강좌 정보 보기"}];
 
-  var STAGE_CLS = { '착공': 'chak', '관리처분': 'gwan', '사업시행': 'si', '심의': 'sim',
+  var STAGE_CLS = { '준공': 'jun', '착공': 'chak', '관리처분': 'gwan', '사업시행': 'si', '심의': 'sim',
     '조합설립': 'jo', '추진위': 'chu', '구역지정': 'ji' };
-  var STAGE_LBL = { '착공': '착공', '관리처분': '관리처분', '사업시행': '사업시행', '심의': '건축·심의',
+  var STAGE_LBL = { '준공': '준공', '착공': '착공', '관리처분': '관리처분', '사업시행': '사업시행', '심의': '건축·심의',
     '조합설립': '조합설립', '추진위': '추진위·모집', '구역지정': '구역지정' };
   /* v363 · 지도와 같은 유형 칩 — 재개발·재건축을 따로 (정비사업 값은 옛 링크 호환용) */
   var TYPE_ORDER = ['전체', '재개발', '재건축', '가로주택', '소규모정비', '지역주택조합', '관리지역'];
@@ -23477,7 +23479,7 @@ var MYE_LUNAR_BITS = [
 
 /* ══════════ 부산 정비사업 지도 (Leaflet · 유형 확장판) ══════════ */
   /* BXZONES 는 위에서 정의한 구역 배열(BD)을 그대로 쓴다. */
-  var BX_META = {"excluded":{"garo":9,"jz":23,"total":32},"total":385,"poly":102,"point":283,"nocoord":2,"byType":{"재개발":109,"재건축":49,"재정비촉진":9,"가로주택":61,"소규모정비":59,"지역주택조합":97,"관리지역":1},"polyByType":{"재개발":58,"재건축":35,"재정비촉진":9,"가로주택":0,"소규모정비":0,"지역주택조합":0,"관리지역":0},"hh":261906,"hhByType":{"재개발":135426,"재건축":30295,"재정비촉진":21258,"가로주택":15584,"소규모정비":9702,"지역주택조합":49641,"관리지역":0},"stages":{"사업시행":51,"착공":39,"관리처분":22,"조합설립":126,"추진위":85,"구역지정":19,"심의":43}};
+  var BX_META = {"excluded":{"garo":9,"jz":23,"total":32},"total":385,"poly":240,"point":145,"nocoord":2,"byType":{"재개발":109,"재건축":49,"재정비촉진":9,"가로주택":61,"소규모정비":59,"지역주택조합":97,"관리지역":1},"polyByType":{"재개발":108,"재건축":45,"재정비촉진":9,"가로주택":30,"소규모정비":39,"지역주택조합":9,"관리지역":0},"hh":264954,"hhByType":{"재개발":138474,"재건축":30295,"재정비촉진":21258,"가로주택":15584,"소규모정비":9702,"지역주택조합":49641,"관리지역":0},"stages":{"사업시행":51,"착공":38,"관리처분":22,"조합설립":126,"추진위":85,"구역지정":19,"심의":43,"준공":1}};
   var bxMap = null, bxLayer = null, bxTile = null, bxStarted = false;
   var bxPills = [], bxZonesL = [], bxPopup = null, bxShowPts = false;
   var BX_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -26111,8 +26113,8 @@ var MYE_LUNAR_BITS = [
   /* 이름표 아래 칩에 쓰는 짧은 유형 이름 */
   var TY_SHORT = { '재개발': '재개발', '재건축': '재건축', '재정비촉진': '재정비', '가로주택': '가로주택',
     '소규모정비': '소규모', '지역주택조합': '지주택', '관리지역': '관리지역' };
-  var STAGE_LBL = { '착공': '착공', '관리처분': '관리처분', '사업시행': '사업시행', '심의': '건축·심의', '조합설립': '조합설립', '추진위': '추진위·모집', '구역지정': '구역지정' };
-  var STAGE_KEYS = ['착공', '관리처분', '사업시행', '심의', '조합설립', '추진위', '구역지정'];
+  var STAGE_LBL = { '준공': '준공', '착공': '착공', '관리처분': '관리처분', '사업시행': '사업시행', '심의': '건축·심의', '조합설립': '조합설립', '추진위': '추진위·모집', '구역지정': '구역지정' };
+  var STAGE_KEYS = ['준공', '착공', '관리처분', '사업시행', '심의', '조합설립', '추진위', '구역지정'];
   var SITE_LL = [35.2108, 129.104];
 
   var zones = window.SG5_BUSAN_ZONES || ((typeof BXZONES !== 'undefined' && BXZONES) ? BXZONES : []);
@@ -26952,12 +26954,15 @@ window.SG5_ZD_LOAD = function () {
   'use strict';
   var ZD = window.SG5_ZD || { stations: [], lineLbl: {}, zones: [] };
   var BASE_TXT = ZD.base || '2026-10-31';
-  var byKey = {}, byName = {};
+  var byKey = {}, byName = {}, byType = {};
   function sg5IndexZD() {
     if (!ZD || !ZD.zones) return;
-    byKey = {}; byName = {};
+    byKey = {}; byName = {}; byType = {};
     ZD.zones.forEach(function (d) {
       byKey[d.n + '|' + d.g] = d;
+      /* v503.1 — 같은 이름·구라도 유형이 다르면 다른 구역(예: 우암2 재개발 ↔ 우암2 가로주택).
+         유형(정비사업 구분)까지 붙여 먼저 찾아, 상세 시트가 다른 유형의 자료를 보여 주지 않게 한다. */
+      byType[d.n + '|' + d.g + '|' + (d.tg || '')] = d;
       if (!byName[d.n]) byName[d.n] = d;
     });
     BASE_TXT = ZD.base || BASE_TXT;
@@ -26985,7 +26990,7 @@ window.SG5_ZD_LOAD = function () {
   function lineCls(l) { return { '1': '', '2': 'l2', '3': 'l3', '4': 'l4', '동해선': 'ld', '김해경전철': 'lg' }[l] || ''; }
   function lineLbl(l) { return (ZD.lineLbl && ZD.lineLbl[l]) || l; }
   function stageCls(st) {
-    return { '착공': 's-chak', '관리처분': 's-gwan', '사업시행': 's-haeng', '심의': 's-sim', '조합설립': 's-jo', '추진위': 's-chu', '구역지정': 's-gu' }[st] || '';
+    return { '준공': 's-jun', '착공': 's-chak', '관리처분': 's-gwan', '사업시행': 's-haeng', '심의': 's-sim', '조합설립': 's-jo', '추진위': 's-chu', '구역지정': 's-gu' }[st] || '';
   }
   function walk(sec, name) { return Math.max(1, Math.round(sec * 1.28 / 74)); }
   function $(id) { return document.getElementById(id); }
@@ -27317,6 +27322,7 @@ window.SG5_ZD_LOAD = function () {
   /* ③ 인근 구역 평당가 · 세대수 · 사업단계 비교 */
   function stageRank(s) {
     var t = String(s || '');
+    if (/준공/.test(t)) return 6;
     if (/착공/.test(t)) return 5;
     if (/관리처분/.test(t)) return 4;
     if (/사업시행/.test(t)) return 3;
@@ -27364,7 +27370,7 @@ window.SG5_ZD_LOAD = function () {
     if (bars.length > 1) {
       out += '<div style="height:1px;background:#EDF1F7;margin:7px 0 5px"></div>' + chartHead('사업 단계', '인가 기준');
       bars.forEach(function (b) {
-        var rk = stageRank(b.stage), pct = Math.round((rk + 1) / 6 * 100);
+        var rk = stageRank(b.stage), pct = Math.round((rk + 1) / 7 * 100);
         out += '<div style="display:flex;align-items:center;gap:5px;margin:3px 0">'
           + '<span style="flex:0 0 66px;font-size:.5rem;font-weight:800;color:' + (b.isCurrent ? '#0B5CD6' : '#5C7090') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(b.name.replace(' (현재 구역)', '')) + '</span>'
           + '<span style="flex:1 1 auto;height:8px;border-radius:4px;background:#EEF2F7;overflow:hidden"><i style="display:block;width:' + pct + '%;height:100%;border-radius:4px;background:' + (b.isCurrent ? '#3B6EF6' : '#C3D3E6') + '"></i></span>'
@@ -27565,7 +27571,7 @@ window.SG5_ZD_LOAD = function () {
 
   function open(z, ll) {
     if (!(ZD && ZD.zones && ZD.zones.length)) { needZD(function () { open(z, ll); }); return; }
-    var d0 = byKey[z.n + '|' + z.g] || byName[z.n];
+    var d0 = byType[z.n + '|' + z.g + '|' + (z.tg || '')] || byKey[z.n + '|' + z.g] || byName[z.n];
     if (!d0) { toast('이 구역의 상세 자료가 아직 없습니다.'); return; }
     /* v379.1 — 지도에 그린 경계(poly)를 상세 시트에도 그대로 보여 준다.
        상세 자료(rv)에는 경계값이 없어, 경계가 있는 구역도 '공개 경계 없음'으로 나오던 것을 바로잡음. */
@@ -37981,7 +37987,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v310-polish.js?v=310" defer></script>
 <script src="js/sg5-v311-fix.js?v=311" defer></script>
 <!-- v312 · 통합 전체화면 지도(두 지도 합치기) · 지도로 가는 길은 처음부터 전체화면 · 불필요 카드 3종 제거 -->
-<script src="js/sg5-v312-map.js?v=5010" defer></script>
+<script src="js/sg5-v312-map.js?v=5031" defer></script>
 <!-- v314 · 서금사5구역 커뮤니티(익명 글쓰기·댓글·대댓글) · 오늘의 신문 아나운서 음성 -->
 <!-- v365 · 기사 메타 줄 도구 — 🔊 듣기 · 가가 글자 크기(4단계·localStorage) · ↗ 공유 · 요약본 라벨 -->
 <!-- v323 · 상단 헤더 ↔ 서브탭 바 0px 밀착 (글자 크기 확대 zoom 에서 생기던 25~30px 틈) · 옛 이론 일조량 카드 · 태그 장점/유의점 섹션 제거 -->
