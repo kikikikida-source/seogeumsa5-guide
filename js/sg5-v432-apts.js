@@ -889,12 +889,12 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
     if (st.pp) lines.push('최근 6개월 평당가 ' + nfmt(st.pp) + '만원 (공급면적 환산 · 전용률 73%)' + (st.chg != null ? ' · ' + sgn(st.chg) + '%' : ''));
     if (st.avgJR != null) lines.push('평균 전세가율 ' + f1(st.avgJR) + '%');
     var liveBase = (typeof window.sg5LiveBase === 'function') ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/';
-    lines.push(liveBase + '#sg5MarketDataAnalysis');
-    var text = lines.join('\n');
-    var url = liveBase;
+    var url = liveBase + '#sg5MarketDataAnalysis';
     try {
-      if (navigator.share) { navigator.share({ title: a.n + ' 실거래 상세', text: text, url: url })['catch'](function () {}); return; }
+      /* v521 — 카톡 말풍선에는 주소만 (요약 문구는 아래 복사 경로에 남긴다) */
+      if (navigator.share) { navigator.share({ url: url })['catch'](function () {}); return; }
     } catch (e) {}
+    var text = lines.concat([url]).join('\n');
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         var pr = navigator.clipboard.writeText(text);

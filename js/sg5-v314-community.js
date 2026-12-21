@@ -639,9 +639,9 @@
     var p = findPost(id);
     if (!p) return;
     var url = location.origin + location.pathname + '#c=' + encodeURIComponent(id);
-    var title = p.title || (p.body || '').slice(0, 40) || '서금사5구역 커뮤니티';
+    /* v521 — 카톡 말풍선에는 주소만 */
     if (navigator.share) {
-      navigator.share({ title: title, text: title, url: url })['catch'](function () {});
+      navigator.share({ url: url })['catch'](function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {

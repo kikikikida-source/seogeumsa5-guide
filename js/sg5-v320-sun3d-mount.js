@@ -119,7 +119,6 @@
   }
   function shareSun3d() {
     var url = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#sun3d';
-    var text = '서금사5구역 3D 일조량 체감 — 우리 동·층에 겨울 햇빛이 몇 시간 들어올까';
     var done = function (r) {
       if (r === 'shared') s3cToast('카카오톡으로 보냈어요');
       else if (r === 'intent') s3cToast('카카오톡 공유 창을 엽니다');
@@ -134,10 +133,11 @@
     };
     try {
       if (typeof window.sg5ShareLinkVia === 'function') {
-        window.sg5ShareLinkVia(url, text, '3D 일조량 체감').then(done, function () { done('copy'); });
+        window.sg5ShareLinkVia(url).then(done, function () { done('copy'); });
         return;
       }
-      if (navigator.share) { navigator.share({ title: '3D 일조량 체감', text: text, url: url }).then(function () { done('shared'); }, function () {}); return; }
+      /* v521 — 카톡 말풍선에는 주소만 */
+      if (navigator.share) { navigator.share({ url: url }).then(function () { done('shared'); }, function () {}); return; }
       done('copy');
     } catch (e) { done('copy'); }
   }

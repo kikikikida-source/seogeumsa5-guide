@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v520 · 1200×630 표준 비율 + iOS Pretendard + 반투명 글래스 판)
+"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v521 · 1200×630 + iOS Pretendard + 반투명 글래스 판)
 
 `assets/og-card-v3.png` (1200x630) 를 실제 데이터로 매일 다시 그린다.
 카톡 미리보기 이미지 영역은 비율이 1.91:1 로 고정돼 1200×800 을 넣으면 위아래를 center-crop 해
@@ -8,7 +8,10 @@
 630px 높이 안에서 사방 안전 여백(좌우 48px·상하 36px) 안에 모든 요소가 1px도 잘리지 않게 배치했다.
 서체는 iOS 느낌의 Pretendard 정적 OTF(scripts/fonts/Pretendard-*.otf) 를 그대로 써서
 매일 아침 07:00 정기 실행에서도 같은 글꼴로 그린다.
- - 날짜·요일·아침 인사말
+ - v521: 상단 날짜 배지(☀️ 12.22(화) 한 걸음 더) 제거 — 그만큼 제목을 68px 로 키우고
+   제목·현재 사업단계 박스를 위아래 여유 있게 다시 배치했다.
+ - `index.html` 갱신: og:image ?v= 와 함께 og:description·twitter:description·meta description 의
+   날짜·요일(`12월 22일(화) · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가`)도 매일 오늘로 바꾼다.
  - 일정 : index.html `#resolution .v215-res-next` 의 '우리 구역 다음 확인일' (총회 의결 이행표)
  - 뉴스 : Apps Script `?type=news` + `/api/extra-news` (사이트 오늘의 신문과 같은 정렬 규칙)
  - 시세 : data/market-trades.json 의 최신 금정구 84㎡ 거래
@@ -16,11 +19,12 @@
  - 지도 : js/sg5-bzones-data.js 의 `"me":1` 실제 서금사5구역 경계
 
 디자인: 2026-12-17 가로형 20a-지도3안(1200×630)을 큰글씨 핵심판(v445~v446)으로 다듬고,
-v519 1200×800 개편을 거쳐 v520 에서 비율·안전 여백을 다시 잡았다.
+v519 1200×800 개편을 거쳐 v520 에서 비율·안전 여백을 다시 잡았고,
+v521 에서 날짜 배지를 빼고 제목을 키웠다.
 (downloads/og-samples/sample-20a-map3.png · gen_samples_20a_map3.py)
 
 사용:
-    python3 scripts/generate_og_card.py                  # 오늘(KST) 기준 + index.html ?v= 갱신
+    python3 scripts/generate_og_card.py                  # 오늘(KST) 기준 + index.html ?v=·날짜 설명 갱신
     python3 scripts/generate_og_card.py --no-update-html  # 이미지만 생성
     python3 scripts/generate_og_card.py --date 2026-12-17 --tag 20261217v3
 """
@@ -75,15 +79,12 @@ NP_LOW = re.compile(r'코스피|코스닥|뉴욕증시|나스닥|다우|증시|�
                     r'금리|국채|채권|펀드|예금|적금|물가|연준|한은|FOMC|비트코인|가상자산|반도체|무역|관세')
 
 WEEK_KO = ['월', '화', '수', '목', '금', '토', '일']
-GREETING = {
-    0: '월요일, 힘차게 시작',
-    1: '화요일, 한 걸음 더',
-    2: '수요일, 한 주의 절반',
-    3: '목요일, 활기찬 하루',
-    4: '금요일, 마무리 준비',
-    5: '토요일, 여유로운 아침',
-    6: '일요일, 미리 보는 한 주',
-}
+DESC_TAIL = '사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가'
+
+
+def og_description(today):
+    """카톡 카드 아래 설명 — v521: 매일 오늘 날짜·요일로 자동 갱신(12월 22일(화) · ...)."""
+    return f'{today.month}월 {today.day}일({WEEK_KO[today.weekday()]}) · ' + DESC_TAIL
 
 
 # ── 공용 ────────────────────────────────────────────────────────────────
@@ -433,7 +434,7 @@ GLOWS = """
 """
 
 STAGE_BAR = """
-<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px;">
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:14px;">
   <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
   <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
   <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
@@ -447,11 +448,8 @@ STAGE_BAR = """
 
 
 def build_html(today, sched, news, market, comic, path_d):
-    dow = WEEK_KO[today.weekday()]
-    date_tag = f'{today.month}.{today.day}({dow})'
-    # 배지에는 요일이 이미 들어가므로 인사말은 '요일, ' 뒤의 문구만 쓴다
-    greeting = GREETING[today.weekday()].split(', ', 1)[-1]
-
+    # v521 — 날짜 배지(☀️ 12.22(화) 한 걸음 더)는 뺐다. 제목·사업단계 박스를 키워 시원하게
+    # 배치하고, 오늘 날짜·요일은 카톡 카드 아래 설명(og:description)이 맡는다.
     sched_what = esc_attr(sched['what'] if sched else '다음 주요 일정 정리 중')
     sched_d = sched['dlabel'] if sched else ''
     sched_when = sched['when'] if sched else ''
@@ -475,27 +473,24 @@ def build_html(today, sched, news, market, comic, path_d):
   <div style="position:absolute;right:-90px;top:-130px;width:520px;height:520px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
 {GLOWS}
 
-  <!-- 위 : 인사말 · 제목 + 현재 사업단계 (왼쪽) / 서금사5구역 경계 지도 + 타워 (오른쪽) -->
+  <!-- 위 : 제목 + 현재 사업단계 (왼쪽) / 서금사5구역 경계 지도 + 타워 (오른쪽) -->
   <div style="display:flex;gap:20px;z-index:2;">
 
-    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;">
-      <div style="display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.5);color:#e0f2fe;padding:7px 20px;border-radius:999px;font-size:24px;font-weight:600;white-space:nowrap;letter-spacing:-0.4px;line-height:1;">
-        ☀️ {date_tag} {greeting}
-      </div>
-      <h1 style="font-size:58px;font-weight:800;line-height:1.1;margin-top:8px;letter-spacing:-2.3px;white-space:nowrap;">
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;">
+      <h1 style="font-size:68px;font-weight:800;line-height:1.05;letter-spacing:-3.2px;white-space:nowrap;">
         서금사5구역 <span style="background:linear-gradient(90deg,#93c5fd,#5eead4,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:2px;">오늘 아침 리포트</span>
       </h1>
 
-      <div style="{GLASS['card']}border-radius:26px;padding:17px 24px 19px;margin-top:12px;">
-        <div style="font-size:21px;font-weight:600;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
-        <div style="font-size:48px;font-weight:700;color:#ffffff;margin-top:8px;letter-spacing:-1.9px;line-height:1.12;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
+      <div style="{GLASS['card']}border-radius:28px;padding:22px 26px 24px;margin-top:22px;">
+        <div style="font-size:22px;font-weight:600;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
+        <div style="font-size:48px;font-weight:700;color:#ffffff;margin-top:10px;letter-spacing:-1.9px;line-height:1.12;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
         {STAGE_BAR}
       </div>
     </div>
 
     <!-- 오른쪽 : 박스 없이 배경에 녹아든 서금사5구역 경계 지도 + 아담한 49층 타워 4개 -->
     <div style="flex:0 0 336px;width:336px;position:relative;">
-      <div style="position:absolute;left:50%;top:42px;transform:translateX(-50%);width:312px;height:220px;pointer-events:none;">
+      <div style="position:absolute;left:50%;top:46px;transform:translateX(-50%);width:312px;height:220px;pointer-events:none;">
         <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.22),transparent 68%);"></div>
         <svg viewBox="0 0 400 290" style="position:relative;width:100%;height:100%;opacity:0.95;">
           <defs>
@@ -564,24 +559,41 @@ def render(html_body, out_path):
         browser.close()
 
 
-def update_html(index_path, stamp):
-    """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 와 카드 크기(1200×630)를 맞춘다."""
+def update_html(index_path, stamp, today=None):
+    """index.html 의 og:image ?v=·카드 크기(1200×630)와 설명 메타의 날짜·요일을 맞춘다.
+
+    v521 — og:description · twitter:description · meta name="description" 의 앞머리
+    `12월 22일(화) ·` 도 매일 아침 07:00 실행 때 오늘 날짜로 자동 갱신한다.
+    """
     html = index_path.read_text(encoding='utf-8')
+    new = html
     # v484 — 호스트(vercel.app / github.io 하위 경로)는 그대로 두고 ?v= 값만 바꾼다
     pat = re.compile(r'(https://[^"\s]+?/assets/og-card-v3\.png)\?v=[0-9A-Za-z]+')
-    new = pat.sub(lambda m: m.group(1) + '?v=' + stamp, html)
     n = len(pat.findall(html))
     if n == 0:
         warn('index.html 에서 og-card-v3.png?v= 주소를 찾지 못했습니다')
-    both = new == html
+    new = pat.sub(lambda m: m.group(1) + '?v=' + stamp, new)
     # 카톡이 카드 비율을 정확히 잡도록 width/height 메타도 카드 크기로
     dims = {r'og:image:width': str(CARD_W), r'og:image:height': str(CARD_H)}
     for prop, val in dims.items():
         new = re.sub(r'(<meta property="' + re.escape(prop) + r'" content=")\d+(")',
                      lambda m: m.group(1) + val + m.group(2), new)
+    # v521 — 설명 첫머리의 날짜·요일을 오늘로 (카톡 카드 아래 2줄 설명)
+    desc_n = 0
+    if today is not None:
+        desc = esc_attr(og_description(today))
+        for meta_pat in (
+            r'(<meta name="description" content=")[^"]*(")',
+            r'(<meta property="og:description" content=")[^"]*(")',
+            r'(<meta name="twitter:description" content=")[^"]*(")',
+        ):
+            new, k = re.subn(meta_pat, lambda m: m.group(1) + desc + m.group(2), new)
+            desc_n += k
+        if desc_n < 3:
+            warn(f'index.html 설명 메타를 {desc_n}곳만 찾았습니다(3곳 기대)')
     if new != html:
         index_path.write_text(new, encoding='utf-8')
-    return n, not both
+    return n, (new != html), desc_n
 
 
 def main():
@@ -621,9 +633,11 @@ def main():
 
         if not args.no_update_html:
             stamp = args.tag or today.strftime('%Y%m%d')
-            n, changed = update_html(index_path, stamp)
+            n, changed, desc_n = update_html(index_path, stamp, today)
             summary['html_updated'] = n
             summary['html_v'] = stamp
+            summary['desc_updated'] = desc_n
+            summary['description'] = og_description(today)
 
     if args.dry_run or args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2 if args.dry_run else None))
@@ -633,7 +647,8 @@ def main():
         print(f"[og-card] 뉴스 {news['title'][:40]} (총 {news['total']}건)")
         print(f"[og-card] {market['text']} · {comic['text']}")
         if 'html_v' in summary:
-            print(f"[og-card] index.html ?v={summary.get('html_v')} · og:image {summary.get('html_updated')}곳")
+            print(f"[og-card] index.html ?v={summary.get('html_v')} · og:image {summary.get('html_updated')}곳 · 설명 메타 {summary.get('desc_updated')}곳")
+            print(f"[og-card] 설명: {summary.get('description')}")
         else:
             print('[og-card] index.html 갱신 생략 (--no-update-html)')
     return 0

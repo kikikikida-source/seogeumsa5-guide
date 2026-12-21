@@ -1338,17 +1338,17 @@
   function doShare(meta) {
     var liveBase = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/');
     var url = liveBase + (meta.go ? '#' + meta.go : '');
-    var text = shareText(meta.kind, meta.title);
+    /* v521 — 카톡 말풍선에는 주소만 (긴 제목·요약 문구는 링크 미리보기 카드로) */
     if (typeof window.sg5ShareLinkVia === 'function') {
-      window.sg5ShareLinkVia(url, text, '서금사5구역 · ' + meta.title).then(function (r) {
+      window.sg5ShareLinkVia(url).then(function (r) {
         if (r === 'copy') {
-          copyText(text + '\n' + url);
+          copyText(url);
         } else if (r === 'shared') toast('공유했어요');
         else if (r === 'intent') toast('카카오톡 공유 창을 엽니다');
       });
       return;
     }
-    copyText(text + '\n' + url);
+    copyText(url);
   }
   function copyText(s) {
     try {

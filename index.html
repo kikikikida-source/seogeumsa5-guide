@@ -150,7 +150,8 @@
   <title>서금사5구역 조합원 정보소통공간</title>
   <!-- v445 · 카톡 링크 카드에 설명을 비우면 카톡이 "여기를 눌러 링크를 확인하세요."를 강제로 넣는다.
        그래서 og/twitter 설명과 검색용 description 모두 같은 한 줄로 채운다. -->
-  <meta name="description" content="매일 아침 7시 자동 갱신 · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
+  <!-- v521 · 설명 첫머리에 오늘 날짜·요일 — scripts/generate_og_card.py 가 매일 07:00 실행 때 세 곳(description·og·twitter)을 함께 갱신한다 -->
+  <meta name="description" content="12월 22일(화) · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
   <meta name="theme-color" content="#1688F0" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
@@ -166,22 +167,23 @@
   <meta property="og:title" content="서금사5구역 조합원 정보소통공간 · 오늘의 핵심 브리핑" />
   <!-- v445 · 비우면 카톡이 "여기를 눌러 링크를 확인하세요."를 강제로 넣으므로 한 줄 설명을 채운다 -->
   <!-- v520 · 법전 카드처럼 말풍선에서 제목 2줄 + 설명 2줄로 예쁘게 떨어지는 분량 -->
-  <meta property="og:description" content="매일 아침 7시 자동 갱신 · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
+  <!-- v521 · '매일 아침 7시 자동 갱신 ·' 대신 오늘 날짜·요일(12월 22일(화) · ...) — generate_og_card.py 가 매일 갱신 -->
+  <meta property="og:description" content="12월 22일(화) · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
   <!-- v520 · 고정 og:url 은 뺐다 — 공유 주소(?v=20261222b)마다 새 og:image 를 쓰게 하려면
        카톡이 고정 주소의 옛 미리보기 캐시로 되돌리지 않게 해야 한다 -->
   <!-- v443 · 이 ?v= 값은 카톡 공유 주소(/?v=20261217v3)에도 그대로 붙는다.
        scripts/generate_og_card.py 가 매일 아침 이 값을 YYYYMMDD 로 올리면 공유 주소도 같이 따라간다. -->
-  <meta property="og:image" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222b" />
+  <meta property="og:image" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222c" />
   <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:secure_url" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222b" />
+  <meta property="og:image:secure_url" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="서금사5구역 조합원 정보소통공간 — 3,802세대·26개동 계획 규모와 사업 단계, 분담금·3D·실거래가" />
   <meta property="og:locale" content="ko_KR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="서금사5구역 조합원 정보소통공간 · 오늘의 핵심 브리핑" />
-  <meta name="twitter:description" content="매일 아침 7시 자동 갱신 · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
-  <meta name="twitter:image" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222b" />
+  <meta name="twitter:description" content="12월 22일(화) · 사업단계·공사비 일정·부동산 뉴스·84㎡ 실거래가" />
+  <meta name="twitter:image" content="https://kikikikida-source.github.io/seogeumsa5-guide/assets/og-card-v3.png?v=20261222c" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"서금사5구역 조합원 소통공간","alternateName":["서금사5구역 조합원 소통공간","서금사5구역","서금사재정비촉진5구역","부산 서금사5구역 조합원 안내"],"url":"https://kikikikida-source.github.io/seogeumsa5-guide/","description":"부산 서금사5구역(서금사재정비촉진5구역) 3,802세대 조합원 소통공간. 사업 현황·분담금 계산기·실거래가·팩트체크 자료.","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"서금사5구역 조합원 소통공간"}}</script>
     <script type="application/ld+json">
   {
@@ -265,7 +267,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v520";
+      window.SG5_BUILD_VERSION = "v521";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1600,7 +1602,8 @@ window.SG5Share = (function () {
       }
     } catch (e) {}
     if (navigator.share) {
-      navigator.share({ title: '서금사5 도보·경사·출퇴근', text: text, url: url }).catch(function () {});
+      /* v521 — 카톡 말풍선에는 주소만 (제목·요약 문구는 링크 미리보기 카드가 보여 준다) */
+      navigator.share({ url: url }).catch(function () {});
     } else { wkCopy(); }
   };
   window.wkCopy = function () {
@@ -6881,7 +6884,7 @@ window.SG5Share = (function () {
           <button class="share-btn" type="button" onclick="copyPageLink()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>링크 복사하기</button>
           <button class="share-btn sub kk-btn" type="button" onclick="sharePage()"><svg class="ic kk-ic" aria-hidden="true" focusable="false"><use href="#i-kakao"></use></svg>카톡으로 공유</button>
           <button class="share-btn sub" type="button" onclick="if(window.rvCloseShare)window.rvCloseShare();if(window.sg5OpenBrief)window.sg5OpenBrief();"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>지인용 1분 요약</button>
-          <a class="share-btn sub" href="sms:?&amp;body=%EC%84%9C%EA%B8%88%EC%82%AC5%EA%B5%AC%EC%97%AD%20%EC%A1%B0%ED%95%A9%EC%9B%90%20%EC%95%88%EB%82%B4%20https%3A%2F%2Fkikikikida-source.github.io%2Fseogeumsa5-guide%2F" onclick="if(window.sg5SendSms)window.sg5SendSms()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
+          <a class="share-btn sub" href="sms:?&amp;body=https%3A%2F%2Fkikikikida-source.github.io%2Fseogeumsa5-guide%2F" onclick="if(window.sg5SendSms)window.sg5SendSms()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sms"></use></svg>문자로 보내기</a>
           <button class="share-btn sub" type="button" onclick="window.print()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>인쇄하기</button>
         </div>
         <p class="qr-cap" style="text-align: left; margin-top: 11px;">
@@ -7132,7 +7135,8 @@ window.SG5Share = (function () {
           var el = document.querySelector('#share .share-url');
           if (el) el.textContent = base;
           var sms = document.querySelector('#share a[href^="sms:"]');
-          if (sms) sms.setAttribute('href', 'sms:?&body=' + encodeURIComponent('서금사5구역 조합원 안내 ' + base));
+          /* v521 — 문자 공유도 주소만 깔끔하게 */
+          if (sms) sms.setAttribute('href', 'sms:?&body=' + encodeURIComponent(base));
         } catch (e) {}
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncShareBox);
@@ -7464,8 +7468,9 @@ window.SG5Share = (function () {
         return Promise.resolve('intent');
       }
       if (navigator.share) {
-        var payload = { title: title || '서금사5구역 조합원 정보소통공간', url: link };
-        if (text) payload.text = String(text);
+        /* v521 — 카톡 말풍선에 긴 제목·안내 문구가 섞이지 않게 주소만 넘긴다.
+           제목·설명은 카톡이 링크 미리보기 카드(og:title/og:description/og:image)로 보여 준다. */
+        var payload = { url: link };
         try {
           return Promise.resolve(navigator.share(payload)).then(function () { return 'shared'; }, function (err) {
             if (isAndroid && (!err || err.name !== 'AbortError')) {
@@ -7488,9 +7493,9 @@ window.SG5Share = (function () {
        돌려주는 값: 'intent' | 'share' | 'copy' */
     window.sg5ShareSiteLink = function (text) {
       /* v444 — 주소에 og:image 의 ?v= 를 붙여 카톡이 새 미리보기 카드를 그리게 한다 */
+      /* v521 — 카톡 말풍선에는 주소만. 제목·안내 문구는 링크 미리보기 카드가 맡는다 */
       var url = sg5PageShareUrl();
       var msg = document.getElementById('copyLinkMsg');
-      var t = text || '서금사5구역 조합원 안내 페이지';
       if (window.SG5Android) {
         copyPageLinkQuiet();
         sg5AppShareLink(url);
@@ -7498,7 +7503,7 @@ window.SG5Share = (function () {
       }
       if (navigator.share) {
         try {
-          var p = navigator.share({ title: '서금사5구역 조합원 정보소통공간', text: t, url: url });
+          var p = navigator.share({ url: url });
           if (p && typeof p.then === 'function') {
             p.then(null, function (err) {
               if (err && err.name === 'AbortError') return;   /* 사용자가 그냥 닫은 경우 */
@@ -7526,7 +7531,7 @@ window.SG5Share = (function () {
     /* 문자 앱이 안 열리는 인앱 브라우저에서도 먹통이 되지 않도록 본문을 복사해 둔다 */
     window.sg5SendSms = function () {
       var url = sg5PageShareUrl();
-      var body = '서금사5구역 조합원 안내 ' + url;
+      var body = url;
       setTimeout(function () {
         try {
           if (document.visibilityState === 'hidden') return;   /* 문자 앱이 떴으면 그대로 둔다 */
@@ -11912,7 +11917,8 @@ window.SG5Share = (function () {
       try { window.sg5ShareUrl = sg5ShareUrl; } catch (e) {}
 
       function sg5ShareText() {
-        return '서금사5구역 조합원 정보소통공간\n' + sg5ShareUrl();
+        /* v521 — 신문·카드 묶음에 붙는 글도 주소만 (긴 사이트 제목 문구 제거) */
+        return sg5ShareUrl();
       }
 
       function sg5SilentCopyUrl(text) {
@@ -12099,12 +12105,12 @@ window.SG5Share = (function () {
         linkBtn.textContent = '🔗 사이트 링크 카톡 보내기';
         linkBtn.onclick = function () {
           var shareUrl = sg5ShareUrl();
-          var linkText = '서금사5구역 오늘의 신문·시세·일정 한눈에 보기\n' + shareUrl;
-          var payload = { title: '서금사5구역 조합원 정보소통공간', text: linkText, url: shareUrl };
+          /* v521 — 카톡 말풍선에는 주소만 담는다 (제목·안내 문구는 링크 미리보기 카드로) */
+          var payload = { url: shareUrl };
           var ok = false;
           try { ok = !!(navigator.share && (!navigator.canShare || navigator.canShare(payload))); } catch (e) { ok = false; }
           function copyInstead() {
-            sg5SilentCopyUrl(linkText);
+            sg5SilentCopyUrl(shareUrl);
             linkBtn.textContent = '✓ 사이트 주소 복사됨';
             if (tipEl) tipEl.innerHTML = '사이트 주소를 복사했어요. 카톡 대화창을 길게 눌러 <b>붙여넣기</b>하면 링크가 그대로 들어갑니다.';
           }
@@ -36575,23 +36581,23 @@ window.SG5_ZD_LOAD = function () {
     } else if (ev.p === 'day') {
       line += ' · ' + dday(ev);
     }
-    var text = line + '\n' + PAGE;
-    copyText(text);
+    /* v521 — 공유 말풍선에는 주소만. 일정 내용은 사이트 화면에서 확인한다 */
+    copyText(PAGE);
     if (typeof window.sg5ShareLinkVia === 'function') {
-      var res = window.sg5ShareLinkVia(PAGE, line, '서금사5구역 주요 일정');
+      var res = window.sg5ShareLinkVia(PAGE);
       if (res && res.then) {
         res.then(function (r) {
           if (r === 'shared') toast('카톡으로 보냈습니다.');
-          else if (r === 'intent') toast('카카오톡 공유 창을 엽니다. 문구와 링크도 복사해 두었습니다.');
-          else toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+          else if (r === 'intent') toast('카카오톡 공유 창을 엽니다. 링크도 복사해 두었습니다.');
+          else toast('링크를 복사했습니다. 카톡에 붙여 넣으세요.');
         }, function () {
-          toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+          toast('링크를 복사했습니다. 카톡에 붙여 넣으세요.');
         });
       }
     } else if (navigator.share) {
-      navigator.share({ title: '서금사5구역 주요 일정', text: line, url: PAGE }).catch(function () {});
+      navigator.share({ url: PAGE }).catch(function () {});
     } else {
-      toast('일정 문구와 링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+      toast('링크를 복사했습니다. 카톡에 붙여 넣으세요.');
     }
   }
 
@@ -37952,8 +37958,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v200.js?v=4950" defer></script>
 <script src="js/sg5-v203.js?v=205" defer></script>
 <script src="js/sg5-v204.js?v=205" defer></script>
-<script src="js/sg5-v212.js?v=4840" defer></script>
-<script src="js/sg5-v213.js?v=4920" defer></script>
+<script src="js/sg5-v212.js?v=5210" defer></script>
+<script src="js/sg5-v213.js?v=5210" defer></script>
 <script src="js/sg5-v215.js?v=216" defer></script>
 <script src="js/sg5-v219-ios.js?v=218" defer></script>
 <script src="js/sg5-v220.js?v=220" defer></script>
@@ -37971,7 +37977,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v239-ios2.js?v=4730" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
 <script src="js/sg5-v240-ios3.js?v=4790" defer></script>
-<script src="js/sg5-v296-taxcalc.js?v=4840" defer></script>
+<script src="js/sg5-v296-taxcalc.js?v=5210" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=4950" defer></script>
 <script src="js/sg5-v243-r4b.js?v=4920" defer></script>
@@ -37984,7 +37990,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v249-hotfix.js?v=249" defer></script>
 <script src="js/sg5-v250-polish.js?v=4930" defer></script>
 <script src="js/sg5-v356-lite.js?v=356.2" defer></script>
-<script src="js/sg5-v320-sun3d-mount.js?v=4840" defer></script>
+<script src="js/sg5-v320-sun3d-mount.js?v=5210" defer></script>
 <script src="js/sg5-v302-ios.js?v=4710" defer></script>
 <script src="js/sg5-v304-ios2.js?v=5000" defer></script>
 <script src="js/sg5-v324-ios3.js?v=4920" defer></script>
@@ -38110,7 +38116,7 @@ window.SG5_ZD_LOAD = function () {
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->
 <script src="js/sg5-v431-uiux8.js?v=4310" defer></script>
 <!-- v432 · 구역·동·단지별 조회 + 리치고형 아파트 상세 시트 — 단지 검색(초성)·법정동 칩·히트맵/검색/표 클릭 상세 시트(매매·전세·월세·전세가율, 산점도·추세선·거래량, 기본정보·동내 비교·실거래 표) -->
-<script src="js/sg5-v432-apts.js?v=5000" defer></script>
+<script src="js/sg5-v432-apts.js?v=5210" defer></script>
 <!-- v433 · 시도별 · 시군구별 · 읍면동 3단계 지역 조회 — `지역분석` 바로 아래 2단 전환 바(시도별/시군구별),
      3단계 브레드크럼 지역 선택 시트(부산 › 구·군 › 읍/면/동 + 지역 조회 CTA), 개별 동 실거래 요약·추이 카드 -->
 <script src="js/sg5-v433-regions.js?v=4550" defer></script>

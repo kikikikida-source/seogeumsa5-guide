@@ -215,24 +215,19 @@
   function shareAt(idx) {
     var item = itemAt(idx);
     if (!item) return;
-    var title = String(item.title || '서금사5구역 오늘의 신문').replace(/\s+/g, ' ').trim();
-    var summary = String(item.summary || '').replace(/\s+/g, ' ').trim();
     var url = String(item.url || '');
-    var text = summary ? (summary + (url ? '\n' + url : '')) : url;
 
     if (navigator.share) {
-      var payload = { title: title };
-      if (summary) payload.text = summary;
-      if (url) payload.url = url;
-      navigator.share(payload)['catch'](function (err) {
+      /* v521 — 카톡 말풍선에는 주소만 (긴 제목·요약은 링크 미리보기 카드로) */
+      navigator.share({ url: url })['catch'](function (err) {
         if (err && err.name === 'AbortError') return;
-        copyText(text).then(function (ok) {
+        copyText(url).then(function (ok) {
           toast(ok ? '공유 시트를 열 수 없어 링크를 복사했습니다' : '링크 공유를 지원하지 않는 환경입니다');
         });
       });
       return;
     }
-    copyText(text).then(function (ok) {
+    copyText(url).then(function (ok) {
       toast(ok ? '기사 링크를 복사했습니다 — 카톡에 붙여넣으세요' : '링크를 복사하지 못했습니다');
     });
   }

@@ -357,21 +357,18 @@
     if (btn) {
       btn.addEventListener('click', function () {
         var url = (typeof window.sg5LiveBase === 'function' ? window.sg5LiveBase() : 'https://kikikikida-source.github.io/seogeumsa5-guide/') + '#mgmtWhen';
-        var N2 = mwNumbers();
-        var lo = addMonths(N2.now, N2.remain[0]);
-        var hi = addMonths(N2.now, N2.remain[N2.remain.length - 1]);
-        var text = '서금사5구역 관리처분 인가 예상: ' + lo.getFullYear() + '년 ' + (lo.getMonth() + 1) + '월~' +
-          hi.getFullYear() + '년 ' + (hi.getMonth() + 1) + '월 범위\n' +
-          '부산 통과 22곳 중앙값 13.8개월 · 우리는 사업시행인가 후 ' + N2.ours + '개월째\n' +
-          '(확정 일정 아님 · 참고용 분포)';
+        /* v521 — 카톡 말풍선에는 주소만. 제목·설명은 링크 미리보기 카드가 보여 준다 */
         if (typeof window.sg5ShareLinkVia === 'function') {
-          window.sg5ShareLinkVia(url, text, '서금사5구역 · 관리처분 인가 예상 시점').then(function (r) {
-            if (r === 'copy') toast('요약을 복사했습니다. 카톡에 붙여 넣으세요.');
+          window.sg5ShareLinkVia(url).then(function (r) {
+            if (r === 'copy') {
+              try { navigator.clipboard.writeText(url); } catch (e) {}
+              toast('링크를 복사했습니다. 카톡에 붙여 넣으세요.');
+            }
           });
         } else if (navigator.share) {
-          navigator.share({ title: '서금사5구역 · 관리처분 인가 예상 시점', text: text, url: url }).catch(function () {});
+          navigator.share({ url: url }).catch(function () {});
         } else {
-          try { navigator.clipboard.writeText(text + '\n' + url); toast('요약을 복사했습니다. 카톡에 붙여 넣으세요.'); } catch (e) {}
+          try { navigator.clipboard.writeText(url); toast('링크를 복사했습니다. 카톡에 붙여 넣으세요.'); } catch (e) {}
         }
       });
     }
