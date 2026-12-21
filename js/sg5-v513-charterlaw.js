@@ -154,7 +154,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
 #sg5ClSheet{--cl-ub:#0B57D0;--cl-ubfg:#FFFFFF;}
 html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
 #sg5ClSheet[data-ai="1"] .cl-head{padding-bottom:8px;}
-#sg5ClSheet[data-ai="1"] .cl-sub{display:none;}
+#sg5ClSheet[data-ai="1"] .cl-sub{display:block;margin-top:2px;font-weight:700;color:var(--cl-ink2);}
 #sg5ClSheet[data-ai="1"] .cl-scope{margin-bottom:8px;}
 #sg5ClSheet[data-ai="1"] .cl-search,
 #sg5ClSheet[data-ai="1"] .cl-chips,
@@ -163,7 +163,10 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
 #sg5ClSheet .clch{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;}
 #sg5ClSheet .clch-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 1px 10px;display:flex;flex-direction:column;gap:11px;}
 #sg5ClSheet .clch-hello{display:flex;align-items:flex-start;gap:8px;padding:1px 1px 0;}
-#sg5ClSheet .clch-ava{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--cl-law-bg);color:var(--cl-law-fg);display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;}
+#sg5ClSheet .clch-ava{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--cl-law-bg);color:var(--cl-law-fg);display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;overflow:hidden;padding:0;box-shadow:0 0 0 1.5px var(--cl-law-bg);}
+#sg5ClSheet .clch-ava img{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:50%;display:block;}
+#sg5ClSheet[data-ai="1"] .cl-head h2{display:flex;align-items:center;gap:8px;}
+#sg5ClSheet[data-ai="1"] .cl-head h2::before{content:"";flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:url("assets/ai-lawman.jpg?v=515") center 20%/cover no-repeat;box-shadow:0 0 0 2px var(--cl-law-bg);}
 #sg5ClSheet .clch-hello-t{flex:1 1 auto;min-width:0;padding-top:4px;font-size:.86rem;font-weight:800;letter-spacing:-.01em;line-height:1.5;color:var(--cl-ink);word-break:keep-all;}
 #sg5ClSheet .clch-hello-t small{display:inline-block;margin-left:5px;font-size:.71rem;font-weight:600;color:var(--cl-ink2);letter-spacing:0;}
 #sg5ClSheet .clch-chips{display:flex;flex-wrap:wrap;gap:7px;}
@@ -435,6 +438,8 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
     var h2 = sheet.querySelector('#sg5ClT');
     if (h2) h2.textContent = isAI ? '정관·도정법 AI 상담' : '정관·도정법 검색';
     if (isAI) sheet.setAttribute('data-ai', '1'); else sheet.removeAttribute('data-ai');
+    var sub = sheet.querySelector('#sg5ClSub');
+    if (sub) sub.textContent = isAI ? 'AI 실시간 1:1 상담실 · 한결' : aiSubText();
     qEl.parentNode.style.display = (isCheck || isAI) ? 'none' : '';
     tagEl.hidden = isCheck || isAI || state.scope === 'compare';
     catEl.hidden = !isCheck;
@@ -1102,7 +1107,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
   }
   function systemPromptText(ctx) {
     var L = [];
-    L.push('당신은 서금사5구역 주택재개발 정비사업 조합(부산 금정구 서·금사 재정비촉진5구역, 조합원 약 2,301명)의 조합정관과 도시 및 주거환경정비법에 정통한 법률 검토 AI 비서입니다.');
+    L.push('당신은 \'한결\'입니다. 서금사5구역 주택재개발 정비사업 조합(부산 금정구 서·금사 재정비촉진5구역, 조합원 약 2,301명)의 조합정관과 도시 및 주거환경정비법에 정통한 법률 검토 AI 자문역입니다. 차분하고 믿음직한 존댓말로 답하세요.');
     L.push('기준 자료: 서금사5구역 조합정관(2026년 정기총회 의결본, 제1조~제71조 전문 + 부칙)과 현행 도시 및 주거환경정비법(2026. 7. 1. 시행, 법률 제21447호) 전 167조·같은 법 시행령(2026. 7. 1. 시행, 대통령령 제36424호) 전 122조입니다.');
     L.push('아래 [정관 전문]·[도정법·시행령 전체 조문 색인]·[질문 연관 조문 원문]을 모두 펼쳐 둡니다. 어떤 주제의 질문이든 이 전체 맥락에서 정관과 도정법·시행령을 대조해 답하세요.');
     L.push('');
@@ -1318,6 +1323,10 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
   }
 
   /* ── 채팅 말풍선 렌더 ─────────────────────────────────────── */
+  var AI_AVA_IMG = 'assets/ai-lawman.jpg?v=515';
+  function avaHtml() {
+    return '<span class="clch-ava" aria-hidden="true"><img src="' + AI_AVA_IMG + '" alt=""></span>';
+  }
   function refsChipsHtml(refs) {
     if (!refs || !refs.length) return '';
     return '<div class="clch-refs">' + refs.map(function (r) {
@@ -1325,7 +1334,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
     }).join('') + '</div>';
   }
   function geminiMsgHtml(m, idx) {
-    var h = '<div class="clch-msg bot"><span class="clch-ava" aria-hidden="true">⚖️</span><div class="clch-bub bot">';
+    var h = '<div class="clch-msg bot">' + avaHtml() + '<div class="clch-bub bot">';
     h += '<div class="clch-badge">🤖 Gemini 실시간 · ' + esc(m.model || 'Gemini') + '</div>';
     var secs = m.sections && m.sections.length ? m.sections : null;
     var intro = secs && !secs[0].title ? secs[0] : null;
@@ -1346,7 +1355,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
   }
   function localMsgHtml(m, idx) {
     var rep = m.rep || {};
-    var h = '<div class="clch-msg bot"><span class="clch-ava" aria-hidden="true">⚖️</span><div class="clch-bub bot">';
+    var h = '<div class="clch-msg bot">' + avaHtml() + '<div class="clch-bub bot">';
     if (m.fallback) h += '<div class="clch-fb" role="status">⚠️ ' + esc(m.fallback) + ' — 실시간 Gemini 연결이 어려워 기기 안 로컬 조문 검색 결과로 답해 드려요.</div>';
     h += '<span class="clch-vd ' + esc(rep.vclass || 'warn') + '">' + esc(rep.verdict || '안내') + '</span>';
     h += '<h4 class="clch-ttl">' + esc(rep.title || '') + '</h4>';
@@ -1383,7 +1392,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
     return h;
   }
   function thinkingHtml() {
-    return '<div class="clch-msg bot" id="sg5ClThinking"><span class="clch-ava" aria-hidden="true">⚖️</span><div class="clch-bub bot clch-think"><div class="clch-think-in" role="status" aria-live="polite">' + thinkingInner() + '</div></div></div>';
+    return '<div class="clch-msg bot" id="sg5ClThinking">' + avaHtml() + '<div class="clch-bub bot clch-think"><div class="clch-think-in" role="status" aria-live="polite">' + thinkingInner() + '</div></div></div>';
   }
   function refreshThinking() {
     var el = sheet && sheet.querySelector('#sg5ClThinking .clch-think-in');
@@ -1391,7 +1400,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ub:#2563EB;--cl-ubfg:#FFFFFF;}
   }
   function welcomeHtml() {
     var qc = DATA.quickCases || [];
-    var h = '<div class="clch-hello"><span class="clch-ava" aria-hidden="true">⚖️</span><div class="clch-hello-t">정관·도정법 전체를 보고 답해 드려요 <small>정관 71조 · 도정법 ' + DATA.law.length + '조 · 시행령 ' + (DATA.decrees || []).length + '조</small></div></div>';
+    var h = '<div class="clch-hello">' + avaHtml() + '<div class="clch-hello-t">한결입니다. 정관·도정법 전체를 보고 답해 드려요 <small>정관 71조 · 도정법 ' + DATA.law.length + '조 · 시행령 ' + (DATA.decrees || []).length + '조</small></div></div>';
     h += '<div class="clch-chips" role="group" aria-label="추천 질문">';
     AI_SUGS.forEach(function (s) {
       var q = qc[s[1]] || ''; if (!q) return;

@@ -7528,7 +7528,8 @@
 .ai-lounge-sec .section-kicker{color:#7dd3fc;background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.28);}
 .ai-lounge-sec h2{color:#fff;margin-bottom:4px;}
 .ai-lounge-sec .section-desc{color:#cbd5e1;margin-bottom:14px;}
-.ai-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+.ai-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+@media (min-width:640px){.ai-grid{grid-template-columns:1fr 1fr;gap:12px;}}
 .ai-card{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#1e293b;cursor:pointer;border:1px solid rgba(255,255,255,.1);text-align:left;padding:0;transition:transform .16s ease,box-shadow .16s ease;}
 .ai-card:active{transform:scale(.98);}
 .ai-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;}
