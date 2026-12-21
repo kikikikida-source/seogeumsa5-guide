@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v519 · 1200×800 초큰글씨 + iOS Pretendard + 반투명 글래스 판)
+"""서금사5구역 — '오늘 아침 핵심 리포트' OG 카드 생성기 (v520 · 1200×630 표준 비율 + iOS Pretendard + 반투명 글래스 판)
 
-`assets/og-card-v3.png` (1200x800) 를 실제 데이터로 매일 다시 그린다.
-2026-12-22 사용자 요청으로 세로를 630→800 으로 키워 카톡 말풍선에서 크게 보이게 하고(재미맵 카드처럼),
-사방 여백(좌우 56px·상하 48px)을 넉넉히 두고 모든 글자를 키웠다. 서체는 iOS 느낌의 Pretendard 정적 OTF
-(scripts/fonts/Pretendard-*.otf) 로 바꿔 매일 아침 07:00 정기 실행에서도 같은 글꼴을 쓴다.
+`assets/og-card-v3.png` (1200x630) 를 실제 데이터로 매일 다시 그린다.
+카톡 미리보기 이미지 영역은 비율이 1.91:1 로 고정돼 1200×800 을 넣으면 위아래를 center-crop 해
+맨 위 날짜 배지와 제목이 잘렸다(2026-12-22 제보). 그래서 카톡 비율에 딱 맞는 1200×630 으로 되돌리고,
+630px 높이 안에서 사방 안전 여백(좌우 48px·상하 36px) 안에 모든 요소가 1px도 잘리지 않게 배치했다.
+서체는 iOS 느낌의 Pretendard 정적 OTF(scripts/fonts/Pretendard-*.otf) 를 그대로 써서
+매일 아침 07:00 정기 실행에서도 같은 글꼴로 그린다.
  - 날짜·요일·아침 인사말
  - 일정 : index.html `#resolution .v215-res-next` 의 '우리 구역 다음 확인일' (총회 의결 이행표)
  - 뉴스 : Apps Script `?type=news` + `/api/extra-news` (사이트 오늘의 신문과 같은 정렬 규칙)
@@ -13,7 +15,8 @@
  - 만화 : data/comics.json 의 최신 회차
  - 지도 : js/sg5-bzones-data.js 의 `"me":1` 실제 서금사5구역 경계
 
-디자인: 2026-12-17 가로형 20a-지도3안(1200×630)을 쓰다가 2026-12-22 1200×800 iOS 판으로 개편
+디자인: 2026-12-17 가로형 20a-지도3안(1200×630)을 큰글씨 핵심판(v445~v446)으로 다듬고,
+v519 1200×800 개편을 거쳐 v520 에서 비율·안전 여백을 다시 잡았다.
 (downloads/og-samples/sample-20a-map3.png · gen_samples_20a_map3.py)
 
 사용:
@@ -54,9 +57,9 @@ SITE_ORIGIN = 'https://seogeumsa5-guide.vercel.app'
 OG_URL_PATH = '/assets/og-card-v3.png'
 
 CARD_W = 1200
-CARD_H = 800
-PAD_X = 56   # 좌우 여백 (≥52px)
-PAD_Y = 48   # 상하 여백 (≥44px)
+CARD_H = 630   # 카톡 미리보기 1.91:1 비율 — 800 으로 키우면 위아래가 center-crop 된다
+PAD_X = 48   # 좌우 안전 여백 (≥48px)
+PAD_Y = 36   # 상하 안전 여백 (≥36px)
 
 GAS_NEWS = ('https://script.google.com/macros/s/'
             'AKfycbykghdtMtP18IjzlCkKX2qNNZH6DLgEjr4Hs8RhXcrSswK_bVDXsRWTaIfRS8-om7SN/exec?type=news')
@@ -355,7 +358,7 @@ BASE_CSS = """
 FONT_RULES
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  width: 1200px; height: 800px; overflow: hidden;
+  width: 1200px; height: 630px; overflow: hidden;
   font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans CJK KR', sans-serif;
   line-height: 1.15;
   -webkit-font-smoothing: antialiased;
@@ -364,10 +367,10 @@ body {
 .win-grid {
   background-image: linear-gradient(rgba(255,255,255,0.26) 1px, transparent 1px),
                     linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px);
-  background-size: 18px 19px;
+  background-size: 16px 16px;
 }
-.tag { font-size:40px; font-weight:800; padding:10px 18px; border-radius:14px; white-space:nowrap;
-       color:#0b1220; letter-spacing:-0.8px; line-height:1; min-width:110px; text-align:center;
+.tag { font-size:32px; font-weight:800; padding:8px 16px; border-radius:12px; white-space:nowrap;
+       color:#0b1220; letter-spacing:-0.8px; line-height:1; min-width:96px; text-align:center;
        display:inline-flex; align-items:center; justify-content:center; }
 .ell { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 """
@@ -424,21 +427,21 @@ GLASS = {
 }
 
 GLOWS = """
-  <div style="position:absolute;left:4%;top:36%;width:620px;height:420px;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.15),transparent 70%);"></div>
-  <div style="position:absolute;left:0%;top:70%;width:720px;height:380px;background:radial-gradient(ellipse at 45% 50%,rgba(52,211,153,0.13),transparent 72%);"></div>
-  <div style="position:absolute;left:26%;top:8%;width:620px;height:340px;background:radial-gradient(ellipse at 50% 50%,rgba(99,102,241,0.14),transparent 74%);"></div>
+  <div style="position:absolute;left:4%;top:36%;width:620px;height:340px;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.15),transparent 70%);"></div>
+  <div style="position:absolute;left:0%;top:70%;width:720px;height:300px;background:radial-gradient(ellipse at 45% 50%,rgba(52,211,153,0.13),transparent 72%);"></div>
+  <div style="position:absolute;left:26%;top:8%;width:620px;height:280px;background:radial-gradient(ellipse at 50% 50%,rgba(99,102,241,0.14),transparent 74%);"></div>
 """
 
 STAGE_BAR = """
-<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:20px;">
-  <div style="height:20px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:20px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:20px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:20px;border-radius:999px;background:#3b82f6;"></div>
-  <div style="height:20px;border-radius:999px;background:#22c55e;box-shadow:0 0 16px rgba(34,197,94,0.75);"></div>
-  <div style="height:20px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
-  <div style="height:20px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
-  <div style="height:20px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px;">
+  <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:14px;border-radius:999px;background:#3b82f6;"></div>
+  <div style="height:14px;border-radius:999px;background:#22c55e;box-shadow:0 0 14px rgba(34,197,94,0.75);"></div>
+  <div style="height:14px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
+  <div style="height:14px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
+  <div style="height:14px;border-radius:999px;background:rgba(255,255,255,0.18);"></div>
 </div>
 """
 
@@ -467,34 +470,34 @@ def build_html(today, sched, news, market, comic, path_d):
     comic_short = f"4컷만화 {comic['ep']}화" if comic.get('ep') else esc_attr(comic['text'])
 
     return f"""
-<div style="width:{CARD_W}px;height:{CARD_H}px;background:radial-gradient(circle at 88% 12%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:{PAD_Y}px {PAD_X}px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative;overflow:hidden;">
+<div style="width:{CARD_W}px;height:{CARD_H}px;background:radial-gradient(circle at 88% 12%,#1e40af 0%,#0b132b 55%,#050814 100%);color:#fff;padding:{PAD_Y}px {PAD_X}px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;position:relative;overflow:hidden;">
 
-  <div style="position:absolute;right:-90px;top:-120px;width:560px;height:560px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
+  <div style="position:absolute;right:-90px;top:-130px;width:520px;height:520px;background:radial-gradient(circle,rgba(56,189,248,0.22),transparent 70%);border-radius:50%;"></div>
 {GLOWS}
 
   <!-- 위 : 인사말 · 제목 + 현재 사업단계 (왼쪽) / 서금사5구역 경계 지도 + 타워 (오른쪽) -->
-  <div style="display:flex;gap:24px;z-index:2;">
+  <div style="display:flex;gap:20px;z-index:2;">
 
     <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;">
-      <div style="display:inline-flex;align-self:flex-start;align-items:center;gap:10px;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.5);color:#e0f2fe;padding:9px 22px;border-radius:999px;font-size:26px;font-weight:600;white-space:nowrap;letter-spacing:-0.4px;line-height:1;">
+      <div style="display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.5);color:#e0f2fe;padding:7px 20px;border-radius:999px;font-size:24px;font-weight:600;white-space:nowrap;letter-spacing:-0.4px;line-height:1;">
         ☀️ {date_tag} {greeting}
       </div>
-      <h1 style="font-size:62px;font-weight:800;line-height:1.12;margin-top:14px;letter-spacing:-2.4px;white-space:nowrap;">
+      <h1 style="font-size:58px;font-weight:800;line-height:1.1;margin-top:8px;letter-spacing:-2.3px;white-space:nowrap;">
         서금사5구역 <span style="background:linear-gradient(90deg,#93c5fd,#5eead4,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:2px;">오늘 아침 리포트</span>
       </h1>
 
-      <div style="{GLASS['card']}border-radius:30px;padding:24px 30px 28px;margin-top:22px;">
-        <div style="font-size:26px;font-weight:600;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
-        <div style="font-size:56px;font-weight:700;color:#ffffff;margin-top:12px;letter-spacing:-2px;line-height:1.12;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
+      <div style="{GLASS['card']}border-radius:26px;padding:17px 24px 19px;margin-top:12px;">
+        <div style="font-size:21px;font-weight:600;color:#4ade80;letter-spacing:-0.3px;line-height:1;">현재 사업단계</div>
+        <div style="font-size:48px;font-weight:700;color:#ffffff;margin-top:8px;letter-spacing:-1.9px;line-height:1.12;white-space:nowrap;">사업시행계획 변경인가 진행 중</div>
         {STAGE_BAR}
       </div>
     </div>
 
     <!-- 오른쪽 : 박스 없이 배경에 녹아든 서금사5구역 경계 지도 + 아담한 49층 타워 4개 -->
-    <div style="flex:0 0 300px;width:300px;position:relative;">
-      <div style="position:absolute;left:54%;top:40%;transform:translate(-50%,-50%);width:350px;height:335px;pointer-events:none;">
+    <div style="flex:0 0 336px;width:336px;position:relative;">
+      <div style="position:absolute;left:50%;top:42px;transform:translateX(-50%);width:312px;height:220px;pointer-events:none;">
         <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,0.22),transparent 68%);"></div>
-        <svg viewBox="0 0 400 380" style="position:relative;width:100%;height:100%;opacity:0.95;">
+        <svg viewBox="0 0 400 290" style="position:relative;width:100%;height:100%;opacity:0.95;">
           <defs>
             <linearGradient id="mapFill3" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
@@ -504,37 +507,35 @@ def build_html(today, sched, news, market, comic, path_d):
           <path d="{path_d}" fill="url(#mapFill3)" stroke="#7dd3fc" stroke-width="3.4" stroke-dasharray="8 6" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div style="position:absolute;left:0;right:0;bottom:2px;display:flex;flex-direction:column;align-items:flex-end;">
-        <div style="background:rgba(56,189,248,0.20);border:1px solid rgba(125,211,252,0.5);border-radius:999px;padding:9px 20px;font-size:24px;font-weight:700;color:#e0f2fe;white-space:nowrap;letter-spacing:-0.6px;margin-bottom:14px;">3,802세대 · 최고 49층</div>
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:12px;width:100%;">
-          <div class="win-grid" style="width:48px;height:190px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#60a5fa,#1d4ed8);background-size:100% 18px,18px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
-          <div class="win-grid" style="width:66px;height:262px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#38bdf8,#0284c7);background-size:100% 18px,18px 100%,100% 100%;border-radius:6px 6px 0 0;position:relative;box-shadow:inset -6px 0 10px rgba(0,0,0,0.22);">
-            <div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:4px;height:16px;background:#bae6fd;"></div>
-          </div>
-          <div class="win-grid" style="width:56px;height:218px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#34d399,#059669);background-size:100% 18px,18px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
-          <div class="win-grid" style="width:42px;height:154px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#818cf8,#4f46e5);background-size:100% 18px,18px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
+      <div style="position:absolute;top:0;right:0;background:rgba(56,189,248,0.20);border:1px solid rgba(125,211,252,0.5);border-radius:999px;padding:7px 15px;font-size:21px;font-weight:700;color:#e0f2fe;white-space:nowrap;letter-spacing:-0.5px;">3,802세대 · 최고 49층</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:10px;">
+        <div class="win-grid" style="width:44px;height:118px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#60a5fa,#1d4ed8);background-size:100% 16px,16px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
+        <div class="win-grid" style="width:60px;height:164px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#38bdf8,#0284c7);background-size:100% 16px,16px 100%,100% 100%;border-radius:6px 6px 0 0;position:relative;box-shadow:inset -6px 0 10px rgba(0,0,0,0.22);">
+          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:4px;height:12px;background:#bae6fd;"></div>
         </div>
+        <div class="win-grid" style="width:52px;height:138px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#34d399,#059669);background-size:100% 16px,16px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
+        <div class="win-grid" style="width:38px;height:100px;background-image:linear-gradient(rgba(255,255,255,0.40) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.30) 1px,transparent 1px),linear-gradient(180deg,#818cf8,#4f46e5);background-size:100% 16px,16px 100%,100% 100%;border-radius:6px 6px 0 0;box-shadow:inset -5px 0 9px rgba(0,0,0,0.22);"></div>
       </div>
     </div>
   </div>
 
   <!-- 아래 : 일정·뉴스·시세 3줄 (전체 폭 · 큰 글씨) -->
-  <div style="display:flex;flex-direction:column;gap:18px;z-index:2;">
-    <div style="{GLASS['row']}{GLASS['row_border']['sched']}border-radius:24px;padding:22px 28px;display:flex;align-items:center;gap:16px;">
+  <div style="display:flex;flex-direction:column;gap:10px;z-index:2;">
+    <div style="{GLASS['row']}{GLASS['row_border']['sched']}border-radius:22px;padding:16px 22px;display:flex;align-items:center;gap:14px;">
       <span class="tag" style="background:#FBBF24;">일정</span>
-      <span class="ell" data-fit data-full="{sched_what}" style="font-size:46px;font-weight:700;color:#ffffff;letter-spacing:-1.5px;">{sched_what}</span>
-      <span style="font-size:46px;font-weight:800;color:{sched_tone};white-space:nowrap;letter-spacing:-1.2px;">{sched_d}</span>
-      <span style="font-size:28px;color:#cbd5e1;font-weight:500;white-space:nowrap;">{sched_when}</span>
+      <span class="ell" data-fit data-full="{sched_what}" style="font-size:40px;font-weight:700;color:#ffffff;letter-spacing:-1.3px;">{sched_what}</span>
+      <span style="font-size:40px;font-weight:800;color:{sched_tone};white-space:nowrap;letter-spacing:-1.1px;">{sched_d}</span>
+      <span style="font-size:26px;color:#cbd5e1;font-weight:500;white-space:nowrap;">{sched_when}</span>
     </div>
-    <div style="{GLASS['row']}{GLASS['row_border']['news']}border-radius:24px;padding:22px 28px;display:flex;align-items:center;gap:16px;">
+    <div style="{GLASS['row']}{GLASS['row_border']['news']}border-radius:22px;padding:16px 22px;display:flex;align-items:center;gap:14px;">
       <span class="tag" style="background:#38BDF8;">뉴스</span>
-      <span class="ell" data-fit="hard" data-full="{news_title}" style="font-size:46px;font-weight:700;color:#ffffff;letter-spacing:-1.5px;">{news_title}</span>
-      <span style="font-size:28px;font-weight:600;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
+      <span class="ell" data-fit="hard" data-full="{news_title}" style="font-size:40px;font-weight:700;color:#ffffff;letter-spacing:-1.3px;">{news_title}</span>
+      <span style="font-size:26px;font-weight:600;color:#7dd3fc;white-space:nowrap;">{news_more}</span>
     </div>
-    <div style="{GLASS['row']}{GLASS['row_border']['market']}border-radius:24px;padding:22px 28px;display:flex;align-items:center;gap:16px;">
+    <div style="{GLASS['row']}{GLASS['row_border']['market']}border-radius:22px;padding:16px 22px;display:flex;align-items:center;gap:14px;">
       <span class="tag" style="background:#4ADE80;">시세</span>
-      <span style="font-size:46px;font-weight:700;color:#ffffff;white-space:nowrap;letter-spacing:-1.5px;">{market_head} <b style="font-weight:800;color:#4ADE80;">{market_price}</b></span>
-      <span style="margin-left:auto;background:rgba(255,255,255,0.10);border:1px solid rgba(226,232,240,0.28);border-radius:999px;padding:9px 20px;font-size:26px;color:#e2e8f0;font-weight:600;white-space:nowrap;letter-spacing:-0.4px;">{comic_short}</span>
+      <span style="font-size:40px;font-weight:700;color:#ffffff;white-space:nowrap;letter-spacing:-1.3px;">{market_head} <b style="font-weight:800;color:#4ADE80;">{market_price}</b></span>
+      <span style="margin-left:auto;background:rgba(255,255,255,0.10);border:1px solid rgba(226,232,240,0.28);border-radius:999px;padding:7px 16px;font-size:24px;color:#e2e8f0;font-weight:600;white-space:nowrap;letter-spacing:-0.4px;">{comic_short}</span>
     </div>
   </div>
 </div>
@@ -564,7 +565,7 @@ def render(html_body, out_path):
 
 
 def update_html(index_path, stamp):
-    """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 와 카드 크기(1200×800)를 맞춘다."""
+    """index.html 의 og:image / og:image:secure_url / twitter:image ?v= 와 카드 크기(1200×630)를 맞춘다."""
     html = index_path.read_text(encoding='utf-8')
     # v484 — 호스트(vercel.app / github.io 하위 경로)는 그대로 두고 ?v= 값만 바꾼다
     pat = re.compile(r'(https://[^"\s]+?/assets/og-card-v3\.png)\?v=[0-9A-Za-z]+')
@@ -610,7 +611,7 @@ def main():
 
     if not args.dry_run:
         ensure_chromium_libs()
-        path_d = read_polygon(400, 380, 34)
+        path_d = read_polygon(400, 290, 24)
         html_body = build_html(today, sched, news, market, comic, path_d)
         out_path = Path(args.out).resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)
