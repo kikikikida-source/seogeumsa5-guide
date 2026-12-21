@@ -24,7 +24,7 @@ v521 에서 날짜 배지를 빼고 제목을 키웠다.
 (downloads/og-samples/sample-20a-map3.png · gen_samples_20a_map3.py)
 
 사용:
-    python3 scripts/generate_og_card.py                  # 오늘(KST) 기준 + index.html ?v=·날짜 설명 갱신
+    python3 scripts/generate_og_card.py                  # 오늘(KST) 기준 + index.html ?v=YYYYMMDD-HHMM·날짜 설명 갱신
     python3 scripts/generate_og_card.py --no-update-html  # 이미지만 생성
     python3 scripts/generate_og_card.py --date 2026-12-17 --tag 20261217v3
 """
@@ -568,7 +568,7 @@ def update_html(index_path, stamp, today=None):
     html = index_path.read_text(encoding='utf-8')
     new = html
     # v484 — 호스트(vercel.app / github.io 하위 경로)는 그대로 두고 ?v= 값만 바꾼다
-    pat = re.compile(r'(https://[^"\s]+?/assets/og-card-v3\.png)\?v=[0-9A-Za-z]+')
+    pat = re.compile(r'(https://[^"\s]+?/assets/og-card-v3\.png)\?v=[0-9A-Za-z-]+')
     n = len(pat.findall(html))
     if n == 0:
         warn('index.html 에서 og-card-v3.png?v= 주소를 찾지 못했습니다')
@@ -600,7 +600,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', help='기준일 YYYY-MM-DD (기본: 한국 시간 오늘)')
     ap.add_argument('--out', default=str(OUT_DEFAULT))
-    ap.add_argument('--tag', help='index.html ?v= 값 (기본: YYYYMMDD · 오늘만 20261217v2 처럼 지정)')
+    ap.add_argument('--tag', help='index.html ?v= 값 (기본: 실행 시각 KST YYYYMMDD-HHMM · 직접 지정하면 그대로 사용)')
     ap.add_argument('--no-update-html', action='store_true', help='index.html ?v= 갱신 생략')
     ap.add_argument('--json', action='store_true', help='결과 요약을 JSON 으로 출력')
     ap.add_argument('--dry-run', action='store_true', help='이미지 없이 데이터만 확인')
@@ -632,7 +632,9 @@ def main():
         summary['bytes'] = out_path.stat().st_size
 
         if not args.no_update_html:
-            stamp = args.tag or today.strftime('%Y%m%d')
+            # v524 — 카톡 CDN 이 같은 ?v= 주소에 캐시된 옛 이미지를 계속 물고 오지 않도록
+            # 기본 태그를 실행 시각(KST)까지 붙인 YYYYMMDD-HHMM 으로 매 실행마다 새로 만든다.
+            stamp = args.tag or datetime.now(KST).strftime('%Y%m%d-%H%M')
             n, changed, desc_n = update_html(index_path, stamp, today)
             summary['html_updated'] = n
             summary['html_v'] = stamp
