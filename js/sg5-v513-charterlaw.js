@@ -173,7 +173,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
   function load() {
     if (DATA) return Promise.resolve(DATA);
     if (LOADING) return LOADING;
-    LOADING = fetch('data/charter-law.json', { cache: 'no-cache' })
+    LOADING = fetch('data/charter-law.json?v=' + encodeURIComponent(W.SG5_BUILD_VERSION || 'v517'), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) { indexData(d); return d; })
       .catch(function (e) { FAILED = true; LOADING = null; throw e; });
