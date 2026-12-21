@@ -2,6 +2,10 @@
    v513 · 정관·도정법 검색 — 정관·도정법 전체 맥락(정관 71조 전문 +
    도정법 167조·시행령 122조 전체 색인/요지 + 연관 조문 다수 원문) (2026-12-21)
 
+   ─ v518 · 부산광역시 도시 및 주거환경정비 조례 전 81조·부칙 15건 추가
+       · `도정법` 탭 → `법령·조례` 탭, 법령 구분 카테고리 바 [전체] [도정법] [시행령] [부산 조례]
+       · 조례 조문 카드·전문 보기(`ALL_BY_KEY['o' + no]`)·주제 태그·키워드 검색·카운트 연동
+
    ─ v516 · 정관·도정법 AI 상담(한결) 탭·채팅 UI 제거
        · 시트는 [조합 정관] [도정법] [정관↔도정법] [적법 체크] 4개 탭만, 기본 활성은 조합 정관
        · AI 사랑방(/api/chat) 폴백 window.sg5AiChatFetch 와 GAS 중계기는 그대로 유지
@@ -37,7 +41,7 @@
   var D = document, W = window;
   var DATA = null, LOADING = null, FAILED = false;
   var CH_BY_NO = {}, LAW_BY_NO = {}, ALL_BY_KEY = {}, REL = {};
-  var state = { scope: 'charter', tag: '전체', q: '', cat: '전체', detail: null,
+  var state = { scope: 'charter', tag: '전체', q: '', cat: '전체', lawCat: '전체', detail: null,
     chat: [], aiBusy: false, aiStep: 0, aiElapsed: 0, aiRunId: 0, aiErr: '', aiCopyIdx: -1,
     aiImg: null, aiImgBusy: false, aiRetry: 0, aiDraft: '' };
   var aiIv = null, aiTos = [];
@@ -45,7 +49,7 @@
     if (aiIv) { clearInterval(aiIv); aiIv = null; }
     aiTos.forEach(function (t) { clearTimeout(t); }); aiTos = [];
   }
-  var sheet = null, card = null, bodyEl = null, qEl = null, cntEl = null, tagEl = null, scopeEl = null, catEl = null;
+  var sheet = null, card = null, bodyEl = null, qEl = null, cntEl = null, tagEl = null, scopeEl = null, catEl = null, lawCatEl = null;
   var lastFocus = null;
 
   function esc(s) {
@@ -72,7 +76,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
 #sg5ClSheet .cl-head{padding:2px 52px 10px 4px;}
 #sg5ClSheet .cl-head h2{margin:0;font-family:var(--sans,sans-serif);font-size:1.22rem;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:var(--cl-ink);text-wrap:balance;}
 #sg5ClSheet .cl-sub{margin:5px 0 0;font-size:.76rem;font-weight:600;color:var(--cl-ink2);line-height:1.45;}
-#sg5ClSheet .cl-scope{display:grid;grid-template-columns:.98fr .82fr 1.36fr .98fr;gap:3px;padding:3px;border-radius:999px;background:var(--cl-soft);margin-bottom:10px;flex:0 0 auto;}
+#sg5ClSheet .cl-scope{display:grid;grid-template-columns:.94fr .94fr 1.28fr .9fr;gap:3px;padding:3px;border-radius:999px;background:var(--cl-soft);margin-bottom:10px;flex:0 0 auto;}
 #sg5ClSheet .cl-scope button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--cl-ink2);font-family:var(--sans,sans-serif);font-size:.71rem;font-weight:700;letter-spacing:-.02em;padding:0 1px;cursor:pointer;white-space:nowrap;word-break:keep-all;transition:transform 120ms ease-out,background-color 160ms ease-out;}
 #sg5ClSheet .cl-scope button[aria-selected="true"]{background:var(--cl-pill);color:var(--cl-pillfg);}
 #sg5ClSheet .cl-scope button:active{transform:scale(.97)}
@@ -88,6 +92,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
 #sg5ClSheet .cl-chips{display:flex;gap:7px;overflow-x:auto;padding:9px 2px 3px;flex:0 0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 #sg5ClSheet .cl-chips::-webkit-scrollbar{display:none}
 #sg5ClSheet .cl-chips[hidden]{display:none}
+#sg5ClSheet .cl-lawcats{padding-top:8px;}
 #sg5ClSheet .cl-chip{flex:0 0 auto;min-height:44px;border:0;border-radius:999px;padding:0 14px;background:var(--cl-soft);color:var(--cl-ink);font-family:var(--sans,sans-serif);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;transition:transform 120ms ease-out,background-color 160ms ease-out;}
 #sg5ClSheet .cl-chip[aria-pressed="true"]{background:var(--cl-pill);color:var(--cl-pillfg);}
 #sg5ClSheet .cl-chip:active{transform:scale(.97)}
@@ -166,6 +171,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     (d.charter || []).forEach(function (a) { CH_BY_NO[a.no] = a; ALL_BY_KEY['c' + a.no] = a; });
     (d.law || []).forEach(function (a) { LAW_BY_NO[a.no] = a; ALL_BY_KEY['l' + a.no] = a; });
     (d.decrees || []).forEach(function (a) { ALL_BY_KEY['d' + a.no] = a; });
+    (d.ordinance || []).forEach(function (a) { ALL_BY_KEY['o' + a.no] = a; });
     (d.law || []).concat(d.decrees || []).forEach(function (l) {
       (l.relates || []).forEach(function (no) { (REL[no] = REL[no] || []).push(l); });
     });
@@ -173,7 +179,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
   function load() {
     if (DATA) return Promise.resolve(DATA);
     if (LOADING) return LOADING;
-    LOADING = fetch('data/charter-law.json?v=' + encodeURIComponent(W.SG5_BUILD_VERSION || 'v517'), { cache: 'no-store' })
+    LOADING = fetch('data/charter-law.json?v=' + encodeURIComponent(W.SG5_BUILD_VERSION || 'v518'), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) { indexData(d); return d; })
       .catch(function (e) { FAILED = true; LOADING = null; throw e; });
@@ -202,13 +208,14 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
         '<div class="cl-head"><h2 id="sg5ClT">정관·도정법 검색</h2><p class="cl-sub" id="sg5ClSub"></p></div>' +
         '<div class="cl-scope" id="sg5ClScope" role="tablist" aria-label="정관·도정법 보기 범위">' +
           '<button type="button" role="tab" data-cl-scope="charter" aria-selected="true">조합 정관</button>' +
-          '<button type="button" role="tab" data-cl-scope="law" aria-selected="false">도정법</button>' +
+          '<button type="button" role="tab" data-cl-scope="law" aria-selected="false">법령·조례</button>' +
           '<button type="button" role="tab" data-cl-scope="compare" aria-selected="false">정관↔도정법</button>' +
           '<button type="button" role="tab" data-cl-scope="check" aria-selected="false">적법 체크</button>' +
         '</div>' +
         '<div class="cl-search" id="sg5ClSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
           '<input id="sg5ClQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="키워드·조 번호로 찾기 (예: 해임, 시공자, 제45조)" aria-label="정관·도정법 검색어">' +
         '</div>' +
+        '<div class="cl-chips cl-lawcats" id="sg5ClLawCats" aria-label="법령 구분" hidden></div>' +
         '<div class="cl-chips" id="sg5ClTags" aria-label="주제별 거르기"></div>' +
         '<div class="cl-chips" id="sg5ClCats" aria-label="체크 주제" hidden></div>' +
         '<div class="cl-count" id="sg5ClCount"></div>' +
@@ -221,6 +228,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     cntEl = sheet.querySelector('#sg5ClCount');
     tagEl = sheet.querySelector('#sg5ClTags');
     catEl = sheet.querySelector('#sg5ClCats');
+    lawCatEl = sheet.querySelector('#sg5ClLawCats');
     scopeEl = sheet.querySelector('#sg5ClScope');
 
     sheet.addEventListener('click', function (e) {
@@ -228,8 +236,10 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       if (t.closest('[data-cl-close]')) { close(); return; }
       var sb = t.closest('[data-cl-scope]');
       if (sb) { state.scope = sb.getAttribute('data-cl-scope'); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
+      var lcat = t.closest('[data-cl-lawcat]');
+      if (lcat) { state.lawCat = lcat.getAttribute('data-cl-lawcat'); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var tg = t.closest('[data-cl-tag]');
-      if (tg) { state.tag = tg.getAttribute('data-cl-tag'); render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
+      if (tg) { state.tag = tg.getAttribute('data-cl-tag'); state.detail = null; render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var ct = t.closest('[data-cl-cat]');
       if (ct) { state.cat = ct.getAttribute('data-cl-cat'); render(); try { bodyEl.scrollTop = 0; } catch (e0) {} return; }
       var op = t.closest('[data-cl-open]');
@@ -315,6 +325,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     qEl.parentNode.style.display = isCheck ? 'none' : '';
     tagEl.hidden = isCheck || state.scope === 'compare';
     catEl.hidden = !isCheck;
+    lawCatEl.hidden = state.scope !== 'law';
     if (state.detail) { renderDetail(state.detail); return; }
     if (isCheck) { renderChecks(); return; }
     renderTags();
@@ -326,12 +337,26 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       bodyEl.innerHTML = relH + (arr.length ? arr.map(charterItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>') +
         (!state.q ? '<div class="cl-note">부칙: ' + esc(DATA.meta.bu) + '</div>' : '');
     } else if (state.scope === 'law') {
-      var all = DATA.law.concat(DATA.decrees || []);
+      renderLawCats();
+      var lc = state.lawCat || '전체';
+      var all = lc === '도정법' ? DATA.law : lc === '시행령' ? (DATA.decrees || []) : lc === '부산 조례' ? (DATA.ordinance || []) : DATA.law.concat(DATA.decrees || [], DATA.ordinance || []);
       var arr2 = all.filter(function (a) { return matchTag(a) && matchQ(a.no + ' ' + a.title + ' ' + a.kw + ' ' + a.summary + ' ' + a.text, state.q); });
       if (state.q) arr2 = arr2.slice().sort(function (x, y) { return sScore(y, state.q) - sScore(x, state.q) || x.no.localeCompare(y.no, 'ko', { numeric: true }); });
-      var nLaw = arr2.filter(function (a) { return a.kind !== '시행령'; }).length, nDec = arr2.filter(function (a) { return a.kind === '시행령'; }).length;
-      cntEl.textContent = '도정법 ' + nLaw + '조 · 시행령 ' + nDec + '조' + (relatedCheckCount ? ' · 관련 쟁점 ' + relatedCheckCount + '건' : '');
-      bodyEl.innerHTML = relH + (arr2.length ? arr2.map(lawItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>');
+      var nLaw = arr2.filter(function (a) { return a.kind !== '시행령' && a.kind !== '조례'; }).length;
+      var nDec = arr2.filter(function (a) { return a.kind === '시행령'; }).length;
+      var nOrd = arr2.filter(function (a) { return a.kind === '조례'; }).length;
+      var tLaw = DATA.law.length, tDec = (DATA.decrees || []).length, tOrd = (DATA.ordinance || []).length;
+      var filtering = !!state.q || state.tag !== '전체';
+      if (lc === '도정법') cntEl.textContent = '도정법 ' + nLaw + '조' + (filtering ? ' / 전체 ' + tLaw + '조' : '');
+      else if (lc === '시행령') cntEl.textContent = '시행령 ' + nDec + '조' + (filtering ? ' / 전체 ' + tDec + '조' : '');
+      else if (lc === '부산 조례') cntEl.textContent = '부산 조례 ' + nOrd + '조' + (filtering ? ' / 전체 ' + tOrd + '조' : '');
+      else cntEl.textContent = '도정법 ' + nLaw + '조 · 시행령 ' + nDec + '조 · 부산 조례 ' + nOrd + '조';
+      if (relatedCheckCount) cntEl.textContent += ' · 관련 쟁점 ' + relatedCheckCount + '건';
+      var note = '';
+      if (lc === '부산 조례' && !state.q && state.tag === '전체') {
+        note = '<div class="cl-note">' + esc((DATA.meta && DATA.meta.ordinance && DATA.meta.ordinance.enforced) || '2025. 10. 1. 시행') + ' · 부칙 ' + ((DATA.meta && DATA.meta.ordinanceAddendaCount) || 0) + '건·별표·별지 서식 수록</div>';
+      }
+      bodyEl.innerHTML = relH + (arr2.length ? arr2.map(lawItem).join('') : '<div class="cl-empty">찾는 조문이 없어요. 다른 낱말로 찾아보세요.</div>') + note;
     } else {
       var rows = [];
       DATA.charter.forEach(function (c) {
@@ -374,12 +399,29 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     return s + c * 3;
   }
   function renderTags() {
-    if (tagEl.__built) return;
-    tagEl.__built = 1;
-    var fl = DATA.meta.filters || ['전체'];
-    tagEl.innerHTML = fl.map(function (t) {
-      return '<button type="button" class="cl-chip" data-cl-tag="' + esc(t) + '" aria-pressed="' + (t === state.tag ? 'true' : 'false') + '">' + esc(t) + '</button>';
-    }).join('');
+    if (!tagEl.__built) {
+      tagEl.__built = 1;
+      var fl = DATA.meta.filters || ['전체'];
+      tagEl.innerHTML = fl.map(function (t) {
+        return '<button type="button" class="cl-chip" data-cl-tag="' + esc(t) + '" aria-pressed="' + (t === state.tag ? 'true' : 'false') + '">' + esc(t) + '</button>';
+      }).join('');
+    }
+    Array.prototype.forEach.call(tagEl.querySelectorAll('.cl-chip'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cl-tag') === state.tag ? 'true' : 'false');
+    });
+  }
+  function renderLawCats() {
+    if (!lawCatEl) return;
+    if (!lawCatEl.__built) {
+      lawCatEl.__built = 1;
+      var cats = ['전체', '도정법', '시행령', '부산 조례'];
+      lawCatEl.innerHTML = cats.map(function (c) {
+        return '<button type="button" class="cl-chip" data-cl-lawcat="' + esc(c) + '" aria-pressed="' + (c === state.lawCat ? 'true' : 'false') + '">' + esc(c) + '</button>';
+      }).join('');
+    }
+    Array.prototype.forEach.call(lawCatEl.querySelectorAll('.cl-chip'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cl-lawcat') === state.lawCat ? 'true' : 'false');
+    });
   }
   function charterItem(c) {
     var snip = (c.text || '').replace(/\n/g, ' ').slice(0, 120);
@@ -389,16 +431,19 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       '<span class="s">' + esc(snip) + '</span><span class="more">전문 보기</span></button>';
   }
   function lawItem(l) {
-    return '<button type="button" class="cl-item" data-cl-open="' + (l.kind === '시행령' ? 'd' : 'l') + esc(l.no) + '">' +
-      '<span class="no">' + (l.kind === '시행령' ? '도시정비법 시행령 ' + esc(prettyNo(l.no)) : '도시 및 주거환경정비법 ' + esc(l.no)) + '</span>' +
+    var isDec = l.kind === '시행령', isOrd = l.kind === '조례';
+    var key = (isDec ? 'd' : isOrd ? 'o' : 'l') + l.no;
+    var noTxt = isDec ? '도시정비법 시행령 ' + esc(prettyNo(l.no)) : isOrd ? '부산광역시 도시 및 주거환경정비 조례 ' + esc(l.noLabel || prettyNo(l.no)) : '도시 및 주거환경정비법 ' + esc(l.no);
+    return '<button type="button" class="cl-item" data-cl-open="' + esc(key) + '">' +
+      '<span class="no">' + noTxt + '</span>' +
       '<span class="t">' + esc(l.title) + '</span>' +
       '<span class="s">' + esc(l.summary) + '</span><span class="more">전문 보기</span></button>';
   }
   function renderDetail(key) {
     var a = ALL_BY_KEY[key];
     if (!a) { state.detail = null; render(); return; }
-    var isC = key.charAt(0) === 'c', isD = key.charAt(0) === 'd';
-    var kicker = isC ? (a.chapter + ' · 제' + a.no + '조') : (isD ? '도시정비법 시행령 · ' + prettyNo(a.noLabel) : '도시 및 주거환경정비법 · ' + a.noLabel);
+    var isC = key.charAt(0) === 'c', isD = key.charAt(0) === 'd', isO = key.charAt(0) === 'o';
+    var kicker = isC ? (a.chapter + ' · 제' + a.no + '조') : isO ? ((a.chapter ? a.chapter + ' · ' : '') + '부산광역시 도시 및 주거환경정비 조례 ' + prettyNo(a.noLabel || a.no)) : (isD ? '도시정비법 시행령 · ' + prettyNo(a.noLabel) : '도시 및 주거환경정비법 · ' + a.noLabel);
     var rels = [];
     if (isC) {
       (REL[a.no] || []).forEach(function (l) { rels.push({ key: (l.kind === '시행령' ? 'd' : 'l') + l.no, label: (l.kind === '시행령' ? '도시정비법 시행령 ' + prettyNo(l.no) : '도시 및 주거환경정비법 ' + l.no) + ' ' + l.title }); });
@@ -407,14 +452,14 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     }
     var html = '<div class="cl-detail"><button type="button" class="cl-back">‹ 목록으로</button>' +
       '<div class="cl-dk">' + esc(kicker) + '</div><h3>' + esc(a.title) + '</h3>' +
-      (isC ? '' : '<div class="cl-summary">' + esc(a.summary || '') + '</div>') +
+      (isC || !a.summary || a.summary === a.text ? '' : '<div class="cl-summary">' + esc(a.summary) + '</div>') +
       '<div class="cl-text">' + esc(a.text || '') + '</div>';
     if (rels.length) {
       html += '<div class="cl-subh">' + (isC ? '연결된 도정법 조문' : '연결된 정관 조문') + '</div><div class="cl-rel">' +
         rels.map(function (r) { return '<button type="button" class="cl-relbtn" data-cl-open="' + esc(r.key) + '">' + esc(r.label) + '</button>'; }).join('') + '</div>';
     }
     html += '</div>';
-    cntEl.textContent = isC ? '조합 정관 제' + a.no + '조' : (isD ? '시행령 ' : '도정법 ') + prettyNo(a.noLabel);
+    cntEl.textContent = isC ? '조합 정관 제' + a.no + '조' : isO ? '부산 조례 ' + prettyNo(a.noLabel || a.no) : (isD ? '시행령 ' : '도정법 ') + prettyNo(a.noLabel);
     bodyEl.innerHTML = html;
   }
   var VERDICT_CLASS = { '위배 위험': 'gap', '절차·보완 필요': 'warn', '법 우선 적용': 'law', '조건부 적법': 'ok' };
@@ -626,6 +671,13 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
         mkField(a.text || '', 0.55)
       ]});
     });
+    (DATA.ordinance || []).forEach(function (a) {
+      arts.push({ key: 'o' + a.no, kind: 'o', no: a.no, title: a.title, f: [
+        mkField('부산 조례 ' + (a.noLabel || a.no) + ' ' + (a.title || '') + ' ' + (a.kw || '') + ' ' + (a.kind || '조례'), 3.4),
+        mkField((a.summary || '') + ' ' + (a.tags || []).join(' '), 1.5),
+        mkField(a.text || '', 0.55)
+      ]});
+    });
     ENG = { checks: checks, arts: arts };
     ENG.checks.concat(ENG.arts).forEach(function (d) { d.all = d.f.map(function (x) { return x.t; }).join('|'); });
     return ENG;
@@ -683,6 +735,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var c0 = key.charAt(0);
     if (c0 === 'c') return '정관 제' + a.no + '조 · ' + a.title;
     if (c0 === 'd') return '시행령 ' + String(a.no || '').replace(/^영\s*/, '') + ' · ' + a.title;
+    if (c0 === 'o') return '부산 조례 ' + prettyNo(a.noLabel || a.no) + ' · ' + a.title;
     return '도정법 ' + a.no + ' · ' + a.title;
   }
   function artTitle(key) {
@@ -690,6 +743,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var c0 = key.charAt(0);
     if (c0 === 'c') return '정관 제' + a.no + '조 ' + a.title;
     if (c0 === 'd') return '시행령 ' + String(a.no || '').replace(/^영\s*/, '') + ' ' + a.title;
+    if (c0 === 'o') return '부산 조례 ' + prettyNo(a.noLabel || a.no) + ' ' + a.title;
     return '도정법 ' + a.no + ' ' + a.title;
   }
   function shortRef(key) {
@@ -697,6 +751,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var c0 = key.charAt(0);
     if (c0 === 'c') return '정관 제' + a.no + '조';
     if (c0 === 'd') return '시행령 ' + String(a.no || '').replace(/^영\s*/, '');
+    if (c0 === 'o') return '부산 조례 ' + prettyNo(a.noLabel || a.no);
     return '도정법 ' + a.no;
   }
   function firstClause(t) {
@@ -878,9 +933,9 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
   ];
   function aiSubText() {
     if (!DATA) return '정관·도정법 자료를 불러오는 중…';
-    return '조합정관 ' + DATA.charter.length + '조 전문 · 도정법 ' + DATA.law.length + '조 · 시행령 ' + (DATA.decrees || []).length + '조 전체';
+    return '조합정관 ' + DATA.charter.length + '조 전문 · 도정법 ' + DATA.law.length + '조 · 시행령 ' + (DATA.decrees || []).length + '조 · 부산 조례 ' + (DATA.ordinance || []).length + '조 전체';
   }
-  function prettyNo(no) { return String(no == null ? '' : no).replace(/^영\s*/, ''); }
+  function prettyNo(no) { return String(no == null ? '' : no).replace(/^(영|조례)\s*/, ''); }
   function scrollChatBottom() {
     setTimeout(function () {
       try { var m = sheet && sheet.querySelector('#sg5ClChatMsgs'); if (m) m.scrollTop = m.scrollHeight; } catch (e) {}
@@ -961,6 +1016,13 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     (DATA.decrees || []).forEach(function (a) {
       L.push('영 ' + prettyNo(a.no) + ' ' + (a.title || '') + (a.summary && !a.deleted ? ' — ' + oneLine(a.summary, 18) : ''));
     });
+    if ((DATA.ordinance || []).length) {
+      L.push('');
+      L.push('[부산광역시 도시 및 주거환경정비 조례 전 조문 색인 — ' + DATA.ordinance.length + '조, 2025. 10. 1. 시행]');
+      DATA.ordinance.forEach(function (a) {
+        L.push(prettyNo(a.noLabel || a.no) + ' ' + (a.title || '') + (a.summary && !a.deleted ? ' — ' + oneLine(a.summary, 18) : ''));
+      });
+    }
     return L.join('\n');
   }
   function charterFullText() {
@@ -1006,9 +1068,9 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
       var nLaw = 0, nDec = 0;
       ctx.law.forEach(function (k) {
         var a = ALL_BY_KEY[k]; if (!a) return;
-        var isD = k.charAt(0) === 'd';
+        var isD = k.charAt(0) === 'd', isO = k.charAt(0) === 'o';
         if (isD) { if (nDec >= 3) return; nDec++; } else { if (nLaw >= 5) return; nLaw++; }
-        L.push('■ ' + (isD ? '도시정비법 시행령 ' + prettyNo(a.no) + ' ' : '도시 및 주거환경정비법 ' + a.no + ' ') + a.title);
+        L.push('■ ' + (isD ? '도시정비법 시행령 ' + prettyNo(a.no) + ' ' : isO ? '부산광역시 도시 및 주거환경정비 조례 ' + prettyNo(a.noLabel || a.no) + ' ' : '도시 및 주거환경정비법 ' + a.no + ' ') + a.title);
         if (a.summary) L.push('요지: ' + clipText(a.summary, 360));
         L.push(clipText(a.text, isD ? 1500 : 1900));
         L.push('');
@@ -1187,6 +1249,7 @@ html[data-theme="dark"] #sg5ClSheet{--cl-ok-bg:rgba(52,199,89,.17);--cl-ok-fg:#7
     var c0 = key.charAt(0);
     if (c0 === 'c') return '정관 제' + a.no + '조';
     if (c0 === 'd') return '시행령 ' + prettyNo(a.no);
+    if (c0 === 'o') return '부산 조례 ' + prettyNo(a.noLabel || a.no);
     return '도정법 ' + a.no;
   }
 
