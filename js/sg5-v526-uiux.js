@@ -101,6 +101,20 @@ html:root[data-theme] body .sg5sc-l { line-height: 1.25 !important; }
 /* 오늘의 신문 섹션 — 위 여백만 살짝 */
 html:root[data-theme] body .sg5np { padding-top: 6px !important; }
 
+/* 좁은 화면(360~389px) — 같은 비율로 한 단계 더 슬림하게.
+   360×800에서도 ‘오늘의 신문’ 첫 기사 제목 1줄이 하단 탭바 위로 보이게. */
+@media (max-width: 389px) {
+  html:root[data-theme] body #myReport.myr { padding: 8px 12px 7px !important; }
+  html:root[data-theme] body #myReport .myr-sub { line-height: 1.15 !important; }
+  html:root[data-theme] body #myReport .myr-t { padding: 5px 8px 4px !important; }
+  html:root[data-theme] body #myReport .myr-hero { padding: 6px 32px 6px 12px !important; }
+  html:root[data-theme] body #myReport .myr-foot { line-height: 1.2 !important; }
+  html:root[data-theme] body #myReport .myr-title { line-height: 1.12 !important; }
+  html:root[data-theme] body #myReport .myr-hero-v { font-size: 1.38rem !important; }
+  html:root[data-theme] body .sg5np { padding-top: 5px !important; }
+  html:root[data-theme] body .sg5sc-t { padding: 5px 10px !important; }
+}
+
 /* ══ ② 홈 ‘내 통지서, 잘 받고 있나요?’ 3지선다 버튼 9개 — 터치 44px ═════════════ */
 html:root[data-theme] body #sg5MailCheck .v243-q-o { gap: 6px !important; }
 html:root[data-theme] body #sg5MailCheck .v243-q-o button[data-mq] {
