@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v525";
+      window.SG5_BUILD_VERSION = "v526";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -27225,22 +27225,22 @@ window.SG5_ZD_LOAD = function () {
     }).filter(Boolean).sort(function (a, b) { return a.d - b.d; });
     if (!ph.length) return '';
     var t0 = ph[0].d.getTime(), t1 = Math.max(Date.now(), ph[ph.length - 1].d.getTime() + 86400000 * 30);
-    var W = 340, H = 44, ml = 8, mr = 8;
+    var W = 340, H = 54, ml = 8, mr = 8, axisY = 29;
     var pw = W - ml - mr;
     function X(t) { return ml + (t - t0) / (t1 - t0) * pw; }
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="height:auto;display:block" role="img" aria-label="사업 단계 연표">';
-    svg += '<line x1="' + ml + '" y1="24" x2="' + (W - mr) + '" y2="24" stroke="#CBD8E8" stroke-width="2" stroke-linecap="round"/>';
+    svg += '<line x1="' + ml + '" y1="' + axisY + '" x2="' + (W - mr) + '" y2="' + axisY + '" stroke="#CBD8E8" stroke-width="2" stroke-linecap="round"/>';
     ph.forEach(function (p, i) {
       var x = X(p.d.getTime());
       var up = i % 2 === 0;
-      svg += '<line x1="' + x.toFixed(1) + '" y1="' + (up ? 18 : 24) + '" x2="' + x.toFixed(1) + '" y2="' + (up ? 24 : 30) + '" stroke="' + (p.doing ? '#D97706' : '#8FA9C7') + '" stroke-width="1.6"/>';
-      svg += '<circle cx="' + x.toFixed(1) + '" cy="24" r="3.1" fill="' + (p.doing ? '#F59E0B' : '#3B6EF6') + '" stroke="#fff" stroke-width="1.2"/>';
-      var ty = up ? 13 : 41;
+      svg += '<line x1="' + x.toFixed(1) + '" y1="' + (up ? axisY - 6 : axisY) + '" x2="' + x.toFixed(1) + '" y2="' + (up ? axisY : axisY + 7) + '" stroke="' + (p.doing ? '#D97706' : '#8FA9C7') + '" stroke-width="1.8"/>';
+      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + axisY + '" r="3.4" fill="' + (p.doing ? '#F59E0B' : '#3B6EF6') + '" stroke="#fff" stroke-width="1.2"/>';
+      var ty = up ? 14 : 47;
       var anchor = 'middle', tx = x;
-      if (x < ml + 30) { anchor = 'start'; tx = ml; }
-      else if (x > W - mr - 30) { anchor = 'end'; tx = W - mr; }
-      svg += '<text x="' + tx.toFixed(1) + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="6.2" font-weight="800" fill="' + (p.doing ? '#B45309' : '#5C7090') + '">'
-        + esc(p.n.replace(/인가|승인/g, '')) + ' ' + (p.d.getFullYear()) + '</text>';
+      if (x < ml + 38) { anchor = 'start'; tx = ml; }
+      else if (x > W - mr - 38) { anchor = 'end'; tx = W - mr; }
+      svg += '<text x="' + tx.toFixed(1) + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="10" font-weight="800" letter-spacing="0" fill="' + (p.doing ? '#B45309' : '#5C7090') + '">'
+        + esc(p.n.replace(/인가|승인/g, '')) + ' <tspan dx="1.5" font-weight="700">' + (p.d.getFullYear()) + '</tspan></text>';
     });
     svg += '</svg>';
     return '<div style="margin:2px 0 2px">' + svg + '</div>';
@@ -27257,7 +27257,7 @@ window.SG5_ZD_LOAD = function () {
     var tMax = pts[pts.length - 1].d.getTime();
     var tMin = pts[0].d.getTime();
     if (tMax - tMin < 86400000 * 120) tMin = tMax - 86400000 * 120;
-    var W = 340, H = 152, ml = 38, mr = 10, mt = 14, mb = 28;
+    var W = 340, H = 176, ml = 46, mr = 12, mt = 16, mb = 34;
     var pw = W - ml - mr, ph = H - mt - mb;
     var vmax = 0;
     pts.forEach(function (p) { if (p.v > vmax) vmax = p.v; });
@@ -27268,7 +27268,7 @@ window.SG5_ZD_LOAD = function () {
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="height:auto;display:block" role="img" aria-label="대지 평당가와 거래량 추이">';
     [0, vmax / 2, vmax].forEach(function (v) {
       svg += '<line x1="' + ml + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + Y(v).toFixed(1) + '" stroke="#E7EDF6" stroke-width="1" stroke-dasharray="2 3"/>';
-      svg += '<text x="' + (ml - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="7.2" font-weight="800" fill="#8C9AAE">' + wonShort(v) + '</text>';
+      if (v > 0) svg += '<text x="' + (ml - 5) + '" y="' + (Y(v) + 3.2).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="800" fill="#8C9AAE">' + wonShort(v) + '</text>';
     });
     /* 거래량 막대 (계약일이 있는 달) */
     var byMonth = {};
@@ -27282,9 +27282,9 @@ window.SG5_ZD_LOAD = function () {
       var t = new Date(Number(parts[0]), Number(parts[1]) - 1, 15).getTime();
       var x = X(t), hgt = Math.min(20, 3 + byMonth[k] * 7);
       svg += '<rect x="' + (x - 5).toFixed(1) + '" y="' + (baseY - hgt).toFixed(1) + '" width="10" height="' + hgt.toFixed(1) + '" rx="2" fill="#D7E3F4"/>';
-      svg += '<text x="' + x.toFixed(1) + '" y="' + (baseY - hgt - 3).toFixed(1) + '" text-anchor="middle" font-size="6" font-weight="800" fill="#8C9AAE">' + byMonth[k] + '</text>';
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (baseY - hgt - 3.6).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#8C9AAE">' + byMonth[k] + '</text>';
     });
-    svg += '<text x="' + (ml - 4) + '" y="' + (baseY + 3) + '" text-anchor="end" font-size="6.4" font-weight="800" fill="#8C9AAE">거래</text>';
+    svg += '<text x="' + (ml - 5) + '" y="' + (baseY + 3.2) + '" text-anchor="end" font-size="9" font-weight="800" fill="#8C9AAE">거래</text>';
     if (pts.length > 1) {
       var dpath = '';
       pts.forEach(function (p, i) { dpath += (i ? ' L' : 'M') + X(p.d.getTime()).toFixed(1) + ' ' + Y(p.v).toFixed(1); });
@@ -27296,11 +27296,11 @@ window.SG5_ZD_LOAD = function () {
         + esc(p.d.getFullYear() + '.' + (p.d.getMonth() + 1) + '.' + p.d.getDate() + ' ' + p.t + ' ' + p.raw) + '</title></circle>';
     });
     var last = pts[pts.length - 1];
-    svg += '<text x="' + (X(last.d.getTime()) - 3).toFixed(1) + '" y="' + (Y(last.v) - 8).toFixed(1) + '" text-anchor="end" font-size="7.4" font-weight="900" fill="#0F295C">' + esc(last.raw) + '</text>';
+    svg += '<text x="' + (X(last.d.getTime()) - 3).toFixed(1) + '" y="' + (Y(last.v) - 9).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="900" fill="#0F295C">' + esc(last.raw) + '</text>';
     var ticks = [tMin, (tMin + tMax) / 2, tMax];
     ticks.forEach(function (t, i) {
       var d = new Date(t);
-      svg += '<text x="' + X(t).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + ['start', 'middle', 'end'][i] + '" font-size="6.6" font-weight="800" fill="#9AA7B8">'
+      svg += '<text x="' + X(t).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + ['start', 'middle', 'end'][i] + '" font-size="9.5" font-weight="800" fill="#9AA7B8">'
         + d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '</text>';
     });
     svg += '</svg>';
@@ -38187,6 +38187,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v513-charterlaw.js?v=5180" defer></script>
 <!-- v525 · 정보소통공간 7대 UI·UX 고도화 — 검색창 복제 차단 · #jbCalc 지도 닫기 · 사랑방/Q&A 백업 폴백 · 내 돈 계산 고정 4겹 축소 · 44px 터치 · 단지명 2줄 · 다크 링크/지도 출처 AA -->
 <script src="js/sg5-v525-uiux.js?v=5250" defer></script>
+<!-- v526 · 정보소통공간 2차 7대 고도화 — 홈 첫 화면 오늘의 신문 노출 · 통지서 점검 44px · 자료실 더보기 ▾ 정렬 · 구역 시트 단계 축·숫자 자간 · AA 대비 · 입력창 16px · 자유 공간 안내 사랑방 전용 -->
+<script src="js/sg5-v526-uiux.js?v=5260" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
