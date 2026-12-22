@@ -201,6 +201,8 @@
       ':root[data-theme="dark"] .sg5cm-menu{background:#141E2C;border-color:#233246}',
       ':root[data-theme="dark"] .sg5cm-menu button{color:#D7E3F1}',
       ':root[data-theme="dark"] .sg5cm-empty{background:#141E2C;border-color:#2A3A4E}',
+      ':root[data-theme="dark"] .sg5cm-legacy{background:rgba(255,255,255,.08);color:#C4CEDB}',
+      ':root[data-theme="dark"] .sg5cm-av.is-legacy{background:#2A3648;color:#9FB2C8}',
       '@media (prefers-reduced-motion:reduce){.sg5cm-panel,.sg5cm-bd,.sg5cm-menu{animation:none}.sg5cm-skel{animation:none}}'
     ].join('\n');
   })();
