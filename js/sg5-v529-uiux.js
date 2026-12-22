@@ -148,13 +148,13 @@ html:root[data-theme] body #sg5npAll::after {
   content: "" !important;
   position: absolute !important;
   left: 50% !important;
-  top: auto !important;
-  bottom: 0 !important;
+  top: -14px !important;
+  bottom: auto !important;
   width: 44px !important;
   height: 44px !important;
   margin: 0 !important;
   transform: translateX(-50%) !important;
-  border-radius: 10px !important;
+  border-radius: 0 !important;
   background: transparent !important;
 }
 
