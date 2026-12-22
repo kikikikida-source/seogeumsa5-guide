@@ -74,7 +74,55 @@
       .trim();
   }
 
+  /* v528 · 감사 v526 ④ — 2열 목록에서 잘리거나(… ) 모호하던 이름을 한눈에 읽히게.
+     기존 계산기 이동 기능(data-k·칩 클릭)은 그대로 두고 이름표만 바꾼다. */
+  var LABEL = {
+    sg5Tornado: '분담금 민감도',
+    infoGraphic: '분담금 그림 차트',
+    sg5V230Info: '사업 구조 그림',
+    sg5V234Info: '조합 수지',
+    v252Jeonse: '전세 끼고 사면',
+    wishSim: '희망평형 1·2·3순위',
+    sg5TempHome: '이주 살 곳 비교',
+    sg5IncomeMatrix: '내 소득 기준',
+    sg5TenantComp: '세입자 몫'
+  };
+  function labelFor(key, chip) {
+    if (key && LABEL[key]) return LABEL[key];
+    return short(chip ? chip.textContent : '');
+  }
+
   function chipsOf(bar) { return [].slice.call(bar.querySelectorAll('button')); }
+
+  /* v528 · 칩 줄과 지금 탭의 실제 계산기 목록을 맞춘다.
+     섹션이 늦게 다른 탭으로 옮겨진 뒤에도 옛 칩이 남아 있으면(예: 임대차 탭의 ‘세입자’
+     — 분담금 탭으로 옮겨간 #sg5TenantComp) 같은 항목이 두 목록에 중복되거나 눌러도
+     아무 일이 없는다. 실제 항목이 아닌 칩·같은 data-k 중복 칩을 칩 줄에서 걷어낸다. */
+  function itemsOf(pane) {
+    return [].slice.call(pane.children).filter(function (el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.id === 'sg5MyCond') return false;
+      if (el.classList.contains('sg5c2-pick')) return false;
+      if (el.classList.contains('sg5c3')) return false;
+      if (el.classList.contains('sg5calc-tabs')) return false;
+      if (el.classList.contains('sg5calc-pane')) return false;
+      if (el.classList.contains('sg5calc-link')) return false;
+      if (el.tagName === 'SECTION') return true;
+      return !!el.querySelector('section[id]');
+    });
+  }
+  function pruneBar(pane, bar) {
+    var list = itemsOf(pane);
+    var valid = {};
+    list.forEach(function (el, i) { valid[el.id || ('i' + i)] = 1; });
+    var seen = {}, removed = 0;
+    chipsOf(bar).forEach(function (b) {
+      var k = b.getAttribute('data-k') || '';
+      if (!valid[k] || seen[k]) { b.parentNode.removeChild(b); removed++; return; }
+      seen[k] = 1;
+    });
+    return removed;
+  }
 
   /* 칩 목록이 화면 폭을 넘는가 — 넘을 때만 이름판으로 바꾼다 */
   function overflows(bar) {
@@ -89,22 +137,29 @@
     if (!bar || !box) return;
     var chips = chipsOf(bar);
     var on = chips.filter(function (b) { return b.classList.contains('is-on'); })[0] || chips[0];
-    var name = on ? short(on.textContent) : '계산기';
+    var name = on ? labelFor(on.getAttribute('data-k'), on) : '계산기';
 
     var nEl = box.querySelector('.sg5c3-n');
     if (nEl && nEl.textContent !== name) nEl.textContent = name;
 
     var list = box.querySelector('.sg5c3-list');
     if (!list) return;
-    /* 칩 구성이 바뀌었으면 목록을 다시 그린다 */
-    var sig = chips.map(function (b) { return b.textContent; }).join('|');
+    /* 칩 구성이 바뀌었으면 목록을 다시 그린다 — v528: 이름표(map)·data-k 중복 제외 */
+    var seen = {}, uniq = [];
+    chips.forEach(function (b) {
+      var k = b.getAttribute('data-k') || '';
+      if (seen[k]) return;   /* 같은 계산기가 두 번 들어오면 한 번만 */
+      seen[k] = 1; uniq.push(b);
+    });
+    var sig = uniq.map(function (b) { return (b.getAttribute('data-k') || '') + '=' + labelFor(b.getAttribute('data-k'), b); }).join('|');
     if (list.getAttribute('data-sig') !== sig) {
       list.innerHTML = '';
-      chips.forEach(function (b) {
+      uniq.forEach(function (b) {
         var nb = D.createElement('button');
         nb.type = 'button';
         nb.setAttribute('data-k', b.getAttribute('data-k') || '');
-        nb.textContent = short(b.textContent);
+        nb.textContent = labelFor(b.getAttribute('data-k'), b);
+        nb.title = nb.textContent;
         nb.addEventListener('click', function (e) {
           e.preventDefault();
           b.click();                       /* v374 의 진짜 스위치 */
@@ -119,15 +174,34 @@
     }
     /* 지금 고른 것 표시 */
     [].slice.call(list.children).forEach(function (nb, i) {
-      var isOn = chips[i] && chips[i] === on;
+      var isOn = uniq[i] && uniq[i] === on;
       nb.classList.toggle('is-on', !!isOn);
       nb.setAttribute('aria-pressed', isOn ? 'true' : 'false');
     });
   }
 
+  /* v528 · 목록을 열 때 지금 고른 계산기가 보이도록 스크롤 위치를 맞춘다 */
+  function revealCurrent(box) {
+    var list = box.querySelector('.sg5c3-list');
+    if (!list || list.hidden) return;
+    var on = list.querySelector('.is-on');
+    if (!on) return;
+    try {
+      var lt = list.scrollTop, lh = list.clientHeight;
+      var ot = on.offsetTop, oh = on.offsetHeight;
+      if (ot < lt + 4 || ot + oh > lt + lh - 4) {
+        list.scrollTop = Math.max(0, ot - Math.round((lh - oh) / 2));
+      }
+    } catch (e) {}
+  }
+
   function ensure(pane) {
     var bar = pane.querySelector(':scope > .sg5c2-pick');
     var box = pane.querySelector(':scope > .sg5c3');
+    if (bar && pruneBar(pane, bar)) {
+      /* 걷어낸 칩이 있으면 목록을 새 칩으로 다시 그린다 */
+      if (box) sync(pane, box);
+    }
     if (!bar || !overflows(bar)) {
       if (box) box.parentNode.removeChild(box);
       if (bar) { bar.removeAttribute('data-sg5c3'); bar.style.display = ''; }
@@ -151,6 +225,7 @@
         if (open) {
           try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {}
           sync(pane, box);
+          revealCurrent(box);
         }
       });
       pane.insertBefore(box, bar);

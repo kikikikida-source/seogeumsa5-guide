@@ -142,6 +142,17 @@
      평일 24절기(대설·동지…)와 잡절(초복·칠석·정월대보름…)은 달력에 적지 않고,
      명절 전야만 초록 라벨로 남긴다(자료 자체는 지우지 않고 여기서 걸러 쓴다). */
   var ANN_KEEP = { '크리스마스 이브': 1, '섣달 그믐날': 1 };
+  /* v528 · 달력 칸 라벨은 11px(최소 글씨)로 키우면서 45px 칸 안에 단어가 중간에서
+     끊기지 않도록(크리스마/스) 칸에서만 짧은 이름을 쓴다. 날짜를 눌렀을 때 아래
+     상세 라벨(.ica-dlbls)에는 원래 이름을 그대로 보여 준다. */
+  var SHORT_LB = {
+    '크리스마스 이브': '성탄전날', '크리스마스': '성탄절', '섣달 그믐날': '섣달그믐',
+    '대체공휴일': '대체휴일', '임시공휴일': '임시휴일',
+    '설날 연휴': '설 연휴', '추석 연휴': '추석 연휴', '새해첫날': '새해',
+    '어린이날·부처님오신날': '어린이날', '부처님오신날': '부처님날',
+    '전국동시지방선거': '지방선거', '대통령선거': '대선'
+  };
+  function shortLb(t) { return SHORT_LB[t] || t; }
   function annOn(key) {
     var a = ANN[key];
     if (!a) return [];
@@ -306,8 +317,8 @@
 
       var body = '<span class="n">' + dayNum + '</span>';
       if (dw === 0) body += '<span class="lu">' + lunarLabel(y, m, dayNum) + '</span>';
-      if (hol) body += '<span class="ica-lb hol">' + esc(hol) + '</span>';
-      if (anns.length) body += '<span class="ica-lb ann">' + esc(anns.slice(0, hol ? 1 : 2).join(' · ')) + '</span>';
+      if (hol) body += '<span class="ica-lb hol">' + esc(shortLb(hol)) + '</span>';
+      if (anns.length) body += '<span class="ica-lb ann">' + esc(anns.slice(0, hol ? 1 : 2).map(shortLb).join(' · ')) + '</span>';
 
       if (list.length) {
         if (labelMode) {

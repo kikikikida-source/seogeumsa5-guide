@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v527";
+      window.SG5_BUILD_VERSION = "v528";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -24088,9 +24088,12 @@ var MYE_LUNAR_BITS = [
     ];
     /* v358 · 자주 쓰는 메뉴 — 33개 5페이지 → 핵심 12개 1페이지(4×3)
        v504 · 16개 1페이지(4×4) — 맨 앞 `내 집 리포트`(통합 재무 리포트) + v503 아이콘 확대(zoom 1.5) 규격 유지.
+       v528 · 16개 그대로 8개씩 2페이지(4×2) — 1페이지(16개)뿐이라 v454.2 의 좌우 스와이프·
+       점 인디케이터·화살표가 숨겨져 “좌우로 안 넘어간다”는 제보. 정적 마크업의 원래 페이지
+       크기(8개)에 맞춰 나누면 2페이지가 생겨 스와이프가 살아나고 카드 높이도 절반이 된다.
        나머지 메뉴는 머리 오른쪽 '전체 N개 ›' 시트에서 카테고리별로 찾는다(편집 가능 그대로). */
-    var PAGE_SIZE = 16;
-    var PAGE_THEMES = ['핵심 16'];
+    var PAGE_SIZE = 8;
+    var PAGE_THEMES = ['리포트·핵심 계산', '자금·소통'];
     var DEFAULT_IDS = [
       'myReport','news','daily','progress',
       'calc','rightValueCalc','taxDiagnosis','moveLoanCalc',
@@ -38089,7 +38092,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v383-uiux6.js?v=3830" defer></script>
 <!-- v384 · UI/UX·성능 2차 — 사업 현황 접힌 카드를 한 줄 행으로 · 계산기 칩 레일 → '지금 계산기+바꾸기' · 뉴스 탭의 비뉴스 카드 이동 -->
 <script src="js/sg5-v384-bizrow.js?v=5050" defer></script>
-<script src="js/sg5-v384-calc4.js?v=3861" defer></script>
+<script src="js/sg5-v384-calc4.js?v=5280" defer></script>
 <script src="js/sg5-v384-market.js?v=3861" defer></script>
 <!-- v390 · UI/UX 6대 관점 2차 고도화 5건 — MY 시트 중복 카드 정리 · 내 조건 접힘+두 입력칸 양방향 연동 ·
      다른 계산기 보기 문구 · 지도 닫으면 직전 탭 복귀 + 전체화면 유형·구·군·단계 필터 · 사업 현황 ▾ 통일 ·
@@ -38195,6 +38198,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v526-uiux.js?v=5260" defer></script>
 <!-- v527 · 학군·학원가·생활상권 리포트 — 학교알리미 2026 공시 · 나이스 학원교습소정보 2026.11.29 · 생활상권 3km (학군 / 학원가 / 생활상권 3탭 + 카톡 공유 카드) -->
 <script src="js/sg5-v527-schoollife.js?v=5270" defer></script>
+<!-- v528 · 정보소통공간 3차 7대 고도화 — 지도 레이어·필터 AA · 사업 현황 달력 9.5px·제목 잘림 · 주황 배지·일요일·파란 버튼 AA · 계산기 이름표 정리/중복 제거 · 사업 현황 숫자 자간 · 구역 시트 AA · 안전마진 AA · 자주 쓰는 메뉴 2페이지 스와이프 복원 -->
+<script src="js/sg5-v528-uiux.js?v=5280" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
