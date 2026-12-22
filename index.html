@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v536";
+      window.SG5_BUILD_VERSION = "v537";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1107,7 +1107,7 @@ window.SG5Share = (function () {
           <a class="an-q" href="#busanEdu" data-go="busanEdu">
             <span class="an-q-ic q-s" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg></span><b>부산 강의</b>
           </a>
-          <a class="an-q" href="#sg5LegalCheckboard" data-go="archive">
+          <a class="an-q" href="#archive" data-go="archive">
             <span class="an-q-ic q-v" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg></span><b>자료실·PDF</b>
           </a>
           <a class="an-q" href="#loungeHealthQuiz" data-go="lounge">
@@ -24092,7 +24092,7 @@ var MYE_LUNAR_BITS = [
       { id: 'news', label: '오늘의 신문', color: 'q-b', icon: 'i-news', go: 'news' },
       { id: 'neighbor', label: '옆 동네 속보', color: 'q-p', icon: 'i-megaphone', go: 'neighbor' },
       { id: 'busanEdu', label: '부산 강의', color: 'q-s', icon: 'i-v488-lecture', go: 'busanEdu' },
-      { id: 'archive', label: '자료실·PDF', color: 'q-v', icon: 'i-v488-archive', go: 'sg5LegalCheckboard' },
+      { id: 'archive', label: '자료실·PDF', color: 'q-v', icon: 'i-v488-archive', go: 'archive' },
       { id: 'v4meeting', label: '총회·서면결의', color: 'q-o', icon: 'i-v488-meeting', go: 'v4meeting' },
       { id: 'v4poll', label: '조합원 투표', color: 'q-b', icon: 'i-v488-poll', go: 'v4poll' },
       { id: 'comments', label: '조합원 의견', color: 'q-g', icon: 'i-message', go: 'comments' },
@@ -24688,7 +24688,7 @@ var MYE_LUNAR_BITS = [
             /* v471 — 안내 문구를 지우고 그 자리에 반투명 글래스 메뉴 검색창 */
             '<div class="sg5am-search" role="search">' +
               '<svg class="sg5am-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
-              '<input id="sg5AmSearch" class="sg5am-sinput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="메뉴 찾기 (예: 분담금, 히트맵, 만화)" aria-label="메뉴 찾기">' +
+              '<input id="sg5AmSearch" class="sg5am-sinput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="메뉴 찾기 (예: 분담금, 학군, 서류)" aria-label="메뉴 찾기">' +
               '<button type="button" id="sg5AmClear" class="sg5am-sclr" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
             '</div>' +
           '</div>' +
@@ -38286,6 +38286,10 @@ window.SG5_ZD_LOAD = function () {
      처음 안내 중복 정리 · 화면·글씨/알림/앱·공유 3카드 재구성 · 상단 실시간 검색창+구역 점프 칩 · 홈 +글쓰기 FAB 잠금 ·
      회원 탈퇴 파괴적 톤 · 빠른 설정 현재 상태 한 줄 요약 · 모든 스위치 role=switch/aria-checked -->
 <script src="js/sg5-v534-uiux.js?v=5340" defer></script>
+<!-- v537 · UI/UX 6대 관점 — 전체 메뉴 80개 정리(1~6번 전체 적용): 내 돈·사업 39개 → 3소그룹(분담금·세금·대출 / 사업 현황·일정 / 이주·명도·권리) ·
+     입지 지도/부산정비현황 구분 캡션 · 검색창 아래 카테고리 점프 칩 5개(44px·iOS 유리질감·다크모드) · 자료실·PDF → #archive 수정 ·
+     검색 placeholder '예: 분담금, 학군, 서류' + 최근 연 메뉴(최대 5) · 회원관리 `운영진` 배지 -->
+<script src="js/sg5-v537-uiux.js?v=5370" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
