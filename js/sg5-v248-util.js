@@ -199,7 +199,7 @@ html[data-theme="dark"] .a248r-card { background: #1c1c1e; border-color: rgba(25
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a248r-acts { display: flex; gap: 6px; }
 .a248r-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
-  border-radius: 12px; border: 1px solid transparent; background: #0a84ff; color: #fff; font-family: inherit;
+  border-radius: 12px; border: 1px solid transparent; background: #0060df; color: #fff; font-family: inherit;
   font-size: .76rem; font-weight: 900; letter-spacing: -.03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .a248r-btn.ghost { background: var(--a248p-soft); color: var(--a248p-ink); border-color: var(--a248p-line); }
 .a248r-prev { display: block; width: 100%; margin: 0 0 10px; border-radius: 14px; border: 1px solid var(--a248p-line); background: var(--a248p-soft); }
@@ -213,6 +213,9 @@ html[data-theme="dark"] .a248r-card { background: #1c1c1e; border-color: rgba(25
   box-shadow: 0 24px 60px rgba(0,0,0,.45); }
 .a248r-view .acts { display: flex; gap: 7px; }
 .a248r-view .a248r-btn { min-height: 46px; }
+/* v534 · 모달 고스트 버튼은 불투명 표면으로 — 10% 반투명이던 때는 뒤 페이지 글자가 비쳐 보였고 대비도 2.99:1 이었다 */
+.a248r-view .a248r-btn.ghost { background: #F2F2F7; color: #1C1C1E; border-color: rgba(60,60,67,.16); }
+html[data-theme="dark"] .a248r-view .a248r-btn.ghost { background: #2C2C2E; color: #F2F2F7; border-color: rgba(255,255,255,.16); }
 `;
 
   function injectCss() {

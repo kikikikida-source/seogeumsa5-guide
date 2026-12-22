@@ -173,15 +173,15 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
 #mdaAptSheet .apt-badge.blue{background:rgba(0,122,255,.12);color:#0051B3;}
 :root[data-theme="dark"] #mdaAptSheet .apt-badge.blue{color:#7DC0FF;}
 #mdaAptSheet .apt-hbtns{flex:0 0 auto;display:flex;align-items:center;gap:6px;}
-#mdaAptSheet .apt-sharebtn{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:0;border-radius:999px;background:#FEE500;color:#191919;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap;}
-#mdaAptSheet .apt-x{width:38px;height:38px;border:0;border-radius:50%;background:var(--as-soft);color:var(--as-ink2);font-size:15px;line-height:1;cursor:pointer;}
+#mdaAptSheet .apt-sharebtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:#FEE500;color:#191919;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap;}
+#mdaAptSheet .apt-x{width:44px;height:44px;border:0;border-radius:50%;background:var(--as-soft);color:var(--as-ink2);font-size:15px;line-height:1;cursor:pointer;}
 #mdaAptSheet .apt-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:11px;padding:2px;border-radius:13px;background:var(--as-soft2);}
-#mdaAptSheet .apt-tabs button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--as-ink2);font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;cursor:pointer;transition:background .2s,color .2s;}
+#mdaAptSheet .apt-tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--as-ink2);font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;cursor:pointer;transition:background .2s,color .2s;}
 #mdaAptSheet .apt-tabs button.on{background:var(--as-card);color:var(--as-ink);font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.14);}
 :root[data-theme="dark"] #mdaAptSheet .apt-tabs button.on{background:#636366;}
 #mdaAptSheet .apt-bands{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:9px;padding-bottom:2px;scrollbar-width:none;}
 #mdaAptSheet .apt-bands::-webkit-scrollbar{display:none;}
-#mdaAptSheet .apt-bands button{flex:0 0 auto;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--as-line);background:var(--as-card);color:var(--as-ink2);font-family:inherit;font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;}
+#mdaAptSheet .apt-bands button{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--as-line);background:var(--as-card);color:var(--as-ink2);font-family:inherit;font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;}
 #mdaAptSheet .apt-bands button.on{background:#0066CC;border-color:#0066CC;color:#fff;font-weight:800;}
 :root[data-theme="dark"] #mdaAptSheet .apt-bands button.on{background:#0A84FF;border-color:#0A84FF;color:#04121F;}
 #mdaAptSheet .apt-card{margin-top:11px;border-radius:20px;border:1px solid var(--as-line);background:var(--as-card);padding:13px 12px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}

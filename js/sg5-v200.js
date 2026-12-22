@@ -193,7 +193,7 @@
 
     /* 입력 공통 */
     '.v200-lbl{margin:0 0 5px;font-size:.68rem;font-weight:800;color:var(--v5-sub)}',
-    '.v200-lbl em{font-style:normal;font-weight:700;opacity:.8;margin-left:3px}',
+    '.v200-lbl em{font-style:normal;font-weight:700;margin-left:3px}',
     '.v200-seg{display:flex;gap:6px;flex-wrap:wrap}',
     '.v200-seg>button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;border-radius:11px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-sub);font-family:inherit;font-size:.72rem;font-weight:800;letter-spacing:-.02em;line-height:1.22;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.v200-seg>button.on{background:rgba(22,136,240,.12);border-color:var(--v5-brand);color:#1266c4;box-shadow:0 0 0 1.5px var(--v5-brand) inset}',
@@ -238,7 +238,8 @@
     '.v200-btn:disabled{opacity:.5}',
     '.v200-btn .ic{width:14px;height:14px}',
     '.v200-details{margin-top:10px}',
-    '.v200-details summary{font-size:.66rem;font-weight:800;color:var(--v5-sub);cursor:pointer}',
+    '.v200-details summary{display:flex;align-items:center;min-height:44px;font-size:.66rem;font-weight:800;color:var(--v5-sub);cursor:pointer;list-style:none}',
+    '.v200-details summary::-webkit-details-marker{display:none}',
     '.v200-note{margin:6px 0 0;font-size:.64rem;line-height:1.62;color:var(--v5-sub);word-break:keep-all}',
     '.v200-note b{color:var(--v5-ink)}',
     '.v200-msg{margin:6px 0 0;font-size:.67rem;font-weight:800;line-height:1.5;color:var(--v5-brand);min-height:1em}',
@@ -999,7 +1000,7 @@
     sec.setAttribute('aria-labelledby', 'v200JointT');
 
     var typeChips = JTYPES.map(function (t) {
-      return '<button type="button" data-jtype="' + t.k + '"' + (st.type === t.k ? ' class="on"' : '') + '>' + t.name + '<br><span style="font-size:.6rem;font-weight:700;opacity:.8">' + eok(t.price) + '</span></button>';
+      return '<button type="button" data-jtype="' + t.k + '"' + (st.type === t.k ? ' class="on"' : '') + '>' + t.name + '<br><span style="font-size:.6rem;font-weight:700">' + eok(t.price) + '</span></button>';
     }).join('');
     var shareChips = [50, 60, 70, 40, 30].map(function (v) {
       return '<button type="button" data-jshare="' + v + '"' + (st.share === v ? ' class="on"' : '') + '>' + v + ':' + (100 - v) + '</button>';

@@ -190,7 +190,8 @@
 
     /* ⑥ 스윔레인 */
     '.v230-lanes{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}',
-    '.v230-ln{display:inline-flex;align-items:center;gap:4px;font-size:.6rem;font-weight:900;padding:3px 7px;border-radius:999px}',
+    '.v230-ln{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:900;padding:3px 7px;border-radius:999px;color:#33415C}',
+    'html[data-theme="dark"] .v230-ln{color:#C7D0DA}',
     '.v230-ln i{width:6px;height:6px;border-radius:50%}',
     '.v230-stage{margin-top:9px;padding:9px 10px 10px;border:1px solid var(--v5-line);border-radius:13px;background:var(--v5-soft)}',
     '.v230-stage-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}',
@@ -198,7 +199,7 @@
     '.v230-stage-h span{font-size:.58rem;font-weight:800;color:var(--v5-sub)}',
     '.v230-wno{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--v5-brand);color:#fff;font-size:.58rem;font-weight:900;flex:0 0 auto}',
     '.v230-flow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin-top:7px}',
-    '.v230-p{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:4px 7px;border-radius:8px;font-size:.6rem;font-weight:900;color:#fff;white-space:nowrap}',
+    '.v230-p{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:4px 7px;border-radius:8px;font-size:.68rem;font-weight:900;color:#fff;white-space:nowrap}',
     '.v230-arr{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}',
     '.v230-arr .l{position:relative;width:100%;height:2px;border-radius:2px;background:var(--v5-brand);opacity:.62}',
     '.v230-arr .l::after{content:"";position:absolute;right:-1px;top:-3px;border-left:7px solid var(--v5-brand);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;opacity:.85}',
@@ -621,10 +622,10 @@
      4. ⑥ 자금 스윔레인
      ═══════════════════════════════════════════════════════════════════════ */
   var LANES = {
-    na: { label: '나', color: '#1688F0' },
-    jo: { label: '조합', color: '#1FA34A' },
-    bank: { label: '은행', color: '#7B6BD6' },
-    gc: { label: '시공사', color: '#C0871A' }
+    na: { label: '나', color: '#0B63C4' },
+    jo: { label: '조합', color: '#147A3A' },
+    bank: { label: '은행', color: '#5B4AC4' },
+    gc: { label: '시공사', color: '#8A5F0A' }
   };
 
   function swimStages() {
@@ -685,7 +686,7 @@
   function swimHtml() {
     var st = swimStages();
     var lanes = Object.keys(LANES).map(function (k) {
-      return '<span class="v230-ln" style="background:' + LANES[k].color + '1a;color:' + LANES[k].color + '"><i style="background:' + LANES[k].color + '"></i>' + LANES[k].label + '</span>';
+      return '<span class="v230-ln" style="background:' + LANES[k].color + '1a"><i style="background:' + LANES[k].color + '"></i>' + LANES[k].label + '</span>';
     }).join('');
     var body = st.map(function (s, i) {
       return '<div class="v230-stage">'

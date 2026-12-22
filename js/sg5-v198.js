@@ -146,7 +146,7 @@
   /* ═══════════════ CSS ═══════════════ */
   var CSS = [
     '.v198-lbl{margin:0 0 5px;font-size:.68rem;font-weight:800;color:var(--v5-sub)}',
-    '.v198-lbl em{font-style:normal;font-weight:700;color:var(--v5-sub);opacity:.8;margin-left:3px}',
+    '.v198-lbl em{font-style:normal;font-weight:700;color:var(--v5-sub);margin-left:3px}',
     '.v198-seg{display:flex;gap:6px;flex-wrap:wrap}',
     '.v198-seg>button{flex:1 1 0;min-width:0;min-height:42px;padding:7px 5px;border-radius:12px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-sub);font-family:inherit;font-size:.74rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.v198-seg>button.on{background:rgba(22,136,240,.12);border-color:var(--v5-brand);color:#1266c4;box-shadow:0 0 0 1.5px var(--v5-brand) inset}',
@@ -192,7 +192,7 @@
     '.v198-tr-l em{display:block;font-style:normal;font-size:.62rem;font-weight:700;color:var(--v5-sub);margin-top:1px}',
     '.v198-tr-r{flex:0 0 auto;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}',
     '.v198-tr-r em{display:block;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:0}',
-    '.v198-tr-r em.up{color:#0f8a4a}',
+    '.v198-tr-r em.up{color:#0B7A41}',
     '.v198-tr-r em.down{color:#c0392b}',
     'html[data-theme="dark"] .v198-tr-r em.up{color:#7ee2a8}',
     'html[data-theme="dark"] .v198-tr-r em.down{color:#ffb4a8}',
@@ -307,7 +307,7 @@
     sec.style.scrollMarginTop = '130px';
 
     var typeChips = TYPES.map(function (t) {
-      return '<button type="button" data-lqtype="' + t.k + '"' + (st.type === t.k ? ' class="on"' : '') + '>' + t.name + '<br><span style="font-size:.6rem;font-weight:700;opacity:.8">' + eok(t.price) + '</span></button>';
+      return '<button type="button" data-lqtype="' + t.k + '"' + (st.type === t.k ? ' class="on"' : '') + '>' + t.name + '<br><span style="font-size:.6rem;font-weight:700">' + eok(t.price) + '</span></button>';
     }).join('');
 
     sec.innerHTML = '<span class="section-kicker">' + ico('i-scale') + '분양 vs 현금청산</span>'

@@ -66,6 +66,36 @@
     '  box-shadow: 0 12px 22px -16px rgba(0,0,0,.92) !important;',
     '}',
 
+    /* ── ③ v534 · 분야 필터를 1줄 가로 레일로(고정 높이 ~52px) + `비중 보기 ▾` 를
+       칩 줄 오른쪽에 붙여, 고정 중에도 세부 탭 뒤로 숨지 않고 누를 수 있게 한다 ──── */
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .ig3-chips {',
+    '  flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;',
+    '  -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px !important;',
+    '}',
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .ig3-chips::-webkit-scrollbar { display: none; }',
+    /* 마지막 칩이 `비중 보기` 버튼 밑으로 들어가지 않도록 끝에 여백 칸을 둔다 */
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .ig3-chips::after { content: ""; flex: 0 0 82px; }',
+    /* 가로 레일이 되면 v245 apple120 가 점·화살표 띰(.a120-nav 46px)을 끼워 넣어 고정 높이가 다시 두꺼워진다 — 숨긴다 */
+    'html:root[data-theme] body #news .ig3-newscat .a120-nav { display: none !important; }',
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .ig3-chip { flex: 0 0 auto !important; }',
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .v402-nc-more {',
+    '  position: absolute !important; right: 12px; bottom: 15px; z-index: 3;',
+    '  background: #fff !important; border-color: rgba(60,60,67,.18) !important;',
+    '  box-shadow: 0 1px 5px rgba(15,23,42,.12);',
+    '}',
+    'html:root[data-theme="dark"] body #news .ig3-newscat:not(.v402-nc-open) .v402-nc-more {',
+    '  background: #1C1C1E !important; border-color: rgba(255,255,255,.18) !important;',
+    '  box-shadow: 0 1px 5px rgba(0,0,0,.5);',
+    '}',
+    /* 버튼 왼쪽으로 밀려 드는 칩을 부드럽게 가리는 페이드 */
+    'html:root[data-theme] body #news .ig3-newscat:not(.v402-nc-open) .v402-nc-more::before {',
+    '  content: ""; position: absolute; right: 100%; top: 0; width: 20px; height: 100%;',
+    '  background: linear-gradient(90deg, rgba(255,255,255,0), #fff); pointer-events: none;',
+    '}',
+    'html:root[data-theme="dark"] body #news .ig3-newscat:not(.v402-nc-open) .v402-nc-more::before {',
+    '  background: linear-gradient(90deg, rgba(28,28,30,0), #1C1C1E);',
+    '}',
+
     /* ── ⑤ 옆 동네 속보 — 기본 4건 + 더 보기/접기 ────────────────────────────── */
     'html:root[data-theme] body #dlTimeline .dl-tl-item.v533-nb-hide { display: none !important; }',
     'html:root[data-theme] body #neighbor .v533-nb-more {',
@@ -268,6 +298,27 @@
 
   W.addEventListener('scroll', onScroll, { passive: true });
   W.addEventListener('resize', function () { setTimeout(function () { safe(measureSticky); }, 80); });
+
+  /* ══ ③ 고정 중 `비중 보기`를 누르면 펼친 카드가 문서 흐름 자리(화면 밖)로 돌아가므로
+         그 카드가 보이도록 세부 탭 바로 아래로 스크롤을 맞춰 준다 ═══════════════ */
+  D.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#news .ig3-newscat .v402-nc-more') : null;
+    if (!t) return;
+    var card = t.closest('.ig3-newscat');
+    if (!card || !card.classList.contains('v533-nc-stuck')) return;
+    setTimeout(function () {
+      safe(function () {
+        if (!card.classList.contains('v402-nc-open')) return;
+        var nav = D.querySelector('#pane-market > .v250-nav') || D.querySelector('#pane-market .v250-nav');
+        var navH = nav ? nav.getBoundingClientRect().height : 62;
+        var rootCS = W.getComputedStyle(D.documentElement);
+        var hdrH = parseFloat(rootCS.getPropertyValue('--sg5-hdr-h-z')) ||
+                   parseFloat(rootCS.getPropertyValue('--sg5-hdr-h')) || 66;
+        var top = card.getBoundingClientRect().top + W.scrollY - (hdrH + navH);
+        W.scrollTo(0, Math.max(0, top));
+      });
+    }, 40);
+  }, true);
 
   /* 탭·서브탭·날씨 토글·더 보기 클릭 뒤 되맞춤 */
   D.addEventListener('click', function (e) {
