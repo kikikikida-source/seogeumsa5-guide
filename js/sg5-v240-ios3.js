@@ -1015,7 +1015,7 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
       h += '<i style="flex:' + g.n + ' 1 0;background:' + CAT_COL[i % CAT_COL.length] + '"></i>';
     });
     h += '</div><div class="ig3-chips">';
-    h += '<button type="button" class="ig3-chip on" data-cat="all"><i style="background:linear-gradient(90deg,#0a84ff,#bf5af2)"></i>전체 <em>' + total + '</em></button>';
+    h += '<button type="button" class="ig3-chip on" data-cat="all"><i style="background:linear-gradient(90deg,#0a84ff,#bf5af2)"></i>전체 <em>' + total + '건</em></button>';
     groups.forEach(function (g, i) {
       h += '<button type="button" class="ig3-chip" data-cat="' + i + '"><i style="background:' + CAT_COL[i % CAT_COL.length] + '"></i>'
         + esc(g.name) + ' <em>' + g.n + '</em></button>';

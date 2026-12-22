@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v532";
+      window.SG5_BUILD_VERSION = "v533";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -6493,6 +6493,7 @@ window.SG5Share = (function () {
     <div class="lounge-btns">
       <a class="lounge-btn call" href="tel:01025780067"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>전화 문의</a>
       <a class="lounge-btn map" href="https://map.kakao.com/link/map/서금사5%20동행사랑방,35.2138698968525,129.10129402854" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"></use></svg>카카오맵</a>
+      <a class="lounge-btn naver" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%20%EA%B8%88%EC%A0%95%EA%B5%AC%20%EC%84%9C%EB%8F%99%20302-1832" target="_blank" rel="noopener noreferrer" aria-label="동행 사랑방 네이버지도에서 보기 (새 창)"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M15.36 12.6L8.4 3H4v18h4.64v-9.6L15.6 21H20V3h-4.64v9.6z"/></svg>네이버지도</a>
     </div>
   </div>
 </div>
@@ -6500,9 +6501,9 @@ window.SG5Share = (function () {
 <div class="simple-map-card" id="loungeDirections">
   <div class="simple-map-head">
     <div class="simple-map-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-compass"></use></svg>찾아오시는 길 약도 (서동 302-1832)</div>
-    <div class="simple-map-sub">4호선 서동역에서 사랑방까지 도보 약 13분 (900m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>크게 보기</button></div>
+    <div class="simple-map-sub">4호선 서동역에서 사랑방까지 도보 약 13분 (900m) · <button type="button" class="sg5-dir-zoom-pill" onclick="sg5OpenDirZoom()" aria-label="찾아오시는 길 약도 크게 보기"><svg class="ic ios-ic-inline" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>크게 보기</button></div>
   </div>
-  <div class="sg5-dir-svg-wrap" role="button" tabindex="0" aria-label="찾아오시는 길 약도 크게 보기" onclick="sg5OpenDirZoom()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sg5OpenDirZoom();}">
+  <div class="sg5-dir-svg-wrap">
   <svg class="simple-map-svg" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서금사5구역 동행 사랑방 약도">
     <rect width="640" height="280" fill="#f8fafc" />
     <!-- Subtle grid blocks -->
@@ -6549,7 +6550,6 @@ window.SG5Share = (function () {
     <rect x="218" y="132" width="136" height="24" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
     <text x="286" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" font-family="sans-serif">도보 약 13분 (900m)</text>
   </svg>
-  <span class="sg5-dir-tap-hint">눌러서 크게 확대</span>
   </div>
   <div class="simple-map-route">
     <strong>길 안내</strong>: 4호선 <strong>서동역</strong>에서 반송로를 따라 서동고개 방향으로 이동 → <strong>서동중심로</strong>(새마을금고 방면)로 우회전 → <strong>서명로·삼차로</strong> 방면으로 들어오시면 <strong>서동 302-1832</strong>(1층 ‘동행 사랑방’ 현수막)가 보입니다.
@@ -38059,7 +38059,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v237-r3b.js?v=3990" defer></script>
 <script src="js/sg5-v239-ios2.js?v=5320" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
-<script src="js/sg5-v240-ios3.js?v=4790" defer></script>
+<script src="js/sg5-v240-ios3.js?v=5330" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=5210" defer></script>
 <script src="js/sg5-v241-touch.js?v=249" defer></script>
 <script src="js/sg5-v242-r4a.js?v=4950" defer></script>
@@ -38136,7 +38136,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v350-wxshare.js?v=350" defer></script>
 <!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
-<script src="js/sg5-v351-wxmap.js?v=4990" defer></script>
+<script src="js/sg5-v351-wxmap.js?v=5330" defer></script>
 <script src="js/sg5-v338-comic.js?v=5290" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
@@ -38279,6 +38279,9 @@ window.SG5_ZD_LOAD = function () {
      도구 바로가기 칩 바 + 요약 아코디언(민감도·납부 영수증 대장·이주비 사전 점검·이사일 역산 플래너·명도 협의 기록) ·
      접기 토글 ▾/▴ 상태 일치 · 히트맵 터치 피드백·연도별 합계 · 홈 ≡ 목차 잔존물 제거 -->
 <script src="js/sg5-v531-uiux.js?v=5310" defer></script>
+<!-- v533 · UI/UX 6대 관점 — 시세·뉴스 분야 필터 sticky(전체 30건) · 기사 카드 중복 저장 라벨 제거 · 옆 동네 속보 4건+더 보기 · 전국 날씨 지도 화살표 ▾/▴ ·
+     소통 사랑방 정적 환경 안내 문구·바로가기 3개(Q&A·자료실·오프라인 사랑방 안내)·글쓰기 잠금 · 동행 사랑방 크게 보기 1개·네이버지도 링크 (v532 정보소통공간 5차 위에 적용) -->
+<script src="js/sg5-v533-uiux.js?v=5330" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

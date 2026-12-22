@@ -86,6 +86,9 @@
       '.sg5cm-down{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid #E6D3B4;background:#FFF8EC;color:#5C4320;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}',
       '.sg5cm-down b{display:block;font-size:12.5px;font-weight:900;color:#7A4A00;letter-spacing:-.02em}',
       '.sg5cm-down button{align-self:flex-start;min-height:36px;margin-top:2px;padding:0 12px;border:1px solid #D9C29B;border-radius:10px;background:#fff;color:#7A4A00;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}',
+      /* v532 — 정적 환경 안내 바로가기 3개(Q&A · 자료실 · 오프라인 사랑방 안내) */
+      '.sg5cm-down-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}',
+      '.sg5cm-down .sg5cm-down-links button{align-self:auto;margin-top:0;min-height:44px;padding:0 13px;border-radius:999px}',
       ':root[data-theme="dark"] .sg5cm-down{background:#2A2113;border-color:#4A3A1F;color:#E8D6B4}',
       ':root[data-theme="dark"] .sg5cm-down b{color:#FFD08A}',
       ':root[data-theme="dark"] .sg5cm-down button{background:#1B160D;border-color:#5A4626;color:#FFD08A}',
@@ -451,8 +454,32 @@
 
   function offlineBanner() {
     return '<div class="sg5cm-down" role="status"><b>온라인 저장소 연결이 끊겼습니다</b>'
-      + '<span>지금은 백업(정적) 호스팅으로 열려 있어 새 글·댓글을 저장할 수 없습니다. 지난 사랑방 글은 아래에 읽기 전용으로 보여 드립니다.</span>'
+      + '<span>지금은 백업(정적) 호스팅으로 열려 있어 새 글과 댓글을 저장할 수 없습니다. 지난 사랑방 글은 아래에 읽기 전용으로 보여 드립니다. 연결이 되면 글쓰기가 다시 열립니다.</span>'
+      + '<div class="sg5cm-down-links">'
+      + '<button type="button" data-sg5cm-go="qa">Q&amp;A</button>'
+      + '<button type="button" data-sg5cm-go="archive">자료실</button>'
+      + '<button type="button" data-sg5cm-go="lounge">오프라인 사랑방 안내</button>'
+      + '</div>'
       + '<button type="button" data-cm-retry>연결 다시 시도</button></div>';
+  }
+
+  /* v532 — 정적 환경 안내의 바로가기 3개: Q&A 질문함 · 자료실 · 오프라인 사랑방(약도) */
+  function goShortcut(kind) {
+    if (kind === 'qa') {
+      var qb = D.querySelector('.sg5-uni-t[data-sg5uni="lounge-qa"]') || D.querySelector('#pane-lounge [data-subtab="lng-qa"]');
+      if (qb) qb.click();
+      return;
+    }
+    if (kind === 'archive') {
+      var ab = D.querySelector('.sg5-uni-t[data-sg5uni="docs-archive"]') || D.querySelector('#pane-docs [data-subtab="archive"]');
+      if (ab) ab.click();
+      return;
+    }
+    if (kind === 'lounge') {
+      var lg = $('lounge');
+      if (typeof W.rvGoSection === 'function') { try { W.rvGoSection('lounge'); return; } catch (e) {} }
+      if (lg) lg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function renderFeed() {
@@ -806,7 +833,7 @@
   }
 
   function openWrite() {
-    if (S.down) { toast('지금은 온라인 저장소가 연결되지 않아 새 글을 저장할 수 없습니다.'); return; }
+    if (S.down) { toast('지금은 백업(정적) 화면이라 새 글을 저장할 수 없습니다. 연결되면 다시 열립니다.'); return; }
     var el = writeEl();
     var it = identity();
     var seg = el.querySelectorAll('[data-cm-ident]');
@@ -1051,6 +1078,8 @@
         renderFeed();
         return;
       }
+      var goBtn = t.closest('[data-sg5cm-go]');
+      if (goBtn) { e.preventDefault(); goShortcut(goBtn.getAttribute('data-sg5cm-go')); return; }
       if (t.closest('[data-cm-retry]')) { load().then(function () {}, function () {}); return; }
       if (t.closest('[data-cm-write]')) { openWrite(); return; }
       if (t.closest('#sg5cmFab')) { openWrite(); return; }
