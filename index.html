@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v533";
+      window.SG5_BUILD_VERSION = "v534";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38282,6 +38282,10 @@ window.SG5_ZD_LOAD = function () {
 <!-- v533 · UI/UX 6대 관점 — 시세·뉴스 분야 필터 sticky(전체 30건) · 기사 카드 중복 저장 라벨 제거 · 옆 동네 속보 4건+더 보기 · 전국 날씨 지도 화살표 ▾/▴ ·
      소통 사랑방 정적 환경 안내 문구·바로가기 3개(Q&A·자료실·오프라인 사랑방 안내)·글쓰기 잠금 · 동행 사랑방 크게 보기 1개·네이버지도 링크 (v532 정보소통공간 5차 위에 적용) -->
 <script src="js/sg5-v533-uiux.js?v=5330" defer></script>
+<!-- v534 · UI/UX 6대 관점 — 설정 화면 6번 전체 적용(정보 구조·레이아웃·내비게이션·사용성·동선·어포던스):
+     처음 안내 중복 정리 · 화면·글씨/알림/앱·공유 3카드 재구성 · 상단 실시간 검색창+구역 점프 칩 · 홈 +글쓰기 FAB 잠금 ·
+     회원 탈퇴 파괴적 톤 · 빠른 설정 현재 상태 한 줄 요약 · 모든 스위치 role=switch/aria-checked -->
+<script src="js/sg5-v534-uiux.js?v=5340" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
