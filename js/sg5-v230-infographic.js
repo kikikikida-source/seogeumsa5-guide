@@ -164,6 +164,8 @@
     '.v230-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}',
     '.v230-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;border:1px solid var(--v5-line);background:var(--v5-soft);color:var(--v5-sub);font-family:inherit;font-size:.62rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;min-height:30px}',
     '.v230-chip[aria-pressed="true"]{background:rgba(22,136,240,.12);border-color:var(--v5-brand);color:#1266c4}',
+    '.v230-hint{margin:8px 0 0;font-size:.62rem;line-height:1.5;font-weight:700;color:var(--v5-sub);letter-spacing:-.02em;word-break:keep-all}',
+    '.v230-hint b{color:var(--v5-ink);font-weight:900}',
     'html[data-theme="dark"] .v230-chip[aria-pressed="true"]{background:rgba(95,176,255,.18);color:#cbe6ff}',
 
     /* ⑤ 팬 차트 */
@@ -472,7 +474,9 @@
   /* ═══════════════════════════════════════════════════════════════════════
      3. ⑤ 분담금 시나리오 팬 차트
      ═══════════════════════════════════════════════════════════════════════ */
-  var FAN = { months: 36, year: 2026 };
+  /* v531 · ④ 기본 비교 연도를 5년 뒤(2031년)로 — 2026년(기준 해)에서는 +0/3/6% 세 값이 모두 같게
+     보여 카드 제목("5년 늦으면 +3% 기준 …")과 아래 숫자가 어긋났다. */
+  var FAN = { months: 36, year: 2031 };
 
   function fanData() {
     var box = myBox();
@@ -533,7 +537,7 @@
 
     var cols = d.years.map(function (y, i) {
       var w = iw / (d.years.length - 1);
-      return '<rect class="col" data-year="' + y + '" x="' + (X(i) - w / 2).toFixed(1) + '" y="' + T + '" width="' + w.toFixed(1) + '" height="' + ih + '"/>';
+      return '<rect class="col' + (y === FAN.year ? ' is-on' : '') + '" data-year="' + y + '" x="' + (X(i) - w / 2).toFixed(1) + '" y="' + T + '" width="' + w.toFixed(1) + '" height="' + ih + '"/>';
     }).join('');
 
     return '<svg class="v230-fan" viewBox="0 0 ' + W + ' ' + H + '" role="img"'
@@ -574,6 +578,7 @@
       + (d.box.real ? '' : ' <b>MY BOX를 넣으면 내 값으로 바뀝니다</b>(지금은 84타입 · 권리가액 2억 기준).') + '</p>'
       + '<div id="v230FanChart">' + fanSvg(d) + '</div>'
       + '<div class="v230-chips" role="group" aria-label="이주기간 가정">' + ml + '</div>'
+      + '<p class="v230-hint" id="v230FanHint">막대(연도 칸)를 누르면 그 해 기준으로 숫자가 바뀝니다 · 기본은 5년 늦은 <b>2031년</b> 기준입니다.</p>'
       + '<div id="v230FanSum" style="margin-top:8px">' + fanSummary(d) + '</div>'
       + '<p class="v230-cap" id="v230FanCap">' + fanCapText(d) + '</p>'
       + '</div>';
