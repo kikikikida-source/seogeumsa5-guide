@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v529";
+      window.SG5_BUILD_VERSION = "v530";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -24157,9 +24157,12 @@ var MYE_LUNAR_BITS = [
        v528 · 16개 그대로 8개씩 2페이지(4×2) — 1페이지(16개)뿐이라 v454.2 의 좌우 스와이프·
        점 인디케이터·화살표가 숨겨져 “좌우로 안 넘어간다”는 제보. 정적 마크업의 원래 페이지
        크기(8개)에 맞춰 나누면 2페이지가 생겨 스와이프가 살아나고 카드 높이도 절반이 된다.
+       v530 · 사용자 요청(2026-12-22) "목차는 삭제해주고 기존대로 16개가 한 화면에" —
+       8개씩 2페이지를 되돌려 한 페이지 16개(4×4)로. 17개 이상(편집으로 51개 등)이면
+       16개 단위로 페이지가 나뉘어 좌우 스와이프·점·화살표가 그대로 동작한다.
        나머지 메뉴는 머리 오른쪽 '전체 N개 ›' 시트에서 카테고리별로 찾는다(편집 가능 그대로). */
-    var PAGE_SIZE = 8;
-    var PAGE_THEMES = ['리포트·핵심 계산', '자금·소통'];
+    var PAGE_SIZE = 16;
+    var PAGE_THEMES = ['핵심 16'];
     var DEFAULT_IDS = [
       'myReport','news','daily','progress',
       'calc','rightValueCalc','taxDiagnosis','moveLoanCalc',
@@ -38084,7 +38087,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v255-feat.js?v=257" defer></script>
 <script src="js/sg5-v258-parallax.js?v=258.2" defer></script>
 <script src="js/sg5-v261-news.js?v=261.3" defer></script>
-<script src="js/sg5-v256-nav.js?v=3991" defer></script>
+<script src="js/sg5-v256-nav.js?v=5300" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
 <script src="js/sg5-v256-info.js?v=3990" defer></script>
 <script src="js/sg5-v260-r6b.js?v=4920" defer></script>

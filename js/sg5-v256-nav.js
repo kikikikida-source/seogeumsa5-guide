@@ -79,9 +79,8 @@ html:root body .rv-pane .v250-nav .v255dots{ display: none !important; }
 }
 .v256-toc:active{ transform: scale(.96); }
 html[data-theme="dark"] .v256-toc{ background: #1B2027; border-color: rgba(255,255,255,.1); color: #AEB8C4; }
-/* v399 · 홈의 '자주 쓰는 메뉴' 머리말 오른쪽 — 전체 메뉴 버튼과 같은 줄에 서는 작은 목차 버튼 */
-.v256-toc-home{ height: 26px; min-width: 26px; padding: 0 8px; font-size: .6rem; margin-right: 6px; }
-@media (max-width: 359px){ .v256-toc-home{ padding: 0 6px; margin-right: 4px; } }
+/* v530 · 홈 '자주 쓰는 메뉴' 머리말의 ≡ 목차 버튼은 사용자 요청(2026-12-22)으로 제거했다.
+   다른 탭의 전체 목차 버튼(.v256-toc)과 시트는 그대로 둔다. */
 
 /* ═══ ② 상단 헤더 — 정지: 유리 / 스크롤: 거의 불투명 ═══════════════════════ */
 html:root body #rvHeader,
@@ -341,15 +340,11 @@ html:root[data-theme="dark"] body.ap-scrolled #rvHeader{
     if (!pane) return;
     var nav = pane.querySelector('.v250-nav');
     if (!nav) {
-      /* v399 · 홈은 서브탭 바가 없다 — '자주 쓰는 메뉴' 머리말 오른쪽에 같은 목차 버튼을 둔다.
-         (지금까지 홈에서만 목차를 열 수 없어, 탭을 옳겨도 늘 '홈 기준'처럼 보였다) */
-      if (tab === 'home' && !pane.querySelector('.v256-toc')) {
-        var headR = pane.querySelector('#anQuick .an-quick-head-r');
-        if (headR) {
-          var hb = tocBtn();
-          hb.className += ' v256-toc-home';
-          headR.insertBefore(hb, headR.firstChild);
-        }
+      /* v530 · 홈은 서브탭 바가 없다 — v399 가 '자주 쓰는 메뉴' 머리말에 넣던 ≡ 목차 버튼은
+         사용자 요청(2026-12-22 "목차는 삭제해주고")으로 뺐다. 다른 탭의 목차 버튼·시트는 그대로. */
+      if (tab === 'home') {
+        var oldHomeToc = pane.querySelector('#anQuick .v256-toc');
+        if (oldHomeToc && oldHomeToc.parentNode) oldHomeToc.parentNode.removeChild(oldHomeToc);
       }
       return;
     }
