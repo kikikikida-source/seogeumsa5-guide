@@ -29,14 +29,15 @@
 .um-card.is-fs .um3d-hud { display: none !important; }
 /* 오른쪽 +/− (레일로 옮김) */
 .um-card.is-fs #umFsZoom { display: none !important; }
-/* 필터 알약은 검색창(44px) 아래 8px 로 내린다 */
-.um-card.is-fs .um-fsf-btn { top: calc(62px + env(safe-area-inset-top, 0px)); }
+/* 필터 알약은 검색창(46px, 입력 44px) 아래 8px 로 내린다 */
+.um-card.is-fs .um-fsf-btn { top: calc(64px + env(safe-area-inset-top, 0px)); }
 
 /* ══ 1. 구역 검색창 ═════════════════════════════════════════════════════ */
 .v420-search {
   position: absolute; left: 12px; right: 128px;
   top: calc(10px + env(safe-area-inset-top, 0px));
-  height: 44px; z-index: 940; display: none; align-items: center; gap: 7px;
+  /* v529 — 1px 테두리 안쪽 입력까지 44px 이상이 되도록 컨테이너 46px */
+  height: 46px; z-index: 940; display: none; align-items: center; gap: 7px;
   padding: 0 10px 0 12px; box-sizing: border-box; border-radius: 16px;
   background: rgba(255, 255, 255, .88); border: 1px solid rgba(255, 255, 255, .66);
   -webkit-backdrop-filter: blur(24px) saturate(1.9); backdrop-filter: blur(24px) saturate(1.9);
@@ -84,7 +85,7 @@ html:root[data-theme="dark"] .v420-clr { background: rgba(255, 255, 255, .14); c
 /* ══ 1-2. 자동완성 목록 ═════════════════════════════════════════════════ */
 .v420-sug {
   position: absolute; left: 12px; right: 128px;
-  top: calc(60px + env(safe-area-inset-top, 0px));
+  top: calc(62px + env(safe-area-inset-top, 0px));
   z-index: 941; display: none; box-sizing: border-box;
   max-height: min(46vh, 372px); overflow-y: auto; -webkit-overflow-scrolling: touch;
   padding: 6px; border-radius: 18px;

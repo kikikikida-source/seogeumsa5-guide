@@ -16553,7 +16553,7 @@ html:root[data-theme] .an-quick-all-btn::after {
     #walkCommute .wk-line { fill: none; stroke: #3182F6; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
     #walkCommute .wk-dot { fill: #3182F6; }
     #walkCommute .wk-lb { font-size: 9.5px; font-weight: 800; fill: var(--sky-ink-2); }
-    #walkCommute .wk-lb2 { font-size: 8.5px; font-weight: 700; fill: var(--sky-ink-3); }
+    #walkCommute .wk-lb2 { font-size: 11px; font-weight: 700; fill: var(--sky-ink-3); }
     :root[data-theme="dark"] #walkCommute .wk-line,
     :root[data-theme="dark"] #walkCommute .wk-dot { stroke: #6FB1FF; }
     :root[data-theme="dark"] #walkCommute .wk-dot { fill: #6FB1FF; stroke: none; }
@@ -19646,10 +19646,11 @@ p, li, td, .an-nbody, .cmt-body { text-wrap: pretty; }
 .ct-b .ct-ic { display: inline-flex; vertical-align: -6px; width: 22px; height: 22px; border-radius: 8px; margin: 0 5px 0 0; }
 .ct-b .ct-ic svg.ic { width: 13px; height: 13px; }
 .ct-b .ct-nb { display: inline; margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; white-space: nowrap; }
-.ct-acts { display: flex; flex-wrap: nowrap; gap: 1px; padding: 0; align-self: center; }
+/* v529 — 한 번에 연락 타일 31×44·간격 1px → 44×44·간격 6px (어르신 오터치 방지) */
+.ct-acts { display: flex; flex-wrap: nowrap; gap: 6px; padding: 0; align-self: center; }
 .ct-acts .ct-act {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  width: 31px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none;
   font-family: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .ct-acts .ct-act-t {

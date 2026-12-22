@@ -49,13 +49,13 @@ html:root body .um-card.is-fs .um-layer-btn {
 html:root body .um-card.is-fs .um-fsf-btn {
   height: 44px; min-height: 44px; padding: 0 14px;
 }
-/* 줌 ± 40 → 44 · 레이어(102) 아래 8px */
-html:root body .um-card.is-fs .um-fs-zoom { top: calc(110px + env(safe-area-inset-top, 0px)); }
+/* 줌 ± 40 → 44 · 레이어(102) 아래 8px (v529 — 검색창 46 · 필터 버튼 64+44 뒤로 112) */
+html:root body .um-card.is-fs .um-fs-zoom { top: calc(112px + env(safe-area-inset-top, 0px)); }
 html:root body .um-card.is-fs .um-fs-zoom button { width: 44px; height: 44px; }
 html:root body .um-card.is-fs .um-fs-zoom button::after { width: 44px; height: 44px; }
 /* 필터 시트 — 필터 버튼(102) 아래 8px, 칩 32 → 40(손가락 44), 하단 버튼 40 → 44 */
 html:root body .um-card .um-fsp {
-  top: calc(110px + env(safe-area-inset-top, 0px));
+  top: calc(112px + env(safe-area-inset-top, 0px));
   max-height: calc(100vh - 250px);   /* 360 폭에서도 칩 22개 + 하단 버튼이 한 번에 */
 }
 html:root[data-theme] .um-card .um-fsp-row .um-chip {

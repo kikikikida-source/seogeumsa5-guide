@@ -175,7 +175,7 @@
 .sg5cc-x .ic{width:17px;height:17px}
 .sg5cc-top-tx{display:flex;flex-direction:column;gap:0;min-width:0}
 .sg5cc-ttl{font-size:14px;font-weight:800;letter-spacing:-.02em;color:#0B1220}
-.sg5cc-sub{font-size:11.5px;font-weight:600;color:#7C8CA1}
+.sg5cc-sub{font-size:11.5px;font-weight:600;color:#566170}
 .sg5cc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:12px 14px 10px}
 /* 세로로 긴 6·8·10컷 — 한 화면에 억지로 줄이지 않는다. 폭에 맞춰(402px 이면 402px)
@@ -185,7 +185,7 @@
 .sg5cc-stage img{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;
   background:#fff;image-rendering:auto}
 .sg5cc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 2px 0}
-.sg5cc-tag{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#5A6B84;
+.sg5cc-tag{font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:#4A586C;
   background:rgba(118,118,128,.11);border-radius:999px;padding:3px 8px}
 .sg5cc-tag.topic{color:#8A5A00;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.26)}
 .sg5cc-rel{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:10px 12px;
@@ -193,7 +193,7 @@
   font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;text-align:left;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 .sg5cc-rel:active{transform:scale(.99)}
-.sg5cc-rel .sg5cc-rel-k{flex:0 0 auto;font-size:10px;font-weight:800;color:#0B72C4;background:rgba(22,136,240,.12);
+.sg5cc-rel .sg5cc-rel-k{flex:0 0 auto;font-size:10px;font-weight:800;color:#005FA3;background:rgba(22,136,240,.12);
   border-radius:999px;padding:2px 7px}
 .sg5cc-rel .sg5cc-rel-q{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
@@ -235,7 +235,7 @@
 .sg5cc-nav-b{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(15,23,42,.1);
   background:#fff;color:#1E2A3C;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .sg5cc-nav-b:disabled{opacity:.38;cursor:default}
-.sg5cc-nav-c{font-size:11.5px;font-weight:700;color:#7C8CA1;font-variant-numeric:tabular-nums}
+.sg5cc-nav-c{font-size:11.5px;font-weight:700;color:#566170;font-variant-numeric:tabular-nums}
 .sg5cc-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
   padding:10px 14px calc(10px + env(safe-area-inset-bottom));
   background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -247,7 +247,7 @@
 .sg5cc-btn:active{transform:scale(.99)}
 .sg5cc-btn:disabled{opacity:.55}
 .sg5cc-btn .ic{width:16px;height:16px}
-.sg5cc-btn.primary{background:#1688F0;border-color:#1688F0;color:#fff}
+.sg5cc-btn.primary{background:#0066E0;border-color:#0066E0;color:#fff}
 .sg5cc-btn.kk{background:#FEE500;border-color:#F5D000;color:#191919}
 .sg5cc-status{margin:0;min-height:14px;text-align:center;font-size:11.5px;font-weight:600;color:#0B72C4}
 :root[data-theme="dark"] #sg5ComicModal{color:#E8F2FB}
@@ -264,7 +264,7 @@
 :root[data-theme="dark"] .sg5cc-nav-b{background:#132444;border-color:rgba(125,211,252,.18);color:#DCE9F7}
 :root[data-theme="dark"] .sg5cc-nav-c{color:#8FA9C6}
 :root[data-theme="dark"] .sg5cc-btn{background:#132444;border-color:rgba(125,211,252,.18);color:#E8F2FB}
-:root[data-theme="dark"] .sg5cc-btn.primary{background:#1688F0;border-color:#1688F0;color:#fff}
+:root[data-theme="dark"] .sg5cc-btn.primary{background:#0066E0;border-color:#0066E0;color:#fff}
 :root[data-theme="dark"] .sg5cc-btn.kk{background:#FEE500;border-color:#F5D000;color:#191919}
 :root[data-theme="dark"] .sg5cc-status{color:#7DD3FC}
 body.sg5cc-lock{overflow:hidden}
@@ -300,7 +300,7 @@ body.sg5cc-lock{overflow:hidden}
 :root[data-theme="dark"] .sg5cc-sheet-x{background:rgba(255,255,255,.12);color:#DCE9F7}
 :root[data-theme="dark"] .sg5cc-sheet-acts .sg5cc-btn{background:#132444;border-color:rgba(125,211,252,.18);color:#E8F2FB}
 :root[data-theme="dark"] .sg5cc-sheet-acts .sg5cc-btn.kk{background:#FEE500;border-color:#F5D000;color:#191919}
-:root[data-theme="dark"] .sg5cc-sheet-acts .sg5cc-btn.primary{background:#1688F0;border-color:#1688F0;color:#fff}
+:root[data-theme="dark"] .sg5cc-sheet-acts .sg5cc-btn.primary{background:#0066E0;border-color:#0066E0;color:#fff}
 :root[data-theme="dark"] .sg5cc-sheet-msg{color:#7DD3FC}
 @media (min-width:560px){
   .sg5cc-win{left:50%;right:auto;width:min(560px,100%);transform:translate3d(calc(-50% + 100%),0,0)}

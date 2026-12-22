@@ -15,6 +15,13 @@
       ※ 인접 버튼 히트 영역이 겹치지 않게 실제 상자를 넓히거나 한쪽으로 정렬
    ⑥ [동선] PC 사이드바(.f231) 작은 글자 11~12px · 상단 현재 위치 칩
       (#a120HeroTab 9.2px → 11px, #a120HeroSec 10.2px → 12px) · 대비 ≥4.5:1
+   ── 같은 파일에 합친 4차 7대 고도화(감사 v528 후보 7가지) ──────────────────────
+   ① 비교함 #sg5CmpSheet ID 분리(v459 → #sg5PriceCmpSheet), 지도 비교함 z 4300
+   ② 숫자 자간: #jbSheet .jb-kpi·.jb-step em · #mkt-sale · #attendance · #sg5PriceCmpSheet
+   ③ 4컷 만화 뷰어 AA 5곳 · ④ .wk-lb2 11px · ⑤ .ct-act 44×44 + 간격 6px
+   ⑥ 맨 위로 미니바 44px·tabindex/Enter/Space(js/sg5-v245-apple120.js) ·
+   ⑦ 두 단지 시세 시트 버튼 44px·지도 검색 입력 44px
+   + 첫 진입 인라인 부팅 스플래시 #sg5BootSplash (index.html <body> 첫머리)
    ══════════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -87,7 +94,7 @@ html:root[data-theme] body #walkCommute details.sg5src > summary span { font-wei
 
 /* ══ ④ 고도 변화 SVG 라벨 8.5px → 10.5px (잘림·겹침 방지) ═══════════════════ */
 html:root[data-theme] body #walkCommute svg.wk-prof text.wk-lb2 {
-  font-size: 10.5px !important;
+  font-size: 11px !important;
   font-weight: 800 !important;
 }
 
@@ -101,15 +108,10 @@ html:root[data-theme] body #schoolLife * {
   text-rendering: auto !important;
   font-feature-settings: "kern" 1 !important;
 }
+/* 4차 — 400 굵기 본문만 450 보정한다. 600~900 굵은 요소(sl-meta·sl-tile-s·sl-asub·
+   sl-sharemsg·sl-gmore·wk-errand-i small)는 450 이 덮으면 얇아지므로 넣지 않는다. */
 html:root[data-theme] body #walkCommute .wk-sub,
-html:root[data-theme] body #walkCommute .wk-src,
-html:root[data-theme] body #walkCommute .wk-errand-i small,
-html:root[data-theme] body #schoolLife .sl-meta,
-html:root[data-theme] body #schoolLife .sl-tile-s,
-html:root[data-theme] body #schoolLife .sl-asub,
-html:root[data-theme] body #schoolLife .sl-lrow .nm small,
-html:root[data-theme] body #schoolLife .sl-sharemsg,
-html:root[data-theme] body #schoolLife .sl-gmore {
+html:root[data-theme] body #walkCommute .wk-src {
   font-variation-settings: "wght" 450 !important;
 }
 
@@ -160,7 +162,7 @@ html:root[data-theme] body #sg5npAll::after {
 html:root[data-theme] body #sg5QuickAllBtn { min-width: 44px !important; }
 
 /* ══ ⑤ 44×44 터치 — 연락·지도 미니 타일 (.ct-act) : 실제 상자 44×44 · 겹침 0 ══ */
-html:root[data-theme] body .ct-acts { gap: 0 !important; }
+html:root[data-theme] body .ct-acts { gap: 6px !important; }  /* v529 4차 — 44px 타일 사이 6px 여유(오터치 방지) */
 html:root[data-theme] body .ct-acts .ct-act {
   width: 44px !important;
   min-width: 44px !important;
@@ -203,6 +205,61 @@ html:root[data-theme] body #anQuickNext::after {
   border-radius: 999px !important;
   background: transparent !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ↓ v529 4차 7대 고도화(감사 v528 후보) — 숫자 자간 잔여 화면 통일 · 400 본문 가변축 보정
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* ══ ② 숫자 자간 — 학군·생활권 (#schoolLife) ═════════════════════════════════ */
+html:root[data-theme] body #schoolLife,
+html:root[data-theme] body #schoolLife * {
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  text-rendering: auto !important;
+  font-feature-settings: "kern" 1 !important;
+}
+
+/* ══ ② 숫자 자간 — 지도 구역 시트 KPI·단계 날짜 (#jbSheet) ═══════════════════ */
+html:root[data-theme] body #jbSheet .jb-kpi,
+html:root[data-theme] body #jbSheet .jb-kpi *,
+html:root[data-theme] body #jbSheet .jb-step em {
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  text-rendering: auto !important;
+  font-feature-settings: "kern" 1 !important;
+}
+
+/* ══ ② 숫자 자간 — 시세 › 분양·빅데이터 (#mkt-sale · 분양 캘린더 · 지역분석) ══ */
+html:root[data-theme] body #pane-market #mkt-sale,
+html:root[data-theme] body #pane-market #mkt-sale * {
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  text-rendering: auto !important;
+  font-feature-settings: "kern" 1 !important;
+}
+
+/* ══ ② 숫자 자간 — 소통 › 출석 (#attendance) ════════════════════════════════ */
+html:root[data-theme] body #pane-lounge #attendance,
+html:root[data-theme] body #pane-lounge #attendance * {
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  text-rendering: auto !important;
+  font-feature-settings: "kern" 1 !important;
+}
+
+/* ══ ② 숫자 자간 — 두 단지 시세 비교 시트 (#sg5PriceCmpSheet · v459) ═══════════ */
+html:root[data-theme] body #sg5PriceCmpSheet,
+html:root[data-theme] body #sg5PriceCmpSheet * {
+  letter-spacing: normal !important;
+  font-variant-numeric: normal !important;
+  text-rendering: auto !important;
+  font-feature-settings: "kern" 1 !important;
+}
+
+/* 400 굵기 leaf 본문 — 가변축 450 보정(v528 규칙, 자식 굵은 글씨는 건드리지 않음) */
+html:root[data-theme] body .sg5v529-w450 {
+  font-variation-settings: "wght" 450 !important;
+}
+
 `;
 
   function injectCss() {
@@ -292,9 +349,50 @@ html:root[data-theme] body #anQuickNext::after {
     for (var i = 0; i < changed.length; i++) changed[i][0].nodeValue = changed[i][1];
   }
 
+  /* ── 4차 ② 숫자 자간 — 400 굵기 leaf 본문만 가변축 450 (자식 굵은 글씨 보호) ── */
+  var ROOTS = '#schoolLife, #pane-market #mkt-sale, #jbSheet, #pane-lounge #attendance, #sg5PriceCmpSheet';
+  function markThin() {
+    var roots = D.querySelectorAll(ROOTS);
+    for (var i = 0; i < roots.length; i++) {
+      var root = roots[i];
+      if (!root || !root.getClientRects || !root.getClientRects().length) continue;
+      var all = root.querySelectorAll('*');
+      for (var j = 0; j < all.length; j++) {
+        var e = all[j];
+        if (e.children.length || e.classList.contains('sg5v529-w450')) continue;
+        var tx = e.textContent || '';
+        if (!/\d/.test(tx)) continue;
+        var w = 400;
+        try { w = parseInt(getComputedStyle(e).fontWeight, 10) || 400; } catch (err) { continue; }
+        if (w > 450) continue;
+        e.classList.add('sg5v529-w450');
+      }
+    }
+  }
+  var THIN_T = 0;
+  function scheduleThin() {
+    clearTimeout(THIN_T);
+    THIN_T = setTimeout(function () { try { markThin(); } catch (e) {} }, 180);
+  }
+  if (D.addEventListener) {
+    D.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.rv-tab,.rv-subtab,.sg5-uni-t,[data-nav-action],#sg5CmpOpen')) {
+        scheduleThin(); setTimeout(scheduleThin, 800);
+      }
+    }, true);
+  }
+  if (W.MutationObserver) {
+    try {
+      var thinMo = new W.MutationObserver(function () { scheduleThin(); });
+      var thinRoots = D.querySelectorAll(ROOTS);
+      for (var ti = 0; ti < thinRoots.length; ti++) thinMo.observe(thinRoots[ti], { childList: true, subtree: true });
+    } catch (eThin) {}
+  }
+
   /* ── 보정 실행 ─────────────────────────────────────────────────────────────── */
   function runAll() {
     injectCss();
+    try { scheduleThin(); } catch (eThin2) {}
     try { enhanceRailNav(); } catch (e) {}
     try { labelWalkDetails(); } catch (e2) {}
     try { normalizeNaming(); } catch (e3) {}

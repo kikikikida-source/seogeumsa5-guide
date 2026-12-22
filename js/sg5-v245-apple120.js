@@ -209,8 +209,8 @@ html.a120-scrolling .a120-hero-in {
 .a120-hero.on { opacity: 1; transform: translate3d(-50%, 0, 0); }
 .a120-hero.on .a120-hero-in { pointer-events: auto; }
 .a120-hero-in {
-  display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
-  padding: 3px 10px 3px 8px; border-radius: 999px;
+  display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%;
+  min-height: 44px; box-sizing: border-box; padding: 8px 14px 8px 12px; border-radius: 999px;
   background: var(--a120-glass); border: 1px solid var(--a120-glass-line);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
@@ -219,14 +219,15 @@ html.a120-scrolling .a120-hero-in {
   transition: transform .2s var(--a120-ease);
 }
 .a120-hero-in:active { transform: scale(.97); }
+.a120-hero-in:focus-visible { outline: 2px solid var(--a120-blue); outline-offset: 2px; }
 .a120-hero-tab {
-  font-size: .56rem; font-weight: 900; letter-spacing: -.01em; color: var(--a120-blue);
+  font-size: .67rem; font-weight: 900; letter-spacing: -.01em; color: var(--a120-blue);
   flex: 0 0 auto;
 }
 html[data-theme="dark"] .a120-hero-tab { color: var(--a120-blue-2); }
-.a120-hero-sep { width: 1px; height: 10px; background: var(--a120-hair-2); flex: 0 0 auto; }
+.a120-hero-sep { width: 1px; height: 12px; background: var(--a120-hair-2); flex: 0 0 auto; }
 .a120-hero-sec {
-  font-size: .62rem; font-weight: 800; letter-spacing: -.02em; color: var(--a120-ink);
+  font-size: .67rem; font-weight: 800; letter-spacing: -.02em; color: var(--a120-ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 
@@ -826,7 +827,7 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     var hero = document.createElement('div');
     hero.className = 'a120-hero';
     hero.id = 'a120Hero';
-    hero.innerHTML = '<div class="a120-hero-in" id="a120HeroIn" role="button" tabindex="-1" aria-label="맨 위로">'
+    hero.innerHTML = '<div class="a120-hero-in" id="a120HeroIn" role="button" tabindex="0" aria-label="맨 위로">'
       + '<span class="a120-hero-tab" id="a120HeroTab">홈</span>'
       + '<span class="a120-hero-sep"></span>'
       + '<span class="a120-hero-sec" id="a120HeroSec">서금사5구역</span>'
@@ -834,6 +835,8 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
     document.body.appendChild(hero);
 
     var tabEl = $('a120HeroTab'), secEl = $('a120HeroSec'), inEl = $('a120HeroIn');
+    /* v529 — 숨김 상태에서는 키보드 포커스가 닿지 않게(보일 때만 tabindex=0) */
+    if (inEl) inEl.tabIndex = -1;
     var secCache = [], cacheAt = 0, raf = 0, heroOn = false, lastY = 0, upAt = 0;
 
     function headerH() {
@@ -959,6 +962,8 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
         heroOn = should;
         hero.classList.toggle('on', should);
       }
+      /* v529 — 보일 때만 키보드 포커스 허용 */
+      if (inEl) { var wantTi = should ? 0 : -1; if (inEl.tabIndex !== wantTi) inEl.tabIndex = wantTi; }
       hero.setAttribute('aria-hidden', should ? 'false' : 'true');
     }
     function tick() { raf = 0; safe(update, 'hero'); }
@@ -988,13 +993,23 @@ html[data-theme="dark"] .a120-acc-law { color: var(--a120-blue-2); }
       }, 160);
     }, { passive: true });
 
-    if (inEl) inEl.addEventListener('click', function () {
+    function goTop() {
       var pane = activePane();
       var y = pane ? (pane.getBoundingClientRect().top + (window.pageYOffset || 0) - headerH() + 2) : 0;
       try { window.scrollTo({ top: Math.max(0, y), behavior: REDUCED ? 'auto' : 'smooth' }); }
       catch (e) { window.scrollTo(0, Math.max(0, y)); }
       haptic(6);
-    });
+    }
+    if (inEl) {
+      inEl.addEventListener('click', goTop);
+      /* v529 — 키보드 Enter/Space 로도 맨 위로 */
+      inEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') {
+          e.preventDefault();
+          goTop();
+        }
+      });
+    }
     tick();
     setTimeout(tick, 400);
   }
