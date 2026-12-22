@@ -1338,7 +1338,9 @@
   }
   function u4UnsoldChart(arr, meanVal) {
     var id = 'p4unsold', W = CW, H = 268;
-    var L = 4, R = 4, T = 14, B = 20, n = arr.length;
+    /* v532 · 오른쪽 여백 R=44 — 마지막 x축 라벨(26.10)이 화면 오른쪽 고정 ‘맨 위로’ 버튼 밑에
+       깔리지 않도록 차트 끝을 안쪽으로 들인다(390·360 실측 겹침 0px). */
+    var L = 4, R = 44, T = 14, B = 20, n = arr.length;
     var mx = (Math.max.apply(null, arr.map(function (d) { return d.v; })) || 1) * 1.09;
     var plotH = H - T - B, slot = (W - L - R) / n, bw = Math.max(12, Math.min(20, slot * 0.62));
     var yMean = T + (1 - meanVal / mx) * plotH, gid = uid(), GAP = 1.5;
@@ -1361,7 +1363,7 @@
       s += '<path d="' + u4BotRound(x, by, bw, bH, 6) + '" fill="url(#' + gid + 'b)"/>';
       s += '<rect x="' + x.toFixed(1) + '" y="' + (seam - GAP / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + GAP + '" fill="var(--u4-seam)"/>';
       if (i === 0 || i === 2 || i === 4 || i === 6 || i === 8 || i === n - 1) {
-        s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="9.5" font-weight="' + (i === n - 1 ? '800' : '600') + '" fill="' + (i === n - 1 ? 'var(--mda-ink)' : 'var(--mda-ink2)') + '">' + mmLabel(d.m) + '</text>';
+        s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10.5" font-weight="' + (i === n - 1 ? '800' : '600') + '" fill="' + (i === n - 1 ? 'var(--mda-ink)' : 'var(--mda-ink2)') + '">' + mmLabel(d.m) + '</text>';
       }
       xs.push(cx); ys.push(yTop);
       items.push({ html: '<b>' + nfmt(d.v) + '호</b><i>' + d.m.replace('-', '.') + ' · 준공 전 ' + nfmt(before) + '호 · 준공 후 ' + nfmt(d.after) + '호 (' + (d.after / d.v * 100).toFixed(1) + '%)</i>' });

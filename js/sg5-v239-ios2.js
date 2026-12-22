@@ -64,7 +64,7 @@
   var CSS = `
 /* ── 공통 토큰 ─────────────────────────────────────────────────────── */
 .ig2-card {
-  --i2-ink: #1c1c1e; --i2-sub: #8a8a8e; --i2-ter: #c7c7cc;
+  --i2-ink: #1c1c1e; --i2-sub: #5e6673; --i2-ter: #c7c7cc;
   --i2-line: rgba(60,60,67,.09); --i2-track: rgba(120,120,128,.15);
   --i2-soft: rgba(120,120,128,.10); --i2-glass: rgba(255,255,255,.80);
   --i2-glass-line: rgba(60,60,67,.10);
@@ -226,13 +226,13 @@ html[data-theme="dark"] .ig2-rv-v.down { color: #ffcf7a; }
 .ig2-flow-v { text-align: center; font-size: .62rem; font-weight: 800; color: var(--i2-ink); letter-spacing: -.02em; margin: 0 0 3px; white-space: nowrap; }
 .ig2-flow-k { text-align: center; font-size: .58rem; font-weight: 700; color: var(--i2-sub); margin: 5px 0 0; line-height: 1.25; }
 .ig2-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; margin: 9px 0 0; }
-.ig2-legend span { display: inline-flex; align-items: center; gap: 4px; font-size: .59rem; font-weight: 700; color: var(--i2-sub); white-space: nowrap; min-width: 0; overflow: hidden; }
+.ig2-legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--i2-sub); white-space: nowrap; min-width: 0; overflow: hidden; }
 .ig2-legend i { width: 7px; height: 7px; border-radius: 3px; display: inline-block; }
 .ig2-legend i.s1 { background: #0a84ff; } .ig2-legend i.s2 { background: #32ade6; } .ig2-legend i.s3 { background: #5e5ce6; }
 .ig2-legend i.s4 { background: #ff9f0a; } .ig2-legend i.s5 { background: #30b350; } .ig2-legend i.s6 { background: #bf5af2; }
 .ig2-flow-io { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--i2-soft); }
 .ig2-flow-io .ic { width: 13px; height: 13px; color: var(--i2-blue); flex: 0 0 auto; }
-.ig2-flow-io span { font-size: .62rem; font-weight: 700; color: var(--i2-sub); line-height: 1.35; word-break: keep-all; }
+.ig2-flow-io span { font-size: 11px; font-weight: 700; color: var(--i2-sub); line-height: 1.35; word-break: keep-all; }
 .ig2-flow-io b { color: var(--i2-ink); font-weight: 800; }
 .ig2-rail { position: relative; height: 30px; margin: 10px 0 0; }
 .ig2-rail-track { position: absolute; left: 0; right: 0; top: 12px; height: 8px; border-radius: 999px; background: var(--i2-track); overflow: hidden; }

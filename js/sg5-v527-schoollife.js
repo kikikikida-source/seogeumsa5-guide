@@ -315,7 +315,8 @@
     '#schoolLife .sl-lrow .nm small{display:block;margin-top:1px;font-size:.6rem;font-weight:600;color:var(--sl-dim);line-height:1.38;word-break:keep-all;}',
     '#schoolLife .sl-lrow .ds{flex:0 0 auto;text-align:right;font-size:.72rem;font-weight:900;letter-spacing:-.02em;color:var(--sl-ink);font-variant-numeric:tabular-nums;line-height:1.3;}',
     '#schoolLife .sl-lrow .ds small{display:block;margin-top:1px;font-size:.57rem;font-weight:700;color:var(--sl-dim);line-height:1.3;}',
-    '#schoolLife .sl-more{display:block;width:100%;margin:0;padding:8px 0 8px;border:0;border-top:1px solid var(--sl-line);background:transparent;font-family:inherit;font-size:.65rem;font-weight:800;color:var(--sl-blue-t);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    /* v532 · 생활상권 ‘외 N곳 더 보기’를 44px 터치 타깃으로 — 390·360 모두 높이 31 → 44px */
+    '#schoolLife .sl-more{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--sl-line);background:transparent;font-family:inherit;font-size:.65rem;font-weight:800;color:var(--sl-blue-t);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
     '#schoolLife .sl-more[aria-expanded="true"]{color:var(--sl-dim);}',
     /* v529 · 학군 급별 대표 1곳 + 더 보기/접기 — 처음 화면 높이 절감(데이터·상세는 그대로) */
     '#schoolLife .sl-item[hidden]{display:none !important;}',

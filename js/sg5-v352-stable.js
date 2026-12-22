@@ -171,6 +171,9 @@
          취소된다(실측: 라이브에서 update 5ms → 전환이 사라지고 즉시 교체).
          같은 탭이면 그냥 무시하고, 다른 탭이면 지금 전환을 접고 새로 적용한다. */
       if (tab === pendingTab) return true;
+      /* v532 · 진행 중인 전환을 접을 때 브라우저가 던지는 AbortError(ready/finished/updateCallbackDone
+         rejection)는 아래 catch 에서 흡수한다. 새 전환을 시작하기 전에 이전 전환을 명시적으로 skip. */
+      try { if (live && typeof live.skipTransition === 'function') live.skipTransition(); } catch (e) {}
       reset();
       return prev.call(W, tab, opts, apply);
     }
@@ -214,7 +217,12 @@
     }
 
     live = vt;
-    try { vt.ready.then(function () { rec.ready = Math.round(now()) - rec.start; }); } catch (e) {}
+    try {
+      vt.ready.then(function () { rec.ready = Math.round(now()) - rec.start; }, function () {});
+    } catch (e) {}
+    try {
+      if (vt.updateCallbackDone && vt.updateCallbackDone.catch) vt.updateCallbackDone.catch(function () {});
+    } catch (e) {}
     var fin = function () {
       if (live !== vt) return;               /* 이미 다음 전환이 주인이다 */
       rec.done = Math.round(now()) - rec.start;
@@ -225,7 +233,15 @@
         if (a) { a.style.removeProperty('will-change'); }
       });
     };
-    try { vt.finished.then(fin); } catch (e) { fin(); }
+    /* v532 · 빠른 연속 탭 전환(30~120ms)에서 새 전환이 시작되면 이전 전환의 finished 가
+       AbortError 로 reject 된다 — 미처리 rejection 으로 올리지 않고 상태만 정리한다. */
+    try {
+      vt.finished.then(fin, function () {
+        if (live !== vt) return;
+        rec.aborted = 1;
+        reset();
+      });
+    } catch (e) { fin(); }
     /* 안전망 — finished 가 오지 않는 경우(탭 전환 중 창 닫힘 등) */
     setTimeout(function () { if (live === vt) safe('fin', fin); }, T_FWD + 2400);
     return r;
