@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v528";
+      window.SG5_BUILD_VERSION = "v529";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1094,7 +1094,7 @@ window.SG5Share = (function () {
         <!-- 내 평형·분담금 맞춤 카드 -->
         <section class="section an-my" id="rvMy" aria-labelledby="anMyT">
           <div class="an-card-h">
-            <h2 class="an-card-t" id="anMyT" style="display:flex;align-items:center;gap:7px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#FFFFFF;border:1px solid #EDF2F7;box-shadow:0 2px 6px rgba(15,23,42,0.07);flex-shrink:0;" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="12" rx="3" fill="#0073E6"/><rect x="10.2" y="7" width="3.6" height="12" fill="#4DA6FF"/><rect x="3" y="5" width="18" height="11" rx="3" fill="#73C0FF"/><rect x="10.2" y="5" width="3.6" height="11" fill="#DCEFFF"/><path d="M7.6 8.2L9.4 13.4L12 8.7L14.6 13.4L16.4 8.2" stroke="#0066D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 10.6H17.2" stroke="#0066D6" stroke-width="1.5" stroke-linecap="round"/></svg></span><span style="white-space:nowrap;">MY BOX</span></h2>
+            <h2 class="an-card-t" id="anMyT" style="display:flex;align-items:center;gap:7px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#FFFFFF;border:1px solid #EDF2F7;box-shadow:0 2px 6px rgba(15,23,42,0.07);flex-shrink:0;" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="12" rx="3" fill="#0073E6"/><rect x="10.2" y="7" width="3.6" height="12" fill="#4DA6FF"/><rect x="3" y="5" width="18" height="11" rx="3" fill="#73C0FF"/><rect x="10.2" y="5" width="3.6" height="11" fill="#DCEFFF"/><path d="M7.6 8.2L9.4 13.4L12 8.7L14.6 13.4L16.4 8.2" stroke="#0066D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 10.6H17.2" stroke="#0066D6" stroke-width="1.5" stroke-linecap="round"/></svg></span><span style="white-space:nowrap;">내 집 리포트</span></h2>
             <span class="an-stage" id="rvMyStage">현재 4/8 · 사업시행인가</span>
           </div>
 
@@ -2218,7 +2218,7 @@ window.SG5Share = (function () {
         </div>
       </div>
       <div class="sg5x-acts">
-        <button type="button" class="sg5x-btn" id="rvxToMy">MY BOX에 반영</button>
+        <button type="button" class="sg5x-btn" id="rvxToMy">내 집 리포트에 반영</button>
         <button type="button" class="sg5x-btn is-main" id="rvxToCalc">이 금액으로 분담금 계산하기</button>
       </div>
       <p class="sg5x-msg" id="rvxMsg" role="status" aria-live="polite"></p>
@@ -33492,7 +33492,7 @@ window.SG5_ZD_LOAD = function () {
       if (inp) inp.value = comma(lastTotal);
       if (card && !card.classList.contains('an-open') && typeof window.anToggleMy === 'function') window.anToggleMy();
       if (typeof window.rvSaveMy === 'function') window.rvSaveMy();
-      txt($('rvxMsg'), 'MY BOX에 ' + won(lastTotal) + '을 넣었습니다. 홈 맨 위에서 확인하세요.');
+      txt($('rvxMsg'), '내 집 리포트에 ' + won(lastTotal) + '을 넣었습니다. 홈 맨 위에서 확인하세요.');
       try {
         if (typeof window.rvShowTab === 'function') window.rvShowTab('home', { scroll: false });
         var my = $('rvMy');
@@ -35223,7 +35223,7 @@ window.SG5_ZD_LOAD = function () {
   }
 
   var HEADS = [
-    ['#anMyT', 'MY BOX', '내 분담금과 시세차익'],
+    ['#anMyT', '내 집 리포트', '내 분담금과 시세차익'],
     ['#archive > h2', '자료실', '원문과 팩트체크'],
     ['#docTimeline .dtl-head b', '고시·공문', '바뀐 숫자만 한눈에']
   ];
@@ -38197,9 +38197,11 @@ window.SG5_ZD_LOAD = function () {
 <!-- v526 · 정보소통공간 2차 7대 고도화 — 홈 첫 화면 오늘의 신문 노출 · 통지서 점검 44px · 자료실 더보기 ▾ 정렬 · 구역 시트 단계 축·숫자 자간 · AA 대비 · 입력창 16px · 자유 공간 안내 사랑방 전용 -->
 <script src="js/sg5-v526-uiux.js?v=5260" defer></script>
 <!-- v527 · 학군·학원가·생활상권 리포트 — 학교알리미 2026 공시 · 나이스 학원교습소정보 2026.11.29 · 생활상권 3km (학군 / 학원가 / 생활상권 3탭 + 카톡 공유 카드) -->
-<script src="js/sg5-v527-schoollife.js?v=5270" defer></script>
+<script src="js/sg5-v527-schoollife.js?v=5290" defer></script>
 <!-- v528 · 정보소통공간 3차 7대 고도화 — 지도 레이어·필터 AA · 사업 현황 달력 9.5px·제목 잘림 · 주황 배지·일요일·파란 버튼 AA · 계산기 이름표 정리/중복 제거 · 사업 현황 숫자 자간 · 구역 시트 AA · 안전마진 AA · 자주 쓰는 메뉴 2페이지 스와이프 복원 -->
 <script src="js/sg5-v528-uiux.js?v=5280" defer></script>
+<!-- v529 · UI/UX 6대 관점 고도화 — 사이드바 목차에 내 집 리포트·학군·생활상권 추가 · 학군 급별 대표 1곳+더 보기 · MY BOX→내 집 리포트 명칭 통일 · 도보 자세히 보기 2종 구분 · 고도 라벨 10.5px·숫자 자간 · 44px 터치(새 소식·신문 전체·전체 메뉴·연락 타일·퀵 점·화살표) · 사이드바·히어로 칩 11~12px/AA -->
+<script src="js/sg5-v529-uiux.js?v=5290" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

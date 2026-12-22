@@ -399,8 +399,8 @@
     return '' +
       '<div class="myr-top">' +
         '<div class="myr-top-l">' +
-          '<span class="myr-k"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-v504-report"></use></svg>MY 서금사5 · 통합 재무 리포트</span>' +
-          '<h2 class="myr-title" id="myrTitle">내 집 원클릭 통합 재무 리포트</h2>' +
+          '<span class="myr-k"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-v504-report"></use></svg>MY 서금사5 · 내 집 리포트</span>' +
+          '<h2 class="myr-title" id="myrTitle">내 집 리포트</h2>' +
         '</div>' +
         '<span class="myr-pill" id="myrPill">84타입 예시</span>' +
       '</div>' +

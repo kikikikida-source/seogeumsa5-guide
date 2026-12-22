@@ -317,6 +317,11 @@
     '#schoolLife .sl-lrow .ds small{display:block;margin-top:1px;font-size:.57rem;font-weight:700;color:var(--sl-dim);line-height:1.3;}',
     '#schoolLife .sl-more{display:block;width:100%;margin:0;padding:8px 0 8px;border:0;border-top:1px solid var(--sl-line);background:transparent;font-family:inherit;font-size:.65rem;font-weight:800;color:var(--sl-blue-t);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
     '#schoolLife .sl-more[aria-expanded="true"]{color:var(--sl-dim);}',
+    /* v529 · 학군 급별 대표 1곳 + 더 보기/접기 — 처음 화면 높이 절감(데이터·상세는 그대로) */
+    '#schoolLife .sl-item[hidden]{display:none !important;}',
+    '#schoolLife .sl-gmore{display:flex !important;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 2px !important;font-size:.71rem !important;letter-spacing:-.01em;}',
+    '#schoolLife .sl-gmore::after{content:"▾";font-size:10px;line-height:1;opacity:.85;}',
+    '#schoolLife .sl-gmore[aria-expanded="true"]::after{content:"▴";}',
 
     /* 각주 · 공유 */
     '#schoolLife .sl-foot{margin:12px 0 0;font-size:.6rem;font-weight:500;line-height:1.55;color:var(--sl-dim);word-break:keep-all;}',
@@ -396,9 +401,15 @@
       var list = SCHOOLS.filter(function (s) { return s.lv === lv; });
       if (!list.length) return;
       var avg = AVG[lv];
-      out += '<div class="sl-group">' +
+      /* v529 — 급별로 가까운 대표 1곳만 펼치고 나머지는 '더 보기'로. 전체 13줄(≈880px) → 3줄(≈200px) */
+      var rowsHtml = list.map(function (s, i) {
+        var h = schoolRow(s);
+        return i === 0 ? h : h.replace('<div class="sl-item"', '<div class="sl-item" hidden');
+      }).join('');
+      out += '<div class="sl-group" data-sl-lv="' + lv + '">' +
         '<div class="sl-gh"><i class="sl-dot-' + lv[0] + '"></i><b>' + LV_NAME[lv] + '</b><span>' + list.length + '곳 · 부산 평균 학급당 ' + fmt1(avg) + '명</span></div>' +
-        list.map(schoolRow).join('') +
+        rowsHtml +
+        (list.length > 1 ? '<button type="button" class="sl-more sl-gmore" data-sl-gmore="' + lv + '" aria-expanded="false">' + LV_NAME[lv] + ' ' + (list.length - 1) + '곳 더 보기</button>' : '') +
         '</div>';
       if (lv === 'high') {
         out += '<div class="sl-extra"><b>특목고</b> · 부산외국어고등학교(사립 · 외국어) — ' + distTxt(EXTRA_SCHOOL.b) + ' · ' + esc(EXTRA_SCHOOL.w) +
@@ -587,6 +598,22 @@
 
       var row = t.closest('[data-sl-row]') || t.closest('[data-sl-aca]');
       if (row) { e.preventDefault(); toggleDetail(row); return; }
+
+      var gmore = t.closest('[data-sl-gmore]');
+      if (gmore) {
+        e.preventDefault();
+        var glv = gmore.getAttribute('data-sl-gmore');
+        var ggrp = sec.querySelector('.sl-group[data-sl-lv="' + glv + '"]');
+        if (!ggrp) return;
+        var gopen = gmore.getAttribute('aria-expanded') === 'true';
+        var grows = ggrp.querySelectorAll('.sl-item');
+        for (var gi = 1; gi < grows.length; gi++) {
+          if (gopen) grows[gi].setAttribute('hidden', ''); else grows[gi].removeAttribute('hidden');
+        }
+        gmore.setAttribute('aria-expanded', gopen ? 'false' : 'true');
+        gmore.textContent = gopen ? (LV_NAME[glv] + ' ' + (grows.length - 1) + '곳 더 보기') : '접기';
+        return;
+      }
 
       var more = t.closest('[data-sl-more]');
       if (more) {

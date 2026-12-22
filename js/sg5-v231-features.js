@@ -1357,7 +1357,8 @@
      ⑧ 넓은 화면 2단 — #sg5WideRail
      ═══════════════════════════════════════════════════════════════════════ */
   var RAIL_NAV = [
-    { id: 'rvMy', icon: 'i-home', t: '내 분담금 (MY BOX)' },
+    { id: 'myReport', icon: 'i-v504-report', t: '내 집 리포트' },
+    { id: 'rvMy', icon: 'i-home', t: '내 분담금 설정' },
     { id: 'apNumbers', icon: 'i-chart', t: '핵심 수치' },
     { id: 'progress', icon: 'i-crane', t: '사업 단계 4/8' },
     { id: 'sg5PaymentLedger', icon: 'i-calc', t: '납부 영수증 대장' },
@@ -1366,6 +1367,7 @@
     { id: 'calc', icon: 'i-calc', t: '분담금 계산' },
     { id: 'daily', icon: 'i-trend', t: '실거래' },
     { id: 'news', icon: 'i-news', t: '오늘의 신문' },
+    { id: 'schoolLife', icon: 'i-v527-school', t: '학군·생활상권' },
     { id: 'archive', icon: 'i-folder', t: '자료실' }
   ];
   var RAIL = { el: null, on: false, spy: 0 };
@@ -1423,8 +1425,8 @@
         var paid = paySum(items);
         var pct = my.pay > 0 ? Math.min(100, paid / my.pay * 100) : 0;
         host.innerHTML =
-          '<div class="f231-rc-h"><span>내 분담금</span>' + ico('i-home', 13) + '</div>'
-          + '<div class="f231-my-type"><b>' + my.type.label + '</b><span>MY BOX</span></div>'
+          '<div class="f231-rc-h"><span>내 집 리포트</span>' + ico('i-home', 13) + '</div>'
+          + '<div class="f231-my-type"><b>' + my.type.label + '</b><span>내 분담금</span></div>'
           + '<div class="f231-my-pay">' + (my.refund > 0 ? '환급 ' + eok(my.refund) : eok(my.pay)) + '</div>'
           + '<div class="f231-my-sub">' + (my.refund > 0 ? '권리가액이 분양가보다 큽니다' : '권리가액 ' + eok(my.right) + ' 기준') + '</div>'
           + '<div class="f231-my-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
@@ -1432,9 +1434,9 @@
           + '<button type="button" class="f231-my-cta" data-go="rvMy">내 숫자 고치기</button>';
       } else {
         host.innerHTML =
-          '<div class="f231-rc-h"><span>내 분담금</span>' + ico('i-home', 13) + '</div>'
+          '<div class="f231-rc-h"><span>내 집 리포트</span>' + ico('i-home', 13) + '</div>'
           + '<div class="f231-rc-empty">권리가액과 평형을 넣으면<br>화면 어디서든 내 분담금이 여기 보입니다.</div>'
-          + '<button type="button" class="f231-my-cta" data-go="rvMy">MY BOX 설정하기</button>';
+          + '<button type="button" class="f231-my-cta" data-go="rvMy">내 집 리포트 설정하기</button>';
       }
     }
     var rh = $('f231RailRecent');
