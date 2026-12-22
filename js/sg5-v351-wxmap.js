@@ -510,7 +510,7 @@
     + 'font-size:10px;font-weight:800;letter-spacing:-.02em;color:var(--wxm-blue)}'
     + '.wxm-cv{font-style:normal;font-size:9px;line-height:1;display:inline-block;'
     + 'transition:transform .24s cubic-bezier(.22,.9,.24,1)}'
-    /* v532 — 화살표는 회전 대신 글자를 바꾼다(접힘 ▾ / 펼침 ▴) */
+    /* v533 — 화살표는 회전 대신 글자를 바꾼다(접힘 ▾ / 펼침 ▴) */
     + '.wxm.is-open .wxm-cv{transform:none}'
     + '.wxm-body{display:grid;grid-template-rows:0fr;opacity:0;'
     + 'transition:grid-template-rows .30s cubic-bezier(.22,.9,.24,1),opacity .16s ease}'
@@ -696,7 +696,7 @@
       tg.setAttribute('aria-label', '전국날씨 지도 ' + (S.open ? '접기' : '펼치기'));
       var lab = tg.querySelector('.wxm-cta-l');
       if (lab) lab.textContent = S.open ? '접기' : '펼치기';
-      /* v532 — 화살표 글자도 실제 열림 상태와 맞춘다 */
+      /* v533 — 화살표 글자도 실제 열림 상태와 맞춘다 */
       var cv = tg.querySelector('.wxm-cv');
       if (cv) cv.textContent = S.open ? '▴' : '▾';
     }

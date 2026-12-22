@@ -86,7 +86,7 @@
       '.sg5cm-down{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid #E6D3B4;background:#FFF8EC;color:#5C4320;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}',
       '.sg5cm-down b{display:block;font-size:12.5px;font-weight:900;color:#7A4A00;letter-spacing:-.02em}',
       '.sg5cm-down button{align-self:flex-start;min-height:36px;margin-top:2px;padding:0 12px;border:1px solid #D9C29B;border-radius:10px;background:#fff;color:#7A4A00;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}',
-      /* v532 — 정적 환경 안내 바로가기 3개(Q&A · 자료실 · 오프라인 사랑방 안내) */
+      /* v533 — 정적 환경 안내 바로가기 3개(Q&A · 자료실 · 오프라인 사랑방 안내) */
       '.sg5cm-down-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}',
       '.sg5cm-down .sg5cm-down-links button{align-self:auto;margin-top:0;min-height:44px;padding:0 13px;border-radius:999px}',
       ':root[data-theme="dark"] .sg5cm-down{background:#2A2113;border-color:#4A3A1F;color:#E8D6B4}',
@@ -463,7 +463,7 @@
       + '<button type="button" data-cm-retry>연결 다시 시도</button></div>';
   }
 
-  /* v532 — 정적 환경 안내의 바로가기 3개: Q&A 질문함 · 자료실 · 오프라인 사랑방(약도) */
+  /* v533 — 정적 환경 안내의 바로가기 3개: Q&A 질문함 · 자료실 · 오프라인 사랑방(약도) */
   function goShortcut(kind) {
     if (kind === 'qa') {
       var qb = D.querySelector('.sg5-uni-t[data-sg5uni="lounge-qa"]') || D.querySelector('#pane-lounge [data-subtab="lng-qa"]');
