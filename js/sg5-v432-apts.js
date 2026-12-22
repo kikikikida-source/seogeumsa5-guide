@@ -256,11 +256,32 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
   }
 
   /* ── 검색 ───────────────────────────────────────────────────────────── */
+  /* v525 — top 안에 같은 클래스의 줄을 '하나만' 남긴다 — 중복 정리용 */
+  function dedupe(top, sel) {
+    var list = top.querySelectorAll(sel);
+    for (var i = list.length - 1; i >= 1; i--) if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+    return list[0] || null;
+  }
   function ensureSearchBar() {
     var top = D.querySelector('#sg5MarketDataAnalysis .mda-top');
     if (!top) return;
-    if (!$('mdaSearchWrap')) {
-      var wrap = D.createElement('div');
+    /* v525 — 기준을 document 가 아니라 top 자신으로 잡는다.
+       시세 탭을 떠나면 v289 lazy 가 이 패널을 조각(fragment)에 떼어 두는데,
+       그 상태에서 새로 만든 검색바는 document.getElementById 로 찾히지 않아
+       타이머·관찰자가 돌 때마다 insertBefore 가 다시 실행됐다(감사 v522 1번 —
+       검색바 2~163개 복제, 페이지 +9,932px). top 안을 직접 세어 1개만 유지하고
+       남은 중복은 지운다. */
+    var wrap = dedupe(top, '.mda-srchwrap');
+    if (wrap) {
+      wrap.id = 'mdaSearchWrap';
+      var ids = wrap.querySelectorAll('#mdaSearch, #mdaSearchClr, #mdaSug');
+      for (var q = ids.length - 1; q >= 0; q--) {
+        var dupId = ids[q].id;
+        if (wrap.querySelectorAll('[id="' + dupId + '"]').length > 1) ids[q].parentNode.removeChild(ids[q]);
+      }
+    }
+    if (!wrap) {
+      wrap = D.createElement('div');
       wrap.className = 'mda-srchwrap'; wrap.id = 'mdaSearchWrap';
       wrap.innerHTML = '<div class="mda-srchbox">'
         + '<svg class="mda-srch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -268,23 +289,31 @@ html.apt-sheet-open,html.apt-sheet-open body{overflow:hidden;}
         + '<button type="button" class="mda-srch-clr" id="mdaSearchClr" aria-label="검색어 지우기" hidden>✕</button></div>'
         + '<div class="mda-sug" id="mdaSug" role="listbox" aria-label="아파트 단지 자동완성" hidden></div>';
       var seg = top.querySelector('#mdaSeg');
-      if (seg && seg.nextSibling) top.insertBefore(wrap, seg.nextSibling);
+      if (seg && seg.parentNode === top && seg.nextSibling) top.insertBefore(wrap, seg.nextSibling);
       else top.insertBefore(wrap, top.firstChild);
     }
-    if (!$('mdaZoneRow')) {
-      var zr = D.createElement('div');
+    var zr = dedupe(top, '.mda-zonerow');
+    if (!zr) {
+      zr = D.createElement('div');
       zr.className = 'mda-zonerow'; zr.id = 'mdaZoneRow';
       zr.setAttribute('role', 'group'); zr.setAttribute('aria-label', '주요 생활권 바로가기');
       zr.innerHTML = ZONES.map(function (z) { return '<button type="button" data-mda-zone="' + z.k + '" class="' + (DONG.zone && DONG.zone.k === z.k ? 'on' : '') + '" aria-pressed="' + !!(DONG.zone && DONG.zone.k === z.k) + '">' + esc(z.label) + '</button>'; }).join('');
-      var rw = $('mdaSearchWrap');
-      if (rw && rw.parentNode) rw.parentNode.insertBefore(zr, rw.nextSibling);
+      if (wrap.parentNode === top) top.insertBefore(zr, wrap.nextSibling);
+      else top.appendChild(zr);
+    } else {
+      zr.id = 'mdaZoneRow';
+      if (zr.parentNode === top && wrap.parentNode === top && zr.previousElementSibling !== wrap) top.insertBefore(zr, wrap.nextSibling);
     }
     var reg = top.querySelector('#mdaRegRow');
-    if (reg && !$('mdaDongRow')) {
-      var dr = D.createElement('div');
+    var dr = dedupe(top, '.mda-dongrow');
+    if (reg && !dr) {
+      dr = D.createElement('div');
       dr.className = 'mda-dongrow'; dr.id = 'mdaDongRow'; dr.hidden = true;
       dr.setAttribute('role', 'group'); dr.setAttribute('aria-label', '법정동 선택');
       top.insertBefore(dr, reg.nextSibling);
+    } else if (dr) {
+      dr.id = 'mdaDongRow';
+      if (reg && dr.parentNode === top && dr.previousElementSibling !== reg) top.insertBefore(dr, reg.nextSibling);
     }
     loadIndex();
   }

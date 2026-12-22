@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v524";
+      window.SG5_BUILD_VERSION = "v525";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -27626,6 +27626,11 @@ window.SG5_ZD_LOAD = function () {
     var calc = $('jbCalc');
     if (calc) calc.addEventListener('click', function () {
       close();
+      /* v525 — 전체화면 지도가 열려 있으면 먼저 닫는다(하단 `사업` 탭과 같은 경로).
+         예전에는 시트만 닫히고 .um-card.is-fs 가 그대로 남아 ‘먹통’처럼 보였다. */
+      try {
+        if (window.SG5_MAPFS && window.SG5_MAPFS.isOn && window.SG5_MAPFS.isOn()) window.SG5_MAPFS.exit();
+      } catch (e) {}
       if (window.rvGoSection) window.rvGoSection('fundPlan');
       else { var s = $('fundPlan'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
@@ -32405,6 +32410,7 @@ window.SG5_ZD_LOAD = function () {
     var NICK_KEY = 'sg5_qa_nick';
     var items = [];
     var busy = false;
+    var loadFailed = false;
 
     function isAdmin() {
       try { return !!(window.sg5IsAdmin && window.sg5IsAdmin()); } catch (e) { return false; }
@@ -32459,7 +32465,11 @@ window.SG5_ZD_LOAD = function () {
       var admin = isAdmin();
       var sorted = sortItems(items);
       if (!sorted.length) {
-        host.innerHTML = '<div class="qa-empty">아직 등록된 질문이 없습니다. 첫 번째 질문을 남겨 주세요.</div>';
+        /* v525 — v522 감사 3번: API 404(백업 정적 호스팅)를 ‘질문 없음’으로 오인하지 않게 구분한다.
+           뒤이어 오는 render() 타이머(1.8s·4.2s)도 loadFailed 를 보고 같은 안내를 유지한다. */
+        host.innerHTML = loadFailed
+          ? '<div class="qa-empty qa-empty-fail"><b>질문 목록을 불러오지 못했습니다</b><span>지금은 백업(정적) 호스팅 상태라 온라인 저장소에 연결되지 않습니다. 잠시 뒤 다시 열어 주세요.</span></div>'
+          : '<div class="qa-empty">아직 등록된 질문이 없습니다. 첫 번째 질문을 남겨 주세요.</div>';
         return;
       }
       host.innerHTML = sorted.map(function (it) {
@@ -32485,17 +32495,16 @@ window.SG5_ZD_LOAD = function () {
 
     function load() {
       return fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
         .then(function (d) {
           if (!d || !d.ok) throw new Error((d && d.error) || 'load_failed');
           items = Array.isArray(d.items) ? d.items : [];
+          loadFailed = false;
           render();
         })
         .catch(function () {
-          var host = $('qaList');
-          if (host && !items.length) {
-            host.innerHTML = '<div class="qa-empty">질문 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>';
-          }
+          loadFailed = true;
+          render();
         });
     }
 
@@ -38065,7 +38074,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v378 · UI/UX 7대 고도화 1차 — 지도 제목 알약·안내 라벨 접기·저작권 문구 위치·지도 열린 동안 뒤 패널 정리 · 홈 44px 터치 · (속보 신선도 게이트는 위 ticker 코드) -->
 <script src="js/sg5-v378-uiux4.js?v=3780" defer></script>
 <!-- v379 · UI/UX 7대 고도화 2차 — 실거래 월간 요약 카드·표 · Apple 표기 한국어 · 시세 서브탭 잘림 · 스타일 토큰(글자 5·회색 2·모서리 16) · 큰 제목 슬림 · 카톡 공유 겹침 · 소통 탭 서브탭 1겹 -->
-<script src="js/sg5-v379-uiux5.js?v=4920" defer></script>
+<script src="js/sg5-v379-uiux5.js?v=5250" defer></script>
 <!-- v381 · UI/UX·경량화 3차 — 사업 현황 슬림화(펼쳐보기) · 전 탭(사업·시세·소통) 44px 터치 · 소통 칩 360 맞춤 -->
 <script src="js/sg5-v381-bizfold.js?v=3810" defer></script>
 <script src="js/sg5-v381-touch.js?v=3810" defer></script>
@@ -38105,16 +38114,16 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v410-presale.js?v=4830" defer></script>
 <!-- v430 · 부산 부동산 히트맵 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
      부산 전체 28단지 3권역 / 구·군 18단지 법정동 그룹 · 탭 상세 카드 · 1080px 공유 카드 동일 디자인 -->
-<script src="js/sg5-v430-marketdata.js?v=5000" defer></script>
+<script src="js/sg5-v430-marketdata.js?v=5250" defer></script>
 <!-- v431 · UI/UX 5대 고도화 — 앵커 칩 카드 제목 가림 해소(scroll-margin 132px) · 히트맵 전체 표 모바일 폭 맞춤(+만원 단위)
      · 분양·빅데이터 맨 위 시세 요약 4칸(눌러서 카드로 이동) · 기간 탭 44px · 히트맵 최소 블록 글자 맞춤
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->
 <script src="js/sg5-v431-uiux8.js?v=4310" defer></script>
 <!-- v432 · 구역·동·단지별 조회 + 리치고형 아파트 상세 시트 — 단지 검색(초성)·법정동 칩·히트맵/검색/표 클릭 상세 시트(매매·전세·월세·전세가율, 산점도·추세선·거래량, 기본정보·동내 비교·실거래 표) -->
-<script src="js/sg5-v432-apts.js?v=5210" defer></script>
+<script src="js/sg5-v432-apts.js?v=5250" defer></script>
 <!-- v433 · 시도별 · 시군구별 · 읍면동 3단계 지역 조회 — `지역분석` 바로 아래 2단 전환 바(시도별/시군구별),
      3단계 브레드크럼 지역 선택 시트(부산 › 구·군 › 읍/면/동 + 지역 조회 CTA), 개별 동 실거래 요약·추이 카드 -->
-<script src="js/sg5-v433-regions.js?v=4550" defer></script>
+<script src="js/sg5-v433-regions.js?v=5250" defer></script>
 <!-- v459 · 아실식 두 단지 시세 겹쳐보기 — ① 시세 › 분양·빅데이터 #sg5MarketDataAnalysis 맨 위 진입 카드
      · ② 아파트 상세 시트(#mdaAptSheet) [+ 다른 단지와 비교] → A단지 자동 선택 → B단지만 고르면 즉시 비교
      초성·부분일치 단지 선택기 · 매매|전세 × 84㎡|59㎡|전체 · Catmull-Rom 두 겹 곡선 + 터치 스크러빙(월별 갭)
@@ -38142,7 +38151,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v325 · 분양·빅데이터 비율 막대: 좁은 9% 등도 막대 밖 알약 대신 막대 안 흰 글씨로(최소 34px 확보) · 구 필터 뒤 막대 재생성 -->
 
 <!-- v422 · 첫 로드 경량화 — 첫 화면에 필요 없는 5개 모듈(지하철 노선·캘린더·커뮤니티·뉴스 음성/도구)을 유휴 시간·탭 진입에 하나씩 내려받아 실행 -->
-<script src="js/sg5-v422-perf.js?v=4820" defer></script>
+<script src="js/sg5-v422-perf.js?v=5250" defer></script>
 <!-- v440 · 조합원 법정 정보공개 · 총회 의결 체크보드 — 자료실 화면(#docs-archive)의 첫 카드로,
      자료실(#archive) 바로 위에 얹는다. 승인 샘플(_checkboard_sample/sample.html)의
      디자인·문구·조문·수치를 그대로 옮기고 [자료 보기]·[제보하기]·[열람·복사 요청]·[카톡으로 공유]만
@@ -38176,6 +38185,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v505-uiux.js?v=5050" defer></script>
 <!-- v518 · 정관·도정법 검색 — 부산광역시 도시 및 주거환경정비 조례 81조 추가, 법령·조례 탭 안 [전체] [도정법] [시행령] [부산 조례] 카테고리 바 -->
 <script src="js/sg5-v513-charterlaw.js?v=5180" defer></script>
+<!-- v525 · 정보소통공간 7대 UI·UX 고도화 — 검색창 복제 차단 · #jbCalc 지도 닫기 · 사랑방/Q&A 백업 폴백 · 내 돈 계산 고정 4겹 축소 · 44px 터치 · 단지명 2줄 · 다크 링크/지도 출처 AA -->
+<script src="js/sg5-v525-uiux.js?v=5250" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

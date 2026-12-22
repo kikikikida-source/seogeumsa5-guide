@@ -356,7 +356,7 @@
       html += '<table class="dl-ref-tbl"><thead><tr><th class="c-n">주요 단지</th><th class="c-a">면적</th>'
         + '<th class="c-p">거래가</th><th class="c-d">계약</th></tr></thead><tbody>';
       top.forEach(function (it) {
-        html += '<tr><td class="c-n">' + esc(it.name || '') + '</td>'
+        html += '<tr><td class="c-n" title="' + esc(it.name || '') + '" aria-label="' + esc(it.name || '') + '">' + esc(it.name || '') + '</td>'
           + '<td class="c-a">' + esc(shortArea(it.area)) + '</td>'
           + '<td class="c-p">' + esc(it.price || '') + '</td>'
           + '<td class="c-d">' + esc(shortDate(it.date)) + '</td></tr>';

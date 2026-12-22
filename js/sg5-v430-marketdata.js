@@ -1054,7 +1054,7 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         HIST = j; HIST_STATE = 'ready';
-        if ($('mdaPane') && ST.tab === 'region') renderPane();
+        if ($('sg5MarketDataBody') && $('sg5MarketDataBody').querySelector('#mdaPane') && ST.tab === 'region') renderPane();
       })
       .catch(function (e) { HIST_STATE = 'error'; try { console.warn('[v447] history', e && e.message); } catch (e2) {} });
   }
@@ -1503,7 +1503,9 @@
     return h;
   }
   function syncTop() {
-    var seg = $('mdaSeg');
+    var host = $('sg5MarketDataBody');
+    var root = host || D;
+    var seg = root.querySelector('#mdaSeg');
     if (seg) {
       seg.setAttribute('data-i', ST.tab === 'econ' ? '1' : '0');
       var bs = seg.querySelectorAll('button');
@@ -1513,12 +1515,12 @@
         bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
       }
     }
-    var rr = $('mdaRegRow'), a1 = $('mdaAnchors1'), a2 = $('mdaAnchors2');
+    var rr = root.querySelector('#mdaRegRow'), a1 = root.querySelector('#mdaAnchors1'), a2 = root.querySelector('#mdaAnchors2');
     if (rr) rr.hidden = ST.tab === 'econ';
     if (a1) a1.hidden = ST.tab === 'econ';
     if (a2) a2.hidden = ST.tab !== 'econ';
-    var t = $('mdaRegionTxt'); if (t) t.textContent = ST.region;
-    var qs = document.querySelectorAll('#mdaRegRow .mda-quick button');
+    var t = root.querySelector('#mdaRegionTxt'); if (t) t.textContent = ST.region;
+    var qs = root.querySelectorAll('#mdaRegRow .mda-quick button');
     for (var j = 0; j < qs.length; j++) qs[j].classList.toggle('on', qs[j].getAttribute('data-mda-region') === ST.region);
   }
 
@@ -1529,8 +1531,11 @@
     CW = chartWidth(hw);
     TW = treemapWidth(hw);
     SER = {};
-    var pane = $('mdaPane');
-    if (!pane) { host.innerHTML = shellHtml(); pane = $('mdaPane'); syncTop(); }
+    /* v525 — 떼어 둔 조각(fragment) 안에서도 지금 이 host 의 pane 을 찾는다.
+       (document.getElementById 는 조각에 새로 만든 노드를 못 찾아 다른 pane 을 잡을 수 있다) */
+    var pane = host.querySelector('#mdaPane');
+    if (!pane) { host.innerHTML = shellHtml(); pane = host.querySelector('#mdaPane'); syncTop(); }
+    if (!pane) return;
     pane.innerHTML = ST.tab === 'econ' ? econPane() : (s1Card() + s2Card() + s3Card() + s4Card());
     syncTop();
     safe('fit', function () { fitTextPass(pane); });
@@ -2352,7 +2357,7 @@
     safe('fontfit', function () {
       if (!D.fonts || !D.fonts.ready || !D.fonts.ready.then) return;
       D.fonts.ready.then(function () {
-        if (!DATA || !$('mdaPane')) return;
+        var body0 = $('sg5MarketDataBody'); if (!DATA || !body0 || !body0.querySelector('#mdaPane')) return;
         try { renderPane(); } catch (e) {}
       });
     });
@@ -2369,7 +2374,7 @@
         safe('late', function () {
           var host = $('sg5MarketDataBody');
           if (!host) return;
-          if (DATA) { if (!host.firstElementChild || !$('mdaPane')) renderPane(); }
+          if (DATA) { if (!host.firstElementChild || !host.querySelector('#mdaPane')) renderPane(); }
           else loadData(2);
         });
       }, ms);

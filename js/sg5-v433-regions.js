@@ -140,10 +140,17 @@
   }
 
   /* ── 상단: 2단 전환 바 + 브레드크럼 ─────────────────────────────────── */
+  function dedupeTop(top, sel) {
+    var list = top.querySelectorAll(sel);
+    for (var i = list.length - 1; i >= 1; i--) if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+    return list[0] || null;
+  }
   function ensureTop() {
     var top = D.querySelector('#sg5MarketDataAnalysis .mda-top');
     if (!top) return null;
-    var bar = $('mdaModeBar');
+    /* v525 — v432 와 같은 이유로 기준을 top 안으로 잡는다(떼어 둔 조각에서도 중복이 생기지 않게) */
+    var bar = dedupeTop(top, '.mda-modebar');
+    if (bar) bar.id = 'mdaModeBar';
     if (!bar) {
       bar = D.createElement('div');
       bar.className = 'mda-modebar';
@@ -162,8 +169,10 @@
       if (seg2 && seg2.parentNode === top && bar.previousElementSibling !== seg2) top.insertBefore(bar, seg2.nextSibling);
     }
     var reg = top.querySelector('#mdaRegRow');
-    if (reg && !$('mdaBcRow')) {
-      var row = D.createElement('div');
+    var row = reg ? dedupeTop(reg, '.mda-bcrow') : null;
+    if (row) row.id = 'mdaBcRow';
+    if (reg && !row) {
+      row = D.createElement('div');
       row.className = 'mda-bcrow';
       row.id = 'mdaBcRow';
       row.setAttribute('role', 'group');
@@ -197,7 +206,7 @@
     MY.gu = r.gu; MY.dong = r.dong; MY.zone = r.zone;
 
     var sig = r.tab + '|' + r.gu + '|' + r.dong + '|' + r.zone;
-    var bar = $('mdaModeBar');
+    var bar = top.querySelector('.mda-modebar');
     if (bar) {
       bar.hidden = r.tab === 'econ';
       var bs = bar.querySelectorAll('button');
@@ -208,7 +217,7 @@
         bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     }
-    var row = $('mdaBcRow');
+    var row = top.querySelector('.mda-bcrow');
     if (row) {
       var b1 = row.querySelector('[data-bc-open="1"]');
       var b2 = row.querySelector('[data-bc-open="2"]');

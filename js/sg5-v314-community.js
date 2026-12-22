@@ -24,7 +24,7 @@
 
   /* ── 0) 상태 ───────────────────────────────────────────────────────── */
   var S = {
-    posts: [], comments: [], tab: 'new', q: '', busy: false, loaded: false, error: false,
+    posts: [], comments: [], tab: 'new', q: '', busy: false, loaded: false, error: false, down: false,
     openId: null, repliesTo: null, photo: null, photoUrl: '', legacy: [], identity: null
   };
 
@@ -82,6 +82,16 @@
       '.sg5cm-empty b{font-size:13px;font-weight:900;color:#33445C;letter-spacing:-.03em}',
       '.sg5cm-empty span{font-size:11.5px;font-weight:700;color:#8A97A8;line-height:1.5}',
       '.sg5cm-retry{margin-top:6px;border:1px solid #CBD9EE;background:#fff;color:#0B5CD6;font-family:inherit;font-size:11.5px;font-weight:900;padding:7px 13px;border-radius:10px;cursor:pointer}',
+      /* v525 — 온라인 저장소 연결 끊김(백업 정적 호스팅) 안내 배너·잠금 */
+      '.sg5cm-down{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid #E6D3B4;background:#FFF8EC;color:#5C4320;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}',
+      '.sg5cm-down b{display:block;font-size:12.5px;font-weight:900;color:#7A4A00;letter-spacing:-.02em}',
+      '.sg5cm-down button{align-self:flex-start;min-height:36px;margin-top:2px;padding:0 12px;border:1px solid #D9C29B;border-radius:10px;background:#fff;color:#7A4A00;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}',
+      ':root[data-theme="dark"] .sg5cm-down{background:#2A2113;border-color:#4A3A1F;color:#E8D6B4}',
+      ':root[data-theme="dark"] .sg5cm-down b{color:#FFD08A}',
+      ':root[data-theme="dark"] .sg5cm-down button{background:#1B160D;border-color:#5A4626;color:#FFD08A}',
+      'body.sg5cm-offline .sg5cm-fab{display:none!important}',
+      '.sg5cm-empty span b{font-weight:900;color:#33445C;display:inline}',
+      ':root[data-theme="dark"] .sg5cm-empty b,:root[data-theme="dark"] .sg5cm-empty span b{color:#E6EFFA}',
       '.sg5cm-foot{margin:9px 2px 0;font-size:10.5px;font-weight:700;color:#9AA7B8;letter-spacing:-.02em}',
       '.sg5cm-note{margin:10px 2px;font-size:11.5px;font-weight:700;color:#8A97A8;line-height:1.5}',
       '.sg5cm-fab{position:fixed;right:14px;bottom:86px;z-index:70;display:none;align-items:center;gap:5px;height:46px;padding:0 18px 0 15px;',
@@ -269,9 +279,19 @@
   }
 
   /* ── 3) 서버 ───────────────────────────────────────────────────────── */
+  function httpErr(r) {
+    var e = new Error('http_' + r.status);
+    e.status = r.status;
+    return e;
+  }
   function apiGet(qs) {
     return fetch(API + qs, { cache: 'no-store', headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); });
+      .then(function (r) {
+        /* v525 — GitHub Pages 백업 호스팅은 /api 가 없어 404 HTML 을 준다.
+           r.json() 실패로 뭉개지 말고 상태 코드를 남겨 ‘연결 끊김’과 ‘빈 목록’을 가른다. */
+        if (!r.ok) throw httpErr(r);
+        return r.json();
+      });
   }
   function apiPost(payload) {
     var headers = { 'Content-Type': 'application/json' };
@@ -279,7 +299,7 @@
     try { tok = (W.sg5AuthToken && W.sg5AuthToken()) || ''; } catch (e) {}
     if (tok) headers.Authorization = 'Bearer ' + tok;
     return fetch(API, { method: 'POST', headers: headers, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); });
+      .then(function (r) { if (!r.ok) throw httpErr(r); return r.json(); });
   }
 
   function load() {
@@ -291,6 +311,7 @@
       S.comments = (d.comments || []).filter(function (c) { return c && !c.hidden; });
       S.loaded = true;
       S.error = false;
+      S.down = false;
       S.busy = false;
       renderFeed();
       syncHome();
@@ -300,6 +321,9 @@
     })['catch'](function () {
       S.busy = false;
       S.error = true;
+      /* v525 — 실패 확정: 온라인 저장소 연결 끊김(백업 호스팅) 상태로 안내하고
+         글쓰기·등록을 잠근다. 지난 사랑방 글(LEGACY_API)은 읽기 전용으로 계속 보여 준다. */
+      S.down = true;
       renderFeed();
       throw new Error('load_failed');
     });
@@ -423,19 +447,42 @@
     return h;
   }
 
+  function offlineBanner() {
+    return '<div class="sg5cm-down" role="status"><b>온라인 저장소 연결이 끊겼습니다</b>'
+      + '<span>지금은 백업(정적) 호스팅으로 열려 있어 새 글·댓글을 저장할 수 없습니다. 지난 사랑방 글은 아래에 읽기 전용으로 보여 드립니다.</span>'
+      + '<button type="button" data-cm-retry>연결 다시 시도</button></div>';
+  }
+
   function renderFeed() {
     var root = $('sg5cmFeed');
     if (!root) return;
+    try {
+      D.body.classList.toggle('sg5cm-offline', !!(S.down && S.error));
+      var sec0 = $('comments'); if (sec0) sec0.classList.toggle('is-offline', !!(S.down && S.error));
+    } catch (e0) {}
     if (!S.loaded && S.busy) {
       root.innerHTML = '<div class="sg5cm-skel"></div><div class="sg5cm-skel"></div><div class="sg5cm-skel"></div>';
       var f0 = $('sg5cmFoot'); if (f0) f0.textContent = '커뮤니티 글을 불러오는 중…';
       return;
     }
     if (S.error && !S.loaded) {
-      root.innerHTML = '<div class="sg5cm-empty"><b>커뮤니티를 불러오지 못했습니다</b>'
-        + '<span>잠시 뒤 다시 시도해 주세요.</span>'
-        + '<button type="button" class="sg5cm-retry" data-cm-retry>다시 불러오기</button></div>';
-      var f1 = $('sg5cmFoot'); if (f1) f1.textContent = '';
+      /* v525 — ‘불러오지 못했습니다 / 다시 불러오기’ 무한 루프 대신:
+         연결 끊김 안내 배너 + 지난 사랑방 글(LEGACY_API) 읽기 전용 표시.
+         글쓰기 FAB·‘첫 글 쓰기’·등록은 잠긴다(body.sg5cm-offline .sg5cm-fab{display:none}). */
+      var leg = visiblePosts();
+      var h = offlineBanner();
+      if (leg.length) {
+        h += leg.map(cardHTML).join('');
+      } else if (S.q) {
+        h += '<div class="sg5cm-empty"><b>검색 결과 없음</b><span>“' + esc(S.q) + '”에 맞는 지난 사랑방 글이 없습니다.</span></div>';
+      } else if (S.tab === '자유' || S.tab === '질문') {
+        h += '<div class="sg5cm-empty"><b>' + esc(S.tab) + ' 글은 지금 불러올 수 없습니다</b><span>지난 사랑방 글은 <b>최신글</b> 탭에서 읽기 전용으로 볼 수 있습니다.</span></div>';
+      } else {
+        h += '<div class="sg5cm-empty"><b>온라인 저장소에 연결되지 않았습니다</b><span>연결되면 이 자리에 새 글과 댓글이 표시됩니다.</span></div>';
+      }
+      root.innerHTML = h;
+      var f1 = $('sg5cmFoot');
+      if (f1) f1.textContent = leg.length ? ('지난 사랑방 글 ' + leg.length + '건 · 읽기 전용') : '';
       return;
     }
     var list = visiblePosts();
@@ -757,6 +804,7 @@
   }
 
   function openWrite() {
+    if (S.down) { toast('지금은 온라인 저장소가 연결되지 않아 새 글을 저장할 수 없습니다.'); return; }
     var el = writeEl();
     var it = identity();
     var seg = el.querySelectorAll('[data-cm-ident]');
@@ -860,6 +908,7 @@
   }
 
   function submitPost() {
+    if (S.down) { fmsg('온라인 저장소가 연결되지 않아 지금은 등록할 수 없습니다.'); return; }
     var title = norm($('sg5cmTitle') && $('sg5cmTitle').value);
     var body = ($('sg5cmBody') && $('sg5cmBody').value || '').trim();
     var wel = writeEl();
@@ -907,6 +956,14 @@
       if (d.post) openPost(d.post.id);
     })['catch'](function (e) {
       var code = String((e && e.message) || '');
+      if (e && (e.status === 404 || e.status === 502 || e.status === 503)) {
+        /* v525 — 등록 도중 연결이 끊긴 것이 확인되면 글쓰기를 잠그고 배너를 띄운다 */
+        S.down = true;
+        if (!S.loaded) S.error = true;
+        renderFeed();
+        fmsg('온라인 저장소가 연결되지 않아 등록하지 못했습니다.');
+        return;
+      }
       var map = {
         duplicate_too_soon: '같은 제목의 글을 방금 올렸습니다. 잠시 뒤 다시 시도해 주세요.',
         link_not_allowed: '링크가 들어간 글은 올릴 수 없습니다.',
