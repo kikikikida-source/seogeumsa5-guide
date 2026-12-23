@@ -104,7 +104,7 @@
 .sg5u-odb{padding:0 12px 10px;border-top:1px solid var(--v545-line,rgba(60,60,67,.10));}
 .sg5u-odb .sg5u-meta{margin-top:8px;}
 .sg5u-l{margin:2px 0 0;font-size:12px;font-weight:800;}
-.sg5u-l a{color:var(--v545-link,#3468D1);text-decoration:none;}
+.sg5u-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--v545-link,#3468D1);text-decoration:none;font-weight:800;}
 .sg5u-list{display:flex;flex-direction:column;border:1px solid var(--v545-line,rgba(60,60,67,.10));border-radius:14px;overflow:hidden;margin:0 0 4px;background:var(--v545-card,#FFFFFF);}
 .sg5u-row{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:7px 11px;border:0;border-top:1px solid var(--v545-line,rgba(60,60,67,.10));background:transparent;text-align:left;font-family:inherit;color:var(--v545-ink,#1C1C1E);cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;}
 .sg5u-row:first-child{border-top:0;}
