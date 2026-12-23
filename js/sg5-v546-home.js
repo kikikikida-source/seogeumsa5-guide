@@ -1,10 +1,23 @@
 /* ============================================================================
-   v545 — 홈 전면 재배치 (재개발닷컴형)
+   v546 — 히어로 전체 메뉴 80개 스와이프(10페이지) + 파스텔 iOS 컬러 시스템
    ────────────────────────────────────────────────────────────────────────────
+   v545 홈 배치(재개발닷컴형) 위에 두 가지를 얹는다.
+     ① 히어로 오른쪽 4×2 — 기존 2페이지 → `전체 메뉴` 시트(sg5OpenAllMenu)에 실제
+        등록된 80개 메뉴 전부를 8개씩 10페이지로. 1페이지는 핵심 8개 그대로
+        (내 돈 계산·사업 현황·오늘의 신문·고시·공고·실거래가·분양·빅데이터·
+        자료실·법전), 2~10페이지는 나머지 72개를 카테고리 흐름대로.
+        페이지 전환 물리(translate3d + WAAPI 스프링·고무줄·가로 5px 락·클릭 삼킴)는
+        v545 그대로. 인디케이터는 `‹` + 활성 슬라이딩 5점 윈도우 + `1 / 10` + `›`
+        (전부 44px, `1 / 10`을 누르면 전체 메뉴 80개 시트가 열린다).
+     ② 파스텔 iOS 컬러 — 홈 바탕 #F5F5F7 · 지도 카드 스카이-라벤더 파스텔 +
+        딥 슬레이트 잉크(#0E2A5C) · 아이콘 스쿼클을 카테고리별 파스텔 배경 +
+        같은 계열 딥 파스텔 선으로 매칭 · 내 집 리포트 번호 배지 1~5 파스텔 ·
+        탭바·링크는 소프트 iOS 블루(#3468D1)로 정리.
+   ─ 아래 v545 배치 설명 그대로 유지 ─────────────────────────────────────────
    위 → 아래
      ① 상단 헤더·검색 (그대로)
      ② 1줄 속보 티커 (#sg5TickerBar → 44px 컴팩트 필)
-     ③ 히어로 분할 그리드 — 왼쪽 세로 큰 '지도' 카드 + 오른쪽 4×2 핵심 아이콘 8개
+     ③ 히어로 분할 그리드 — 왼쪽 세로 큰 '지도' 카드 + 오른쪽 4×2 메뉴 캐러셀(10페이지)
      ④ 보조 6아이콘 1줄 — 사랑방 · Q&A · 일정 · 4컷 만화 · 연락 · 전체 메뉴
      ⑤ 내 리포트 (#myReport · 기능 그대로) + 다음 일정 D-day 2칸 (#sg5TopSchedule)
      ⑥ 미리보기 피드 — 소통·사랑방 / 고시·공고·자료실 / 오늘의 신문 /
@@ -23,8 +36,8 @@
    ========================================================================== */
 (function () {
   'use strict';
-  if (window.__sg5HomeV545) return;
-  window.__sg5HomeV545 = 1;
+  if (window.__sg5HomeV546) return;
+  window.__sg5HomeV546 = 1;
 
   var D = document, W = window;
   var LAW_URL = 'https://kikikikida-source.github.io/seogeumsa5-law/';
@@ -46,20 +59,20 @@
 
   /* ── 스타일 ─────────────────────────────────────────────────────────── */
   var CSS = `
-/* v545 · iOS 색감 — System Grouped Background · 뉴트럴 스쿼클 · iOS 블루 */
-:root{--v545-line:rgba(60,60,67,.10);--v545-chip-bg:#F2F2F7;--v545-chip-fg:#3A3A3C;--v545-chip-on-bg:#0060DF;--v545-chip-on-fg:#FFFFFF;--v545-link:#0060DF;--v545-dim:#636366;--v545-sub:#48484A;--v545-bg:#F2F2F7;--v545-card:#FFFFFF;--v545-tile:#F4F5F7;--v545-tile-bd:#ECEEF2;--v545-hair:rgba(60,60,67,.10);--v545-sep:rgba(60,60,67,.12);--v545-ink:#1C1C1E;--v545-blue:#0060DF;--v545-blue-fill:#0060DF;--v545-blue-fill-fg:#FFFFFF;--v545-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04);--v545-dot:rgba(60,60,67,.28);--v545-dot-on:#0060DF;--v545-red:#C41E14;--v545-red-bg:rgba(196,30,20,.08);}
-:root[data-theme="dark"]{--v545-line:rgba(255,255,255,.08);--v545-chip-bg:#2C2C2E;--v545-chip-fg:#D1D1D6;--v545-chip-on-bg:#0A84FF;--v545-chip-on-fg:#04121F;--v545-link:#4DA3FF;--v545-dim:#AEAEB2;--v545-sub:#B0B0B5;--v545-bg:#000000;--v545-card:#1C1C1E;--v545-tile:#2C2C2E;--v545-tile-bd:rgba(255,255,255,.06);--v545-hair:rgba(255,255,255,.08);--v545-sep:rgba(84,84,88,.55);--v545-ink:#FFFFFF;--v545-blue:#4DA3FF;--v545-blue-fill:#0A84FF;--v545-blue-fill-fg:#04121F;--v545-shadow:none;--v545-dot:rgba(235,235,245,.30);--v545-dot-on:#4DA3FF;--v545-red:#FF6961;--v545-red-bg:rgba(255,105,97,.16);}
+/* v546 · 파스텔 iOS — System Grouped #F5F5F7 · 소프트 iOS 블루 #3468D1 · 카테고리 파스텔 스쿼클 */
+:root{--v545-line:rgba(60,60,67,.10);--v545-chip-bg:#F2F2F7;--v545-chip-fg:#3A3A3C;--v545-chip-on-bg:#3468D1;--v545-chip-on-fg:#FFFFFF;--v545-link:#3468D1;--v545-dim:#636366;--v545-sub:#48484A;--v545-bg:#F5F5F7;--v545-card:#FFFFFF;--v545-tile:#F4F5F7;--v545-tile-bd:#ECEEF2;--v545-hair:rgba(60,60,67,.10);--v545-sep:rgba(60,60,67,.12);--v545-ink:#1C1C1E;--v545-blue:#3468D1;--v545-blue-fill:#3468D1;--v545-blue-fill-fg:#FFFFFF;--v545-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04);--v545-dot:rgba(60,60,67,.24);--v545-dot-on:#3468D1;--v545-red:#C41E14;--v545-red-bg:rgba(196,30,20,.08);--v545-nav:rgba(60,60,67,.86);}
+:root[data-theme="dark"]{--v545-line:rgba(255,255,255,.08);--v545-chip-bg:#2C2C2E;--v545-chip-fg:#D1D1D6;--v545-chip-on-bg:#64B5FF;--v545-chip-on-fg:#04121F;--v545-link:#7FB8FF;--v545-dim:#AEAEB2;--v545-sub:#B0B0B5;--v545-bg:#000000;--v545-card:#1C1C1E;--v545-tile:#2C2C2E;--v545-tile-bd:rgba(255,255,255,.06);--v545-hair:rgba(255,255,255,.08);--v545-sep:rgba(84,84,88,.55);--v545-ink:#FFFFFF;--v545-blue:#7FB8FF;--v545-blue-fill:#64B5FF;--v545-blue-fill-fg:#04121F;--v545-shadow:none;--v545-dot:rgba(235,235,245,.26);--v545-dot-on:#7FB8FF;--v545-red:#FF6961;--v545-red-bg:rgba(255,105,97,.16);--v545-nav:rgba(235,235,245,.86);}
 
-/* ① 홈 바탕 — 하늘빛 그라디언트 제거, iOS System Grouped */
+/* ① 홈 바탕 — iOS System Grouped Gray #F5F5F7 (다크 #000000) */
 :root[data-theme] body[data-rv-tab="home"]{background-color:var(--v545-bg) !important;background-image:none !important;}
 :root[data-theme="light"] body[data-rv-tab="home"]:not(#sg5HdrFreeze) #rvHeader.rv-header,
-:root[data-theme="light"] body[data-rv-tab="home"].ap-scrolled:not(#sg5HdrFreeze) #rvHeader.rv-header{background:rgba(242,242,247,.90) !important;background-image:none !important;border-bottom:1px solid rgba(60,60,67,.12) !important;box-shadow:none !important;}
+:root[data-theme="light"] body[data-rv-tab="home"].ap-scrolled:not(#sg5HdrFreeze) #rvHeader.rv-header{background:rgba(245,245,247,.90) !important;background-image:none !important;border-bottom:1px solid rgba(60,60,67,.12) !important;box-shadow:none !important;}
 :root[data-theme="dark"] body[data-rv-tab="home"]:not(#sg5HdrFreeze) #rvHeader.rv-header,
-:root[data-theme="dark"] body[data-rv-tab="home"].ap-scrolled:not(#sg5HdrFreeze) #rvHeader.rv-header{background:rgba(0,0,0,.84) !important;background-image:none !important;border-bottom:1px solid rgba(255,255,255,.10) !important;box-shadow:none !important;}
-:root[data-theme="light"] body[data-rv-tab="home"] .rv-tabbar .rv-tabbar-in{background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(242,242,247,.88) 100%) !important;background-image:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(242,242,247,.88) 100%) !important;border-color:rgba(60,60,67,.10) !important;}
+:root[data-theme="dark"] body[data-rv-tab="home"].ap-scrolled:not(#sg5HdrFreeze) #rvHeader.rv-header{background:rgba(10,12,16,.86) !important;background-image:none !important;border-bottom:1px solid rgba(255,255,255,.10) !important;box-shadow:none !important;}
+:root[data-theme="light"] body[data-rv-tab="home"] .rv-tabbar .rv-tabbar-in{background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(245,245,247,.88) 100%) !important;background-image:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(245,245,247,.88) 100%) !important;border-color:rgba(60,60,67,.10) !important;}
 :root[data-theme="dark"] body[data-rv-tab="home"] .rv-tabbar .rv-tabbar-in{background:linear-gradient(180deg,rgba(28,28,30,.94) 0%,rgba(18,18,20,.92) 100%) !important;background-image:linear-gradient(180deg,rgba(28,28,30,.94) 0%,rgba(18,18,20,.92) 100%) !important;border-color:rgba(255,255,255,.10) !important;}
-:root[data-theme="light"] body[data-rv-tab="home"] .rv-tab.is-active{color:#0060DF !important;}
-:root[data-theme="dark"] body[data-rv-tab="home"] .rv-tab.is-active{color:#4DA3FF !important;}
+:root[data-theme="light"] body[data-rv-tab="home"] .rv-tab.is-active{color:#3468D1 !important;}
+:root[data-theme="dark"] body[data-rv-tab="home"] .rv-tab.is-active{color:#7FB8FF !important;}
 
 /* 상단 하늘빛 연출(12월 밴드·오로라)은 홈에서 걷어낸다 — iOS 뉴트럴 그룹드 배경 */
 body[data-rv-tab="home"] #sg5v258Band{display:none !important;}
@@ -71,7 +84,7 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar{min-height:44px;margin:0;padding:0 12px;border-radius:999px;border:1px solid var(--v545-hair);box-shadow:none;background:var(--v545-card);color:var(--v545-ink);}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-live{min-height:22px;background:var(--v545-red-bg) !important;color:var(--v545-red) !important;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-item{color:var(--v545-ink);}
-:root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.our{background:rgba(0,96,223,.10);color:#0060DF;}
+:root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.our{background:rgba(52,104,209,.10);color:#3468D1;}
 :root[data-theme="dark"] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.our{background:rgba(77,163,255,.18);color:#4DA3FF;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.hot{background:var(--v545-red-bg);color:var(--v545-red);}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.nb{background:var(--v545-tile);color:var(--v545-dim);}
@@ -79,15 +92,20 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 
 /* ③ 히어로 — 왼쪽 지도 고정 + 오른쪽 4×2 좌우 스와이프 캐러셀 */
 #v545Hero{display:grid;grid-template-columns:clamp(96px,27vw,112px) minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 4px;}
-.v545-map{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;height:100%;width:100%;padding:12px 11px 11px;border:0;border-radius:18px;cursor:pointer;text-align:left;font-family:inherit;color:#FFFFFF;background:linear-gradient(160deg,#2563EB 0%,#1D4ED8 52%,#0A4DA2 100%);box-shadow:0 6px 16px rgba(10,77,162,.20);-webkit-tap-highlight-color:transparent;}
-:root[data-theme="dark"] .v545-map{background:linear-gradient(160deg,#1F6FE5 0%,#1558C4 50%,#0A3D91 100%);box-shadow:none;}
+/* v546 · 지도 카드 — 스카이-라벤더 파스텔 그라디언트 + 딥 슬레이트 잉크 #0E2A5C (AA 10.5:1+) */
+.v545-map{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;height:100%;width:100%;padding:12px 11px 11px;border:1px solid rgba(14,42,92,.06);border-radius:18px;cursor:pointer;text-align:left;font-family:inherit;color:#0E2A5C;background:linear-gradient(160deg,#D8E7FF 0%,#DFE4FF 52%,#E8DEFF 100%);box-shadow:0 6px 16px rgba(84,110,210,.16);-webkit-tap-highlight-color:transparent;}
+:root[data-theme="dark"] .v545-map{border-color:rgba(255,255,255,.06);color:#F2F5FF;background:linear-gradient(160deg,#243A66 0%,#2A3A72 52%,#3A3675 100%);box-shadow:none;}
 .v545-map:active{transform:scale(.985);}
-.v545-map-k{position:relative;z-index:1;font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:#FFFFFF;}
-.v545-map-pin{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.20);}
-.v545-map-pin svg{width:26px;height:26px;color:#FFFFFF;display:block;}
+.v545-map-k{position:relative;z-index:1;font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:#0E2A5C;}
+:root[data-theme="dark"] .v545-map-k{color:#F2F5FF;}
+.v545-map-pin{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.72);box-shadow:0 2px 8px rgba(84,110,210,.14);}
+:root[data-theme="dark"] .v545-map-pin{background:rgba(255,255,255,.14);box-shadow:none;}
+.v545-map-pin svg{width:26px;height:26px;color:#1B4F9C;display:block;}
+:root[data-theme="dark"] .v545-map-pin svg{color:#DCE9FF;}
 .v545-map-ft{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
-.v545-map-cnt{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#FFFFFF;white-space:nowrap;}
-.v545-map-go{font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:#FFFFFF;white-space:nowrap;}
+.v545-map-cnt{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#0E2A5C;white-space:nowrap;}
+.v545-map-go{font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:#0E2A5C;white-space:nowrap;}
+:root[data-theme="dark"] .v545-map-cnt,:root[data-theme="dark"] .v545-map-go{color:#F2F5FF;}
 .v545-map-go i{font-style:normal;font-weight:900;margin-left:1px;}
 .v545-his{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;}
 .v545-vp{position:relative;overflow:hidden;overflow-y:hidden;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
@@ -96,16 +114,44 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-page{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:6px 2px;align-items:start;contain:layout style paint;transform:translateZ(0);}
 .v545-hi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:44px;min-height:74px;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;}
 .v545-hi:active .v545-ic,.v545-q6i:active .v545-ic{transform:scale(.94);}
-.v545-hi-l{display:flex;align-items:flex-start;justify-content:center;min-height:26px;width:100%;font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:1.18;color:var(--v545-ink);text-align:center;word-break:keep-all;}
+.v545-hi-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-items:flex-start;justify-content:center;min-height:26px;max-height:26px;width:100%;font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:1.18;color:var(--v545-ink);text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
 .v545-ic{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .12s ease;box-sizing:border-box;background:var(--v545-tile);border:1px solid var(--v545-tile-bd);color:var(--v545-blue);}
 .v545-ic > svg{width:22px;height:22px;display:block;}
-:root[data-theme] #pane-home .v545-ic.q-b,:root[data-theme] #pane-home .v545-ic.q-g,:root[data-theme] #pane-home .v545-ic.q-v,
-:root[data-theme] #pane-home .v545-ic.q-o,:root[data-theme] #pane-home .v545-ic.q-s,:root[data-theme] #pane-home .v545-ic.q-p{background:var(--v545-tile);color:var(--v545-blue);}
-.v545-dots{display:flex;align-items:center;justify-content:center;height:44px;margin:0 0 -8px;}
-.v545-dot{position:relative;flex:0 0 auto;width:30px;height:44px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.v545-dot::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);background:transparent;}
-.v545-dot::before{content:"";display:block;width:7px;height:7px;border-radius:999px;background:var(--v545-dot);transition:width .26s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
-.v545-dot.is-on::before{width:20px;background:var(--v545-dot-on);}
+/* v546 · 아이콘 선이 카테고리 파스텔 색을 따르도록 (전역 svg.ic{color:var(--gold)} 덮음) */
+:root[data-theme] #pane-home .v545-ic > svg.ic,
+:root[data-theme] #pane-home .v545-hi > .v545-ic > svg.ic{color:inherit;}
+/* v546 · 카테고리별 파스텔 스쿼클 — 배경 + 같은 계열 딥 파스텔 선 (AA 4.5:1+) */
+:root[data-theme] #pane-home .v545-ic.cat-money{background:#E8F7F0;border-color:rgba(27,122,80,.16);color:#1B7A50;}
+:root[data-theme] #pane-home .v545-ic.cat-project{background:#EBF3FF;border-color:rgba(42,97,196,.16);color:#2A61C4;}
+:root[data-theme] #pane-home .v545-ic.cat-news{background:#F2EEFF;border-color:rgba(93,71,184,.16);color:#5D47B8;}
+:root[data-theme] #pane-home .v545-ic.cat-docs{background:#FFF3E6;border-color:rgba(173,82,16,.16);color:#AD5210;}
+:root[data-theme] #pane-home .v545-ic.cat-market{background:#FDEEF2;border-color:rgba(186,52,88,.16);color:#BA3458;}
+:root[data-theme] #pane-home .v545-ic.cat-place{background:#E7F6F7;border-color:rgba(23,115,124,.16);color:#17737C;}
+:root[data-theme] #pane-home .v545-ic.cat-comm{background:#FEF6E2;border-color:rgba(153,102,13,.18);color:#99660D;}
+:root[data-theme] #pane-home .v545-ic.cat-neutral{background:#EDF0F5;border-color:rgba(59,74,99,.16);color:#3B4A63;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-money{background:rgba(110,231,183,.18);border-color:rgba(110,231,183,.24);color:#6EE7B7;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-project{background:rgba(147,197,253,.18);border-color:rgba(147,197,253,.24);color:#93C5FD;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-news{background:rgba(196,181,253,.18);border-color:rgba(196,181,253,.24);color:#C4B5FD;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-docs{background:rgba(253,186,116,.18);border-color:rgba(253,186,116,.24);color:#FDBA74;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-market{background:rgba(253,164,175,.18);border-color:rgba(253,164,175,.24);color:#FDA4AF;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-place{background:rgba(103,232,249,.18);border-color:rgba(103,232,249,.24);color:#67E8F9;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-comm{background:rgba(253,224,71,.18);border-color:rgba(253,224,71,.24);color:#FDE047;}
+:root[data-theme="dark"] #pane-home .v545-ic.cat-neutral{background:rgba(203,213,225,.18);border-color:rgba(203,213,225,.24);color:#CBD5E1;}
+/* v546 · 인디케이터 — ‹ + 활성 슬라이딩 5점 윈도우 + 1 / 10 + › (전부 44px) */
+.v545-nav{display:flex;align-items:center;justify-content:space-between;gap:0;height:44px;margin:0 0 -4px;}
+.v545-nb{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--v545-nav);cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:999px;transition:opacity .18s ease,background-color .18s ease;}
+.v545-nb svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.v545-nb:active{background:rgba(60,60,67,.08);}
+:root[data-theme="dark"] .v545-nb:active{background:rgba(255,255,255,.10);}
+.v545-nb.is-off{opacity:.28;}
+.v545-dots{flex:0 0 auto;width:66px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.v545-dotwin{position:relative;width:66px;height:44px;overflow:hidden;}
+.v545-dottrack{position:absolute;left:0;top:0;width:66px;height:100%;transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform;}
+.v545-dot{position:absolute;top:50%;left:var(--x);width:6px;height:6px;margin-top:-3px;border-radius:999px;background:var(--v545-dot);transition:left .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
+.v545-dot.is-on{left:calc(var(--x) - 6px);width:18px;background:var(--v545-dot-on);}
+.v545-count{flex:0 0 auto;min-width:44px;height:44px;padding:0 4px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--v545-dim);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:999px;}
+.v545-count:active{background:rgba(60,60,67,.08);}
+:root[data-theme="dark"] .v545-count:active{background:rgba(255,255,255,.10);}
 
 /* ④ 보조 6아이콘 */
 #v545Quick6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0;padding:6px 0 0;border-top:1px solid var(--v545-sep);}
@@ -146,13 +192,33 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-study-h{margin:8px 0 2px;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);}
 .v545-study-cs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px;}
 
-/* ⑤ 내 집 리포트 — iOS Grouped 톤(#FFFFFF + #F5F6F8 미니 타일 + #0060DF 포인트) */
-html:root[data-theme] body #myReport.myr{--r-ink:#1C1C1E;--r-dim:#48484A;--r-dim2:#636366;--r-card:#FFFFFF;--r-soft:#F5F6F8;--r-soft2:#ECEEF2;--r-line:rgba(60,60,67,.08);--r-line2:rgba(60,60,67,.14);--r-blue:#0060DF;--r-blue-bg:rgba(0,96,223,.10);--r-green:#0B7A45;--r-green-bg:rgba(11,122,69,.10);--r-indigo:#0060DF;--r-indigo-bg:rgba(0,96,223,.10);--r-orange:#0060DF;--r-orange-bg:rgba(0,96,223,.10);--r-red:#C41E14;background:var(--r-card) !important;border-color:rgba(60,60,67,.08) !important;box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04) !important;}
-html:root[data-theme="dark"] body #myReport.myr{--r-ink:#FFFFFF;--r-dim:#AEAEB2;--r-dim2:#8E8E93;--r-card:#1C1C1E;--r-soft:#2C2C2E;--r-soft2:#3A3A3C;--r-line:rgba(255,255,255,.08);--r-line2:rgba(255,255,255,.16);--r-blue:#4DA3FF;--r-blue-bg:rgba(77,163,255,.16);--r-green:#5FD3A4;--r-green-bg:rgba(95,211,164,.14);--r-indigo:#4DA3FF;--r-indigo-bg:rgba(77,163,255,.16);--r-orange:#4DA3FF;--r-orange-bg:rgba(77,163,255,.16);--r-red:#FF6961;background:var(--r-card) !important;border-color:rgba(255,255,255,.08) !important;box-shadow:none !important;}
+/* ⑤ 내 집 리포트 — iOS Grouped 톤(#FFFFFF + #F5F6F8 미니 타일 + 소프트 블루 #3468D1·파스텔 배지) */
+html:root[data-theme] body #myReport.myr{--r-ink:#1C1C1E;--r-dim:#48484A;--r-dim2:#636366;--r-card:#FFFFFF;--r-soft:#F5F6F8;--r-soft2:#ECEEF2;--r-line:rgba(60,60,67,.08);--r-line2:rgba(60,60,67,.14);--r-blue:#3468D1;--r-blue-bg:rgba(52,104,209,.10);--r-green:#0B7A45;--r-green-bg:rgba(11,122,69,.10);--r-indigo:#4B3AA8;--r-indigo-bg:rgba(75,58,168,.10);--r-orange:#9A4A10;--r-orange-bg:rgba(154,74,16,.10);--r-red:#C41E14;background:var(--r-card) !important;border-color:rgba(60,60,67,.08) !important;box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04) !important;}
+html:root[data-theme="dark"] body #myReport.myr{--r-ink:#FFFFFF;--r-dim:#AEAEB2;--r-dim2:#8E8E93;--r-card:#1C1C1E;--r-soft:#2C2C2E;--r-soft2:#3A3A3C;--r-line:rgba(255,255,255,.08);--r-line2:rgba(255,255,255,.16);--r-blue:#7FB8FF;--r-blue-bg:rgba(127,184,255,.16);--r-green:#6EE7B7;--r-green-bg:rgba(110,231,183,.14);--r-indigo:#C4B5FD;--r-indigo-bg:rgba(196,181,253,.16);--r-orange:#FDBA74;--r-orange-bg:rgba(253,186,116,.16);--r-red:#FF6961;background:var(--r-card) !important;border-color:rgba(255,255,255,.08) !important;box-shadow:none !important;}
 html:root[data-theme] body #myReport .myr-hero{background:var(--r-soft);}
 html:root[data-theme="dark"] body #myReport .myr-hero{background:var(--r-soft);}
-html:root[data-theme] body #myReport .myr-t-2 .myr-no,html:root[data-theme] body #myReport .myr-t-3 .myr-no,html:root[data-theme] body #myReport .myr-t-4 .myr-no,html:root[data-theme] body #myReport .myr-t-5 .myr-no{background:var(--r-blue);}
-html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] body #myReport .myr-t-4 .myr-t-k,html:root[data-theme] body #myReport .myr-t-5 .myr-t-k{color:var(--r-blue);}
+/* v546 · 번호 배지 1~5 — 스카이·민트·라벤더·에메랄드·피치 (숫자 AA 5.3:1+) */
+html:root[data-theme] body #myReport .myr-no{background:#DCE9FF;color:#1B4F9C;}
+html:root[data-theme] body #myReport .myr-t-2 .myr-no{background:#D9F3E7;color:#0F6B45;}
+html:root[data-theme] body #myReport .myr-t-3 .myr-no{background:#E7E1FF;color:#4B3AA8;}
+html:root[data-theme] body #myReport .myr-t-4 .myr-no{background:#D3F0DC;color:#166534;}
+html:root[data-theme] body #myReport .myr-t-5 .myr-no{background:#FFE9D2;color:#9A4A10;}
+html:root[data-theme="dark"] body #myReport .myr-no{background:rgba(147,197,253,.22);color:#93C5FD;}
+html:root[data-theme="dark"] body #myReport .myr-t-2 .myr-no{background:rgba(110,231,183,.22);color:#6EE7B7;}
+html:root[data-theme="dark"] body #myReport .myr-t-3 .myr-no{background:rgba(196,181,253,.22);color:#C4B5FD;}
+html:root[data-theme="dark"] body #myReport .myr-t-4 .myr-no{background:rgba(134,239,172,.22);color:#86EFAC;}
+html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-no{background:rgba(253,186,116,.22);color:#FDBA74;}
+/* 항목 이름도 같은 파스텔 계열 딥 톤으로 */
+html:root[data-theme] body #myReport .myr-hero-t{color:#1B4F9C;}
+html:root[data-theme] body #myReport .myr-t-2 .myr-t-k{color:#0F6B45;}
+html:root[data-theme] body #myReport .myr-t-3 .myr-t-k{color:#4B3AA8;}
+html:root[data-theme] body #myReport .myr-t-4 .myr-t-k{color:#166534;}
+html:root[data-theme] body #myReport .myr-t-5 .myr-t-k{color:#9A4A10;}
+html:root[data-theme="dark"] body #myReport .myr-hero-t{color:#93C5FD;}
+html:root[data-theme="dark"] body #myReport .myr-t-2 .myr-t-k{color:#6EE7B7;}
+html:root[data-theme="dark"] body #myReport .myr-t-3 .myr-t-k{color:#C4B5FD;}
+html:root[data-theme="dark"] body #myReport .myr-t-4 .myr-t-k{color:#86EFAC;}
+html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 
 /* ⑤ 내 리포트 래퍼 · 나머지 기존 블록 여백 */
 #v545SecMy{margin:0 0 10px;}
@@ -171,7 +237,7 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
   .v545-map-cnt{letter-spacing:-.03em;}
   .v545-hi-l{letter-spacing:-.05em;}
 }
-@media (prefers-reduced-motion:reduce){.v545-ic{transition:none;}.v545-dot::before{transition:none;}}
+@media (prefers-reduced-motion:reduce){.v545-ic{transition:none;}.v545-dot,.v545-dottrack,.v545-nb{transition:none;}}
 `;
 
   function injectCss() {
@@ -190,35 +256,88 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
     if (after) h.appendChild(st);
   }
 
-  /* ── 히어로 8아이콘 · 보조 6아이콘 정의 ─────────────────────────────── */
-  var HERO8 = [
-    { go: 'calc', label: '내 돈 계산', icon: 'i-calc', c: 'q-b', aria: '내 돈 계산 — 분담금·세금·이주비 계산기 열기' },
-    { go: 'progress', label: '사업 현황', icon: 'i-v488-progress', c: 'q-s', aria: '사업 현황 — 사업 단계와 일정 보기' },
-    { go: 'news', label: '오늘의 신문', icon: 'i-news', c: 'q-b', aria: '오늘의 신문 — 오늘 지면 보기' },
-    { go: 'docTimeline', label: '고시·공고', icon: 'i-scroll', c: 'q-o', aria: '고시·공고 — 고시·공문 수치 타임라인 보기' },
-    { go: 'daily', label: '실거래가', icon: 'i-v488-daily', c: 'q-p', aria: '실거래가 — 금정구·비교 단지 실거래 보기' },
-    { go: 'bigdata', label: '분양·<wbr>빅데이터', plain: '분양·빅데이터', icon: 'i-v488-bigdata', c: 'q-g', aria: '분양·빅데이터 — 부산 수요·입주 분석 보기' },
-    { go: 'archive', label: '자료실', icon: 'i-folder', c: 'q-v', aria: '자료실 — 설계·인허가 자료와 회의록 보기' },
-    { go: 'law', label: '법전', icon: 'i-book-open', c: 'q-s', aria: '서금사5구역 법전 — 정관·도정법·조례 새 창에서 열기', href: LAW_URL }
+  /* ── v546 · 히어로 메뉴 정의 — 전체 메뉴 시트(.sg5am-it)의 실제 80개를 읽어 쓴다 ── */
+  /* 카테고리 파스텔 클래스: 계산·돈(민트) · 사업·일정(스카이) · 뉴스·브리핑(라벤더) ·
+     고시·공고·자료·법전(피치) · 시세·실거래·분양(로즈) · 입지·지도·학군(틸) ·
+     소통·사랑방·Q&A·연락(버터) · 중립(슬레이트) */
+  var CAT_OF = {
+    myReport: 'money', calc: 'money', rightValueCalc: 'money', taxDiagnosis: 'money', taxCalc: 'money',
+    moveLoanCalc: 'money', fundPlan: 'money', safetyMargin: 'money', loanDsrCalc: 'money', sg5Feasibility: 'money',
+    sg5NoticeVerify: 'money', sg5BreakevenChart: 'money', sg5Budget100: 'money', sg5JointOwnerCalc: 'money', liquidationVsSale: 'money',
+    typeAssetCompare: 'money', sg5PaymentLedger: 'money', sg5MoveLoanBlockCheck: 'money', sg5StoreOwnerCalc: 'money', sg5TenantComp: 'money',
+    progress: 'project', design: 'project', timeline: 'project', delay: 'project', facts: 'project',
+    zoneCompare: 'project', resolution: 'project', sg5DdayCalendar: 'project', sun3d: 'project', sg5DelayMap: 'project',
+    sg5AgendaImpact: 'project', rights: 'project', action: 'project', sg5LeaseTimeline: 'project', sg5MoveCountdown: 'project',
+    sg5TempHome: 'project', sg5Succession: 'project', busanRdev: 'project',
+    news: 'news', neighbor: 'news', brief: 'news', lesson: 'news',
+    docTimeline: 'docs', notice: 'docs', archive: 'docs', sg5CharterLaw: 'docs', vault: 'docs',
+    v4poll: 'docs', v4pollBoard: 'docs', v4meeting: 'docs', glossary: 'docs', busanEdu: 'docs',
+    sg5LegalCheckboard: 'docs', sg5PrintForms: 'docs', sg5HelpPath: 'docs',
+    daily: 'market', bigdata: 'market', market: 'market', busanRank: 'market', busanPreSaleCal: 'market',
+    asilNationalBox: 'market', mdaHeatmap: 'market', mdaPrice21: 'market', mdaCompare: 'market', mdaJeonse: 'market', sg5PresaleAnalysis: 'market',
+    locationSite: 'place', locationBusan: 'place', schoolLife: 'place',
+    faq: 'comm', comments: 'comm', sg5QaBox: 'comm', lounge: 'comm', loungeDirections: 'comm',
+    loungeHealthQuiz: 'comm', attendance: 'comm', fortune: 'comm', share: 'comm', mypage: 'comm', memberAdmin: 'comm'
+  };
+  var CAT_NAME = { money: '계산·돈', project: '사업·일정', news: '뉴스·브리핑', docs: '고시·공고·자료', market: '시세·분양', place: '입지·지도·학군', comm: '소통', neutral: '메뉴' };
+
+  /* 1페이지 — v545 핵심 8을 라벨·아이콘·순서 그대로 유지 (동작은 전체 메뉴와 1:1) */
+  var CORE8 = [
+    { id: 'calc', label: '내 돈 계산', icon: 'i-calc', aria: '내 돈 계산 — 분담금·세금·이주비 계산기 열기' },
+    { id: 'progress', label: '사업 현황', icon: 'i-v488-progress', aria: '사업 현황 — 사업 단계와 일정 보기' },
+    { id: 'news', label: '오늘의 신문', icon: 'i-news', aria: '오늘의 신문 — 오늘 지면 보기' },
+    { id: 'docTimeline', label: '고시·공고', icon: 'i-scroll', aria: '고시·공고 — 고시·공문 수치 타임라인 보기' },
+    { id: 'daily', label: '실거래가', icon: 'i-v488-daily', aria: '실거래가 — 금정구·비교 단지 실거래 보기' },
+    { id: 'bigdata', label: '분양·빅데이터', icon: 'i-v488-bigdata', aria: '분양·빅데이터 — 부산 수요·입주 분석 보기' },
+    { id: 'archive', label: '자료실', icon: 'i-folder', aria: '자료실 — 설계·인허가 자료와 회의록 보기' },
+    { id: 'sg5CharterLaw', label: '법전', icon: 'i-book-open', aria: '서금사5구역 법전 — 정관·도정법·조례 새 창에서 열기', href: LAW_URL }
   ];
-  /* v545 · 2페이지 — 실제 메뉴와 1:1로 연결되는 알짜 기능 8개 */
-  var HERO8_P2 = [
-    { go: 'glossary', label: '용어사전', icon: 'i-v488-glossary', c: 'q-s', aria: '용어사전 — 재개발 용어 1,147개 찾아보기' },
-    { go: 'lesson', label: '1분 상식', icon: 'i-bulb', c: 'q-b', aria: '1분 재개발 상식 — 오늘의 상식 보기' },
-    { go: 'sg5IncomeMatrix', label: '소득×평형', icon: 'i-chart', c: 'q-b', aria: '소득×평형 — 내 소득으로 어느 평형까지인지 보기' },
-    { go: 'taxDiagnosis', label: '세금 진단', icon: 'i-v488-taxdiag', c: 'q-o', aria: '세금 1분 진단 — 취득·양도세 진단하기' },
-    { go: 'moveLoanCalc', label: '이주비 한도', icon: 'i-v488-moveloanlimit', c: 'q-g', aria: '이주비 한도 — 이주비 대출 한도 계산하기' },
-    { go: 'safetyMargin', label: '안전마진', icon: 'i-v488-safetymargin', c: 'q-g', aria: '안전마진 비교 — 주변 시세와 비교하기' },
-    { go: 'design', label: '설계변경안', icon: 'i-v488-design', c: 'q-v', aria: '설계변경안 — 2026.08 설계변경안 보기' },
-    { go: 'sg5NoticeVerify', label: '통지서 검산', icon: 'i-v488-noticeverify', c: 'q-s', aria: '통지서 검산 — 받은 통지서 숫자 맞춰보기' }
+  /* 2~10페이지 — 전체 메뉴 80개에서 1페이지 8개를 뺸 나머지 72개.
+     카테고리 흐름: 계산·돈 → 사업·일정 → 시세·분양 → 입지 → 자료 → 소통 (한 페이지에 두 계열을 섞어 색이 어우러지게) */
+  var ORDER72 = [
+    /* 2페이지 — 계산 4 · 사업 4 */
+    'myReport', 'rightValueCalc', 'taxDiagnosis', 'taxCalc', 'design', 'timeline', 'delay', 'facts',
+    /* 3페이지 — 계산 4 · 사업 4 */
+    'moveLoanCalc', 'fundPlan', 'safetyMargin', 'loanDsrCalc', 'zoneCompare', 'resolution', 'sg5DdayCalendar', 'sun3d',
+    /* 4페이지 — 계산 4 · 사업 4 */
+    'sg5Feasibility', 'sg5NoticeVerify', 'sg5BreakevenChart', 'sg5Budget100', 'sg5DelayMap', 'sg5AgendaImpact', 'rights', 'action',
+    /* 5페이지 — 계산 4 · 사업 4 */
+    'sg5JointOwnerCalc', 'liquidationVsSale', 'typeAssetCompare', 'sg5PaymentLedger', 'sg5LeaseTimeline', 'sg5MoveCountdown', 'sg5TempHome', 'sg5Succession',
+    /* 6페이지 — 계산 3 · 사업 1 · 시세 4 */
+    'sg5MoveLoanBlockCheck', 'sg5StoreOwnerCalc', 'sg5TenantComp', 'busanRdev', 'market', 'busanRank', 'busanPreSaleCal', 'asilNationalBox',
+    /* 7페이지 — 시세 5 · 입지 3 */
+    'mdaHeatmap', 'mdaPrice21', 'mdaCompare', 'mdaJeonse', 'sg5PresaleAnalysis', 'locationSite', 'locationBusan', 'schoolLife',
+    /* 8페이지 — 자료 5 · 뉴스 3 */
+    'notice', 'vault', 'v4poll', 'v4pollBoard', 'v4meeting', 'neighbor', 'brief', 'lesson',
+    /* 9페이지 — 자료 5 · 소통 3 */
+    'glossary', 'busanEdu', 'sg5LegalCheckboard', 'sg5PrintForms', 'sg5HelpPath', 'faq', 'comments', 'sg5QaBox',
+    /* 10페이지 — 소통 8 */
+    'lounge', 'loungeDirections', 'loungeHealthQuiz', 'attendance', 'fortune', 'share', 'mypage', 'memberAdmin'
   ];
+  /* 화면 라벨이 길어 4열 스쿼클에서 3줄 이상 넘어가는 항목만 짧게 (aria-label은 시트 원래 이름) */
+  var SHORT = {
+    mdaHeatmap: '부동산 히트맵',
+    mdaCompare: '두 단지 겹쳐보기',
+    sg5PresaleAnalysis: '신규 분양 분석',
+    typeAssetCompare: '평형별 자산가치',
+    sg5LegalCheckboard: '법정 정보공개',
+    sg5PrintForms: '서면결의·이의신청',
+    schoolLife: '학군·학원가',
+    locationBusan: '부산 정비현황',
+    sg5AgendaImpact: '안건 시뮬레이터',
+    sg5MoveCountdown: '이사일 역산',
+    sg5TempHome: '이주 4년 살 곳',
+    sg5Feasibility: '공사비·분담금 검증',
+    loanDsrCalc: '잔금대출·DSR'
+  };
+
   var QUICK6 = [
-    { go: 'comments', label: '사랑방', icon: 'i-chat', c: 'q-v', aria: '사랑방 — 조합원 커뮤니티 열기' },
-    { go: 'sg5QaBox', label: 'Q&A', icon: 'i-help', c: 'q-o', aria: 'Q&A — 질문·관리자 답변함 열기' },
-    { go: 'scheduleCal', label: '일정', icon: 'i-calendar', c: 'q-b', aria: '일정 — 주요 일정 캘린더 열기' },
-    { go: 'comic', label: '4컷 만화', icon: 'i-sparkle', c: 'q-p', aria: '오늘의 재개발 4컷 만화 크게 보기' },
-    { go: 'sg5ContactCard', label: '연락', icon: 'i-phone', c: 'q-g', aria: '연락 — 사랑방·조합사무실 전화·지도 보기' },
-    { go: 'allmenu', label: '전체 메뉴', icon: 'i-summary', c: 'q-s', aria: '전체 메뉴 열기' }
+    { go: 'comments', label: '사랑방', icon: 'i-chat', cat: 'comm', aria: '사랑방 — 조합원 커뮤니티 열기' },
+    { go: 'sg5QaBox', label: 'Q&A', icon: 'i-help', cat: 'comm', aria: 'Q&A — 질문·관리자 답변함 열기' },
+    { go: 'scheduleCal', label: '일정', icon: 'i-calendar', cat: 'project', aria: '일정 — 주요 일정 캘린더 열기' },
+    { go: 'comic', label: '4컷 만화', icon: 'i-sparkle', cat: 'news', aria: '오늘의 재개발 4컷 만화 크게 보기' },
+    { go: 'sg5ContactCard', label: '연락', icon: 'i-phone', cat: 'comm', aria: '연락 — 사랑방·조합사무실 전화·지도 보기' },
+    { go: 'allmenu', label: '전체 메뉴', icon: 'i-summary', cat: 'neutral', aria: '전체 메뉴 열기' }
   ];
 
   var STUDY = [
@@ -243,21 +362,122 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
     ] }
   ];
 
-  function hiHtml(it) {
-    var inner = '<span class="v545-ic ' + it.c + '" aria-hidden="true">' + ico(it.icon) + '</span>' +
-      '<b class="v545-hi-l">' + (it.label || esc(it.plain || '')) + '</b>';
-    if (it.href) {
-      return '<a class="v545-hi" href="' + esc(it.href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.aria) + '">' + inner + '</a>';
+  function catCls(c) { return 'cat-' + (c || 'neutral'); }
+  function labelHtml(s) { return esc(s).replace(/([·\/])(?=\S)/g, '$1<wbr>'); }
+
+  /* 전체 메뉴 시트(.sg5AllMenuSheet)를 만들고 80개 항목의 실제 속성을 읽는다.
+     시트의 <a class="sg5am-it"> 노드가 href · onclick · data-go · data-qact 를 그대로 갖고 있어
+     히어로 아이콘도 같은 속성을 복사해 1:1로 같은 길로 보낸다(새 이동 경로를 만들지 않는다). */
+  function readMenuSheet() {
+    var sheet = $('sg5AllMenuSheet');
+    if (!sheet) {
+      try { if (typeof W.sg5OpenAllMenu === 'function') W.sg5OpenAllMenu(); } catch (e0) {}
+      sheet = $('sg5AllMenuSheet');
+      try { if (typeof W.sg5CloseAllMenu === 'function') W.sg5CloseAllMenu(); } catch (e1) {}
     }
-    return '<button type="button" class="v545-hi" data-v545-go="' + esc(it.go) + '" aria-label="' + esc(it.aria) + '">' + inner + '</button>';
+    if (!sheet) return null;
+    var nodes = qsa('.sg5am-it', sheet);
+    if (!nodes.length) return null;
+    var map = {}, order = [];
+    nodes.forEach(function (a) {
+      var id = a.getAttribute('data-id');
+      if (!id || map[id]) return;
+      var b = a.querySelector('b');
+      var use = a.querySelector('svg use');
+      map[id] = {
+        id: id,
+        label: txt(b) || id,
+        iconHref: use ? (use.getAttribute('href') || use.getAttribute('xlink:href') || '') : '',
+        href: a.getAttribute('href') || '',
+        dataGo: a.getAttribute('data-go') || '',
+        dataQact: a.getAttribute('data-qact') || '',
+        umMode: a.getAttribute('data-um-mode') || '',
+        onclick: a.getAttribute('onclick') || ''
+      };
+      order.push(id);
+    });
+    return { map: map, order: order };
+  }
+
+  function attrsFromSheet(it) {
+    var o = {};
+    if (it.href) o.href = it.href;
+    if (it.dataGo) o.dataGo = it.dataGo;
+    if (it.dataQact) o.dataQact = it.dataQact;
+    if (it.umMode) o.umMode = it.umMode;
+    if (it.onclick) o.onclick = it.onclick;
+    return o;
+  }
+
+  function menuItem(src, core) {
+    var id = src.id;
+    var full = src.label || id;
+    var disp = (core && core.label) || SHORT[id] || full;
+    return {
+      id: id,
+      cat: CAT_OF[id] || 'neutral',
+      labelHtml: labelHtml(disp),
+      aria: (core && core.aria) || (full + ' 메뉴 열기'),
+      iconHref: (core && core.icon) ? ('#' + core.icon) : (src.iconHref || ''),
+      attrs: (core && core.href) ? { href: core.href, target: '_blank', rel: 'noopener noreferrer' } : attrsFromSheet(src)
+    };
+  }
+
+  function buildPages() {
+    var data = readMenuSheet();
+    if (!data || !data.order.length) return null;
+    var map = data.map, used = {}, pages = [], p0 = [];
+    CORE8.forEach(function (c) {
+      var src = map[c.id];
+      if (!src || used[c.id]) return;
+      used[c.id] = 1;
+      p0.push(menuItem(src, c));
+    });
+    if (p0.length) pages.push({ items: p0, label: '1페이지 — 핵심 메뉴 ' + p0.length + '개' });
+    var rest = [];
+    ORDER72.forEach(function (id) { if (map[id] && !used[id]) { used[id] = 1; rest.push(id); } });
+    /* 나중에 전체 메뉴에 새 항목이 생겨도 빠지지 않도록 남은 것은 뒤에 붙인다 */
+    data.order.forEach(function (id) { if (!used[id]) { used[id] = 1; rest.push(id); } });
+    for (var i = 0; i < rest.length; i += 8) {
+      var chunk = rest.slice(i, i + 8).map(function (id) { return menuItem(map[id], null); });
+      var names = [];
+      chunk.forEach(function (it) { var nm = CAT_NAME[it.cat] || ''; if (nm && names.indexOf(nm) === -1) names.push(nm); });
+      pages.push({ items: chunk, label: (pages.length + 1) + '페이지 — ' + names.join('·') + ' ' + chunk.length + '개' });
+    }
+    return pages;
+  }
+
+  function hiHtml(it) {
+    var inner = '<span class="v545-ic ' + catCls(it.cat) + '" aria-hidden="true">' +
+      (it.iconHref ? '<svg class="ic" aria-hidden="true" focusable="false"><use href="' + esc(it.iconHref) + '"></use></svg>' : '') + '</span>' +
+      '<b class="v545-hi-l">' + it.labelHtml + '</b>';
+    var a = it.attrs || {};
+    var at = 'class="v545-hi" data-menu-id="' + esc(it.id) + '" data-cat="' + esc(it.cat) + '" aria-label="' + esc(it.aria) + '"';
+    if (a.href) at += ' href="' + esc(a.href) + '"';
+    if (a.target) at += ' target="' + esc(a.target) + '" rel="' + esc(a.rel || 'noopener noreferrer') + '"';
+    if (a.dataGo) at += ' data-go="' + esc(a.dataGo) + '"';
+    if (a.dataQact) at += ' data-qact="' + esc(a.dataQact) + '"';
+    if (a.umMode) at += ' data-um-mode="' + esc(a.umMode) + '"';
+    if (a.onclick) at += ' onclick="' + esc(a.onclick) + '"';
+    return '<a ' + at + '>' + inner + '</a>';
   }
 
   function buildHero() {
+    var pages = buildPages();
+    if (!pages || !pages.length) return null;
+    var total = pages.length;
+    var menuN = pages.reduce(function (n, p) { return n + p.items.length; }, 0);
     var el = D.createElement('div');
     el.id = 'v545Hero';
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-label', '핵심 바로가기 — 통합 지도와 주요 메뉴 16개');
+    el.setAttribute('aria-label', '핵심 바로가기 — 통합 지도와 전체 메뉴 ' + menuN + '개');
+    el.__v546pages = total;
     var cnt = txt($('umCount')) || '385곳 · 경계 240';
+    var trackHtml = pages.map(function (pg, i) {
+      return '<div class="v545-page' + (i === 0 ? ' is-cur' : '') + '" data-page="' + i + '" role="group" aria-label="' + esc(pg.label) + '">' + pg.items.map(hiHtml).join('') + '</div>';
+    }).join('');
+    var dotsHtml = '';
+    for (var d = 0; d < total; d++) dotsHtml += '<i class="v545-dot' + (d === 0 ? ' is-on' : '') + '" style="--x:' + (6 + d * 12) + 'px"></i>';
     el.innerHTML =
       '<button type="button" class="v545-map" id="v545MapCard" data-v545-go="map" aria-label="통합 지도 전체화면으로 열기 — ' + esc(cnt) + '">' +
         '<span class="v545-map-k">지도</span>' +
@@ -266,21 +486,20 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
         '<span class="v545-map-go">전체화면 열기<i aria-hidden="true">›</i></span></span>' +
       '</button>' +
       '<div class="v545-his" id="v545His">' +
-        '<div class="v545-vp" id="v545HeroVp" role="group" aria-roledescription="carousel" aria-label="주요 메뉴 — 좌우로 넘겨 보세요">' +
-          '<div class="v545-track" id="v545HeroTrack">' +
-            '<div class="v545-page is-cur" data-page="0" role="group" aria-label="1페이지 핵심 메뉴 8개">' + HERO8.map(hiHtml).join('') + '</div>' +
-            '<div class="v545-page" data-page="1" role="group" aria-label="2페이지 알짜 기능 8개">' + HERO8_P2.map(hiHtml).join('') + '</div>' +
-          '</div>' +
+        '<div class="v545-vp" id="v545HeroVp" role="group" aria-roledescription="carousel" aria-label="전체 메뉴 — 좌우로 넘겨 보세요">' +
+          '<div class="v545-track" id="v545HeroTrack">' + trackHtml + '</div>' +
         '</div>' +
-        '<div class="v545-dots" id="v545HeroDots" role="group" aria-label="히어로 페이지 선택">' +
-          '<button type="button" class="v545-dot is-on" data-page="0" aria-label="1페이지 핵심 메뉴 보기" aria-current="true"></button>' +
-          '<button type="button" class="v545-dot" data-page="1" aria-label="2페이지 알짜 기능 보기"></button>' +
+        '<div class="v545-nav" id="v545HeroNav" role="group" aria-label="메뉴 페이지 이동">' +
+          '<button type="button" class="v545-nb is-off" id="v545HeroPrev" aria-label="이전 메뉴 페이지" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+          '<div class="v545-dots" id="v545HeroDots" aria-hidden="true"><div class="v545-dotwin"><div class="v545-dottrack" id="v545HeroDotTrack">' + dotsHtml + '</div></div></div>' +
+          '<button type="button" class="v545-count" id="v545HeroCount" aria-label="전체 메뉴 열기 — 현재 1 / ' + total + '페이지">1 / ' + total + '</button>' +
+          '<button type="button" class="v545-nb" id="v545HeroNext" aria-label="다음 메뉴 페이지"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>' +
         '</div>' +
       '</div>';
     return el;
   }
 
-  /* ── v545 · 히어로 4×2 좌우 스와이프 — iOS 스프링(얼음 위를 미끄러지듯 쫀쫀하게) ───── */
+  /* ── v546 · 히어로 4×2 좌우 스와이프 — iOS 스프링(얼음 위를 미끄러지듯 쫀쫀하게) ───── */
   function initHeroCarousel() {
     var vp = $('v545HeroVp');
     if (!vp || vp.__v545car) return;
@@ -290,8 +509,12 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
     if (!root || !track || !dotsWrap) return;
     vp.__v545car = 1;
 
+    var dotTrack = $('v545HeroDotTrack');
+    var countBtn = $('v545HeroCount');
+    var prevBtn = $('v545HeroPrev');
+    var nextBtn = $('v545HeroNext');
     var pages = qsa('.v545-page', track);
-    var dots = qsa('.v545-dot', dotsWrap);
+    var dots = qsa('.v545-dot', dotTrack || dotsWrap);
     var cur = 0, vw = 0, offX = 0;
     var spring = null, drag = null, dragRaf = 0;
     var suppressClick = false, suppressTimer = 0;
@@ -315,10 +538,25 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
       i = Math.max(0, Math.min(nPages() - 1, i));
       if (i === cur && !force) return;
       cur = i;
-      for (var k = 0; k < dots.length; k++) {
-        var on = Number(dots[k].getAttribute('data-page')) === i;
-        dots[k].classList.toggle('is-on', on);
-        if (on) dots[k].setAttribute('aria-current', 'true'); else dots[k].removeAttribute('aria-current');
+      var total = nPages();
+      for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('is-on', k === i);
+      /* 활성 점이 늘 가운데 오도록 5점 윈도우를 밀어 준다 */
+      var WIN = 5;
+      var start = total <= WIN ? 0 : Math.max(0, Math.min(i - 2, total - WIN));
+      if (dotTrack) dotTrack.style.transform = 'translate3d(' + (-start * 12) + 'px, 0, 0)';
+      if (countBtn) {
+        countBtn.textContent = (i + 1) + ' / ' + total;
+        countBtn.setAttribute('aria-label', '전체 메뉴 열기 — 현재 ' + (i + 1) + ' / ' + total + '페이지');
+      }
+      if (prevBtn) {
+        var pOff = i <= 0;
+        prevBtn.classList.toggle('is-off', pOff);
+        prevBtn.setAttribute('aria-disabled', pOff ? 'true' : 'false');
+      }
+      if (nextBtn) {
+        var nOff = i >= total - 1;
+        nextBtn.classList.toggle('is-off', nOff);
+        nextBtn.setAttribute('aria-disabled', nOff ? 'true' : 'false');
       }
       for (var pk = 0; pk < pages.length; pk++) pages[pk].classList.toggle('is-cur', pk === i);
     }
@@ -567,12 +805,21 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
       }
     }, true);
 
-    for (var dk = 0; dk < dots.length; dk++) {
-      dots[dk].addEventListener('click', function (e) {
-        e.preventDefault();
-        goTo(Number(this.getAttribute('data-page')));
-      });
-    }
+    /* 키보드·스크린리더로 다른 페이지 아이콘에 포커스가 가면 그 페이지로 넘겨 준다(overflow:hidden 안에서 포커스가 스크롤을 밀지 않게) */
+    vp.addEventListener('focusin', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('.v545-hi') : null;
+      if (!a) return;
+      var pg = a.closest('.v545-page');
+      var idx = pg ? Number(pg.getAttribute('data-page')) : 0;
+      if (isFinite(idx) && idx !== cur) goTo(idx);
+      try { vp.scrollLeft = 0; } catch (e0) {}
+    });
+    if (prevBtn) prevBtn.addEventListener('click', function (e) { e.preventDefault(); goTo((spring ? spring.page : cur) - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function (e) { e.preventDefault(); goTo((spring ? spring.page : cur) + 1); });
+    if (countBtn) countBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof W.sg5OpenAllMenu === 'function') { try { W.sg5OpenAllMenu(); } catch (e0) {} }
+    });
     root.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo((spring ? spring.page : cur) + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo((spring ? spring.page : cur) - 1); }
@@ -614,7 +861,7 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
     requestAnimationFrame(function () {
       vw = vp.clientWidth || 1;
       pages = qsa('.v545-page', track);
-      dots = qsa('.v545-dot', dotsWrap);
+      dots = qsa('.v545-dot', dotTrack || dotsWrap);
       offX = 0; applyX(0); paintDots(0, true);
     });
   }
@@ -626,7 +873,7 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
     el.setAttribute('aria-label', '빠른 메뉴 6개');
     el.innerHTML = QUICK6.map(function (it) {
       return '<button type="button" class="v545-q6i" data-v545-go="' + esc(it.go) + '" aria-label="' + esc(it.aria) + '">' +
-        '<span class="v545-ic ' + it.c + '" aria-hidden="true">' + ico(it.icon) + '</span><b>' + esc(it.label) + '</b></button>';
+        '<span class="v545-ic ' + catCls(it.cat) + '" aria-hidden="true">' + ico(it.icon) + '</span><b>' + esc(it.label) + '</b></button>';
     }).join('');
     return el;
   }
@@ -748,7 +995,7 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
       var slot = $('sg5TopTickerSlot');
       if (slot && slot.parentNode !== top) top.insertBefore(slot, top.firstChild);
       var hero = $('v545Hero');
-      if (!hero) { hero = buildHero(); top.appendChild(hero); }
+      if (!hero) { hero = buildHero(); if (hero) top.appendChild(hero); }
       var q6 = $('v545Quick6');
       if (!q6) { q6 = buildQuick6(); top.appendChild(q6); }
       if (hero.parentNode !== top) top.appendChild(hero);
@@ -1146,7 +1393,7 @@ html:root[data-theme] body #myReport .myr-t-3 .myr-t-k,html:root[data-theme] bod
         };
       }
       var dark = D.documentElement.getAttribute('data-theme') === 'dark';
-      var wantBi = dark ? 'linear-gradient(180deg,rgba(28,28,30,.94) 0%,rgba(18,18,20,.92) 100%)' : 'linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(242,242,247,.88) 100%)';
+      var wantBi = dark ? 'linear-gradient(180deg,rgba(28,28,30,.94) 0%,rgba(18,18,20,.92) 100%)' : 'linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(245,245,247,.88) 100%)';
       var wantBd = dark ? '1px solid rgba(255,255,255,.10)' : '1px solid rgba(60,60,67,.10)';
       var wantBs = dark ? '0 14px 32px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12)' : '0 12px 30px -16px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.9)';
       if (inner.style.getPropertyValue('background-image') !== wantBi) inner.style.setProperty('background-image', wantBi, 'important');
