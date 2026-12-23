@@ -1207,7 +1207,7 @@
     var known = costT - unk - guess;
     var pct = function (v, t) { return v / t * 100; };
 
-    /* v539 · 66%·33% 흰 글씨 AA — 5.7:1 / 5.5:1 (라이트·다크 공통) */
+    /* v539 · 66%·33% 흰 글씨 AA — 6.20:1 / 5.46:1 (라이트·다크 공통) */
     var revColors = ['#0B5FBD', '#1D66CE', '#9CC9F5'];
     var revSeg = [[rev.member, '조합원 분양'], [rev.sale, '일반분양'], [rev.shop, '상가·부대']].map(function (x, i) {
       var w = pct(x[0], revT);
