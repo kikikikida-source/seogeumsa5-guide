@@ -111,7 +111,8 @@ html[data-theme="dark"] .ig2-eyebrow { color: #64d2ff; }
 .ig2-kv:first-child { border-top: 0; }
 .ig2-kv span { color: var(--i2-sub); font-weight: 600; min-width: 0; }
 .ig2-kv b { color: var(--i2-ink); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
-.ig2-kv b.acc { color: var(--i2-blue); }
+.ig2-kv b.acc { color: #0B5FBD; }
+html[data-theme="dark"] .ig2-kv b.acc { color: var(--i2-blue); }
 .ig2-kv b.pos { color: #248a3d; }
 html[data-theme="dark"] .ig2-kv b.pos { color: #4ade80; }
 .ig2-kv b.neg { color: #d70015; }

@@ -262,7 +262,8 @@ html[data-theme="dark"] #infoGraphic .ig-wr.total { background: rgba(10,132,255,
 #infoGraphic .ig-gv-lb { margin: 4px 0 0; font-size: .66rem; font-weight: 700; color: var(--ig-sub); letter-spacing: .01em; }
 #infoGraphic .ig-gv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 #infoGraphic .ig-gv b { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; color: var(--ig-ink); }
-#infoGraphic .ig-gv b.on { color: var(--ios-orange, #ff9500); }
+#infoGraphic .ig-gv b.on { color: #9A5A10; }
+html[data-theme="dark"] #infoGraphic .ig-gv b.on { color: var(--ios-orange, #ff9500); }
 #infoGraphic .ig-gv span { font-size: .68rem; font-weight: 700; color: var(--ig-sub); }
 #infoGraphic .ig-range-wrap { position: relative; padding: 4px 0 2px; }
 #infoGraphic .ig-card .v185-range {
@@ -300,13 +301,15 @@ html[data-theme="dark"] #infoGraphic .ig-wr.total { background: rgba(10,132,255,
   pointer-events: none; transition: left .12s linear;
 }
 html[data-theme="dark"] #infoGraphic .ig-curve-tip { background: rgba(17,24,39,.46); border-color: rgba(255,255,255,.20); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
-#infoGraphic .ig-curve-tip b { color: #ff9500; font-weight: 800; }
+#infoGraphic .ig-curve-tip b { color: #9A5A10; font-weight: 800; }
+html[data-theme="dark"] #infoGraphic .ig-curve-tip b { color: var(--ios-orange, #ff9500); }
 #infoGraphic .ig-ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; }
 #infoGraphic .ig-tick { text-align: center; padding: 7px 4px 8px; border-radius: 12px; background: var(--ig-soft); }
 #infoGraphic .ig-tick span { display: block; font-size: .6rem; font-weight: 600; color: var(--ig-sub); }
 #infoGraphic .ig-tick b { display: block; margin-top: 2px; font-size: .76rem; font-weight: 800; letter-spacing: -.02em; color: var(--ig-ink); }
 #infoGraphic .ig-tick.on { background: rgba(255,149,0,.12); box-shadow: inset 0 0 0 1px rgba(255,149,0,.18); }
-#infoGraphic .ig-tick.on b { color: #ff9500; }
+#infoGraphic .ig-tick.on b { color: #9A5A10; }
+html[data-theme="dark"] #infoGraphic .ig-tick.on b { color: var(--ios-orange, #ff9500); }
 #infoGraphic .ig-kvs { margin: 12px 0 0; display: flex; flex-direction: column; }
 #infoGraphic .ig-kv {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -315,7 +318,8 @@ html[data-theme="dark"] #infoGraphic .ig-curve-tip { background: rgba(17,24,39,.
 #infoGraphic .ig-kv:first-child { border-top: 0; }
 #infoGraphic .ig-kv span { color: var(--ig-sub); font-weight: 600; }
 #infoGraphic .ig-kv b { font-weight: 800; letter-spacing: -.02em; color: var(--ig-ink); }
-#infoGraphic .ig-kv b.acc { color: #0a84ff; }
+#infoGraphic .ig-kv b.acc { color: #0B5FBD; }
+html[data-theme="dark"] #infoGraphic .ig-kv b.acc { color: #64d2ff; }
 #infoGraphic .ig-kv b.warn { color: #ff9500; }
 
 /* 진입 애니메이션 */

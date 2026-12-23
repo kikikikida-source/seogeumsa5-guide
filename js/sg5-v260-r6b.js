@@ -166,6 +166,7 @@ html:root body .v260-f input, html:root body .v260-f select{
   color: var(--v5-ink, #0f172a); font-family: inherit; font-size: .74rem; font-weight: 800;
   letter-spacing: -.02em; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none;
 }
+html:root body .v260-f select{ height: 44px; min-height: 44px; }
 html[data-theme="dark"] body .v260-f input, html[data-theme="dark"] body .v260-f select{
   background: #1B2027; border-color: rgba(255,255,255,.12); color: #E8EEF6;
 }

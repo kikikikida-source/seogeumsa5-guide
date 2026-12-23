@@ -142,7 +142,7 @@
 
     /* ② 구분 캡션 */
     'html:root[data-theme] #sg5AllMenuSheet .sg5am-cap {',
-    '  display: block; margin-top: -2px; font-size: 0.6rem; font-weight: 700; line-height: 1.18;',
+    '  display: block; margin-top: -2px; font-size: 11px; font-weight: 700; line-height: 1.22;',
     '  color: #64748B; text-align: center; word-break: keep-all; overflow-wrap: anywhere;',
     '}',
     'html:root[data-theme="dark"] #sg5AllMenuSheet .sg5am-cap { color: #9FB0C6; }',
@@ -151,7 +151,7 @@
     'html:root[data-theme] #sg5AllMenuSheet .sg5am-staff {',
     '  display: inline-flex; align-items: center; justify-content: center; margin-top: -2px; padding: 2px 7px;',
     '  border-radius: 999px; background: rgba(10, 132, 255, 0.13); color: #0A5CC4;',
-    '  font-size: 0.58rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap;',
+    '  font-size: 11px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap;',
     '}',
     'html:root[data-theme="dark"] #sg5AllMenuSheet .sg5am-staff { background: rgba(95, 176, 255, 0.2); color: #B9DCFF; }',
 

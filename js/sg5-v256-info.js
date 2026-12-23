@@ -180,11 +180,12 @@ html[data-theme="dark"] .v367c-cell{ box-shadow: inset 0 1px 0 rgba(255,255,255,
   -webkit-tap-highlight-color: transparent; transition: transform .18s cubic-bezier(.22,1,.36,1); }
 .v256m-cell:active{ transform: scale(.93); }
 .v256m-cell.is-on{ border-color: var(--v5-ink,#0f172a); box-shadow: 0 0 0 2px rgba(15,23,42,.14); }
-.v256m-cell.ok{ background: #1FA34A; }
-.v256m-cell.tight{ background: #E8912B; }
-.v256m-cell.no{ background: #C9D6E4; color: #5A6B80; }
-html[data-theme="dark"] .v256m-cell.ok{ background: #2AAE5C; }
-html[data-theme="dark"] .v256m-cell.tight{ background: #C97C1E; }
+/* v539 · 상태 칸 35개 AA(4.5:1) — 흰 글씨 기준: 가능 5.41 · 빡빡 5.46 · 불가 5.73 (다크 5.43 · 6.37 · 5.39) */
+.v256m-cell.ok{ background: #147A3C; }
+.v256m-cell.tight{ background: #9A5A10; }
+.v256m-cell.no{ background: #C9D6E4; color: #3F4E63; }
+html[data-theme="dark"] .v256m-cell.ok{ background: #0E7A3B; }
+html[data-theme="dark"] .v256m-cell.tight{ background: #8A5210; }
 html[data-theme="dark"] .v256m-cell.no{ background: #3A4553; color: #B7C2CE; }
 .v256m-legend{ display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 9px; font-size: .55rem; font-weight: 800; color: var(--v5-sub,#54657c); }
 .v256m-legend span{ display: inline-flex; align-items: center; gap: 4px; }
@@ -192,9 +193,9 @@ html[data-theme="dark"] .v256m-cell.no{ background: #3A4553; color: #B7C2CE; }
 .v256m-panel{ margin-top: 10px; padding: 10px; border-radius: 13px; border: 1px solid rgba(22,136,240,.2); background: rgba(22,136,240,.06); }
 html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-color: rgba(95,176,255,.22); }
 .v256m-panel h4{ margin: 0 0 6px; font-size: .66rem; font-weight: 900; letter-spacing: -.03em; color: var(--v5-ink,#0f172a); display: flex; align-items: center; gap: 5px; }
-.v256m-panel h4 em{ font-style: normal; font-size: .55rem; font-weight: 900; color: #1FA34A; }
-.v256m-panel h4 em.tight{ color: #C07A16; }
-.v256m-panel h4 em.no{ color: #8B95A1; }
+.v256m-panel h4 em{ font-style: normal; font-size: .55rem; font-weight: 900; color: #147A3C; }
+.v256m-panel h4 em.tight{ color: #9A5A10; }
+.v256m-panel h4 em.no{ color: #4E5D70; }
 .v256m-line{ display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: .6rem; font-weight: 700; color: var(--v5-sub,#54657c); }
 .v256m-line b{ font-weight: 900; color: var(--v5-ink,#0f172a); font-variant-numeric: tabular-nums; text-align: right; }
 .v256m-note{ margin: 8px 0 0; font-size: .56rem; font-weight: 700; line-height: 1.5; color: var(--v5-sub,#54657c); word-break: keep-all; }
@@ -581,8 +582,8 @@ html[data-theme="dark"] .v256m-panel{ background: rgba(95,176,255,.08); border-c
         + '<p class="sg5c-lead">월 <b>500만 원</b>이면 59타입, <b>800만 원</b>이면 99타입까지 가능합니다.</p>'
         + '<div class="v256m">' + head + rows + '</div>'
         + '<div class="v256m-legend">'
-        + '<span><i style="background:#1FA34A"></i>가능 — 필요 소득의 1.2배 이상</span>'
-        + '<span><i style="background:#E8912B"></i>빡빡 — 1.0~1.2배</span>'
+        + '<span><i style="background:#147A3C"></i>가능 — 필요 소득의 1.2배 이상</span>'
+        + '<span><i style="background:#9A5A10"></i>빡빡 — 1.0~1.2배</span>'
         + '<span><i style="background:#C9D6E4"></i>불가 — 1.0배 미만</span>'
         + '</div>'
         + '<div class="v256m-panel" id="v256mPanel" aria-live="polite">'

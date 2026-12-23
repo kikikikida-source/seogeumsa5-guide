@@ -117,7 +117,7 @@
     '.v234-card h3{display:flex;align-items:center;gap:6px;margin:0;font-size:.86rem;font-weight:900;letter-spacing:-.035em;color:var(--v5-ink,#0f172a);word-break:keep-all;line-height:1.3}',
     '.v234-card h3 .ic{width:15px;height:15px;color:var(--v5-brand,#1688F0);flex:0 0 auto}',
     '.v234-sub{margin:5px 0 0;font-size:.68rem;font-weight:700;color:var(--v5-sub,#54657c);line-height:1.5;word-break:keep-all}',
-    '.v234-badge{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;font-size:.58rem;font-weight:900;letter-spacing:-.02em;background:rgba(180,83,9,.1);color:var(--v5-amber,#b45309);border:1px solid rgba(180,83,9,.18)}',
+    '.v234-badge{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;font-size:.58rem;font-weight:900;letter-spacing:-.02em;background:rgba(180,83,9,.1);color:#92400E;border:1px solid rgba(180,83,9,.18)}',
     'html[data-theme="dark"] .v234-badge{background:rgba(252,211,77,.14);color:#fcd34d;border-color:rgba(252,211,77,.28)}',
     '.v234-note{margin:8px 0 0;font-size:.6rem;font-weight:700;color:var(--v5-sub,#54657c);line-height:1.55;word-break:keep-all}',
 
@@ -230,7 +230,8 @@
     '.v234-be-plot{display:flex;gap:5px;margin-top:4px}',
     '.v234-be-y{flex:0 0 26px;position:relative;height:150px;font-size:.5rem;font-weight:800;color:#94a3b8;font-variant-numeric:tabular-nums}',
     '.v234-be-y i{position:absolute;right:0;font-style:normal;transform:translateY(-50%);line-height:1}',
-    '.v234-be-y i.is-100{color:#ef4444;font-weight:900}',
+    '.v234-be-y i.is-100{color:#C81E1E;font-weight:900}',
+    'html[data-theme="dark"] .v234-be-y i.is-100{color:#FF8A8A}',
     '.v234-be-plotbox{flex:1 1 auto;min-width:0;position:relative;height:150px}',
     '.v234-be-plotbox svg{display:block;width:100%;height:150px}',
     '.v234-be-x{position:relative;height:15px;margin:3px 0 0 31px;font-size:.5rem;font-weight:800;color:#94a3b8;font-variant-numeric:tabular-nums}',
@@ -1206,7 +1207,8 @@
     var known = costT - unk - guess;
     var pct = function (v, t) { return v / t * 100; };
 
-    var revColors = ['#1688F0', '#4DA6FF', '#9CC9F5'];
+    /* v539 · 66%·33% 흰 글씨 AA — 5.7:1 / 5.5:1 (라이트·다크 공통) */
+    var revColors = ['#0B5FBD', '#1D66CE', '#9CC9F5'];
     var revSeg = [[rev.member, '조합원 분양'], [rev.sale, '일반분양'], [rev.shop, '상가·부대']].map(function (x, i) {
       var w = pct(x[0], revT);
       return '<i style="width:' + w.toFixed(2) + '%;background:' + revColors[i] + '" title="' + esc(x[1]) + ' ' + w.toFixed(1) + '%">' + (w >= 9 ? Math.round(w) + '%' : '') + '</i>';

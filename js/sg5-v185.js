@@ -118,7 +118,8 @@
     '.v185-q-l{font-size:.72rem;font-weight:800;line-height:1.45}',
     '.v185-q-l em{display:block;font-style:normal;font-size:.64rem;font-weight:700;color:var(--v5-sub)}',
     '.v185-q-b{display:flex;gap:4px;flex:0 0 auto}',
-    '.v185-q-b button{min-height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--v5-line);background:transparent;color:var(--v5-sub);font-family:inherit;font-size:.66rem;font-weight:800;cursor:pointer}',
+    /* v539 · 받음/못 받음 44px 터치 타깃(전에는 30px + ::after 가 아래 줄과 겹쳐 일부만 44px) */
+    '.v185-q-b button{min-height:44px;min-width:44px;padding:0 10px;border-radius:8px;border:1px solid var(--v5-line);background:transparent;color:var(--v5-sub);font-family:inherit;font-size:.66rem;font-weight:800;cursor:pointer}',
     '.v185-q-b button.on{background:rgba(31,157,85,.14);border-color:rgba(31,157,85,.5);color:#14733f}',
     '.v185-q-b button.on.no{background:rgba(192,57,43,.12);border-color:rgba(192,57,43,.4);color:#a03024}',
     'html[data-theme="dark"] .v185-q-b button.on{color:#8ff0b6}',

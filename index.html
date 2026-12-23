@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5380">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5390">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v538";
+      window.SG5_BUILD_VERSION = "v539";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -18175,6 +18175,11 @@ var MYE_LUNAR_BITS = [
         { id: 'weatherToday', t: '오늘의 날씨', k: '날씨 오늘 날씨 기온 미세먼지 주간 예보 부산 금정구', sub: '시세·뉴스 · 날씨', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.weather('today'); else phGo('news'); } },
         { id: 'weatherMap', t: '전국 날씨 지도', k: '전국 날씨 지도 주간 예보 요일별 기온 강수확률 날씨 지도', sub: '시세·뉴스 · 날씨', act: function () { if (window.sg5SearchGo) window.sg5SearchGo.weather('map'); else phGo('news'); } },
       ];
+      /* v539 · 전체 메뉴 시트 검색이 헤더 허브와 같은 색인을 쓰도록 제목 + 키워드 공유 */
+      window.SG5_HUB_KW = {};
+      SECTIONS.forEach(function (s) {
+        if (s && s.id) window.SG5_HUB_KW[s.id] = String(s.t || '') + ' ' + String(s.k || '');
+      });
 
       var TOOLS = [
         { t: '정비구역 지도', sub: '지도 · 부산 385곳 경계', k: '지도 정비구역 부산 지도 경계 보기 통합지도 2d', act: goBusanMap },
@@ -24706,6 +24711,23 @@ var MYE_LUNAR_BITS = [
       var rest = SHEET_IDS.filter(function (id) { return MAP[id] && !used[id]; });
       if (rest.length) groups.push({ k: '그 밖에', ids: rest });
 
+      /* v539 · 전체 메뉴 검색 — 라벨만이 아니라 헤더 허브 색인(SECTIONS)의 제목·키워드까지 합친다 */
+      var HUBK = window.SG5_HUB_KW || {};
+      var EXTRA_K = {
+        notice: '공지사항 공지 알림 공고 소식',
+        busanRank: '부산 인기순위 랭킹 아파트 순위 호갱노노',
+        bigdata: '수요 입주 입주물량 입주예정물량 미분양 부산 부동산 데이터 분석 분양 빅데이터',
+        loungeDirections: '동행방 약도 사랑방 약도 오시는 길 위치',
+        locationSite: HUBK.location || '지도 입지 위치 약도 교통',
+        locationBusan: (HUBK.location || '지도 입지 위치') + ' ' + (HUBK.busanRdev || '부산 정비사업 385곳'),
+        mypage: '마이페이지 내 정보 프로필 회원 로그인',
+        memberAdmin: '회원관리 운영자 관리자 회원 목록 승인 운영진'
+      };
+      function menuKw(id, it) {
+        return [String((it && it.keys) || ''), HUBK[id] || '', EXTRA_K[id] || ''].join(' ')
+          .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').replace(/"/g, '');
+      }
+
       var wrap = document.createElement('div');
       wrap.className = 'rv-sheet sg5am';
       wrap.id = 'sg5AllMenuSheet';
@@ -24728,7 +24750,7 @@ var MYE_LUNAR_BITS = [
               return '<div class="sg5am-g"><h3>' + g.k + '</h3><div class="sg5am-grid">' +
                 g.ids.map(function (id) {
                   var it = MAP[id];
-                  return '<a class="sg5am-it" data-id="' + id + '" data-k="' + String(it.keys || '').replace(/"/g, '') + '" ' + sheetHref(it) + '>' +
+                  return '<a class="sg5am-it" data-id="' + id + '" data-k="' + menuKw(id, it) + '" ' + sheetHref(it) + '>' +
                     '<span class="an-q-ic ' + it.color + '" aria-hidden="true">' + iconInner(it) + '</span>' +
                     '<b' + (it.longCls ? ' class="an-q-l"' : '') + '>' + it.label + '</b></a>';
                 }).join('') +
@@ -38065,7 +38087,7 @@ window.SG5_ZD_LOAD = function () {
 
 
 <script src="js/sg5-v184.js?v=4920" defer></script>
-<script src="js/sg5-v185.js?v=4920" defer></script>
+<script src="js/sg5-v185.js?v=5390" defer></script>
 <script src="js/sg5-v186.js?v=4564" defer></script>
 <script src="js/sg5-v198.js?v=5350" defer></script>
 <script src="js/sg5-v199.js?v=4840" defer></script>
@@ -38083,12 +38105,12 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v230-infographic.js?v=5350" defer></script>
 <script src="js/sg5-v231-applemaps.js?v=4950" defer></script>
 <script src="js/sg5-v231-features.js?v=5380" defer></script>
-<script src="js/sg5-v233-ios.js?v=5000" defer></script>
+<script src="js/sg5-v233-ios.js?v=5390" defer></script>
 <script src="js/sg5-v233-news.js?v=5000" defer></script>
-<script src="js/sg5-v235-r3a.js?v=4840" defer></script>
+<script src="js/sg5-v235-r3a.js?v=5390" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=290" defer></script>
 <script src="js/sg5-v237-r3b.js?v=5380" defer></script>
-<script src="js/sg5-v239-ios2.js?v=5320" defer></script>
+<script src="js/sg5-v239-ios2.js?v=5390" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
 <script src="js/sg5-v240-ios3.js?v=5330" defer></script>
 <script src="js/sg5-v296-taxcalc.js?v=5210" defer></script>
@@ -38113,7 +38135,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=252.3" defer></script>
 <script src="js/sg5-v252-feat.js?v=344" defer></script>
-<script src="js/sg5-v253-r5a.js?v=5350" defer></script>
+<script src="js/sg5-v253-r5a.js?v=5390" defer></script>
 <script src="js/sg5-v254-r5b.js?v=4840" defer></script>
 <script src="js/sg5-v255-polish.js?v=364" defer></script>
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
@@ -38123,8 +38145,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v261-news.js?v=261.3" defer></script>
 <script src="js/sg5-v256-nav.js?v=5300" defer></script>
 <script src="js/sg5-v256-num.js?v=257" defer></script>
-<script src="js/sg5-v256-info.js?v=3990" defer></script>
-<script src="js/sg5-v260-r6b.js?v=4920" defer></script>
+<script src="js/sg5-v256-info.js?v=5390" defer></script>
+<script src="js/sg5-v260-r6b.js?v=5390" defer></script>
 <script src="js/sg5-v260-lock.js?v=260" defer></script>
 <script src="js/sg5-v262-motion.js?v=262" defer></script>
 <script src="js/sg5-v265-motion.js?v=4880" defer></script>
@@ -38320,7 +38342,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v537 · UI/UX 6대 관점 — 전체 메뉴 80개 정리(1~6번 전체 적용): 내 돈·사업 39개 → 3소그룹(분담금·세금·대출 / 사업 현황·일정 / 이주·명도·권리) ·
      입지 지도/부산정비현황 구분 캡션 · 검색창 아래 카테고리 점프 칩 5개(44px·iOS 유리질감·다크모드) · 자료실·PDF → #archive 수정 ·
      검색 placeholder '예: 분담금, 학군, 서류' + 최근 연 메뉴(최대 5) · 회원관리 `운영진` 배지 -->
-<script src="js/sg5-v537-uiux.js?v=5370" defer></script>
+<script src="js/sg5-v537-uiux.js?v=5390" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

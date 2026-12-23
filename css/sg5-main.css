@@ -13480,6 +13480,8 @@ html.apt-sheet-open .um-card.is-fs { z-index: 2100 !important; }
 /* ---------- 계산 기준 ---------- */
 #loanDsrCalc .dsr-details { margin-top: 11px; }
 #loanDsrCalc .dsr-details summary {
+  /* v539 · 18px 한 줄 → 44px 터치 타깃(쉐브론 ::after 는 그대로) */
+  display: flex; align-items: center; gap: 4px; min-height: 44px;
   font-size: 0.65rem;
   font-weight: 800;
   color: var(--sky-ink-3);
@@ -18958,7 +18960,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
   font-size: 0.72rem; font-weight: 800; line-height: 1.35;
   color: var(--sky-ink-3, var(--muted)); letter-spacing: -0.01em;
 }
-.sg5x-f > span em { font-style: normal; font-weight: 600; font-size: 0.63rem; opacity: 0.8; }
+.sg5x-f > span em { font-style: normal; font-weight: 600; font-size: 0.63rem; opacity: 1; }
 .sg5x-f input {
   width: 100%; min-width: 0; padding: 11px 12px; border-radius: 12px;
   border: 1px solid var(--sky-line, var(--border));
@@ -19010,8 +19012,9 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .sg5x-btn.is-main {
-  background: var(--sky-cyan, #0EA5E9); border-color: transparent; color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+  /* v539 · 흰 글씨 AA — #3182F6(3.71:1) → #0B5FBD(6.2:1). 다크는 v402 #2563EB 유지 */
+  background: #0B5FBD; border-color: transparent; color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(11, 95, 189, 0.28);
 }
 .sg5x-btn:active { transform: scale(0.99); }
 .sg5x-msg { margin-top: 8px; font-size: 0.72rem; font-weight: 800; color: var(--sky-cyan-ink, #0284C7); min-height: 1px; }
