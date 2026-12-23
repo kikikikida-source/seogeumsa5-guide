@@ -528,8 +528,8 @@ html[data-theme="dark"] .ig-trend .ig-tt { background: rgba(17,24,39,.46); borde
 .ig-trend .ig-tt b { display: block; font-size: .68rem; font-weight: 800; margin-bottom: 2px; letter-spacing: -.01em; }
 .ig-trend .ig-tt i { font-style: normal; font-weight: 800; }
 .ig-trend .ig-tt i.sale { color: #1f9d45; }
-.ig-trend .ig-tt i.jeonse { color: #0a84ff; }
-.ig-trend .ig-tt i.wolse { color: #d97706; }
+.ig-trend .ig-tt i.jeonse { color: #0A5FD0; }
+.ig-trend .ig-tt i.wolse { color: #9A5A10; }
 html[data-theme="dark"] .ig-trend .ig-tt i.sale { color: #4ade80; }
 html[data-theme="dark"] .ig-trend .ig-tt i.jeonse { color: #60a5fa; }
 html[data-theme="dark"] .ig-trend .ig-tt i.wolse { color: #fbbf24; }

@@ -141,7 +141,7 @@
     '.v215pr-tt{flex:1 1 auto;min-width:0;}',
     '.v215pr-tt b{display:block;font-size:.76rem;font-weight:900;letter-spacing:-.03em;line-height:1.3;',
     '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-    '.v215pr-tt span{display:block;margin-top:1px;font-size:.58rem;font-weight:700;color:rgba(190,210,235,.7);',
+    '.v215pr-tt span{display:block;margin-top:1px;font-size:10.5px;font-weight:700;color:rgba(190,210,235,.7);',
     '  letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.v215pr-ext{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;',
     '  border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;}',

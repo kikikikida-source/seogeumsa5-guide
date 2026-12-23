@@ -80,7 +80,7 @@
   --v252-blue: #007AFF;
   --v252-blue-2: #5AC8FA;
   --v252-green: #34C759;
-  --v252-green-ink: #1E9E4A;
+  --v252-green-ink: #147A3C;
   --v252-amber: #FF9F0A;
   --v252-red: #FF3B30;
   --v252-purple: #AF52DE;
@@ -94,6 +94,7 @@
   --v252-ease: cubic-bezier(.22, 1, .36, 1);
 }
 .v252-sec .v252-hd { margin: 0 0 14px; }
+:root[data-theme="dark"] .v252-sec { --v252-green-ink: #4ADE80; }
 .v252-kicker {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 9px; border-radius: 999px;

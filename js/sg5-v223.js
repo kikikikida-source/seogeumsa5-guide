@@ -170,7 +170,7 @@
     /* 카드 · 라벨 공통 */
     '.v223-card{background:var(--v5-bg);border:1px solid var(--v5-line);border-radius:16px;padding:13px 13px 12px;margin:0 0 10px;box-shadow:0 3px 14px -12px rgba(15,42,74,.5)}',
     '.v223-lbl{display:flex;align-items:baseline;gap:5px;margin:0 0 6px;font-size:.68rem;font-weight:800;color:var(--v5-sub);letter-spacing:-.02em}',
-    '.v223-lbl em{font-style:normal;font-weight:700;font-size:.62rem;opacity:.85}',
+    '.v223-lbl em{font-style:normal;font-weight:700;font-size:.62rem;opacity:1}',
     '.v223-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}',
     /* v499 · 공동명의 설계표 — 내 권리가액 라벨 줄 + MY BOX 불러오기 + 기준 안내 */
     '.v223-jn-lb{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}',

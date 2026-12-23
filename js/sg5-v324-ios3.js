@@ -130,7 +130,7 @@
     'html:root body #share .qr-box.is-big svg{width:min(70vw,300px) !important;height:min(70vw,300px) !important;max-width:100% !important;}',
     'html:root body #share .qr-cap{text-align:center !important;margin:8px 0 0 !important;font-size:11.5px;line-height:1.45;}',
     'html:root body #share .qr-zoom{margin:8px 0 0;display:flex;justify-content:center;}',
-    'html:root body #share .qr-zoom button{border:0;border-radius:999px;background:rgba(120,120,128,.12);color:var(--v324-ink3);font-family:inherit;font-size:12px;font-weight:700;padding:6px 13px;min-height:32px;cursor:pointer;}',
+    'html:root body #share .qr-zoom button{border:0;border-radius:999px;background:rgba(120,120,128,.12);color:var(--v324-ink3);font-family:inherit;font-size:12px;font-weight:700;padding:0 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}',
 
     /* ══ #apNumbers 3번째 칸 — 추정 비례율 게이지 ═══════════════════════ */
     '.sg5-rat .sg5-rat-track{position:relative;height:6px;border-radius:3px;background:rgba(120,120,128,.18);}',

@@ -823,8 +823,8 @@
 #scheduleCal .ica-lb{display:block;box-sizing:border-box;width:100%;margin:0;padding:1px 1px;border-radius:4px;
   font-size:7.5px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
   white-space:normal;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;overflow:visible}
-#scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#D70015}
-#scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#1B7F3B}
+#scheduleCal .ica-lb.hol{background:rgba(255,59,48,.16);color:#B3000F}
+#scheduleCal .ica-lb.ann{background:rgba(52,199,89,.18);color:#146B33}
 :root[data-theme="dark"] #scheduleCal .ica-lb.hol{background:rgba(255,69,58,.24);color:#FF9E98}
 :root[data-theme="dark"] #scheduleCal .ica-lb.ann{background:rgba(48,209,88,.24);color:#8FE9A7}
 #scheduleCal .ica-it{display:flex;align-items:stretch;gap:2.5px;min-width:0;width:100%;text-align:left}

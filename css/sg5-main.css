@@ -7629,7 +7629,7 @@
       flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
       width: 32px; height: 32px; border-radius: 10px;
       background: rgba(14, 165, 233, 0.14); color: #0369A1;
-      font-size: 0.55rem; font-weight: 900; letter-spacing: -0.02em;
+      font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em;
     }
     .ph-sug-ico.t-tool { background: rgba(16, 185, 129, 0.16); color: #047857; }
     .ph-sug-ico.t-zone { background: rgba(245, 158, 11, 0.18); color: #B45309; }
@@ -7666,7 +7666,7 @@
     :root[data-theme="dark"] .ph-sug-tx mark { background: rgba(14, 165, 233, 0.30); color: #BAE6FD; }
     .ph-sug-key {
       flex: 0 0 auto; padding: 3px 6px; border: 1px solid var(--border-soft); border-radius: 7px;
-      color: var(--muted); font-size: 0.56rem; font-weight: 800; white-space: nowrap;
+      color: var(--muted); font-size: 10.5px; font-weight: 800; white-space: nowrap;
     }
     .ph-sug-row.on .ph-sug-key, .ph-sug-row:hover .ph-sug-key { color: var(--gold); border-color: var(--gold); }
     .ph-sug-row .ph-sug-go { flex: 0 0 auto; color: var(--muted); font-size: 0.62rem; font-weight: 800; }
@@ -7688,15 +7688,15 @@
     .ph-sug-chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
     .ph-sug-foot {
       padding: 8px 13px 10px; border-top: 1px solid var(--border-soft);
-      color: var(--muted); font-size: 0.6rem; font-weight: 700; line-height: 1.4;
+      color: var(--muted); font-size: 10.5px; font-weight: 700; line-height: 1.4;
     }
     /* 글자 '아주 크게'에서는 자동완성도 조금 키웁니다 */
     :root.fs-xlarge .ph-sug-tx b { font-size: 0.86rem; }
     :root.fs-xlarge .ph-sug-tx em { font-size: 0.68rem; }
-    :root.fs-xlarge .ph-sug-ico { width: 34px; height: 34px; font-size: 0.6rem; }
+    :root.fs-xlarge .ph-sug-ico { width: 34px; height: 34px; font-size: 11px; }
     :root.fs-xlarge .ph-sug-hd { font-size: 0.67rem; }
     :root.fs-xlarge .ph-sug-row { padding: 10px 13px; }
-    :root.fs-xlarge .ph-sug-foot { font-size: 0.65rem; }
+    :root.fs-xlarge .ph-sug-foot { font-size: 11px; }
 
 
     /* 한 줄 속보 배너 */
@@ -19296,7 +19296,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
 }
 .sg5bf-kpi b em {
   font-style: normal;
-  font-size: 0.6rem;
+  font-size: 10.5px;
   font-weight: 800;
   margin-left: 4px;
   opacity: 0.9;

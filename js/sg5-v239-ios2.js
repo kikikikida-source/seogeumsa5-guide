@@ -419,9 +419,9 @@ html[data-theme="dark"] .zc-row .ig2-win { background: rgba(10,132,255,.26); col
 .ig2-mix-bar i.m2 { background: linear-gradient(180deg, #4aa8ff, #0a84ff); }
 .ig2-mix-bar i.m3 { background: linear-gradient(180deg, #7d7bff, #5e5ce6); }
 .ig2-mix-bar i.m4 { background: linear-gradient(180deg, #b9b9c2, #8e8e93); }
-.ig2-mix-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; margin: 10px 0 0; }
+.ig2-mix-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; margin: 10px 0 0; }
 .ig2-mix-it {
-  display: flex; align-items: center; gap: 5px; min-width: 0; background: none; border: 0; padding: 0;
+  display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 44px; background: none; border: 0; padding: 4px 0;
   font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .ig2-mix-it i { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 3px; }

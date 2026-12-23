@@ -218,7 +218,7 @@ html[data-theme="dark"] .v243-tl-blocks i{color:#04121F}
 .v243-my{margin-top:11px;padding:11px 11px 10px;border-radius:14px;background:var(--sky-pill-bg);color:var(--sky-pill-fg)}
 .v243-my span{display:block;font-size:.54rem;font-weight:800;opacity:.72;letter-spacing:-.01em}
 .v243-my strong{display:block;margin-top:3px;font-size:.92rem;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.2;word-break:keep-all}
-.v243-my em{display:block;margin-top:4px;font-style:normal;font-size:.56rem;font-weight:700;opacity:.8;line-height:1.5;word-break:keep-all}
+.v243-my em{display:block;margin-top:4px;font-style:normal;font-size:.56rem;font-weight:700;opacity:1;line-height:1.5;word-break:keep-all}
 
 /* ── ⑩ 빠른 설정 ──────────────────────────────────────────────────────── */
 #sg5QuickPanel{position:fixed;inset:0;z-index:9960;display:none}

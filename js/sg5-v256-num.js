@@ -67,7 +67,7 @@ html:root body #rvApp,
 html:root body .rv-pane, html:root body .v250-nav{ font-variant-numeric: tabular-nums; }
 /* 단위는 숫자 오른쪽 아래에 작게 */
 html:root body u.sg5u{
-  text-decoration: none; font-size: .74em; font-weight: 700; letter-spacing: -.01em;
+  text-decoration: none; font-size: max(10.5px, .74em); font-weight: 700; letter-spacing: -.01em;
   color: var(--v5-sub, #54657c); margin-left: 1px; vertical-align: -.06em; white-space: nowrap;
 }
 html:root body .sg5-est{
