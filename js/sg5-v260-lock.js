@@ -61,7 +61,7 @@
 /* ── 설정 행 ────────────────────────────────────────────────────────────── */
 html:root body #sg5SetLockRow .sg5-set-row-t{ display:block; }
 html:root body .v260-lock-sub{
-  display: block; margin-top: 2px; font-size: .66rem; font-weight: 600; line-height: 1.4;
+  display: block; margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 1.4;
   color: #94A3B8; letter-spacing: -.01em; word-break: keep-all;
 }
 html[data-theme="dark"] body .v260-lock-sub{ color: #8A94A3; }

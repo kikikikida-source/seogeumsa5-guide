@@ -154,7 +154,7 @@ html[data-theme="dark"] .ig2-safe-top b.neg { color: #ff6961; }
 }
 .ig2-gap b {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  font-size: .55rem; font-weight: 800; color: #1f7a35; letter-spacing: -.01em; white-space: nowrap;
+  font-size: .55rem; font-weight: 800; color: #0C3B1D; letter-spacing: -.01em; white-space: nowrap;
 }
 html[data-theme="dark"] .ig2-gap b { color: #e8ffef; text-shadow: 0 0 6px rgba(52,199,89,.7); }
 .ig2-mark { position: absolute; top: 15px; height: 27px; width: 2px; background: var(--i2-ink); border-radius: 2px; }
@@ -332,7 +332,7 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
 #asilNationalBox .pd-card:active { transform: scale(.975); }
 #asilNationalBox .pd-a {
   grid-area: a; min-height: 7rem; padding: 20px 10px 13px; border: 0; color: #fff;
-  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 62%, #0369A1 100%);
+  background: linear-gradient(135deg, #0369A1 0%, #075985 62%, #0C4A6E 100%);
   box-shadow: 0 12px 24px -13px rgba(2,132,199,.78), inset 0 1px 0 rgba(255,255,255,.28);
 }
 #asilNationalBox .pd-b { grid-area: b; min-height: 5.4rem; }
@@ -344,7 +344,7 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
   border-radius: 999px; font-size: .56rem; font-weight: 900; letter-spacing: -.01em; line-height: 1;
   background: rgba(14,165,233,.14); color: var(--gold-deep, #0284c7); white-space: nowrap;
 }
-#asilNationalBox .pd-a .pd-r { background: rgba(255,255,255,.24); color: #fff; }
+#asilNationalBox .pd-a .pd-r { background: rgba(0,0,0,.22); color: #fff; }
 #asilNationalBox .pd-n {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   margin: 5px 0 0; min-height: 2.56em; font-size: clamp(10px, .66rem, 14px); font-weight: 800;
@@ -360,10 +360,10 @@ html[data-theme="dark"] .v3-scatter-svg .ig2-pulse { stroke: #64d2ff; }
   margin: 2px 0 0; font-size: clamp(9px, .56rem, 12px); font-weight: 800; line-height: 1.2;
   color: var(--muted, #8a8a8e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-#asilNationalBox .pd-a .pd-d { color: rgba(255,255,255,.86); }
+#asilNationalBox .pd-a .pd-d { color: #fff; }
 #asilNationalBox .pd-ad {
   margin: 1px 0 0; font-size: clamp(9px, .54rem, 11.5px); font-weight: 700; line-height: 1.2;
-  color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #asilNationalBox .pd-rest { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 0; }
 #asilNationalBox .pd-row {

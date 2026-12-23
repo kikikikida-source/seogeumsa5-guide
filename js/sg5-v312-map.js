@@ -63,7 +63,7 @@
     '#sg5MapEntryCard .mec-stats em{display:block;font-style:normal;font-size:.52rem;font-weight:800;color:var(--muted,#7A8899);letter-spacing:-.02em;margin-top:1px}',
     '#sg5MapEntryCard .mec-cta{',
     '  display:flex;align-items:center;justify-content:center;gap:5px;width:100%;',
-    '  padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#2F7BF0,#1F6FE5);',
+    '  padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1D5FD0,#174FA8);',
     '  color:#fff;font-size:.76rem;font-weight:900;letter-spacing:-.03em;',
     '}',
     '#sg5MapEntryCard .mec-cta i{font-style:normal;font-size:.9rem;line-height:1;opacity:.9}',

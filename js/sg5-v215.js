@@ -269,7 +269,7 @@
     '.v215-auth-mini svg{width:18px;height:18px;color:#0B7A55;flex:0 0 18px;}',
     '.v215-auth-mini span{min-width:0;}',
     '.v215-auth-mini b{display:block;font-size:.74rem;font-weight:900;letter-spacing:-.02em;}',
-    '.v215-auth-mini em{display:block;margin-top:1px;font-style:normal;font-size:.66rem;font-weight:600;color:var(--muted,#6B7A90);}',
+    '.v215-auth-mini em{display:block;margin-top:1px;font-style:normal;font-size:11px;font-weight:600;color:var(--muted,#6B7A90);}',
 
     /* 분류 선택 시트 · 사진 보기 */
     '.v215-sh{position:fixed;inset:0;z-index:5000;display:none;align-items:flex-end;justify-content:center;}',

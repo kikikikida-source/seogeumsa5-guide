@@ -154,18 +154,18 @@
     '.sg5lm{margin:10px 0 0;border:1px solid var(--v5-line,rgba(15,23,42,.1));border-radius:18px;background:var(--v5-bg,#ffffff);padding:14px 13px 12px}',
     '.sg5lm-chips{display:flex;gap:5px;margin-top:9px}',
     '.sg5lm-chip{flex:1 1 0;min-height:34px;border-radius:11px;border:1px solid var(--v5-line,rgba(15,23,42,.1));background:var(--v5-soft,#f6f9fd);color:var(--v5-sub,#54657c);font-family:inherit;font-size:.66rem;font-weight:900;letter-spacing:-.02em;cursor:pointer}',
-    '.sg5lm-chip[aria-pressed="true"]{background:var(--v5-brand,#1688F0);border-color:var(--v5-brand,#1688F0);color:#fff}',
-    'html[data-theme="dark"] .sg5lm-chip[aria-pressed="true"]{color:#04121f}',
+    '.sg5lm-chip[aria-pressed="true"]{background:#0B5FBD;border-color:#0B5FBD;color:#fff !important}',
+    'html[data-theme="dark"] .sg5lm-chip[aria-pressed="true"]{background:#5FB0FF;border-color:#5FB0FF;color:#04121f !important}',
     '.sg5lm-big{display:flex;align-items:baseline;gap:5px;margin-top:10px}',
     '.sg5lm-big b{font-size:1.5rem;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--v5-ink,#0f172a);font-variant-numeric:tabular-nums}',
     '.sg5lm-big span{font-size:.62rem;font-weight:800;color:var(--v5-sub,#54657c)}',
     '.sg5lm-bar{display:flex;width:100%;height:26px;margin-top:8px;border-radius:8px;overflow:hidden;background:var(--v5-soft,#f6f9fd)}',
-    '.sg5lm-bar i{position:relative;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.55rem;font-weight:900;color:#fff;letter-spacing:-.02em;overflow:hidden}',
+    '.sg5lm-bar i{position:relative;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:900;color:#fff;letter-spacing:-.02em;overflow:hidden}',
     '.sg5lm-map{display:block;width:100%;height:auto;margin-top:9px;border-radius:10px;overflow:hidden}',
     '.sg5lm-map rect{stroke:var(--v5-bg,#ffffff);stroke-width:1.6}',
-    '.sg5lm-map .t{font-size:9px;font-weight:900;fill:#fff;font-family:inherit;letter-spacing:-.03em}',
-    '.sg5lm-map .s{font-size:7.4px;font-weight:800;fill:rgba(255,255,255,.85);font-family:inherit;letter-spacing:-.02em}',
-    '.sg5lm-leg{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:9px;font-size:.58rem;font-weight:800;color:var(--v5-sub,#54657c)}',
+    '.sg5lm-map .t{font-size:11px;font-weight:900;fill:#fff;font-family:inherit;letter-spacing:-.03em}',
+    '.sg5lm-map .s{font-size:10.5px;font-weight:800;fill:#fff;font-family:inherit;letter-spacing:-.02em}',
+    '.sg5lm-leg{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:9px;font-size:11px;font-weight:800;color:var(--v5-sub,#54657c)}',
     '.sg5lm-leg span{display:inline-flex;align-items:center;gap:4px}',
     '.sg5lm-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}',
     '.sg5lm-leg b{color:var(--v5-ink,#0f172a);font-weight:900;font-variant-numeric:tabular-nums}',
@@ -743,11 +743,11 @@
         lead: '단독주택이 <b>63.6%</b> — 도로가 21.3%입니다.',
         big: { v: '121,542', u: '㎡', s: '단독주택 · 63.6%' },
         items: [
-          { k: '단독주택', v: 121542, c: '#1688F0' },
-          { k: '도로', v: 40726, c: '#5FB0FF' },
-          { k: '기타', v: 16511, c: '#9CC9F5' },
-          { k: '근생', v: 7243, c: '#7B6BD6' },
-          { k: '공동주택', v: 5028, c: '#A597F0' }
+          { k: '단독주택', v: 121542, c: '#0B5FBD', fg: '#fff' },
+          { k: '도로', v: 40726, c: '#5FB0FF', fg: '#04121f' },
+          { k: '기타', v: 16511, c: '#9CC9F5', fg: '#04121f' },
+          { k: '근생', v: 7243, c: '#6E5CCE', fg: '#fff' },
+          { k: '공동주택', v: 5028, c: '#A597F0', fg: '#04121f' }
         ]
       },
       use: {
@@ -755,10 +755,10 @@
         lead: '제3종일반주거가 <b>60.9%</b>, 준주거가 35.7%입니다.',
         big: { v: '116,318', u: '㎡', s: '제3종일반주거 · 60.9%' },
         items: [
-          { k: '제3종일반주거', v: 116318, c: '#1FA34A' },
-          { k: '준주거', v: 68222, c: '#48C97C' },
-          { k: '제2종일반주거', v: 6362, c: '#C0871A' },
-          { k: '자연녹지', v: 148, c: '#9FAEBF' }
+          { k: '제3종일반주거', v: 116318, c: '#1FA34A', fg: '#04121f' },
+          { k: '준주거', v: 68222, c: '#48C97C', fg: '#04121f' },
+          { k: '제2종일반주거', v: 6362, c: '#C0871A', fg: '#04121f' },
+          { k: '자연녹지', v: 148, c: '#9FAEBF', fg: '#04121f' }
         ]
       },
       own: {
@@ -766,10 +766,10 @@
         lead: '개인 <b>73.4%</b>, 국공유지가 24.7%입니다.',
         big: { v: '47,203', u: '㎡', s: '국공유지 · 24.7%' },
         items: [
-          { k: '개인', v: 140243, c: '#1688F0' },
-          { k: '국공유지', v: 47203, c: '#C05A21' },
-          { k: '법인', v: 2570, c: '#9CC9F5' },
-          { k: '기타', v: 1034, c: '#C9D6E4' }
+          { k: '개인', v: 140243, c: '#0B5FBD', fg: '#fff' },
+          { k: '국공유지', v: 47203, c: '#B55320', fg: '#fff' },
+          { k: '법인', v: 2570, c: '#9CC9F5', fg: '#04121f' },
+          { k: '기타', v: 1034, c: '#C9D6E4', fg: '#04121f' }
         ]
       }
     }
@@ -802,11 +802,16 @@
     var out = cells.map(function (c) {
       var w = Math.max(0, c.w - pad * 2), h = Math.max(0, c.h - pad * 2);
       var p = pct(c.it.v, LAND.total);
-      var showT = w > 54 && h > 20;
-      var showS = w > 54 && h > 34;
+      var fg = c.it.fg || '#fff';
+      var pctTxt = p.toFixed(1) + '%';
+      /* 11px / 10.5px 글자가 블록 안에 들어갈 때만 라벨을 그린다 — 좁은 칸은 범례에 맡김 */
+      var showT = h > 20 && w > (c.it.k.length * 11 * 0.85) + 12;
+      var showS = h > 33 && w > (pctTxt.length * 10.5 * 0.78) + 11;
+      var tx = (c.x + pad + 6).toFixed(1);
+      var tyT = showS ? (c.y + pad + 14) : (c.y + pad + h / 2 + 4);
       return '<rect x="' + (c.x + pad) + '" y="' + (c.y + pad) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + c.it.c + '"/>'
-        + (showT ? '<text class="t" x="' + (c.x + pad + 6) + '" y="' + (c.y + pad + 14) + '">' + esc(c.it.k) + '</text>' : '')
-        + (showS ? '<text class="s" x="' + (c.x + pad + 6) + '" y="' + (c.y + pad + 25) + '">' + p.toFixed(1) + '%</text>' : '');
+        + (showT ? '<text class="t" x="' + tx + '" y="' + tyT.toFixed(1) + '" style="fill:' + fg + '">' + esc(c.it.k) + '</text>' : '')
+        + (showS ? '<text class="s" x="' + tx + '" y="' + (c.y + pad + 25) + '" style="fill:' + fg + '">' + pctTxt + '</text>' : '');
     }).join('');
     return '<svg class="sg5lm-map" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
       + esc(items.map(function (i) { return i.k + ' ' + n0(i.v) + '제곱미터'; }).join(', ')) + '">' + out + '</svg>';
@@ -819,7 +824,7 @@
     }).join('');
     var bar = s.items.map(function (i) {
       var p = pct(i.v, LAND.total);
-      return '<i style="background:' + i.c + ';width:' + p.toFixed(2) + '%">' + (p >= 12 ? Math.round(p) + '%' : '') + '</i>';
+      return '<i style="background:' + i.c + ';color:' + (i.fg || '#fff') + ';width:' + p.toFixed(2) + '%">' + (p >= 12 ? Math.round(p) + '%' : '') + '</i>';
     }).join('');
     var leg = s.items.map(function (i) {
       return '<span><i style="background:' + i.c + '"></i>' + esc(i.k) + ' <b>' + pct(i.v, LAND.total).toFixed(1) + '%</b></span>';
@@ -849,7 +854,7 @@
     if (big) big.innerHTML = '<b>' + s.big.v + '</b><u>' + s.big.u + '</u><em>' + s.big.s + '</em>';
     if (bar) bar.innerHTML = s.items.map(function (i) {
       var p = pct(i.v, LAND.total);
-      return '<i style="background:' + i.c + ';width:' + p.toFixed(2) + '%">' + (p >= 12 ? Math.round(p) + '%' : '') + '</i>';
+      return '<i style="background:' + i.c + ';color:' + (i.fg || '#fff') + ';width:' + p.toFixed(2) + '%">' + (p >= 12 ? Math.round(p) + '%' : '') + '</i>';
     }).join('');
     if (map) map.innerHTML = mapSvg(s.items);
     if (leg) leg.innerHTML = s.items.map(function (i) {

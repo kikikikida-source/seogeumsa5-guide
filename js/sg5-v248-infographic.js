@@ -153,6 +153,7 @@ html[data-theme="dark"] .a248-rvg-track .mk i { background: #1c1c1e; border-colo
 .a248-rvg-track .mk em { position: absolute; top: 19px; left: 50%; transform: translateX(-50%); font-style: normal;
   font-size: .58rem; font-weight: 900; color: var(--a248-sub); white-space: nowrap; }
 .a248-rvg-track .mk.on em { color: var(--a248-blue); }
+html[data-theme="light"] .a248-rvg-track .mk.on em { color: #0B5FBD; }
 .a248-rvg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
 .a248-rvg-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 12px;
   background: var(--a248-soft); }

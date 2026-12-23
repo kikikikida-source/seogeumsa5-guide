@@ -412,6 +412,8 @@
       margin-top: 3px;
     }
 
+    :root[data-theme="dark"] .calc-box-sub { color: #9CC8FF; }
+
     .ratio-explain {
       margin-top: 16px;
       background: var(--card-tint);
@@ -18567,7 +18569,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
   padding: 8px 15px;
   border: 0;
   border-radius: 11px;
-  background: linear-gradient(135deg, #2F7BF0 0%, #1688F0 100%);
+  background: linear-gradient(135deg, #0A55A8 0%, #0B5FBD 100%);
   color: #fff;
   font-family: inherit;
   font-size: 0.78rem;

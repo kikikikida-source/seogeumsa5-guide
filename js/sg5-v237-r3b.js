@@ -281,12 +281,12 @@
     '.v237-glass-row{display:block;padding:11px 12px 13px}',
     '.v237-glass-row-t{display:flex;align-items:center;gap:7px;font-size:.7rem;font-weight:800;color:var(--sky-ink);letter-spacing:-.02em}',
     '.v237-glass-row-t .sg5-set-ic{color:var(--sky-cyan)}',
-    '.v237-glass-val{margin-left:auto;font-size:.62rem;font-weight:800;color:var(--sky-cyan-deep);font-variant-numeric:tabular-nums;white-space:nowrap}',
-    '.v237-glass-sub{margin:4px 0 0;font-size:.58rem;font-weight:600;color:var(--sky-ink-3);line-height:1.5;word-break:keep-all}',
-    '.v237-glass-scale{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:.55rem;font-weight:800;color:var(--sky-ink-3)}',
+    '.v237-glass-val{margin-left:auto;font-size:11px;font-weight:800;color:var(--sky-cyan-deep);font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.v237-glass-sub{margin:4px 0 0;font-size:11px;font-weight:600;color:var(--sky-ink-3);line-height:1.5;word-break:keep-all}',
+    '.v237-glass-scale{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:11px;font-weight:800;color:var(--sky-ink-3)}',
     '.v237-glass-prev{position:relative;margin-top:10px;height:78px;border-radius:14px;overflow:hidden;border:1px solid var(--sky-line);background-image:linear-gradient(120deg,#0EA5E9 0%,#0284C7 40%,#7C3AED 100%);display:flex;align-items:center;justify-content:center}',
     '.v237-glass-prev i{position:absolute;inset:8px;border-radius:10px;border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.66rem;font-weight:900;color:#0B1B33;transition:background .2s ease}',
-    '.v237-glass-note{margin:8px 0 0;font-size:.56rem;font-weight:600;color:var(--sky-ink-3);line-height:1.5;word-break:keep-all}',
+    '.v237-glass-note{margin:8px 0 0;font-size:11px;font-weight:600;color:var(--sky-ink-3);line-height:1.5;word-break:keep-all}',
 
     /* 유리 질감 — 실제 표면 연결 (값은 JS가 --sg5-glass-alpha / --sg5-glass-tint 로 넣는다) */
     'html:root{--sg5-glass-alpha:1;--sg5-glass-tint:0;--sg5-glass-tint-clr:rgba(14,165,233,0);--sg5-glass-solid:#FFFFFF;--sg5-glass-blur:0px}',

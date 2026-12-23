@@ -75,8 +75,8 @@ html:root[data-theme] body #scheduleCal.ica-narrow .ica-it b { font-size: 9px !i
 /* 설정 글라스 슬라이더 라벨·전체 메뉴 긴 이름 — 10px 미만 정리 */
 html:root[data-theme] body .v237-glass-scale,
 html:root[data-theme] body .v237-glass-note,
-html:root[data-theme] body .v237-glass-sub { font-size: 10px !important; line-height: 1.45 !important; }
-html:root[data-theme] body .an-q-l { font-size: 10px !important; }
+html:root[data-theme] body .v237-glass-sub { font-size: 11px !important; line-height: 1.45 !important; }
+html:root[data-theme] body .an-q-l { font-size: 11px !important; }
 
 /* ══ ③ 사업 현황 — 주황 배지·일요일·파란 버튼 AA ════════════════════════════ */
 html:root[data-theme="light"] body #progress .step.current .step-sub { color: #B45309 !important; }
