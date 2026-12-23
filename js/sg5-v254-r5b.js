@@ -222,6 +222,7 @@
     '.sg5sc-two{margin-top:2px}',
     '.sg5sc-two .sg5sc-bar{margin-top:5px}',
     '.sg5lm-link,.sg5sc-link{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:42px;margin-top:8px;border-radius:12px;border:1px solid var(--v5-line,rgba(15,23,42,.12));background:var(--v5-soft,#f6f9fd);color:var(--v5-brand,#1688F0);font-family:inherit;font-size:.7rem;font-weight:900;letter-spacing:-.02em;cursor:pointer}',
+    'html[data-theme="dark"] .sg5lm-link,html[data-theme="dark"] .sg5sc-link{background:#1D2A3B;border-color:#2E4159;color:#9CC8FF}',
 
     /* ③ 일정 구독 */
     '.sg5fd-row{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 11px;border-radius:14px;border:1px solid rgba(22,136,240,.18);background:rgba(22,136,240,.07)}',

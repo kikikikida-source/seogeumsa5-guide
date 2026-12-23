@@ -190,7 +190,7 @@
     '.v223-seg.v223-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}',
     '.v223-types>button{padding:7px 2px 6px;min-height:48px;line-height:1.2}',
     '.v223-types>button b{display:block;font-size:.74rem;font-weight:900;letter-spacing:-.03em}',
-    '.v223-types>button span{display:block;font-size:.56rem;font-weight:700;opacity:.78;margin-top:1px;white-space:nowrap}',
+    '.v223-types>button span{display:block;font-size:.56rem;font-weight:700;opacity:1;margin-top:1px;white-space:nowrap}',
     '.v223-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-ink);font-family:inherit;font-size:.76rem;font-weight:900;letter-spacing:-.03em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--sg5-spring,ease),background .2s ease}',
     '.v223-btn:active{transform:scale(.97)}',
     '.v223-btn.pri{background:var(--v5-brand);border-color:var(--v5-brand);color:#fff;box-shadow:0 6px 16px -10px rgba(22,136,240,.9)}',

@@ -174,8 +174,9 @@ html:root body .v260-f input::placeholder{ font-weight: 700; color: #A8B2BE; }
 html:root body .v260-mini{
   display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 0 9px; min-height: 28px;
   border-radius: 999px; border: 1px dashed var(--v5-line, rgba(15,23,42,.18)); background: transparent;
-  color: var(--v5-brand, #1688F0); font: inherit; font-size: .54rem; font-weight: 900; cursor: pointer;
+  color: #0B5FBD; font: inherit; font-size: .68rem; font-weight: 900; cursor: pointer;
 }
+html[data-theme="dark"] body .v260-mini{ color: #7FB9FF; }
 html:root body .v260-note{
   margin: 8px 0 0; font-size: .56rem; font-weight: 700; line-height: 1.55;
   color: var(--v5-sub, #54657c); word-break: keep-all;
@@ -268,12 +269,12 @@ html[data-theme="dark"] body .v260-w-in input{ background: #1B2027; border-color
 html:root body .v260-total{
   margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 13px; border-radius: 16px; color: #fff;
-  background: linear-gradient(135deg, #1688F0, #0B63C4);
+  background: linear-gradient(135deg, #0B63C4, #084B96);
   box-shadow: 0 8px 18px rgba(10,61,120,.18);
 }
-html:root body .v260-total span{ font-size: .6rem; font-weight: 800; letter-spacing: -.02em; opacity: .92; }
+html:root body .v260-total span{ font-size: .6rem; font-weight: 800; letter-spacing: -.02em; opacity: 1; }
 html:root body .v260-total b{ font-size: 1.3rem; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-html:root body .v260-total b small{ font-size: .6rem; font-weight: 800; opacity: .9; margin-left: 2px; }
+html:root body .v260-total b small{ font-size: .6rem; font-weight: 800; opacity: 1; margin-left: 2px; }
 html:root body .v260-tbl{ width: 100%; margin-top: 9px; border-collapse: collapse; font-size: .54rem; font-weight: 700; }
 html:root body .v260-tbl th, html:root body .v260-tbl td{ padding: 5px 3px; border-top: 1px solid var(--v5-line, rgba(15,23,42,.08)); text-align: right; color: var(--v5-sub, #54657c); font-variant-numeric: tabular-nums; }
 html:root body .v260-tbl th{ font-weight: 900; color: var(--v5-ink, #0f172a); }
@@ -716,7 +717,7 @@ html:root body .v260-tel{ font-variant-numeric: tabular-nums; letter-spacing: .0
       : '노임·차량 운임을 넣으면 계산됩니다');
     set('v260TcpDepV', wonWon(r.deposit), 'v260-w-v' + (r.deposit ? '' : ' is-zero'));
     var tot = $('v260TcpTotal');
-    if (tot) tot.innerHTML = '<span>받을 돈 합계<br><small style="opacity:.8;font-weight:700">' + (TCP.example ? '예시 금액 포함' : '내가 넣은 금액 기준') + '</small></span>'
+    if (tot) tot.innerHTML = '<span>받을 돈 합계<br><small style="opacity:1;font-weight:700">' + (TCP.example ? '예시 금액 포함' : '내가 넣은 금액 기준') + '</small></span>'
       + '<b>' + (r.total ? wonMan(r.total) + ' <small>원</small>' : '0 <small>원</small>') + '</b>';
 
     /* 합계에 들어간 항목을 한 줄로 */

@@ -213,7 +213,7 @@ html[data-theme="dark"] #infoGraphic .ig-btn { background: rgba(10,132,255,.18);
 #infoGraphic .ig-wr { position: relative; }
 #infoGraphic .ig-wr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 7px; }
 #infoGraphic .ig-wr-top .ig-k { font-size: .71rem; color: var(--ig-sub); min-width: 0; }
-#infoGraphic .ig-wr-top .ig-k i { font-style: normal; font-size: .62rem; color: var(--ig-sub); opacity: .78; margin-left: 5px; font-weight: 600; }
+#infoGraphic .ig-wr-top .ig-k i { font-style: normal; font-size: .62rem; color: var(--ig-sub); opacity: 1; margin-left: 5px; font-weight: 600; }
 #infoGraphic .ig-wr-top .ig-v { font-size: .84rem; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
 #infoGraphic .ig-wbar {
   position: relative; height: 8px; border-radius: 999px; background: var(--ig-track);

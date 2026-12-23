@@ -2742,8 +2742,8 @@
       overflow: hidden;
       transition: width 0.45s ease;
     }
-    .gauge-seg.right { background: linear-gradient(90deg, #0EA5E9 0%, #0284C7 100%); color: #0A1F44; }
-    .gauge-seg.pay { background: linear-gradient(90deg, #f87171 0%, #dc2626 100%); color: #ffffff; }
+    .gauge-seg.right { background: linear-gradient(90deg, #38BDF8 0%, #0EA5E9 100%); color: #0A1F44; }
+    .gauge-seg.pay { background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%); color: #ffffff; }
     .gauge-legend {
       display: flex;
       flex-wrap: wrap;
@@ -6373,6 +6373,7 @@
       line-height: 1.5;
     }
     .ft-gz span b { font-size: 0.82rem; font-weight: 800; color: var(--gold); }
+    :root[data-theme="dark"] #fortune .ft-gz span b { color: #9CC8FF; }
     .ft-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 8px; min-width: 0; }
     .ft-line:last-child { margin-bottom: 0; }
     .ft-line-k {
@@ -14298,6 +14299,9 @@ html:root[data-theme] .an-quick-all-btn::after {
     .sg5-sns-google {
       background: #ffffff; color: #191f28; border: 1px solid rgba(148, 163, 184, 0.45);
     }
+    :root[data-theme="dark"] #sg5AuthModal .sg5-sns-google {
+      background: #1F2328; color: #E8EAED; border-color: #3C4043;
+    }
     .sg5-auth-msg {
       margin-top: 10px; padding: 9px 11px; border-radius: 10px;
       font-size: 0.78rem; line-height: 1.45; display: none;
@@ -17720,6 +17724,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
     background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
     font-size: 0.74rem; font-weight: 700; cursor: pointer; vertical-align: middle;
   }
+  :root[data-theme="dark"] #loungeDirections .sg5-dir-zoom-pill { background: #1D2A3B; color: #9CC8FF; border-color: #2E4159; }
   .sg5-dir-svg-wrap {
     position: relative; cursor: zoom-in; border-radius: 12px; overflow: hidden;
   }

@@ -106,7 +106,7 @@ html[data-theme="dark"] .v242-btn.is-main{color:#05121F}
 .v242-eq>div span{display:block;margin-top:2px;font-size:.54rem;font-weight:800;color:var(--sky-ink-3);letter-spacing:-.01em;word-break:keep-all}
 .v242-eq>div.is-sum{background:var(--sky-pill-bg);border-color:transparent}
 .v242-eq>div.is-sum b{color:var(--sky-pill-fg)}
-.v242-eq>div.is-sum span{color:var(--sky-pill-fg);opacity:.72}
+.v242-eq>div.is-sum span{color:var(--sky-pill-fg);opacity:1}
 .v242-eq>i{flex:0 0 auto;font-style:normal;font-size:.66rem;font-weight:900;color:var(--sky-ink-3);padding-bottom:12px}
 .v242-field{margin-top:12px}
 .v242-field:first-of-type{margin-top:10px}
