@@ -54,6 +54,9 @@
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-more{flex:0 0 auto;margin-right:1px;font-size:11px !important;font-weight:800 !important;letter-spacing:-.02em;color:var(--v545-dim,#636366) !important;white-space:nowrap;font-variant-numeric:tabular-nums;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-chev{flex:0 0 auto;font-size:15px !important;line-height:1;color:var(--v545-dim,#636366) !important;}
 
+/* v547 · 헤더 알림 숫자 배지 — 흰 글씨 AA(4.99:1) + 최소 11px (기존 #ef4444 3.76:1·10.5px) */
+html:root[data-theme] .sg5-bell-badge{background:#D32F2F !important;font-size:11px !important;line-height:16px !important;}
+
 /* v547 · 홈의 별도 '인기' 띠(#sg5RankBar)는 숨긴다 — 통합 티커로 합침 */
 :root[data-theme] #pane-home #sg5RankBar,#sg5RankBar{display:none !important;}
 
