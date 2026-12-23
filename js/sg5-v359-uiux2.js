@@ -457,6 +457,8 @@
       if (e.childElementCount) continue;
       /* v430 · 부산 부동산 히트맵은 자체 타이포·팔레트를 쓴다 */
       if (e.closest && e.closest('#sg5MarketDataAnalysis .mda-tree')) continue;
+      /* v538 · 계산기 통합 카드 2단 탭(.v329-seg)은 활성 파랑/비활성 회색을 CSS 로만 정한다 */
+      if (e.closest && e.closest('.v329-seg')) continue;
       if (e.namespaceURI && e.namespaceURI.indexOf('svg') >= 0) continue;
       var tag = e.tagName;
       if (tag === 'SVG' || tag === 'PATH' || tag === 'TEXT' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') continue;

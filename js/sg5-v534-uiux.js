@@ -54,16 +54,40 @@
 
   var D = document, W = window;
   var qRaw = '';
+  var wasActive = false;
+  var jumpUntil = 0;
 
   /* ── 0-1) 스타일 ─────────────────────────────────────────────────────── */
   var CSS = [
     /* ── ③ 설정 상단 검색창 + 구역 점프 칩 (sticky) ─────────────────────── */
+    'html:root[data-theme] body #sg5SettingsBackdrop { overflow-anchor: none !important; }',
     'html:root[data-theme] body #sg5SettingsBackdrop #v534SearchWrap {',
     '  position: sticky !important; top: 0 !important; z-index: 40 !important;',
-    '  margin: 0 0 12px !important; padding: 8px 14px 10px !important;',
+    '  margin: 0 0 12px !important; padding: 6px 14px 6px !important;',
     '  background: #F2F2F7 !important;',
     '  box-shadow: 0 .5px 0 rgba(60,60,67,.14);',
     '  box-sizing: border-box;',
+    '}',
+    /* v538 — 슬림 고정 머리줄: ‹ 뒤로가기 + 설정 제목 + 검색창 한 줄(44px), 점프 칩은 스크롤 시 접힘 */
+    '#v534SearchWrap .v534-toprow { display: flex; align-items: center; gap: 6px; min-height: 44px; }',
+    'html:root[data-theme] body #sg5SettingsBackdrop .sg5-set-top { display: none !important; }',
+    'html:root[data-theme] body #sg5SettingsBackdrop #v534SearchWrap .v534-toprow .sg5-set-back {',
+    '  flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0;',
+    '  display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent;',
+    '  color: #1C1C1E; font-size: 1.7rem; line-height: 1; cursor: pointer;',
+    '}',
+    'html:root[data-theme="dark"] body #sg5SettingsBackdrop #v534SearchWrap .v534-toprow .sg5-set-back { color: #F2F2F7; }',
+    'html:root[data-theme] body #sg5SettingsBackdrop #v534SearchWrap .v534-toprow .sg5-set-title {',
+    '  flex: 0 0 auto; margin: 0 !important; padding: 0 !important;',
+    '  font-size: 17px !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.02em !important; white-space: nowrap;',
+    '}',
+    'html:root[data-theme] body #sg5SettingsBackdrop #v534SearchWrap .v534-search-box { flex: 1 1 auto; min-width: 0; }',
+    'html:root[data-theme] body #sg5SettingsBackdrop #v534Jump {',
+    '  max-height: 44px; opacity: 1; visibility: visible;',
+    '  transition: opacity .14s ease;',
+    '}',
+    'html:root[data-theme] body #sg5SettingsBackdrop #v534SearchWrap.is-stuck:not(.is-focus) #v534Jump {',
+    '  max-height: 0 !important; opacity: 0 !important; visibility: hidden !important; margin-top: 0 !important; padding: 0 !important; pointer-events: none !important;',
     '}',
     'html:root[data-theme="dark"] body #sg5SettingsBackdrop #v534SearchWrap { background: #0E1014 !important; box-shadow: 0 .5px 0 rgba(255,255,255,.10); }',
     'html:root[data-theme="light"] body #sg5SettingsBackdrop.is-open { background: #F2F2F7 !important; }',
@@ -164,7 +188,8 @@
     'html:root[data-theme="dark"] body #sg5SettingsBackdrop #v534NoRes { background: #1C1C1E; box-shadow: none; }',
     'html:root[data-theme] body #sg5SettingsBackdrop #v534NoRes[hidden] { display: none !important; }',
     '#v534NoRes b { font-size: 15px; font-weight: 700; color: #1C1C1E; letter-spacing: -.01em; }',
-    '#v534NoRes span { font-size: 12.5px; font-weight: 500; color: #8E8E93; line-height: 1.5; }',
+    '#v534NoRes span { font-size: 12.5px; font-weight: 500; color: #5A6572; line-height: 1.5; }',
+    'html:root[data-theme="dark"] #v534NoRes span { color: #9AA3AF; }',
     'html:root[data-theme="dark"] #v534NoRes b { color: #F2F2F7; }',
     '#v534NoRes button {',
     '  margin-top: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;',
@@ -220,7 +245,7 @@
     }
   }
 
-  /* ── ③ 검색창 + 점프 칩 ─────────────────────────────────────────────── */
+  /* ── ③ 검색창 + 점프 칩 ────────────────────────────────────────────── */
   function ensureSearchWrap(inner) {
     var wrap = $('v534SearchWrap');
     if (!wrap) {
@@ -228,25 +253,109 @@
       wrap.id = 'v534SearchWrap';
       wrap.className = 'v534-search-wrap';
       wrap.innerHTML =
-        '<div class="v534-search-box">'
+        '<div class="v534-toprow">'
+        + '<div class="v534-search-box">'
         + '<svg class="v534-search-ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>'
         + '<input id="v534SearchInput" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="설정 검색 (예: 알림, 유리, 글자)" aria-label="설정 검색">'
         + '<button type="button" id="v534SearchClear" aria-label="검색어 지우기" hidden>✕</button>'
         + '</div>'
+        + '</div>'
         + '<div class="v534-jump" id="v534Jump" role="group" aria-label="설정 구역 바로 가기">'
         + '<button type="button" class="v534-chip" data-v534-go="member">회원·단지</button>'
+        + '<button type="button" class="v534-chip" data-v534-go="own">조합원 인증</button>'
         + '<button type="button" class="v534-chip" data-v534-go="screen">화면·글씨</button>'
         + '<button type="button" class="v534-chip" data-v534-go="alert">알림</button>'
         + '<button type="button" class="v534-chip" data-v534-go="app">앱·공유</button>'
         + '<button type="button" class="v534-chip" data-v534-go="center">안내센터</button>'
         + '<button type="button" class="v534-chip" data-v534-go="data">데이터</button>'
+        + '<button type="button" class="v534-chip" data-v534-go="service">서비스 정보</button>'
         + '</div>';
       var title = inner.querySelector('.sg5-set-title');
       if (title && title.parentNode === inner) inner.insertBefore(wrap, title.nextSibling);
-      else inner.insertBefore(wrap, inner.firstChild);
+      else {
+        var top = inner.querySelector(':scope > .sg5-set-top');
+        if (top && top.parentNode === inner) inner.insertBefore(wrap, top.nextSibling);
+        else inner.insertBefore(wrap, inner.firstChild);
+      }
     }
     bindSearch();
+    safe(ensureTopbar);
+    keepJumpChips();
     return wrap;
+  }
+
+  /* v534 가 처음 박은 점프 칩 6개만 있을 때 새 2개(조합원 인증 · 서비스 정보)를 덧붙인다 */
+  function keepJumpChips() {
+    var jump = $('v534Jump');
+    if (!jump) return;
+    if (jump.querySelector('[data-v534-go="own"]')) return;
+    var mk = function (key, label) {
+      var b = D.createElement('button');
+      b.type = 'button'; b.className = 'v534-chip';
+      b.setAttribute('data-v534-go', key); b.textContent = label;
+      return b;
+    };
+    var own = mk('own', '조합원 인증'), svc = mk('service', '서비스 정보');
+    var after = jump.querySelector('[data-v534-go="member"]');
+    if (after && after.nextSibling) jump.insertBefore(own, after.nextSibling); else jump.insertBefore(own, jump.firstChild);
+    jump.appendChild(svc);
+  }
+
+  /* v538 — 고정 머리줄: 원래 상단에 따로 있던 ‹ 뒤로가기 버튼과 “설정” 제목을 검색줄 왼쪽으로 들인다 */
+  function ensureTopbar() {
+    var wrap = $('v534SearchWrap');
+    if (!wrap) return;
+    var row = wrap.querySelector('.v534-toprow');
+    var sb = wrap.querySelector('.v534-search-box');
+    if (!row) {
+      row = D.createElement('div');
+      row.className = 'v534-toprow';
+      wrap.insertBefore(row, sb || wrap.firstChild);
+      if (sb) row.appendChild(sb);
+    }
+    if (row.getAttribute('data-v538') === '1') return;
+    row.setAttribute('data-v538', '1');
+    var back = $('sg5SetCloseBtn');
+    if (back && back.parentNode !== row) {
+      row.insertBefore(back, row.firstChild);
+    }
+    var title = $('sg5SettingsBackdrop') ? $('sg5SettingsBackdrop').querySelector('.sg5-set-title') : null;
+    if (title && title.parentNode !== row) {
+      if (sb && sb.parentNode === row) row.insertBefore(title, sb); else row.appendChild(title);
+    }
+  }
+
+  /* v538 — 스크롤이 내려가면 점프 칩 줄을 접어 고정 머리줄을 44px 한 줄(≈56px)로 유지.
+     머리줄 높이가 바뀌면 보이던 내용이 튀지 않게 scrollTop 을 같은 만큼 보정한다.
+     (90/30px 히스테리시스로 경계에서 접쨀다 펼쳤다 하지 않게) */
+  function setWrapCls(w, cls, on, compensate) {
+    if (!w || w.classList.contains(cls) === on) return;
+    var bd = $('sg5SettingsBackdrop');
+    var h0 = w.getBoundingClientRect().height;
+    w.classList.toggle(cls, on);
+    var h1 = w.getBoundingClientRect().height;
+    var dh = h1 - h0;
+    if (compensate && bd && Math.abs(dh) > 0.5 && bd.scrollTop > 0) {
+      try { bd.scrollTop = Math.max(0, bd.scrollTop + dh); } catch (e) {}
+    }
+  }
+  function syncStuck() {
+    var bd = $('sg5SettingsBackdrop'), wrap = $('v534SearchWrap');
+    if (!bd || !wrap) return;
+    if (Date.now() < jumpUntil) return;   /* 점프 칩 이동 중에는 접힌 상태를 유지 */
+    var s = bd.scrollTop;
+    var stuck = wrap.classList.contains('is-stuck');
+    if (!stuck && s > 90) setWrapCls(wrap, 'is-stuck', true, true);
+    else if (stuck && s < 30) setWrapCls(wrap, 'is-stuck', false, true);
+  }
+  function wireScroll() {
+    var bd = $('sg5SettingsBackdrop'), wrap = $('v534SearchWrap');
+    if (!bd || !wrap) return;
+    if (!bd.__v534scroll) {
+      bd.__v534scroll = 1;
+      bd.addEventListener('scroll', function () { syncStuck(); }, { passive: true });
+    }
+    syncStuck();
   }
 
   function bindSearch() {
@@ -257,6 +366,16 @@
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); try { inp.blur(); } catch (e2) {} }
       else if (e.key === 'Escape') { qRaw = ''; inp.value = ''; applyFilter(); }
+    });
+    inp.addEventListener('focus', function () {
+      var w = $('v534SearchWrap'); if (w) w.classList.add('is-focus');
+    });
+    inp.addEventListener('blur', function () {
+      /* 점프 칩을 누르는 사이 blur 가 먼저 와도 클릭이 끝날 때까지 잠시 펼침을 유지 */
+      setTimeout(function () {
+        var w = $('v534SearchWrap');
+        if (w && D.activeElement !== inp) setWrapCls(w, 'is-focus', false, true);
+      }, 260);
     });
     var clr = $('v534SearchClear');
     if (clr) clr.addEventListener('click', function () {
@@ -270,28 +389,56 @@
       var sec = secByKey(c.getAttribute('data-v534-go'));
       if (!sec) return;
       if (qRaw) { qRaw = ''; inp.value = ''; applyFilter(); }
+      try { inp.blur(); } catch (e3) {}
+      /* 스크롤 전에 칩 줄을 먼저 접어 두어 이동 중 레이아웃이 튀지 않게 */
+      var w0 = $('v534SearchWrap');
+      if (w0) {
+        if (w0.classList.contains('is-focus')) setWrapCls(w0, 'is-focus', false, false);
+        if (!w0.classList.contains('is-stuck')) setWrapCls(w0, 'is-stuck', true, false);
+      }
       scrollToSec(sec);
+      jumpUntil = Date.now() + 1000;
+      setTimeout(function () { syncStuck(); }, 1050);
       try { if (W.SG5 && typeof W.SG5.haptic === 'function') W.SG5.haptic(); } catch (e2) {}
     });
   }
 
   function secByKey(key) {
     if (key === 'member') return findSecByLabel(/회원\s*·\s*내\s*단지/);
+    if (key === 'own') return $('ownSetSec') || findSecByLabel(/조합원\s*인증/);
     if (key === 'screen') return $('v534SecScreen');
     if (key === 'alert') return $('v534SecAlert');
     if (key === 'app') return $('v534SecApp');
     if (key === 'center') return findSecByLabel(/안내센터/);
     if (key === 'data') return $('v184SetSec');
+    if (key === 'service') return findSecByLabel(/서비스\s*정보/);
     return null;
   }
 
   function scrollToSec(sec) {
     var bd = $('sg5SettingsBackdrop');
     if (!bd || !sec) return;
+    /* 스크롤 중에는 점프 칩 줄이 접혀 머리줄 한 줄(44px + 위아래 6px 여백)만 남는다 */
     var wrap = $('v534SearchWrap');
-    var stickyH = wrap ? wrap.getBoundingClientRect().height : 0;
-    var top = sec.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - stickyH - 8;
-    top = Math.max(0, Math.round(top));
+    var stickyH = 56;
+    if (wrap) {
+      var tr = wrap.querySelector('.v534-toprow');
+      if (tr) stickyH = Math.round(tr.getBoundingClientRect().height) + 12;
+      /* 아직 펼쳐져 있으면 접힌 뒤의 내용 위치(높이 차이만큼 올라간다)를 기준으로 잡는다 */
+      var curH = wrap.getBoundingClientRect().height;
+      if (curH > stickyH + 1) {
+        var extra = curH - stickyH;
+        var topE = sec.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - curH - 8;
+        var topC = sec.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - stickyH - 8 - extra;
+        var top = Math.max(0, Math.round(topE <= 90 ? topE : topC));
+        return scrollBd(bd, top);
+      }
+    }
+    var top2 = sec.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - stickyH - 8;
+    top2 = Math.max(0, Math.round(top2));
+    scrollBd(bd, top2);
+  }
+  function scrollBd(bd, top) {
     var reduce = false;
     try {
       var rm = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)');
@@ -551,6 +698,30 @@
   }
 
   /* ── ③ 검색 필터 ────────────────────────────────────────────────────── */
+  /* v538 — 섹션 이름(.sg5-set-label)과 동의어도 함께 찾는다:
+     글씨↔글자 · 조합원↔인증 · 서비스↔버전/정보 */
+  var SYN = {
+    '글씨': ['글자'], '글자': ['글씨'],
+    '조합원': ['인증'], '인증': ['조합원'],
+    '서비스': ['버전', '정보'], '버전': ['서비스', '정보'],
+    '정보': ['서비스', '버전']
+  };
+  function rowMatches(r, q) {
+    var hay = norm(r.textContent).toLowerCase();
+    var sec = r.closest ? r.closest('.sg5-set-sec') : null;
+    if (sec) {
+      var lab = sec.querySelector(':scope > .sg5-set-label');
+      if (lab) hay += ' ' + norm(lab.textContent).toLowerCase();
+    }
+    if (hay.indexOf(q) !== -1) return true;
+    var alts = SYN[q];
+    if (alts) {
+      for (var i = 0; i < alts.length; i++) {
+        if (hay.indexOf(alts[i]) !== -1) return true;
+      }
+    }
+    return false;
+  }
   function applyFilter() {
     var bd = $('sg5SettingsBackdrop');
     var inner = bd ? bd.querySelector('.sg5-set-in') : null;
@@ -558,12 +729,15 @@
     var q = norm(qRaw).toLowerCase();
     var active = !!q;
     var visible = 0;
+    /* v538 — 검색을 시작하면 걸러진 결과를 맨 위부터 보여 준다 */
+    if (active && !wasActive) { try { bd.scrollTop = 0; } catch (e) {} }
+    wasActive = active;
     qsa('.sg5-set-row', inner).forEach(function (r) {
       if (r.closest('#v185SetSec')) return;
       var hide;
       if (!active) hide = false;
       else if (r.id === 'v243QcSetRow') hide = true;
-      else hide = norm(r.textContent).toLowerCase().indexOf(q) < 0;
+      else hide = !rowMatches(r, q);
       if (r.classList.contains('v534-fhide') !== hide) r.classList.toggle('v534-fhide', hide);
       if (active && !hide) visible++;
     });
@@ -599,7 +773,7 @@
       el.id = 'v534NoRes';
       el.className = 'v534-nores';
       el.hidden = true;
-      el.innerHTML = '<b>찾는 설정이 없어요</b><span>다른 낱말로 찾아보거나 검색어를 지워 주세요.</span>'
+      el.innerHTML = '<b>찾는 설정이 없어요</b><span>다른 낱말로 찾아보거나 검색어를 지워 주세요. (예: 글자, 알림, 조합원)</span>'
         + '<button type="button" id="v534NoResClear">검색어 지우기</button>';
       inner.appendChild(el);
     }
@@ -631,6 +805,7 @@
         safe(organize);
         safe(ensureSummary);
         safe(ensureDanger);
+        safe(function () { wireScroll(); });
         safe(applyFilter);
         safe(syncSwitches);
       }

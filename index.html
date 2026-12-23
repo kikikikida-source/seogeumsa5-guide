@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5320">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5380">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v537";
+      window.SG5_BUILD_VERSION = "v538";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -8820,6 +8820,13 @@ window.SG5Share = (function () {
       var q = qEl ? String(qEl.value || '').trim().toLowerCase() : '';
       var curTermEl = document.getElementById('glossTerm');
       var curKey = curTermEl ? curTermEl.textContent : '권리가액';
+      /* v538 — 검색 중에는 분류 칩을 접고 결과 칩 상자도 낮춰 정의 카드가 화면 안에 들어오게 */
+      var catsEl = document.getElementById('glossCats');
+      if (catsEl) {
+        if (q) { catsEl.classList.add('gloss-cats-hide'); catsEl.setAttribute('aria-hidden', 'true'); }
+        else { catsEl.classList.remove('gloss-cats-hide'); catsEl.removeAttribute('aria-hidden'); }
+      }
+      if (box.classList.contains('is-search') !== !!q) box.classList.toggle('is-search', !!q);
 
       var GD = glossAll();
       var keys = Object.keys(GD).filter(function (k) {
@@ -8835,7 +8842,21 @@ window.SG5Share = (function () {
         box.innerHTML = '<span style="font-size:0.82rem;color:var(--muted);padding:4px 2px;">검색 결과가 없습니다.</span>';
         return;
       }
-      var activeKey = keys.indexOf(curKey) !== -1 ? curKey : keys[0];
+      /* v538 — 검색어가 있으면 정확 일치 → 앞부분 일치 → 포함 → 첫 결과 순으로 고른다.
+         예: '비례율'을 치면 쫜에 남은 '권리가액'이 아니라 정확히 '비례율'이 활성이 된다. */
+      var activeKey;
+      if (q) {
+        var exactKey = null, startKey = null, inclKey = null;
+        for (var ki = 0; ki < keys.length; ki++) {
+          var kl = keys[ki].toLowerCase();
+          if (!exactKey && kl === q) exactKey = keys[ki];
+          if (!startKey && kl.indexOf(q) === 0) startKey = keys[ki];
+          if (!inclKey && kl.indexOf(q) !== -1) inclKey = keys[ki];
+        }
+        activeKey = exactKey || startKey || inclKey || keys[0];
+      } else {
+        activeKey = keys.indexOf(curKey) !== -1 ? curKey : keys[0];
+      }
       keys.forEach(function (k) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -8846,6 +8867,16 @@ window.SG5Share = (function () {
         box.appendChild(b);
       });
       if (activeKey !== curKey) showTerm(activeKey);
+      /* 검색 중 정의 카드가 화면 아래로 완전히 밀렸을 때만 최소한으로 끌어올린다 */
+      if (q) {
+        try {
+          var pnl = document.querySelector('.gloss-panel');
+          if (pnl) {
+            var pr = pnl.getBoundingClientRect();
+            if (pr.top > window.innerHeight - 96 || pr.top < 60) pnl.scrollIntoView({ block: 'nearest' });
+          }
+        } catch (e) {}
+      }
     }
 
     function showTerm(key, btn) {
@@ -38038,7 +38069,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v186.js?v=4564" defer></script>
 <script src="js/sg5-v198.js?v=5350" defer></script>
 <script src="js/sg5-v199.js?v=4840" defer></script>
-<script src="js/sg5-v200.js?v=5350" defer></script>
+<script src="js/sg5-v200.js?v=5380" defer></script>
 <script src="js/sg5-v203.js?v=205" defer></script>
 <script src="js/sg5-v204.js?v=205" defer></script>
 <script src="js/sg5-v212.js?v=5210" defer></script>
@@ -38051,12 +38082,12 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v226.js?v=226" defer></script>
 <script src="js/sg5-v230-infographic.js?v=5350" defer></script>
 <script src="js/sg5-v231-applemaps.js?v=4950" defer></script>
-<script src="js/sg5-v231-features.js?v=233" defer></script>
+<script src="js/sg5-v231-features.js?v=5380" defer></script>
 <script src="js/sg5-v233-ios.js?v=5000" defer></script>
 <script src="js/sg5-v233-news.js?v=5000" defer></script>
 <script src="js/sg5-v235-r3a.js?v=4840" defer></script>
 <script src="js/sg5-v236-news-scroll.js?v=290" defer></script>
-<script src="js/sg5-v237-r3b.js?v=3990" defer></script>
+<script src="js/sg5-v237-r3b.js?v=5380" defer></script>
 <script src="js/sg5-v239-ios2.js?v=5320" defer></script>
 <script src="js/sg5-v240-touch.js?v=249" defer></script>
 <script src="js/sg5-v240-ios3.js?v=5330" defer></script>
@@ -38122,7 +38153,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v328 · 네이버 카페 수준 전환 — 전환 창으로 전체 훑기를 창 뒤로(프레임당 6ms) · 페이드 스루 걷기(글자 겹침 0) · 헤더 높이 고정 -->
 <script src="js/sg5-v328-smooth.js?v=328" defer></script>
 <!-- v329 · 쾌적한 사용환경 1차 — 홈 3중 중복 정리 · 세금/이주비/비교 계산기 한 카드로 · 긴 쟁점·권리 카드 기본 접힘 · 자투리 기호 -->
-<script src="js/sg5-v329-tidy.js?v=329" defer></script>
+<script src="js/sg5-v329-tidy.js?v=5380" defer></script>
 <!-- v330 · 쾌적한 사용환경 2차 — 내 조건 전 계산기 연동 · 터치 44px · 가로 페이드 · 스켈레톤 · 저대비 회색 교정 · 첫 방문 탭 프리워밍 -->
 <!-- v331 · 전체 카드 3중 중복 복제 제거(키커·큰 숫자 ×3) + 전수 정리 · 홈 핵심 수치 빈칸에 총 세대수 -->
 <script src="js/sg5-v330-comfort.js?v=4660" defer></script>
@@ -38144,7 +38175,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v352-stable.js?v=5320" defer></script>
 <script src="js/sg5-v358-home.js?v=4990" defer></script>
 <!-- v359 · UI/UX 2차 배치 — 자료·투표 서브탭 3개 · 지도 핵심 보기/가격 확대 · iOS 토큰 · 44px 터치 · FAB 여백 -->
-<script src="js/sg5-v359-uiux2.js?v=4950" defer></script>
+<script src="js/sg5-v359-uiux2.js?v=5380" defer></script>
 <script src="js/sg5-v360-uiux3.js?v=4950" defer></script>
 <!-- v374 · UI/UX 2차 배치(5~8번) — 계산기 4탭 한 장씩 · 출처 각주 접힘 · 가로 페이드·검색 딤·44px · 기사 지면은 보는 기사±2장만 -->
 <script src="js/sg5-v374-audit2.js?v=3741" defer></script>
@@ -38181,10 +38212,10 @@ window.SG5_ZD_LOAD = function () {
 <!-- v403 · UI/UX 7대 고도화 2차 배치 — 지도 이름표 안전 구역 정리 · 분양/용어사전 칩 44px 알약 · FAQ 질문 주제 비중 카드 숨김 -->
 <script src="js/sg5-v403-uiux4.js?v=5010" defer></script>
 <!-- v406 · UI/UX 7대 고도화 1차 배치 — 하단 유리 탭바 비침 해소(알파 상향+24px 스크림) · 지도 유형 칩 레일 좌우 페이드 & 레이어 시트 유형 칩 44px 테두리 알약 · 사업 현황 부제 2줄 클램프 -->
-<script src="js/sg5-v406-uiux5.js?v=4061" defer></script>
+<script src="js/sg5-v406-uiux5.js?v=5380" defer></script>
 <!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
-<script src="js/sg5-v407-uiux6.js?v=4711" defer></script>
+<script src="js/sg5-v407-uiux6.js?v=5380" defer></script>
 <script src="js/sg5-v408-feasibility.js?v=4230" defer></script>
 <!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
 <!-- v409 · UI/UX 7대 고도화 1차 배치 — 분양 분포 바 글자 대비(AA 4.8:1) · 지도 전체화면 조작 44px(닫기·3D·레이어·필터·줌)
@@ -38193,7 +38224,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v410-presale.js?v=4830" defer></script>
 <!-- v430 · 부산 부동산 히트맵 = 주식 섹터형 히트맵(권역·법정동 그룹 헤더 · 직각 단색 7단계 · AA 4.5:1)
      부산 전체 28단지 3권역 / 구·군 18단지 법정동 그룹 · 탭 상세 카드 · 1080px 공유 카드 동일 디자인 -->
-<script src="js/sg5-v430-marketdata.js?v=5320" defer></script>
+<script src="js/sg5-v430-marketdata.js?v=5380" defer></script>
 <!-- v431 · UI/UX 5대 고도화 — 앵커 칩 카드 제목 가림 해소(scroll-margin 132px) · 히트맵 전체 표 모바일 폭 맞춤(+만원 단위)
      · 분양·빅데이터 맨 위 시세 요약 4칸(눌러서 카드로 이동) · 기간 탭 44px · 히트맵 최소 블록 글자 맞춤
      · 위치 권한 시트 ✕ 44px 히트 · 설정 VERSION 라이트 AA -->
@@ -38223,7 +38254,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v422-uiux7-4.js?v=4230" defer></script>
 <!-- v420 · 통합 지도 전체화면 — 상단 알약 4개(통합 지도·서금사5구역·주변 정비구역·우리 구역)를 없애고
      구역 검색창(초성·부분 문자열, 2D/3D 모두 이동·강조) + 왼쪽 세로 도구 5종(나침반·현재 위치·＋/−·홈·더보기) -->
-<script src="js/sg5-v420-maptools.js?v=5290" defer></script>
+<script src="js/sg5-v420-maptools.js?v=5380" defer></script>
 <!-- v404 · 통합 지도 `3D` 모드 — 브이월드 WebGL 3D 지도 API 3.0(누를 때만 내려받기) 위에
      서금사5구역·주변 정비구역 경계와 이름표 · `2D` 로 바로 복귀. 첫 화면 요청 0건. -->
 <script src="js/sg5-v404-vworld3d.js?v=4350" defer></script>
@@ -38285,7 +38316,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v534 · UI/UX 6대 관점 — 설정 화면 6번 전체 적용(정보 구조·레이아웃·내비게이션·사용성·동선·어포던스):
      처음 안내 중복 정리 · 화면·글씨/알림/앱·공유 3카드 재구성 · 상단 실시간 검색창+구역 점프 칩 · 홈 +글쓰기 FAB 잠금 ·
      회원 탈퇴 파괴적 톤 · 빠른 설정 현재 상태 한 줄 요약 · 모든 스위치 role=switch/aria-checked -->
-<script src="js/sg5-v534-uiux.js?v=5340" defer></script>
+<script src="js/sg5-v534-uiux.js?v=5380" defer></script>
 <!-- v537 · UI/UX 6대 관점 — 전체 메뉴 80개 정리(1~6번 전체 적용): 내 돈·사업 39개 → 3소그룹(분담금·세금·대출 / 사업 현황·일정 / 이주·명도·권리) ·
      입지 지도/부산정비현황 구분 캡션 · 검색창 아래 카테고리 점프 칩 5개(44px·iOS 유리질감·다크모드) · 자료실·PDF → #archive 수정 ·
      검색 placeholder '예: 분담금, 학군, 서류' + 최근 연 메뉴(최대 5) · 회원관리 `운영진` 배지 -->

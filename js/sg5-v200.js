@@ -200,7 +200,7 @@
     'html[data-theme="dark"] .v200-seg>button.on{background:rgba(95,176,255,.18);color:#cbe6ff}',
     '.v200-field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px;min-width:0}',
     '.v200-field label{font-size:.66rem;font-weight:800;color:var(--v5-sub)}',
-    '.v200-field input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-ink);font-family:inherit;font-size:.82rem;line-height:1.45}',
+    '.v200-field input{width:100%;min-height:46px;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--v5-line);background:var(--v5-bg);color:var(--v5-ink);font-family:inherit;font-size:.82rem;line-height:1.45}',
     '.v200-field input:focus{outline:none;border-color:var(--v5-brand);box-shadow:0 0 0 3px rgba(22,136,240,.15)}',
     '.v200-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
     '@media (max-width:340px){.v200-grid2{grid-template-columns:1fr}}',

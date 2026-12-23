@@ -34,6 +34,9 @@ html:root body .gloss-chips {
 }
 html:root body .gloss-chips .gloss-chip { scroll-snap-align: start; scroll-margin-block: 2px; }
 html:root body .gloss-chips.is-open { max-height: min(62vh, 560px) !important; }
+/* v538 — 검색 중에는 분류 칩을 접고 결과 칩을 3줄(154px)로 낮춰 정의 카드를 첫 화면에 */
+html:root body .gloss-cats.gloss-cats-hide { display: none !important; }
+html:root body .gloss-chips.is-search:not(.is-open) { max-height: 154px !important; }
 html:root body .gloss-chips::-webkit-scrollbar { width: 4px; }
 html:root body .gloss-chips::-webkit-scrollbar-thumb { background: rgba(120,120,128,.32); border-radius: 99px; }
 html:root body .gloss-toggle {
@@ -127,7 +130,7 @@ html:root body .um-layer-x:active { background: rgba(120,120,128,.24); }
     var n = glossN(), total = glossTotal() || n || 1147;
     var txt;
     if (open) txt = '접기';
-    else if (n && n < total) txt = n.toLocaleString('ko-KR') + '개 크게 보기';   /* 분류·검색으로 좁힌 상태 */
+    else if (n && n < total) txt = '결과 ' + n.toLocaleString('ko-KR') + '개 더 보기';   /* v538 — 분류·검색으로 좁힌 상태 */
     else txt = '전체 ' + total.toLocaleString('ko-KR') + '개 크게 보기';
     if (btn.getAttribute('data-t') === (txt + (open ? '1' : '0'))) return;
     btn.setAttribute('data-t', txt + (open ? '1' : '0'));

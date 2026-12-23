@@ -719,13 +719,30 @@
       }
       var s2 = 0, j2;
       for (j2 = 0; j2 < row.length; j2++) s2 += row[j2]._a;
+      /* v538 — 좁은 화면(360px)에서 44px 미달로 떨어지던 칸(43·35px)을 터치 타깃 44px 이상으로
+         보정한다. 칸 시각 폭 = c.w - HM_GAP 이므로 내부 폭 최소값은 44 + HM_GAP. */
+      var MINC = 44 + HM_GAP;
       if (w >= h) {
-        var cw = s2 / h, cy = y;
-        for (j2 = 0; j2 < row.length; j2++) { var ih = row[j2]._a / cw; out.push({ it: row[j2], x: x, y: cy, w: cw, h: ih }); cy += ih; }
+        var cw = s2 / h;
+        if (cw < MINC && w - MINC > 0.5) cw = MINC;
+        var cy = y;
+        for (j2 = 0; j2 < row.length; j2++) { var ih = row[j2]._a / s2 * h; out.push({ it: row[j2], x: x, y: cy, w: cw, h: ih }); cy += ih; }
         x += cw; w -= cw;
       } else {
-        var rh = s2 / w, cx = x;
-        for (j2 = 0; j2 < row.length; j2++) { var iw = row[j2]._a / rh; out.push({ it: row[j2], x: cx, y: y, w: iw, h: rh }); cx += iw; }
+        var rh = s2 / w;
+        var iws = [], need = 0, head = 0;
+        for (j2 = 0; j2 < row.length; j2++) { var iw0 = row[j2]._a / rh; iws.push(iw0); if (iw0 < MINC) need += MINC - iw0; }
+        if (need > 0) {
+          for (j2 = 0; j2 < row.length; j2++) if (iws[j2] > MINC) head += iws[j2] - MINC;
+          if (head >= need) {
+            for (j2 = 0; j2 < row.length; j2++) {
+              if (iws[j2] < MINC) iws[j2] = MINC;
+              else if (iws[j2] > MINC) iws[j2] -= need * (iws[j2] - MINC) / head;
+            }
+          }
+        }
+        var cx = x;
+        for (j2 = 0; j2 < row.length; j2++) { out.push({ it: row[j2], x: cx, y: y, w: iws[j2], h: rh }); cx += iws[j2]; }
         y += rh; h -= rh;
       }
     }
@@ -915,6 +932,18 @@
       var bh = hs[gi], ch = bh - HM_HEAD;
       html += '<div class="mda-grp" style="left:' + HM_FRAME + 'px;top:' + y.toFixed(1) + 'px;width:' + innerW + 'px;" aria-hidden="true">' + esc(g.name) + '</div>';
       var cells = squarify(g.items.map(function (d) { return { v: cellWeight(d), d: d }; }), innerW, Math.max(10, ch));
+      /* v538 — 360px에서 44px 아래로 떨어진 칸(33~43px)은 가중치를 조금씩 올려 다시 배치한다.
+         칸 크기 = 거래 건수 순서는 유지하면서 터치 타깃 폭만 44px 이상으로 끌어올린다. */
+      var hmBoost = {};
+      var buildItems = function () {
+        return g.items.map(function (d) { return { v: cellWeight(d) * (hmBoost[d.name] || 1), d: d }; });
+      };
+      for (var hbi = 0; hbi < 14; hbi++) {
+        var narrowC = cells.filter(function (c) { return c.w - HM_GAP < 44; });
+        if (!narrowC.length) break;
+        narrowC.forEach(function (c) { var nm2 = c.it.d.name; hmBoost[nm2] = (hmBoost[nm2] || 1) * 1.25; });
+        cells = squarify(buildItems(), innerW, Math.max(10, ch));
+      }
       cells.forEach(function (c) {
         var d = c.it.d, x = HM_FRAME + c.x, yy = y + HM_HEAD + c.y;
         var w = c.w - HM_GAP, h = c.h - HM_GAP;

@@ -125,8 +125,9 @@ html:root[data-theme="dark"] .v420-sg-tx b { color: #EAF1FB; }
 }
 html:root[data-theme="dark"] .v420-sg-tx em { color: #94A6BC; }
 .v420-sg-go {
-  flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -.02em; color: #2F7BF0;
+  flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -.02em; color: #1A5FC2;
 }
+html:root[data-theme="dark"] .v420-sg-go { color: #7FB4FF; }
 .v420-sg-none, .v420-sg-hint {
   padding: 12px 12px 13px; font-size: 12px; font-weight: 700; letter-spacing: -.02em;
   color: #6B7789; line-height: 1.5; word-break: keep-all;

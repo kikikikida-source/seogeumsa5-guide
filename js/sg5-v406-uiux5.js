@@ -95,13 +95,27 @@ html:root[data-theme="dark"] body #umLayerBody .um-chip {
 html:root[data-theme="dark"] body #umLayerBody .um-chip:active { background: rgba(255, 255, 255, .14) !important; }
 html:root[data-theme="dark"] body #umLayerBody .um-chip.is-on,
 html:root[data-theme="dark"] body #umLayerBody .um-chip[aria-pressed="true"] {
-  background: #2F7BF0 !important; border-color: #2F7BF0 !important; color: #FFFFFF !important;
-  box-shadow: 0 4px 12px -4px rgba(47, 123, 240, .55) !important;
+  background: #1D66CE !important; border-color: #1D66CE !important; color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -4px rgba(29, 102, 206, .55) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html:root body #umLayerBody .um-chip { transition: none !important; }
   html:root body #umLayerBody .um-chip:active { transform: none !important; }
 }
+
+/* ══ v538 — 레이어 시트 높이 손잡이: 보이는 막대는 40×5 그대로, 터치·키보드 영역만 120×44 ══ */
+html:root[data-theme] body .um-layer-grab {
+  position: relative; width: 120px; height: 44px;
+  margin: -6px auto -14px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent !important; border-radius: 999px;
+}
+html:root[data-theme] body .um-layer-grab::before {
+  content: ""; display: block; width: 40px; height: 5px;
+  border-radius: 999px; background: rgba(120, 120, 128, .40);
+}
+html:root[data-theme="dark"] body .um-layer-grab { background: transparent !important; }
+html:root[data-theme="dark"] body .um-layer-grab::before { background: rgba(255, 255, 255, .22); }
 `;
 
   function injectCss() {

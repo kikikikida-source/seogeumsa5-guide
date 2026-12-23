@@ -55,7 +55,7 @@
 .v329-seg button{
   flex: 1 1 0; min-width: 0; border: 0; border-radius: 9px; padding: 9px 8px;
   font: inherit; font-size: .78rem; font-weight: 800; letter-spacing: -.02em;
-  color: #6B7684; background: transparent; cursor: pointer;
+  color: #5A6572; background: transparent; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   -webkit-tap-highlight-color: transparent; transition: background .16s ease, color .16s ease;
 }
@@ -176,6 +176,9 @@ html:root body #sg5PreSaleSum > span b{ display: inline !important; margin-right
       b.classList.toggle('is-v329-off', side !== 'b');
       btns.forEach(function (bt) {
         var on = bt.getAttribute('data-v329-tab') === side;
+        /* v538 — v359 글자 정규화가 한때 박아 둔 인라인 색이 남아 있으면 활성 파랑(#0B5FBD)이
+           회색으로 덮이므로, 상태를 뒤집기 전에 인라인 색을 걷어 CSS 가 정하게 한다 */
+        try { bt.style.removeProperty('color'); } catch (e) {}
         bt.classList.toggle('is-on', on);
         bt.setAttribute('aria-selected', on ? 'true' : 'false');
       });

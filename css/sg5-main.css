@@ -16128,7 +16128,9 @@ html:root[data-theme] .an-quick-all-btn::after {
     .fp-block-h b { font-size: 0.86rem; font-weight: 800; color: var(--gold); letter-spacing: -0.01em; }
     .fp-block-h span { margin-left: auto; font-size: 0.68rem; color: var(--muted); text-align: right; }
 
-    .fp-seg .seg { flex: 1 1 0; min-width: 58px; padding: 9px 6px; font-size: 0.8rem; }
+    .fp-seg .seg { flex: 1 1 0; min-width: 58px; min-height: 44px; padding: 9px 6px; font-size: 0.8rem; }
+    /* v538 — 360에서 ‘40%’ 칩만 ::after 보조 없이 40px이던 것 → 실제 높이 44px (v330 !important 덮음) */
+    html:root body .seg-row.fp-seg > .seg { min-height: 44px !important; height: 44px !important; box-sizing: border-box; }
     .fp-seg.fp-split .seg {
       display: flex; flex-direction: column; align-items: center; gap: 1px;
       line-height: 1.25; font-size: 0.78rem;
