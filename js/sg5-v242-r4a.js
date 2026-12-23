@@ -124,11 +124,11 @@ html[data-theme="dark"] .v242-btn.is-main{color:#05121F}
 html[data-theme="dark"] .v242-ex button.is-on{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.4);color:#FCA5A5}
 .v242-out{display:flex;gap:8px;margin-top:12px}
 .v242-out>div{flex:1 1 0;min-width:0;padding:10px 10px 9px;border-radius:14px;background:var(--sky-card-2);border:1px solid var(--sky-line)}
-.v242-out>div.is-main{background:linear-gradient(150deg,#0EA5E9 0%,#0284C7 100%);border-color:transparent}
+.v242-out>div.is-main{background:linear-gradient(150deg,#0B5FBD 0%,#08438A 100%);border-color:transparent}
 .v242-out span{display:block;font-size:.56rem;font-weight:800;color:var(--sky-ink-3);letter-spacing:-.01em}
 .v242-out b{display:block;margin-top:3px;font-size:1rem;font-weight:900;letter-spacing:-.05em;color:var(--sky-ink);line-height:1.2;font-variant-numeric:tabular-nums;word-break:keep-all}
 .v242-out em{display:block;margin-top:2px;font-style:normal;font-size:.54rem;font-weight:700;color:var(--sky-ink-3);word-break:keep-all}
-.v242-out>div.is-main span,.v242-out>div.is-main em{color:rgba(255,255,255,.78)}
+.v242-out>div.is-main span,.v242-out>div.is-main em{color:#FFFFFF}
 .v242-out>div.is-main b{color:#FFFFFF}
 .v242-state{margin-top:9px;padding:9px 11px;border-radius:12px;font-size:.61rem;font-weight:800;line-height:1.55;background:var(--sky-cyan-soft);color:var(--sky-cyan-ink);word-break:keep-all}
 .v242-state.is-no{background:rgba(214,71,47,.09);color:#B42318}

@@ -9859,9 +9859,9 @@
     :root[data-theme] .sky-att-head { text-align: center; padding: 4px 8px 20px; }
     :root[data-theme] .sky-att-month {
       display: inline-block; padding: 7px 18px; border-radius: 999px;
-      background: linear-gradient(135deg, #FF6F97 0%, #FF4F80 100%);
+      background: linear-gradient(135deg, #C2255C 0%, #9F1B4E 100%);
       color: #FFFFFF; font-size: 0.72rem; font-weight: 900; letter-spacing: -0.01em;
-      box-shadow: 0 10px 20px rgba(255, 92, 138, 0.28);
+      box-shadow: 0 10px 20px rgba(194, 37, 92, 0.26);
     }
     :root[data-theme] .section h2.sky-att-title {
       margin: 15px 0 10px;
@@ -9882,7 +9882,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       flex-wrap: wrap; row-gap: 6px;
       padding: 12px 12px 11px;
-      background: linear-gradient(135deg, #48A4EE 0%, #2E7FD8 100%);
+      background: linear-gradient(135deg, #1E6BBF 0%, #0F4C96 100%);
     }
     :root[data-theme] .sky-att-band-t {
       color: #FFFFFF; font-size: clamp(0.74rem, 3.4vw, 0.86rem); font-weight: 900;
@@ -9891,8 +9891,8 @@
     :root[data-theme] .sky-att-band-r { display: flex; gap: 6px; flex: 0 0 auto; }
     :root[data-theme] .sky-band-btn {
       padding: 6px 10px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.26);
       color: #FFFFFF; font-family: inherit;
       font-size: 0.6rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
@@ -15671,7 +15671,7 @@ html:root[data-theme] .an-quick-all-btn::after {
     :root[data-theme] #loungeHealthQuiz .hq-hero-txt { flex: 1 1 auto; min-width: 0; }
     :root[data-theme] #loungeHealthQuiz .hq-eyebrow {
       display: block; font-size: 0.56rem; font-weight: 900;
-      letter-spacing: 0.17em; line-height: 1.5; color: #1B72E8;
+      letter-spacing: 0.17em; line-height: 1.5; color: #1559B8;
     }
     :root[data-theme] #loungeHealthQuiz .hq-hero-txt h2 {
       margin: 3px 0 0; font-size: 1.1rem; font-weight: 900;
@@ -15764,8 +15764,8 @@ html:root[data-theme] .an-quick-all-btn::after {
       font-size: 0.78rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
       background: #1B72E8; color: #FFFFFF;
     }
-    :root[data-theme] #loungeHealthQuiz .hq-fb { font-size: 0.9rem; font-weight: 900; color: #0F9D63; }
-    :root[data-theme] #loungeHealthQuiz .hq-fb.is-no { color: #E5484D; }
+    :root[data-theme] #loungeHealthQuiz .hq-fb { font-size: 0.9rem; font-weight: 900; color: #0B7A4B; }
+    :root[data-theme] #loungeHealthQuiz .hq-fb.is-no { color: #C42B30; }
     :root[data-theme] #loungeHealthQuiz .hq-point {
       font-size: 0.8rem; font-weight: 800; color: #0F2A47; margin-bottom: 6px;
       display: flex; align-items: center; gap: 5px;
@@ -16071,6 +16071,55 @@ html:root[data-theme] .an-quick-all-btn::after {
     }
     :root[data-theme="dark"] #loungeHealthQuiz .hq-chip.is-done[aria-pressed="true"] {
       background: #1B7F55; border-color: #1B7F55; color: #FFFFFF;
+    }
+    /* v541 — 건강 OX 퀴즈 카드 다크 테마 (히어로·문제·보기·결과) : --surface 부재로 흰 카드가 남던 곳 */
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-hero {
+      background: linear-gradient(140deg, #12304F 0%, #0F2742 58%, #0E2238 100%);
+      border-bottom-color: #1F3A5A;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-hero-txt h2 { color: #F2F2F7; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-badge {
+      background: #1A2A3F; border-color: #35507A; color: #9CC8FF;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-hero-pic {
+      border-color: #2A4A70; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-qbox {
+      background: #23262D; border-color: #333A45;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-q { color: #F2F2F7; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-q-tag { color: #8CC4FF; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-date { color: #A8ACB5; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-mark {
+      color: #9CC8FF; background: rgba(127, 184, 255, 0.16);
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-opt {
+      background: #23262D; border-color: #3A4250;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-opt-s { color: #F2F2F7; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-opt.is-correct {
+      background: rgba(18, 166, 106, 0.16); border-color: #12A66A;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-opt.is-wrong {
+      background: rgba(229, 72, 77, 0.14); border-color: #E5484D;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-opt.is-answer {
+      background: rgba(18, 166, 106, 0.10); border-color: #12A66A;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-result {
+      background: rgba(127, 184, 255, 0.08); border-color: rgba(127, 184, 255, 0.28);
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-fb { color: #4ADE80; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-fb.is-no { color: #FF8A85; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-point { color: #DCE9F7; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-caution {
+      background: rgba(245, 158, 11, 0.16); color: #FCD34D;
+    }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-comment b,
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-list-meta em { color: #8CC4FF; }
+    :root[data-theme="dark"] #loungeHealthQuiz .hq-retry {
+      background: #2A2E37; border-color: #3A4250; color: #F2F2F7;
     }
     @media (prefers-reduced-motion: reduce) {
       :root[data-theme] #loungeHealthQuiz .hq-hero-pic img,
@@ -17920,6 +17969,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
 #fortune .ft1-timelabel .ft1-label { margin: 0; }
 #fortune .ft1-switch {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  min-height: 44px; padding: 10px 0;
   cursor: pointer; user-select: none; -webkit-user-select: none;
 }
 #fortune .ft1-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -17978,7 +18028,7 @@ html[data-theme="dark"] .apt-dist-mixbar i.high, html[data-theme="dark"] .apt-di
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; min-width: 0;
 }
 #fortune .ft1-opt {
-  display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 10px;
+  display: flex; align-items: center; gap: 7px; height: auto; min-height: 44px; padding: 5px 10px;
   border: 1px solid #E1EDF7; border-radius: 11px; background: #FFFFFF;
   font-size: 0.72rem; font-weight: 700; color: #475569; white-space: nowrap;
   cursor: pointer; min-width: 0;

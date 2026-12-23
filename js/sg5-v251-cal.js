@@ -324,8 +324,8 @@
         if (labelMode) {
           var MAXI = 2;
           body += list.slice(0, MAXI).map(function (e) {
-            return '<span class="ica-it"><i style="background:' + (CAT[e.cat] ? CAT[e.cat].color : '#8A909B') + '"></i><b>'
-              + esc(cellTitleOf(e)) + '</b></span>';
+            return '<span class="ica-it"><i style="background:' + (CAT[e.cat] ? CAT[e.cat].color : '#8A909B') + '"></i><b title="'
+              + esc(cellTitleOf(e)) + '">' + esc(cellTitleOf(e)) + '</b></span>';
           }).join('');
           if (list.length > MAXI) body += '<span class="ica-it more"><b>+' + (list.length - MAXI) + '</b></span>';
         } else {

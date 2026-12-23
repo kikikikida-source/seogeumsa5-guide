@@ -119,7 +119,7 @@ html[data-theme="dark"] .a248-card { background: #1c1c1e; border-color: rgba(255
 .a248-dc-top em { font-style: normal; flex: 0 0 auto; font-size: .6rem; font-weight: 900; letter-spacing: -.02em;
   padding: 2px 7px; border-radius: 999px; background: var(--a248-soft); color: var(--a248-sub); white-space: nowrap; }
 .a248-dc-top em.down { background: rgba(52,199,89,.13); color: #1f7a35; }
-.a248-dc-top em.up { background: rgba(255,159,10,.16); color: #a35f00; }
+.a248-dc-top em.up { background: rgba(255,159,10,.16); color: #92400e; }
 html[data-theme="dark"] .a248-dc-top em.down { background: rgba(52,199,89,.2); color: #7ee89b; }
 html[data-theme="dark"] .a248-dc-top em.up { background: rgba(255,159,10,.2); color: #ffcf7a; }
 .a248-dc-b { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; margin-top: 4px; }
@@ -134,7 +134,7 @@ html[data-theme="dark"] .a248-dc-top em.up { background: rgba(255,159,10,.2); co
   background: var(--a248-soft); font-size: .62rem; font-weight: 800; color: var(--a248-sub); letter-spacing: -.02em; }
 .a248-dc-tag.gone { background: rgba(255,59,48,.1); color: #b8261d; }
 html[data-theme="dark"] .a248-dc-tag.gone { background: rgba(255,105,97,.18); color: #ff9c94; }
-.a248-dc-tag.min { background: rgba(255,159,10,.14); color: #a35f00; }
+.a248-dc-tag.min { background: rgba(255,159,10,.14); color: #92400e; }
 html[data-theme="dark"] .a248-dc-tag.min { background: rgba(255,207,122,.18); color: #ffcf7a; }
 
 /* ── ⑤ 권리가액·비례율 게이지 ─────────────────────────────────── */

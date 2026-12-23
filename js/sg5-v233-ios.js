@@ -402,7 +402,8 @@ html[data-bighand="1"] #infoGraphic .ig-btn { height: 44px; font-size: .82rem; }
   display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px;
   font-size: .68rem; font-weight: 700; color: var(--xios-sub);
 }
-#loanDsrCalc .ig-dsr-foot b { color: #0a84ff; font-weight: 800; }
+#loanDsrCalc .ig-dsr-foot b { color: #0B5FBD; font-weight: 800; }
+html[data-theme="dark"] #loanDsrCalc .ig-dsr-foot b { color: #64D2FF; }
 #loanDsrCalc .ig-dsr-foot b.neg { color: #ff3b30; }
 
 /* ══════════════ 8단계 — Apple 주문/배송 추적 타임라인 ══════════════ */

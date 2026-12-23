@@ -200,8 +200,24 @@ html[data-theme="dark"] .v243-mres.is-ok b{color:#6EE7B7}
 .v243-tl-band{position:relative;height:24px;border-radius:8px;background:linear-gradient(90deg,rgba(14,165,233,.05) 0%,rgba(14,165,233,.16) 62%,rgba(14,165,233,.26) 100%);border:1px solid rgba(14,165,233,.24);display:flex;align-items:center;justify-content:center}
 .v243-tl-band span{font-size:.53rem;font-weight:900;color:var(--sky-cyan-ink);letter-spacing:-.01em}
 .v243-tl-blocks{display:flex;gap:2px;margin-top:6px}
+/* v541 — 칸 opacity(.42+.038×i)로 흰 숫자가 사라지던 것 → opacity 1 + 16칸 하늘·파랑 색 램프 + 짙은 남색 숫자 (AA 6.8:1↑, 라이트·다크 동일) */
 .v243-tl-blocks i{flex:1 1 0;min-width:0;height:34px;border-radius:4px;font-style:normal;display:grid;place-items:center;
-  background:linear-gradient(180deg,#38BDF8 0%,#0284C7 100%);opacity:calc(.42 + var(--i) * .038);color:#fff;font-size:.42rem;font-weight:900;overflow:hidden}
+  background:linear-gradient(180deg,#E6F4FE 0%,#BAE6FD 100%);opacity:1;color:#04121F;font-size:.42rem;font-weight:900;overflow:hidden}
+.v243-tl-blocks i:nth-child(2){background:linear-gradient(180deg,#DAF0FE 0%,#AFE2FC 100%)}
+.v243-tl-blocks i:nth-child(3){background:linear-gradient(180deg,#CFEDFD 0%,#A3DDFA 100%)}
+.v243-tl-blocks i:nth-child(4){background:linear-gradient(180deg,#C3E9FD 0%,#98D9F9 100%)}
+.v243-tl-blocks i:nth-child(5){background:linear-gradient(180deg,#B8E5FC 0%,#8CD5F8 100%)}
+.v243-tl-blocks i:nth-child(6){background:linear-gradient(180deg,#ACE2FC 0%,#81D0F6 100%)}
+.v243-tl-blocks i:nth-child(7){background:linear-gradient(180deg,#A0DEFC 0%,#75CCF5 100%)}
+.v243-tl-blocks i:nth-child(8){background:linear-gradient(180deg,#95DAFB 0%,#6AC8F4 100%)}
+.v243-tl-blocks i:nth-child(9){background:linear-gradient(180deg,#89D7FB 0%,#5EC3F2 100%)}
+.v243-tl-blocks i:nth-child(10){background:linear-gradient(180deg,#7ED3FA 0%,#53BFF1 100%)}
+.v243-tl-blocks i:nth-child(11){background:linear-gradient(180deg,#72CFFA 0%,#47BBF0 100%)}
+.v243-tl-blocks i:nth-child(12){background:linear-gradient(180deg,#66CCFA 0%,#3CB6EE 100%)}
+.v243-tl-blocks i:nth-child(13){background:linear-gradient(180deg,#5BC8F9 0%,#30B2ED 100%)}
+.v243-tl-blocks i:nth-child(14){background:linear-gradient(180deg,#4FC4F9 0%,#25AEEC 100%)}
+.v243-tl-blocks i:nth-child(15){background:linear-gradient(180deg,#44C1F8 0%,#19A9EA 100%)}
+.v243-tl-blocks i:nth-child(16){background:linear-gradient(180deg,#38BDF8 0%,#0EA5E9 100%)}
 html[data-theme="dark"] .v243-tl-blocks i{color:#04121F}
 .v243-tl-axis{display:flex;justify-content:space-between;margin-top:4px;font-size:.5rem;font-weight:800;color:var(--sky-ink-3);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .v243-tl-key{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:.53rem;font-weight:800;color:var(--sky-ink-3);word-break:keep-all}

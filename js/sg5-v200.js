@@ -369,7 +369,7 @@
 
   /* v473 · 임대차·명도 iOS 인포그래픽 (링 게이지 · 세그먼트 스택 · 시나리오 비교) */
   var LS473_CSS = [
-    '.ls473{--ls-ink:#1c1c1e;--ls-sub:#6b7280;--ls-faint:#8e8e93;--ls-hair:rgba(60,60,67,.10);--ls-track:rgba(120,120,128,.16);--ls-panel:linear-gradient(180deg,rgba(120,120,128,.085),rgba(120,120,128,.04));--ls-blue:#0a84ff;--ls-cyan:#32ade6;--ls-ok:#248a3d;--ls-red:#d70015;--ls-ok-fill:#34c759;--ls-red-fill:#ff453a;color:var(--ls-ink)}',
+    '.ls473{--ls-ink:#1c1c1e;--ls-sub:#6b7280;--ls-faint:#8e8e93;--ls-hair:rgba(60,60,67,.10);--ls-track:rgba(120,120,128,.16);--ls-panel:linear-gradient(180deg,rgba(120,120,128,.085),rgba(120,120,128,.04));--ls-blue:#0B5FBD;--ls-cyan:#32ade6;--ls-ok:#248a3d;--ls-red:#d70015;--ls-ok-fill:#34c759;--ls-red-fill:#ff453a;color:var(--ls-ink)}',
     'html[data-theme="dark"] .ls473{--ls-ink:#f2f2f7;--ls-sub:#a1a1aa;--ls-faint:#8e8e93;--ls-hair:rgba(255,255,255,.12);--ls-track:rgba(120,120,128,.30);--ls-panel:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));--ls-blue:#64d2ff;--ls-cyan:#64d2ff;--ls-ok:#4ade80;--ls-red:#ff6961;--ls-ok-fill:#30d158;--ls-red-fill:#ff453a}',
     '.ls473 .v200-tip{border-style:solid;border-color:var(--ls-hair);background:var(--ls-panel)}',
     /* hero: 반투명 글래스 패널 + 링 게이지 */

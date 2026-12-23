@@ -32,7 +32,7 @@
 
   var Q = [
     'js/sg5-subway-geo.js?v=335',            /* 지하철 노선 좌표(지도) */
-    'js/sg5-v251-cal.js?v=5400',              /* 애플 iOS 월간 캘린더 */
+    'js/sg5-v251-cal.js?v=5410',              /* 애플 iOS 월간 캘린더 */
     'js/sg5-v314-community.js?v=5330',        /* 사랑방·Q&A 커뮤니티 */
     'js/sg5-v314-news-audio.js?v=4670',     /* 신문 아나운서 음성 */
     'js/sg5-v365-news-tools.js?v=4820',      /* 기사 메타 도구(🔊·가가·↗ 이미지 공유) */

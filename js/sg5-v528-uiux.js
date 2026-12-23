@@ -41,7 +41,7 @@ html:root[data-theme="dark"] body .um-layer-done { background: #1A66D6 !importan
 html:root[data-theme="dark"] body .um-layer-done em { opacity: 1 !important; color: #fff !important; }
 html:root[data-theme="dark"] body .um-card .um-fsp-row .um-chip.is-on { background: #1D66CE !important; color: #fff !important; }
 
-/* ══ ② 사업 현황 달력 — 10px 미만 라벨을 9.5px 로, 잘린 일정 제목을 4줄까지 ═══ */
+/* ══ ② 사업 현황 달력 — 10px 미만 라벨을 9.5px 로, 일정 제목은 2줄 말줄임 (v541) ═══ */
 html:root[data-theme] body #scheduleCal .ica-cell {
   padding: 3px 0 4px !important;
   gap: 1.5px !important;
@@ -65,12 +65,12 @@ html:root[data-theme] body #scheduleCal .ica-it b {
   font-size: 9.5px !important;
   line-height: 1.2 !important;
   letter-spacing: -.02em !important;
-  -webkit-line-clamp: 5 !important;
+  -webkit-line-clamp: 2 !important;
 }
 html:root[data-theme] body #scheduleCal.ica-narrow .ica-cell { padding: 2px 0 3px !important; }
 html:root[data-theme] body #scheduleCal.ica-narrow .ica-cell .lu,
 html:root[data-theme] body #scheduleCal.ica-narrow .ica-lb { font-size: 9px !important; }
-html:root[data-theme] body #scheduleCal.ica-narrow .ica-it b { font-size: 9px !important; -webkit-line-clamp: 5 !important; }
+html:root[data-theme] body #scheduleCal.ica-narrow .ica-it b { font-size: 9px !important; -webkit-line-clamp: 2 !important; }
 
 /* 설정 글라스 슬라이더 라벨·전체 메뉴 긴 이름 — 10px 미만 정리 */
 html:root[data-theme] body .v237-glass-scale,
