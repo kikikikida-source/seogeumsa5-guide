@@ -980,7 +980,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 
   /* ── 배치 ─────────────────────────────────────────────────────────────── */
   var ORDER = ['sg5HomeTop', 'v545SecMy', 'v545SecComm', 'v545SecDocs', 'v545SecNews', 'v545SecMarket',
-    'location', 'walkCommute', 'schoolLife', 'v545SecStudy', 'sg5TopHubSlot', 'sg5RankBar',
+    'location', 'walkCommute', 'schoolLife', 'v545SecStudy', 'sg5TopHubSlot',
     'sg5AsmEntry', 'sg5ContactCard', 'sg5HomeMore', 'reactBar'];
 
   function ensureLayout() {

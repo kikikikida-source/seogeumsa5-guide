@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v546";
+      window.SG5_BUILD_VERSION = "v547";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -1217,8 +1217,8 @@ window.SG5Share = (function () {
              — 위 '핵심 수치'와 같은 값이 두 번 나오던 카드. 예상 안전마진만
                핵심 수치 그리드(#apNumbers)의 넓은 카드로 옮겼다. -->
 
-        <button type="button" id="sg5TickerBar" aria-label="속보·고시와 우리 구역 다음 일정 — 눌러서 자세히 보기">
-          <span class="sg5tk-live" aria-hidden="true"><i></i>속보</span>
+        <button type="button" id="sg5TickerBar" aria-label="인기·속보 — 우리 구역 소식과 부산 인기 순위, 눌러서 자세히 보기">
+          <span class="sg5tk-live" aria-hidden="true"><i></i>인기</span>
           <span class="sg5tk-view"></span>
           <span class="sg5tk-chev" aria-hidden="true">›</span>
         </button>
@@ -28867,6 +28867,9 @@ window.SG5_ZD_LOAD = function () {
       ]
     };
 
+    /* v547 — 통합 인기 티커·시트가 랭킹 데이터를 그대로 읽도록 노출 */
+    try { window.__sg5RankData = DATA; } catch (e) {}
+
     var curIdx = 0;
     var curTab = 'weekly';
     var curPeriod = '90d';
@@ -32265,6 +32268,12 @@ window.SG5_ZD_LOAD = function () {
     if (OUR > 0) ITEMS.unshift(ITEMS.splice(OUR, 1)[0]);
     var PIN = OUR === 0;
     var ROTATE = !PIN && ITEMS.length > 1;
+    /* v547 — 인기 티커 모듈이 속보 항목을 그대로 읽어 가도록 노출 */
+    try {
+      window.__sg5TickerItems = ITEMS.map(function (it) {
+        return { tag: it.tag, tone: it.tone, d: it.d, due: it.due, title: it.title, meta: it.meta, body: it.body, href: it.href, go: it.go, goLabel: it.goLabel };
+      });
+    } catch (e) {}
 
     view.innerHTML = ITEMS.map(function (it, i) {
       return '<span class="sg5tk-item' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '">'
@@ -38345,6 +38354,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v537-uiux.js?v=5390" defer></script>
 <!-- v546 · 히어로 오른쪽 4×2를 전체 메뉴 80개(8개씩 10페이지) 좌우 스와이프로 · ‹ 5점 윈도우 1 / 10 › 인디케이터(44px, 1 / 10 누르면 전체 메뉴 시트) · 파스텔 iOS 컬러(바탕 #F5F5F7 · 스카이-라벤더 지도 카드 + 딥 슬레이트 잉크 · 카테고리별 파스텔 스쿼클 · 번호 배지 1~5 파스텔 · 소프트 iOS 블루 #3468D1) -->
 <script src="js/sg5-v546-home.js?v=5460" defer></script>
+<!-- v547 · 홈 상단 '인기' 통합 티커 — 인기 속에 속보(우리 구역·옆 동네)가 함께 돌고, 탭하면 속보/인기 순위 2탭 시트 · 홈 별도 인기 띠(#sg5RankBar) 숨김 -->
+<script src="js/sg5-v547-ticker.js?v=5471" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================
