@@ -80,7 +80,7 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 
 /* ② 홈 상단 카드 · 속보 티커 */
 :root[data-theme] #pane-home > #sg5HomeTop.sg5top{margin:-10px 0 10px !important;padding:10px 12px 10px !important;border-radius:20px !important;border:1px solid var(--v545-hair) !important;box-shadow:var(--v545-shadow) !important;background:var(--v545-card) !important;}
-#sg5HomeTop > #sg5TopTickerSlot{margin:0 0 6px;}
+#sg5HomeTop > #sg5TopTickerSlot{margin:0;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar{min-height:44px;margin:0;padding:0 12px;border-radius:999px;border:1px solid var(--v545-hair);box-shadow:none;background:var(--v545-card);color:var(--v545-ink);}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-live{min-height:22px;background:var(--v545-red-bg) !important;color:var(--v545-red) !important;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-item{color:var(--v545-ink);}
@@ -90,33 +90,34 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-tag.nb{background:var(--v545-tile);color:var(--v545-dim);}
 :root[data-theme] #pane-home #sg5HomeTop #sg5TickerBar .sg5tk-chev{color:var(--v545-dim);}
 
-/* ③ 히어로 — 왼쪽 지도 고정 + 오른쪽 4×2 좌우 스와이프 캐러셀 */
-#v545Hero{display:grid;grid-template-columns:clamp(96px,27vw,112px) minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 4px;}
-/* v546 · 지도 카드 — 스카이-라벤더 파스텔 그라디언트 + 딥 슬레이트 잉크 #0E2A5C (AA 10.5:1+) */
-.v545-map{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;height:100%;width:100%;padding:12px 11px 11px;border:1px solid rgba(14,42,92,.06);border-radius:18px;cursor:pointer;text-align:left;font-family:inherit;color:#0E2A5C;background:linear-gradient(160deg,#D8E7FF 0%,#DFE4FF 52%,#E8DEFF 100%);box-shadow:0 6px 16px rgba(84,110,210,.16);-webkit-tap-highlight-color:transparent;}
+/* ③ 히어로 — v551: 왼쪽 정사각 지도 타일(그리드 2줄 높이와 1:1) + 오른쪽 4×2 스와이프 캐러셀 + 아래 전체폭 페이지 인디케이터 */
+#v545Hero{--v545-sq:140px;display:grid;grid-template-columns:var(--v545-sq) minmax(0,1fr);gap:0 10px;align-items:start;margin:0;}
+/* v551 · 지도 카드 — 정사각형(1:1) · 라운딩 22px 유지 · 스카이-라벤더 파스텔 + 딥 슬레이트 잉크 #0E2A5C (AA 10.5:1+) */
+.v545-map{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;aspect-ratio:1 / 1;min-height:0;height:auto;box-sizing:border-box;padding:12px;border:1px solid rgba(14,42,92,.06);border-radius:22px;cursor:pointer;text-align:left;font-family:inherit;color:#0E2A5C;background:linear-gradient(160deg,#D8E7FF 0%,#DFE4FF 52%,#E8DEFF 100%);box-shadow:0 6px 16px rgba(84,110,210,.16);-webkit-tap-highlight-color:transparent;}
 :root[data-theme="dark"] .v545-map{border-color:rgba(255,255,255,.06);color:#F2F5FF;background:linear-gradient(160deg,#243A66 0%,#2A3A72 52%,#3A3675 100%);box-shadow:none;}
 .v545-map:active{transform:scale(.985);}
 .v545-map-k{position:relative;z-index:1;font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:#0E2A5C;}
 :root[data-theme="dark"] .v545-map-k{color:#F2F5FF;}
-.v545-map-pin{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.72);box-shadow:0 2px 8px rgba(84,110,210,.14);}
+.v545-map-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 2px 10px rgba(84,110,210,.16);}
 :root[data-theme="dark"] .v545-map-pin{background:rgba(255,255,255,.14);box-shadow:none;}
-.v545-map-pin svg{width:26px;height:26px;color:#1B4F9C;display:block;}
+.v545-map-pin svg{width:30px;height:30px;color:#1B4F9C;display:block;}
 :root[data-theme="dark"] .v545-map-pin svg{color:#DCE9FF;}
-.v545-map-ft{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
-.v545-map-cnt{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#0E2A5C;white-space:nowrap;}
-.v545-map-go{font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:#0E2A5C;white-space:nowrap;}
+.v545-map-ft{position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;margin-top:auto;}
+.v545-map-cnt{font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#0E2A5C;white-space:nowrap;}
+.v545-map-go{font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#0E2A5C;white-space:nowrap;}
 :root[data-theme="dark"] .v545-map-cnt,:root[data-theme="dark"] .v545-map-go{color:#F2F5FF;}
 .v545-map-go i{font-style:normal;font-weight:900;margin-left:1px;}
 .v545-his{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;}
 .v545-vp{position:relative;overflow:hidden;overflow-y:hidden;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 .v545-vp.is-dragging{cursor:grabbing;}
 .v545-track{display:flex;align-items:flex-start;width:100%;transform:translate3d(0,0,0);will-change:transform;transition:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
-.v545-page{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:6px 2px;align-items:start;contain:layout style paint;transform:translateZ(0);}
-.v545-hi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:44px;min-height:74px;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;}
+.v545-page{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:4px 2px;align-items:start;contain:layout style paint;transform:translateZ(0);}
+.v545-hi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:44px;min-height:0;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;}
 .v545-hi:active .v545-ic,.v545-q6i:active .v545-ic{transform:scale(.94);}
-.v545-hi-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-items:flex-start;justify-content:center;min-height:26px;max-height:26px;width:100%;font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:1.18;color:var(--v545-ink);text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
-.v545-ic{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .12s ease;box-sizing:border-box;background:var(--v545-tile);border:1px solid var(--v545-tile-bd);color:var(--v545-blue);}
-.v545-ic > svg{width:22px;height:22px;display:block;}
+.v545-hi-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-items:flex-start;justify-content:center;min-height:24px;max-height:24px;width:100%;font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:12px;color:var(--v545-ink);text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
+.v545-ic{width:42px;height:42px;border-radius:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .12s ease;box-sizing:border-box;padding:0;margin:0;line-height:0;background:var(--v545-tile);border:1px solid var(--v545-tile-bd);color:var(--v545-blue);}
+/* v551 · 아이콘 정중앙 — 전역 svg.ic 의 margin-right .34em · vertical-align 이 배지 안에서 새어 들어와 왼쪽(≈3.5px)으로 치우치던 것 차단 */
+.v545-ic > svg,.v545-ic > svg.ic{width:22px;height:22px;display:block;margin:0;vertical-align:0;transform:none;position:static;}
 /* v546 · 아이콘 선이 카테고리 파스텔 색을 따르도록 (전역 svg.ic{color:var(--gold)} 덮음) */
 :root[data-theme] #pane-home .v545-ic > svg.ic,
 :root[data-theme] #pane-home .v545-hi > .v545-ic > svg.ic{color:inherit;}
@@ -137,8 +138,10 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 :root[data-theme="dark"] #pane-home .v545-ic.cat-place{background:rgba(103,232,249,.18);border-color:rgba(103,232,249,.24);color:#67E8F9;}
 :root[data-theme="dark"] #pane-home .v545-ic.cat-comm{background:rgba(253,224,71,.18);border-color:rgba(253,224,71,.24);color:#FDE047;}
 :root[data-theme="dark"] #pane-home .v545-ic.cat-neutral{background:rgba(203,213,225,.18);border-color:rgba(203,213,225,.24);color:#CBD5E1;}
-/* v546 · 인디케이터 — ‹ + 활성 슬라이딩 5점 윈도우 + 1 / 10 + › (전부 44px) */
-.v545-nav{display:flex;align-items:center;justify-content:space-between;gap:0;height:44px;margin:0 0 -4px;}
+/* v546 · 인디케이터 — ‹ + 활성 슬라이딩 5점 윈도우 + 1 / 10 + › (전부 44px)
+   v551 · 지도 타일 + 8아이콘 그리드 바로 아래 전체폭 한 줄 (grid-column 1/-1) · 가운데 점·쪽수는 화면 정중앙 */
+.v545-nav{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:0;height:44px;width:100%;margin:0;}
+.v545-nav-c{display:flex;align-items:center;justify-content:center;gap:2px;}
 .v545-nb{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--v545-nav);cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:999px;transition:opacity .18s ease,background-color .18s ease;}
 .v545-nb svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
 .v545-nb:active{background:rgba(60,60,67,.08);}
@@ -154,8 +157,8 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 :root[data-theme="dark"] .v545-count:active{background:rgba(255,255,255,.10);}
 
 /* ④ 보조 6아이콘 */
-#v545Quick6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0;padding:6px 0 0;border-top:1px solid var(--v545-sep);}
-.v545-q6i{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#v545Quick6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0;padding:8px 0 0;border-top:1px solid var(--v545-sep);}
+.v545-q6i{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v545-q6i b{font-size:11px;font-weight:800;letter-spacing:-.04em;line-height:1.2;color:var(--v545-ink);white-space:nowrap;}
 
 /* ⑤ 홈 카드 공통 · 미리보기 피드 섹션 */
@@ -231,10 +234,15 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 #pane-home #sg5AsmEntry{margin:0 2px 10px;}
 .sg5-hide-v545{display:none !important;}
 
-@media (max-width:380px){
-  #v545Hero{grid-template-columns:100px minmax(0,1fr);gap:8px;}
-  .v545-map{padding:11px 10px 10px;}
-  .v545-map-cnt{letter-spacing:-.03em;}
+@media (max-width:385px){
+  #v545Hero{--v545-sq:132px;gap:0 8px;}
+  .v545-ic{width:38px;height:38px;border-radius:11.5px;}
+  .v545-ic > svg,.v545-ic > svg.ic{width:20px;height:20px;}
+  .v545-map{padding:10px;}
+  .v545-map-k{font-size:14px;}
+  .v545-map-pin{width:44px;height:44px;}
+  .v545-map-pin svg{width:25px;height:25px;}
+  .v545-map-cnt,.v545-map-go{letter-spacing:-.03em;}
   .v545-hi-l{letter-spacing:-.05em;}
 }
 @media (prefers-reduced-motion:reduce){.v545-ic{transition:none;}.v545-dot,.v545-dottrack,.v545-nb{transition:none;}}
@@ -324,11 +332,18 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     sg5PrintForms: '서면결의·이의신청',
     schoolLife: '학군·학원가',
     locationBusan: '부산 정비현황',
-    sg5AgendaImpact: '안건 시뮬레이터',
+    sg5AgendaImpact: '안건 영향',
     sg5MoveCountdown: '이사일 역산',
     sg5TempHome: '이주 4년 살 곳',
-    sg5Feasibility: '공사비·분담금 검증',
-    loanDsrCalc: '잔금대출·DSR'
+    sg5Feasibility: '공사비·분담금',
+    loanDsrCalc: '잔금대출·DSR',
+    /* v551 · 정사각 지도(140px)와 그리드 폭을 맞추면서 좁은 폭(390 이하)에서 3줄로 넘쳐 잘리던 라벨 */
+    taxCalc: '취득·양도세',
+    sg5PaymentLedger: '영수증 대장',
+    mdaJeonse: '전세가율',
+    lesson: '재개발 상식',
+    sg5HelpPath: '창구 4단계',
+    sun3d: '3D 일조량'
   };
 
   var QUICK6 = [
@@ -473,6 +488,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     el.setAttribute('aria-label', '핵심 바로가기 — 통합 지도와 전체 메뉴 ' + menuN + '개');
     el.__v546pages = total;
     var cnt = txt($('umCount')) || '385곳 · 경계 240';
+    var cntShort = String(cnt).split('·')[0].trim() || cnt;
     var trackHtml = pages.map(function (pg, i) {
       return '<div class="v545-page' + (i === 0 ? ' is-cur' : '') + '" data-page="' + i + '" role="group" aria-label="' + esc(pg.label) + '">' + pg.items.map(hiHtml).join('') + '</div>';
     }).join('');
@@ -482,19 +498,21 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       '<button type="button" class="v545-map" id="v545MapCard" data-v545-go="map" aria-label="통합 지도 전체화면으로 열기 — ' + esc(cnt) + '">' +
         '<span class="v545-map-k">지도</span>' +
         '<span class="v545-map-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.4s6.8-6.1 6.8-11.3a6.8 6.8 0 1 0-13.6 0C5.2 15.3 12 21.4 12 21.4Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
-        '<span class="v545-map-ft"><span class="v545-map-cnt" id="v545MapCnt">' + esc(cnt) + '</span>' +
-        '<span class="v545-map-go">전체화면 열기<i aria-hidden="true">›</i></span></span>' +
+        '<span class="v545-map-ft"><span class="v545-map-cnt" id="v545MapCnt">' + esc(cntShort) + '</span>' +
+        '<span class="v545-map-go">열기<i aria-hidden="true">›</i></span></span>' +
       '</button>' +
       '<div class="v545-his" id="v545His">' +
         '<div class="v545-vp" id="v545HeroVp" role="group" aria-roledescription="carousel" aria-label="전체 메뉴 — 좌우로 넘겨 보세요">' +
           '<div class="v545-track" id="v545HeroTrack">' + trackHtml + '</div>' +
         '</div>' +
-        '<div class="v545-nav" id="v545HeroNav" role="group" aria-label="메뉴 페이지 이동">' +
-          '<button type="button" class="v545-nb is-off" id="v545HeroPrev" aria-label="이전 메뉴 페이지" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '</div>' +
+      '<div class="v545-nav" id="v545HeroNav" role="group" aria-label="메뉴 페이지 이동">' +
+        '<button type="button" class="v545-nb is-off" id="v545HeroPrev" aria-label="이전 메뉴 페이지" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<div class="v545-nav-c">' +
           '<div class="v545-dots" id="v545HeroDots" aria-hidden="true"><div class="v545-dotwin"><div class="v545-dottrack" id="v545HeroDotTrack">' + dotsHtml + '</div></div></div>' +
           '<button type="button" class="v545-count" id="v545HeroCount" aria-label="전체 메뉴 열기 — 현재 1 / ' + total + '페이지">1 / ' + total + '</button>' +
-          '<button type="button" class="v545-nb" id="v545HeroNext" aria-label="다음 메뉴 페이지"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>' +
         '</div>' +
+        '<button type="button" class="v545-nb" id="v545HeroNext" aria-label="다음 메뉴 페이지"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '</div>';
     return el;
   }
@@ -503,7 +521,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
   function initHeroCarousel() {
     var vp = $('v545HeroVp');
     if (!vp || vp.__v545car) return;
-    var root = $('v545His');
+    /* v551 · 페이지 인디케이터가 #v545His 밖(히어로 전체폭 줄)으로 나와 키보드 ←/→ 를 히어로 전체에서 받는다 */
+    var root = $('v545Hero') || $('v545His');
     var track = $('v545HeroTrack');
     var dotsWrap = $('v545HeroDots');
     if (!root || !track || !dotsWrap) return;
@@ -1025,7 +1044,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       var mapCnt = $('v545MapCnt');
       if (mapCnt) {
         var c = txt($('umCount')) || '385곳 · 경계 240';
-        if (mapCnt.textContent !== c) mapCnt.textContent = c;
+        var cs = String(c).split('·')[0].trim() || c;
+        if (mapCnt.textContent !== cs) mapCnt.textContent = cs;
       }
 
       /* ③ 피드 섹션·기존 섹션 순서 */
