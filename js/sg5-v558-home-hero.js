@@ -7,10 +7,14 @@
           `시공사 공사비 검토 결과` / `대안1 약 1조 8,319억 원`
           `연면적 8.93%↓ 대비 공사비 5.40%↓ · 확정 전`
           버튼 2개: `공문·요약 PDF 보기`(반투명 블루) · `1.7 이사회 일정 ›`(흰색)
-     ② 4×2 정석 퀵메뉴 흰 카드 (라운드 20px, 애플 파스텔 스쿼클)
-          지도 · 내 돈 계산 · 사업 현황 · 오늘의 신문
-          실거래가 · 고시·공고 · 자료실 · 정관
-          (맨 아래 `전체 메뉴 80개 ›` — 전체 메뉴 시트 sg5OpenAllMenu 로 연결)
+     ② 4×2 정석 퀵메뉴 흰 카드 (라운드 20px, 애플 파스텔 스쿼클) — 가로 스냅 캐러셀
+          1페이지(기본): 지도 · 내 돈 계산 · 사업 현황 · 오늘의 신문
+                          실거래가 · 고시·공고 · 자료실 · 정관
+          2~11페이지: 나머지 전체 메뉴 80개(수요·입주 포함)를 4×2씩 11페이지로.
+          각 페이지는 v546 이 전체 메뉴 시트에서 만든 #v545HeroTrack 의 실제
+          메뉴 노드(이름·아이콘·이동 속성 그대로)를 복제해 쓴다 — 새 이동 경로 없음.
+          그리드 아래 iOS 페이지 점(현재 페이지 = 길쭉한 블루 pill, 탭하면 이동),
+          맨 아래 `전체 메뉴 80개 ›` — 전체 메뉴 시트 sg5OpenAllMenu 로 연결.
      ③ 내 리포트 — 헤더 `내 리포트` + `전체 ›`, 그 아래 2열 카드가 먼저 온다
           (v546 의 v545SecMy 안에서 #v545SchedSlot 을 #v545MySlot 앞으로 옮긴다)
    ─ 기존 상단 블록(인기·속보 티커 / 지도 타일+10페이지 캐러셀 / 6아이콘 바)은
@@ -45,7 +49,7 @@
     return d > 0 ? ('D-' + d) : (d === 0 ? 'D-DAY' : ('D+' + Math.abs(d)));
   }
 
-  /* ── 4×2 정석 메뉴 (v546 전체 메뉴 시트와 같은 목적지의 data-v545-go) ── */
+  /* ── 1페이지 4×2 정석 메뉴 (v546 전체 메뉴 시트와 같은 목적지의 data-v545-go) ── */
   var MENU = [
     { go: 'map', cat: 'project', icon: 'i-map', label: '지도', aria: '지도 — 통합 지도 전체화면 열기' },
     { go: 'calc', cat: 'money', icon: 'i-calc', label: '내 돈 계산', aria: '내 돈 계산 — 분담금·세금·이주비 계산기 열기' },
@@ -83,15 +87,25 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
 #v558Hero .v558h-b2{border:0;background:#fff;color:#1C5BDC;box-shadow:0 4px 12px rgba(8,52,150,.24);}
 #v558Hero .v558h-b2 i{font-style:normal;font-weight:900;font-size:15px;line-height:1;transform:translateY(-1px);}
 
-/* ③ 4×2 정석 퀵메뉴 카드 */
+/* ③ 4×2 정석 퀵메뉴 카드 — 가로 스크롤 스냅 캐러셀(v559: 좌우 넘김 복구) */
 #v558Menu{display:block;padding:10px 8px 6px;border-radius:20px;background:var(--v545-card,#fff);border:1px solid var(--v545-hair,rgba(60,60,67,.10));box-shadow:var(--v545-shadow,0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04));}
+#v558Menu #v558mVp.v558m-vp{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-mask-image:none !important;mask-image:none !important;scroll-behavior:auto;}
+#v558Menu .v558m-vp::-webkit-scrollbar{display:none;width:0;height:0;}
+#v558Menu .v558m-track{display:flex;align-items:flex-start;width:100%;}
 #v558Menu .v558m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 2px;align-items:start;}
+#v558Menu .v558m-page{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;}
 #v558Menu .v558m-i{min-height:78px;justify-content:center;gap:5px;}
 #v558Menu .v558m-i .v545-ic{width:46px;height:46px;border-radius:14px;}
 #v558Menu .v558m-i .v545-ic > svg.ic{width:23px;height:23px;}
-#v558Menu .v558m-i .v545-hi-l{min-height:18px;max-height:18px;font-size:13px;font-weight:800;letter-spacing:-.045em;line-height:18px;-webkit-line-clamp:1;white-space:nowrap;}
+#v558Menu .v558m-i .v545-hi-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:18px;max-height:32px;font-size:13px;font-weight:800;letter-spacing:-.045em;line-height:16px;white-space:normal;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}
+/* iOS 페이지 인디케이터 — 현재 페이지는 길쭉한 블루 pill, 나머지는 점 (탭하면 그 페이지로) */
+#v558Menu .v558m-dots{display:flex;align-items:center;justify-content:center;gap:0;height:28px;margin:3px 0 0;padding:0;}
+#v558Menu .v558m-dot{position:relative;flex:0 0 auto;width:22px;height:28px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#v558Menu .v558m-dot::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:999px;background:var(--v545-dot,rgba(60,60,67,.26));transform:translate(-50%,-50%);transition:width .28s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
+#v558Menu .v558m-dot.is-on::before{width:18px;background:var(--v545-dot-on,#3468D1);}
 #v558Menu .v558m-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:38px;margin:2px 0 0;padding:0;border:0;border-top:1px solid var(--v545-line,rgba(60,60,67,.10));background:transparent;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
 #v558Menu .v558m-all i{font-style:normal;font-weight:900;}
+@media (prefers-reduced-motion:reduce){#v558Menu .v558m-dot::before{transition:none;}}
 
 /* ④ 내 리포트 — 2열 카드가 헤더 바로 아래, 전체 › 링크, 파란 '이사회 예정' 알약 */
 #v545SecMy > .v545-plain-h .v558-myall{margin-left:auto;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
@@ -139,16 +153,158 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     '</section>';
   }
 
-  function menuHtml() {
-    var items = MENU.map(function (m) {
+  /* ── v559 · 2페이지 이후 — v546 이 전체 메뉴 80개로 만든 #v545HeroTrack 노드를 복제 ──
+     v546 1페이지(CORE8)에는 bigdata(수요·입주)가 있고 지도가 없다. v558 1페이지는
+     지도 + 7개라 bigdata 를 같은 계열(분양·빅데이터) 자리인 sg5PresaleAnalysis 뒤에 끼워
+     넣어 73개를 8개씩 나눈다 → 2~11페이지(마지막 1개: 회원관리). 중복 없음. */
+  function restPages() {
+    var src = $('v545HeroTrack');
+    if (!src) return null;
+    var pages = [].slice.call(src.querySelectorAll('.v545-page'));
+    if (pages.length < 2) return null;
+    var seq = [];
+    for (var i = 1; i < pages.length; i++) {
+      [].push.apply(seq, [].slice.call(pages[i].querySelectorAll('.v545-hi')));
+    }
+    var bd = src.querySelector('.v545-hi[data-menu-id="bigdata"]');
+    if (bd) {
+      var at = -1;
+      for (var k = 0; k < seq.length; k++) {
+        if (seq[k].getAttribute('data-menu-id') === 'sg5PresaleAnalysis') { at = k; break; }
+      }
+      if (at >= 0) seq.splice(at + 1, 0, bd); else seq.push(bd);
+    }
+    if (!seq.length) return null;
+    var out = [];
+    for (var j = 0; j < seq.length; j += 8) out.push(seq.slice(j, j + 8));
+    return out;
+  }
+
+  function cloneItem(a) {
+    var c = a.cloneNode(true);
+    if (c.classList) c.classList.add('v558m-i');
+    c.setAttribute('draggable', 'false');
+    return c.outerHTML;
+  }
+
+  function menuInnerHtml() {
+    var p1 = MENU.map(function (m) {
       return '<button type="button" class="v545-hi v558m-i" data-v545-go="' + esc(m.go) + '" aria-label="' + esc(m.aria) + '">' +
         '<span class="v545-ic cat-' + esc(m.cat) + '" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#' + esc(m.icon) + '"></use></svg></span>' +
         '<b class="v545-hi-l">' + esc(m.label) + '</b></button>';
     }).join('');
-    return '<section class="v558m" id="v558Menu" aria-label="주요 메뉴 8개">' +
-      '<div class="v558m-grid">' + items + '</div>' +
-      '<button type="button" class="v558m-all" data-v545-go="allmenu" aria-label="전체 메뉴 80개 열기">전체 메뉴 80개 <i aria-hidden="true">›</i></button>' +
-    '</section>';
+    var rest = restPages();
+    var pages = [p1];
+    if (rest) rest.forEach(function (list) { pages.push(list.map(cloneItem).join('')); });
+    var total = pages.length;
+    var tiles = (rest ? rest.reduce(function (n, p) { return n + p.length; }, 0) : 0) + MENU.length;
+    var track = pages.map(function (html, i) {
+      return '<div class="v558m-grid v558m-page' + (i === 0 ? ' is-cur' : '') + '" data-page="' + i + '" role="group" aria-label="' + (i + 1) + '페이지 메뉴">' + html + '</div>';
+    }).join('');
+    var dots = '';
+    for (var d = 0; d < total; d++) {
+      dots += '<button type="button" class="v558m-dot' + (d === 0 ? ' is-on' : '') + '" data-page="' + d + '" data-sg5h44skip="1" aria-label="' + (d + 1) + '페이지로 이동"' + (d === 0 ? ' aria-current="true"' : '') + '></button>';
+    }
+    return '<div class="v558m-vp" id="v558mVp" role="group" aria-roledescription="carousel" aria-label="전체 메뉴 ' + tiles + '개 — 좌우로 넘겨 보세요">' +
+        '<div class="v558m-track" id="v558mTrack">' + track + '</div>' +
+      '</div>' +
+      '<div class="v558m-dots" id="v558mDots" role="group" aria-label="메뉴 페이지 선택">' + dots + '</div>' +
+      '<button type="button" class="v558m-all" data-v545-go="allmenu" aria-label="전체 메뉴 80개 열기">전체 메뉴 80개 <i aria-hidden="true">›</i></button>';
+  }
+
+  function menuHtml() {
+    return '<section class="v558m" id="v558Menu" aria-label="주요 메뉴 — 좌우로 넘겨 보세요">' + menuInnerHtml() + '</section>';
+  }
+
+  /* ── v559 · 가로 스냅 캐러셀 — 페이지 점 동기화 · 점 탭 이동 · 리사이즈 정렬 ── */
+  function initCarousel() {
+    var vp = $('v558mVp');
+    if (!vp || vp.__v558car) return;
+    var sec = $('v558Menu');
+    var dotsWrap = $('v558mDots');
+    if (!sec || !dotsWrap) return;
+    vp.__v558car = 1;
+    var cur = 0, raf = 0, rt = 0;
+    function w() { return vp.clientWidth || 1; }
+    function nPages() { return vp.querySelectorAll('.v558m-page').length || 1; }
+    function dots() { return [].slice.call(dotsWrap.querySelectorAll('.v558m-dot')); }
+    function reduced() {
+      try {
+        if (D.documentElement.getAttribute('data-motion') === 'reduce') return true;
+        return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (e) { return false; }
+    }
+    function setDot(i) {
+      i = Math.max(0, Math.min(nPages() - 1, i));
+      if (dotsWrap.getAttribute('data-cur') === String(i)) return;
+      cur = i;
+      dotsWrap.setAttribute('data-cur', String(i));
+      dots().forEach(function (d, k) {
+        d.classList.toggle('is-on', k === i);
+        if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
+      var pages = vp.querySelectorAll('.v558m-page');
+      for (var p = 0; p < pages.length; p++) pages[p].classList.toggle('is-cur', p === i);
+    }
+    function pageNow() {
+      return Math.max(0, Math.min(nPages() - 1, Math.round(vp.scrollLeft / w())));
+    }
+    function goTo(i, instant) {
+      i = Math.max(0, Math.min(nPages() - 1, i));
+      var left = i * w();
+      try { vp.scrollTo({ left: left, behavior: (instant || reduced()) ? 'auto' : 'smooth' }); }
+      catch (e) { vp.scrollLeft = left; }
+      setDot(i);
+    }
+    vp.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; setDot(pageNow()); });
+    }, { passive: true });
+    if (typeof vp.addEventListener === 'function') {
+      vp.addEventListener('scrollend', function () { setDot(pageNow()); });
+    }
+    if (!sec.__v558dot) {
+      sec.__v558dot = 1;
+      sec.addEventListener('click', function (e) {
+        var d = e.target && e.target.closest ? e.target.closest('.v558m-dot') : null;
+        if (!d) return;
+        e.preventDefault();
+        var i = Number(d.getAttribute('data-page'));
+        if (!isFinite(i)) return;
+        goTo(i);
+        try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e0) {}
+      });
+    }
+    W.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        var p = Math.max(0, Math.min(nPages() - 1, cur));
+        try { vp.scrollTo({ left: p * w(), behavior: 'auto' }); } catch (e) { vp.scrollLeft = p * w(); }
+        setDot(p);
+      }, 120);
+    });
+    setDot(0);
+    W.sg5v558Menu = {
+      goTo: goTo, next: function () { goTo(cur + 1); }, prev: function () { goTo(cur - 1); },
+      page: function () { return cur; },
+      state: function () { return { page: cur, x: Math.round(vp.scrollLeft), w: w(), pages: nPages() }; }
+    };
+  }
+
+  /* v546 히어로가 아직 없어 1페이지만 그렸다면, 소스가 생기면 캐러셀로 다시 그린다 */
+  function syncCarousel() {
+    var m = $('v558Menu');
+    if (!m) return;
+    var track = $('v558mTrack');
+    var hasRest = track && track.querySelectorAll('.v558m-page').length > 1;
+    if (!hasRest && !m.__v558carDone) {
+      var rest = restPages();
+      if (rest) {
+        m.innerHTML = menuInnerHtml();
+        m.__v558carDone = 1;
+      }
+    }
+    initCarousel();
   }
 
   function sheetHtml() {
@@ -188,7 +344,10 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     var sec = $('v545SecMy');
     if (!sec) return;
     var sch = $('v545SchedSlot'), slot = $('v545MySlot');
-    if (sch && slot && sch.parentNode === sec && slot.parentNode === sec && sch.nextElementSibling !== slot) {
+    /* v559 — 사이에 `오늘의 신문` 카드(#v559NewsCard)가 끼면 sched 바로 뒤가 slot 이 아니다.
+       sched 가 slot 보다 뒤에 있을 때만 옮긴다(앞에 있으면 그대로 둔다). */
+    if (sch && slot && sch.parentNode === sec && slot.parentNode === sec &&
+        !(sch.compareDocumentPosition(slot) & 4 /* DOCUMENT_POSITION_FOLLOWING */)) {
       sec.insertBefore(sch, slot);
     }
     var ph = sec.querySelector('.v545-plain-h');
@@ -265,6 +424,7 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     injectCss();
     build();
     place();
+    syncCarousel();
   }
 
   function start() {
@@ -272,7 +432,7 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     [0, 80, 220, 500, 1000, 1800, 2800, 4200, 6200, 8800].forEach(function (ms) { setTimeout(tick, ms); });
     var top = $('sg5HomeTop');
     if (top && W.MutationObserver) {
-      try { new W.MutationObserver(function () { place(); }).observe(top, { childList: true }); } catch (e) {}
+      try { new W.MutationObserver(function () { place(); syncCarousel(); }).observe(top, { childList: true }); } catch (e) {}
     }
     D.addEventListener('visibilitychange', function () { if (!D.hidden) tick(); });
   }
