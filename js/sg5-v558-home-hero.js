@@ -1,0 +1,282 @@
+/* ============================================================================
+   v558 · 홈 '1안 · 공지 히어로형' (사용자 선택 2026-12-31)
+   ────────────────────────────────────────────────────────────────────────────
+   위 → 아래 (첫 화면)
+     ① 상단 핵심 공지 히어로 카드 — 애플 블루 그라데이션, 라운드 22px
+          좌상단 `12.31 조합공지 · NEW` · 우상단 `다음 일정 D-7`
+          `시공사 공사비 검토 결과` / `대안1 약 1조 8,319억 원`
+          `연면적 8.93%↓ 대비 공사비 5.40%↓ · 확정 전`
+          버튼 2개: `공문·요약 PDF 보기`(반투명 블루) · `1.7 이사회 일정 ›`(흰색)
+     ② 4×2 정석 퀵메뉴 흰 카드 (라운드 20px, 애플 파스텔 스쿼클)
+          지도 · 내 돈 계산 · 사업 현황 · 오늘의 신문
+          실거래가 · 고시·공고 · 자료실 · 정관
+          (맨 아래 `전체 메뉴 80개 ›` — 전체 메뉴 시트 sg5OpenAllMenu 로 연결)
+     ③ 내 리포트 — 헤더 `내 리포트` + `전체 ›`, 그 아래 2열 카드가 먼저 온다
+          (v546 의 v545SecMy 안에서 #v545SchedSlot 을 #v545MySlot 앞으로 옮긴다)
+   ─ 기존 상단 블록(인기·속보 티커 / 지도 타일+10페이지 캐러셀 / 6아이콘 바)은
+     DOM 에서 지우지 않고 CSS 로만 숨긴다 — 기능·딥링크 그대로.
+   ─ 상세 표(증액 5 · 절감 9 · 추진 방안 3 · 일정)는 v558-costplan.js 가
+     고시·공문 타임라인(#docTimeline) 맨 위에 두는 #v558CostCard 를 연다.
+   ─ `공문·요약 PDF 보기` → 아래 시트(#v558PdfSheet)에서 원문 2건 중 선택 →
+     openPdfModal('costcalc' | 'costsummary') (v215 앱 안 PDF 리더).
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__sg5V558h) return;
+  window.__sg5V558h = 1;
+
+  var D = document, W = window;
+
+  function $(id) { return D.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function ddayLeft() {
+    try {
+      var n = new Date();
+      var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      return Math.round((new Date(2027, 0, 7) - t0) / 86400000);
+    } catch (e) { return 7; }
+  }
+  function ddayText() {
+    var d = ddayLeft();
+    return d > 0 ? ('D-' + d) : (d === 0 ? 'D-DAY' : ('D+' + Math.abs(d)));
+  }
+
+  /* ── 4×2 정석 메뉴 (v546 전체 메뉴 시트와 같은 목적지의 data-v545-go) ── */
+  var MENU = [
+    { go: 'map', cat: 'project', icon: 'i-map', label: '지도', aria: '지도 — 통합 지도 전체화면 열기' },
+    { go: 'calc', cat: 'money', icon: 'i-calc', label: '내 돈 계산', aria: '내 돈 계산 — 분담금·세금·이주비 계산기 열기' },
+    { go: 'progress', cat: 'news', icon: 'i-v488-progress', label: '사업 현황', aria: '사업 현황 — 사업 단계와 일정 보기' },
+    { go: 'news', cat: 'news', icon: 'i-news', label: '오늘의 신문', aria: '오늘의 신문 — 오늘 지면 보기' },
+    { go: 'daily', cat: 'market', icon: 'i-v488-daily', label: '실거래가', aria: '실거래가 — 금정구·비교 단지 실거래 보기' },
+    { go: 'docTimeline', cat: 'docs', icon: 'i-scroll', label: '고시·공고', aria: '고시·공고 — 고시·공문 수치 타임라인 보기' },
+    { go: 'archive', cat: 'place', icon: 'i-folder', label: '자료실', aria: '자료실 — 설계·인허가 자료와 회의록 보기' },
+    { go: 'law', cat: 'neutral', icon: 'i-book-open', label: '정관', aria: '정관 — 서금사5구역 정관·도정법·조례 새 창에서 열기' }
+  ];
+
+  /* ── 스타일 ─────────────────────────────────────────────────────────── */
+  var CSS = `
+/* ① 기존 상단 블록은 숨긴다 (DOM 유지) + #sg5HomeTop 껍데기를 투명하게 */
+html:root[data-theme] body #pane-home > #sg5HomeTop.sg5top{display:flex !important;flex-direction:column;gap:10px;margin:-10px 0 10px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;}
+html:root[data-theme] body #pane-home #sg5HomeTop > #sg5TopTickerSlot,
+html:root[data-theme] body #pane-home #sg5HomeTop > #v545Hero,
+html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !important;}
+
+/* ② 공지 히어로 카드 — 애플 블루 그라데이션 · 라운드 22px */
+#v558Hero{position:relative;overflow:hidden;padding:16px 16px 15px;border-radius:22px;color:#fff;
+  background:linear-gradient(128deg,#3A86F8 0%,#1F6DF2 46%,#0C55DE 100%);
+  box-shadow:0 12px 26px -14px rgba(18,86,224,.65),inset 0 1px 0 rgba(255,255,255,.22);}
+#v558Hero .v558h-orb{position:absolute;right:-58px;top:-76px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 40% 60%,rgba(255,255,255,.26),rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 72%);pointer-events:none;}
+#v558Hero .v558h-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;}
+#v558Hero .v558h-badge{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+#v558Hero .v558h-dday{font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:rgba(255,255,255,.94);white-space:nowrap;font-variant-numeric:tabular-nums;}
+#v558Hero .v558h-title{position:relative;margin:0;font-size:19.5px;font-weight:800;letter-spacing:-.04em;line-height:1.28;color:#fff;word-break:keep-all;}
+#v558Hero .v558h-title b{display:block;margin-top:2px;font-size:27px;font-weight:900;letter-spacing:-.045em;line-height:1.2;color:#fff;}
+#v558Hero .v558h-sub{position:relative;margin:7px 0 0;font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1.4;color:rgba(255,255,255,.86);word-break:keep-all;}
+#v558Hero .v558h-btns{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;}
+#v558Hero .v558h-btns button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:46px;padding:0 8px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.03em;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;word-break:keep-all;}
+#v558Hero .v558h-btns button:active{transform:scale(.98);}
+#v558Hero .v558h-b1{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.16);color:#fff;}
+#v558Hero .v558h-b2{border:0;background:#fff;color:#1C5BDC;box-shadow:0 4px 12px rgba(8,52,150,.24);}
+#v558Hero .v558h-b2 i{font-style:normal;font-weight:900;font-size:15px;line-height:1;transform:translateY(-1px);}
+
+/* ③ 4×2 정석 퀵메뉴 카드 */
+#v558Menu{display:block;padding:10px 8px 6px;border-radius:20px;background:var(--v545-card,#fff);border:1px solid var(--v545-hair,rgba(60,60,67,.10));box-shadow:var(--v545-shadow,0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04));}
+#v558Menu .v558m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 2px;align-items:start;}
+#v558Menu .v558m-i{min-height:78px;justify-content:center;gap:5px;}
+#v558Menu .v558m-i .v545-ic{width:46px;height:46px;border-radius:14px;}
+#v558Menu .v558m-i .v545-ic > svg.ic{width:23px;height:23px;}
+#v558Menu .v558m-i .v545-hi-l{min-height:18px;max-height:18px;font-size:13px;font-weight:800;letter-spacing:-.045em;line-height:18px;-webkit-line-clamp:1;white-space:nowrap;}
+#v558Menu .v558m-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:38px;margin:2px 0 0;padding:0;border:0;border-top:1px solid var(--v545-line,rgba(60,60,67,.10));background:transparent;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
+#v558Menu .v558m-all i{font-style:normal;font-weight:900;}
+
+/* ④ 내 리포트 — 2열 카드가 헤더 바로 아래, 전체 › 링크, 파란 '이사회 예정' 알약 */
+#v545SecMy > .v545-plain-h .v558-myall{margin-left:auto;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
+#v545SecMy > .v545-plain-h .v558-myall i{font-style:normal;font-weight:900;font-size:14px;transform:translateY(-1px);}
+#pane-home #sg5TopSchedule .sg5sc-t{background:var(--v545-card,#fff);border:1px solid var(--v545-hair,rgba(60,60,67,.10));border-radius:16px;padding:11px 12px;box-shadow:var(--v545-shadow,0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(0,0,0,.04));min-height:86px;}
+#pane-home #sg5TopSchedule .sg5sc-pill.is-warn{background:rgba(52,104,209,.10) !important;color:#2F5FC8 !important;}
+:root[data-theme="dark"] #pane-home #sg5TopSchedule .sg5sc-pill.is-warn{background:rgba(127,184,255,.18) !important;color:#7FB8FF !important;}
+#pane-home #sg5TopSchedule .sg5sc-d{font-size:26px;line-height:1.05;}
+#pane-home #sg5TopSchedule .sg5sc-l{font-size:12.5px;font-weight:700;color:var(--v545-dim,#636366);}
+
+/* ⑤ PDF 선택 시트 */
+#v558PdfSheet.v558p-bd{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,34,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+#v558PdfSheet[hidden]{display:none !important;}
+#v558PdfSheet .v558p-win{width:100%;max-width:520px;padding:10px 16px calc(var(--rv-tabbar-h,64px) + 22px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--v545-card,#fff);color:var(--v545-ink,#1C1C1E);box-shadow:0 -12px 34px rgba(0,0,0,.22);}
+#v558PdfSheet .v558p-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;}
+#v558PdfSheet .v558p-h b{font-size:17px;font-weight:900;letter-spacing:-.03em;}
+#v558PdfSheet .v558p-x{width:44px;height:44px;border:0;border-radius:50%;background:var(--v545-tile,#F4F5F7);color:var(--v545-dim,#636366);font-size:16px;font-weight:900;cursor:pointer;}
+#v558PdfSheet .v558p-s{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--v545-dim,#636366);}
+#v558PdfSheet .v558p-doc{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;margin:0 0 8px;padding:10px 12px;border-radius:14px;border:1px solid var(--v545-line,rgba(60,60,67,.10));background:var(--v545-tile,#F4F5F7);color:var(--v545-ink,#1C1C1E);font-family:inherit;text-align:left;cursor:pointer;}
+#v558PdfSheet .v558p-doc b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.03em;line-height:1.3;}
+#v558PdfSheet .v558p-doc span{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--v545-dim,#636366);}
+#v558PdfSheet .v558p-doc i{margin-left:auto;font-style:normal;font-size:17px;font-weight:900;color:var(--v545-dim,#636366);}
+`;
+
+  function injectCss() {
+    if ($('sg5V558hCss')) return;
+    var st = D.createElement('style');
+    st.id = 'sg5V558hCss';
+    st.textContent = CSS;
+    (D.head || D.documentElement).appendChild(st);
+  }
+
+  /* ── 마크업 ─────────────────────────────────────────────────────────── */
+  function heroHtml() {
+    return '<section class="v558h" id="v558Hero" aria-label="12.31 조합 공지 — 시공사 공사비 검토 결과 요약">' +
+      '<span class="v558h-orb" aria-hidden="true"></span>' +
+      '<div class="v558h-top"><span class="v558h-badge">12.31 조합공지 · NEW</span>' +
+      '<span class="v558h-dday" id="v558hDday">다음 일정 ' + ddayText() + '</span></div>' +
+      '<h2 class="v558h-title">시공사 공사비 검토 결과<b>대안1 약 1조 8,319억 원</b></h2>' +
+      '<p class="v558h-sub">연면적 8.93%↓ 대비 공사비 5.40%↓ · 확정 전</p>' +
+      '<div class="v558h-btns">' +
+        '<button type="button" class="v558h-b1" id="v558hPdf">공문·요약 PDF 보기</button>' +
+        '<button type="button" class="v558h-b2" id="v558hSched">1.7 이사회 일정 <i aria-hidden="true">›</i></button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function menuHtml() {
+    var items = MENU.map(function (m) {
+      return '<button type="button" class="v545-hi v558m-i" data-v545-go="' + esc(m.go) + '" aria-label="' + esc(m.aria) + '">' +
+        '<span class="v545-ic cat-' + esc(m.cat) + '" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#' + esc(m.icon) + '"></use></svg></span>' +
+        '<b class="v545-hi-l">' + esc(m.label) + '</b></button>';
+    }).join('');
+    return '<section class="v558m" id="v558Menu" aria-label="주요 메뉴 8개">' +
+      '<div class="v558m-grid">' + items + '</div>' +
+      '<button type="button" class="v558m-all" data-v545-go="allmenu" aria-label="전체 메뉴 80개 열기">전체 메뉴 80개 <i aria-hidden="true">›</i></button>' +
+    '</section>';
+  }
+
+  function sheetHtml() {
+    return '<div class="v558p-bd" id="v558PdfSheet" hidden role="dialog" aria-modal="true" aria-label="공사비 공문·요약 PDF 보기">' +
+      '<div class="v558p-win">' +
+        '<div class="v558p-h"><b>공사비 공문 · 요약 PDF</b><button type="button" class="v558p-x" data-v558p-close aria-label="닫기">✕</button></div>' +
+        '<p class="v558p-s">2026. 12. 17. 포스코이앤씨·GS건설 공문 원문입니다. 누르면 앱 안 PDF 리더로 열립니다.</p>' +
+        '<button type="button" class="v558p-doc" data-v558p-doc="costcalc"><span><b>도급공사비 제출의 건</b><span>공문 원문 · 2쪽 · 2026. 12. 17. 양사 날인</span></span><i aria-hidden="true">›</i></button>' +
+        '<button type="button" class="v558p-doc" data-v558p-doc="costsummary"><span><b>도급공사금액 요약 ver4</b><span>사업시행인가고시 기준 · 1쪽 · 2026. 12. 17.</span></span><i aria-hidden="true">›</i></button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function build() {
+    var top = $('sg5HomeTop');
+    if (!top) return;
+    if (!$('v558Hero')) {
+      var t1 = D.createElement('div');
+      t1.innerHTML = heroHtml();
+      top.appendChild(t1.firstChild);
+    }
+    if (!$('v558Menu')) {
+      var t2 = D.createElement('div');
+      t2.innerHTML = menuHtml();
+      top.appendChild(t2.firstChild);
+    }
+    if (!$('v558PdfSheet')) {
+      var t3 = D.createElement('div');
+      t3.innerHTML = sheetHtml();
+      (D.body || D.documentElement).appendChild(t3.firstChild);
+    }
+    fixMyReport();
+  }
+
+  /* 내 리포트 — 2열 카드(#v545SchedSlot)를 헤더 바로 아래(#v545MySlot 앞)로, 헤더에 `전체 ›` */
+  function fixMyReport() {
+    var sec = $('v545SecMy');
+    if (!sec) return;
+    var sch = $('v545SchedSlot'), slot = $('v545MySlot');
+    if (sch && slot && sch.parentNode === sec && slot.parentNode === sec && sch.nextElementSibling !== slot) {
+      sec.insertBefore(sch, slot);
+    }
+    var ph = sec.querySelector('.v545-plain-h');
+    if (ph && !ph.querySelector('.v558-myall')) {
+      var b = D.createElement('button');
+      b.type = 'button';
+      b.className = 'v558-myall';
+      b.setAttribute('data-v545-go', 'myReport');
+      b.setAttribute('aria-label', '내 리포트 전체 보기');
+      b.innerHTML = '전체 <i aria-hidden="true">›</i>';
+      ph.appendChild(b);
+    }
+  }
+
+  /* v546 이 히어로·6아이콘을 다시 맞춰도 이 카드 두 장은 끝에 남는다 */
+  function place() {
+    var top = $('sg5HomeTop');
+    var h = $('v558Hero'), m = $('v558Menu');
+    if (!top || !h || !m) return;
+    if (top.lastElementChild !== m || m.previousElementSibling !== h) {
+      top.appendChild(h);
+      top.appendChild(m);
+    }
+    var dd = $('v558hDday');
+    if (dd) {
+      var t = '다음 일정 ' + ddayText();
+      if (dd.textContent !== t) dd.textContent = t;
+    }
+    fixMyReport();
+  }
+
+  /* ── PDF 시트 열고 닫기 ─────────────────────────────────────────────── */
+  function openSheet() {
+    var s = $('v558PdfSheet');
+    if (!s) return;
+    s.hidden = false;
+    try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e) {}
+    var first = s.querySelector('[data-v558p-doc]');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeSheet() {
+    var s = $('v558PdfSheet');
+    if (s) s.hidden = true;
+  }
+
+  D.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#v558hPdf')) { e.preventDefault(); openSheet(); return; }
+    if (t.closest('#v558hSched')) {
+      e.preventDefault();
+      if (typeof W.sg5JumpTo === 'function') W.sg5JumpTo('v558CostCard');
+      return;
+    }
+    var doc = t.closest('[data-v558p-doc]');
+    if (doc) {
+      var key = doc.getAttribute('data-v558p-doc');
+      closeSheet();
+      if (typeof W.openPdfModal === 'function') W.openPdfModal(key);
+      return;
+    }
+    if (t.closest('[data-v558p-close]')) { closeSheet(); return; }
+    var s = $('v558PdfSheet');
+    if (s && !s.hidden && t === s) closeSheet();
+  });
+
+  D.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var s = $('v558PdfSheet');
+    if (s && !s.hidden) closeSheet();
+  });
+
+  function tick() {
+    injectCss();
+    build();
+    place();
+  }
+
+  function start() {
+    tick();
+    [0, 80, 220, 500, 1000, 1800, 2800, 4200, 6200, 8800].forEach(function (ms) { setTimeout(tick, ms); });
+    var top = $('sg5HomeTop');
+    if (top && W.MutationObserver) {
+      try { new W.MutationObserver(function () { place(); }).observe(top, { childList: true }); } catch (e) {}
+    }
+    D.addEventListener('visibilitychange', function () { if (!D.hidden) tick(); });
+  }
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

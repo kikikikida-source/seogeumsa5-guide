@@ -111,6 +111,13 @@
   var ART = '<img class="mec-img" src="assets/map-entry-hero.webp" alt="교차로와 5개 단지 블록, 파란 위치 핀으로 표현한 통합 지도" width="960" height="540" decoding="async" />';
 
   function buildEntry() {
+    /* v558 (2026-12-31, 사용자 선택 1안) — 홈 중간의 '지도 / 통합 지도' 큰 프리뷰
+       카드는 삭제하고 그 자리에 '오늘의 4컷 만화' 카드(sg5-v558-comic-home.js)가
+       들어간다. 지도는 상단 4×2 메뉴의 `지도` 타일 · 하단 탭 `지도` ·
+       sg5JumpTo('location') → sg5OpenMap() 그대로 열린다. */
+    return;
+  }
+  function buildEntryLegacy() {
     if (D.getElementById('sg5MapEntryCard')) return;
     var sec = D.getElementById('location');
     if (!sec) return;

@@ -1181,8 +1181,8 @@ body.ig3-tab-fx .rv-pane.is-active .rv-subpane.is-active { will-change: transfor
   /* ═══════════════════════════════════════════════════════════════════
      ⑧ 고시·공문 iOS 파일 앱 스타일 — #archive · #vault
      ═══════════════════════════════════════════════════════════════════ */
-  var PDF_SIZE = { design: '21MB', gosi: '0.4MB', board86: '1.0MB', costreply: '0.2MB' };
-  var PDF_PAGES = { design: 28, gosi: 19, board86: 7, costreply: 1 };
+  var PDF_SIZE = { design: '21MB', gosi: '0.4MB', board86: '1.0MB', costreply: '0.2MB', costcalc: '0.1MB', costsummary: '0.2MB' };
+  var PDF_PAGES = { design: 28, gosi: 19, board86: 7, costreply: 1, costcalc: 2, costsummary: 1 };
   function plainTitle(html) {
     var d = document.createElement('div');
     d.innerHTML = String(html || '');

@@ -857,7 +857,8 @@ html.sg5-reach #rvApp > #sg5V212LargeTitle{
       + '  <ul class="v242-tl" id="v242AgeList">'
       + item({ date: '2024. 07. 29.', badge: '확정', cls: 'is-past', y: 2024, title: '사업시행인가' })
       + item({ date: '2025. 02.', badge: '확정', cls: 'is-past', y: 2025, title: '분양신청' })
-      + item({ date: '2026. 12. 31.', badge: '확정 · D-23', y: 2026, title: '시공사 공사비 검토 회신' })
+      + item({ date: '2026. 12. 31.', badge: '확정', cls: 'is-past', y: 2026, title: '조합 공지 — 공사비 산출 결과·추진 방향' })
+      + item({ date: '2027. 01. 07.', badge: '확정', y: 2027, title: '이사회 — 통합심의 추진의 건 상정' })
       + item({ date: '2027. 05. ~ 2028. 11.', badge: '예상', y: 2027, title: '관리처분계획 인가 (예상 분포)' })
       + item({ date: '2034년', badge: '예상(재개발닷컴 추정, 공식 일정 아님)', guess: true, cls: 'is-guess', y: 2034, title: '준공 · 입주' })
       + '  </ul>'

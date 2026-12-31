@@ -848,7 +848,8 @@
   /* 구역 마일스톤 — index.html #scheduleCal 데이터와 같은 출처만 옮겨 적었다.
      p: 'day' 확정 · 'month'/'half' 예정(월·반기 단위) · 'tbd' 날짜 미정 */
   var MILES = [
-    { id: 'cost-reply', date: '2026-12-31', state: 'confirmed', p: 'day', title: '시공사 공사비 검토 회신 마감', note: '공문 2026. 10. 28. 접수 · 연말까지 검토 회신 (총공사비 → 분담금 출발점)' },
+    { id: 'cost-reply', date: '2026-12-31', state: 'confirmed', p: 'day', title: '시공사 공사비 회신 도착 — 조합 공지', note: '12.17 도급공사비 공문 · 12.31 조합 공지 (1조 9,364억 → 1조 8,319억, 1,045억↓ · 확정 아님)' },
+    { id: 'board-2027-01', date: '2027-01-07', state: 'confirmed', p: 'day', title: '이사회 — 통합심의 추진의 건 상정·심의·의결', note: '조합 공지 2026. 12. 31. · 기존 설계변경안(대안1) 토대' },
     { id: 'election', date: '2027-03-01', state: 'expected', p: 'month', title: '차기 조합장 선거', note: '2027년 3월 예정 · 조합 공고 전' },
     { id: 'mdc-plan', date: '2027-06-30', state: 'expected', p: 'half', title: '관리처분계획(안) 수립 · 총회', note: '2027년 상반기 예상 · 분담금·이주·일반분양이 숫자로 확정되는 단계' },
     { id: 'move', date: null, state: 'tbd', p: 'none', title: '이주 · 철거', note: '관리처분인가 이후 · 날짜 미정' },

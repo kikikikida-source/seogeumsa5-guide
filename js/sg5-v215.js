@@ -384,7 +384,7 @@
       rate: '의결 전',
       st: 'wait',
       src: { t: 'pdf', key: 'design', label: '설계변경안 28쪽' },
-      next: '2026. 12. 31. (시공사 검토 회신)'
+      next: '2027. 1. 7. (이사회 · 통합심의 추진의 건)'
     }
   ];
 
@@ -463,6 +463,18 @@
       sub: '2026. 10. 28. · 1쪽 · 0.2MB',
       href: 'files/seogeumsa5-contractor-cost-reply-20261028.pdf',
       name: '20261028_서금사5구역_시공사_공사비산출_회신일정_답변공문'
+    },
+    costcalc: {
+      title: '시공사 도급공사비 제출의 건 공문',
+      sub: '2026. 12. 17. · 2쪽 · 0.1MB',
+      href: 'files/seogeumsa5-contractor-cost-20261217.pdf',
+      name: '20261217_서금사5구역_시공사_도급공사비_제출의건_공문'
+    },
+    costsummary: {
+      title: '도급공사금액(사업시행인가고시 기준) 요약 ver4',
+      sub: '2026. 12. 17. · 1쪽 · 0.2MB',
+      href: 'files/seogeumsa5-contractor-cost-summary-ver4-20261217.pdf',
+      name: '20261217_서금사5구역_도급공사금액_요약_ver4'
     }
   };
 

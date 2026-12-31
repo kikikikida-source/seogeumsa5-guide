@@ -493,12 +493,15 @@
       }
 
       if (go === 'docTimeline') {
+        /* v558 — 12.31 회신 도착 → 다음 일정 2027. 1. 7. 이사회 */
         var row = el('div', 'sg5-ap-viz sg5-ap-row');
-        var dleft = 20, dspan = 30;
-        var p = clamp(dleft / 30, 0, 1);
+        var dn = new Date();
+        var d0 = new Date(dn.getFullYear(), dn.getMonth(), dn.getDate());
+        var ddLeft = Math.round((new Date(2027, 0, 7) - d0) / 86400000);
+        var p = clamp((30 - Math.min(Math.max(ddLeft, 0), 30)) / 30, 0, 1);
         row.innerHTML = '<div class="sg5-ap-arc"><svg viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="19"></circle>' +
-          '<circle class="fil" cx="23" cy="23" r="19" stroke-dasharray="' + (p * 119.4).toFixed(1) + ' 119.4"></circle></svg><em>12.31</em></div>' +
-          '<span class="sg5-ap-cap">30일 중 20일 남음</span>';
+          '<circle class="fil" cx="23" cy="23" r="19" stroke-dasharray="' + (p * 119.4).toFixed(1) + ' 119.4"></circle></svg><em>1.7</em></div>' +
+          '<span class="sg5-ap-cap">' + (ddLeft > 0 ? ddLeft + '일 뒤 1.7 이사회' : (ddLeft === 0 ? '오늘 1.7 이사회' : '1.7 이사회 지남')) + '</span>';
         line.parentNode.insertBefore(row, line);
         return;
       }

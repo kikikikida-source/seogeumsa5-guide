@@ -76,7 +76,7 @@
   var FIN_PER_YEAR = 7100000;            /* 세대당 연 금융비용 가정(사이트 #delay와 동일) */
   var LOAN_RATE = 0.045;                 /* 이주비 금리 가정 */
   var SINCE = new Date(2024, 6, 29);     /* 사업시행계획인가 */
-  var NEXT_D = new Date(2026, 11, 31);   /* 시공사 공사비 검토 회신 */
+  var NEXT_D = new Date(2027, 0, 7);     /* 이사회 — 통합심의 추진의 건 */
 
   var MIX = [
     { key: '84', label: '84㎡', hh: 2183, cells: 57, color: '#1688F0', dark: '#3C9DF6' },
@@ -885,8 +885,8 @@
       + '</div>'
       + '<div class="a4-box cal">'
       + '<u>다음 확인 일정</u>'
-      + '<div class="a4-dday"><b>' + (dd >= 0 ? 'D-' + dd : 'D+' + Math.abs(dd)) + '</b><span>시공사 공사비 검토 회신</span></div>'
-      + '<div class="a4-sm">2026. 12. 31. · 최종 총공사비·일정 회신 예정</div>'
+      + '<div class="a4-dday"><b>' + (dd >= 0 ? 'D-' + dd : 'D+' + Math.abs(dd)) + '</b><span>이사회 · 통합심의 추진의 건</span></div>'
+      + '<div class="a4-sm">2027. 1. 7. · 대안1 토대 상정·심의·의결 예정</div>'
       + '<u style="margin-top:.7em">지금 단계</u>'
       + '<div class="a4-step">' + stepSvg() + '</div>'
       + '<div class="a4-sm"><b>4 / 8 · 사업시행인가</b> (2024. 7. 29. 고시) → <b>사업시행계획 변경인가 진행 중</b></div>'
@@ -900,7 +900,7 @@
       + '<li>이주비 한도를 <b>은행에 먼저</b> 상담</li>'
       + '</ol></div>'
       + '<div><u>앞으로 일정</u><ol>'
-      + '<li>2026. 12. 31. 시공사 공사비 회신</li>'
+      + '<li>2027. 1. 7. 이사회 — 통합심의 추진의 건</li>'
       + '<li>관리처분계획(안) 열람·공람</li>'
       + '<li>이주비 실행 → 명도·이주 → 착공</li>'
       + '</ol></div>'
@@ -1104,10 +1104,10 @@
     x.fillStyle = '#101820'; x.font = f(54, 900);
     x.fillText(v.dday >= 0 ? 'D-' + v.dday : 'D+' + Math.abs(v.dday), bx2 + 24, y2);
     x.fillStyle = '#4A5666'; x.font = f(20, 800);
-    x.fillText('시공사 공사비 검토 회신', bx2 + 24, y2 + 32);
+    x.fillText('이사회 · 통합심의 추진의 건', bx2 + 24, y2 + 32);
     y2 += 74;
     x.fillStyle = '#3C4858'; x.font = f(20, 700);
-    x.fillText('2026. 12. 31. · 최종 총공사비·일정', bx2 + 24, y2);
+    x.fillText('2027. 1. 7. · 대안1 토대 통합심의', bx2 + 24, y2);
     y2 += 48;
     x.fillStyle = '#4A5666'; x.font = f(21, 900); x.fillText('지금 단계', bx2 + 24, y2);
     y2 += 18;
@@ -1125,7 +1125,7 @@
     /* ── ④ 지금 할 일 / 앞으로 일정 ── */
     var todo = [
       { h: '지금 할 일', items: ['등기사항전부증명서로 근저당·압류 확인', '분양신청서·인감도장 미리 준비', '이주비 한도를 은행에 먼저 상담'] },
-      { h: '앞으로 일정', items: ['2026. 12. 31. 시공사 공사비 회신', '관리처분계획(안) 열람·공람', '이주비 실행 → 명도·이주 → 착공'] }
+      { h: '앞으로 일정', items: ['2027. 1. 7. 이사회 — 통합심의 추진의 건', '관리처분계획(안) 열람·공람', '이주비 실행 → 명도·이주 → 착공'] }
     ];
     todo.forEach(function (t, ti) {
       var tx = M + ti * (W - M * 2) / 2;

@@ -305,7 +305,7 @@
       + '</div>'
       + '<p class="fv-msg" id="fvMsg" role="status" aria-live="polite"></p>'
 
-      + '<details class="fv-acc" id="fvSteps"><summary><span>2026-12-31 시공사 회신 뒤 조합원 대응 3단계</span><i class="fv-arrow">▾</i></summary>'
+      + '<details class="fv-acc" id="fvSteps"><summary><span>시공사 공사비 공문(2026-12-17) 이후 조합원 대응 3단계</span><i class="fv-arrow">▾</i></summary>'
       + '<div class="fv-acc-b"><ol class="fv-steps">'
       + '<li><b>총회·공람 30일 전 — 받은 통지문과 사업시행계획 사업비를 대조</b>'
       + '관리처분계획은 인가 신청 전 <em>30일 이상 공람</em>(제78조 제1항)합니다. 통지문의 정비사업비 추산액을 '

@@ -492,7 +492,7 @@
       };
     } catch (e) {}
 
-    d.dday = ddayOf(2026, 12, 31);
+    d.dday = ddayOf(2027, 1, 7);
     return d;
   }
 
@@ -545,7 +545,7 @@
       + '<button type="button" class="v234-go" data-go="scheduleCal" aria-label="분양 캘린더로 이동">›</button>'
       + '<div class="v234-sb">'
       + '  <div class="v234-sbig">' + dtxt + '</div>'
-      + '  <div class="v234-ssub">다음 확인일 2026.12.31 · 시공사 공사비 회신</div>'
+      + '  <div class="v234-ssub">다음 확인일 2027.01.07 · 이사회 — 통합심의 추진의 건</div>'
       + '  <div class="v234-ssub" style="opacity:.8">관리처분인가 예상 2027년 10월경</div>'
       + '</div></article>';
   }

@@ -215,11 +215,11 @@
       var m = String(head || '').match(/D\s*[-+−–]?\s*\d{1,3}/);
       if (m) return m[0].replace(/\s+/g, '').replace('−', '-').replace('–', '-');
     }
-    /* 요소가 아직 없을 때만 직접 계산 — 화면의 기준일(2026.12.31)과 같은 날짜 */
+    /* 요소가 아직 없을 때만 직접 계산 — 화면의 기준일(2027.1.7. 이사회)과 같은 날짜 */
     try {
       var now = new Date();
       var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      var target = new Date(2026, 11, 31);
+      var target = new Date(2027, 0, 7);
       var dd = Math.round((target - today) / 86400000);
       return dd >= 0 ? 'D-' + dd : 'D+' + Math.abs(dd);
     } catch (e) { return 'D-'; }
@@ -324,7 +324,7 @@
     var st = readStage();
     stEl.innerHTML = st.cur + '<i>/' + st.all + '</i>';
     var months = txt($('anDelayMonths')) || '28';
-    stL.textContent = '사업시행계획 변경인가 진행 중';
+    stL.textContent = '사업시행 변경인가 준비';
     stL.title = st.name + ' 후 ' + months + '개월째';
   }
 
@@ -410,14 +410,14 @@
       /* ③ 다음 일정 & 진행 단계 */
       '<div class="sg5sc" id="sg5TopSchedule" role="group" aria-label="다음 일정과 진행 단계">' +
         '<button type="button" class="sg5sc-t" data-go="docTimeline" aria-label="다음 일정 — 고시·공문 타임라인 열기">' +
-          '<span class="sg5sc-pill is-warn">검토 예정</span>' +
+          '<span class="sg5sc-pill is-warn" id="sg5scPill">이사회 예정</span>' +
           '<b class="sg5sc-d" id="sg5scDday">D-</b>' +
           '<span class="sg5sc-l" id="sg5scDate">다음 일정 확인 중</span>' +
         '</button>' +
         '<button type="button" class="sg5sc-t" data-go="progress" aria-label="사업 진행 단계 — 사업 현황 열기">' +
           '<span class="sg5sc-pill is-ok">진행 중</span>' +
           '<b class="sg5sc-d" id="sg5scStage">4<i>/8</i></b>' +
-          '<span class="sg5sc-l" id="sg5scStageL">사업시행계획 변경인가 진행 중</span>' +
+          '<span class="sg5sc-l" id="sg5scStageL">사업시행 변경인가 준비</span>' +
         '</button>' +
       '</div>' +
 

@@ -298,7 +298,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     { id: 'daily', label: '실거래가', icon: 'i-v488-daily', aria: '실거래가 — 금정구·비교 단지 실거래 보기' },
     { id: 'bigdata', label: '분양·빅데이터', icon: 'i-v488-bigdata', aria: '분양·빅데이터 — 부산 수요·입주 분석 보기' },
     { id: 'archive', label: '자료실', icon: 'i-folder', aria: '자료실 — 설계·인허가 자료와 회의록 보기' },
-    { id: 'sg5CharterLaw', label: '법전', icon: 'i-book-open', aria: '서금사5구역 법전 — 정관·도정법·조례 새 창에서 열기', href: LAW_URL }
+    { id: 'sg5CharterLaw', label: '정관', icon: 'i-book-open', aria: '정관 — 서금사5구역 정관·도정법·조례 새 창에서 열기', href: LAW_URL }
   ];
   /* 2~10페이지 — 전체 메뉴 80개에서 1페이지 8개를 뺸 나머지 72개.
      카테고리 흐름: 계산·돈 → 사업·일정 → 시세·분양 → 입지 → 자료 → 소통 (한 페이지에 두 계열을 섞어 색이 어우러지게) */
@@ -495,11 +495,9 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     var dotsHtml = '';
     for (var d = 0; d < total; d++) dotsHtml += '<i class="v545-dot' + (d === 0 ? ' is-on' : '') + '" style="--x:' + (6 + d * 12) + 'px"></i>';
     el.innerHTML =
-      '<button type="button" class="v545-map" id="v545MapCard" data-v545-go="map" aria-label="통합 지도 전체화면으로 열기 — ' + esc(cnt) + '">' +
+      '<button type="button" class="v545-map" id="v545MapCard" data-v545-go="map" aria-label="통합 지도 전체화면으로 열기">' +
         '<span class="v545-map-k">지도</span>' +
         '<span class="v545-map-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.4s6.8-6.1 6.8-11.3a6.8 6.8 0 1 0-13.6 0C5.2 15.3 12 21.4 12 21.4Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
-        '<span class="v545-map-ft"><span class="v545-map-cnt" id="v545MapCnt">' + esc(cntShort) + '</span>' +
-        '<span class="v545-map-go">열기<i aria-hidden="true">›</i></span></span>' +
       '</button>' +
       '<div class="v545-his" id="v545His">' +
         '<div class="v545-vp" id="v545HeroVp" role="group" aria-roledescription="carousel" aria-label="전체 메뉴 — 좌우로 넘겨 보세요">' +
@@ -916,7 +914,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       my.innerHTML =
         '<div class="v545-plain-h"><span class="v545-sh-t v545-sh-static" role="heading" aria-level="2">내 리포트</span>' +
           '<span class="v545-sh-c" id="v545MyCnt"></span></div>' +
-        '<div id="v545MySlot"></div><div id="v545SchedSlot"></div>';
+        '<div id="v545SchedSlot"></div><div id="v545MySlot"></div>';
       pane.appendChild(my);
     }
 
