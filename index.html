@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v567";
+      window.SG5_BUILD_VERSION = "v568";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38411,7 +38411,8 @@ window.SG5_ZD_LOAD = function () {
 <!-- v422 · 전국 날씨 지도 카드(지연 로드 5개로 줄이고 여기로 되돌림 — 홈 레이아웃 경합 회피) -->
 <script src="js/sg5-v351-wxmap-geo.js?v=355" defer></script>
 <script src="js/sg5-v351-wxmap.js?v=5330" defer></script>
-<script src="js/sg5-v338-comic.js?v=5290" defer></script>
+<!-- v568: 만화 뷰어 하단 [만화 이미지 공유]·[이미지 저장]·[오늘의 신문+만화 함께 공유] 삭제 -->
+<script src="js/sg5-v338-comic.js?v=5680" defer></script>
 <!-- v348 · 지도 레이어 시트 — 행 글자·여백을 눌러도 토글이 뒤집히지 않고 오른쪽 알약 스위치에서만 켜고 끈다 · 시트를 하단 독 위로 -->
 <script src="js/sg5-v348-switchonly.js?v=348" defer></script>
 <!-- v352 · 화면 전환 안정화 — 브라우저 스냅샷(View Transition)으로 미는 전환 · 헤더·탭바 고정 · pointerdown 미리 붙이기 · ?nov352=1 -->
@@ -38570,7 +38571,8 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v547-ticker.js?v=5473" defer></script>
 <script src="js/sg5-v558-costplan.js?v=5590" defer></script>
 <script src="js/sg5-v558-home-hero.js?v=5590" defer></script>
-<script src="js/sg5-v558-comic-home.js?v=5590" defer></script>
+<!-- v568 · 홈 「오늘의 4컷 만화」 카드(#v558ComicHome) — 이미지를 자르거나 아래를 흰 그라디언트로 덮지 않고 4컷 전체를 원본 비율 그대로 표시 -->
+<script src="js/sg5-v558-comic-home.js?v=5680" defer></script>
 <!-- v559 · 홈 4×2 퀵메뉴 좌우 스와이프 캐러셀(전체 메뉴 80개 · 페이지 점) + 내 집 리포트 전체 › 시트 (v562: 오늘의 신문 텍스트 카드는 지우고 지면 섹션 하나만 남김) -->
 <script src="js/sg5-v559-home-news.js?v=5620" defer></script>
 <!-- v562 · 홈 개편(2027-01-01) — 오늘의 신문(썸네일 지면)을 내 리포트 바로 아래로 + 날짜·날씨 박스(#v562NewsWx) · 소통·사랑방 맨 아래로

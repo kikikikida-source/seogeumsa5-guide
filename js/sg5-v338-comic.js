@@ -177,7 +177,7 @@
 .sg5cc-ttl{font-size:14px;font-weight:800;letter-spacing:-.02em;color:#0B1220}
 .sg5cc-sub{font-size:11.5px;font-weight:600;color:#566170}
 .sg5cc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:12px 14px 10px}
+  padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
 /* 세로로 긴 6·8·10컷 — 한 화면에 억지로 줄이지 않는다. 폭에 맞춰(402px 이면 402px)
    원본 비율 그대로 그리고, 길면 .sg5cc-scroll 안을 스크롤해 읽는다. */
 .sg5cc-stage{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:16px;overflow:hidden;
@@ -236,10 +236,6 @@
   background:#fff;color:#1E2A3C;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .sg5cc-nav-b:disabled{opacity:.38;cursor:default}
 .sg5cc-nav-c{font-size:11.5px;font-weight:700;color:#566170;font-variant-numeric:tabular-nums}
-.sg5cc-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-top:1px solid rgba(15,23,42,.07)}
 .sg5cc-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:42px;
   border:1px solid rgba(15,23,42,.1);border-radius:13px;background:#fff;color:#16233A;
   font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
@@ -252,8 +248,7 @@
 .sg5cc-status{margin:0;min-height:14px;text-align:center;font-size:11.5px;font-weight:600;color:#0B72C4}
 :root[data-theme="dark"] #sg5ComicModal{color:#E8F2FB}
 :root[data-theme="dark"] .sg5cc-win{background:#0B1524}
-:root[data-theme="dark"] .sg5cc-top,
-:root[data-theme="dark"] .sg5cc-acts{background:rgba(12,24,40,.94);border-color:rgba(125,211,252,.14)}
+:root[data-theme="dark"] .sg5cc-top{background:rgba(12,24,40,.94);border-color:rgba(125,211,252,.14)}
 :root[data-theme="dark"] .sg5cc-x{background:rgba(255,255,255,.12);color:#DCE9F7}
 :root[data-theme="dark"] .sg5cc-ttl{color:#E8F2FB}
 :root[data-theme="dark"] .sg5cc-sub{color:#8FA9C6}
@@ -683,12 +678,6 @@ body.sg5cc-lock{overflow:hidden}
             '<button type="button" class="sg5cc-nav-b" data-sg5cc-next>다음 화 ›</button>' +
           '</div>' +
         '</div>' +
-        '<footer class="sg5cc-acts">' +
-          '<button type="button" class="sg5cc-btn primary" data-sg5cc-share-img>' + ico('i-share') + '만화 이미지 공유</button>' +
-          '<button type="button" class="sg5cc-btn" data-sg5cc-save>' + ico('i-download') + '이미지 저장</button>' +
-          '<button type="button" class="sg5cc-btn kk" data-sg5cc-both>' + ico('i-news') + '오늘의 신문+만화 함께 공유</button>' +
-          '<p class="sg5cc-status" id="sg5ComicStatus" role="status" aria-live="polite"></p>' +
-        '</footer>' +
       '</div>';
     D.body.appendChild(el);
     el.addEventListener('click', function (e) {
@@ -1326,9 +1315,6 @@ body.sg5cc-lock{overflow:hidden}
     if (lb) { e.preventDefault(); open(Number(lb.getAttribute('data-sg5cc-comic')) || 0); return; }
     if (t.closest('[data-sg5cc-prev]')) { if (S.idx < (S.items || []).length - 1) { S.idx++; render(); } return; }
     if (t.closest('[data-sg5cc-next]')) { if (S.idx > 0) { S.idx--; render(); } return; }
-    var sb = t.closest('[data-sg5cc-share-img]'); if (sb) { shareImage(sb); return; }
-    var sv = t.closest('[data-sg5cc-save]'); if (sv) { saveImage(sv); return; }
-    var bo = t.closest('[data-sg5cc-both]'); if (bo) { openSheet(bo); return; }
   }, false);
 
   D.addEventListener('keydown', function (e) {

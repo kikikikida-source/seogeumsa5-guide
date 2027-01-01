@@ -44,12 +44,11 @@ html:root[data-theme] body #pane-home #location{border-radius:20px !important;}
 #v558ComicHome .v558c-all{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 2px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;white-space:nowrap;}
 #v558ComicHome .v558c-all i{font-style:normal;font-weight:900;font-size:14px;transform:translateY(-1px);}
 #v558ComicHome .v558c-body{display:block;width:100%;padding:0;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-#v558ComicHome .v558c-img{position:relative;display:block;width:100%;height:clamp(190px,52vw,250px);overflow:hidden;border-radius:16px;background:#EAF1FA;border:1px solid var(--v545-hair,rgba(60,60,67,.10));}
-#v558ComicHome .v558c-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%;user-select:none;-webkit-user-drag:none;}
-#v558ComicHome .v558c-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(180deg,rgba(255,255,255,0),var(--v545-card,#fff));pointer-events:none;}
+/* v568 — 홈 카드에서도 만화 4컷을 자르거나 덮지 않고 원본 비율 그대로 전부 보여 준다 */
+#v558ComicHome .v558c-img{position:relative;display:block;width:100%;height:auto;overflow:visible;border-radius:16px;background:#EAF1FA;border:1px solid var(--v545-hair,rgba(60,60,67,.10));}
+#v558ComicHome .v558c-img img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:50% 50%;user-select:none;-webkit-user-drag:none;}
 :root[data-theme="dark"] #v558ComicHome .v558c-img{background:#16233B;}
-:root[data-theme="dark"] #v558ComicHome .v558c-img img{filter:brightness(.86) saturate(.94);}
-:root[data-theme="dark"] #v558ComicHome .v558c-img::after{background:linear-gradient(180deg,rgba(28,28,30,0),var(--v545-card,#1C1C1E));}
+:root[data-theme="dark"] #v558ComicHome .v558c-img img{filter:brightness(.92) saturate(.96);}
 #v558ComicHome .v558c-tx{display:block;padding:9px 2px 0;}
 #v558ComicHome .v558c-meta{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:var(--v545-dim,#636366);}
 #v558ComicHome .v558c-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:16px;font-weight:900;letter-spacing:-.035em;line-height:1.34;color:var(--v545-ink,#1C1C1E);word-break:keep-all;}
