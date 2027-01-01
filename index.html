@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v569";
+      window.SG5_BUILD_VERSION = "v570";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38583,6 +38583,10 @@ window.SG5_ZD_LOAD = function () {
 <!-- v565 · 부산 구·군 매매·전세 변동률 — v563/v564 법정동 SVG 지도(#v563DongMap)를 홈에서 빼고 고대비 네모 타일 카토그램(#v565Carto, 4×5 구·군 타일)으로 교체.
      타일 탭 → 동별 미니 타일 펼침(data/busan-dong-rates.json) · 매매/전세 토글 · 다크모드 (v567: 대표 아파트 신고가 필터 연동 제거) -->
 <script src="js/sg5-v565-carto.js?v=5670" defer></script>
+<!-- v570 · 홈 상단 '7안 · 타임라인 코랄' (2027-01-01 사용자 선택, home_samples_v569_b/sample_7_stepper.png)
+     히어로(흰 카드·코랄 알약·`1조 8,319억 원`·8단계 스텝퍼·코랄 솔리드/슬레이트 아웃라인 버튼) · 4×2 파스텔 타일 · 내 리포트 2카드(8칸 진행 바)
+     · 하단 탭바 활성 코랄 · 다크 모드 딥 슬레이트 대응. 기존 클릭 핸들러·캐러셀·아래 섹션은 그대로 -->
+<script src="js/sg5-v570-home-coral.js?v=5700" defer></script>
 <!-- v566 · 홈 「시세·실거래」 카드(#v545SecMarket)에 「신고가」 기본 탭 추가 — 부산 전체 최신 신고가(계약일 최신순, data/busan-newhigh-daily.json)
      + 행 오른쪽 최근 1년 실거래 SVG 스파크라인 · 홈 4행 + 전체 신고가 펼침/접기 · 기준일(asOf·계약일 범위) 표시 -->
 <!-- v569 · 「시세·실거래」 카드에서 탭 3개(부산 전체 | 금정구 | 분양권 시세)와 탭 칩 줄 삭제 → 「신고가」 리스트+우측 그래프만
