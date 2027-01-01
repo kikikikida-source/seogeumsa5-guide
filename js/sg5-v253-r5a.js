@@ -906,15 +906,17 @@
   var LTV = 0.7;
 
   function torInput() {
-    var asset = 200000000, price = 627780000;
+    var asset = 200000000, price = 627780000, basePrice = 627780000;
     /* #calc 계산기의 전역 let 값 — 창 객체 속성이 아니라 전역 어휘 스코프입니다. */
     try { if (typeof currentAsset === 'number') asset = currentAsset; } catch (e) {}
-    try { if (typeof currentTypePrice === 'number') price = currentTypePrice; } catch (e) {}
+    try { if (typeof currentTypePrice === 'number') { basePrice = currentTypePrice; price = currentTypePrice; } } catch (e) {}
+    /* v573 — 부가세 '별도 +5%' 토글이 켜지면 분담금도 그 분양가로 본다(연면적 평수는 기본 분양가로 찾는다) */
+    try { if (typeof effPrice === 'function') price = effPrice(basePrice); } catch (e) {}
     if (!asset) {
       var ai = $('assetInput');
       if (ai) asset = Number(String(ai.value).replace(/[^0-9]/g, '')) || 0;
     }
-    var gfa = GFA_PY[String(price)] || 55;
+    var gfa = GFA_PY[String(basePrice)] || 55;
     return { asset: asset, price: price, gfa: gfa };
   }
 

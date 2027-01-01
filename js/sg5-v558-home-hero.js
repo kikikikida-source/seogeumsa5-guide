@@ -10,7 +10,8 @@
      ② 4×2 정석 퀵메뉴 흰 카드 (라운드 20px, 애플 파스텔 스쿼클) — 가로 스냅 캐러셀
           1페이지(기본): 지도 · 내 돈 계산 · 사업 현황 · 오늘의 신문
                           실거래가 · 고시·공고 · 자료실 · 정관
-          2~11페이지: 나머지 전체 메뉴 80개(수요·입주 포함)를 4×2씩 11페이지로.
+          2~10페이지: 나머지 전체 메뉴 72개(수요·입주 포함, 운영진 전용 `회원관리` 제외)를 4×2씩 9페이지로.
+          → 1~10페이지 · 80타일 (v573). `회원관리`는 전체 메뉴 시트에 그대로 있다.
           각 페이지는 v546 이 전체 메뉴 시트에서 만든 #v545HeroTrack 의 실제
           메뉴 노드(이름·아이콘·이동 속성 그대로)를 복제해 쓴다 — 새 이동 경로 없음.
           그리드 아래 iOS 페이지 점(현재 페이지 = 길쭉한 블루 pill, 탭하면 이동),
@@ -156,7 +157,10 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
   /* ── v559 · 2페이지 이후 — v546 이 전체 메뉴 80개로 만든 #v545HeroTrack 노드를 복제 ──
      v546 1페이지(CORE8)에는 bigdata(수요·입주)가 있고 지도가 없다. v558 1페이지는
      지도 + 7개라 bigdata 를 같은 계열(분양·빅데이터) 자리인 sg5PresaleAnalysis 뒤에 끼워
-     넣어 73개를 8개씩 나눈다 → 2~11페이지(마지막 1개: 회원관리). 중복 없음. */
+     넣는다 → 73개.
+     v573 — 마지막 11페이지에 1개만 남던 운영진 전용 `회원관리`(memberAdmin)를 홈 캐러셀
+     에서만 뺀다. 72개를 8개씩 나눠 2~10페이지(9페이지) · 1페이지 8개 = 80타일 10페이지.
+     전체 메뉴 시트(#v545HeroTrack)와 회원관리 기능·3502 인증은 그대로다. */
   function restPages() {
     var src = $('v545HeroTrack');
     if (!src) return null;
@@ -166,6 +170,10 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     for (var i = 1; i < pages.length; i++) {
       [].push.apply(seq, [].slice.call(pages[i].querySelectorAll('.v545-hi')));
     }
+    /* v573 — 홈 4×2 캐러셀에서는 회원관리(운영진 전용) 1개만 제외 → 80타일 10페이지 */
+    seq = seq.filter(function (el) {
+      return el.getAttribute('data-menu-id') !== 'memberAdmin';
+    });
     var bd = src.querySelector('.v545-hi[data-menu-id="bigdata"]');
     if (bd) {
       var at = -1;

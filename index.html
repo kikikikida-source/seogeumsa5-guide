@@ -245,6 +245,35 @@
   #sg5TickerModal .sg5tk-od-l a{color:#3182f6;font-weight:800;text-decoration:none;}
   @media (prefers-reduced-motion: reduce){#sg5TickerModal .sg5tk-od>summary>i{transition:none;}}
   </style>
+  <style id="sg5V573Css">
+  /* v573 · 85㎡ 초과 건축비 부가세(10%) 토글 복원 (v84 → 중간 개편에서 누락) */
+  #vatBox{margin:10px 0 0;padding:11px 12px 12px;border:1px solid rgba(60,60,67,.12);border-radius:14px;background:#F4F6FA;color:#1C1C1E;}
+  #vatBox[hidden]{display:none!important;}
+  #vatBox .vat-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;}
+  #vatBox .vat-title{font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1.3;}
+  #vatBox .vat-badge{margin-left:auto;padding:3px 9px;border-radius:999px;background:rgba(52,104,209,.12);color:#2F5FC8;font-size:11px;font-weight:900;white-space:nowrap;}
+  #vatBox .vat-badge.sep{background:rgba(255,149,0,.16);color:#9A5B00;}
+  #vatBox .vat-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  #vatBox .vat-toggle button{min-height:44px;padding:8px 6px;border-radius:12px;border:1px solid rgba(60,60,67,.14);background:#fff;color:#3A3A3C;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  #vatBox .vat-toggle button.active{background:#3468D1;border-color:#3468D1;color:#fff;box-shadow:0 4px 12px -6px rgba(52,104,209,.55);}
+  #vatBox .vat-note{margin:8px 0 0;font-size:11.5px;font-weight:600;line-height:1.55;color:#636366;word-break:keep-all;}
+  #vatBox .vat-note b{color:#1C1C1E;font-weight:800;}
+  #vatFree{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:rgba(16,150,80,.10);color:#0E7C46;font-size:11.5px;font-weight:700;line-height:1.5;word-break:keep-all;}
+  #vatFree[hidden]{display:none!important;}
+  #vatFree b{font-weight:900;}
+  .calc-vat{margin:9px 0 0;padding:9px 11px;border-radius:12px;background:rgba(52,104,209,.08);color:#2F5FC8;font-size:11.5px;font-weight:700;line-height:1.55;word-break:keep-all;}
+  .calc-vat:empty{display:none;}
+  .calc-vat b{font-weight:900;}
+  :root[data-theme="dark"] #vatBox{background:#1E293B;border-color:rgba(255,255,255,.12);color:#F1F5F9;}
+  :root[data-theme="dark"] #vatBox .vat-badge{background:rgba(127,184,255,.18);color:#9CC4FF;}
+  :root[data-theme="dark"] #vatBox .vat-badge.sep{background:rgba(253,186,116,.18);color:#FDBA74;}
+  :root[data-theme="dark"] #vatBox .vat-toggle button{background:#0F172A;border-color:rgba(255,255,255,.14);color:#CBD5E1;}
+  :root[data-theme="dark"] #vatBox .vat-toggle button.active{background:#4C8DF6;border-color:#4C8DF6;color:#fff;}
+  :root[data-theme="dark"] #vatBox .vat-note{color:#94A3B8;}
+  :root[data-theme="dark"] #vatBox .vat-note b{color:#F1F5F9;}
+  :root[data-theme="dark"] #vatFree{background:rgba(52,211,153,.14);color:#6EE7B7;}
+  :root[data-theme="dark"] .calc-vat{background:rgba(127,184,255,.14);color:#9CC4FF;}
+  </style>
   <script>
     // PWA 설치 프롬프트는 페이지 로드 초반에만 발생하므로 여기서 먼저 잡아 둡니다.
     window.__sg5InstallPrompt = null;
@@ -262,7 +291,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v572";
+      window.SG5_BUILD_VERSION = "v573";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -2357,6 +2386,21 @@ window.SG5Share = (function () {
   </div>
 </div>
 
+<!-- v573 · 85㎡ 초과 건축비 부가세(10%) 토글 — v84 에서 넣은 뒤 중간 개편에서 빠진 것을 복원.
+     기본값 '분양가에 포함' 이라 기존 계산 결과는 그대로이고, 바꿨을 때만 +5% 추정을 더한다. -->
+<div class="vat-box" id="vatBox" hidden>
+  <div class="vat-head">
+    <span class="vat-title">85㎡ 초과 건축비 부가세(10%)</span>
+    <span class="vat-badge" id="vatBadge">분양가 포함</span>
+  </div>
+  <div class="vat-toggle" role="group" aria-label="85㎡ 초과 건축비 부가세 반영 방식">
+    <button class="seg active" type="button" data-vat="included" aria-pressed="true" onclick="setVatMode('included')">분양가에 포함</button>
+    <button class="seg" type="button" data-vat="separate" aria-pressed="false" onclick="setVatMode('separate')">별도 추가 (+5%)</button>
+  </div>
+  <p class="vat-note" id="vatNote">추정 분양가에 건축비 부가세가 <b>이미 포함</b>된 것으로 보고 그대로 계산합니다.</p>
+</div>
+<p class="vat-free" id="vatFree" hidden>전용 85㎡ 이하(<b>59·84타입</b>)는 국민주택규모로 건축비 부가세가 <b>면세</b>입니다.</p>
+
 <p class="v4-est-note">
   <b>99 · 116 · 127 · 95T · 103T 타입은 참고 추정가</b>입니다. 59 · 84타입은 2025년 2월 분양신청 통지 기준 금액이며,
   조합에서 확정 분양가를 통지하면 이 계산기와 평형별 금액에 <b>바로 반영</b>합니다.
@@ -2379,6 +2423,8 @@ window.SG5Share = (function () {
       <div class="calc-box-sub" id="optRight">권리가액 2억 2,000만</div>
     </div>
   </div>
+
+  <p class="calc-vat" id="calcVatLine"></p>
 
   <div class="gauge-block" id="gaugeBlock">
     <div class="gauge-head">
@@ -2431,7 +2477,7 @@ window.SG5Share = (function () {
     <div class="sv-note-b">
       권리가액 = 감정평가액 × 비례율 · 공사비 증액 = (평당 −750만 원) × <span id="sensAreaTxt">연면적 약 55평</span> ·
       분담금 = 분양가 + 증액 − 권리가액(음수면 <b>환급금</b>). 분양가는 2025. 2. 통지 기준 추정치이고
-      <b>부가세 포함</b>으로 봤습니다. 확정 금액은 관리처분계획(안)·개별 통지서를 따릅니다.
+      <b>부가세 포함</b>으로 봤습니다. 85㎡ 초과 평형은 위 계산기의 부가세 토글로 <b>별도(+5%)</b>를 더해 볼 수 있습니다. 확정 금액은 관리처분계획(안)·개별 통지서를 따릅니다.
     </div>
   </details>
 </div>
@@ -3640,6 +3686,7 @@ window.SG5Share = (function () {
       function readCalc() {
         var asset = (typeof currentAsset === 'number' && isFinite(currentAsset)) ? currentAsset : 0;
         var price = (typeof currentTypePrice === 'number' && isFinite(currentTypePrice)) ? currentTypePrice : 0;
+        if (typeof effPrice === 'function') price = effPrice(price);
         var name = '';
         try { name = (typeof curTypeName === 'function') ? curTypeName() : ''; } catch (e) { name = ''; }
         if (!name) name = '84타입';
@@ -7090,12 +7137,80 @@ window.SG5Share = (function () {
       return `${man.toLocaleString()}만`;
     }
 
+    /* ── v573 · 85㎡ 초과 건축비 부가세(10%) — 분양가 포함(기본) / 별도 추가(+5% 추정) ──
+       v84 에서 쓰던 계산을 그대로 되살렸다. 기본값 'included' 이므로 기존 결과는 바뀌지 않는다. */
+    const VAT_RATE = 0.10;
+    const VAT_BUILD_SHARE = 0.50;
+    const VAT_EXTRA_RATE = VAT_RATE * VAT_BUILD_SHARE;   /* 분양가의 약 5% */
+    let vatMode = 'included';
+
+    function isVatExempt(price) {
+      var p = (typeof price === 'number') ? price : currentTypePrice;
+      if (p === 450000000 || p === 627780000) return true;
+      var btn = document.querySelector('.type-tab[data-price="' + p + '"]');
+      var dt = btn ? btn.getAttribute('data-type') : '';
+      return dt === '59' || dt === '84';
+    }
+    function effPrice(price) {
+      var p = (typeof price === 'number') ? price : currentTypePrice;
+      if (vatMode !== 'separate' || isVatExempt(p)) return p;
+      return Math.round(p * (1 + VAT_EXTRA_RATE));
+    }
+    function vatTag(price) {
+      var p = (typeof price === 'number') ? price : currentTypePrice;
+      if (isVatExempt(p)) return '';
+      return vatMode === 'separate' ? ' · 부가세 별도 +5%' : '';
+    }
+    function updateVatUI() {
+      var exempt = isVatExempt(currentTypePrice);
+      var box = document.getElementById('vatBox');
+      var free = document.getElementById('vatFree');
+      if (box) box.hidden = exempt;
+      if (free) free.hidden = !exempt;
+      var badge = document.getElementById('vatBadge');
+      if (badge) {
+        var sep = vatMode === 'separate';
+        badge.textContent = sep ? '별도 +5%' : '분양가 포함';
+        badge.classList.toggle('sep', sep);
+      }
+      var note = document.getElementById('vatNote');
+      if (note) {
+        var add = Math.round(currentTypePrice * VAT_EXTRA_RATE);
+        note.innerHTML = vatMode === 'separate'
+          ? '분양가 <b>' + formatMan(currentTypePrice) + ' 원</b>에 건축비 부가세 <b>+' + formatMan(add) + ' 원</b>을 더해 계산합니다. 건축비 비율 약 50% × 부가세 10% = 분양가의 약 5%로 본 <b>추정치</b>입니다.'
+          : '추정 분양가에 건축비 부가세가 <b>이미 포함</b>된 것으로 보고 그대로 계산합니다. 조합 통지서에 부가세가 따로 잡혀 있으면 <b>별도 추가</b>로 바꿔 보세요.';
+      }
+      var segs = document.querySelectorAll('.vat-toggle .seg');
+      for (var i = 0; i < segs.length; i++) {
+        var on = segs[i].getAttribute('data-vat') === vatMode;
+        segs[i].classList.toggle('active', on);
+        segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    function setVatMode(mode) {
+      vatMode = (mode === 'separate') ? 'separate' : 'included';
+      updateCalc();
+    }
+    function paintCalcVat(price) {
+      var el = document.getElementById('calcVatLine');
+      if (!el) return;
+      var base = currentTypePrice;
+      if (isVatExempt(base)) {
+        el.innerHTML = '<b>건축비 부가세 면세</b> · 전용 85㎡ 이하(59·84타입)는 국민주택규모로 건축비 부가세가 붙지 않습니다.';
+      } else if (vatMode === 'separate') {
+        el.innerHTML = '<b>건축비 부가세 별도 +5% 추정</b> · 분양가 ' + formatMan(base) + ' 원 → <b>' + formatMan(price) + ' 원</b>으로 계산했습니다.';
+      } else {
+        el.innerHTML = '<b>건축비 부가세 포함</b> · 추정 분양가 <b>' + formatMan(price) + ' 원</b> 그대로 계산했습니다.';
+      }
+    }
+
     function updateCalc() {
+      const price = effPrice(currentTypePrice);
       const baseRight = currentAsset * 1.0;
       const optRight = currentAsset * 1.1;
 
-      const basePay = Math.max(0, currentTypePrice - baseRight);
-      const optPay = Math.max(0, currentTypePrice - optRight);
+      const basePay = Math.max(0, price - baseRight);
+      const optPay = Math.max(0, price - optRight);
       const diff = basePay - optPay;
 
       document.getElementById('diffValue').textContent = `약 ${formatMan(diff)} 원 절감`;
@@ -7103,6 +7218,8 @@ window.SG5Share = (function () {
       document.getElementById('baseRight').textContent = `권리가액 ${formatMan(baseRight)} 원`;
       document.getElementById('optPay').textContent = `약 ${formatMan(optPay)} 원`;
       document.getElementById('optRight').textContent = `권리가액 ${formatMan(optRight)} 원`;
+      updateVatUI();
+      paintCalcVat(price);
       if (typeof updateGauge === 'function') updateGauge();
       if (typeof scheduleSaveCalc === 'function') scheduleSaveCalc();
       if (typeof updateSim === 'function') updateSim();
@@ -7370,7 +7487,8 @@ window.SG5Share = (function () {
       if (typeof currentAsset === 'undefined') return;
       var py = curPyeong();
       var gfa = curGfa();
-      var basePay = Math.max(0, currentTypePrice - currentAsset);
+      var effP = (typeof effPrice === 'function') ? effPrice(currentTypePrice) : currentTypePrice;
+      var basePay = Math.max(0, effP - currentAsset);
       var diffPerPyeong = simCost - BASE_COST_PYEONG;      // 기준 대비 평당 증감(만 원)
       var basisPy = AREA_BASIS === 'gfa' ? gfa : py;       // 이번 계산에 곱하는 평수
       var costExtra = diffPerPyeong * basisPy * 10000;
@@ -7444,21 +7562,22 @@ window.SG5Share = (function () {
     /* ---------------- 일반 분양 · 1+1 · 현금청산 ---------------- */
     function updateAdequacy() {
       if (typeof currentAsset === 'undefined') return;
+      var effP = (typeof effPrice === 'function') ? effPrice(currentTypePrice) : currentTypePrice;
       var right = currentAsset;
-      var one = currentTypePrice - right;
-      var twoTotal = currentTypePrice + SMALL_TYPE_PRICE;
+      var one = effP - right;
+      var twoTotal = effP + SMALL_TYPE_PRICE;
       var two = twoTotal - right;
 
-      setTxt('adqOneType', curTypeName());
-      setTxt('adqOnePrice', won(currentTypePrice));
+      setTxt('adqOneType', curTypeName() + vatTag(currentTypePrice));
+      setTxt('adqOnePrice', won(effP));
       setTxt('adqOneRight', won(right));
       setTxt('adqOnePay', one > 0 ? won(one) : '분담금 없음 (잔액 ' + won(-one) + ')');
       setTxt('adqOneVerdict', one > 0
-        ? '분양가 ' + won(currentTypePrice) + '에서 내 권리가액 ' + won(right) + '을 뺀 ' + won(one) + '을 분담금으로 내는 구조입니다.'
+        ? '분양가 ' + won(effP) + '에서 내 권리가액 ' + won(right) + '을 뺀 ' + won(one) + '을 분담금으로 내는 구조입니다.'
         : '권리가액이 분양가보다 커서 추가 분담금이 없습니다. 남는 ' + won(-one) + '은 청산금으로 정산되는 구조입니다.');
 
       setTxt('adqTwoLabel', currentTypePrice === SMALL_TYPE_PRICE ? '59타입 2채' : curTypeName() + ' + 59타입');
-      setTxt('adqTwoPrice', won(currentTypePrice) + ' + ' + won(SMALL_TYPE_PRICE));
+      setTxt('adqTwoPrice', won(effP) + ' + ' + won(SMALL_TYPE_PRICE));
       setTxt('adqTwoRight', won(right));
       setTxt('adqTwoPay', two > 0 ? won(two) : '분담금 없음 (잔액 ' + won(-two) + ')');
       setTxt('adqTwoVerdict', two > 0
@@ -7482,15 +7601,16 @@ window.SG5Share = (function () {
     /* ---------------- 복사 · 공유 ---------------- */
     function calcSummaryText() {
       var py = curPyeong();
-      var basePay = Math.max(0, currentTypePrice - currentAsset);
-      var optPay = Math.max(0, currentTypePrice - currentAsset * 1.1);
+      var effP = (typeof effPrice === 'function') ? effPrice(currentTypePrice) : currentTypePrice;
+      var basePay = Math.max(0, effP - currentAsset);
+      var optPay = Math.max(0, effP - currentAsset * 1.1);
       var costExtra = (simCost - BASE_COST_PYEONG) * (AREA_BASIS === 'gfa' ? curGfa() : py) * 10000;
       var delayExtra = simDelay * DELAY_COST_YEAR * 10000;
-      var twoPay = Math.max(0, currentTypePrice + SMALL_TYPE_PRICE - currentAsset);
+      var twoPay = Math.max(0, effP + SMALL_TYPE_PRICE - currentAsset);
       return [
         '[서금사5구역 내 분담금 계산 요약]',
         '· 종전자산 평가액: ' + won(currentAsset),
-        '· 희망 평형: ' + curTypeName() + ' (분양가 ' + won(currentTypePrice) + ')',
+        '· 희망 평형: ' + curTypeName() + ' (분양가 ' + won(effP) + (typeof vatTag === 'function' ? vatTag(currentTypePrice) : '') + ')',
         '· 기준(비례율 100%) 분담금: ' + won(basePay),
         '· 정상화(비례율 110%) 분담금: ' + won(optPay),
         '· 공사비·지연 시뮬 (' + (AREA_BASIS === 'gfa' ? '연면적 약 ' + curGfa() + '평' : '공급면적 ' + py + '평') + ' 기준 · 평당 ' + BASE_COST_PYEONG + '만 원 → 선택 ' + simCost + '만 원, ' + simDelay + '년 지연): ' + won(basePay + costExtra + delayExtra),
@@ -7541,11 +7661,12 @@ window.SG5Share = (function () {
       var msg = document.getElementById('copyMsg');
       if (!window.SG5Share) { copyCalcResult(); return; }
       var py = curPyeong();
-      var basePay = Math.max(0, currentTypePrice - currentAsset);
-      var optPay = Math.max(0, currentTypePrice - currentAsset * 1.1);
+      var effP = (typeof effPrice === 'function') ? effPrice(currentTypePrice) : currentTypePrice;
+      var basePay = Math.max(0, effP - currentAsset);
+      var optPay = Math.max(0, effP - currentAsset * 1.1);
       var costExtra = (simCost - BASE_COST_PYEONG) * (AREA_BASIS === 'gfa' ? curGfa() : py) * 10000;
       var delayExtra = simDelay * DELAY_COST_YEAR * 10000;
-      var twoPay = Math.max(0, currentTypePrice + SMALL_TYPE_PRICE - currentAsset);
+      var twoPay = Math.max(0, effP + SMALL_TYPE_PRICE - currentAsset);
       if (btn) btn.disabled = true;
       window.SG5Share.share({
         chip: '내 분담금 계산',
@@ -7553,7 +7674,7 @@ window.SG5Share = (function () {
         lead: '종전자산 감정평가액과 희망 평형으로 계산한 결과입니다. 실제 분담금은 관리처분계획(안)과 개별 통지서로 확정됩니다.',
         rows: [
           { k: '종전자산 감정평가액', v: won(currentAsset) },
-          { k: '희망 평형', v: curTypeName() + ' · 분양가 ' + won(currentTypePrice) },
+          { k: '희망 평형', v: curTypeName() + ' · 분양가 ' + won(effP) + (typeof vatTag === 'function' ? vatTag(currentTypePrice) : '') },
           { k: '기준(비례율 100%) 분담금', v: won(basePay) },
           { k: '정상화(비례율 110%) 분담금', v: won(optPay) },
           { k: '공사비·지연 반영 분담금', v: won(basePay + costExtra + delayExtra) },
@@ -9094,7 +9215,7 @@ window.SG5Share = (function () {
     /* ---------------- 1) 분담금 비율 게이지 ---------------- */
     function updateGauge() {
       if (typeof currentTypePrice !== 'number') return;
-      var price = currentTypePrice || 0;
+      var price = (typeof effPrice === 'function' ? effPrice(currentTypePrice) : currentTypePrice) || 0;
       var right = Math.max(0, currentAsset || 0);
       var pay = Math.max(0, price - right);
       var refund = Math.max(0, right - price);
@@ -9158,7 +9279,8 @@ window.SG5Share = (function () {
       return null;
     }
     function payAt(t, ratio) {
-      return Math.max(0, t.price - (currentAsset || 0) * ratio);
+      var tp = (typeof effPrice === 'function') ? effPrice(t.price) : t.price;
+      return Math.max(0, tp - (currentAsset || 0) * ratio);
     }
     function simAt(t) {
       var cost = (typeof simCost === 'number') ? simCost : 750;
@@ -9197,9 +9319,9 @@ window.SG5Share = (function () {
       }
       var aName = document.getElementById('tcAName');
       if (aName) aName.innerHTML = cur.name + ' <span class="chip">현재</span>';
-      setTxt('tcAPrice', '분양가 ' + wonText(cur.price) + ' · ' + cur.pyeong + '평');
+      setTxt('tcAPrice', '분양가 ' + wonText((typeof effPrice === 'function' ? effPrice(cur.price) : cur.price)) + ' · ' + cur.pyeong + '평' + (typeof vatTag === 'function' ? vatTag(cur.price) : ''));
       setTxt('tcBName', other.name);
-      setTxt('tcBPrice', '분양가 ' + wonText(other.price) + ' · ' + other.pyeong + '평');
+      setTxt('tcBPrice', '분양가 ' + wonText((typeof effPrice === 'function' ? effPrice(other.price) : other.price)) + ' · ' + other.pyeong + '평' + (typeof vatTag === 'function' ? vatTag(other.price) : ''));
 
       var a100 = payAt(cur, 1), b100 = payAt(other, 1);
       setTxt('tcAPay100', a100 > 0 ? wonText(a100) : '분담금 없음');
@@ -23613,7 +23735,7 @@ var MYE_LUNAR_BITS = [
 
 <script src="assets/leaflet.js"></script>
 <!-- v381 · 부산 정비구역 378곳 경계 자료(216KB)를 index.html 에서 분리 -->
-<script src="js/sg5-bzones-data.js?v=5031"></script>
+<script src="js/sg5-bzones-data.js?v=5730"></script>
 <script>
 /* v387 · '유형별 · 경계 확보 현황' 표와 KPI 카드를 SG5_BUSAN_ZONES 실제 값에서 다시 계산한다.
    v379 에서 경계를 17곳 더한 뒤에도 표가 '경계 102곳'으로 굳어 있던 문제(정적 숫자)를 없앤다.
@@ -27263,7 +27385,7 @@ window.SG5_ZD = null;
 window.SG5_ZD_LOAD = function () {
   if (window.SG5_ZD) return Promise.resolve(window.SG5_ZD);
   if (window.__sg5zdP) return window.__sg5zdP;
-  window.__sg5zdP = fetch('data/busan_zone_detail.json', { cache: 'force-cache' })
+  window.__sg5zdP = fetch('data/busan_zone_detail.json?v=573', { cache: 'force-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (d && d.zones) {
@@ -31838,7 +31960,8 @@ window.SG5_ZD_LOAD = function () {
   function ctx() {
     /* currentAsset·currentTypePrice는 라이브 페이지가 최상위 let으로 선언한다(window 속성 아님) */
     var asset = (typeof currentAsset === 'number' && isFinite(currentAsset)) ? currentAsset : 0;
-    var price = (typeof currentTypePrice === 'number' && isFinite(currentTypePrice)) ? currentTypePrice : 0;
+    var basePrice = (typeof currentTypePrice === 'number' && isFinite(currentTypePrice)) ? currentTypePrice : 0;
+    var price = (typeof effPrice === 'function') ? effPrice(basePrice) : basePrice;
     var name = (typeof window.curTypeName === 'function') ? window.curTypeName() : '84타입';
     var py = (typeof window.curPyeong === 'function') ? window.curPyeong() : 34;
     var gfa = (typeof window.curGfa === 'function') ? window.curGfa() : Math.round(py * 1.62);
@@ -38356,7 +38479,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
 <script src="js/sg5-v252-ice.js?v=5640" defer></script>
 <script src="js/sg5-v252-feat.js?v=540" defer></script>
-<script src="js/sg5-v253-r5a.js?v=5430" defer></script>
+<script src="js/sg5-v253-r5a.js?v=5730" defer></script>
 <script src="js/sg5-v254-r5b.js?v=5420" defer></script>
 <script src="js/sg5-v255-polish.js?v=364" defer></script>
 <script src="js/sg5-v255-motion.js?v=257" defer></script>
@@ -38460,7 +38583,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v407 · UI/UX 7대 고도화 2차 배치 — 용어사전 주제 칩 상자(4줄+크게 보기) · 신문 기사 액션 ☆·🔊·자세히 보기 한 줄 ·
      남은 44px 미달(더보기·투표·아코디언·검색칸·시트 ✕) · 분양 예정 월 머리글(중복 태그·출처 정리) · 사업 현황 제목 KPI 칩 분리 -->
 <script src="js/sg5-v407-uiux6.js?v=5380" defer></script>
-<script src="js/sg5-v408-feasibility.js?v=4230" defer></script>
+<script src="js/sg5-v408-feasibility.js?v=5730" defer></script>
 <!-- v408 · 사업비 10%·분담금 20% 공공 타당성 검증 기준선 모니터 — 내 돈 계산 › 내 분담금 민감도 바로 아래,  두 게이지·실시간 판정·대응 3단계·1080px 카톡 카드 -->
 <!-- v409 · UI/UX 7대 고도화 1차 배치 — 분양 분포 바 글자 대비(AA 4.8:1) · 지도 전체화면 조작 44px(닫기·3D·레이어·필터·줌)
      + 필터 시트 칩 40px(손가락 44) · 구역 카드 ✕를 카드 안쪽으로 · 자료실 첫 화면은 고시·공문(강의는 맨 아래) · 라이트 잔여 AA 8종 -->
@@ -38534,7 +38657,7 @@ window.SG5_ZD_LOAD = function () {
      목차 현재 위치 강조·자동 스크롤 · 지도 활성 필터 조건 칩 · 시트/모달 배경 스크롤 잠금 -->
 <script src="js/sg5-v501-uiux.js?v=5050" defer></script>
 <!-- v504 · 내 집 원클릭 통합 재무 리포트 (MY 서금사5 마스터 카드) — 홈 맨 위 + 자주 쓰는 메뉴 `내 집 리포트` -->
-<script src="js/sg5-v504-report.js?v=5040" defer></script>
+<script src="js/sg5-v504-report.js?v=5730" defer></script>
 <!-- v505 · UI/UX 7대 고도화(구역 시트 다크 카드·대비·비교표·타임라인·홈 중복 정리·44px 요약·아이콘 얇게/정중앙) -->
 <script src="js/sg5-v505-uiux.js?v=5050" defer></script>
 <!-- v518 · 정관·도정법 검색 — 부산광역시 도시 및 주거환경정비 조례 81조 추가, 법령·조례 탭 안 [전체] [도정법] [시행령] [부산 조례] 카테고리 바 -->
@@ -38570,7 +38693,7 @@ window.SG5_ZD_LOAD = function () {
 <!-- v547 · 홈 상단 '인기' 통합 티커 — 인기 속에 속보(우리 구역·옆 동네)가 함께 돌고, 탭하면 속보/인기 순위 2탭 시트 · 홈 별도 인기 띠(#sg5RankBar) 숨김 -->
 <script src="js/sg5-v547-ticker.js?v=5473" defer></script>
 <script src="js/sg5-v558-costplan.js?v=5590" defer></script>
-<script src="js/sg5-v558-home-hero.js?v=5590" defer></script>
+<script src="js/sg5-v558-home-hero.js?v=5730" defer></script>
 <!-- v568 · 홈 「오늘의 4컷 만화」 카드(#v558ComicHome) — 이미지를 자르거나 아래를 흰 그라디언트로 덮지 않고 4컷 전체를 원본 비율 그대로 표시 -->
 <script src="js/sg5-v558-comic-home.js?v=5680" defer></script>
 <!-- v559 · 홈 4×2 퀵메뉴 좌우 스와이프 캐러셀(전체 메뉴 80개 · 페이지 점) + 내 집 리포트 전체 › 시트 (v562: 오늘의 신문 텍스트 카드는 지우고 지면 섹션 하나만 남김) -->

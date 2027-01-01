@@ -192,6 +192,17 @@
     '#sg5Feasibility .fv-money{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:var(--fv-soft);',
     '  font-size:.63rem;font-weight:700;line-height:1.55;color:var(--fv-ink2);word-break:keep-all;}',
     '#sg5Feasibility .fv-money b{color:var(--fv-ink);font-weight:900;}',
+    '/* v573 — 2026-12-17 시공사 공문 참고값 (확정 전) */',
+    '#sg5Feasibility .fv-doc{margin:10px 0 0;padding:10px 11px;border-radius:12px;border:1px solid var(--fv-line);',
+    '  background:var(--fv-soft);font-size:.62rem;font-weight:700;line-height:1.55;color:var(--fv-ink2);word-break:keep-all;}',
+    '#sg5Feasibility .fv-doc-h{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:.64rem;font-weight:900;color:var(--fv-ink);letter-spacing:-.02em;}',
+    '#sg5Feasibility .fv-doc-h i{margin-left:auto;font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--fv-warn);font-size:.54rem;font-weight:900;white-space:nowrap;}',
+    '#sg5Feasibility .fv-doc-row{display:flex;align-items:baseline;gap:8px;padding:3px 0;}',
+    '#sg5Feasibility .fv-doc-row span{flex:0 0 auto;color:var(--fv-ink3);font-weight:800;}',
+    '#sg5Feasibility .fv-doc-row b{margin-left:auto;text-align:right;color:var(--fv-ink);font-weight:900;font-variant-numeric:tabular-nums;}',
+    '#sg5Feasibility .fv-doc-row.is-main b{color:var(--fv-blue);}',
+    '#sg5Feasibility .fv-doc-n{margin:5px 0 0;font-size:.56rem;font-weight:600;line-height:1.55;color:var(--fv-ink3);}',
+    '#sg5Feasibility .fv-doc-n b{color:var(--fv-ink2);font-weight:800;}',
 
     /* 버튼 */
     '#sg5Feasibility .fv-act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px;}',
@@ -298,6 +309,15 @@
       + '</div>'
       + '<p class="fv-hint">의무 요건이 아니어도 <b>조합원 1/5 이상</b>이 관리처분계획 인가 신청일부터 <b>15일 이내</b>에 구청장에게 요청하면 검증이 이뤄집니다.</p>'
       + '<p class="fv-money" id="fvMoney"></p>'
+
+      + '<div class="fv-doc sg5-num-skip" id="fvDocRef" aria-label="2026-12-17 시공사 공사비 공문 참고값">'
+      + '<div class="fv-doc-h"><span>시공사 공문(2026.12.17) 참고값</span><i>확정 전</i></div>'
+      + '<div class="fv-doc-row"><span>기존 총 도급공사비</span><b>1조 9,364억 원</b></div>'
+      + '<p class="fv-doc-n">1,936,363백만 원 · 평당 819만 원</p>'
+      + '<div class="fv-doc-row is-main"><span>대안1 (양사 날인)</span><b>약 1조 8,319억 원</b></div>'
+      + '<p class="fv-doc-n">절감 1,045억 원 (−5.40%) · 연면적 −8.93%</p>'
+      + '<p class="fv-doc-n"><b>2027-01-07 이사회 상정</b> 예정 · 통합심의 추진의 건. 위 게이지 슬라이더 가정과 별개인 <b>확정 전 참고값</b>이며, 확정되면 관리처분계획 공람 때 실제 값으로 다시 확인합니다.</p>'
+      + '</div>'
 
       + '<div class="fv-act">'
       + '<button class="copy-btn btn-kakao kk-btn" type="button" id="fvShareBtn">' + svgIc('i-kakao', 'kk-ic') + '카톡으로 공유</button>'
@@ -520,7 +540,7 @@
     D.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('.type-tab') || t.closest('.q-btn')) {
+      if (t.closest('.type-tab') || t.closest('.q-btn') || t.closest('[data-vat]')) {
         clearTimeout(window.__sg5v408T2);
         window.__sg5v408T2 = setTimeout(paint, 160);
       }

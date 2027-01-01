@@ -170,7 +170,9 @@
   /* ── 5종 지표 계산 ───────────────────────────────────────────────────── */
   function compute(st) {
     var type = TMAP[st.key] || TMAP[DEF_KEY];
-    var price = type.price, py = type.py;
+    /* v573 — 85㎡ 초과 건축비 부가세를 '별도 +5%'로 켰을 때도 MY 리포트에 반영 */
+    var price = (typeof effPrice === 'function') ? effPrice(type.price) : type.price;
+    var py = type.py;
     var asset = Math.max(0, Math.round(Number(st.right) || 0));
     var assetMan = Math.round(asset / 10000), priceMan = Math.round(price / 10000);
 
