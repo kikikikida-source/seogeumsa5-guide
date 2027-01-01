@@ -8,6 +8,7 @@
   3.9MB씩 브라우저로 받아 계산할 수 없다. 그래서 이 스크립트가 미리 계산해 작은 JSON 두 개로
   담아 두고, 홈 스크립트(js/sg5-v562-home.js)는 그 JSON 만 읽어 그린다.
   · data/busan-newhigh.json        — 구·군별 대표 신고가 1곳 + 최근 1년 실거래 흐름(스파크라인)
+  · (v566) data/busan-newhigh-daily.json — 부산 전체 최신 신고가 전부(계약일 최신순), 홈 시세·실거래 '신고가' 탭
   · data/busan-region-rates.json   — 16개 구·군 매매·전세 변동률(구·군 요약)
   · (v563) 이 스크립트가 끝나면 scripts/build_busan_dong.py 도 이어서 실행한다 —
     data/busan-dong-rates.json(법정동 192개 변동률) · data/busan-trades.json(부산 전체 최신 실거래)
@@ -49,6 +50,7 @@ DATA = os.path.join(ROOT, 'data')
 APTS_DIR = os.path.join(DATA, 'apts')
 OUT_HIGH = os.path.join(DATA, 'busan-newhigh.json')
 OUT_RATES = os.path.join(DATA, 'busan-region-rates.json')
+OUT_DAILY = os.path.join(DATA, 'busan-newhigh-daily.json')
 
 GU_ORDER = ['강서구', '금정구', '기장군', '남구', '동구', '동래구', '부산진구', '북구',
             '사상구', '사하구', '서구', '수영구', '연제구', '영도구', '중구', '해운대구']
@@ -107,6 +109,56 @@ def _write_if_changed(path, payload):
 
 # ───────────────────────── ① 대표 아파트 신고가 ─────────────────────────
 
+def _events_of_gu(g, asof, recent_from):
+    """그 구·군의 '최근 RECENT_DAYS일 신고가 갱신' 실거래 전부(단지·전용면적 구간별 1건).
+       단지·구간마다 12개월 거래가 MIN_SALES건 이상일 때, 가장 최근 거래가 직전 최고가를
+       넘어섰고(같은 값 제외) 계약일이 recent_from~asof 안인 경우만."""
+    gj = json.load(open(os.path.join(APTS_DIR, g['c'] + '.json'), encoding='utf-8'))
+    events = []
+    for aid, a in (gj.get('apts') or {}).items():
+        by_band = collections.defaultdict(list)
+        for row in (a.get('s') or []):
+            # row = [계약일, 거래금액(만원), 전용면적(㎡), 층, ...]
+            d, p, ar = row[0], row[1], row[2]
+            by_band[band_of(ar)[0]].append((d, p, ar))
+        for bkey, rows in by_band.items():
+            if len(rows) < MIN_SALES:
+                continue
+            rows.sort(key=lambda r: (r[0], r[1]))
+            last = rows[-1]
+            ld = date.fromisoformat(last[0])
+            if ld < recent_from or ld > asof:
+                continue
+            prev = rows[:-1]
+            prev_max = max(r[1] for r in prev)
+            if last[1] <= prev_max:      # 새 최고가가 아니면(같은 값 포함) 제외
+                continue
+            prev_date = max(r[0] for r in prev if r[1] == prev_max)
+            _, blabel = band_of(last[2])
+            events.append({
+                'name': a.get('n', ''),
+                'dong': a.get('d', ''),
+                'id': aid,
+                'band': band_of(last[2])[0],
+                'bandLabel': blabel,
+                'area': round(float(last[2]), 2),
+                'pyeong': round(float(last[2]) / 3.3058, 1),
+                'date': last[0],
+                'price': int(last[1]),
+                'priceText': price_text(last[1]),
+                'prev': int(prev_max),
+                'prevText': price_text(prev_max),
+                'prevDate': prev_date,
+                'diff': int(last[1] - prev_max),
+                'diffText': price_text(last[1] - prev_max),
+                'chgPct': round((last[1] / prev_max - 1) * 100, 1),
+                'n': len(rows),
+                # 최근 1년 이 단지·평형 구간 실거래 전부(계약일 순) — 스파크라인 그대로 그림
+                'series': [[r[0], int(r[1])] for r in rows],
+            })
+    return events
+
+
 def build_newhigh():
     idx = json.load(open(os.path.join(APTS_DIR, 'index.json'), encoding='utf-8'))
     meta = idx.get('meta') or {}
@@ -119,49 +171,7 @@ def build_newhigh():
         g = gu_by_name.get(gu)
         if not g:
             continue
-        gj = json.load(open(os.path.join(APTS_DIR, g['c'] + '.json'), encoding='utf-8'))
-        events = []
-        for aid, a in (gj.get('apts') or {}).items():
-            by_band = collections.defaultdict(list)
-            for row in (a.get('s') or []):
-                # row = [계약일, 거래금액(만원), 전용면적(㎡), 층, ...]
-                d, p, ar = row[0], row[1], row[2]
-                by_band[band_of(ar)[0]].append((d, p, ar))
-            for bkey, rows in by_band.items():
-                if len(rows) < MIN_SALES:
-                    continue
-                rows.sort(key=lambda r: (r[0], r[1]))
-                last = rows[-1]
-                ld = date.fromisoformat(last[0])
-                if ld < recent_from or ld > asof:
-                    continue
-                prev = rows[:-1]
-                prev_max = max(r[1] for r in prev)
-                if last[1] <= prev_max:      # 새 최고가가 아니면(같은 값 포함) 제외
-                    continue
-                prev_date = max(r[0] for r in prev if r[1] == prev_max)
-                _, blabel = band_of(last[2])
-                events.append({
-                    'name': a.get('n', ''),
-                    'dong': a.get('d', ''),
-                    'id': aid,
-                    'band': band_of(last[2])[0],
-                    'bandLabel': blabel,
-                    'area': round(float(last[2]), 2),
-                    'pyeong': round(float(last[2]) / 3.3058, 1),
-                    'date': last[0],
-                    'price': int(last[1]),
-                    'priceText': price_text(last[1]),
-                    'prev': int(prev_max),
-                    'prevText': price_text(prev_max),
-                    'prevDate': prev_date,
-                    'diff': int(last[1] - prev_max),
-                    'diffText': price_text(last[1] - prev_max),
-                    'chgPct': round((last[1] / prev_max - 1) * 100, 1),
-                    'n': len(rows),
-                    # 최근 1년 이 단지·평형 구간 실거래 전부(계약일 순) — 스파크라인 그대로 그림
-                    'series': [[r[0], int(r[1])] for r in rows],
-                })
+        events = _events_of_gu(g, asof, recent_from)
         events.sort(key=lambda e: (-e['price'], -e['n'], e['name']))
         top = events[0] if events else None
         out_gu.append({
@@ -188,6 +198,49 @@ def build_newhigh():
 
 def _dot(d):
     return '%d.%d.%d' % (d.year, d.month, d.day)
+
+
+def build_daily():
+    """v566 · 홈 「시세·실거래 › 신고가」 탭 — 부산 전체 최신 신고가 리스트업(계약일 최신순).
+       구·군 대표 1곳씩만 담던 busan-newhigh.json 과 달리, 최근 RECENT_DAYS일 안에 실제로
+       직전 최고가를 넘어선 모든 단지·평형 구간 거래를 빠짐없이 담는다(컷 없음).
+       정렬: 계약일 최신순 → 같은 날은 상승률 큰 순 → 금액 큰 순 → 단지명 순."""
+    idx = json.load(open(os.path.join(APTS_DIR, 'index.json'), encoding='utf-8'))
+    meta = idx.get('meta') or {}
+    asof = date.fromisoformat(meta.get('asOf', '2026-12-17'))
+    recent_from = asof - timedelta(days=RECENT_DAYS - 1)
+    gu_by_name = {g['g']: g for g in idx['gu']}
+
+    items = []
+    for gu in GU_ORDER:
+        g = gu_by_name.get(gu)
+        if not g:
+            continue
+        for e in _events_of_gu(g, asof, recent_from):
+            e['g'] = gu
+            e['c'] = g['c']
+            items.append(e)
+    items.sort(key=lambda e: (-int(e['date'].replace('-', '')), -e['chgPct'], -e['price'], e['name']))
+
+    win = meta.get('window', '2025-12-18~2026-12-17')
+    payload = {
+        'v': 1,
+        'asOf': asof.isoformat(),
+        'window': {'from': win.split('~')[0], 'to': win.split('~')[-1]},
+        'recent': {'days': RECENT_DAYS, 'from': recent_from.isoformat(), 'to': asof.isoformat()},
+        'latestDate': items[0]['date'] if items else None,
+        'total': len(items),
+        'source': '국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 계약해제 제외)',
+        'method': ('단지·전용면적 구간별 12개월 실거래가 %d건 이상일 때, 가장 최근 거래가 그 전까지의 최고가(직전 최고)를 넘어선 '
+                   '"신고가 갱신" 경우만(같은 값 제외). 그중 계약일이 최근 %d일(%s~%s) 안인 거래를 계약일 최신순(같은 날은 상승률 큰 순 → 금액 큰 순)으로 '
+                   '빠짐없이 담았습니다. 오른쪽 그래프는 그 단지·평형 구간의 최근 1년 실거래 가격 흐름이고 오른쪽 끝 점이 신고가입니다.'
+                   % (MIN_SALES, RECENT_DAYS, _dot(recent_from), _dot(asof))),
+        'asilNote': ('data/asil(아실 공개 순위 스냅샷, 매일 05:40 갱신)은 연간 최고가 순위(거래 월 단위)만 있고 단지별 직전 최고가·갱신 여부나 '
+                     '일자별 가격 변동값(delta)이 없어 신고가 판정에 쓸 수 없습니다. 그래서 신고가는 국토교통부 실거래 상세 스냅샷(data/apts)을 '
+                     '기준으로 계산하며, 이 스냅샷이 새 날짜로 갱신되면 update.sh 가 이 파일을 다시 만듭니다.'),
+        'items': items,
+    }
+    return payload
 
 
 # ───────────────────────── ② 구·군 매매·전세 변동률 ─────────────────────────
@@ -280,13 +333,17 @@ def build_rates():
 def main():
     nh = build_newhigh()
     rt = build_rates()
+    dy = build_daily()
     ch1 = _write_if_changed(OUT_HIGH, nh)
     ch2 = _write_if_changed(OUT_RATES, rt)
+    ch3 = _write_if_changed(OUT_DAILY, dy)
     n = sum(1 for x in nh['gu'] if x['top'])
     print('busan-newhigh.json: %d개 구 대표 신고가 · 최근 %d일(%s~%s) · %s'
           % (n, RECENT_DAYS, nh['recent']['from'], nh['recent']['to'], '갱신' if ch1 else '변동 없음'))
     print('busan-region-rates.json: %d개 구 매매·전세 변동률 · %s'
           % (sum(1 for x in rt['gu'] if x['sale'] is not None), '갱신' if ch2 else '변동 없음'))
+    print('busan-newhigh-daily.json: 신고가 %d건 · 최신 계약일 %s · %s'
+          % (dy['total'], dy['latestDate'], '갱신' if ch3 else '변동 없음'))
     # v563 — 동별 변동률(busan-dong-rates.json) · 부산 전체 최신 실거래(busan-trades.json)
     try:
         import build_busan_dong

@@ -1,6 +1,17 @@
 /* ============================================================================
    v546 — 히어로 전체 메뉴 80개 스와이프(10페이지) + 파스텔 iOS 컬러 시스템
    ────────────────────────────────────────────────────────────────────────────
+   v566(2027-01-01 사용자 요청) — 홈 「시세 · 실거래」 카드(#v545SecMarket)
+     "매일 신고가 리스트업 해주면 좋을 듯. 오른쪽에는 그래프도 포함"
+     · 탭: 신고가(기본) | 부산 전체 | 금정구 | 분양권 시세 (360px 에서도 한 줄)
+     · 신고가 행: 왼쪽 구·동 / 전용㎡(평) / 계약일 / 단지명 / 신고가 금액 + ▲ 차액(+%) /
+       직전 최고 … · 오른쪽 최근 1년 실거래 SVG 스파크라인(끝점 = 신고가). 행 탭 → 단지 상세 시트.
+     · 데이터: data/busan-newhigh-daily.json — scripts/build_busan_newhigh.py build_daily 가
+       data/apts(국토부 실거래 상세, 계약일 2025-12-18~2026-12-17)에서 ‘직전 최고가 경신’ 거래만
+       계약일 최신순으로 전부 담는다(75건). 매일 05:40 update.sh 가 다시 만들고, 바뀌면 커밋·푸시.
+       data/asil(아실 일일 스냅샷)은 연간 최고가 순위만 있고 단지별 직전 최고·갱신 여부가 없어 쓰지 않는다.
+     · 홈 기본 4행 + ‘전체 신고가 75건 보기’ 펼침(접기), 기준일은 상단 우측·탭 아래에 표시.
+   ────────────────────────────────────────────────────────────────────────────
    v545 홈 배치(재개발닷컴형) 위에 두 가지를 얹는다.
      ① 히어로 오른쪽 4×2 — 기존 2페이지 → `전체 메뉴` 시트(sg5OpenAllMenu)에 실제
         등록된 80개 메뉴 전부를 8개씩 10페이지로. 1페이지는 핵심 8개 그대로
@@ -42,9 +53,12 @@
   var D = document, W = window;
   var LAW_URL = 'https://kikikikida-source.github.io/seogeumsa5-law/';
   var applying = false, moTimer = 0, paintTimer = 0;
-  var state = { comm: 'latest', docs: 'gosi', market: 'busan' };   /* v563 — 시세·실거래 기본 탭 = 부산 전체 */
+  var state = { comm: 'latest', docs: 'gosi', market: 'high' };   /* v566 — 시세·실거래 기본 탭 = 신고가(매일 신고가 리스트업 + 우측 그래프) */
   var marketCache = null, marketLoading = false, marketFailed = false;
   var busanCache = null, busanLoading = false, busanFailed = false, busanRetryAt = 0;
+  /* v566 — data/busan-newhigh-daily.json (scripts/build_busan_newhigh.py build_daily) */
+  var newhighCache = null, newhighLoading = false, newhighFailed = false, newhighRetryAt = 0;
+  var NH_HOME_ROWS = 4, nhExpanded = false;
 
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
@@ -238,6 +252,42 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 /* v563 — 부산 전체 실거래 행 머리줄(구 동·㎡·층·계약일)이 360px 에서도 잘리지 않게 글자·자간을 살짝 줄인다 */
 .v563-mk{letter-spacing:-.03em;}
 @media (max-width:385px){.v563-mk{font-size:10.2px;letter-spacing:-.045em;}}
+
+/* v566 · 시세·실거래 탭 4개(신고가 | 부산 전체 | 금정구 | 분양권 시세) 한 줄 정렬 + 신고가 행·우측 미니 그래프 */
+#v545SecMarket .v545-chips{flex-wrap:nowrap;gap:5px;}
+#v545SecMarket .v545-chip{flex:1 1 auto;min-width:0;padding:0 8px;font-size:12.5px;letter-spacing:-.04em;white-space:nowrap;}
+.v566-nhmeta{margin:0;padding:6px 0 0;font-size:10.5px;font-weight:700;letter-spacing:-.02em;line-height:1.45;color:var(--v545-dim);word-break:keep-all;}
+.v566-nhmeta[hidden]{display:none;}
+.v566-nhmeta-l{display:block;}
+.v566-nh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--v545-line);background:transparent;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.v566-nh:first-child{border-top:0;}
+.v566-nh:active .v566-nh-t,.v566-nh:active .v566-nh-p b{opacity:.7;}
+.v566-nh-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.v566-nh-k{display:block;font-size:10.8px;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
+.v566-nh-t{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.035em;line-height:1.3;color:var(--v545-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v566-nh-p{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;margin-top:1px;}
+.v566-nh-p b{font-size:15.5px;font-weight:900;letter-spacing:-.035em;line-height:1.25;color:var(--v545-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.v566-up{font-style:normal;font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#C9271C;white-space:nowrap;font-variant-numeric:tabular-nums;}
+:root[data-theme="dark"] .v566-up{color:#FF8A80;}
+.v566-prev{display:block;font-size:10.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.v566-spark{flex:0 0 auto;width:62px;height:38px;display:flex;align-items:center;justify-content:center;}
+.v566-sp-svg{display:block;width:100%;height:100%;}
+.v566-sp-area{fill:rgba(52,104,209,.12);}
+.v566-sp-line{fill:none;stroke:#3468D1;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.v566-sp-pt{fill:#3468D1;}
+.v566-sp-halo{fill:#D92D20;opacity:.2;}
+.v566-sp-dot{fill:#D92D20;stroke:#FFFFFF;stroke-width:1.2;}
+:root[data-theme="dark"] .v566-sp-area{fill:rgba(127,184,255,.18);}
+:root[data-theme="dark"] .v566-sp-line{stroke:#7FB8FF;}
+:root[data-theme="dark"] .v566-sp-pt{fill:#7FB8FF;}
+:root[data-theme="dark"] .v566-sp-halo{fill:#FF8A80;}
+:root[data-theme="dark"] .v566-sp-dot{fill:#FF8A80;stroke:#1C1C1E;}
+@media (max-width:385px){
+  #v545SecMarket .v545-chip{padding:0 6px;font-size:12px;letter-spacing:-.045em;}
+  .v566-spark{width:56px;height:36px;}
+  .v566-nh-t{font-size:14px;}
+  .v566-nh-p b{font-size:15px;}
+}
 @media (max-width:385px){
   #v545Hero{--v545-sq:132px;gap:0 8px;}
   .v545-ic{width:38px;height:38px;border-radius:11.5px;}
@@ -975,10 +1025,12 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
         '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545MarketT" data-v545-go="daily">시세 · 실거래 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545MarketCnt"></span></div>' +
         '<div class="v545-chips" role="group" aria-label="시세 종류">' +
-          chipHtml('market', 'busan', '부산 전체', true) + chipHtml('market', 'deal', '금정구', false) +
-          chipHtml('market', 'presale', '분양권 시세', false) + '</div>' +
+          /* v566 — 신고가(기본) | 부산 전체 | 금정구 | 분양권 시세 */
+          chipHtml('market', 'high', '신고가', true) + chipHtml('market', 'busan', '부산 전체', false) +
+          chipHtml('market', 'deal', '금정구', false) + chipHtml('market', 'presale', '분양권 시세', false) + '</div>' +
+        '<div class="v566-nhmeta" id="v545MarketMeta" hidden></div>' +
         '<div class="v545-list" id="v545MarketList" aria-live="polite"></div>' +
-        moreHtml('daily', '전체보기');
+        '<button type="button" class="v545-more" id="v545MarketMore" data-v545-more="market">전체보기 <i aria-hidden="true">›</i></button>';
       pane.appendChild(mkt);
     }
 
@@ -1257,10 +1309,137 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       });
   }
 
+  /* v566 — 부산 전체 최신 신고가 (data/busan-newhigh-daily.json — scripts/build_busan_newhigh.py build_daily).
+     국토부 실거래 상세 스냅샷(data/apts)에서 단지·평형 구간별 '직전 최고가 경신' 거래만 추려
+     계약일 최신순으로 담은 파일. 아실 일일 스냅샷(data/asil)에는 단지별 직전 최고가·갱신 여부가 없다. */
+  function loadNewHighDaily() {
+    if (newhighCache || newhighLoading) return;
+    if (Date.now() < newhighRetryAt) return;
+    newhighLoading = true;
+    newhighFailed = false;
+    fetch('data/busan-newhigh-daily.json?v=5660', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function (j) {
+        newhighLoading = false;
+        newhighCache = j && Array.isArray(j.items) ? j : { items: [] };
+        if (state.market === 'high') paintMarket();
+      })
+      .catch(function () {
+        newhighLoading = false;
+        newhighFailed = true;
+        newhighRetryAt = Date.now() + 8000;
+        if (state.market === 'high') paintMarket();
+      });
+  }
+
+  function dotD(s) { return String(s || '').replace(/-/g, '.'); }
+  function dotS(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[1] + '.' + p[2] : String(s || ''); }
+  function pct1(v) { return (isFinite(Number(v)) ? Number(v) : 0).toFixed(1); }
+
+  /* 미니 스파크라인 — 그 단지·평형 구간의 최근 1년 실거래 흐름(계약일 x축·금액 y축), 오른쪽 끝 점이 신고가.
+     색은 CSS 클래스(.v566-sp-*)가 라이트/다크 테마를 따라간다(v562 스파크라인과 같은 식). */
+  function nhSparkSvg(it) {
+    var pts = (it.series || []).filter(function (p) { return p && p[1]; });
+    if (pts.length < 2) return '';
+    var Wd = 62, Hd = 38, pT = 5, pB = 6, pL = 4, pR = 6;
+    var t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
+    var lo = Infinity, hi = -Infinity;
+    pts.forEach(function (p) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; });
+    var span = (hi - lo) || 1;
+    var xy = pts.map(function (p) {
+      var t = t1 > t0 ? (Date.parse(p[0]) - t0) / (t1 - t0) : 0.5;
+      var x = pL + t * (Wd - pL - pR);
+      var y = pB + (1 - (p[1] - lo) / span) * (Hd - pT - pB);
+      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    });
+    var line = xy.map(function (c, i) { return (i ? 'L' : 'M') + c[0] + ' ' + c[1]; }).join(' ');
+    var base = Hd - pB + 1;
+    var area = 'M' + xy[0][0] + ' ' + base + ' ' + xy.map(function (c) { return 'L' + c[0] + ' ' + c[1]; }).join(' ') +
+      ' L' + xy[xy.length - 1][0] + ' ' + base + ' Z';
+    var h = '<svg class="v566-sp-svg" viewBox="0 0 ' + Wd + ' ' + Hd + '" width="' + Wd + '" height="' + Hd + '" aria-hidden="true" focusable="false">';
+    h += '<path class="v566-sp-area" d="' + area + '"/>';
+    h += '<path class="v566-sp-line" d="' + line + '"/>';
+    if (xy.length <= 24) {
+      xy.slice(0, -1).forEach(function (c) { h += '<circle class="v566-sp-pt" cx="' + c[0] + '" cy="' + c[1] + '" r="1.2"/>'; });
+    }
+    var last = xy[xy.length - 1];
+    h += '<circle class="v566-sp-halo" cx="' + last[0] + '" cy="' + last[1] + '" r="4.4"/>';
+    h += '<circle class="v566-sp-dot" cx="' + last[0] + '" cy="' + last[1] + '" r="2.7"/>';
+    h += '</svg>';
+    return h;
+  }
+
+  function nhRow(it, idx) {
+    var dt = dotD(it.date);
+    var meta = it.g + ' ' + it.dong + ' · 전용 ' + it.area + '㎡(' + it.pyeong + '평) · ' + dt;
+    var aria = it.g + ' ' + it.dong + ' ' + it.name + ', 전용 ' + it.area + '제곱미터 ' + it.pyeong + '평, 신고가 ' + it.priceText + ', ' + dt +
+      ' 계약, 직전 최고 ' + it.prevText + ' 대비 ' + it.diffText + ' 상승 ' + pct1(it.chgPct) + '퍼센트. 단지 상세 보기';
+    return '<button type="button" class="v545-li v566-nh" data-v545-nh="' + idx + '" aria-label="' + esc(aria) + '">' +
+      '<span class="v566-nh-b">' +
+        '<span class="v566-nh-k">' + esc(meta) + '</span>' +
+        '<span class="v566-nh-t">' + esc(it.name) + '</span>' +
+        '<span class="v566-nh-p"><b>' + esc(it.priceText) + '</b><em class="v566-up">▲ +' + esc(it.diffText) + ' (+' + esc(pct1(it.chgPct)) + '%)</em></span>' +
+        '<span class="v566-prev">직전 최고 ' + esc(it.prevText) + ' · ' + esc(dotD(it.prevDate)) + '</span>' +
+      '</span>' +
+      '<span class="v566-spark" aria-hidden="true">' + nhSparkSvg(it) + '</span>' +
+    '</button>';
+  }
+
+  function setMarketMore() {
+    var more = $('v545MarketMore');
+    if (!more) return;
+    if (state.market === 'high') {
+      var n = newhighCache && newhighCache.items ? newhighCache.items.length : 0;
+      more.innerHTML = nhExpanded ? '접기 <i aria-hidden="true">⌃</i>'
+        : ('전체 신고가 ' + (n ? n + '건 ' : '') + '보기 <i aria-hidden="true">›</i>');
+      more.setAttribute('aria-expanded', nhExpanded ? 'true' : 'false');
+    } else {
+      more.innerHTML = '전체보기 <i aria-hidden="true">›</i>';
+      more.removeAttribute('aria-expanded');
+    }
+  }
+
   function paintMarket() {
     var host = $('v545MarketList');
     if (!host) return;
     var cnt = $('v545MarketCnt');
+    var metaEl = $('v545MarketMeta');
+    if (state.market === 'high') {
+      if (metaEl && !metaEl.hidden) metaEl.hidden = true;
+      setMarketMore();
+      if (!newhighCache) {
+        loadNewHighDaily();
+        if (cnt) cnt.textContent = '';
+        setHTML(host, newhighFailed
+          ? '<div class="v545-note"><b>신고가를 불러오지 못했어요</b><span>잠시 뒤 다시 열거나 전체보기에서 확인해 주세요.</span></div>'
+          : '<div class="v545-note"><b>오늘의 신고가를 불러오는 중입니다…</b></div>');
+        return;
+      }
+      var nh = newhighCache.items || [];
+      var asOf = newhighCache.asOf ? dotD(newhighCache.asOf) : '';
+      if (cnt) cnt.textContent = nh.length ? (asOf ? asOf + ' 기준 ' : '') + nh.length + '건' : '';
+      if (metaEl) {
+        if (nh.length) {
+          var rc = newhighCache.recent || {};
+          metaEl.hidden = false;
+          metaEl.innerHTML = '<span class="v566-nhmeta-l">기준 ' + esc(asOf) + ' · 계약일 ' + esc(dotD(rc.from)) + '~' + esc(dotS(rc.to)) +
+            ' · 최신 ' + esc(dotD(newhighCache.latestDate)) + '</span>' +
+            '<span class="v566-nhmeta-l">국토부 실거래 ' + esc(asOf) + ' 기준 · 12개월 3건↑ 중 직전 최고가 경신만</span>';
+        } else {
+          metaEl.hidden = true;
+          metaEl.textContent = '';
+        }
+      }
+      if (!nh.length) {
+        setHTML(host, '<div class="v545-note"><b>표시할 신고가가 없습니다</b><span>전체보기에서 주변 시세를 확인해 주세요.</span></div>');
+        return;
+      }
+      var show = nhExpanded ? nh : nh.slice(0, NH_HOME_ROWS);
+      setHTML(host, show.map(function (it, idx) { return nhRow(it, idx); }).join(''));
+      return;
+    }
+    if (metaEl) metaEl.hidden = true;
+    setMarketMore();
     if (state.market === 'busan') {
       if (!busanCache) {
         loadBusanTrades();
@@ -1389,6 +1568,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 
   function setTab(ns, val) {
     if (ns === 'comm' || ns === 'docs' || ns === 'market') state[ns] = val;
+    if (ns === 'market' && val !== 'high') nhExpanded = false;
     qsa('#pane-home [data-v545-tab]').forEach(function (b) {
       var parts = String(b.getAttribute('data-v545-tab') || '').split(':');
       var on = parts[0] === ns && parts[1] === val;
@@ -1460,6 +1640,40 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
         } catch (eb) {}
       }
       goTarget('daily');
+      return;
+    }
+    /* v566 — 신고가 행 클릭 → 기존 단지 상세 시트 */
+    var nhr = t.closest('[data-v545-nh]');
+    if (nhr) {
+      e.preventDefault();
+      var nidx = Number(nhr.getAttribute('data-v545-nh'));
+      var nit = newhighCache && newhighCache.items ? newhighCache.items[nidx] : null;
+      if (nit) {
+        try {
+          if (W.sg5AptDetail && typeof W.sg5AptDetail.openByName === 'function') {
+            W.sg5AptDetail.openByName(nit.name, nit.dong, nit.g);
+            return;
+          }
+        } catch (enh) {}
+      }
+      goTarget('daily');
+      return;
+    }
+    /* v566 — 시세·실거래 더보기 버튼: 신고가 탭이면 전체 펼침/접기, 다른 탭이면 기존처럼 실거래 화면으로 */
+    var mrm = t.closest('[data-v545-more]');
+    if (mrm) {
+      e.preventDefault();
+      if (state.market === 'high') {
+        var was = nhExpanded;
+        nhExpanded = !nhExpanded;
+        paintMarket();
+        if (was && !nhExpanded) {
+          var secM = $('v545SecMarket');
+          if (secM) { try { W.scrollTo(0, Math.max(0, secM.getBoundingClientRect().top + W.scrollY - 60)); } catch (es) {} }
+        }
+      } else {
+        goTarget('daily');
+      }
       return;
     }
     var go = t.closest('[data-v545-go]');
@@ -1561,7 +1775,10 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     } catch (e) {}
 
     D.addEventListener('visibilitychange', function () {
-      if (!D.hidden) { injectCss(); ensureLayout(); paintAll(); }
+      if (!D.hidden) {
+        injectCss(); ensureLayout(); paintAll();
+        if (!newhighCache && !newhighLoading) { newhighRetryAt = 0; loadNewHighDaily(); }
+      }
     });
     W.addEventListener('hashchange', function () { setTimeout(function () { injectCss(); ensureLayout(); paintAll(); }, 200); });
   }
