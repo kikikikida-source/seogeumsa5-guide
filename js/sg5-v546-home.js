@@ -1,6 +1,14 @@
 /* ============================================================================
    v546 — 히어로 전체 메뉴 80개 스와이프(10페이지) + 파스텔 iOS 컬러 시스템
    ────────────────────────────────────────────────────────────────────────────
+   v571(2027-01-01 사용자 요청) — "더보기 누르면 화면전환없이 저런형태로 추가적인 뉴스기사가 보이면 좋겠어."
+     → 홈 「오늘의 신문」(#v545SecNews) 하단 `더보기 ›`(data-v545-go="news" → 지면 모달 전환)를
+       **같은 카드 안 인라인 확장**으로 바꾼다. 처음 3건은 그대로 두고, 누를 때마다 같은
+       썸네일·카테고리/언론사/날짜·제목·요약 행(#v545NewsList)이 5건씩 아래로 이어 붙는다.
+       버튼 라벨은 남은 건수(`더보기 (26건 더) ›` → `더보기 (21건 더) ›`), 다 펼치면 `접기 ⌃`,
+       일부만 펼친 상태에서는 `접기 ⌃ | 더보기 (N건 더) ›` 두 버튼. 추가된 행도 같은
+       data-v545-ni 인덱스로 openNewsModal(idx) 를 그대로 호출한다. 상단 `오늘의 신문 ›` 타이틀은
+       기존대로 지면(news)으로 간다.
    v569(2027-01-01 사용자 요청) — 「시세 · 실거래」 카드(#v545SecMarket)의 탭 3개(부산 전체 | 금정구 | 분양권 시세)와
      탭 칩 줄을 삭제하고 「신고가」 리스트(+우측 그래프)만 헤더 바로 아래에 바로 나오게 정리.
      기준일은 이제 당일(오늘 내려받은 국토부 CSV 로 data/apts·busan-newhigh-daily.json 재생성 — 2027.01.01 기준 61건).
@@ -61,6 +69,9 @@
   /* v566 — data/busan-newhigh-daily.json (scripts/build_busan_newhigh.py build_daily) */
   var newhighCache = null, newhighLoading = false, newhighFailed = false, newhighRetryAt = 0;
   var NH_HOME_ROWS = 4, nhExpanded = false;
+  /* v571 — 오늘의 신문 인라인 확장: 처음 3건 + 클릭마다 5건씩, 접기 → 다시 3건 */
+  var NEWS_HOME_ROWS = 3, NEWS_MORE_STEP = 5;
+  var newsShown = NEWS_HOME_ROWS, newsNewFrom = -1, newsTotalSeen = -1;
 
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
@@ -205,6 +216,21 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-note-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;}
 .v545-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-top:2px;padding:0;border:0;border-top:1px solid var(--v545-line);background:transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--v545-link);cursor:pointer;}
 .v545-more i{font-style:normal;font-weight:900;}
+/* v571 — 오늘의 신문 인라인 더보기/접기 줄 (같은 카드 안에서 5건씩 펼침) */
+.v571-news-acts{display:flex;align-items:stretch;width:100%;margin-top:2px;border-top:1px solid var(--v545-line);}
+.v571-news-acts[hidden]{display:none !important;}
+.v571-news-acts > button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 10px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease;}
+.v571-news-acts > button[hidden]{display:none !important;}
+.v571-news-acts > button:active{background:rgba(60,60,67,.06);}
+:root[data-theme="dark"] .v571-news-acts > button:active{background:rgba(255,255,255,.08);}
+.v571-news-more{flex:1 1 auto;color:var(--v545-link);}
+.v571-news-more .v571-cnt{font-weight:700;color:var(--v545-dim);font-variant-numeric:tabular-nums;}
+.v571-news-fold{flex:0 0 auto;color:var(--v545-dim);border-right:1px solid var(--v545-line) !important;}
+.v571-news-fold.is-solo{flex:1 1 auto;border-right:0 !important;color:var(--v545-link);}
+.v571-news-acts i{font-style:normal;font-weight:900;}
+@keyframes v571NewsIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+#v545NewsList .v545-li.v571-new{animation:v571NewsIn .24s ease both;}
+@media (prefers-reduced-motion:reduce){#v545NewsList .v545-li.v571-new{animation:none;}}
 
 /* ⑥ 재개발 스터디 칩 묶음 */
 .v545-study-g{padding:2px 0 4px;}
@@ -1010,7 +1036,10 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
         '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545NewsT" data-v545-go="news">오늘의 신문 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545NewsCnt"></span></div>' +
         '<div class="v545-list" id="v545NewsList" aria-live="polite"></div>' +
-        moreHtml('news', '더보기') +
+        '<div class="v571-news-acts" id="v545NewsActs">' +
+          '<button type="button" class="v571-news-fold" id="v545NewsCollapse" data-v545-more="news-fold" aria-controls="v545NewsList" hidden>접기 <i aria-hidden="true">⌃</i></button>' +
+          '<button type="button" class="v571-news-more" id="v545NewsMore" data-v545-more="news" aria-controls="v545NewsList" aria-expanded="false">더보기 <i aria-hidden="true">›</i></button>' +
+        '</div>' +
         '<div id="v545NewsHidden" hidden></div>';
       pane.appendChild(news);
     }
@@ -1242,28 +1271,73 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     }).join(''));
   }
 
+  /* v571 — 오늘의 신문 더보기/접기 버튼 상태. 처음 3건 / 누를 때마다 5건씩 / 다 펼치면 `접기`,
+     일부만 펼쳤으면 `접기 | 더보기 (N건 더)` 두 버튼. */
+  function paintNewsMore(total) {
+    var acts = $('v545NewsActs'), more = $('v545NewsMore'), fold = $('v545NewsCollapse');
+    if (!acts || !more || !fold) return;
+    var shown = Math.min(newsShown, total);
+    var remain = Math.max(0, total - shown);
+    if (!total || remain <= 0) {
+      more.hidden = true;
+      var canFold = shown > NEWS_HOME_ROWS;
+      fold.hidden = !canFold;
+      fold.classList.toggle('is-solo', canFold);
+      if (canFold) fold.innerHTML = '접기 <i aria-hidden="true">⌃</i>';
+    } else {
+      more.hidden = false;
+      fold.hidden = !(shown > NEWS_HOME_ROWS);
+      fold.classList.remove('is-solo');
+      fold.innerHTML = '접기 <i aria-hidden="true">⌃</i>';
+      more.innerHTML = '더보기 <span class="v571-cnt">(' + remain + '건 더)</span> <i aria-hidden="true">›</i>';
+      more.setAttribute('aria-expanded', shown > NEWS_HOME_ROWS ? 'true' : 'false');
+      more.setAttribute('aria-label', '뉴스 더보기, ' + remain + '건 남음');
+    }
+    acts.hidden = more.hidden && fold.hidden;
+  }
+
+  function newsRowHtml(it, idx) {
+    var meta = [it.categoryName, it.source].filter(Boolean).join(' · ');
+    var sum = String(it.summary || '').replace(/\s+/g, ' ').trim();
+    var img = it.image
+      ? '<img class="v545-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+      : '';
+    return '<button type="button" class="v545-li" data-v545-ni="' + idx + '" aria-label="' + esc(it.title) + ' — 기사 열기">' +
+      '<span class="v545-li-b"><span class="v545-li-k">' + esc(meta) + '</span>' +
+      '<span class="v545-li-t">' + esc(it.title) + '</span>' +
+      (sum ? '<span class="v545-li-d">' + esc(clampStr(sum, 96)) + '</span>' : '') +
+      '</span>' + img + '</button>';
+  }
+
   function paintNews() {
     var host = $('v545NewsList');
     if (!host) return;
     var items = newsFlat();
+    var total = items.length;
+    /* 지면이 새로 오면(건수 변화) 처음 3건 상태로 되돌린다 */
+    if (total !== newsTotalSeen) {
+      newsTotalSeen = total;
+      newsShown = NEWS_HOME_ROWS;
+      newsNewFrom = -1;
+    }
+    if (newsShown > total) newsShown = total;
+    if (newsShown < NEWS_HOME_ROWS) newsShown = Math.min(NEWS_HOME_ROWS, total);
+    paintNewsMore(total);
     var cnt = $('v545NewsCnt');
-    if (cnt) cnt.textContent = items.length ? items.length + '건' : '';
-    if (!items.length) {
+    if (cnt) cnt.textContent = total ? total + '건' : '';
+    if (!total) {
       setHTML(host, '<div class="v545-note"><b>지면을 불러오는 중입니다…</b></div>');
       return;
     }
-    setHTML(host, items.slice(0, 3).map(function (it, idx) {
-      var meta = [it.categoryName, it.source].filter(Boolean).join(' · ');
-      var sum = String(it.summary || '').replace(/\s+/g, ' ').trim();
-      var img = it.image
-        ? '<img class="v545-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
-        : '';
-      return '<button type="button" class="v545-li" data-v545-ni="' + idx + '" aria-label="' + esc(it.title) + ' — 기사 열기">' +
-        '<span class="v545-li-b"><span class="v545-li-k">' + esc(meta) + '</span>' +
-        '<span class="v545-li-t">' + esc(it.title) + '</span>' +
-        (sum ? '<span class="v545-li-d">' + esc(clampStr(sum, 96)) + '</span>' : '') +
-        '</span>' + img + '</button>';
-    }).join(''));
+    var show = Math.min(newsShown, total);
+    var fromNew = newsNewFrom;
+    setHTML(host, items.slice(0, show).map(function (it, i) { return newsRowHtml(it, i); }).join(''));
+    if (fromNew >= 0) {
+      qsa('[data-v545-ni]', host).forEach(function (el) {
+        if (Number(el.getAttribute('data-v545-ni')) >= fromNew) el.classList.add('v571-new');
+      });
+    }
+    newsNewFrom = -1;
   }
 
   /* v566 — 부산 전체 최신 신고가 (data/busan-newhigh-daily.json — scripts/build_busan_newhigh.py build_daily).
@@ -1502,10 +1576,36 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       goTarget('daily');
       return;
     }
-    /* v569 — 시세·실거래 더보기 버튼 = 신고가 전체 펼침/접기 (다른 탭이 없어져 실거래 화면 이동 분기 삭제) */
+    /* v571 — 오늘의 신문 더보기/접기 = 같은 카드 안에서 5건씩 인라인 확장 (화면 전환 없음) */
     var mrm = t.closest('[data-v545-more]');
     if (mrm) {
       e.preventDefault();
+      var mkind = mrm.getAttribute('data-v545-more');
+      if (mkind === 'news' || mkind === 'news-fold') {
+        var nitems = newsFlat(), ntotal = nitems.length;
+        if (!ntotal) return;
+        if (mkind === 'news') {
+          var prevShown = Math.min(newsShown, ntotal);
+          newsShown = Math.min(ntotal, prevShown + NEWS_MORE_STEP);
+          newsNewFrom = prevShown;
+        } else {
+          newsShown = NEWS_HOME_ROWS;
+          newsNewFrom = -1;
+        }
+        paintNews();
+        if (mkind === 'news-fold') {
+          var secN = $('v545SecNews');
+          if (secN) {
+            try {
+              var ny = Math.max(0, secN.getBoundingClientRect().top + (W.pageYOffset || W.scrollY || 0) - 60);
+              try { W.scrollTo({ top: ny, left: 0, behavior: 'instant' }); }
+              catch (ei) { W.scrollTo(0, ny); }
+            } catch (en) {}
+          }
+        }
+        return;
+      }
+      /* v569 — 시세·실거래 더보기 버튼 = 신고가 전체 펼침/접기 (다른 탭이 없어져 실거래 화면 이동 분기 삭제) */
       var was = nhExpanded;
       nhExpanded = !nhExpanded;
       paintMarket();
