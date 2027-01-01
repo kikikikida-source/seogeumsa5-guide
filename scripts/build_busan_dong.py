@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v563 · 홈 '부산 전체 실거래' · '동별 매매·전세 변동률' 파생 JSON 빌더
 
-만드는 파일 (둘 다 data/apts/*.json — 2026-12-17 스냅샷 — 에서만 계산 · 임의 수치 없음)
+만드는 파일 (둘 다 data/apts/*.json — v569(2027-01-01) 국토부 스냅샷 — 에서만 계산 · 임의 수치 없음)
   ① data/busan-dong-rates.json — 부산 법정동 192개의 매매·전세 변동률
   ② data/busan-trades.json     — 부산 16개 구·군 전체의 최신 매매 실거래 (계약일 최신순)
 
@@ -25,7 +25,7 @@
   [부산 전체 최신 실거래]
     · 원천: data/apts/*.json 의 매매 's' (계약해제 제외). 계약일 내림차순·금액 내림차순 상위 TOP_N=120건.
       각 행: 구·동·단지명·단지 id·전용면적·층·계약일·금액(만원)·금액 문구.
-      (계약일이 2026-12-16 인 거래가 가장 최근 — 12-17 스냅샷)
+      (계약일이 가장 최근인 거래가 맨 위 — data/apts 스냅샷 기준일 기준)
 
 자동 갱신
   /workspace/asil-snapshot/update.sh → scripts/build_busan_newhigh.py → 이 스크립트(build_busan_dong.main)가
@@ -236,7 +236,7 @@ def build_dong_rates(dongs, blocks, unmapped, idx):
                  'bands': [b[1] for b in BANDS]},
         'counts': cnt,
         'unmapped': unmapped,
-        'source': ('국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매·전월세 중 전세, 계약일 2025-12-18~2026-12-17, '
+        'source': ('국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매·전월세 중 전세, 계약일 ' + w_from + '~' + w_to + ', '
                    '계약해제 제외) · data/apts 상세 스냅샷(%s)' % asof),
         'saleMethod': ('법정동별 매매 평당가(전용면적 기준, 만원/평 = 거래금액 ÷ 전용면적 × 3.3058) — '
                        '단지×전용면적 구간 묶음마다 직전 6개월(2025.12.18~2026.05.31)·최근 6개월(2026.06.01~11.30) '
@@ -267,7 +267,7 @@ def build_trades(trades, idx):
         'v': 1,
         'asOf': asof,
         'window': {'from': w_from, 'to': w_to},
-        'source': ('국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, '
+        'source': ('국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 ' + w_from + '~' + w_to + ', '
                    '계약해제 제외) · data/apts 상세 스냅샷(%s)' % asof),
         'note': ('부산광역시 16개 구·군 전체의 아파트 매매 실거래를 계약일 최신순(같은 날은 금액 큰 순)으로 담은 최신 %d건. '
                  '실거래 스냅샷 계약일 범위 %s~%s.' % (TOP_N, w_from, w_to)),

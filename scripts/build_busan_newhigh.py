@@ -4,7 +4,7 @@
 
 왜 필요한가
   홈에 붙이는 두 카드(신고가 스파크라인 · 16개 구·군 카토그램)는 국토교통부 실거래 상세
-  스냅샷(data/apts/*.json, data/busan-marketdata.json — 2026-12-17 내려받음)을 매번
+  스냅샷(data/apts/*.json — v569(2027-01-01) 국토부 CSV 로 재생성 · data/busan-marketdata.json — 2026-12-17 내려받음)을 매번
   3.9MB씩 브라우저로 받아 계산할 수 없다. 그래서 이 스크립트가 미리 계산해 작은 JSON 두 개로
   담아 두고, 홈 스크립트(js/sg5-v562-home.js)는 그 JSON 만 읽어 그린다.
   · data/busan-newhigh.json        — 구·군별 대표 신고가 1곳 + 최근 1년 실거래 흐름(스파크라인)
@@ -187,7 +187,7 @@ def build_newhigh():
         'window': {'from': meta.get('window', '2025-12-18~2026-12-17').split('~')[0],
                    'to': meta.get('window', '2025-12-18~2026-12-17').split('~')[-1]},
         'recent': {'days': RECENT_DAYS, 'from': recent_from.isoformat(), 'to': asof.isoformat()},
-        'source': '국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 계약해제 제외)',
+        'source': '국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 ' + meta.get('window', '2025-12-18~2026-12-17').replace('~', '~') + ', 계약해제 제외)',
         'method': ('단지·전용면적 구간별 12개월 실거래가 %d건 이상일 때, 가장 최근 거래가 직전 최고가를 넘어선(신고가 갱신) '
                    '경우만. 그중 계약일이 최근 %d일(%s~%s) 안인 거래를 담았습니다. 구·군 대표 1곳은 그 구의 신고가 거래 가운데 '
                    '금액이 가장 큰 단지입니다.' % (MIN_SALES, RECENT_DAYS, _dot(recent_from), _dot(asof))),
@@ -230,7 +230,7 @@ def build_daily():
         'recent': {'days': RECENT_DAYS, 'from': recent_from.isoformat(), 'to': asof.isoformat()},
         'latestDate': items[0]['date'] if items else None,
         'total': len(items),
-        'source': '국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 2025-12-18~2026-12-17, 계약해제 제외)',
+        'source': '국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매, 계약일 ' + win + ', 계약해제 제외)',
         'method': ('단지·전용면적 구간별 12개월 실거래가 %d건 이상일 때, 가장 최근 거래가 그 전까지의 최고가(직전 최고)를 넘어선 '
                    '"신고가 갱신" 경우만(같은 값 제외). 그중 계약일이 최근 %d일(%s~%s) 안인 거래를 계약일 최신순(같은 날은 상승률 큰 순 → 금액 큰 순)으로 '
                    '빠짐없이 담았습니다. 오른쪽 그래프는 그 단지·평형 구간의 최근 1년 실거래 가격 흐름이고 오른쪽 끝 점이 신고가입니다.'
