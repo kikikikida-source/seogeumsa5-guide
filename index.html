@@ -254,7 +254,7 @@
       try { document.documentElement.setAttribute('data-pwa-ready', '1'); } catch (err) {}
     });
   </script>
-  <link rel="stylesheet" href="css/sg5-main.css?v=5440">
+  <link rel="stylesheet" href="css/sg5-main.css?v=5620">
   <script>
     (function () {
       try {
@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v560";
+      window.SG5_BUILD_VERSION = "v562";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -6686,11 +6686,11 @@ window.SG5Share = (function () {
       <div class="sky-att-rule" aria-hidden="true"></div>
       <div class="att-grid" id="attGrid" role="group" aria-label="2026년 11월 출석 달력"></div>
       <div class="sky-att-foot">
-        <button class="sky-att-cta" type="button" onclick="openAttForm()">
+        <button class="sky-att-cta" type="button" id="attCta" onclick="openAttForm()">
           <span class="sky-att-cta-ic" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></span>
-          오늘 출석 인증하기
+          <span class="sky-att-cta-t" id="attCtaT">오늘 출석 인증하기</span>
         </button>
-        <span class="sky-att-foot-note">닉네임 + 인증사진 1장이면 끝나요</span>
+        <span class="sky-att-foot-note" id="attFootNote" aria-live="polite">닉네임 + 인증사진 1장이면 끝나요 · 지난 날짜를 누르면 그 날짜로도 출석할 수 있어요</span>
       </div>
     </div>
 
@@ -20315,6 +20315,7 @@ var MYE_LUNAR_BITS = [
       </div>
       <div class="att-sheet-body">
         <div class="att-gallery" id="attGallery"></div>
+        <button class="att-gal-pick" type="button" id="attGalPick" hidden>이 날짜로 출석 등록하기</button>
         <div class="att-sheet-foot">누구나 볼 수 있는 공개 갤러리입니다 · 사진을 누르면 크게 볼 수 있어요</div>
       </div>
     </div>
@@ -20342,6 +20343,8 @@ var MYE_LUNAR_BITS = [
 
       var state = { entries: [], year: 0, month: 0, today: '', loading: true, error: '' };
       var isExpanded = false;
+      /* v562 — 지난 날짜 출석 등록: 달력에서 고른 날짜('' 이면 오늘) */
+      var pickDay = '';
 
       function q(id) { return document.getElementById(id); }
       function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -20360,6 +20363,43 @@ var MYE_LUNAR_BITS = [
       function weekdayOf(day) { var p = day.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); }
       function dateLabel(day) { var p = day.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일 ' + WD[weekdayOf(day)] + '요일'; }
       function kb(bytes) { return Math.max(1, Math.round(bytes / 1024)) + 'KB'; }
+
+      /* ── v562 · 지난 날짜 출석 등록 (고른 날짜 = curPick(), 없으면 오늘) ──────
+         출석 칸: 이미 출석한 날(has)은 누르면 갤러리, 기록 없는 오늘·지난 날(is-pick)은
+         누르면 그 날짜가 선택되고(테두리) 아래 버튼이 '○월 ○일 출석 등록하기'로 바뀐다.
+         아직 오지 않은 날(미래)은 누를 수 없다. 서버 checkin 은 day(yyyy-MM-dd)를 그대로
+         받아 저장하므로(attendance-api: 같은 날·같은 닉네임만 중복 차단) 지난 날짜도 등록된다. */
+      function curPick() { return pickDay || state.today; }
+      function setPick(day) {
+        var v = String(day || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > state.today) v = '';
+        pickDay = (v === state.today) ? '' : v;
+        paintPick();
+      }
+      function togglePick(day) {
+        if (!day || day > state.today) return;
+        if (day === state.today) { setPick(''); return; }
+        setPick(pickDay === day ? '' : day);
+      }
+      function paintPick() {
+        var sel = curPick();
+        var grid = q('attGrid');
+        if (grid) {
+          Array.prototype.forEach.call(grid.querySelectorAll('.att-day.is-pick'), function (el) {
+            var on = el.getAttribute('data-day') === sel;
+            el.classList.toggle('is-picked', on);
+            el.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
+        var isToday = sel === state.today;
+        var cta = q('attCta'), ctaT = q('attCtaT');
+        if (ctaT) ctaT.textContent = isToday ? '오늘 출석 인증하기' : (dateLabel(sel) + ' 출석 등록하기');
+        if (cta) cta.setAttribute('aria-label', isToday ? '오늘 출석 인증하기' : (dateLabel(sel) + ' 출석 등록하기 — 눌러서 인증사진 올리기'));
+        var note = q('attFootNote');
+        if (note) note.textContent = isToday
+          ? '닉네임 + 인증사진 1장이면 끝나요 · 지난 날짜를 누르면 그 날짜로도 출석할 수 있어요'
+          : (dateLabel(sel) + ' 출석을 등록합니다 · 다시 누르면 선택 해제');
+      }
 
       /* ── 서버 연결 상태 표시 ─────────────────────────────────── */
       function setStatus(text, kind) {
@@ -20441,6 +20481,7 @@ var MYE_LUNAR_BITS = [
           if (m < 1) { state.year -= 1; state.month = 12; }
           else if (m > 12) { state.year += 1; state.month = 1; }
           else { state.month = m; }
+          pickDay = '';
           render(isExpanded);
           loadAttendance();
         }
@@ -20613,11 +20654,23 @@ var MYE_LUNAR_BITS = [
             btn.innerHTML = '<span class="att-dn">' + d + '</span>' + (isStart ? '<span class="att-start">시작일</span>' : '') + holHtml;
             btn.addEventListener('click', function () { openGallery(this.getAttribute('data-day'), this); });
             g.appendChild(btn);
+          } else if (key <= state.today) {
+            /* v562 — 오늘·지난 미출석 날짜: 눌러서 그 날짜로 출석 등록(선택) */
+            var pbtn = document.createElement('button');
+            pbtn.type = 'button';
+            var picked = key === curPick();
+            pbtn.className = 'att-day is-pick' + (isToday ? ' is-today' : '') + (isStart ? ' is-start' : '') + (holName ? ' is-holiday' : '') + (picked ? ' is-picked' : '');
+            pbtn.setAttribute('data-day', key);
+            pbtn.setAttribute('aria-pressed', picked ? 'true' : 'false');
+            pbtn.setAttribute('aria-label', state.month + '월 ' + d + '일 ' + WD[weekdayOf(key)] + '요일' + (holName ? ' ' + holName : '') + (isToday ? ' 오늘' : ' 지난 날짜') + ', 출석 기록 없음 — 눌러서 이 날짜로 출석 등록');
+            pbtn.innerHTML = '<span class="att-dn">' + d + '</span>' + (isStart ? '<span class="att-start">시작일</span>' : '') + holHtml;
+            pbtn.addEventListener('click', function () { togglePick(this.getAttribute('data-day')); });
+            g.appendChild(pbtn);
           } else {
             var cell = document.createElement('div');
             cell.className = 'att-day' + (isToday ? ' is-today' : '') + (isStart ? ' is-start' : '') + (holName ? ' is-holiday' : '');
             cell.innerHTML = '<span class="att-dn">' + d + '</span>' + (isStart ? '<span class="att-start">시작일</span>' : '') + holHtml;
-            if (isToday) cell.setAttribute('aria-label', '오늘, 아직 출석 기록 없음');
+            cell.setAttribute('aria-label', state.month + '월 ' + d + '일 — 아직 오지 않은 날짜');
             g.appendChild(cell);
           }
         }
@@ -20697,6 +20750,7 @@ var MYE_LUNAR_BITS = [
         renderKpis(s);
         renderGrid(s);
         renderRows(!!expanded);
+        paintPick();
       }
 
       /* ── 갤러리 모달 ─────────────────────────────────────────── */
@@ -20757,6 +20811,18 @@ var MYE_LUNAR_BITS = [
           gallery.appendChild(empty);
         } else {
           list.forEach(function (e) { gallery.appendChild(galleryCard(e, !day)); });
+        }
+
+        var gp = q('attGalPick');
+        if (gp) {
+          if (day && day <= state.today) {
+            gp.hidden = false;
+            gp.setAttribute('data-day', day);
+            gp.textContent = day === state.today ? '오늘 출석 인증하기' : (dateLabel(day) + ' 출석 등록하기');
+          } else {
+            gp.hidden = true;
+            gp.removeAttribute('data-day');
+          }
         }
 
         lastTrigger = trigger || null;
@@ -20860,15 +20926,17 @@ var MYE_LUNAR_BITS = [
           if (/(https?:\/\/|www\.)/i.test(nick + ' ' + memo)) { setMsg('링크가 포함된 글은 올릴 수 없습니다.', 'err'); return; }
           if (!pending.img) { setMsg('출석 인증사진을 한 장 올려 주세요.', 'err'); return; }
 
-          var todayList = byDay()[state.today] || [];
-          var dup = todayList.some(function (e) { return e.nick === nick; });
-          if (dup) { setMsg('오늘은 이미 출석하셨습니다. 내일 다시 만나요!', 'err'); return; }
+          /* v562 — 달력에서 고른 날짜(지난 날짜 포함)로 출석. 고르지 않았으면 오늘 */
+          var day = curPick();
+          var isToday = day === state.today;
+          var dayList = byDay()[day] || [];
+          var dup = dayList.some(function (e) { return e.nick === nick; });
+          if (dup) { setMsg(isToday ? '오늘은 이미 출석하셨습니다. 내일 다시 만나요!' : (dateLabel(day) + '에는 이미 출석하셨습니다. 다른 날짜를 골라 주세요.'), 'err'); return; }
 
           var btn = q('attSubmit');
           btn.disabled = true;
           setMsg('인증사진을 올리는 중…', '');
 
-          var day = state.today;
           var time = nowTime();
 
           apiPost({ action: 'upload_image', data: pending.img })
@@ -20893,7 +20961,7 @@ var MYE_LUNAR_BITS = [
                   state.loading = false;
                   render(isExpanded);
                 }
-                if (err === 'dup') { throw new Error('오늘은 이미 출석하셨습니다. 내일 다시 만나요!'); }
+                if (err === 'dup') { throw new Error(isToday ? '오늘은 이미 출석하셨습니다. 내일 다시 만나요!' : (dateLabel(day) + '에는 이미 출석하셨습니다. 다른 날짜를 골라 주세요.')); }
                 var map2 = {
                   nickname: '닉네임을 1~12자로 적어 주세요.',
                   memo: '한 줄 인사는 40자까지 쓸 수 있습니다.',
@@ -20905,13 +20973,19 @@ var MYE_LUNAR_BITS = [
                 throw new Error(map2[err] || '출석을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
               }
               state.entries = res.entries ? normEntries(res.entries) : state.entries;
+              /* v562 — 고른 날짜가 보고 있는 달과 다르면 그 달로 옮겨 간다 */
+              if (day.slice(0, 7) !== monthKey()) {
+                var dp = day.split('-');
+                state.year = +dp[0]; state.month = +dp[1];
+              }
+              if (day !== state.today) pickDay = '';
               state.loading = false;
               render(isExpanded);
               setStatus(statusLine());
               clearPhoto();
               q('attMemo').value = '';
               q('attMemo').blur();
-              setMsg(nick + '님, 오늘 출석 완료! 인증사진이 갤러리에 올라갔어요.', 'ok');
+              setMsg(nick + '님, ' + (isToday ? '오늘 출석 완료!' : dateLabel(day) + ' 출석 완료!') + ' 인증사진이 갤러리에 올라갔어요.', 'ok');
             })
             .catch(function (e) {
               setMsg((e && e.message) || '출석을 등록하지 못했습니다.', 'err');
@@ -20936,6 +21010,15 @@ var MYE_LUNAR_BITS = [
           drop.classList.remove('is-over');
           var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
           handleFile(f);
+        });
+
+        var gpBtn = q('attGalPick');
+        if (gpBtn) gpBtn.addEventListener('click', function () {
+          var gd = gpBtn.getAttribute('data-day');
+          if (!gd) return;
+          closeGallery();
+          setPick(gd);
+          if (typeof window.openAttForm === 'function') window.openAttForm();
         });
 
         q('attAll').addEventListener('click', function () { openGallery(null, this); });
@@ -20963,7 +21046,11 @@ var MYE_LUNAR_BITS = [
         open: openGallery,
         close: closeGallery,
         stats: stats,
-        reload: loadAttendance
+        reload: loadAttendance,
+        pick: curPick,
+        setPick: setPick,
+        today: function () { return state.today; },
+        label: dateLabel
       };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -20976,6 +21063,15 @@ var MYE_LUNAR_BITS = [
     function openAttForm() {
       var sheet = document.getElementById('attFormSheet');
       if (!sheet) return;
+      /* v562 — 달력에서 고른 날짜(지난 날짜 포함)로 출석합니다. 고른 날짜가 없으면 오늘 */
+      var api = window.sg5Attendance || {};
+      var day = (typeof api.pick === 'function' && api.pick()) || '';
+      var today = (typeof api.today === 'function' && api.today()) || '';
+      var isToday = !day || !today || day === today;
+      var headT = document.getElementById('attFormHeadT');
+      if (headT) headT.textContent = isToday ? '오늘 출석 인증하기' : ((typeof api.label === 'function' ? api.label(day) : day) + ' 출석 등록하기');
+      var sub = document.getElementById('attFormSub');
+      if (sub) sub.textContent = isToday ? '1분이면 끝나요' : '지난 날짜 출석을 등록합니다';
       sheet.hidden = false;
       document.body.style.overflow = 'hidden';
       var nick = document.getElementById('attNick');
@@ -21015,8 +21111,8 @@ var MYE_LUNAR_BITS = [
         <button class="sky-sheet-x" type="button" onclick="closeAttForm()" aria-label="닫기">✕</button>
         <form class="att-panel sky-att-formpanel" id="attForm" novalidate>
           <div class="att-ph">
-            <h3 id="attFormHead"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg>오늘 출석 인증하기</h3>
-            <span>1분이면 끝나요</span>
+            <h3 id="attFormHead"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span id="attFormHeadT">오늘 출석 인증하기</span></h3>
+            <span id="attFormSub">1분이면 끝나요</span>
           </div>
           <div class="att-field">
             <input class="att-input" id="attNick" type="text" maxlength="12" placeholder="닉네임 (예: 서동마님)" aria-label="닉네임" autocomplete="nickname" />
@@ -38475,8 +38571,11 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v558-costplan.js?v=5590" defer></script>
 <script src="js/sg5-v558-home-hero.js?v=5590" defer></script>
 <script src="js/sg5-v558-comic-home.js?v=5590" defer></script>
-<!-- v559 · 홈 4×2 퀵메뉴 좌우 스와이프 캐러셀(전체 메뉴 80개 · 페이지 점) + 내 리포트 자리 큰 내 집 리포트 → 오늘의 신문 카드(내 집 리포트는 전체 › 시트로) -->
-<script src="js/sg5-v559-home-news.js?v=5590" defer></script>
+<!-- v559 · 홈 4×2 퀵메뉴 좌우 스와이프 캐러셀(전체 메뉴 80개 · 페이지 점) + 내 집 리포트 전체 › 시트 (v562: 오늘의 신문 텍스트 카드는 지우고 지면 섹션 하나만 남김) -->
+<script src="js/sg5-v559-home-news.js?v=5620" defer></script>
+<!-- v562 · 홈 개편(2027-01-01) — 오늘의 신문(썸네일 지면)을 내 리포트 바로 아래로 + 날짜·날씨 서브줄 · 소통·사랑방 맨 아래로 ·
+     부산 16개 구·군 매매·전세 변동률 카토그램(#v562Carto) · 구·군 대표 아파트 신고가 + 우측 스파크라인(#v562High) · 타일 탭 → 신고가 구 필터 -->
+<script src="js/sg5-v562-home.js?v=5620" defer></script>
 
 <script id="dsrScript">
 /* ============================================================================

@@ -996,9 +996,13 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
   }
 
   /* ── 배치 ─────────────────────────────────────────────────────────────── */
-  var ORDER = ['sg5HomeTop', 'v545SecMy', 'v545SecComm', 'v545SecDocs', 'v545SecNews', 'v545SecMarket',
+  /* v562(2027-01-01 사용자 요청) — 오늘의 신문(#v545SecNews, 썸네일·요약 지면)을 내 리포트 바로 아래로 올리고
+     (위쪽 텍스트 전용 #v559NewsCard 는 v559 에서 제거), 소통·사랑방(#v545SecComm)은 홈 맨 아래(반응 바 바로 위)로 내린다.
+     시세·실거래 뒤에는 v562 가 만드는 구·군 변동률 지도(#v562Carto) · 대표 아파트 신고가(#v562High)가 온다. */
+  var ORDER = ['sg5HomeTop', 'v545SecMy', 'v545SecNews', 'v545SecDocs', 'v545SecMarket',
+    'v562Carto', 'v562High',
     'location', 'walkCommute', 'schoolLife', 'v545SecStudy', 'sg5TopHubSlot',
-    'sg5AsmEntry', 'sg5ContactCard', 'sg5HomeMore', 'reactBar'];
+    'sg5AsmEntry', 'sg5ContactCard', 'sg5HomeMore', 'v545SecComm', 'reactBar'];
 
   function ensureLayout() {
     if (applying) return;
