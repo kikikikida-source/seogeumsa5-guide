@@ -8,7 +8,9 @@
   3.9MB씩 브라우저로 받아 계산할 수 없다. 그래서 이 스크립트가 미리 계산해 작은 JSON 두 개로
   담아 두고, 홈 스크립트(js/sg5-v562-home.js)는 그 JSON 만 읽어 그린다.
   · data/busan-newhigh.json        — 구·군별 대표 신고가 1곳 + 최근 1년 실거래 흐름(스파크라인)
-  · data/busan-region-rates.json   — 16개 구·군 매매·전세 변동률(카토그램 타일 값)
+  · data/busan-region-rates.json   — 16개 구·군 매매·전세 변동률(구·군 요약)
+  · (v563) 이 스크립트가 끝나면 scripts/build_busan_dong.py 도 이어서 실행한다 —
+    data/busan-dong-rates.json(법정동 192개 변동률) · data/busan-trades.json(부산 전체 최신 실거래)
 
 값 원칙 (임의·추정 수치 없음)
   신고가
@@ -285,6 +287,12 @@ def main():
           % (n, RECENT_DAYS, nh['recent']['from'], nh['recent']['to'], '갱신' if ch1 else '변동 없음'))
     print('busan-region-rates.json: %d개 구 매매·전세 변동률 · %s'
           % (sum(1 for x in rt['gu'] if x['sale'] is not None), '갱신' if ch2 else '변동 없음'))
+    # v563 — 동별 변동률(busan-dong-rates.json) · 부산 전체 최신 실거래(busan-trades.json)
+    try:
+        import build_busan_dong
+        build_busan_dong.main()
+    except Exception as e:  # noqa: BLE001
+        print('build_busan_dong 실패:', e)
     return 0
 
 

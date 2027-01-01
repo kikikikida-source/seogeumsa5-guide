@@ -42,8 +42,9 @@
   var D = document, W = window;
   var LAW_URL = 'https://kikikikida-source.github.io/seogeumsa5-law/';
   var applying = false, moTimer = 0, paintTimer = 0;
-  var state = { comm: 'latest', docs: 'gosi', market: 'deal' };
+  var state = { comm: 'latest', docs: 'gosi', market: 'busan' };   /* v563 — 시세·실거래 기본 탭 = 부산 전체 */
   var marketCache = null, marketLoading = false, marketFailed = false;
+  var busanCache = null, busanLoading = false, busanFailed = false, busanRetryAt = 0;
 
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
@@ -234,6 +235,9 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 #pane-home #sg5AsmEntry{margin:0 2px 10px;}
 .sg5-hide-v545{display:none !important;}
 
+/* v563 — 부산 전체 실거래 행 머리줄(구 동·㎡·층·계약일)이 360px 에서도 잘리지 않게 글자·자간을 살짝 줄인다 */
+.v563-mk{letter-spacing:-.03em;}
+@media (max-width:385px){.v563-mk{font-size:10.2px;letter-spacing:-.045em;}}
 @media (max-width:385px){
   #v545Hero{--v545-sq:132px;gap:0 8px;}
   .v545-ic{width:38px;height:38px;border-radius:11.5px;}
@@ -971,7 +975,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
         '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545MarketT" data-v545-go="daily">시세 · 실거래 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545MarketCnt"></span></div>' +
         '<div class="v545-chips" role="group" aria-label="시세 종류">' +
-          chipHtml('market', 'deal', '금정구 실거래', true) + chipHtml('market', 'presale', '분양권 시세', false) + '</div>' +
+          chipHtml('market', 'busan', '부산 전체', true) + chipHtml('market', 'deal', '금정구', false) +
+          chipHtml('market', 'presale', '분양권 시세', false) + '</div>' +
         '<div class="v545-list" id="v545MarketList" aria-live="polite"></div>' +
         moreHtml('daily', '전체보기');
       pane.appendChild(mkt);
@@ -998,9 +1003,9 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
   /* ── 배치 ─────────────────────────────────────────────────────────────── */
   /* v562(2027-01-01 사용자 요청) — 오늘의 신문(#v545SecNews, 썸네일·요약 지면)을 내 리포트 바로 아래로 올리고
      (위쪽 텍스트 전용 #v559NewsCard 는 v559 에서 제거), 소통·사랑방(#v545SecComm)은 홈 맨 아래(반응 바 바로 위)로 내린다.
-     시세·실거래 뒤에는 v562 가 만드는 구·군 변동률 지도(#v562Carto) · 대표 아파트 신고가(#v562High)가 온다. */
+     시세·실거래 뒤에는 v563 동별 변동률 지도(#v563DongMap) · v562 대표 아파트 신고가(#v562High)가 온다. */
   var ORDER = ['sg5HomeTop', 'v545SecMy', 'v545SecNews', 'v545SecDocs', 'v545SecMarket',
-    'v562Carto', 'v562High',
+    'v563DongMap', 'v562High',
     'location', 'walkCommute', 'schoolLife', 'v545SecStudy', 'sg5TopHubSlot',
     'sg5AsmEntry', 'sg5ContactCard', 'sg5HomeMore', 'v545SecComm', 'reactBar'];
 
@@ -1231,10 +1236,59 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       });
   }
 
+  /* v563 — 부산 16개 구·군 전체 최신 실거래 (data/busan-trades.json — scripts/build_busan_dong.py) */
+  function loadBusanTrades() {
+    if (busanCache || busanLoading) return;
+    if (Date.now() < busanRetryAt) return;
+    busanLoading = true;
+    busanFailed = false;
+    fetch('data/busan-trades.json?v=5630', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function (j) {
+        busanLoading = false;
+        busanCache = j && Array.isArray(j.items) ? j : { items: [] };
+        if (state.market === 'busan') paintMarket();
+      })
+      .catch(function () {
+        busanLoading = false;
+        busanFailed = true;
+        busanRetryAt = Date.now() + 8000;
+        if (state.market === 'busan') paintMarket();
+      });
+  }
+
   function paintMarket() {
     var host = $('v545MarketList');
     if (!host) return;
     var cnt = $('v545MarketCnt');
+    if (state.market === 'busan') {
+      if (!busanCache) {
+        loadBusanTrades();
+        if (cnt) cnt.textContent = '';
+        setHTML(host, busanFailed
+          ? '<div class="v545-note"><b>부산 전체 실거래를 불러오지 못했어요</b><span>잠시 뒤 다시 열거나 전체보기에서 확인해 주세요.</span></div>'
+          : '<div class="v545-note"><b>부산 전체 실거래를 불러오는 중입니다…</b></div>');
+        return;
+      }
+      var busanItems = busanCache.items || [];
+      if (cnt) cnt.textContent = busanItems.length
+        ? (busanCache.asOf ? String(busanCache.asOf).replace(/-/g, '.') + ' 기준 ' : '') + busanItems.length + '건'
+        : '';
+      if (!busanItems.length) {
+        setHTML(host, '<div class="v545-note"><b>표시할 부산 전체 실거래가 없습니다</b><span>전체보기에서 주변 시세를 확인해 주세요.</span></div>');
+        return;
+      }
+      setHTML(host, busanItems.slice(0, 3).map(function (it, idx) {
+        var dt = String(it.dt || '').replace(/-/g, '.');
+        var meta = [it.g + ' ' + it.d, it.a + '㎡', (it.fl != null ? it.fl + '층' : ''), dt].filter(Boolean).join(' · ');
+        return '<button type="button" class="v545-li" data-v545-bt="' + idx + '" aria-label="' +
+          esc(it.g + ' ' + it.d + ' ' + it.n + ', ' + meta + ', ' + it.pt + ' — 단지 상세 보기') + '">' +
+          '<span class="v545-li-b"><span class="v545-li-k v545-k1 v563-mk">' + esc(meta) + '</span>' +
+          '<span class="v545-li-t">' + esc(it.n) + '</span></span>' +
+          '<span class="v545-li-r">' + esc(it.pt) + '</span></button>';
+      }).join(''));
+      return;
+    }
     if (state.market === 'deal') {
       var rows = qsa('#dlFeed .dl-tx');
       if (cnt) cnt.textContent = rows.length ? rows.length + '건' : '';
@@ -1389,6 +1443,22 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       var aidx = apt.getAttribute('data-v545-apt');
       var src = qs('#dlFeed .dl-tx[data-apt-idx="' + aidx + '"]');
       if (src) { src.click(); return; }
+      goTarget('daily');
+      return;
+    }
+    var bt = t.closest('[data-v545-bt]');
+    if (bt) {
+      e.preventDefault();
+      var bidx = Number(bt.getAttribute('data-v545-bt'));
+      var bit = busanCache && busanCache.items ? busanCache.items[bidx] : null;
+      if (bit) {
+        try {
+          if (W.sg5AptDetail && typeof W.sg5AptDetail.openByName === 'function') {
+            W.sg5AptDetail.openByName(bit.n, bit.d, bit.g);
+            return;
+          }
+        } catch (eb) {}
+      }
       goTarget('daily');
       return;
     }

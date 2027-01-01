@@ -1,6 +1,10 @@
 /* ============================================================================
-   v562 · 홈 정리(오늘의 신문 위로 · 소통·사랑방 맨 아래) + 부산 구·군 변동률
-           카토그램 + 구·군 대표 아파트 신고가(우측 미니 그래프)
+   v562 · 홈 정리(오늘의 신문 위로 · 소통·사랑방 맨 아래) + 구·군 대표 아파트
+           신고가(우측 미니 그래프)
+   v563(2027-01-01) · 4×5 구·군 타일 카토그램(#v562Carto)은 실제 부산광역시
+           법정동 경계 지도(js/sg5-v563-dongmap.js · #v563DongMap)로 바뀌었다.
+           이 파일은 홈 정리 · 오늘의 신문 날짜/날씨 서브줄 · 대표 신고가만 맡고,
+           신고가의 구·군 필터를 window.sg5HighFilter 로 열어 v563 지도와 잇는다.
    ────────────────────────────────────────────────────────────────────────────
    사용자 요청(2027-01-01)
      ① "오늘의 신문이 이중으로 나오네. 밑에 이미지까지 나오는 오늘의 신문을 위로
@@ -58,17 +62,20 @@
   }
   function isDark() { return (D.documentElement.getAttribute('data-theme') || '') === 'dark'; }
 
-  /* 부산 16개 구·군 카토그램 — 실제 지리 방향(북→남 · 서→동)에 맞춘 4×5 타일.
-     빈 칸은 바다·경계 자리(타일 없음). */
-  var GRID = [
-    ['강서구', '북구', '금정구', '기장군'],
-    ['사상구', '부산진구', '동래구', '해운대구'],
-    ['사하구', '서구', '연제구', '수영구'],
-    ['', '중구', '동구', '남구'],
-    ['', '영도구', '', '']
-  ];
-
-  var ST = { metric: 'sale', filterGu: '', rates: null, high: null, ratesErr: false, highErr: false, loading: false };
+  /* v563 — 이 파일이 만드는 #v562High(대표 아파트 신고가)의 구·군 필터를 밖(v563 지도)에서
+     읽고 걸 수 있게 연다. 지도에서 구·군을 고르면 set('금정구'), 전체로 돌아오면 set('').
+     신고가 카드 자체의 ✕ 필터 해제를 누르면 onChange('') 가 불려 지도도 전체로 돌아간다. */
+  var ST = { filterGu: '', high: null, highErr: false, loading: false };
+  W.sg5HighFilter = {
+    get: function () { return ST.filterGu; },
+    set: function (g) {
+      g = g || '';
+      if (ST.filterGu === g) return;
+      ST.filterGu = g;
+      paintHigh();
+    },
+    onChange: null
+  };
 
   /* ── 스타일 ─────────────────────────────────────────────────────────── */
   var CSS = `
@@ -96,28 +103,6 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
 .v562-sec .v562-wait{padding:10px 0 8px;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--v545-dim,#636366);}
 .v562-sec .v562-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;}
 
-/* ④ 카토그램 — 4×5 타일 · 구·군명 + 매매/전세 변동률 · 색 = 선택 지표 */
-.v562-seg{display:inline-flex;flex:0 0 auto;padding:2px;border-radius:999px;background:var(--v545-tile,#F4F5F7);border:1px solid var(--v545-hair,rgba(60,60,67,.10));}
-.v562-seg-b{min-height:34px;padding:0 13px;border:0;border-radius:999px;background:transparent;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.v562-seg-b.is-on{background:var(--v545-card,#fff);color:var(--v545-ink,#1C1C1E);box-shadow:0 1px 3px rgba(0,0,0,.12);}
-:root[data-theme="dark"] .v562-seg-b.is-on{background:#3A3A3C;color:#fff;box-shadow:none;}
-#v562Grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 0;}
-.v562-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:6px 6px 6px 7px;border:0;border-radius:10px;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;}
-.v562-tile:active{transform:scale(.97);}
-.v562-tile.is-on{box-shadow:0 0 0 2px var(--v545-card,#fff),0 0 0 4px var(--v545-link,#3468D1);}
-.v562-t-n{display:block;width:100%;font-size:12px;font-weight:900;letter-spacing:-.045em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.v562-t-r{display:flex;align-items:baseline;gap:3px;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.v562-t-r i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;opacity:.72;}
-.v562-t-r b{font-size:11px;font-weight:800;letter-spacing:-.03em;line-height:1.2;}
-.v562-t-r.is-ac b{font-weight:900;}
-.v562-t-r:not(.is-ac){opacity:.78;}
-.v562-emp{display:block;min-height:58px;}
-.v562-legend{margin:8px 0 0;}
-.v562-lg-bar{display:grid;grid-template-columns:repeat(7,1fr);height:8px;border-radius:999px;overflow:hidden;gap:1px;}
-.v562-lg-bar i{display:block;height:8px;}
-.v562-lg-lab{display:grid;grid-template-columns:repeat(7,1fr);margin-top:3px;}
-.v562-lg-lab span{font-size:9.5px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--v545-dim,#636366);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}
-
 /* ⑤ 대표 아파트 신고가 — 행 + 우측 스파크라인 */
 .v562-fchip{display:inline-flex;align-items:center;gap:3px;min-height:36px;margin:0 0 4px;padding:0 13px;border:0;border-radius:999px;background:var(--v545-chip-on-bg,#3468D1);color:var(--v545-chip-on-fg,#fff);font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v562-fchip i{font-style:normal;font-weight:900;}
@@ -140,17 +125,10 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
 .v562-hna b{font-weight:900;color:var(--v545-sub,#48484A);}
 
 @media (max-width:385px){
-  .v562-tile{min-height:56px;padding:5px 3px 5px 5px;}
-  .v562-emp{min-height:56px;}
-  .v562-t-n{font-size:11.5px;}
-  .v562-t-r{gap:1.5px;}
-  .v562-t-r i{font-size:8.5px;letter-spacing:-.04em;}
-  .v562-t-r b{font-size:10px;letter-spacing:-.065em;}
   .v562-spark{width:54px;height:32px;}
   .v562-hr-nm{font-size:14px;}
   .v562-hr-p b{font-size:15px;}
 }
-@media (prefers-reduced-motion:reduce){.v562-tile{transition:none;}}
 `;
 
   function injectCss() {
@@ -226,112 +204,16 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
     wx.innerHTML = h;
   }
 
-  /* ── ② 카토그램 ────────────────────────────────────────────────────── */
-  function fmtPct(v) {
-    if (v == null || !isFinite(v)) return '—';
-    var s = Math.abs(Number(v)).toFixed(2);
-    return (v > 0 ? '+' : v < 0 ? '−' : '') + s + '%';
-  }
-  /* 7단계 색 — 하락(파랑) ← 보합(회색) → 상승(빨강·주황). ±0.5% 보합, ±3% 이상 가장 진하게 */
-  var BUCKETS = [
-    { lo: -1e9, hi: -3, bg: '#1D5FD0', fg: '#FFFFFF' },
-    { lo: -3, hi: -1.5, bg: '#5B9BF5', fg: '#FFFFFF' },
-    { lo: -1.5, hi: -0.5, bg: '#BBD4FF', fg: '#0B2B66' },
-    { lo: -0.5, hi: 0.5, bg: '', fg: '' },
-    { lo: 0.5, hi: 1.5, bg: '#FDBF87', fg: '#3A1D00' },
-    { lo: 1.5, hi: 3, bg: '#F0503C', fg: '#FFFFFF' },
-    { lo: 3, hi: 1e9, bg: '#D92D20', fg: '#FFFFFF' }
-  ];
-  function tileColors(v) {
-    if (v == null || !isFinite(v)) return { bg: isDark() ? '#2C2C2E' : '#EDEDF2', fg: isDark() ? '#8E8E93' : '#8E8E93' };
-    for (var i = 0; i < BUCKETS.length; i++) {
-      var b = BUCKETS[i];
-      if (v >= b.lo && v < b.hi) {
-        if (!b.bg) return { bg: isDark() ? '#2C2C2E' : '#EDEDF2', fg: isDark() ? '#D1D1D6' : '#3A3A3C' };
-        return { bg: b.bg, fg: b.fg };
-      }
-    }
-    return { bg: isDark() ? '#2C2C2E' : '#EDEDF2', fg: isDark() ? '#D1D1D6' : '#3A3A3C' };
-  }
-  function cartoShell() {
-    var bar = BUCKETS.map(function (b) {
-      var c = b.bg || (isDark() ? '#2C2C2E' : '#EDEDF2');
-      return '<i style="background:' + c + '"></i>';
-    }).join('');
-    return '' +
-      '<div class="v562-sh"><span class="v545-sh-t v545-sh-static" id="v562CartoT" role="heading" aria-level="2">부산 구·군 매매·전세 변동률</span>' +
-        '<div class="v562-seg" role="group" aria-label="타일 색 기준 지표">' +
-          '<button type="button" class="v562-seg-b is-on" data-v562-metric="sale" aria-pressed="true">매매</button>' +
-          '<button type="button" class="v562-seg-b" data-v562-metric="jeonse" aria-pressed="false">전세</button>' +
-        '</div></div>' +
-      '<p class="v562-sub" id="v562CartoSub">불러오는 중…</p>' +
-      '<div class="v562-grid" id="v562Grid" role="group" aria-label="부산 16개 구·군 변동률 타일 지도"></div>' +
-      '<div class="v562-legend" aria-hidden="true">' +
-        '<div class="v562-lg-bar">' + bar + '</div>' +
-        '<div class="v562-lg-lab"><span>−3%↓</span><span>−3~−1.5</span><span>−1.5~−0.5</span><span>±0.5</span><span>+0.5~1.5</span><span>+1.5~3</span><span>+3%↑</span></div>' +
-      '</div>' +
-      '<p class="v562-note">타일 색 = <b id="v562CartoCap">매매</b> 변동률 · 타일을 누르면 아래 ‘대표 아파트 신고가’가 그 구·군만 보여 줍니다(다시 누르면 전체).</p>' +
-      '<p class="v562-src" id="v562CartoSrc"></p>';
-  }
-  function paintCarto() {
-    var grid = $('v562Grid');
-    if (!grid) return;
-    var sub = $('v562CartoSub');
-    if (!ST.rates) {
-      if (ST.ratesErr) { grid.innerHTML = '<div class="v562-wait">구·군 변동률을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; if (sub) sub.textContent = ''; }
-      return;
-    }
-    var R = ST.rates;
-    if (sub) {
-      sub.textContent = '국토부 실거래 · 직전 6개월(' + dot(R.early.from) + '~' + dot(R.early.to) + ') → 최근 6개월(' +
-        dot(R.late.from) + '~' + dot(R.late.to) + ') 평당가 등락률 · ' + dot(R.asOf) + ' 기준';
-    }
-    var src = $('v562CartoSrc');
-    if (src) {
-      src.textContent = '출처 · 국토교통부 실거래가 공개시스템 자료제공 CSV(아파트 매매·전월세 중 전세, 계약일 2025-12-18~2026-12-17, 계약해제 제외). ' +
-        '매매 = 대표 단지(구·군 거래 상위 12~18곳) 평당가(전용면적 기준) 중위값의 등락률을 거래 건수로 가중평균 · 전세 = 같은 대표 단지의 전세 평당 보증금 중위값 등락률(전세 거래 건수 가중평균). ' +
-        '전세 표본이 적은 중구는 전세 값이 없습니다(—).';
-    }
-    var cap = $('v562CartoCap');
-    if (cap) cap.textContent = ST.metric === 'jeonse' ? '전세' : '매매';
-    var map = {};
-    (R.gu || []).forEach(function (x) { map[x.g] = x; });
-    var h = '';
-    GRID.forEach(function (row) {
-      row.forEach(function (g) {
-        if (!g) { h += '<span class="v562-emp" aria-hidden="true"></span>'; return; }
-        var d = map[g];
-        var sale = d ? d.sale : null, je = d ? d.jeonse : null;
-        var active = ST.metric === 'jeonse' ? je : sale;
-        var col = tileColors(active);
-        var on = ST.filterGu === g;
-        h += '<button type="button" class="v562-tile' + (on ? ' is-on' : '') + '" data-v562-gu="' + esc(g) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
-          ' aria-label="' + esc(g + ' — 매매 ' + fmtPct(sale) + ', 전세 ' + fmtPct(je) + (on ? '. 선택 해제' : '. 눌러서 이 구·군 신고가만 보기')) + '"' +
-          ' style="background:' + col.bg + ';color:' + col.fg + '">' +
-          '<span class="v562-t-n">' + esc(g) + '</span>' +
-          '<span class="v562-t-r v562-t-s' + (ST.metric === 'sale' ? ' is-ac' : '') + '"><i>매매</i><b>' + fmtPct(sale) + '</b></span>' +
-          '<span class="v562-t-r v562-t-j' + (ST.metric === 'jeonse' ? ' is-ac' : '') + '"><i>전세</i><b>' + fmtPct(je) + '</b></span>' +
-          '</button>';
-      });
-    });
-    grid.innerHTML = h;
-    qsa('.v562-seg-b', $('v562Carto')).forEach(function (b) {
-      var on = b.getAttribute('data-v562-metric') === ST.metric;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
+  /* ── 날짜·표기 도우미 (신고가 카드에서 쓴다) ───────────────────────── */
   function dot(s) {
     if (!s) return '';
     var p = String(s).split('-');
-    if (p.length !== 3) return s;
-    return p[0] + '.' + p[1] + '.' + p[2];
+    return p.length === 3 ? p[0] + '.' + p[1] + '.' + p[2] : s;
   }
   function dotShort(s) {
     if (!s) return '';
     var p = String(s).split('-');
-    if (p.length !== 3) return s;
-    return p[1] + '.' + p[2];
+    return p.length === 3 ? p[1] + '.' + p[2] : s;
   }
   function pct1(v) {
     return (isFinite(Number(v)) ? Number(v) : 0).toFixed(1);
@@ -447,15 +329,6 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
   function ensureSections() {
     var pane = $('pane-home');
     if (!pane) return;
-    if (!$('v562Carto')) {
-      var c = D.createElement('section');
-      c.className = 'section v545-sec v562-sec';
-      c.id = 'v562Carto';
-      c.setAttribute('aria-labelledby', 'v562CartoT');
-      c.innerHTML = cartoShell();
-      pane.appendChild(c);
-      paintCarto();
-    }
     if (!$('v562High')) {
       var h = D.createElement('section');
       h.className = 'section v545-sec v562-sec';
@@ -475,26 +348,16 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
     });
   }
   function loadData() {
-    if (ST.loading) return;
-    if (ST.rates && ST.high) return;
+    if (ST.loading || ST.high) return;
     ST.loading = true;
-    var left = (ST.rates ? 0 : 1) + (ST.high ? 0 : 1);
-    function done() { left--; if (left <= 0) ST.loading = false; }
-    if (!ST.rates) {
-      loadJson('data/busan-region-rates.json?v=5620').then(function (j) {
-        ST.rates = j; ST.ratesErr = false; done(); paintCarto();
-      }).catch(function () { ST.ratesErr = true; done(); paintCarto(); });
-    }
-    if (!ST.high) {
-      loadJson('data/busan-newhigh.json?v=5620').then(function (j) {
-        ST.high = j; ST.highErr = false; done(); paintHigh();
-      }).catch(function () { ST.highErr = true; done(); paintHigh(); });
-    }
+    loadJson('data/busan-newhigh.json?v=5630').then(function (j) {
+      ST.high = j; ST.highErr = false; ST.loading = false; paintHigh();
+    }).catch(function () { ST.highErr = true; ST.loading = false; paintHigh(); });
   }
   function maybeRetry() {
     /* 실패한 쪽만 천천히 다시 (홈이 보일 때만) */
     if (ST.loading) return;
-    if ((!ST.rates && ST.ratesErr) || (!ST.high && ST.highErr)) loadData();
+    if (!ST.high && ST.highErr) loadData();
   }
 
   /* ── 동작 ────────────────────────────────────────────────────────────── */
@@ -519,32 +382,13 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
   D.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    var seg = t.closest('[data-v562-metric]');
-    if (seg) {
-      e.preventDefault();
-      var m = seg.getAttribute('data-v562-metric');
-      if (m && m !== ST.metric) { ST.metric = m; paintCarto(); }
-      return;
-    }
-    var tile = t.closest('.v562-tile[data-v562-gu]');
-    if (tile) {
-      e.preventDefault();
-      var g = tile.getAttribute('data-v562-gu');
-      ST.filterGu = (ST.filterGu === g) ? '' : g;
-      paintCarto();
-      paintHigh();
-      if (ST.filterGu) {
-        var hs = $('v562High');
-        if (hs && typeof W.sg5JumpTo === 'function') W.sg5JumpTo('v562High', { href: false });
-        else if (hs && hs.scrollIntoView) { try { hs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {} }
-      }
-      return;
-    }
     if (t.closest('[data-v562-clear]')) {
       e.preventDefault();
       ST.filterGu = '';
-      paintCarto();
       paintHigh();
+      try {
+        if (W.sg5HighFilter && typeof W.sg5HighFilter.onChange === 'function') W.sg5HighFilter.onChange('');
+      } catch (e3) {}
       return;
     }
     var row = t.closest('.v562-hr[data-v562-hi]');
@@ -576,7 +420,7 @@ html:root[data-theme] body #pane-home #v559NewsCard{display:none !important;}
     /* 테마 변경(라이트↔다크) → 타일·스파크 색을 다시 계산 */
     if (W.MutationObserver) {
       try {
-        new W.MutationObserver(function () { paintCarto(); paintHigh(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        new W.MutationObserver(function () { paintHigh(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       } catch (e) {}
     }
     D.addEventListener('visibilitychange', function () { if (!D.hidden) { tick(); maybeRetry(); } });

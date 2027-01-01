@@ -377,6 +377,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
       if (r.__ice || !r.isConnected) continue;
       if (r.id === 'anQuickVp') continue;   /* v454.2 — 자주 쓰는 메뉴는 translate3d 물리 캐러셀이 직접 다룬다 */
       if (r.id === 'v558mVp') continue;     /* v559 — 홈 4×2 메뉴 페이지 캐러셀은 scroll-snap x mandatory 가 페이지 단위로 직접 맞춘다 */
+      if (r.id === 'v563GuChips') continue; /* v563 — 지도 구·군 칩 줄은 가로 스크롤만 CSS 로 하고 자동 레일(a120-nav 페이저)을 붙이지 않는다 */
       if (r.id === 'newsFlipStage' || (r.closest && r.closest('#newsModal'))) continue;
       if (r.scrollWidth - r.clientWidth < 12) continue;
       if (r.clientHeight > 900) continue;

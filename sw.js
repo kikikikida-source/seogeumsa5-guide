@@ -6,7 +6,7 @@
  *  - PDF(21MB): 캐시하지 않고 그대로 통과
  *  - data/*.json(매일 07:45 갱신되는 목록): Network-First — 갱신 즉시 최신본
  */
-const VERSION = 'v562';
+const VERSION = 'v563';
 const CACHE_NAME = 'sg5-pwa-' + VERSION;
 const OFFLINE_URL = 'index.html';
 const PRECACHE = [
@@ -47,6 +47,11 @@ const PRECACHE = [
   'js/sg5-v558-comic-home.js',
   'js/sg5-v559-home-news.js',
   'js/sg5-v562-home.js',
+  'js/sg5-v563-dongmap.js',
+  'data/busan-dong-geo.json',
+  'data/busan-dong-rates.json',
+  'data/busan-trades.json',
+  'data/busan-newhigh.json',
   'js/sg5-v513-charterlaw.js',
   'js/sg5-v487-uiux.js',
   'js/sg5-v431-uiux8.js',
