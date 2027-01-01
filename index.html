@@ -262,7 +262,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v571";
+      window.SG5_BUILD_VERSION = "v572";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38587,6 +38587,10 @@ window.SG5_ZD_LOAD = function () {
      히어로(흰 카드·코랄 알약·`1조 8,319억 원`·8단계 스텝퍼·코랄 솔리드/슬레이트 아웃라인 버튼) · 4×2 파스텔 타일 · 내 리포트 2카드(8칸 진행 바)
      · 하단 탭바 활성 코랄 · 다크 모드 딥 슬레이트 대응. 기존 클릭 핸들러·캐러셀·아래 섹션은 그대로 -->
 <script src="js/sg5-v570-home-coral.js?v=5700" defer></script>
+<!-- v572 · 홈 「내 리포트」 섹션 제거(2027-01-01 사용자 "이것도 빼도 되겠네") — 타이틀·전체 ›·이사회 예정 D-6·진행 중 4/8
+     두 카드를 홈에서 숨기고 「오늘의 신문」이 4×2 퀵 메뉴(`전체 메뉴 80개 ›`) 바로 아래로 10px 간격으로 이어지게 한다.
+     DOM(#v545SecMy·#sg5TopSchedule·#myReport·#v545MySlot)은 그대로라 내 집 리포트 시트·진행 바·스텝퍼는 그대로 동작 -->
+<script src="js/sg5-v572-home-noreport.js?v=5720" defer></script>
 <!-- v566 · 홈 「시세·실거래」 카드(#v545SecMarket)에 「신고가」 기본 탭 추가 — 부산 전체 최신 신고가(계약일 최신순, data/busan-newhigh-daily.json)
      + 행 오른쪽 최근 1년 실거래 SVG 스파크라인 · 홈 4행 + 전체 신고가 펼침/접기 · 기준일(asOf·계약일 범위) 표시 -->
 <!-- v569 · 「시세·실거래」 카드에서 탭 3개(부산 전체 | 금정구 | 분양권 시세)와 탭 칩 줄 삭제 → 「신고가」 리스트+우측 그래프만
