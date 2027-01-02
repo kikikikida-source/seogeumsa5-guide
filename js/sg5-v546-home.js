@@ -231,11 +231,14 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-sh-c{font-size:12px !important;font-weight:800;letter-spacing:-.01em;color:var(--v545-dim);white-space:nowrap;}
 /* v579 · 「신고가 · 실거래」 제목 앞 불꽃 — 예전 홈 '인기' 바·순위 모달의 .sg5-npay-flame 불씨 애니메이션 재사용 */
 /* v580(2027-01-02 "불 크기를 1.5배정도 더 키워보자") — 기본 20×23 → 30×35, 360px 이하 19×22 → 28×32 */
+/* v581(2027-01-02 "불 높이를 좀 더 올려야 할 듯. 옆에 신고가 글자바닥과 불밑면과 일직선으로 맞춰줘") —
+   불꽃 path 실제 밑면(y=17.0071, viewBox 하단 19까지 여백 ≈3.2px)이 제목 17px 글자 바닥선보다 ≈7px 아래로 내려가 있었다.
+   translateY로 올려 불꽃 밑면과 「신고가」 글자 바닥선을 수평 일직선으로 맞춘다 — 기본 -7.2px(30×35), 360 이하 -5.7px(28×32). */
 #v545MarketT{gap:3px;}
-#v545MarketT .v545-mkt-flame{flex:0 0 auto;width:30px;height:35px;margin:0;vertical-align:0;align-self:center;overflow:visible;}
+#v545MarketT .v545-mkt-flame{flex:0 0 auto;width:30px;height:35px;margin:0;vertical-align:0;align-self:center;overflow:visible;transform:translateY(-7.2px);}
 #v545MarketT .v545-mkt-flame svg{display:block;width:30px;height:35px;overflow:visible;}
 :root[data-theme="dark"] #v545MarketT .v545-mkt-flame{filter:drop-shadow(0 0 3px rgba(255,120,60,.32));}
-@media (max-width:360px){#v545MarketT .v545-mkt-flame,#v545MarketT .v545-mkt-flame svg{width:28px;height:32px;}}
+@media (max-width:360px){#v545MarketT .v545-mkt-flame,#v545MarketT .v545-mkt-flame svg{width:28px;height:32px;}#v545MarketT .v545-mkt-flame{transform:translateY(-5.7px);}}
 @media (prefers-reduced-motion:reduce){html:not([data-motion="full"]) #v545MarketT .v545-mkt-flame *{animation:none !important;}}
 html[data-motion="reduce"] #v545MarketT .v545-mkt-flame *{animation:none !important;}
 .v545-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;}
