@@ -7,7 +7,10 @@
      · 히어로 — 흰 카드 라운드 22 · `12.31 조합공지 · NEW` 코랄 알약 + `다음 일정 D-6`
           `시공사 공사비 검토 결과` / `대안1 약` / `1조 8,319억 원`(38px, 억 원 코랄)
           `연면적 8.93%↓ 대비 공사비 5.40%↓ · 확정 전`
-          사업 진행 단계 박스 — 8단계 스텝퍼(완료 1~3 · 현재 4 강조 링 · `현재 4단계`)
+          사업 진행 단계 박스 — 8단계 스텝퍼(완료 1~3 · 현재 4 강조 링)
+          v577(2027-01-02) — `현재 4단계` 대신 아래 폭 넓은 배지 `현재: 사업시행계획 변경인가 진행 중`
+          (실제 #progress 스텝 DOM 의 step-name · step-sub 에서 읽음) + `다음: 관리처분인가` + 은은한 펄스/깜빡임
+          + 1~8 번호 탭 → 그 단계 이름 한 줄 툴팁
           버튼 — `공문·요약 PDF 보기`(코랄 솔리드) · `1.7 이사회 일정 ›`(슬레이트 아웃라인)
      · 4×2 퀵 메뉴 — 7안 소프트 파스텔 타일(코랄·블루·그린·앰버 순환), 페이지 도트 코랄,
           `전체 메뉴 80개 ›` 흰 막대
@@ -150,18 +153,38 @@ html:root[data-theme] body #pane-home #sg5HomeTop #v558Hero .v558h-orb{display:n
 #v558Hero .v570-stepbox{margin-top:12px;background:var(--v570-tile);border:1px solid var(--v570-tileline);border-radius:16px;padding:9px 13px 8px;}
 #v558Hero .v570-sthead{display:flex;align-items:center;justify-content:space-between;font-size:12px !important;font-weight:700;color:var(--v570-mute) !important;letter-spacing:.1px;line-height:1.2;}
 #v558Hero .v570-sthead b{color:var(--v570-coral-deep) !important;font-size:12px !important;font-weight:800;letter-spacing:.4px;font-variant-numeric:tabular-nums;}
-#v558Hero .v570-strow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:7px;}
-#v558Hero .v570-st{position:relative;display:flex;justify-content:center;}
+#v558Hero .v570-strow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:1px;}
+#v558Hero .v570-st{position:relative;display:flex;justify-content:center;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px;}
 #v558Hero .v570-sdot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;
-  font-size:12px !important;font-weight:800;background:var(--v570-card);border:1.5px solid var(--v570-step);color:var(--v570-mute) !important;box-sizing:border-box;line-height:1;}
-#v558Hero .v570-st:not(:last-child)::after{content:"";position:absolute;top:11px;left:calc(50% + 12px);width:calc(100% - 24px);height:2px;background:var(--v570-conn);}
+  font-size:12px !important;font-weight:800;background:var(--v570-card);border:1.5px solid var(--v570-step);color:var(--v570-mute) !important;box-sizing:border-box;line-height:1;transition:transform .12s ease;}
+#v558Hero .v570-st:not(:last-child)::after{content:"";position:absolute;top:19px;left:calc(50% + 12px);width:calc(100% - 24px);height:2px;background:var(--v570-conn);}
 #v558Hero .v570-st.done .v570-sdot{background:var(--v570-coral-fill);border-color:var(--v570-coral-fill);color:#fff !important;}
 #v558Hero .v570-st.done::after{background:var(--v570-coral-track);}
 #v558Hero .v570-st.cur .v570-sdot{background:var(--v570-coral-fill);border-color:var(--v570-coral-fill);color:#fff !important;box-shadow:0 0 0 4px var(--v570-ic);}
-#v558Hero .v570-stmarks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:5px;min-height:21px;}
+#v558Hero .v570-st:active .v570-sdot{transform:scale(.94);}
+#v558Hero .v570-st:focus-visible{outline:none;}
+#v558Hero .v570-st:focus-visible .v570-sdot{outline:2px solid var(--v570-coral);outline-offset:2px;}
+#v558Hero .v570-st.is-sel .v570-sdot{box-shadow:0 0 0 3px var(--v570-ic) !important;}
+#v558Hero .v570-stmarks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:2px;min-height:0;}
 #v558Hero .v570-stmarks > div{display:flex;flex-direction:column;align-items:center;}
 #v558Hero .v570-stmarks .cur b{width:30px;height:3px;border-radius:2px;background:var(--v570-coral);display:block;}
-#v558Hero .v570-stmarks .cur span{margin-top:2px;font-size:12px !important;font-weight:800;color:var(--v570-coral-deep) !important;letter-spacing:-.1px;white-space:nowrap;line-height:1.15;}
+
+/* ── v577 · 현재 단계명 배지 · 다음 단계 힌트 · 은은한 깜빡임 (2027-01-02) ── */
+#v558Hero .v570-st.cur .v570-sdot::after{content:"";position:absolute;left:-1px;top:-1px;width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--v570-coral);opacity:0;pointer-events:none;animation:v577-ring 2.4s cubic-bezier(.22,.61,.36,1) infinite;}
+#v558Hero .v577-now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px;margin-top:7px;padding-top:8px;border-top:1px solid var(--v570-hair2);}
+#v558Hero .v577-cur{display:inline-flex;align-items:center;gap:5px;min-width:0;padding:4px 9px 4px 8px;border-radius:10px;background:var(--v570-coral-soft);
+  color:var(--v570-coral-deep) !important;font-size:12px !important;font-weight:800;letter-spacing:-.2px;line-height:1.25;word-break:keep-all;}
+#v558Hero .v577-cur b{font-weight:800;color:var(--v570-coral-deep) !important;letter-spacing:-.1px;}
+#v558Hero .v577-dot{width:6px;height:6px;border-radius:50%;background:var(--v570-coral);flex:0 0 auto;animation:v577-blink 2.4s ease-in-out infinite;}
+#v558Hero .v577-blink{font-style:normal;font-weight:800;animation:v577-blink 2.4s ease-in-out infinite;}
+#v558Hero .v577-next{display:inline-flex;align-items:center;gap:3px;padding:0 2px;font-size:12px !important;font-weight:700;color:var(--v570-mute) !important;
+  letter-spacing:-.15px;line-height:1.25;white-space:nowrap;}
+#v558Hero .v577-next b{font-weight:800;color:var(--v570-sub) !important;letter-spacing:-.1px;}
+#v558Hero .v577-next.is-tip{white-space:normal;color:var(--v570-ink2) !important;word-break:keep-all;}
+#v558Hero .v577-next.is-tip b{color:var(--v570-coral-deep) !important;}
+@keyframes v577-ring{0%{transform:scale(1);opacity:.5;}70%{transform:scale(1.6);opacity:0;}100%{transform:scale(1.6);opacity:0;}}
+@keyframes v577-blink{0%,100%{opacity:1;}50%{opacity:.38;}}
 
 /* 버튼 */
 #v558Hero .v570-hbtns{display:grid;grid-template-columns:1.1fr 1fr;gap:9px;margin-top:11px;}
@@ -244,6 +267,10 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
 }
 @media (prefers-reduced-motion:reduce){
   #v558Hero .v570-btn:active{transform:none;}
+  #v558Hero .v570-st.cur .v570-sdot::after{animation:none !important;opacity:0 !important;}
+  #v558Hero .v577-dot,#v558Hero .v577-blink{animation:none !important;opacity:1 !important;}
+  #v558Hero .v570-sdot{transition:none;}
+  #v558Hero .v570-st:active .v570-sdot{transform:none;}
 }
 `;
 
@@ -264,10 +291,11 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
       var li = list[i];
       var num = parseInt(txt(li.querySelector('.step-dot')), 10) || (i + 1);
       var name = txt(li.querySelector('.step-name'));
+      var sub = txt(li.querySelector('.step-sub'));
       var done = li.classList.contains('done');
       var now = li.classList.contains('current');
       if (now) { cur = num; curName = name; }
-      items.push({ num: num, name: name, done: done, cur: now });
+      items.push({ num: num, name: name, sub: sub, done: done, cur: now });
     }
     if (!cur) {
       for (var k = items.length - 1; k >= 0; k--) { if (items[k].done) { cur = Math.min(items.length, items[k].num + 1); break; } }
@@ -277,15 +305,29 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
     return { items: items, cur: cur, total: items.length, curName: curName };
   }
 
+  /* 현재 단계 문구 — step-sub 의 `… 진행 중`(예: 사업시행계획 변경인가 진행 중)을 먼저 쓰고,
+     없으면 step-name 으로 대신한다. `진행 중` 꼬리는 깜빡임용으로 따로 떼어 둔다. */
+  function curLabel(st) {
+    var it = st.items[st.cur - 1] || null;
+    var sub = it ? it.sub : '';
+    var head = '', tail = '';
+    var m = sub ? sub.match(/^(.*?)\s*(진행\s*중)$/) : null;
+    if (m && norm(m[1])) { head = norm(m[1]); tail = norm(m[2]); }
+    else if (sub && sub !== '예정' && sub !== '다음 단계') { head = sub; }
+    if (!head) head = st.curName || (st.cur + '단계');
+    return { head: head, tail: tail };
+  }
+
   function stepperPaint() {
     var box = $('v570Step');
     if (!box) return;
     var st = readSteps();
     if (!st) return;
-    var sig = st.total + '|' + st.cur + '|' + st.curName + '|' + st.items.map(function (x) { return (x.done ? 'd' : '') + (x.cur ? 'c' : ''); }).join(',');
+    var sig = st.total + '|' + st.cur + '|' + st.curName + '|' + st.items.map(function (x) { return (x.done ? 'd' : '') + (x.cur ? 'c' : '') + x.name + '~' + x.sub; }).join(',');
     if (box.__sig === sig) return;
     box.__sig = sig;
-    box.setAttribute('aria-label', '사업 진행 단계 — ' + st.total + '단계 중 현재 ' + st.cur + '단계' + (st.curName ? ', ' + st.curName : ''));
+    var label = curLabel(st);
+    box.setAttribute('aria-label', '사업 진행 단계 — ' + st.total + '단계 중 현재 ' + st.cur + '단계' + (label.head ? ', ' + label.head + (label.tail ? ' ' + label.tail : '') : ''));
     var cnt = box.querySelector('.v570-sthead b');
     if (cnt) cnt.textContent = st.cur + ' / ' + st.total;
     var row = box.querySelector('.v570-strow');
@@ -294,11 +336,67 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
     var rh = '', mh = '';
     st.items.forEach(function (it, i) {
       var cls = it.cur ? ' cur' : (it.done ? ' done' : '');
-      rh += '<div class="v570-st' + cls + '"><span class="v570-sdot">' + esc(it.num) + '</span></div>';
-      mh += it.cur ? ('<div class="cur"><b></b><span>현재 ' + esc(it.num) + '단계</span></div>') : '<div></div>';
+      var aria = it.num + '단계 ' + it.name + (it.sub ? ', ' + it.sub : '') + (it.cur ? ' (현재 단계)' : '');
+      rh += '<div class="v570-st' + cls + '" role="button" tabindex="0" data-sg5h44skip="1" data-i="' + i + '" aria-label="' + esc(aria) + '"><span class="v570-sdot">' + esc(it.num) + '</span></div>';
+      mh += it.cur ? '<div class="cur"><b></b></div>' : '<div></div>';
     });
     if (row) { row.style.gridTemplateColumns = cols; row.innerHTML = rh; }
     if (marks) { marks.style.gridTemplateColumns = cols; marks.innerHTML = mh; }
+    /* v577 — 스텝퍼 아래 폭 넓은 현재 단계 배지 + 다음 단계 힌트 */
+    var nextItem = st.items[st.cur] || null;
+    var nextHtml = nextItem ? ('다음: <b>' + esc(nextItem.name) + '</b>') : '마지막 단계';
+    var nowEl = box.querySelector('.v577-now');
+    if (nowEl) {
+      nowEl.innerHTML =
+        '<span class="v577-cur"><i class="v577-dot" aria-hidden="true"></i><b>현재:</b> ' + esc(label.head) +
+          (label.tail ? ' <em class="v577-blink">' + esc(label.tail) + '</em>' : '') + '</span>' +
+        '<span class="v577-next" id="v577Next" aria-live="polite">' + nextHtml + '</span>';
+    }
+    box.__v577 = { items: st.items, cur: st.cur, nextHtml: nextHtml };
+  }
+
+  /* v577 — 1~8 번호 탭/키보드 → 그 단계 이름을 아래 한 줄 툴팁로 잠깐 보여 준다 */
+  var tipTimer = 0;
+  function stepTip(t) {
+    var box = $('v570Step');
+    if (!box || !box.__v577 || !t) return;
+    var info = box.__v577;
+    var it = info.items[parseInt(t.getAttribute('data-i'), 10)];
+    if (!it) return;
+    var nextEl = box.querySelector('.v577-next');
+    if (!nextEl) return;
+    var prev = box.querySelectorAll('.v570-st.is-sel');
+    for (var k = 0; k < prev.length; k++) prev[k].classList.remove('is-sel');
+    t.classList.add('is-sel');
+    nextEl.innerHTML = '<b>' + esc(it.num) + '단계</b> · ' + esc(it.name) + (it.cur ? ' · 현재 단계' : (it.sub ? ' · ' + esc(it.sub) : ''));
+    nextEl.classList.add('is-tip');
+    if (tipTimer) clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () {
+      tipTimer = 0;
+      var b = $('v570Step');
+      if (!b || !b.__v577) return;
+      var el = b.querySelector('.v577-next');
+      if (el) { el.innerHTML = b.__v577.nextHtml; el.classList.remove('is-tip'); }
+      var sel = b.querySelectorAll('.v570-st.is-sel');
+      for (var j = 0; j < sel.length; j++) sel[j].classList.remove('is-sel');
+    }, 4500);
+  }
+
+  function bindStepper() {
+    var box = $('v570Step');
+    if (!box || box.__v577bound) return;
+    box.__v577bound = 1;
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== box && !(t.classList && t.classList.contains('v570-st'))) t = t.parentNode;
+      if (t && t !== box && t.classList && t.classList.contains('v570-st')) stepTip(t);
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var t = e.target;
+      while (t && t !== box && !(t.classList && t.classList.contains('v570-st'))) t = t.parentNode;
+      if (t && t !== box && t.classList && t.classList.contains('v570-st')) { e.preventDefault(); stepTip(t); }
+    });
   }
 
   /* ── ① 히어로 — v558 마크업을 7안 구조로 다시 그린다 ──────────────── */
@@ -361,6 +459,7 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
         '<div class="v570-sthead"><span>사업 진행 단계</span><b>' + cur + ' / ' + total + '</b></div>' +
         '<div class="v570-strow" style="grid-template-columns:repeat(' + total + ',minmax(0,1fr))"></div>' +
         '<div class="v570-stmarks" style="grid-template-columns:repeat(' + total + ',minmax(0,1fr))"></div>' +
+        '<div class="v577-now" id="v577Now"></div>' +
       '</div>' +
       '<div class="v570-hbtns">' +
         '<button type="button" class="v570-btn solid" id="v558hPdf">공문·요약 PDF 보기</button>' +
@@ -431,6 +530,7 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
     try { injectCss(); } catch (e) {}
     try { heroRebuild(); } catch (e1) {}
     try { stepperPaint(); } catch (e2) {}
+    try { bindStepper(); } catch (e6) {}
     try { ddayAssert(); } catch (e3) {}
     try { reportPaint(); } catch (e4) {}
     try { miscAssert(); } catch (e5) {}
@@ -451,7 +551,7 @@ html:root[data-theme] body .rv-tabbar .rv-tab.is-active::before{
     }
     D.addEventListener('visibilitychange', function () { if (!D.hidden) tick(); });
     /* 검증용 */
-    W.sg5V570 = { tick: tick, readSteps: readSteps, version: 'v570' };
+    W.sg5V570 = { tick: tick, readSteps: readSteps, version: 'v577' };
   }
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start);
