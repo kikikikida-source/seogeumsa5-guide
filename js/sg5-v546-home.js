@@ -1949,7 +1949,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     skinTabbar();
     paintAll();
     try {
-      new MutationObserver(function () { skinTabbar(); }).observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
+      new MutationObserver(function () { skinTabbar(); queuePill(); }).observe(D.body, { attributes: true, attributeFilter: ['data-rv-tab'] });
     } catch (e) {}
 
     [60, 180, 420, 900, 1600, 2600, 4000, 6000, 8500].forEach(function (ms) {
