@@ -170,8 +170,8 @@ html:root[data-theme] body #pane-home #sg5HomeTop #v558Hero .v558h-orb{display:n
 #v558Hero .v570-stmarks .cur b{width:30px;height:3px;border-radius:2px;background:var(--v570-coral);display:block;}
 
 /* ── v577 · 현재 단계명 배지 · 다음 단계 힌트 · 은은한 깜빡임 (2027-01-02) ── */
-#v558Hero .v570-st.cur .v570-sdot::after{content:"";position:absolute;left:-1px;top:-1px;width:24px;height:24px;border-radius:50%;
-  border:2px solid var(--v570-coral);opacity:0;pointer-events:none;animation:v577-ring 2.4s cubic-bezier(.22,.61,.36,1) infinite;}
+#v558Hero .v570-st.cur .v570-sdot::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;box-sizing:border-box;border-radius:50%;
+  border:2px solid var(--v570-coral);transform:translate(-50%,-50%) scale(1);transform-origin:center center;pointer-events:none;opacity:0;animation:v577-ring 2.4s cubic-bezier(.22,.61,.36,1) infinite;}
 #v558Hero .v577-now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px;margin-top:7px;padding-top:8px;border-top:1px solid var(--v570-hair2);}
 #v558Hero .v577-cur{display:inline-flex;align-items:center;gap:5px;min-width:0;padding:4px 9px 4px 8px;border-radius:10px;background:var(--v570-coral-soft);
   color:var(--v570-coral-deep) !important;font-size:12px !important;font-weight:800;letter-spacing:-.2px;line-height:1.25;word-break:keep-all;}
@@ -183,7 +183,7 @@ html:root[data-theme] body #pane-home #sg5HomeTop #v558Hero .v558h-orb{display:n
 #v558Hero .v577-next b{font-weight:800;color:var(--v570-sub) !important;letter-spacing:-.1px;}
 #v558Hero .v577-next.is-tip{white-space:normal;color:var(--v570-ink2) !important;word-break:keep-all;}
 #v558Hero .v577-next.is-tip b{color:var(--v570-coral-deep) !important;}
-@keyframes v577-ring{0%{transform:scale(1);opacity:.5;}70%{transform:scale(1.6);opacity:0;}100%{transform:scale(1.6);opacity:0;}}
+@keyframes v577-ring{0%{transform:translate(-50%,-50%) scale(1);opacity:.55;}70%{transform:translate(-50%,-50%) scale(1.6);opacity:0;}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0;}}
 @keyframes v577-blink{0%,100%{opacity:1;}50%{opacity:.38;}}
 
 /* 버튼 */
