@@ -93,7 +93,7 @@
      그대로 다시 붙인다. 그라데이션 id 는 #sg5RankBar(sg5RankFlameGrad) · 모달(sg5NpayFlameGrad)과
      겹치지 않게 sg5MktFlameGrad 를 새로 쓴다. */
   var MKT_FLAME_SVG = '<span class="sg5-npay-flame v545-mkt-flame" aria-hidden="true">' +
-    '<svg viewBox="-2 -6 22 25" width="20" height="23" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<svg viewBox="-2 -6 22 25" width="30" height="35" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<defs><linearGradient id="sg5MktFlameGrad" x1="0%" y1="0%" x2="0%" y2="100%">' +
     '<stop offset="0%" stop-color="#ff2e2e"/><stop offset="45%" stop-color="#ff5e1a"/><stop offset="100%" stop-color="#ffa300"/>' +
     '</linearGradient></defs>' +
@@ -230,11 +230,12 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-sh-static{cursor:default;}
 .v545-sh-c{font-size:12px !important;font-weight:800;letter-spacing:-.01em;color:var(--v545-dim);white-space:nowrap;}
 /* v579 · 「신고가 · 실거래」 제목 앞 불꽃 — 예전 홈 '인기' 바·순위 모달의 .sg5-npay-flame 불씨 애니메이션 재사용 */
+/* v580(2027-01-02 "불 크기를 1.5배정도 더 키워보자") — 기본 20×23 → 30×35, 360px 이하 19×22 → 28×32 */
 #v545MarketT{gap:3px;}
-#v545MarketT .v545-mkt-flame{flex:0 0 auto;width:20px;height:23px;margin:0;vertical-align:0;align-self:center;overflow:visible;}
-#v545MarketT .v545-mkt-flame svg{display:block;width:20px;height:23px;overflow:visible;}
+#v545MarketT .v545-mkt-flame{flex:0 0 auto;width:30px;height:35px;margin:0;vertical-align:0;align-self:center;overflow:visible;}
+#v545MarketT .v545-mkt-flame svg{display:block;width:30px;height:35px;overflow:visible;}
 :root[data-theme="dark"] #v545MarketT .v545-mkt-flame{filter:drop-shadow(0 0 3px rgba(255,120,60,.32));}
-@media (max-width:360px){#v545MarketT .v545-mkt-flame,#v545MarketT .v545-mkt-flame svg{width:19px;height:22px;}}
+@media (max-width:360px){#v545MarketT .v545-mkt-flame,#v545MarketT .v545-mkt-flame svg{width:28px;height:32px;}}
 @media (prefers-reduced-motion:reduce){html:not([data-motion="full"]) #v545MarketT .v545-mkt-flame *{animation:none !important;}}
 html[data-motion="reduce"] #v545MarketT .v545-mkt-flame *{animation:none !important;}
 .v545-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;}
@@ -342,21 +343,24 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 @media (max-width:385px){.v563-mk{font-size:10.2px;letter-spacing:-.045em;}}
 
 /* v566 · 신고가 행·우측 미니 그래프 (v569 — 탭 칩 줄 삭제로 #v545SecMarket 전용 칩 CSS 제거) */
+/* v580(2027-01-02 "그래프도 지금보다 더 키워도 될 듯. 공간이 남네") — 미니 그래프 62×38 → 90×55(360 이하 56×36 → 80×50)로 확대.
+   그래프가 넓어진 만큼 메타줄(구·동·전용·날짜)을 행 전체 폭의 첫 줄로 올리고(grid "k k"/"b s"),
+   아랫줄 왼쪽에 단지명·가격·직전 최고, 오른쪽에 그래프를 세로 가운데로 둔다 → 메타줄 줄바꿈 없이 그래프만 1.45배. */
 .v566-nhmeta{margin:0;padding:6px 0 0;font-size:12px !important;font-weight:700;letter-spacing:-.02em;line-height:1.45;color:var(--v545-dim);word-break:keep-all;}
 .v566-nhmeta[hidden]{display:none;}
 .v566-nhmeta-l{display:block;}
-.v566-nh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--v545-line);background:transparent;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.v566-nh{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k k" "b s";align-items:center;gap:1px 8px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--v545-line);background:transparent;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v566-nh:first-child{border-top:0;}
 .v566-nh:active .v566-nh-t,.v566-nh:active .v566-nh-p b{opacity:.7;}
-.v566-nh-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
-.v566-nh-k{display:block;font-size:12px !important;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
+.v566-nh-b{grid-area:b;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.v566-nh-k{grid-area:k;display:block;font-size:12px !important;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
 .v566-nh-t{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.035em;line-height:1.3;color:var(--v545-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v566-nh-p{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;margin-top:1px;}
 .v566-nh-p b{font-size:15.5px;font-weight:900;letter-spacing:-.035em;line-height:1.25;color:var(--v545-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .v566-up{font-style:normal;font-size:12px !important;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#C9271C;white-space:nowrap;font-variant-numeric:tabular-nums;}
 :root[data-theme="dark"] .v566-up{color:#FF8A80;}
 .v566-prev{display:block;font-size:12px !important;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
-.v566-spark{flex:0 0 auto;width:62px;height:38px;display:flex;align-items:center;justify-content:center;}
+.v566-spark{grid-area:s;align-self:center;width:90px;height:55px;display:flex;align-items:center;justify-content:center;}
 .v566-sp-svg{display:block;width:100%;height:100%;}
 .v566-sp-area{fill:rgba(52,104,209,.12);}
 .v566-sp-line{fill:none;stroke:#3468D1;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
@@ -369,7 +373,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 :root[data-theme="dark"] .v566-sp-halo{fill:#FF8A80;}
 :root[data-theme="dark"] .v566-sp-dot{fill:#FF8A80;stroke:#1C1C1E;}
 @media (max-width:385px){
-  .v566-spark{width:56px;height:36px;}
+  .v566-spark{width:80px;height:50px;}
   .v566-nh-t{font-size:14px;}
   .v566-nh-p b{font-size:15px;}
 }
@@ -1549,7 +1553,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
   function pct1(v) { return (isFinite(Number(v)) ? Number(v) : 0).toFixed(1); }
 
   /* 미니 스파크라인 — 그 단지·평형 구간의 최근 1년 실거래 흐름(계약일 x축·금액 y축), 오른쪽 끝 점이 신고가.
-     색은 CSS 클래스(.v566-sp-*)가 라이트/다크 테마를 따라간다(v562 스파크라인과 같은 식). */
+     색은 CSS 클래스(.v566-sp-*)가 라이트/다크 테마를 따라간다(v562 스파크라인과 같은 식).
+     v580 — SVG 좌표계(viewBox 62×38)는 그대로 두고 컨테이너(.v566-spark 90×55 · 360 이하 80×50)가 비례 확대한다. */
   function nhSparkSvg(it) {
     var pts = (it.series || []).filter(function (p) { return p && p[1]; });
     if (pts.length < 2) return '';
@@ -1587,8 +1592,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     var aria = it.g + ' ' + it.dong + ' ' + it.name + ', 전용 ' + it.area + '제곱미터 ' + it.pyeong + '평, 신고가 ' + it.priceText + ', ' + dt +
       ' 계약, 직전 최고 ' + it.prevText + ' 대비 ' + it.diffText + ' 상승 ' + pct1(it.chgPct) + '퍼센트. 단지 상세 보기';
     return '<button type="button" class="v545-li v566-nh" data-v545-nh="' + idx + '" aria-label="' + esc(aria) + '">' +
+      '<span class="v566-nh-k">' + esc(meta) + '</span>' +
       '<span class="v566-nh-b">' +
-        '<span class="v566-nh-k">' + esc(meta) + '</span>' +
         '<span class="v566-nh-t">' + esc(it.name) + '</span>' +
         '<span class="v566-nh-p"><b>' + esc(it.priceText) + '</b><em class="v566-up">▲ +' + esc(it.diffText) + ' (+' + esc(pct1(it.chgPct)) + '%)</em></span>' +
         '<span class="v566-prev">직전 최고 ' + esc(it.prevText) + ' · ' + esc(dotD(it.prevDate)) + '</span>' +
