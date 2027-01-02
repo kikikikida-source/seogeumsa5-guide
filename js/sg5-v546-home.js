@@ -55,6 +55,15 @@
        data/market-trades.json). 없으면 깨끗한 안내로 대신한다.
      · 다른 모듈(v358·v504 등)이 블록을 제자리로 되돌려도 한 프레임 안에
        다시 이 배치로 맞춘다(MutationObserver + 짧은 재시도).
+   v576(2027-01-02) — UI/UX 6대 관점 고도화
+     · 「오늘의 신문」(#v545SecNews) 제목 아래에 가로 스크롤되는 분야 필터 칩(전체 · 실제 로드된 기사 카테고리).
+       칩을 누르면 화면 전환 없이 그 분야 기사만 보이고 `더보기 (N건 더)` 카운트도 그 분야 기준.
+       v571 인라인 확장(처음 3건 + 5건씩 + 접기)은 그대로 — 펼친 기사 8건 이상 펼친 상태에서는
+       카드가 보이는 동안 하단에 sticky `접기 ⌃` 미니 알약이 떠서 바로 3건으로 접고 카드 위로 부드럽게 이동.
+     · 「시세 · 실거래」(#v545SecMarket) 헤더 아래에 실제 데이터에서 읽은 살것 기준일 배지
+       (`국토부 실거래 2027.01.01` · `아실 01.02` — 불러오지 못하면 조용히 생략) + 「신고가」 목록 상단
+       구 필터 칩(전체 · 데이터에 있는 구를 건수 많은 순으로). 행 클릭 상세 이동·스파크라인은 그대로.
+     · 보조 라벨 초소형 글자(10.5~11px)를 12px 이상으로 올리고, 칩·버튼 터치 높이를 40px 이상 확보.
    ========================================================================== */
 (function () {
   'use strict';
@@ -72,6 +81,11 @@
   /* v571 — 오늘의 신문 인라인 확장: 처음 3건 + 클릭마다 5건씩, 접기 → 다시 3건 */
   var NEWS_HOME_ROWS = 3, NEWS_MORE_STEP = 5;
   var newsShown = NEWS_HOME_ROWS, newsNewFrom = -1, newsTotalSeen = -1;
+  /* v576 — 오늘의 신문 분야 필터 · 신고가 구 필터 · 아실 기준일 · sticky 접기 알약 */
+  var newsCat = '';
+  var nhGu = '';
+  var asilDate = '', asilLoading = false, asilRetryAt = 0;
+  var pillRaf = 0;
 
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
@@ -196,7 +210,7 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-sh-t{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:-.04em;line-height:1.2;color:var(--v545-ink);cursor:pointer;text-align:left;}
 .v545-sh-t i{font-style:normal;font-weight:800;font-size:15px;color:var(--v545-dim);transform:translateY(-1px);}
 .v545-sh-static{cursor:default;}
-.v545-sh-c{font-size:11px;font-weight:800;letter-spacing:-.01em;color:var(--v545-dim);white-space:nowrap;}
+.v545-sh-c{font-size:12px !important;font-weight:800;letter-spacing:-.01em;color:var(--v545-dim);white-space:nowrap;}
 .v545-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;}
 .v545-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--v545-chip-bg);color:var(--v545-chip-fg);font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v545-chip.is-on{background:var(--v545-chip-on-bg);color:var(--v545-chip-on-fg);}
@@ -204,7 +218,7 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-li{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--v545-line);background:transparent;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v545-li:first-child{border-top:0;}
 .v545-li-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.v545-li-k{font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
+.v545-li-k{font-size:12px !important;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
 .v545-li-k.v545-k1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v545-li-t{font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.36;color:var(--v545-ink);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .v545-li-d{font-size:13px;font-weight:500;letter-spacing:-.02em;line-height:1.45;color:var(--v545-sub);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
@@ -228,6 +242,26 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v571-news-fold{flex:0 0 auto;color:var(--v545-dim);border-right:1px solid var(--v545-line) !important;}
 .v571-news-fold.is-solo{flex:1 1 auto;border-right:0 !important;color:var(--v545-link);}
 .v571-news-acts i{font-style:normal;font-weight:900;}
+/* v576 — 분야·구 필터 칩 (가로 스크롤 · 40px 터치) · 데이터 기준일 배지 · sticky 접기 알약 */
+.v576-filterbar{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:2px 0 2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;}
+.v576-filterbar::-webkit-scrollbar{display:none;width:0;height:0;}
+.v576-filterbar[hidden]{display:none !important;}
+.v576-chip{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 13px;border:1px solid var(--v545-hair);border-radius:999px;background:var(--v545-tile,#F4F5F7);color:var(--v545-sub,#48484A);font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease;}
+.v576-chip:active{transform:scale(.96);}
+.v576-chip.is-on{background:var(--v545-chip-on-bg,#3468D1);border-color:transparent;color:var(--v545-chip-on-fg,#FFFFFF);}
+.v576-chip em{font-style:normal;font-size:12px !important;font-weight:700;font-variant-numeric:tabular-nums;opacity:.72;}
+.v576-chip.is-on em{opacity:.88;}
+.v576-date-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px;}
+.v576-date-badges[hidden]{display:none !important;}
+.v576-db-lb{font-size:12px !important;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim);}
+.v576-db{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border-radius:8px;background:var(--v545-tile,#F4F5F7);border:1px solid var(--v545-hair);font-size:12px !important;font-weight:700;letter-spacing:-.02em;color:var(--v545-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.v576-db b{font-weight:900;color:var(--v545-ink);}
+.v576-news-pill{position:fixed;left:50%;bottom:calc(var(--rv-tabbar-h,64px) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:860;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#1E293B;color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;box-shadow:0 10px 24px -8px rgba(15,23,42,.55),0 2px 6px rgba(15,23,42,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .14s ease,opacity .18s ease;}
+.v576-news-pill[hidden]{display:none !important;}
+.v576-news-pill:active{transform:translateX(-50%) scale(.96);}
+.v576-news-pill i{font-style:normal;font-weight:900;font-size:14px;line-height:1;}
+:root[data-theme="dark"] .v576-news-pill{background:#F1F5F9;color:#0F172A;box-shadow:0 10px 24px -8px rgba(0,0,0,.85),0 0 0 1px rgba(148,163,184,.30);}
+@media (prefers-reduced-motion:reduce){.v576-chip,.v576-news-pill{transition:none;}.v576-chip:active{transform:none;}.v576-news-pill:active{transform:translateX(-50%);}}
 @keyframes v571NewsIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
 #v545NewsList .v545-li.v571-new{animation:v571NewsIn .24s ease both;}
 @media (prefers-reduced-motion:reduce){#v545NewsList .v545-li.v571-new{animation:none;}}
@@ -235,7 +269,7 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 /* ⑥ 재개발 스터디 칩 묶음 */
 .v545-study-g{padding:2px 0 4px;}
 .v545-study-g + .v545-study-g{border-top:1px solid var(--v545-line);}
-.v545-study-h{margin:8px 0 2px;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);}
+.v545-study-h{margin:8px 0 2px;font-size:12px !important;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);}
 .v545-study-cs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px;}
 
 /* ⑤ 내 집 리포트 — iOS Grouped 톤(#FFFFFF + #F5F6F8 미니 타일 + 소프트 블루 #3468D1·파스텔 배지) */
@@ -282,20 +316,20 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 @media (max-width:385px){.v563-mk{font-size:10.2px;letter-spacing:-.045em;}}
 
 /* v566 · 신고가 행·우측 미니 그래프 (v569 — 탭 칩 줄 삭제로 #v545SecMarket 전용 칩 CSS 제거) */
-.v566-nhmeta{margin:0;padding:6px 0 0;font-size:10.5px;font-weight:700;letter-spacing:-.02em;line-height:1.45;color:var(--v545-dim);word-break:keep-all;}
+.v566-nhmeta{margin:0;padding:6px 0 0;font-size:12px !important;font-weight:700;letter-spacing:-.02em;line-height:1.45;color:var(--v545-dim);word-break:keep-all;}
 .v566-nhmeta[hidden]{display:none;}
 .v566-nhmeta-l{display:block;}
 .v566-nh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--v545-line);background:transparent;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v566-nh:first-child{border-top:0;}
 .v566-nh:active .v566-nh-t,.v566-nh:active .v566-nh-p b{opacity:.7;}
 .v566-nh-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
-.v566-nh-k{display:block;font-size:10.8px;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
+.v566-nh-k{display:block;font-size:12px !important;font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--v545-dim);word-break:keep-all;}
 .v566-nh-t{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.035em;line-height:1.3;color:var(--v545-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v566-nh-p{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;margin-top:1px;}
 .v566-nh-p b{font-size:15.5px;font-weight:900;letter-spacing:-.035em;line-height:1.25;color:var(--v545-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.v566-up{font-style:normal;font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#C9271C;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.v566-up{font-style:normal;font-size:12px !important;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#C9271C;white-space:nowrap;font-variant-numeric:tabular-nums;}
 :root[data-theme="dark"] .v566-up{color:#FF8A80;}
-.v566-prev{display:block;font-size:10.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.v566-prev{display:block;font-size:12px !important;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--v545-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
 .v566-spark{flex:0 0 auto;width:62px;height:38px;display:flex;align-items:center;justify-content:center;}
 .v566-sp-svg{display:block;width:100%;height:100%;}
 .v566-sp-area{fill:rgba(52,104,209,.12);}
@@ -1035,6 +1069,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       news.innerHTML =
         '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545NewsT" data-v545-go="news">오늘의 신문 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545NewsCnt"></span></div>' +
+        '<div class="v576-filterbar" id="v576NewsChips" role="group" aria-label="오늘의 신문 분야 필터" hidden></div>' +
         '<div class="v545-list" id="v545NewsList" aria-live="polite"></div>' +
         '<div class="v571-news-acts" id="v545NewsActs">' +
           '<button type="button" class="v571-news-fold" id="v545NewsCollapse" data-v545-more="news-fold" aria-controls="v545NewsList" hidden>접기 <i aria-hidden="true">⌃</i></button>' +
@@ -1052,10 +1087,25 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       mkt.innerHTML =
         '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545MarketT" data-v545-go="daily">시세 · 실거래 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545MarketCnt"></span></div>' +
+        '<div class="v576-date-badges" id="v576DateBadges" aria-label="데이터 기준일" hidden></div>' +
         '<div class="v566-nhmeta" id="v545MarketMeta" hidden></div>' +
+        '<div class="v576-filterbar" id="v576NhChips" role="group" aria-label="신고가 지역구 필터" hidden></div>' +
         '<div class="v545-list" id="v545MarketList" aria-live="polite"></div>' +
         '<button type="button" class="v545-more" id="v545MarketMore" data-v545-more="market">전체보기 <i aria-hidden="true">›</i></button>';
       pane.appendChild(mkt);
+    }
+
+    /* v576 — 오늘의 신문 sticky 접기 알약 (기사 8건 이상 펼친 상태에서 카드가 보이는 동안만) */
+    if (!$('v576NewsPill')) {
+      var pill = D.createElement('button');
+      pill.type = 'button';
+      pill.id = 'v576NewsPill';
+      pill.className = 'v576-news-pill';
+      pill.hidden = true;
+      pill.setAttribute('data-v576-news-pill', '1');
+      pill.setAttribute('aria-label', '오늘의 신문 기사 접기 — 카드 맨 위로 이동');
+      pill.innerHTML = '접기 <i aria-hidden="true">⌃</i>';
+      (D.body || D.documentElement).appendChild(pill);
     }
 
     if (!$('v545SecStudy')) {
@@ -1154,13 +1204,32 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     try { if (typeof W.sg5CommunityTop === 'function') return W.sg5CommunityTop() || []; } catch (e) {}
     return [];
   }
-  function newsFlat() {
-    var secs = W._SG5_NEWS_ALL_SECTIONS || (W.SG5_NEWS_TODAY && W.SG5_NEWS_TODAY.sections) || [];
-    var out = [];
-    (secs || []).forEach(function (s) {
-      (s && s.items ? s.items : []).forEach(function (it) { if (it && it.title) out.push(it); });
+  function newsSections() {
+    return W._SG5_NEWS_ALL_SECTIONS || (W.SG5_NEWS_TODAY && W.SG5_NEWS_TODAY.sections) || [];
+  }
+  /* v576 — 지면 전체를 섹션 순서대로 편 번호(gi = 지면 NEWS_ITEMS 인덱스)와 함께 펼친다.
+     분야 필터로 줄여도 data-v545-ni 는 이 gi 를 그대로 싣기 때문에 openNewsModal(gi) 가 맞는다. */
+  function newsEntries() {
+    var out = [], gi = 0;
+    newsSections().forEach(function (s) {
+      (s && s.items ? s.items : []).forEach(function (it) {
+        if (it && it.title) { out.push({ it: it, gi: gi, cat: (s && s.name) || it.categoryName || '' }); gi++; }
+      });
     });
     return out;
+  }
+  function newsFlat() { return newsEntries().map(function (e) { return e.it; }); }
+  function newsCatList() {
+    var seen = {}, cats = [];
+    newsEntries().forEach(function (e) { if (e.cat && !seen[e.cat]) { seen[e.cat] = 1; cats.push(e.cat); } });
+    return cats;
+  }
+  function newsFilteredCount() {
+    var all = newsEntries();
+    if (!newsCat) return all.length;
+    var n = 0;
+    for (var i = 0; i < all.length; i++) { if (all[i].cat === newsCat) n++; }
+    return n;
   }
   var archiveCache = null;
   function archiveData() {
@@ -1296,6 +1365,80 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     acts.hidden = more.hidden && fold.hidden;
   }
 
+  /* v576 — 오늘의 신문 분야 필터 칩: 실제 로드된 기사 카테고리로 동적 생성 (`전체` + 건수) */
+  function paintNewsChips() {
+    var box = $('v576NewsChips');
+    if (!box) return;
+    var all = newsEntries();
+    var cats = newsCatList();
+    if (newsCat && cats.indexOf(newsCat) === -1) newsCat = '';
+    if (!all.length) {
+      if (!box.hidden) box.hidden = true;
+      if (box.__sig !== '') { box.__sig = ''; box.innerHTML = ''; }
+      return;
+    }
+    var counts = {}, total = 0;
+    all.forEach(function (e) { counts[e.cat] = (counts[e.cat] || 0) + 1; total++; });
+    var sig = cats.map(function (c) { return c + ':' + counts[c]; }).join('|') + '#' + newsCat;
+    if (box.__sig === sig) { if (box.hidden) box.hidden = false; return; }
+    box.__sig = sig;
+    box.hidden = false;
+    var keep = box.scrollLeft;
+    var h = '<button type="button" class="v576-chip' + (!newsCat ? ' is-on' : '') + '" data-v576-news-cat="" aria-pressed="' + (!newsCat ? 'true' : 'false') + '">전체 <em>' + total + '</em></button>';
+    cats.forEach(function (c) {
+      var on = newsCat === c;
+      h += '<button type="button" class="v576-chip' + (on ? ' is-on' : '') + '" data-v576-news-cat="' + esc(c) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c) + ' <em>' + (counts[c] || 0) + '</em></button>';
+    });
+    box.innerHTML = h;
+    box.scrollLeft = keep;
+  }
+
+  /* v576 — 오늘의 신문 sticky 접기 알약: 8건 이상 펼친 상태 + 카드가 화면 안에 있을 때만 */
+  function updateNewsPill() {
+    var pill = $('v576NewsPill');
+    if (!pill) return;
+    var show = false;
+    try {
+      if ((D.body.getAttribute('data-rv-tab') || 'home') === 'home') {
+        var shown = Math.min(newsShown, newsFilteredCount());
+        if (shown >= 8) {
+          var sec = $('v545SecNews');
+          if (sec) {
+            var r = sec.getBoundingClientRect();
+            var vh = W.innerHeight || 800;
+            if (r.top < vh - 90 && r.bottom > 140) show = true;
+          }
+        }
+      }
+    } catch (e) { show = false; }
+    if (pill.hidden !== !show) pill.hidden = !show;
+  }
+  function queuePill() {
+    if (pillRaf) return;
+    try {
+      pillRaf = requestAnimationFrame(function () { pillRaf = 0; updateNewsPill(); });
+    } catch (e) { pillRaf = 0; updateNewsPill(); }
+  }
+  /* 접기 — 3건으로 복귀. smooth=true(알약) 면 카드 맨 위로 부드럽게 이동 */
+  function foldNews(smooth) {
+    var total = newsFilteredCount();
+    newsShown = Math.min(NEWS_HOME_ROWS, total);
+    newsNewFrom = -1;
+    paintNews();
+    var sec = $('v545SecNews');
+    if (sec) {
+      var reduced = false;
+      try {
+        if (D.documentElement.getAttribute('data-motion') === 'reduce') reduced = true;
+        else if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) reduced = true;
+      } catch (er) {}
+      var ny = Math.max(0, sec.getBoundingClientRect().top + (W.pageYOffset || W.scrollY || 0) - 60);
+      try { W.scrollTo({ top: ny, left: 0, behavior: (smooth && !reduced) ? 'smooth' : 'auto' }); }
+      catch (e2) { W.scrollTo(0, ny); }
+    }
+    updateNewsPill();
+  }
+
   function newsRowHtml(it, idx) {
     var meta = [it.categoryName, it.source].filter(Boolean).join(' · ');
     var sum = String(it.summary || '').replace(/\s+/g, ' ').trim();
@@ -1312,32 +1455,44 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
   function paintNews() {
     var host = $('v545NewsList');
     if (!host) return;
-    var items = newsFlat();
-    var total = items.length;
+    var all = newsEntries();
+    var totalAll = all.length;
     /* 지면이 새로 오면(건수 변화) 처음 3건 상태로 되돌린다 */
-    if (total !== newsTotalSeen) {
-      newsTotalSeen = total;
+    if (totalAll !== newsTotalSeen) {
+      newsTotalSeen = totalAll;
       newsShown = NEWS_HOME_ROWS;
       newsNewFrom = -1;
     }
+    var cats = newsCatList();
+    if (newsCat && cats.indexOf(newsCat) === -1) newsCat = '';
+    var list = newsCat ? all.filter(function (e) { return e.cat === newsCat; }) : all;
+    var total = list.length;
     if (newsShown > total) newsShown = total;
     if (newsShown < NEWS_HOME_ROWS) newsShown = Math.min(NEWS_HOME_ROWS, total);
+    paintNewsChips();
     paintNewsMore(total);
     var cnt = $('v545NewsCnt');
     if (cnt) cnt.textContent = total ? total + '건' : '';
-    if (!total) {
+    if (!totalAll) {
       setHTML(host, '<div class="v545-note"><b>지면을 불러오는 중입니다…</b></div>');
+      updateNewsPill();
+      return;
+    }
+    if (!total) {
+      setHTML(host, '<div class="v545-note"><b>' + esc(newsCat) + ' 기사가 아직 없습니다</b><span>다른 분야를 골라 보세요.</span></div>');
+      updateNewsPill();
       return;
     }
     var show = Math.min(newsShown, total);
     var fromNew = newsNewFrom;
-    setHTML(host, items.slice(0, show).map(function (it, i) { return newsRowHtml(it, i); }).join(''));
+    setHTML(host, list.slice(0, show).map(function (e) { return newsRowHtml(e.it, e.gi); }).join(''));
     if (fromNew >= 0) {
-      qsa('[data-v545-ni]', host).forEach(function (el) {
-        if (Number(el.getAttribute('data-v545-ni')) >= fromNew) el.classList.add('v571-new');
+      qsa('[data-v545-ni]', host).forEach(function (el, k) {
+        if (k >= fromNew) el.classList.add('v571-new');
       });
     }
     newsNewFrom = -1;
+    updateNewsPill();
   }
 
   /* v566 — 부산 전체 최신 신고가 (data/busan-newhigh-daily.json — scripts/build_busan_newhigh.py build_daily).
@@ -1416,36 +1571,128 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
     '</button>';
   }
 
-  function setMarketMore() {
+  /* v576 — 아실 공개 스냅샷 기준일 (data/asil/1-price-26.json 의 fetchedAt → KST 날짜 MM.DD) */
+  function loadAsilDate() {
+    if (asilDate || asilLoading) return;
+    if (Date.now() < asilRetryAt) return;
+    asilLoading = true;
+    fetch('data/asil/1-price-26.json?v=5760', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function (j) {
+        asilLoading = false;
+        var d = '';
+        if (j && j.fetchedAt) {
+          var t = new Date(j.fetchedAt);
+          if (!isNaN(t.getTime())) {
+            var k = new Date(t.getTime() + 9 * 3600 * 1000);
+            d = ('0' + (k.getUTCMonth() + 1)).slice(-2) + '.' + ('0' + k.getUTCDate()).slice(-2);
+          }
+        }
+        if (!d && j && j.period) {
+          var m = String(j.period).match(/([0-9]{4})\.([0-9]{2})\.([0-9]{2})\s*$/);
+          if (m) d = m[2] + '.' + m[3];
+        }
+        if (d) { asilDate = d; paintDateBadges(); }
+        else { asilRetryAt = Date.now() + 30000; }
+      })
+      .catch(function () { asilLoading = false; asilRetryAt = Date.now() + 15000; });
+  }
+
+  /* v576 — 「시세·실거래」 데이터 기준일 배지: 국토부 실거래(asOf) · 아실(MM.DD). 없으면 배지 줄을 숨긴다. */
+  function paintDateBadges() {
+    var el = $('v576DateBadges');
+    if (!el) return;
+    var nhAsOf = newhighCache && newhighCache.asOf ? dotD(newhighCache.asOf) : '';
+    var parts = '';
+    if (nhAsOf) parts += '<span class="v576-db">국토부 실거래 <b>' + esc(nhAsOf) + '</b></span>';
+    if (asilDate) parts += '<span class="v576-db">아실 <b>' + esc(asilDate) + '</b></span>';
+    if (!parts) {
+      if (!el.hidden) el.hidden = true;
+      if (el.innerHTML) el.innerHTML = '';
+      el.__sig = '';
+      return;
+    }
+    var h = '<span class="v576-db-lb">데이터 기준일</span>' + parts;
+    if (el.__sig !== h) { el.__sig = h; el.innerHTML = h; }
+    if (el.hidden) el.hidden = false;
+  }
+
+  /* v576 — 신고가 구 필터: 데이터에 있는 구를 건수 많은 순으로 동적 생성 */
+  function nhItems() { return (newhighCache && Array.isArray(newhighCache.items)) ? newhighCache.items : []; }
+  function nhGuCounts() {
+    var counts = {}, arr = nhItems();
+    arr.forEach(function (it) { if (it && it.g) counts[it.g] = (counts[it.g] || 0) + 1; });
+    var list = Object.keys(counts).sort(function (a, b) { return (counts[b] - counts[a]) || String(a).localeCompare(String(b), 'ko'); });
+    return { counts: counts, list: list };
+  }
+  function paintNhChips() {
+    var box = $('v576NhChips');
+    if (!box) return;
+    var gc = nhGuCounts();
+    if (nhGu && !gc.counts[nhGu]) nhGu = '';
+    if (!gc.list.length) {
+      if (!box.hidden) box.hidden = true;
+      if (box.__sig !== '') { box.__sig = ''; box.innerHTML = ''; }
+      return;
+    }
+    var total = nhItems().length;
+    var sig = gc.list.map(function (g) { return g + ':' + gc.counts[g]; }).join('|') + '#' + nhGu;
+    if (box.__sig === sig) { if (box.hidden) box.hidden = false; return; }
+    box.__sig = sig;
+    box.hidden = false;
+    var keep = box.scrollLeft;
+    var h = '<button type="button" class="v576-chip' + (!nhGu ? ' is-on' : '') + '" data-v576-nh-gu="" aria-pressed="' + (!nhGu ? 'true' : 'false') + '">전체 <em>' + total + '</em></button>';
+    gc.list.forEach(function (g) {
+      var on = nhGu === g;
+      h += '<button type="button" class="v576-chip' + (on ? ' is-on' : '') + '" data-v576-nh-gu="' + esc(g) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(g) + ' <em>' + gc.counts[g] + '</em></button>';
+    });
+    box.innerHTML = h;
+    box.scrollLeft = keep;
+  }
+
+  function setMarketMore(filteredTotal) {
     var more = $('v545MarketMore');
     if (!more) return;
-    var n = newhighCache && newhighCache.items ? newhighCache.items.length : 0;
+    var n = typeof filteredTotal === 'number' ? filteredTotal : nhItems().length;
+    if (!n || n <= NH_HOME_ROWS) { if (!more.hidden) more.hidden = true; return; }
+    if (more.hidden) more.hidden = false;
     more.innerHTML = nhExpanded ? '접기 <i aria-hidden="true">⌃</i>'
-      : ('전체 신고가 ' + (n ? n + '건 ' : '') + '보기 <i aria-hidden="true">›</i>');
+      : ('전체 신고가 ' + n + '건 보기 <i aria-hidden="true">›</i>');
     more.setAttribute('aria-expanded', nhExpanded ? 'true' : 'false');
   }
 
   /* v569 — 「시세·실거래」는 신고가 리스트만. 헤더 오른쪽 = 오늘 기준(asOf) · N건, 그 아래 두 줄 안내
-     (계약일 범위·최신 계약일 / 국토부 실거래 · 직전 최고가 경신만). 홈 4행 + 전체 펼침. */
+     (계약일 범위·최신 계약일 / 국토부 실거래 · 직전 최고가 경신만). 홈 4행 + 전체 펼침.
+     v576 — 데이터 기준일 배지 · 구 필터 칩을 더한다. 칩으로 걸러도 행의 data-v545-nh 는
+     원래 items 인덱스 그대로여서 행 클릭 → 단지 상세 시트가 그대로 동작한다. */
   function paintMarket() {
     var host = $('v545MarketList');
     if (!host) return;
     var cnt = $('v545MarketCnt');
     var metaEl = $('v545MarketMeta');
-    setMarketMore();
+    loadAsilDate();
+    paintDateBadges();
     if (!newhighCache) {
       loadNewHighDaily();
       if (cnt) cnt.textContent = '';
+      setMarketMore(0);
+      paintNhChips();
       setHTML(host, newhighFailed
         ? '<div class="v545-note"><b>신고가를 불러오지 못했어요</b><span>잠시 뒤 다시 열거나 전체보기에서 확인해 주세요.</span></div>'
         : '<div class="v545-note"><b>오늘의 신고가를 불러오는 중입니다…</b></div>');
       return;
     }
-    var nh = newhighCache.items || [];
+    var all = nhItems();
+    var gc = nhGuCounts();
+    if (nhGu && !gc.counts[nhGu]) nhGu = '';
+    paintNhChips();
+    var indexed = [];
+    for (var i = 0; i < all.length; i++) { if (!nhGu || all[i].g === nhGu) indexed.push({ it: all[i], i: i }); }
+    var nShow = indexed.length;
     var asOf = newhighCache.asOf ? dotD(newhighCache.asOf) : '';
-    if (cnt) cnt.textContent = nh.length ? (asOf ? asOf + ' 기준 ' : '') + nh.length + '건' : '';
+    if (cnt) cnt.textContent = nShow ? (asOf ? asOf + ' 기준 ' : '') + nShow + '건' : '';
     if (metaEl) {
-      if (nh.length) {
+      if (all.length) {
         var rc = newhighCache.recent || {};
         metaEl.hidden = false;
         metaEl.innerHTML = '<span class="v566-nhmeta-l">계약일 ' + esc(dotD(rc.from)) + '~' + esc(dotS(rc.to)) +
@@ -1456,12 +1703,17 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
         metaEl.textContent = '';
       }
     }
-    if (!nh.length) {
+    setMarketMore(nShow);
+    if (!all.length) {
       setHTML(host, '<div class="v545-note"><b>표시할 신고가가 없습니다</b><span>전체보기에서 주변 시세를 확인해 주세요.</span></div>');
       return;
     }
-    var show = nhExpanded ? nh : nh.slice(0, NH_HOME_ROWS);
-    setHTML(host, show.map(function (it, idx) { return nhRow(it, idx); }).join(''));
+    if (!nShow) {
+      setHTML(host, '<div class="v545-note"><b>' + esc(nhGu) + ' 신고가가 없습니다</b><span>전체 구를 골라 보세요.</span></div>');
+      return;
+    }
+    var show = nhExpanded ? indexed : indexed.slice(0, NH_HOME_ROWS);
+    setHTML(host, show.map(function (x) { return nhRow(x.it, x.i); }).join(''));
   }
 
   function paintAll() {
@@ -1531,6 +1783,29 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       setTab(pair[0], pair[1]);
       return;
     }
+    /* v576 — 오늘의 신문 분야 필터 칩 */
+    var ncat = t.closest('[data-v576-news-cat]');
+    if (ncat) {
+      e.preventDefault();
+      var cat = ncat.getAttribute('data-v576-news-cat') || '';
+      if (cat === newsCat) return;
+      newsCat = cat;
+      newsShown = NEWS_HOME_ROWS;
+      newsNewFrom = -1;
+      paintNews();
+      return;
+    }
+    /* v576 — 신고가 구 필터 칩 */
+    var ngu = t.closest('[data-v576-nh-gu]');
+    if (ngu) {
+      e.preventDefault();
+      var gu = ngu.getAttribute('data-v576-nh-gu') || '';
+      if (gu === nhGu) return;
+      nhGu = gu;
+      nhExpanded = false;   /* 구를 바꾸면 목록은 기본 4행으로 */
+      paintMarket();
+      return;
+    }
     var cid = t.closest('[data-v545-cid]');
     if (cid) {
       e.preventDefault();
@@ -1559,12 +1834,12 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       goTarget('news');
       return;
     }
-    /* v566 — 신고가 행 클릭 → 기존 단지 상세 시트 */
+    /* v566 — 신고가 행 클릭 → 기존 단지 상세 시트 (v576: data-v545-nh 는 원래 items 인덱스) */
     var nhr = t.closest('[data-v545-nh]');
     if (nhr) {
       e.preventDefault();
-      var nidx = Number(nhr.getAttribute('data-v545-nh'));
-      var nit = newhighCache && newhighCache.items ? newhighCache.items[nidx] : null;
+      var nidx2 = Number(nhr.getAttribute('data-v545-nh'));
+      var nit = newhighCache && newhighCache.items ? newhighCache.items[nidx2] : null;
       if (nit) {
         try {
           if (W.sg5AptDetail && typeof W.sg5AptDetail.openByName === 'function') {
@@ -1576,32 +1851,22 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       goTarget('daily');
       return;
     }
-    /* v571 — 오늘의 신문 더보기/접기 = 같은 카드 안에서 5건씩 인라인 확장 (화면 전환 없음) */
+    /* v571 — 오늘의 신문 더보기/접기 = 같은 카드 안에서 5건씩 인라인 확장 (화면 전환 없음)
+       v576 — 분야 필터가 걸린 목록 기준으로 펼치고 접는다 */
     var mrm = t.closest('[data-v545-more]');
     if (mrm) {
       e.preventDefault();
       var mkind = mrm.getAttribute('data-v545-more');
       if (mkind === 'news' || mkind === 'news-fold') {
-        var nitems = newsFlat(), ntotal = nitems.length;
+        var ntotal = newsFilteredCount();
         if (!ntotal) return;
         if (mkind === 'news') {
           var prevShown = Math.min(newsShown, ntotal);
           newsShown = Math.min(ntotal, prevShown + NEWS_MORE_STEP);
           newsNewFrom = prevShown;
+          paintNews();
         } else {
-          newsShown = NEWS_HOME_ROWS;
-          newsNewFrom = -1;
-        }
-        paintNews();
-        if (mkind === 'news-fold') {
-          var secN = $('v545SecNews');
-          if (secN) {
-            try {
-              var ny = Math.max(0, secN.getBoundingClientRect().top + (W.pageYOffset || W.scrollY || 0) - 60);
-              try { W.scrollTo({ top: ny, left: 0, behavior: 'instant' }); }
-              catch (ei) { W.scrollTo(0, ny); }
-            } catch (en) {}
-          }
+          foldNews(false);
         }
         return;
       }
@@ -1700,6 +1965,17 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
 
     D.addEventListener('click', onClick, false);
 
+    /* v576 — 오늘의 신문 sticky 접기 알약: 누르면 3건으로 접고 카드 맨 위로 부드럽게 이동.
+       스크롤할 때마다(카드가 화면 안에 있고 8건 이상 펌쳤는지) 보임 여부를 맞춘다. */
+    D.addEventListener('click', function (e) {
+      var p = e.target && e.target.closest ? e.target.closest('[data-v576-news-pill]') : null;
+      if (!p) return;
+      e.preventDefault();
+      foldNews(true);
+    }, false);
+    W.addEventListener('scroll', queuePill, { passive: true });
+    W.addEventListener('resize', queuePill);
+
     /* 사랑방 로드 완료 → 홈 미리보기 갱신 */
     try {
       var origFeed = W.phFeedRender;
@@ -1717,6 +1993,8 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       if (!D.hidden) {
         injectCss(); ensureLayout(); paintAll();
         if (!newhighCache && !newhighLoading) { newhighRetryAt = 0; loadNewHighDaily(); }
+        if (!asilDate && !asilLoading) { asilRetryAt = 0; loadAsilDate(); }
+        queuePill();
       }
     });
     W.addEventListener('hashchange', function () { setTimeout(function () { injectCss(); ensureLayout(); paintAll(); }, 200); });

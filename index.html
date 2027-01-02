@@ -291,7 +291,7 @@
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       /* v178 · 설정 화면 VERSION 표기 기준값 (sw.js 캐시 이름과 함께 올린다) */
-      window.SG5_BUILD_VERSION = "v574";
+      window.SG5_BUILD_VERSION = "v576";
 
       /* v484 · 지금 열고 있는 살아 있는 주소의 기준 경로(끝에 /).
          GitHub Pages 는 https://kikikikida-source.github.io/seogeumsa5-guide/ 처럼
@@ -38477,7 +38477,7 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v251-weather.js?v=251" defer></script>
 <script src="js/sg5-v361-calapp.js?v=4840" defer></script>
 <script src="js/sg5-v252-type.js?v=252.2" defer></script>
-<script src="js/sg5-v252-ice.js?v=5640" defer></script>
+<script src="js/sg5-v252-ice.js?v=5760" defer></script>
 <script src="js/sg5-v252-feat.js?v=540" defer></script>
 <script src="js/sg5-v253-r5a.js?v=5730" defer></script>
 <script src="js/sg5-v254-r5b.js?v=5420" defer></script>
@@ -38689,11 +38689,11 @@ window.SG5_ZD_LOAD = function () {
      검색 placeholder '예: 분담금, 학군, 서류' + 최근 연 메뉴(최대 5) · 회원관리 `운영진` 배지 -->
 <script src="js/sg5-v537-uiux.js?v=5390" defer></script>
 <!-- v546 · 히어로 오른쪽 4×2를 전체 메뉴 80개(8개씩 10페이지) 좌우 스와이프로 · ‹ 5점 윈도우 1 / 10 › 인디케이터(44px, 1 / 10 누르면 전체 메뉴 시트) · 파스텔 iOS 컬러(바탕 #F5F5F7 · 스카이-라벤더 지도 카드 + 딥 슬레이트 잉크 · 카테고리별 파스텔 스쿼클 · 번호 배지 1~5 파스텔 · 소프트 iOS 블루 #3468D1) -->
-<script src="js/sg5-v546-home.js?v=5710" defer></script>
+<script src="js/sg5-v546-home.js?v=5760" defer></script>
 <!-- v547 · 홈 상단 '인기' 통합 티커 — 인기 속에 속보(우리 구역·옆 동네)가 함께 돌고, 탭하면 속보/인기 순위 2탭 시트 · 홈 별도 인기 띠(#sg5RankBar) 숨김 -->
 <script src="js/sg5-v547-ticker.js?v=5473" defer></script>
 <script src="js/sg5-v558-costplan.js?v=5590" defer></script>
-<script src="js/sg5-v558-home-hero.js?v=5730" defer></script>
+<script src="js/sg5-v558-home-hero.js?v=5760" defer></script>
 <!-- v568 · 홈 「오늘의 4컷 만화」 카드(#v558ComicHome) — 이미지를 자르거나 아래를 흰 그라디언트로 덮지 않고 4컷 전체를 원본 비율 그대로 표시 -->
 <script src="js/sg5-v558-comic-home.js?v=5680" defer></script>
 <!-- v559 · 홈 4×2 퀵메뉴 좌우 스와이프 캐러셀(전체 메뉴 80개 · 페이지 점) + 내 집 리포트 전체 › 시트 (v562: 오늘의 신문 텍스트 카드는 지우고 지면 섹션 하나만 남김) -->
@@ -38705,11 +38705,15 @@ window.SG5_ZD_LOAD = function () {
 <script src="js/sg5-v562-home.js?v=5670" defer></script>
 <!-- v565 · 부산 구·군 매매·전세 변동률 — v563/v564 법정동 SVG 지도(#v563DongMap)를 홈에서 빼고 고대비 네모 타일 카토그램(#v565Carto, 4×5 구·군 타일)으로 교체.
      타일 탭 → 동별 미니 타일 펼침(data/busan-dong-rates.json) · 매매/전세 토글 · 다크모드 (v567: 대표 아파트 신고가 필터 연동 제거) -->
-<script src="js/sg5-v565-carto.js?v=5670" defer></script>
+<script src="js/sg5-v565-carto.js?v=5760" defer></script>
 <!-- v570 · 홈 상단 '7안 · 타임라인 코랄' (2027-01-01 사용자 선택, home_samples_v569_b/sample_7_stepper.png)
      히어로(흰 카드·코랄 알약·`1조 8,319억 원`·8단계 스텝퍼·코랄 솔리드/슬레이트 아웃라인 버튼) · 4×2 파스텔 타일 · 내 리포트 2카드(8칸 진행 바)
      · 하단 탭바 활성 코랄 · 다크 모드 딥 슬레이트 대응. 기존 클릭 핸들러·캐러셀·아래 섹션은 그대로 -->
-<script src="js/sg5-v570-home-coral.js?v=5700" defer></script>
+<script src="js/sg5-v570-home-coral.js?v=5760" defer></script>
+<!-- v576 · UI/UX 6대 관점 고도화(2027-01-02) — 어포던스(눌림 피드백·접기/더보기 대비 통일) 공통 스타일
+     + 버전 동기화(v576) · 빠른 검색·`‹ 1/10 ›` 페이저·가장자리 페이드(v558) · 12px 글자(v570·v565)
+     + 오늘의 신문 분야 필터·sticky 접기·시세 기준일 배지·신고가 구 필터(v546) -->
+<script src="js/sg5-v576-uiux.js?v=5760" defer></script>
 <!-- v572 · 홈 「내 리포트」 섹션 제거(2027-01-01 사용자 "이것도 빼도 되겠네") — 타이틀·전체 ›·이사회 예정 D-6·진행 중 4/8
      두 카드를 홈에서 숨기고 「오늘의 신문」이 4×2 퀵 메뉴(`전체 메뉴 80개 ›`) 바로 아래로 10px 간격으로 이어지게 한다.
      DOM(#v545SecMy·#sg5TopSchedule·#myReport·#v545MySlot)은 그대로라 내 집 리포트 시트·진행 바·스텝퍼는 그대로 동작 -->

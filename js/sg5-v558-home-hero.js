@@ -16,6 +16,11 @@
           메뉴 노드(이름·아이콘·이동 속성 그대로)를 복제해 쓴다 — 새 이동 경로 없음.
           그리드 아래 iOS 페이지 점(현재 페이지 = 길쭉한 블루 pill, 탭하면 이동),
           맨 아래 `전체 메뉴 80개 ›` — 전체 메뉴 시트 sg5OpenAllMenu 로 연결.
+     v576(2027-01-02) — 내비게이션·어포던스 고도화
+          · 도트 오른쪽에 `‹ 1 / 10 ›` 페이지 인디케이터(이전/다음 40px 버튼 · 스와이프와 100% 동기화)
+          · 맨 아래를 두 버튼으로: `빠른 검색`(전체 메뉴 시트를 열고 #sg5AmSearch 에 바로 포커스) +
+            `전체 메뉴 80개 ›`
+          · 캐러셀 양옆 가장자리 페이드(첫 페이지는 오른쪽만, 마지막 페이지는 왼쪽만, 중간은 양쪽)
      ③ 내 리포트 — 헤더 `내 리포트` + `전체 ›`, 그 아래 2열 카드가 먼저 온다
           (v546 의 v545SecMy 안에서 #v545SchedSlot 을 #v545MySlot 앞으로 옮긴다)
    ─ 기존 상단 블록(인기·속보 티커 / 지도 타일+10페이지 캐러셀 / 6아이콘 바)은
@@ -99,14 +104,34 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
 #v558Menu .v558m-i .v545-ic{width:46px;height:46px;border-radius:14px;}
 #v558Menu .v558m-i .v545-ic > svg.ic{width:23px;height:23px;}
 #v558Menu .v558m-i .v545-hi-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:18px;max-height:32px;font-size:13px;font-weight:800;letter-spacing:-.045em;line-height:16px;white-space:normal;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}
-/* iOS 페이지 인디케이터 — 현재 페이지는 길쭉한 블루 pill, 나머지는 점 (탭하면 그 페이지로) */
-#v558Menu .v558m-dots{display:flex;align-items:center;justify-content:center;gap:0;height:28px;margin:3px 0 0;padding:0;}
-#v558Menu .v558m-dot{position:relative;flex:0 0 auto;width:22px;height:28px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+/* iOS 페이지 인디케이터 — 현재 페이지는 길쭉한 블루 pill, 나머지는 점 (탭하면 그 페이지로)
+   v576 — 도트 오른쪽에 ‹ 1 / 10 › 페이저, 아래에 검색 + 전체 메뉴 두 버튼 */
+#v558Menu .v558m-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;margin:4px 0 0;}
+#v558Menu .v558m-dots{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:0;height:32px;margin:0;padding:0;}
+#v558Menu .v558m-dot{position:relative;flex:0 1 19px;width:19px;min-width:11px;height:32px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 #v558Menu .v558m-dot::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:999px;background:var(--v545-dot,rgba(60,60,67,.26));transform:translate(-50%,-50%);transition:width .28s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
-#v558Menu .v558m-dot.is-on::before{width:18px;background:var(--v545-dot-on,#3468D1);}
+#v558Menu .v558m-dot.is-on::before{width:16px;background:var(--v545-dot-on,#3468D1);}
+#v558Menu .v558m-pager{flex:0 0 auto;display:inline-flex;align-items:center;gap:0;}
+#v558Menu .v558m-pg{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--v545-nav,rgba(60,60,67,.86));cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .14s ease,opacity .14s ease,transform .12s ease;}
+#v558Menu .v558m-pg svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+#v558Menu .v558m-pg:active{background:rgba(60,60,67,.08);transform:scale(.94);}
+:root[data-theme="dark"] #v558Menu .v558m-pg:active{background:rgba(255,255,255,.10);}
+#v558Menu .v558m-pg:disabled{opacity:.26;cursor:default;}
+#v558Menu .v558m-pg:disabled:active{background:transparent;transform:none;}
+#v558Menu .v558m-pgc{min-width:42px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--v545-dim,#636366);font-variant-numeric:tabular-nums;white-space:nowrap;}
+#v558Menu .v558m-foot{display:flex;align-items:stretch;gap:8px;margin:4px 0 0;}
+#v558Menu .v558m-search{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 16px;border:1px solid rgba(240,90,67,.26);border-radius:16px;background:var(--v545-card,#fff);color:#C43F29;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,transform .12s ease;}
+#v558Menu .v558m-search svg{width:15px;height:15px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+#v558Menu .v558m-search:active{transform:scale(.97);background:rgba(240,90,67,.10);}
+:root[data-theme="dark"] #v558Menu .v558m-search{background:rgba(244,106,84,.14);border-color:rgba(244,106,84,.34);color:#FFB3A4;}
+:root[data-theme="dark"] #v558Menu .v558m-search:active{background:rgba(244,106,84,.24);}
 #v558Menu .v558m-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:38px;margin:2px 0 0;padding:0;border:0;border-top:1px solid var(--v545-line,rgba(60,60,67,.10));background:transparent;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
 #v558Menu .v558m-all i{font-style:normal;font-weight:900;}
-@media (prefers-reduced-motion:reduce){#v558Menu .v558m-dot::before{transition:none;}}
+/* v576 — 캐러셀 가장자리 페이드(첫 페이지는 오른쪽만, 마지막 페이지는 왼쪽만, 중간은 양쪽) */
+#v558Menu #v558mVp.v558m-vp.is-fade-r{-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 10px),rgba(0,0,0,0) 100%) !important;mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 10px),rgba(0,0,0,0) 100%) !important;}
+#v558Menu #v558mVp.v558m-vp.is-fade-l{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 10px,#000 100%) !important;mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 10px,#000 100%) !important;}
+#v558Menu #v558mVp.v558m-vp.is-fade-l.is-fade-r{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 10px,#000 calc(100% - 10px),rgba(0,0,0,0) 100%) !important;mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 10px,#000 calc(100% - 10px),rgba(0,0,0,0) 100%) !important;}
+@media (prefers-reduced-motion:reduce){#v558Menu .v558m-dot::before,#v558Menu .v558m-pg,#v558Menu .v558m-search{transition:none;}#v558Menu .v558m-pg:active,#v558Menu .v558m-search:active{transform:none;}}
 
 /* ④ 내 리포트 — 2열 카드가 헤더 바로 아래, 전체 › 링크, 파란 '이사회 예정' 알약 */
 #v545SecMy > .v545-plain-h .v558-myall{margin-left:auto;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--v545-dim,#636366);cursor:pointer;}
@@ -213,11 +238,24 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     for (var d = 0; d < total; d++) {
       dots += '<button type="button" class="v558m-dot' + (d === 0 ? ' is-on' : '') + '" data-page="' + d + '" data-sg5h44skip="1" aria-label="' + (d + 1) + '페이지로 이동"' + (d === 0 ? ' aria-current="true"' : '') + '></button>';
     }
+    var chevL = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+    var chevR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>';
+    var icoSearch = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
     return '<div class="v558m-vp" id="v558mVp" role="group" aria-roledescription="carousel" aria-label="전체 메뉴 ' + tiles + '개 — 좌우로 넘겨 보세요">' +
         '<div class="v558m-track" id="v558mTrack">' + track + '</div>' +
       '</div>' +
-      '<div class="v558m-dots" id="v558mDots" role="group" aria-label="메뉴 페이지 선택">' + dots + '</div>' +
-      '<button type="button" class="v558m-all" data-v545-go="allmenu" aria-label="전체 메뉴 80개 열기">전체 메뉴 80개 <i aria-hidden="true">›</i></button>';
+      '<div class="v558m-bar" id="v558mBar">' +
+        '<div class="v558m-dots" id="v558mDots" role="group" aria-label="메뉴 페이지 선택">' + dots + '</div>' +
+        '<div class="v558m-pager" id="v558mPager" role="group" aria-label="메뉴 페이지 이동">' +
+          '<button type="button" class="v558m-pg v558m-pv" id="v558mPrev" data-v576-pg="-1" aria-label="이전 메뉴 페이지">' + chevL + '</button>' +
+          '<span class="v558m-pgc" id="v558mCount" aria-live="polite" aria-atomic="true">1 / ' + total + '</span>' +
+          '<button type="button" class="v558m-pg v558m-nx" id="v558mNext" data-v576-pg="1" aria-label="다음 메뉴 페이지">' + chevR + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v558m-foot" id="v558mFoot">' +
+        '<button type="button" class="v558m-search" id="v558mSearch" aria-label="빠른 검색 — 전체 메뉴 시트의 검색창 열기">' + icoSearch + '<span>빠른 검색</span></button>' +
+        '<button type="button" class="v558m-all" data-v545-go="allmenu" aria-label="전체 메뉴 80개 열기">전체 메뉴 80개 <i aria-hidden="true">›</i></button>' +
+      '</div>';
   }
 
   function menuHtml() {
@@ -253,6 +291,15 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
       });
       var pages = vp.querySelectorAll('.v558m-page');
       for (var p = 0; p < pages.length; p++) pages[p].classList.toggle('is-cur', p === i);
+      /* v576 — `‹ 1 / 10 ›` 페이저·가장자리 페이드도 같은 상태를 따른다 */
+      var totalN = nPages();
+      var cnt = $('v558mCount');
+      if (cnt) cnt.textContent = (i + 1) + ' / ' + totalN;
+      var pv = $('v558mPrev'), nx = $('v558mNext');
+      if (pv) { var pOff = i <= 0; pv.disabled = pOff; pv.setAttribute('aria-disabled', pOff ? 'true' : 'false'); }
+      if (nx) { var nOff = i >= totalN - 1; nx.disabled = nOff; nx.setAttribute('aria-disabled', nOff ? 'true' : 'false'); }
+      vp.classList.toggle('is-fade-l', i > 0);
+      vp.classList.toggle('is-fade-r', i < totalN - 1);
     }
     function pageNow() {
       return Math.max(0, Math.min(nPages() - 1, Math.round(vp.scrollLeft / w())));
@@ -274,13 +321,33 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
     if (!sec.__v558dot) {
       sec.__v558dot = 1;
       sec.addEventListener('click', function (e) {
-        var d = e.target && e.target.closest ? e.target.closest('.v558m-dot') : null;
-        if (!d) return;
-        e.preventDefault();
-        var i = Number(d.getAttribute('data-page'));
-        if (!isFinite(i)) return;
-        goTo(i);
-        try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e0) {}
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var d = t.closest('.v558m-dot');
+        if (d) {
+          e.preventDefault();
+          var i = Number(d.getAttribute('data-page'));
+          if (!isFinite(i)) return;
+          goTo(i);
+          try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e0) {}
+          return;
+        }
+        /* v576 — ‹ 이전 / 다음 › 페이지 버튼 */
+        var pg = t.closest('[data-v576-pg]');
+        if (pg) {
+          e.preventDefault();
+          var dir = Number(pg.getAttribute('data-v576-pg')) || 0;
+          if (!dir) return;
+          goTo(cur + dir);
+          try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e1) {}
+          return;
+        }
+        /* v576 — 빠른 검색: 전체 메뉴 시트를 열고 검색창(#sg5AmSearch)에 포커스 */
+        if (t.closest('#v558mSearch')) {
+          e.preventDefault();
+          openSearch();
+          return;
+        }
       });
     }
     W.addEventListener('resize', function () {
@@ -297,6 +364,20 @@ html:root[data-theme] body #pane-home #sg5HomeTop > #v545Quick6{display:none !im
       page: function () { return cur; },
       state: function () { return { page: cur, x: Math.round(vp.scrollLeft), w: w(), pages: nPages() }; }
     };
+  }
+
+  /* v576 — 빠른 검색: 전체 메뉴 시트(sg5OpenAllMenu)를 연 뒤 검색창 #sg5AmSearch 에 바로 포커스.
+     시트는 처음 열 때 DOM 을 만들기 때문에 여러 번 시도해 확실히 잡는다. */
+  function openSearch() {
+    try { if (typeof W.sg5OpenAllMenu === 'function') W.sg5OpenAllMenu(); } catch (e) {}
+    [0, 60, 180, 360, 700].forEach(function (ms) {
+      setTimeout(function () {
+        var i = $('sg5AmSearch');
+        if (!i) return;
+        try { i.focus({ preventScroll: true }); } catch (e) { try { i.focus(); } catch (e2) {} }
+      }, ms);
+    });
+    try { W.sg5Haptic && W.sg5Haptic('light'); } catch (e0) {}
   }
 
   /* v546 히어로가 아직 없어 1페이지만 그렸다면, 소스가 생기면 캐러셀로 다시 그린다 */

@@ -378,6 +378,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
       if (r.id === 'anQuickVp') continue;   /* v454.2 — 자주 쓰는 메뉴는 translate3d 물리 캐러셀이 직접 다룬다 */
       if (r.id === 'v558mVp') continue;     /* v559 — 홈 4×2 메뉴 페이지 캐러셀은 scroll-snap x mandatory 가 페이지 단위로 직접 맞춘다 */
       if (r.id === 'v563GuChips') continue; /* v563 — 지도 구·군 칩 줄은 가로 스크롤만 CSS 로 하고 자동 레일(a120-nav 페이저)을 붙이지 않는다 */
+      if (r.id === 'v576NewsChips' || r.id === 'v576NhChips') continue; /* v576 — 오늘의 신문 분야·신고가 구 필터 칩 줄은 가로 스크롤만 하고 자동 레일을 붙이지 않는다 */
       if (r.id === 'newsFlipStage' || (r.closest && r.closest('#newsModal'))) continue;
       if (r.scrollWidth - r.clientWidth < 12) continue;
       if (r.clientHeight > 900) continue;
@@ -392,7 +393,7 @@ html:root body #newsFlipStage { scroll-behavior: auto !important; }
       if (!e.touches || e.touches.length !== 1) { S.on = false; return; }
       var t = e.target;
       if (!t || !t.closest) { S.on = false; return; }
-      if (t.closest('.a120-rail,.ice-rail,.v250-chips,.rv-rail,scrollbar,button,a,input,select,textarea,details,#newsModal,.rv-sheet,.an-quick,#rgMap,.rv-tabbar,#v558mVp')) { S.on = false; return; }
+      if (t.closest('.a120-rail,.ice-rail,.v250-chips,.rv-rail,#v576NewsChips,#v576NhChips,scrollbar,button,a,input,select,textarea,details,#newsModal,.rv-sheet,.an-quick,#rgMap,.rv-tabbar,#v558mVp')) { S.on = false; return; }
       var pane = t.closest('.rv-pane.is-active');
       if (!pane) { S.on = false; return; }
       S.on = true; S.axis = ''; S.pane = pane; S.dx = 0;
