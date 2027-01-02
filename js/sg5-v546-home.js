@@ -87,6 +87,24 @@
   var asilDate = '', asilLoading = false, asilRetryAt = 0;
   var pillRaf = 0;
 
+  /* v579(2027-01-02 사용자 요청 "일전에 있던 불 애니메이션도 앞에다 붙혀주면 좋을 듯") —
+     「신고가 · 실거래」 제목(#v545MarketT) 앞에 예전 홈 '인기' 바(#sg5RankBar)와 부산 인기순위 모달에
+     쓰던 네이버페이 스타일 불꽃 애니메이션(.sg5-npay-flame · css/sg5-main.css 의 sg5NpaySway/CoreSway/Spark1~4)을
+     그대로 다시 붙인다. 그라데이션 id 는 #sg5RankBar(sg5RankFlameGrad) · 모달(sg5NpayFlameGrad)과
+     겹치지 않게 sg5MktFlameGrad 를 새로 쓴다. */
+  var MKT_FLAME_SVG = '<span class="sg5-npay-flame v545-mkt-flame" aria-hidden="true">' +
+    '<svg viewBox="-2 -6 22 25" width="20" height="23" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="sg5MktFlameGrad" x1="0%" y1="0%" x2="0%" y2="100%">' +
+    '<stop offset="0%" stop-color="#ff2e2e"/><stop offset="45%" stop-color="#ff5e1a"/><stop offset="100%" stop-color="#ffa300"/>' +
+    '</linearGradient></defs>' +
+    '<path class="sg5-npay-flame-body" fill-rule="evenodd" clip-rule="evenodd" d="M9.97449 1.35039C11.4421 0.482024 11.0231 1.44098 11.0413 1.93344C11.0965 3.42183 11.9051 4.38364 12.9079 5.57644C12.959 5.63723 13.0106 5.69862 13.0626 5.7607C14.1163 7.01777 15.2654 8.49664 15.2654 10.9176C15.2654 14.3012 12.4543 17.0071 9.03263 17.0071C5.61101 17.0071 2.79986 14.3012 2.79986 10.9176C2.79986 8.73061 4.17205 7.54713 5.75057 5.69209C6.27787 5.07242 6.25691 5.72168 6.27787 6.22002C6.27787 7.36762 7.30542 8.26389 7.42502 8.51522C7.46403 7.95742 7.16658 6.03949 7.34241 5.33223C7.69252 3.92394 8.42698 2.30463 9.97449 1.35039Z" fill="url(#sg5MktFlameGrad)"/>' +
+    '<path class="sg5-npay-flame-core" d="M9.2 8.4C10.8 10.1 12.0 11.4 12.0 13.1C12.0 14.8 10.7 16.1 9.0 16.1C7.3 16.1 6.0 14.8 6.0 13.1C6.0 11.6 7.4 10.4 8.7 8.5C8.9 8.2 9.05 8.25 9.2 8.4Z" fill="#ffd54f"/>' +
+    '<ellipse class="sg5-npay-spark s1" cx="10.1" cy="1.8" rx="1.15" ry="0.72" fill="#ff3b2f"/>' +
+    '<circle class="sg5-npay-spark s2" cx="11.2" cy="2.5" r="0.72" fill="#ff6d1a"/>' +
+    '<circle class="sg5-npay-spark s3" cx="5.9" cy="5.7" r="0.62" fill="#ff8f00"/>' +
+    '<circle class="sg5-npay-spark s4" cx="9.3" cy="2.1" r="0.52" fill="#ffb300"/>' +
+    '</svg></span>';
+
   function $(id) { return D.getElementById(id); }
   function qs(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
   function qsa(s, r) { try { return [].slice.call((r || D).querySelectorAll(s)); } catch (e) { return []; } }
@@ -211,6 +229,14 @@ body[data-rv-tab="home"] .sg5s-aurora{opacity:.14 !important;}
 .v545-sh-t i{font-style:normal;font-weight:800;font-size:15px;color:var(--v545-dim);transform:translateY(-1px);}
 .v545-sh-static{cursor:default;}
 .v545-sh-c{font-size:12px !important;font-weight:800;letter-spacing:-.01em;color:var(--v545-dim);white-space:nowrap;}
+/* v579 · 「신고가 · 실거래」 제목 앞 불꽃 — 예전 홈 '인기' 바·순위 모달의 .sg5-npay-flame 불씨 애니메이션 재사용 */
+#v545MarketT{gap:3px;}
+#v545MarketT .v545-mkt-flame{flex:0 0 auto;width:20px;height:23px;margin:0;vertical-align:0;align-self:center;overflow:visible;}
+#v545MarketT .v545-mkt-flame svg{display:block;width:20px;height:23px;overflow:visible;}
+:root[data-theme="dark"] #v545MarketT .v545-mkt-flame{filter:drop-shadow(0 0 3px rgba(255,120,60,.32));}
+@media (max-width:360px){#v545MarketT .v545-mkt-flame,#v545MarketT .v545-mkt-flame svg{width:19px;height:22px;}}
+@media (prefers-reduced-motion:reduce){html:not([data-motion="full"]) #v545MarketT .v545-mkt-flame *{animation:none !important;}}
+html[data-motion="reduce"] #v545MarketT .v545-mkt-flame *{animation:none !important;}
 .v545-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;}
 .v545-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--v545-chip-bg);color:var(--v545-chip-fg);font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .v545-chip.is-on{background:var(--v545-chip-on-bg);color:var(--v545-chip-on-fg);}
@@ -1085,7 +1111,7 @@ html:root[data-theme="dark"] body #myReport .myr-t-5 .myr-t-k{color:#FDBA74;}
       mkt.id = 'v545SecMarket';
       mkt.setAttribute('aria-labelledby', 'v545MarketT');
       mkt.innerHTML =
-        '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545MarketT" data-v545-go="daily">시세 · 실거래 <i aria-hidden="true">›</i></button>' +
+        '<div class="v545-sh"><button type="button" class="v545-sh-t" id="v545MarketT" data-v545-go="daily">' + MKT_FLAME_SVG + '신고가 · 실거래 <i aria-hidden="true">›</i></button>' +
           '<span class="v545-sh-c" id="v545MarketCnt"></span></div>' +
         '<div class="v576-date-badges" id="v576DateBadges" aria-label="데이터 기준일" hidden></div>' +
         '<div class="v566-nhmeta" id="v545MarketMeta" hidden></div>' +
